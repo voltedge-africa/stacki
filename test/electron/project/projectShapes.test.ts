@@ -6,7 +6,7 @@
 // folder and call the real main-process handlers through the windowless harness, as the app
 // does when a project is opened. Nothing in a fixture is executed or installed.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { afterAll, test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -18,7 +18,7 @@ import { isAstroProject } from '#dist/electron/project/projectFiles.js';
 
 const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-shapes-user-'));
 const harness = mainHarness(userData);
-test.after(() => {
+afterAll(() => {
   harness.dispose();
   fs.rmSync(userData, { recursive: true, force: true });
 });
@@ -53,7 +53,7 @@ for (const shape of shapes()) {
       return;
     }
     const built = buildProject(shape.files);
-    context.after(() => removeProject(built.root));
+    context.onTestFinished(() => removeProject(built.root));
     const projectPath = shape.directory === undefined ? built.root : path.join(built.root, ...shape.directory.split('/'));
     const scan = parseScanResult(await harness.invoke('project:scan', projectPath));
     for (const page of shape.pages ?? []) {

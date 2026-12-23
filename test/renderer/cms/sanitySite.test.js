@@ -6,7 +6,7 @@
 // Method: bundle the real SanitySiteSource with esbuild and mount its row and browser in jsdom over a fake preload
 // bridge whose `sanitySite` answer and connection list each test sets; read the rows' text, click them, and check
 // what the connect render and the callbacks were given.
-const test = require('node:test');
+import { afterEach, beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -78,11 +78,11 @@ const { createRoot } = require('react-dom/client');
 let component;
 let root;
 let projectCount = 0;
-test.before(async () => {
+beforeAll(async () => {
   await bundled;
   component = require(output);
 });
-test.afterEach(async () => {
+afterEach(async () => {
   await act(async () => root.unmount());
 });
 

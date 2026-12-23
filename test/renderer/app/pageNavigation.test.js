@@ -11,7 +11,7 @@
 // source text parsed by the real parser; `page:edit` applies requests with
 // main's own translation and planner against the text the fake disk holds.
 // Which read a page shows is told by its tag's `data-label`.
-const test = require('node:test');
+import { afterAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -61,7 +61,7 @@ function applyEdit(file, text, edit) {
 // A failed assertion skips the unmount at the end, leaving the App's timers alive, and
 // the process would never exit (it hung GitHub's release jobs). Once the tests are
 // done, exit within two seconds; unref'd, so a clean run still exits at once.
-test.after(() => {
+afterAll(() => {
   setTimeout(() => process.exit(), 2000).unref();
 });
 

@@ -11,7 +11,7 @@
 // Method: the real components are bundled with esbuild and mounted in jsdom; views are folded by the real wire
 // parser, the host's event builder and the reducer from test/fixtures/ai/runningWork.jsonl; clicks are real DOM
 // events and the DOM text is read back.
-const test = require('node:test');
+import { afterEach, beforeEach, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -131,7 +131,7 @@ function assertDesignerFriendly(container, label) {
   assert.equal(container.querySelectorAll('.code-inline, .code-block, .log-block').length, 0, `${label}: no code or log drawn`);
 }
 
-test.beforeEach(async () => {
+beforeEach(async () => {
   window.avb = {
     aiAgents: async () => ({ trusted: true, agents: [], options: [] }),
     aiChats: async () => ({ chats: [], sections: [] }),
@@ -150,7 +150,7 @@ test.beforeEach(async () => {
   ui.resetAiStore();
   await ui.loadAiProject('/site');
 });
-test.afterEach(async () => {
+afterEach(async () => {
   for (const { root, container } of mounted.splice(0)) {
     await act(async () => root.unmount());
     container.remove();

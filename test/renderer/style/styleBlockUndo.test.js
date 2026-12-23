@@ -1,7 +1,7 @@
 // Undo and redo of an edit to the page's own `<style is:global>` block: the panel shows the step
 // the page is on, never the one before it.
 //
-//   node test/renderer/style/styleBlockUndo.test.js
+//   vp test run test/renderer/style/styleBlockUndo.test.js
 //
 // Goal: the soak found the panel one write behind its edits to a page style block (SP-06): after
 // an undo the canvas and the file had gone back, and the field and its label still showed the
@@ -22,7 +22,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
 
@@ -228,7 +228,7 @@ async function mountPanel() {
 
 test('undo and redo of a page style block edit show the step the page is on, every time', async (context) => {
   const panel = await mountPanel();
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   assert.equal(panel.shown('Letter spacing').active, false, 'the rule sets no letter spacing at first');
   await panel.type('Letter spacing', '0.1em');
   assert.equal(declared(panel.page.css, 'letter-spacing'), '0.1em', 'the block declares the typed value');
@@ -247,7 +247,7 @@ test('undo and redo of a page style block edit show the step the page is on, eve
 
 test('a page model replaced with no history step (a reload, a code edit) shows at once', async (context) => {
   const panel = await mountPanel();
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   const { setHost, getHost } = await panelEnvironment();
   // A new model and nothing else: no tick, no stylesheet changed. The block is read from the
   // nodes in memory, so the panel follows without waiting for its poll's full rescan.

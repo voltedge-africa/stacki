@@ -3,7 +3,7 @@
 // this version keeps Stacki 1.4.21 publishing to GitHub only.
 // Method: parse known-good documents, then each known-bad shape, asserting a refusal never repeats the input.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   DEFAULT_PUBLISH_CONFIG,
   deploysFromStacki,

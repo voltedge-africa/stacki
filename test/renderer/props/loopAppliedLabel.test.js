@@ -11,7 +11,7 @@
 // and the loop's head compared with the head the other sections had.
 
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');
@@ -100,7 +100,7 @@ async function panel(context, start) {
   document.body.append(host);
   const root = createRoot(host);
   const state = { ...start, applied: [] };
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     host.remove();
   });

@@ -1,7 +1,7 @@
 // Goal: AssetsPanel receives a bounded, internally consistent asset inventory.
 // Methodology: exercise valid and invalid nested replies, then script every
 // mutation to distinguish transport failures from malformed contracts.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const bridge = require('../../helpers/rendererModule')('src/features/assets/assetPanelBridge.ts');
 

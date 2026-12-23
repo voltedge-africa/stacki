@@ -5,7 +5,7 @@
 // Open the real canvas menu too, proving that it selects and edits the right source node.
 // The keys are real KeyboardEvents on the document, the same press the canvas's forwarded
 // chord is replayed as (appNodeEdits.ts), shaped as macOS sends them: Option types "©" and "å".
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { assertSameElement } = require('../../helpers/domIdentity.js');
 const fs = require('node:fs');
@@ -25,7 +25,7 @@ const source = [
 // A project with the page above and its Card component, mounted in the app; `disk` reads the page back.
 async function mountWrapProject(context, build) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-navigator-wrap-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   fs.mkdirSync(path.join(root, 'src/components'), { recursive: true });
   const file = path.join(root, 'src/pages/index.astro');
@@ -39,7 +39,7 @@ async function mountWrapProject(context, build) {
     pageFolders: [],
   };
   const app = await mountApp(root, { scan }, build);
-  context.after(app.unmount);
+  context.onTestFinished(app.unmount);
   return { app, disk: () => fs.readFileSync(file, 'utf8') };
 }
 
@@ -134,7 +134,7 @@ test('⌘⌥G and ⌘⌥A wrap the selection, save and undo like the menu', asyn
   await select(app, [0, 0]);
   const field = document.createElement('input');
   document.body.append(field);
-  context.after(() => field.remove());
+  context.onTestFinished(() => field.remove());
   await gesture(app, () => chord(field, '©', 'KeyG'));
   assert.equal(disk(), source, 'a chord in a field wraps nothing');
   assert.equal(nodeAt([0, 0]).name, 'section');

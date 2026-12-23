@@ -3,7 +3,7 @@
 // exercise gestures, nested layers, keyboard dismissal, reduced motion and interrupted exits.
 const assert = require('node:assert/strict');
 const { assertSameElement } = require('../../helpers/domIdentity.js');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const esbuild = require('esbuild');

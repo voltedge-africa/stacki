@@ -4,7 +4,7 @@
 // every item. Negative space: unknown keys, missing parameters and a locale that fails to load.
 import assert from 'node:assert/strict';
 import type { MenuItemConstructorOptions } from 'electron';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { buildApplicationMenuTemplate } from '#dist/electron/app/applicationMenu.js';
 import { MAIN_ENGLISH, loadMainLocale, setMainLocale, translateMain } from '#dist/electron/lib/mainLocale.js';
 import { LOCALES } from '#dist/shared/core/i18n/locales.js';

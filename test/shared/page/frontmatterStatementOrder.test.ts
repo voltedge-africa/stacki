@@ -5,7 +5,7 @@
 // Method: read real frontmatter text with readFrontmatter, add code the way a paste or a loop
 // source does (a new extraFrontmatter), write it back with writeFrontmatter, and pin the text,
 // including the negative space: an existing code block keeps its imports where they were.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { readFrontmatter, writeFrontmatter } from '#dist/shared/page/frontmatterSource.js';
 

@@ -10,7 +10,7 @@
 // trees, plus half-typed and malformed queries, which must fall back to plain words and never throw.
 // Content search runs on Lumos-shaped pages (Heading and Paragraph components holding slot text, string props,
 // attributes, set:html), one of them read by the real template parser, with the caps and the timing held too.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const { measureSpeedFactor } = load('test/helpers/scaleFixtures.ts');

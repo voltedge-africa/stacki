@@ -9,7 +9,7 @@
 // resolver, including the negative space (garbage text, decimal px, out-of-range widths, ranges and
 // non-width queries not voting, no queries at all). No DOM, no timing.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule.js');
 

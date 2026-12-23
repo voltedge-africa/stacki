@@ -11,9 +11,10 @@
 // does), then read what click, hover and tracking report.
 const assert = require('node:assert/strict');
 const Module = require('node:module');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { JSDOM } = require('jsdom');
 const { repoPath } = require('../../helpers/sources.js');
+const { subtest } = require('../../helpers/subtest.js');
 
 // <section> is 0, the <ul> 0.0, `items.map` 0.0.0 (no element, markers gone) and each <li> 0.0.0.0.
 // The one-item loop 0.1.0 sits in its own <ul> 0.1. The marked loop 0.2.0 keeps its comments.
@@ -118,34 +119,34 @@ async function openPage() {
   };
 }
 
-test('a loop whose markers were stripped is worked out from its items', async (route) => {
+test('a loop whose markers were stripped is worked out from its items', async () => {
   const page = await openPage();
   try {
-    await route.test('the gap between items selects the loop', () => {
+    await subtest('the gap between items selects the loop', () => {
       assert.deepEqual(page.click(140, 40), { path: '0.0.0', occurrence: 0 });
       assert.deepEqual(page.click(280, 40), { path: '0.0.0', occurrence: 0 });
     });
-    await route.test('an item still selects that item', () => {
+    await subtest('an item still selects that item', () => {
       assert.deepEqual(page.click(70, 40), { path: '0.0.0.0', occurrence: 0 });
       assert.deepEqual(page.click(210, 40), { path: '0.0.0.0', occurrence: 1 });
       assert.deepEqual(page.click(350, 40), { path: '0.0.0.0', occurrence: 2 });
     });
-    await route.test('outside the items is the holder', () => {
+    await subtest('outside the items is the holder', () => {
       assert.equal(page.click(10, 40)?.path, '0.0', 'left of the first item');
       assert.equal(page.click(140, 80)?.path, '0.0', 'below the row');
       assert.equal(page.click(600, 40)?.path, '0.0', 'past the last item');
     });
-    await route.test('hover lights what a click would select', () => {
+    await subtest('hover lights what a click would select', () => {
       assert.equal(page.hover(140, 40)?.path, '0.0.0');
       assert.equal(page.hover(70, 40)?.path, '0.0.0.0');
     });
-    await route.test("the loop's outline wraps every item", async () => {
+    await subtest("the loop's outline wraps every item", async () => {
       assert.deepEqual(await page.outline('0.0.0'), [[20, 20, 380, 40]]);
     });
-    await route.test('a loop with one item is outlined around it', async () => {
+    await subtest('a loop with one item is outlined around it', async () => {
       assert.deepEqual(await page.outline('0.1.0'), [[20, 220, 100, 40]]);
     });
-    await route.test('a loop whose markers survived is read from them', async () => {
+    await subtest('a loop whose markers survived is read from them', async () => {
       assert.deepEqual(page.click(140, 440), { path: '0.2.0', occurrence: 0 });
       assert.deepEqual(await page.outline('0.2.0'), [[20, 420, 240, 40]]);
     });

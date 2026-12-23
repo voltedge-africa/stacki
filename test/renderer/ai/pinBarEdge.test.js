@@ -2,7 +2,7 @@
 // one exception to fills-not-borders), and the edge moves nothing: edge and padding add up to the 4px the pill's contents
 // have always stood in from its 36px box.
 // Method: read the pill's own rule from pins.css and check the edge's token, the corners and the sum.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { repoPath } = require('../../helpers/sources.js');

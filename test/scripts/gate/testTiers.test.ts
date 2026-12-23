@@ -10,7 +10,7 @@
 // took a shard, or a workflow that stopped running the tier fails one of the assertions here.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { parse } from 'yaml';
 import { gatePlanFor } from '#dist/scripts/gate/gatePlan.js';
 import { discoverTestFiles, SUITE_TIERS, suitesFor, suitesInTier, tierOf } from '#dist/scripts/gate/testDiscovery.js';
@@ -97,7 +97,7 @@ test('nightly.yml runs the nightly tier every night on all three platforms and r
   const jobs = workflowJobs('nightly.yml');
   assert.deepEqual(platformsOf(jobs['suites']), PLATFORMS);
   const runs = runsOf(jobs['suites']);
-  assert.ok(runs.some((run) => run.endsWith('npm test -- --tier=nightly')));
+  assert.ok(runs.some((run) => run.endsWith('bun run test --tier=nightly')));
   const report = mapping(jobs['report'], 'report');
   assert.deepEqual(report['needs'], ['suites']);
   assert.match(String(report['if']), /failure\(\)/, 'a failure is reported, not only shown in the run list');
@@ -108,7 +108,7 @@ test('since 1.4.25 no suite blocks a release candidate: the nightly tier runs ni
   const jobs = workflowJobs('candidate.yml');
   assert.equal(jobs['nightly-suites'], undefined);
   for (const [name, job] of Object.entries(jobs)) {
-    assert.ok(!runsOf(job).some((run) => /\bnpm test\b/.test(run)), `${name}: the candidate builds and smoke-tests, it runs no suite`);
+    assert.ok(!runsOf(job).some((run) => /\bbun run test\b/.test(run)), `${name}: the candidate builds and smoke-tests, it runs no suite`);
   }
   const needs = mapping(jobs['candidate'], 'candidate')['needs'];
   assert.ok(Array.isArray(needs) && !needs.includes('nightly-suites'));
@@ -116,6 +116,6 @@ test('since 1.4.25 no suite blocks a release candidate: the nightly tier runs ni
 
 test("the full suite's shards run the every-run gate, never the nightly tier", () => {
   const runs = runsOf(workflowJobs('suite.yml')['shard']);
-  assert.ok(runs.some((run) => run.endsWith('npm test -- --shard=${{ matrix.shard }}/4')));
+  assert.ok(runs.some((run) => run.endsWith('bun run test --shard=${{ matrix.shard }}/4')));
   assert.ok(!runs.some((run) => run.includes('--tier=')));
 });

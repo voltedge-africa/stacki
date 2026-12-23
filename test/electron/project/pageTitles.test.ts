@@ -2,7 +2,7 @@
 // Methodology: scan real Astro source variants, including aliases, invalid markup,
 // nested content titles, blank titles and dynamic expressions; assert source identity survives.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { scanPageTitles } from '#dist/electron/properties/pageTitles.js';
 import { parsePage } from '#dist/electron/parse/astroParser.js';
 import { layoutPageTitle } from '#dist/shared/page/pageTitle.js';

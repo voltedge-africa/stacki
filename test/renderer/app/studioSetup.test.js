@@ -2,7 +2,7 @@
 // Method: mount the real setup UI with deferred IPC replies to exercise progress,
 // failure and retry, and opening projects that already contain a Studio folder.
 const { toastMessages } = require('../../helpers/toastCapture');
-const test = require('node:test');
+import { afterAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -257,4 +257,4 @@ test('Studio cannot open missing, malformed or remote website preview addresses'
   }
 });
 
-test.after(() => dom.window.close());
+afterAll(() => dom.window.close());

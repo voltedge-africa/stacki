@@ -8,7 +8,7 @@
 // Method: config texts in memory for the reader and editor (other project files a stand-in map); temporary projects for plan and apply, snapshotting
 // every file. The package manager is a stand-in that records its calls: no network, no npm.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

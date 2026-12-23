@@ -5,7 +5,7 @@
 // fix points the href at the chosen route.
 // Method: parse real .astro sources with the editor's parser and pin each
 // plan's edits, then each case where no fix may be made.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { parsePage } from '#dist/electron/parse/astroParser.js';
 import { parsePageResult } from '#dist/shared/page/pageNode.js';

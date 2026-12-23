@@ -10,7 +10,7 @@
 // a stray ampersand, no change); then the real `page:edit` handler is driven on
 // pages written to a temporary project, with the bytes compared exactly.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { afterAll, test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -95,7 +95,7 @@ function fixture() {
 }
 
 const harness = fixture();
-test.after(() => harness.dispose());
+afterAll(() => harness.dispose());
 
 /** The first text node whose words mention `needle`, with its path. */
 function findText(nodes: readonly PageNode[], needle: string): { readonly path: readonly number[]; readonly node: PageNode } | undefined {

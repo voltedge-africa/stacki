@@ -12,7 +12,7 @@
 // cross a structured clone (Electron IPC) and JSON (Studio HTTP) and are read by
 // the editor's parsers, as the Apps panel reads them.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';

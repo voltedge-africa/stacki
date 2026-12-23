@@ -6,7 +6,7 @@
 // Method: the real AppSettingsSection and apps runtime, bundled together so they
 // share one runtime, mounted in JSDOM with a stubbed `window.avb` that reads
 // and writes settings; a fake app frame window records what Stacki posts it.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

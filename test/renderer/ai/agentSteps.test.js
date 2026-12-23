@@ -11,7 +11,7 @@
 // host's event builder, the wire check, the reducer) from the recorded streams test/fixtures/ai/runningWork.jsonl
 // (a long-running agent with 31 calls of every kind, a failed agent, a stopped agent, background commands) and
 // test/fixtures/ai/subagentStream.jsonl, both in claude-agent-acp 0.105.0's shapes.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const loadRenderer = require('../../helpers/rendererModule.js');

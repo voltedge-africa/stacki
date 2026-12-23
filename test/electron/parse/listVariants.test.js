@@ -10,7 +10,7 @@
 // with variants, and parseField on schema fields, one bad change at a time.
 
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { parsePropSchema } = require('#dist/electron/parse/astroParser.js');
 const { listVariantsOf } = require('#dist/electron/parse/propModel/listVariants.js');
 const { parsePropModel, PROP_MODEL_LIMITS } = require('#dist/shared/properties/propModel.js');

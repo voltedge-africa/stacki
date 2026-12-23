@@ -7,7 +7,7 @@
 // A held width request (a docked app's manifest width) shows in place of the user's width, takes
 // the user's resize into itself, and on release restores the user's untouched stored width.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');

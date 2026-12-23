@@ -8,7 +8,7 @@
 // positive case (the promotion a form field needs, nested in itself too) and a use through another template branch
 // are pinned beside it.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule.js');

@@ -3,7 +3,7 @@
 // Method: config source texts in the shapes sites use (a nested object, a spread constant, a Studio's
 // sanity.cli), then the negative space: comments, ids built at run time, malformed ids, other keys;
 // and a temporary site folder with the id only in an embedded Studio.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

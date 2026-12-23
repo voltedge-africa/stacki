@@ -15,7 +15,7 @@
 // from that frame, as Electron delivers them. `window.avb` records the native
 // edits the menu asks the main process for. jsdom cannot paste for real: the
 // Electron side (webContents.paste on the focused frame) is checked by hand.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

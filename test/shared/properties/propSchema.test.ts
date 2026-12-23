@@ -6,7 +6,7 @@
 // with a pinned message; the Map-ness and collection bounds are exercised.
 // Text is bounded only by the platform's string length, so its bound is pinned.
 
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { parseField, parsePropSchema } from '#dist/shared/properties/propSchema.js';
 import { parsePropSchema as parseAstroSchema } from '#dist/electron/parse/astroParser.js';

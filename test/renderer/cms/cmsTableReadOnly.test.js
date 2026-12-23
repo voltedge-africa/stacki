@@ -8,7 +8,7 @@
 // which records every call that would change the source; toasts are read through helpers/toastCapture.
 // A choice cell's dropdown chevron is asserted here too: present on editable choice cells (empty ones included), absent elsewhere.
 const { toastMessages, toastNotices } = require('../../helpers/toastCapture');
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

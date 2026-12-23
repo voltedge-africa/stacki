@@ -10,7 +10,7 @@
 // Navigator mark and the rows it opens. Flows other than the page's own (row-reverse, grid, wrap) use small
 // synthetic levels. The cost check times the same moves over a small tree and an 8,000-node one in this run and
 // compares them, so it holds on any machine; it never reads the wall clock against a fixed number.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const { decideCanvasDrop, indexDropTree, lineFor, guideForPlace, edgeBand } = load('src/editor/canvasDrop.ts');

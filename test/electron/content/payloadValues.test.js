@@ -4,7 +4,7 @@
 // value past the panel's bounds is cut and flagged. Also: the schema read from the recorded GraphQL answer.
 // Method: pure functions on recorded Payload shapes (test/fixtures/cms/payload/), each valid shape and each
 // invalid one; no server.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { fixture } = require('../../helpers/fakePayload.js');
 const values = require('#dist/electron/content/payloadValues.js');

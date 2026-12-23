@@ -6,7 +6,7 @@
 // lists: parse, change one layer (edit, remove, reorder, hide) and compare the
 // written text. The negative space: known functions are still editable layers,
 // and `none` or a CSS-wide keyword is no layer.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadModule = require('../../helpers/rendererModule');
 

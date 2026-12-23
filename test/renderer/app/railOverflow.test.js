@@ -16,7 +16,7 @@
 // ResizeObserver the test fires by hand and a rail height the test sets. Studio's
 // rail is bundled the same way, its vendored imports read from the sources the
 // vendored copy is made of.
-const test = require('node:test');
+import { afterEach, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -219,7 +219,7 @@ const rolesFile = rail.parseProjectRoles({
 
 let root;
 // A failed assertion skips the test's own unmount; this keeps one failure from leaving a mounted rail for the next test.
-test.afterEach(async () => {
+afterEach(async () => {
   if (root !== undefined) {
     const mounted = root;
     root = undefined;

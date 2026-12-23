@@ -11,7 +11,7 @@
 // them (from the iframe's window, with the preview's origin). A recorder samples whether the cue is in the document
 // after every DOM mutation and every animation frame; the hover steps must record no frame with it.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { webcrypto } = require('node:crypto');
 const { JSDOM } = require('jsdom');
@@ -159,7 +159,7 @@ const rects = { type: 'avb:rects', token: TOKEN, rects: { 0: [HEADING_BOX] } };
 
 test('no frame paints the source cue while the pointer moves over a bound heading', async (context) => {
   const canvas = await mountCanvas();
-  context.after(() => close(canvas));
+  context.onTestFinished(() => close(canvas));
   const recorder = recordFrames(canvas.window);
   for (let pass = 0; pass < 3; pass += 1) {
     await canvas.send(hover('0'));
@@ -181,7 +181,7 @@ test('no frame paints the source cue while the pointer moves over a bound headin
 
 test('the cue appears with the message that opens the editor, under the element, and goes when it closes', async (context) => {
   const canvas = await mountCanvas();
-  context.after(() => close(canvas));
+  context.onTestFinished(() => close(canvas));
   await canvas.send(hover('0'));
   assert.equal(canvas.window.document.querySelector('.canvas-source-cue') ?? undefined, undefined, 'hover alone draws nothing');
   await canvas.send({ type: 'avb:text-active', session: canvas.session, key: 'bound:0', rect: HEADING_BOX });

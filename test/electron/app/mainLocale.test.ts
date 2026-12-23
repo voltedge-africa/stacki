@@ -4,7 +4,7 @@
 // Method: the real loader and menu builder run with fake importers (a broken one, a corrupt one) and the real shipped catalogs,
 // and the channel parsers are driven with known-good and known-bad values.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { buildApplicationMenuTemplate } from '#dist/electron/app/applicationMenu.js';
 import { MAIN_ENGLISH, activeMainLocale, loadMainLocale, setMainLocale, translateMain } from '#dist/electron/lib/mainLocale.js';
 import { parseSettings } from '#dist/electron/app/mainValidation.js';

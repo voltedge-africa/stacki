@@ -3,7 +3,7 @@
 // anything else; a file with no reference is left out, and a rename reaches every file, however many.
 // Method: the pure rename given small stylesheets and `.astro` files, comparing the written text exactly.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { renameVariableFiles, renameVariableIn } from '#dist/electron/project/fonts/fontVariableRename.js';
 
 function written(file: string, text: string): string | undefined {

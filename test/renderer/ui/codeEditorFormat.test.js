@@ -5,7 +5,7 @@
 // Method: the real CodeEditor bundled with esbuild and mounted in jsdom through React, inside a small owner that keeps
 // the source in state as the Files editor does; the handle is called as Format calls it, and undo is CodeMirror's own
 // command on the mounted view.
-const { test, before } = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -49,7 +49,7 @@ const { act } = React;
 const { createRoot } = require('react-dom/client');
 
 let editor;
-before(async () => {
+beforeAll(async () => {
   const output = repoPath('node_modules/.stacki-test/code-editor-format.cjs');
   fs.mkdirSync(path.dirname(output), { recursive: true });
   await build({
@@ -93,7 +93,7 @@ async function mount(context, source) {
     });
   }
   await act(async () => root.render(React.createElement(Owner)));
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   const view = editor.EditorView.findFromDOM(container.querySelector('.cm-editor'));
   assert.ok(view, 'the editor is mounted');
   assert.ok(handle.current, 'the handle is set while the editor is mounted');

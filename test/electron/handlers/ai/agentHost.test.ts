@@ -7,7 +7,7 @@
 // read; the change ledger keeps, undoes, and hands a drifted file to the merge
 // editor; the adapter's environment carries no Stacki variable.
 // Methodology: real modules from dist/, a stand-in adapter process speaking ACP
-// (test/fixtures/ai/fakeAdapter.mjs), PassThrough streams for the connection,
+// (test/fixtures/ai/fakeAdapter.mts), PassThrough streams for the connection,
 // temporary folders for the store and project, and fake snapshots for the ledger.
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
@@ -16,7 +16,7 @@ import * as path from 'node:path';
 import { spawn } from 'node:child_process';
 import { PassThrough } from 'node:stream';
 import { createHash } from 'node:crypto';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { AgentHost, adapterEnvironment } from '#dist/electron/handlers/ai/agentHost.js';
 import { AcpConnection } from '#dist/electron/handlers/ai/acpConnection.js';
 import { ADAPTERS } from '#dist/electron/handlers/ai/agentRegistry.js';
@@ -28,7 +28,7 @@ import { toChatId, toPermissionRequestId, toTurnId, type ChatEvent } from '#dist
 import { parseAiEventsPush } from '#dist/shared/ipc/aiChat.js';
 import { escapeRegExp } from '../../../helpers/codeLiteral.js';
 
-const FAKE_ADAPTER = path.resolve('test/fixtures/ai/fakeAdapter.mjs');
+const FAKE_ADAPTER = path.resolve('test/fixtures/ai/fakeAdapter.mts');
 
 function temporary(name: string): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), `stacki-ai-${name}-`));
@@ -101,7 +101,7 @@ async function until(label: string, condition: () => boolean): Promise<void> {
 
 test('a whole turn: ask mode, permission, the edit recorded and undone, text joined', async (context) => {
   const { root, store, host, events } = fakeHost();
-  context.after(() => host.stopAll());
+  context.onTestFinished(() => host.stopAll());
   const refused = await host.prompt(root, created(store.create(root, 'codex', 'New chat', 1)).id, 'hello', []);
   assert.ok(!refused.ok);
   assert.equal(refused.error.code, 'not-trusted');
@@ -145,7 +145,7 @@ test('a whole turn: ask mode, permission, the edit recorded and undone, text joi
 
 test('a sign-in failure and a crash end the turn as values', async (context) => {
   const { root, store, host, events } = fakeHost();
-  context.after(() => host.stopAll());
+  context.onTestFinished(() => host.stopAll());
   store.trust(root);
   const chat = store.create(root, 'codex', 'New chat', 1);
   assert.ok(chat !== undefined);
@@ -185,7 +185,7 @@ test('the adapter environment turns prompt suggestions off and overrides the she
 
 test("the agent's title replaces the first line, the latest wins, and a rename wins over both", async (context) => {
   const { root, store, host, events } = fakeHost();
-  context.after(() => host.stopAll());
+  context.onTestFinished(() => host.stopAll());
   store.trust(root);
   const chat = store.create(root, 'codex', 'New chat', 1);
   assert.ok(chat !== undefined);
@@ -207,7 +207,7 @@ test("the agent's title replaces the first line, the latest wins, and a rename w
 
 test('an agent that sends no title leaves the first line as the title', async (context) => {
   const { root, store, host, events } = fakeHost();
-  context.after(() => host.stopAll());
+  context.onTestFinished(() => host.stopAll());
   store.trust(root);
   const chat = store.create(root, 'codex', 'New chat', 1);
   assert.ok(chat !== undefined);
@@ -405,7 +405,7 @@ test('opening the panel allows agents in the project, unless Settings asks first
 
 test('a screenshot reaches the agent inline; with no preview to open, the chat keeps only its name: no bytes, no note, no file', async (context) => {
   const { root, userData, store, host, events } = fakeHost();
-  context.after(() => host.stopAll());
+  context.onTestFinished(() => host.stopAll());
   store.trust(root);
   const chat = created(store.create(root, 'codex', 'New chat', 1));
   // A marker no other part of a chat would contain, so finding it anywhere on disk means the bytes were written.
@@ -440,7 +440,7 @@ test('a screenshot reaches the agent inline; with no preview to open, the chat k
 
 test('a sent image with a preview keeps its full copy beside the chat, and the reopened chat opens it', async (context) => {
   const { root, userData, store, host, events } = fakeHost({ thumbnail: () => 'data:image/jpeg;base64,/9j/' });
-  context.after(() => host.stopAll());
+  context.onTestFinished(() => host.stopAll());
   store.trust(root);
   const chat = created(store.create(root, 'codex', 'New chat', 1));
   const data = Buffer.from('the-whole-picture').toString('base64');

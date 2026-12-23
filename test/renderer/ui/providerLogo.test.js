@@ -3,7 +3,7 @@
 // an aria-hidden svg for a mark and a monogram tile otherwise; and Webflow is not offered.
 // Method: bundle the real module and component with esbuild, render them to static markup, and check the
 // catalog ids against the marks table.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const esbuild = require('esbuild');

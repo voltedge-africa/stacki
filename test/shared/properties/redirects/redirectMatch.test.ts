@@ -4,7 +4,7 @@
 // ends: a page, a pattern page, another site, no page, or a loop, a long chain followed to its end. Method: small
 // lists with the exact trace expected, valid and invalid addresses, and a 200-step chain and loop.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { fillAddress, isPattern, matchAddress, ruleFor, traceRedirects } from '#dist/shared/properties/redirects/redirectMatch.js';
 
 const CONTEXT = { pages: ['/', '/about/', '/news/'], routes: ['/blog/[slug]'], winner: 'first' } as const;

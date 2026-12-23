@@ -14,7 +14,7 @@
 // app. Speed is the machine against itself: the stages after the parse take
 // about eight times as long for a page eight times as deep, not sixty-four.
 // One level deeper fails at each boundary with the platform's number.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const { parsePage, serializePage, serializePageMarked } = require('#dist/electron/parse/astroParser.js');

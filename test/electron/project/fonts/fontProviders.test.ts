@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { readConfigTree } from '#dist/electron/project/astroConfig/configAst.js';
 import { PROVIDER_CONFIG } from '#dist/electron/project/astroConfig/configFontProviders.js';
 import { appendFont, readConfigFonts, type FontEntry } from '#dist/electron/project/astroConfig/configFonts.js';
@@ -156,7 +156,7 @@ test('the loaders read recorded replies, ask only their own addresses, and refus
 
 test('the npm provider lists the project’s font packages and the families their stylesheets declare', (context) => {
   const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-font-packages-')));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const write = (file: string, text: string): void => {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
     fs.writeFileSync(path.join(root, file), text);

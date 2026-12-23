@@ -4,7 +4,7 @@
 // decimal marks, list grammar, relative phrases, byte units), the relative-unit ladder checked at its edges, and the
 // assertions pinned with their messages.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { createFormatters, formattersFor, relativeStep } from '#dist/shared/core/i18n/format.js';
 import { LOCALES } from '#dist/shared/core/i18n/locales.js';
 

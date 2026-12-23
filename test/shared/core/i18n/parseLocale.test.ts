@@ -5,7 +5,7 @@
 // Hebrew and Indonesian codes), then the primary language, then falls back to English; "system" follows
 // the first language Stacki ships. The direction of each locale comes from the locale list.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { LOCALE_INFO, LOCALE_PREFERENCES, LOCALE_TAG_ALIASES, LOCALES, localeDirection, localeNativeName } from '#dist/shared/core/i18n/locales.js';
 import { matchLocale, parseLocale, parseLocalePreference, resolveLocale, systemLocale } from '#dist/shared/core/i18n/parseLocale.js';
 

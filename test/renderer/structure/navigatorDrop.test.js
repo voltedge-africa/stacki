@@ -7,7 +7,7 @@
 // known-good payload and each known-bad one (nothing, foreign types only, a
 // name or id one past the bound); navigatorDropOf is asked about a gap, a gap at
 // either end, a row lit for a drop into it, the root list and a parent that is gone.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { LIMITS } = require('#dist/shared/core/limits.js');
 const { navigatorDropOf, parseNavigatorDrop } = require('../../helpers/rendererModule')('src/features/structure/navigatorDrop.ts');

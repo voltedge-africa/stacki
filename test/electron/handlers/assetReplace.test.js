@@ -6,7 +6,7 @@
 // the file dialog with a prepared replacement, and check what the handler returns and what is on
 // disk afterwards — for a src/ stylesheet (refused before the dialog opens), a src/ image and a
 // public/ file (both replaced), and a replacement of another media kind (refused, file unchanged).
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

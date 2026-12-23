@@ -12,7 +12,7 @@
 // that changes nothing writes nothing, and a delete is refused only for a prop the
 // component still reads.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { repoPath } = require('../../helpers/sources.js');

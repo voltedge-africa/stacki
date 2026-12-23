@@ -5,7 +5,7 @@
 // Method: the real CanvasView, bundled with esbuild, is mounted in jsdom with the default breakpoints. jsdom has no
 // layout, so the canvas fits at its smallest zoom; only the frames' DOM and messages are read. What the canvas posts to
 // each iframe is captured; a frame's scroll report is a MessageEvent whose source is that iframe's window, as in the app.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -67,7 +67,7 @@ test('each all-breakpoints frame is told to hide its own bar, and draws the canv
   const { createRoot } = require('react-dom/client');
   const { CanvasView, BREAKPOINT_DEFAULT_LIST, resolveBreakpoints } = require(path.join(directory, 'canvas.js'));
   const root = createRoot(document.getElementById('root'));
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     dom.window.close();
   });

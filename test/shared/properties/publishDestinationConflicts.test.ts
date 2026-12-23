@@ -3,7 +3,7 @@
 // Method: a table of destinations under each kind of production. Pairs that name the same place are refused from both
 // sides; every other pair is allowed. A pair is judged both ways, so the answer cannot depend on which is published.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { DEFAULT_PUBLISH_CONFIG, type Hosting, type PublishConfig } from '#dist/shared/properties/publishConfig.js';
 import { destinationConflict, previewName, sameProject } from '#dist/shared/properties/publishDestinationConflicts.js';
 import type { Destination, DestinationTarget } from '#dist/shared/properties/publishDestinations.js';

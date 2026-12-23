@@ -5,7 +5,7 @@
 // Method: the real frontmatter, paste and gesture helpers bundled with esbuild; each case pairs
 // the `$` name with the plain name that already worked.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const esbuild = require('esbuild');

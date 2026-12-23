@@ -8,7 +8,7 @@
 // further installs can be named in STACKI_ASTRO_NODE_MODULES (comma-separated node_modules folders, e.g. Astro 5
 // and 6 copies from the S0 spike), each run as its own project. Without Astro 7 the suite skips and says why. No
 // network: nothing here fetches.
-const test = require('node:test');
+import { afterAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -22,7 +22,8 @@ const { repoPath } = require('../../../helpers/sources.js');
 
 const STUDIO_MODULES = repoPath('studio/node_modules');
 const REAL = ['astro', 'rolldown'].every((name) => fs.existsSync(path.join(STUDIO_MODULES, name, 'package.json')));
-const realOnly = REAL ? {} : { skip: 'studio/node_modules has no astro and rolldown (run npm --prefix studio ci)' };
+// Skipped when it cannot run: studio/node_modules has no astro and rolldown (run npm --prefix studio ci).
+const realOnly = REAL ? {} : { skip: true };
 const EXTRA = (process.env['STACKI_ASTRO_NODE_MODULES'] ?? '')
   .split(',')
   .map((folder) => folder.trim())
@@ -77,7 +78,7 @@ const SPEC = {
 };
 
 const projects = [];
-test.after(() => {
+afterAll(() => {
   stopAllServices();
   for (const directory of projects) {
     fs.rmSync(directory, { recursive: true, force: true });
@@ -214,7 +215,7 @@ async function runOn(context, modules) {
   const broken = astro(projectPath, 'build');
   assert.notEqual(broken.status, 0, `Astro ${major}: a malformed CSV fails the build`);
   assert.match(broken.stdout + broken.stderr, /never closed/);
-  context.diagnostic(`Astro ${major}: sync, build, edit, ${major === 5 ? 'reorder, ' : ''}malformed file checked`);
+  console.log(`Astro ${major}: sync, build, edit, ${major === 5 ? 'reorder, ' : ''}malformed file checked`);
 }
 
 test('Stacki’s CSV source builds on Astro 7 and shows the rows Stacki shows', realOnly, async (context) => {

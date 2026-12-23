@@ -13,7 +13,7 @@
 // what it replaces and for everything it must leave alone, by identity. Then
 // spacingBands draws the result, as the overlay does. The panel half, a real
 // drag reporting to the canvas, is in test/renderer/style/spacingDragReport.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { lengthToPx, withLiveSpacing, spacingBands } = require('../../helpers/rendererModule')('src/features/preview/spacingBands.ts');
 

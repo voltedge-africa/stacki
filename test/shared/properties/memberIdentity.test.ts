@@ -2,7 +2,7 @@
 // roles.json login keeps meaning `github:<login>` so no existing file needs migrating.
 // Method: known-good and known-bad shapes, each bound at its limit and one past it, the comparison key for GitHub (case
 // folded) and other providers (exact), and roles.json members written both ways resolving to the same role.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import {
   IDENTITY_LIMITS,

@@ -2,7 +2,7 @@
 // words for typing instead of falling through to opening the component; a click outside the box does not.
 // Method: JSDOM markup stamped as the preview stamps a rich text instance, a catalog target per paragraph, and a
 // stubbed line geometry (JSDOM lays nothing out), against findRichBoxHit (electron/preload/frameText.ts).
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');

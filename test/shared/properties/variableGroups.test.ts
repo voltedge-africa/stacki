@@ -5,7 +5,7 @@
 // rows in declaration order, the short labels, how a narrowing keeps the grouping, and that the
 // electron module the panel imports re-exports the very same function.
 
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { arrangeNames, prefixSections, shortLabel, substituteVariables } from '#dist/shared/properties/variableGroups.js';
 import * as panelGroups from '#dist/electron/project/cssVarGroups.js';

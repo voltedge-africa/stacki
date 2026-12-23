@@ -7,7 +7,7 @@
 // frame). jsdom has no layout, so the test owns the root's and the body's scroll position and heights; animation
 // frames are queued and flushed by hand. Every report is read through the shared contract's parser, as the canvas
 // reads it.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const { buildSync } = require('esbuild');
@@ -108,7 +108,7 @@ function frame({ heightPx, url = 'http://localhost/', adoptedSheets = false }) {
 
 test('until the app’s word arrives, the page keeps it and every report says so', (context) => {
   const view = frame({ heightPx: 4000 });
-  context.after(view.close);
+  context.onTestFinished(view.close);
   view.install();
   view.flush();
   assert.equal(view.sheet(), undefined, 'nothing is hidden before the app’s word');
@@ -117,7 +117,7 @@ test('until the app’s word arrives, the page keeps it and every report says so
 
 test('the app’s word hides the page’s own bar at every width, and the canvas draws its own', (context) => {
   const view = frame({ heightPx: 4000 });
-  context.after(view.close);
+  context.onTestFinished(view.close);
   view.install();
   assert.equal(view.module.receiveCanvasScrollbar({ type: 'avb:canvas-scrollbar' }), true);
   view.flush();
@@ -133,7 +133,7 @@ test('the app’s word hides the page’s own bar at every width, and the canvas
 
 test('a canvas frame hides the page’s bar before its first paint, without waiting for the app’s word', (context) => {
   const view = frame({ heightPx: 4000, url: 'http://localhost/about/#avb-design', adoptedSheets: true });
-  context.after(view.close);
+  context.onTestFinished(view.close);
   const childrenBefore = view.window.document.querySelectorAll('*').length;
   view.install();
   // Array.from: the module's array comes from its own context, so it is copied before a strict comparison.
@@ -157,7 +157,7 @@ test('a canvas frame hides the page’s bar before its first paint, without wait
 
 test('a frame without the canvas’s mark keeps its bar until the app’s word', (context) => {
   const plain = frame({ heightPx: 4000, url: 'http://localhost/about/#section', adoptedSheets: true });
-  context.after(plain.close);
+  context.onTestFinished(plain.close);
   plain.install();
   plain.flush();
   assert.equal(plain.window.document.adoptedStyleSheets.length, 0, 'a page opened on its own keeps its bar');
@@ -167,7 +167,7 @@ test('a frame without the canvas’s mark keeps its bar until the app’s word',
 
 test('a canvas frame in a document without adopted style sheets waits for the app’s word', (context) => {
   const view = frame({ heightPx: 4000, url: 'http://localhost/#avb-design' });
-  context.after(view.close);
+  context.onTestFinished(view.close);
   view.install();
   view.flush();
   assert.equal(view.sheet(), undefined, 'nothing written into the page');
@@ -179,7 +179,7 @@ test('a canvas frame in a document without adopted style sheets waits for the ap
 
 test('a page that holds <html> still and scrolls <body> is read and scrolled through <body>', (context) => {
   const view = frame({ heightPx: 800 }); // <html> is exactly the view: it does not scroll.
-  context.after(view.close);
+  context.onTestFinished(view.close);
   const body = view.window.document.body;
   body.style.overflowY = 'auto';
   const inner = { topPx: 0 };
@@ -212,7 +212,7 @@ test('a page that holds <html> still and scrolls <body> is read and scrolled thr
 
 test('a burst of scrolls is one report per animation frame, and an unchanged page sends none', (context) => {
   const view = frame({ heightPx: 4000 });
-  context.after(view.close);
+  context.onTestFinished(view.close);
   view.install();
   view.install(); // A second install is ignored: one listener, one report per change.
   view.module.receiveCanvasScrollbar({ type: 'avb:canvas-scrollbar' });
@@ -237,7 +237,7 @@ test('a burst of scrolls is one report per animation frame, and an unchanged pag
 
 test('the canvas’s bar scrolls the page, and the new position is reported', (context) => {
   const view = frame({ heightPx: 4000 });
-  context.after(view.close);
+  context.onTestFinished(view.close);
   view.install();
   view.module.receiveCanvasScrollbar({ type: 'avb:canvas-scrollbar' });
   view.flush();
@@ -252,7 +252,7 @@ test('the canvas’s bar scrolls the page, and the new position is reported', (c
 
 test('anything else is not this module’s, and hides nothing', (context) => {
   const view = frame({ heightPx: 4000 });
-  context.after(view.close);
+  context.onTestFinished(view.close);
   for (const input of [
     undefined,
     { type: 'avb:query' },
@@ -268,7 +268,7 @@ test('anything else is not this module’s, and hides nothing', (context) => {
 
 test('a page taller than the bound is reported at the bound, never as an invalid report', (context) => {
   const view = frame({ heightPx: 50_000_000 });
-  context.after(view.close);
+  context.onTestFinished(view.close);
   view.install();
   view.flush();
   assert.equal(view.reports().at(-1).heightPx, 10_000_000);

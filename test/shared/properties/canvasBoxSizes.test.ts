@@ -6,7 +6,7 @@
 // Method: the pure functions, driven through their public entry on files built by the parser, with the negative space
 // of each: a group at another depth, a value no version writes, a malformed depth.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { EMPTY_CANVAS_FILE, parseComponentCanvasFile, parseComponentCanvasSource, serializeComponentCanvas } from '#dist/shared/properties/componentCanvas.js';
 import { boxOverrides, boxSource, resolveBox, withBoxSize, withoutBoxOverrides } from '#dist/shared/properties/canvasBoxSizes.js';
 

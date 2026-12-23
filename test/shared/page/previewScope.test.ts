@@ -4,7 +4,7 @@
 // and data the IPC boundary refuses (a non-finite number) still fails loudly.
 // Method: parseScopeSamples is fed one known-good answer, then each known-bad shape.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { parseScopeSamples, SCOPE_STORE_KEY } from '#dist/shared/page/previewScope.js';
 
 // JSON's null, as the route writes it.

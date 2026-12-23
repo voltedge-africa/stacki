@@ -7,7 +7,7 @@
 // no tool reads; each is `unsupported`, never a guess.
 // Methodology: hand-written sources through silencedText (pure), then the scanner and withoutSilence from the contract.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { silencedText } from '#dist/electron/properties/lintAudits/lintSilenceWrite.js';
 import { silencesIn, withoutSilence } from '#dist/shared/properties/lintAudits/lintSilences.js';
 

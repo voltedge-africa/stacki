@@ -6,7 +6,7 @@
 // control marked `close` dismisses the popover; one marked `stay` keeps it open. Last, a
 // toolbar wide enough for every control overflows them once the breadcrumb's room is reserved.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');

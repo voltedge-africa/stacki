@@ -2,7 +2,7 @@
 // else: not another instance, not another component, not a request without the
 // header, and never the file on disk.
 //
-//   node test/electron/previewServer/variantOverride.test.js
+//   vp test run test/electron/previewServer/variantOverride.test.js
 //
 // Goal: the override that crosses the canvas message and the dev server header
 // (shared/page/variantOverride.ts) parses only what it should, and the marked
@@ -20,7 +20,7 @@
 // the statement with the scope taken off the global and the header on a real
 // `Headers` as `Astro.request` carries it, good and each bad shape.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

@@ -1,7 +1,7 @@
 // Goal: sign-in exposes bounded device codes, browser authorization URLs, and sanitized states.
 // Method: round-trip all actions and states, then reject malformed and oversized input.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { parseIpcPayload } from '#dist/shared/ipc/ipcPayloads.js';
 import { accountSignInPending, parseAccountRequest, parseAccountState } from '#dist/shared/ipc/publishAccount.js';
 

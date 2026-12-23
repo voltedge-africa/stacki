@@ -12,14 +12,14 @@
 //   the status again; sign-out runs nothing.
 // The status reader is driven on its own with valid input, damaged input and input past its bounds.
 // Methodology: AgentHost and AgentSetup from dist/, never the real OpenCode: the stand-in agent
-// (test/fixtures/ai/fakeOpenCodeAgent.mjs) behind the `spawnNative` seam, an in-process fake CLI behind the setup's
+// (test/fixtures/ai/fakeOpenCodeAgent.mts) behind the `spawnNative` seam, an in-process fake CLI behind the setup's
 // pipe and terminal seams, a temporary PATH holding a stand-in `opencode` file, and temporary project and data folders.
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { spawn } from 'node:child_process';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { waitFor } from '../../../helpers/waitFor.js';
 import { AgentHost } from '#dist/electron/handlers/ai/agentHost.js';
 import { agentLaunch, askModeOf, NATIVE_AGENTS } from '#dist/electron/handlers/ai/agentRegistry.js';
@@ -31,7 +31,7 @@ import { AGENT_IDS, AGENTS, agentLabel } from '#dist/shared/properties/ai/agentI
 import type { ChatEvent, ChatId } from '#dist/shared/properties/ai/chatModel.js';
 import type { McpServerConfig } from '#dist/shared/properties/mcpConfig.js';
 
-const FAKE_OPENCODE = path.resolve('test/fixtures/ai/fakeOpenCodeAgent.mjs');
+const FAKE_OPENCODE = path.resolve('test/fixtures/ai/fakeOpenCodeAgent.mts');
 
 function temporary(name: string): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), `stacki-ai-opencode-${name}-`));
@@ -180,7 +180,7 @@ async function runTurn(setup: ReturnType<typeof openCodeHost>, chat: ChatId, tex
 
 test('OpenCode is ready with its CLI alone, and missing without it; its install button installs no adapter', async (context) => {
   const setup = openCodeHost();
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   const availability = setup.host.availability('opencode', setup.root);
   assert.equal(availability.state, 'ready');
   assert.ok(availability.state === 'ready');
@@ -188,13 +188,13 @@ test('OpenCode is ready with its CLI alone, and missing without it; its install 
   assert.ok((await setup.host.install('opencode', setup.root)).ok);
   assert.deepEqual(setup.npmCalls, [], 'no adapter is installed for a native agent');
   const missing = openCodeHost({ installed: false });
-  context.after(() => missing.host.stopAll());
+  context.onTestFinished(() => missing.host.stopAll());
   assert.equal(missing.host.availability('opencode', missing.root).state, 'missing-cli');
 });
 
 test('OpenCode is started with `acp` and given the servers it takes, expanded, never the SSE one or a missing secret', async (context) => {
   const setup = openCodeHost();
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   const reply = await runTurn(setup, setup.chat(), 'hello');
   const start = setup.started[0];
   assert.ok(start !== undefined);
@@ -215,7 +215,7 @@ test('OpenCode is started with `acp` and given the servers it takes, expanded, n
 
 test('OpenCode’s config options reach the composer, and a pick is sent with session/set_config_option', async (context) => {
   const setup = openCodeHost();
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   const chat = setup.chat();
   assert.match(await runTurn(setup, chat, 'hello'), /on anthropic\/claude-sonnet, default effort, build mode/);
   const options = ofKind(setup.events(), 'options').at(-1)?.options ?? [];
@@ -244,7 +244,7 @@ test('OpenCode’s config options reach the composer, and a pick is sent with se
 
 test('“authentication required” from OpenCode turns it to sign-in until it signs in again', async (context) => {
   const setup = openCodeHost();
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   const chat = setup.chat();
   assert.ok((await setup.host.prompt(setup.root, chat, 'please sign in', [])).ok);
   await until('the sign-in end', () => ofKind(setup.events(), 'turn-end').length > 0);

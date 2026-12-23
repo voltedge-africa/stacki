@@ -10,7 +10,7 @@
 // platform: every test runs on macOS, Windows and Linux. Links between folders are made as junctions, which Windows
 // lets anyone make and other systems take for an ordinary link. The platform rule and main's refusal take the
 // platform as an argument. Stopping what still runs from a copy has its own suite (designLeftovers.test.ts).
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';

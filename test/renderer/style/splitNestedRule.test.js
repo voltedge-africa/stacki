@@ -5,7 +5,7 @@
 // Method: the panel's own split hook runs under a server render (it holds only
 // callbacks) on a parsed region; the copy it returns is edited by declaration and
 // the whole stylesheet compared, so the nested rules are checked unchanged.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const esbuild = require('esbuild');

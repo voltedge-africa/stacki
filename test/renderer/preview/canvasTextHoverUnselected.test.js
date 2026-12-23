@@ -5,7 +5,7 @@
 // Method: a JSDOM page tagged like a rendered Card and Button with per-element boxes, a stubbed
 // `elementFromPoint`, animation frames run at once, no focus at all, and the frame's
 // `avb:text-marks` messages to the app collected and checked.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');

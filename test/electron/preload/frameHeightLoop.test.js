@@ -3,7 +3,7 @@
 //
 // Method: the pure state machine, bundled with esbuild, driven the way a frame drives it. Each turn the frame takes the
 // height last reported and the page, a function of that height and of the turn, answers with its content height.
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { buildSync } = require('esbuild');
 const { repoPath } = require('../../helpers/sources.js');

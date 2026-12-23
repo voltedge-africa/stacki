@@ -9,7 +9,7 @@
 // names the words a screen would use. Invalid inputs (an empty path, a search that is not trimmed) must throw.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import type * as BuildStepModule from '../../../src/ui/seo/buildStep.ts';
 import type * as GeneratedModule from '../../../src/ui/seo/useGenerated.ts';
 import type * as ChoiceModule from '../../../src/ui/seo/generatedChoice.ts';

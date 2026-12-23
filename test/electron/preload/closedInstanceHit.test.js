@@ -11,7 +11,8 @@
 // without: there the image is still its own node, as on any page.
 const assert = require('node:assert/strict');
 const Module = require('node:module');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
+const { subtest } = require('../../helpers/subtest.js');
 const { JSDOM } = require('jsdom');
 const { repoPath } = require('../../helpers/sources.js');
 const { waitFor } = require('../../helpers/waitFor.js');
@@ -128,17 +129,17 @@ async function openPage({ closed }) {
 // Boxes as the frame sends them: x, y, width, height.
 const boxOf = (message) => (message?.boxes ?? []).map((box) => [box.x, box.y, box.w, box.h]);
 
-test('inside a closed instance the hover, its boxes and the click all name the instance', async (route) => {
+test('inside a closed instance the hover, its boxes and the click all name the instance', async () => {
   const page = await openPage({ closed: ['0.0'] });
   const whole = [BOXES.instance];
 
-  await route.test('over the words: the instance, with its own box', () => {
+  await subtest('over the words: the instance, with its own box', () => {
     const hover = page.hover(200, 60);
     assert.equal(hover.path, '0.0');
     assert.deepEqual(boxOf(hover), whole);
   });
 
-  await route.test('over the image: the instance and its box, never the image’s', () => {
+  await subtest('over the image: the instance and its box, never the image’s', () => {
     const hover = page.hover(400, 500);
     assert.equal(hover.path, '0.0', 'the tag names the instance');
     assert.deepEqual(boxOf(hover), whole, 'and the outline is the instance’s whole box');
@@ -147,7 +148,7 @@ test('inside a closed instance the hover, its boxes and the click all name the i
     assert.equal(page.click(400, 500).occurrence, 0);
   });
 
-  await route.test('outside the instance nothing changes: the frame box is itself', () => {
+  await subtest('outside the instance nothing changes: the frame box is itself', () => {
     assert.equal(page.hover(980, 980).path, '0');
     assert.equal(page.click(980, 980).path, '0');
   });

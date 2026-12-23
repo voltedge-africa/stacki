@@ -3,7 +3,7 @@
 // Methodology: bundle the pure modules, then feed them the shapes a project produces: components at the
 // root, in folders and in nested folders, Astro's own components, searches that empty a folder, a remembered
 // folder the project no longer has, storage holding junk, many projects, and every edge of a three-column grid.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const esbuild = require('esbuild');
 const path = require('node:path');

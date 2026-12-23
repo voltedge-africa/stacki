@@ -8,7 +8,7 @@
 // the IPC handlers call, comparing the bytes on disk. Offsets come from the read, so
 // a mistranslated offset fails as a wrong write rather than passing unnoticed.
 import assert from 'node:assert/strict';
-import { test, type TestContext } from 'node:test';
+import { test, type TestContext } from 'vite-plus/test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -31,7 +31,7 @@ type FileModel = Model['files'][number];
 
 function project(context: TestContext, files: Readonly<Record<string, string>>): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-style-blocks-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   for (const [file, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
     fs.writeFileSync(path.join(root, file), text);

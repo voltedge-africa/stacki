@@ -4,7 +4,7 @@
 // Method: a table of every reach the canvas can name, then every way words can be covered by the text catalog (a prop
 // target, a slot target, a prop the catalog names as blocked, the open file's own words, no entry, no catalog), each
 // checked against the answer the hover, the editor and the popup must agree on.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { CLOSED_COMPONENT_REACHES, isEditableThroughProps, textReach, type ClosedComponentReach } from '#dist/shared/properties/closedComponentReach.js';
 

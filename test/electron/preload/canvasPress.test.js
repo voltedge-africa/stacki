@@ -4,7 +4,7 @@
 // A first-hand bug: with the canvas root selected, a click that moved seven pixels only marked the frame, and selecting
 // the button took a second click.
 // Method: ask the preload's rule with elements that answer `closest` as the page's do, with and without a pan under way.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule');
 const { pressedCanvasBox, canvasPressStaysClick, canvasResizePress } = loadRenderer('electron/preload/frameCanvasPress.ts');

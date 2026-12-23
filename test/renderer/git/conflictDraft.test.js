@@ -1,7 +1,7 @@
 // Goal: preserve the engine's automatic result while reviewing individual inline
 // edits and typing overrides. Method: use real diff3 output, range edits, and the
 // shared payload parser; compare exact source including whitespace and Unicode.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const { ChangeSet } = require('@codemirror/state');

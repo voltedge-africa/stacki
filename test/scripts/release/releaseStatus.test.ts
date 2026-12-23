@@ -6,7 +6,7 @@
 // built facts; gatherFacts runs end to end against a scripted command runner, so no test reaches
 // GitHub or a real repository, including a gh failure and a missing field as normal results.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import type { CommandRequest, CommandRunner } from '../../../scripts/release/releaseCommands.mts';
 import { fail, ok } from '../../../scripts/release/releaseResult.mts';
 import {

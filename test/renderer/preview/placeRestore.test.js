@@ -4,7 +4,7 @@
 // Method: the pure core with a scripted frame. The frame "reports" positions; the core's requests are recorded; time is
 // a fake timer the test fires.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const loadRenderer = require('../../helpers/rendererModule.js');
 
 const { createPlaceRestore, PLACE_RESTORE_LIMITS: LIMITS } = loadRenderer('src/features/preview/server/placeRestore.ts');

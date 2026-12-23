@@ -7,7 +7,7 @@
 // in the windowless harness. An edit is a code patch (the code window's save): one hunk
 // replacing a known word, so the bytes that must not change are every byte outside it.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { afterAll, test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -18,7 +18,7 @@ import { toRecord } from '#dist/shared/core/record.js';
 
 const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-pageshapes-user-'));
 const harness = mainHarness(userData);
-test.after(() => {
+afterAll(() => {
   harness.dispose();
   fs.rmSync(userData, { recursive: true, force: true });
 });
@@ -41,7 +41,7 @@ async function patch(file: string, from: string, to: string): Promise<unknown> {
 test('CRLF line endings and the bytes around an edit are kept exactly', async (context) => {
   const original = '---\r\nconst a = 1;\r\n---\r\n<h1 class="x">Hi</h1>\r\n<p>Tail</p>\r\n';
   const built = buildProject({ ...base, 'src/pages/crlf.astro': original });
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   const file = path.join(built.root, 'src/pages/crlf.astro');
   const result = toRecord(await patch(file, 'Hi', 'Yo'));
   assert.equal(result?.['ok'], true, JSON.stringify(result));
@@ -51,7 +51,7 @@ test('CRLF line endings and the bytes around an edit are kept exactly', async (c
 test('a byte-order mark and its CRLF lines survive an edit', async (context) => {
   const original = '﻿---\r\n---\r\n<h1>Hi</h1>\r\n';
   const built = buildProject({ ...base, 'src/pages/bom.astro': original });
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   const file = path.join(built.root, 'src/pages/bom.astro');
   const result = toRecord(await patch(file, 'Hi', 'Yo'));
   assert.equal(result?.['ok'], true, JSON.stringify(result));
@@ -68,7 +68,7 @@ test('empty, binary and dangling pages read as results, never as crashes', async
     'src/pages/lone.md': '',
     'src/pages/gone.astro': { symlink: 'missing.astro' },
   });
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   for (const name of ['empty.astro', 'binary.astro', 'lone.md']) {
     const settled = await Promise.allSettled([harness.invoke('page:read', path.join(built.root, 'src/pages', name))]);
     const outcome = settled[0];
@@ -91,7 +91,7 @@ test('a read-only page refuses an edit with a specific failure and is left untou
   }
   const original = '<h1>Hi</h1>\n';
   const built = buildProject({ ...base, 'src/pages/locked.astro': { text: original, mode: 0o444 } });
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   const file = path.join(built.root, 'src/pages/locked.astro');
   const result = toRecord(await patch(file, 'Hi', 'Yo'));
   assert.equal(result?.['ok'], false, 'the edit is refused');
@@ -105,6 +105,6 @@ test('a page the process may not read is a failure, not an unhandled exception',
     return;
   }
   const built = buildProject({ ...base, 'src/pages/nope.astro': { text: '<p/>', mode: 0o000 } });
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   await assert.rejects(harness.invoke('page:read', path.join(built.root, 'src/pages/nope.astro')), /EACCES|permission/i);
 });

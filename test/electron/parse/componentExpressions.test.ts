@@ -3,7 +3,7 @@
 // native nodes and exact source spans, then round-trip and compile marked output.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { parsePage, parseTemplate, serializePage, serializePageMarked } from '#dist/electron/parse/astroParser.js';
 import { parsePageResult } from '#dist/shared/page/pageNode.js';
 import { LIMITS } from '#dist/shared/core/limits.js';

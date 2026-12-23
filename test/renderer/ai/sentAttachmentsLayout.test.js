@@ -3,7 +3,7 @@
 // the bubble's left padding edge, and a long label wraps inside the bubble instead of widening it.
 // Method: bundle the real UserMessage and the panel's real stylesheets with esbuild, load the page in Electron's
 // Chromium at each width with a decodable one-pixel JPEG thumbnail and a very long label, and read the layout back.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

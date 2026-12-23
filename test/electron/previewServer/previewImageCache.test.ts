@@ -7,7 +7,7 @@
 // it must leave alone. Then the config for the servers without the canvas's own is written into a temporary project
 // and loaded by Node, which proves it keeps the project's settings and plugins and loads the real plugin file.
 
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';

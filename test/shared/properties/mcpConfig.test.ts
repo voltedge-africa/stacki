@@ -4,7 +4,7 @@
 // servers that hold literal secrets and search the result for them; check the reference helpers and the
 // name suggestions on a table; exercise every bound at, and one past, its limit.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   MCP_LIMITS,
   isMcpReference,

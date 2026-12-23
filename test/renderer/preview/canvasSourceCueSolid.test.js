@@ -2,7 +2,7 @@
 // page, and a translucent fill let the button and words under it show through.
 // Method: read the stylesheet's rules for the chip and its parts and check that every color is
 // a solid hex value and that no opacity, alpha color or mix with transparent is used.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { repoPath } = require('../../helpers/sources.js');

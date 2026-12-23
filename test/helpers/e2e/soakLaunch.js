@@ -39,7 +39,7 @@ const SITE_COPY_SKIP = new Set(['node_modules', '.astro', 'dist', '.stacki']);
 const REMOVE_ATTEMPTS_MAX = 8;
 const REMOVE_RETRY_MS = 250;
 const CLONE_TIMEOUT_MS = 180000;
-const RENDERER_TREE = Object.freeze(['src', 'shared', 'index.html', 'vite.config.mjs', 'tsconfig.json', 'scripts/build/rendererCsp.mts']);
+const RENDERER_TREE = Object.freeze(['src', 'shared', 'index.html', 'vite.config.mts', 'tsconfig.json', 'scripts/build/rendererCsp.mts']);
 const ARCHIVE_BYTES_MAX = 512 * 1024 * 1024;
 const SIGNAL_EXIT_CODE = 130;
 const RENDERER_CACHE_NAME = 'vite-cache';
@@ -142,7 +142,7 @@ async function startRendererServer(root, runDirectory, { preTransformRequests })
   // eslint-disable-next-line stacki/no-null -- Vite's documented value for "no file watcher".
   const noWatcher = null;
   const server = await createServer({
-    configFile: path.join(root, 'vite.config.mjs'),
+    configFile: path.join(root, 'vite.config.mts'),
     root,
     cacheDir: cacheDirectory,
     logLevel: 'warn',

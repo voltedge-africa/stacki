@@ -6,7 +6,7 @@
 // Methodology: synthetic 16 kHz PCM built from tones (speech), low noise (a room) and zeros (silence),
 // measured through the pure functions and the SpeechBuffer, including the bounds and invalid input.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { samplesOf } from '#dist/shared/properties/voice/dictationLimits.js';
 import {
   FRAME_SAMPLES,

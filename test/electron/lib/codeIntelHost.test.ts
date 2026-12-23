@@ -3,7 +3,7 @@
 // ignores answers that do not parse or pair, and stops on project change, idleness and quit.
 // Method: a stand-in child and a hand-driven clock; every question's answer is awaited.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { createIntelHost, type IntelChild } from '#dist/electron/lib/codeIntel/host.js';
 import { intelligenceProcess, type ForkedProcess } from '#dist/electron/lib/codeIntel/utilityChild.js';
 import { parseServiceMessage } from '#dist/electron/lib/codeIntel/messages.js';

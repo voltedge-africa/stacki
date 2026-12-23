@@ -6,7 +6,7 @@
 // builders' output parses back; the stylesheet text is pinned; the thumb math is checked at the edges and read
 // backwards; violated preconditions throw with their message pinned.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   CANVAS_SCROLLBAR_CSS,
   CANVAS_SCROLLBAR_LIMITS,

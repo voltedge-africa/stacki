@@ -15,7 +15,7 @@
 // for direction matching, loose queries and the bound. No pointer, no timing; the CSS is
 // read from the stylesheet.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { mountStylePanel, press, key } = require('../../helpers/stylePanelHarness.js');
@@ -74,7 +74,7 @@ function readList() {
 
 test('a flat list: Base, section labels with their queries widest first, an Other section, Add query at the foot', async (context) => {
   const panel = await mountStylePanel(FIXTURE);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await panel.user('open the context dropdown', () => press(panel, trigger(panel)));
   assert.ok(list(), 'the list opened');
   assert.deepEqual(readList(), [
@@ -99,7 +99,7 @@ test('a flat list: Base, section labels with their queries widest first, an Othe
 
 test('queries that are not about width are a plain Other section: always shown, one line each, selectors beneath', async (context) => {
   const panel = await mountStylePanel(FIXTURE);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await panel.user('open', () => press(panel, trigger(panel)));
   const entries = readList();
   const at = entries.findIndex((entry) => entry.heading === 'Other');
@@ -122,7 +122,7 @@ test('queries that are not about width are a plain Other section: always shown, 
 
 test("a width query is named for the project breakpoint whose boundary it is, on either side, with that breakpoint's icon", async (context) => {
   const panel = await mountStylePanel(BREAKPOINT_FIXTURE);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await panel.user('open the context dropdown', () => press(panel, trigger(panel)));
   const entries = readList().filter((entry) => entry.row !== undefined);
   assert.deepEqual(entries.slice(0, 6), [
@@ -146,7 +146,7 @@ test("a width query is named for the project breakpoint whose boundary it is, on
 
 test('a mobile-first project with the default breakpoints shows Laptop, Tablet and Phone with their icons, and the trigger shows the icon and the condition', async (context) => {
   const panel = await mountStylePanel(FIXTURE);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await panel.user('open the context dropdown', () => press(panel, trigger(panel)));
   const icons = ['64rem', '48rem', '30rem'].map(
     (value) =>
@@ -165,7 +165,7 @@ test('a mobile-first project with the default breakpoints shows Laptop, Tablet a
 
 test('arrow keys run across the sections, skipping the section labels, and the trigger is one line naming its source', async (context) => {
   const panel = await mountStylePanel(FIXTURE);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await panel.user('open the context dropdown', () => press(panel, trigger(panel)));
   const seen = [];
   for (let step = 0; step < 5; step += 1) {
@@ -189,7 +189,7 @@ test('arrow keys run across the sections, skipping the section labels, and the t
 
 test('every row ends in the same column, a dot says what it means, a cut label titles itself, and the list is capped', async (context) => {
   const panel = await mountStylePanel(FIXTURE);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await panel.user('open the context dropdown', () => press(panel, trigger(panel)));
   for (const row of list().querySelectorAll('[role="option"]')) {
     assert.ok(row.querySelector(':scope > .u-select-check'), `the check and pencil column ends every row: ${text(row)}`);
@@ -287,7 +287,7 @@ test('ordering and naming rules: direction and boundary must both match; ties ke
 
 test('the open list is positioned once on open; hovering rows and re-rendering never write its scroll position', async (context) => {
   const panel = await mountStylePanel(FIXTURE);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   const proto = panel.window.Element.prototype;
   const original = Object.getOwnPropertyDescriptor(proto, 'scrollTop');
   let writes = 0;
@@ -299,7 +299,7 @@ test('the open list is positioned once on open; hovering rows and re-rendering n
       original?.set?.call(this, value);
     },
   });
-  context.after(() => (original ? Object.defineProperty(proto, 'scrollTop', original) : delete proto.scrollTop));
+  context.onTestFinished(() => (original ? Object.defineProperty(proto, 'scrollTop', original) : delete proto.scrollTop));
   await panel.user('open the context dropdown', () => press(panel, trigger(panel)));
   const opened = writes;
   assert.ok(opened <= 1, `at most one positioning write on open (${opened})`);

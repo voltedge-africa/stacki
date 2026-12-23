@@ -10,7 +10,8 @@
 // lands is read from the writes the host got: the attribute's, or the stylesheet's. Dispatched events
 // only; fixtures only.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
+const { subtest } = require('../../helpers/subtest.js');
 const assert = require('node:assert/strict');
 const { mountStylePanel, recordFrames, press } = require('../../helpers/stylePanelHarness.js');
 
@@ -33,7 +34,7 @@ async function mount(context, inlineDefault) {
   const panel = await mountStylePanel(FIXTURE);
   globalThis.Window = panel.window.Window;
   const inlineWrites = [];
-  context.after(() => {
+  context.onTestFinished(() => {
     panel.inlineDefault('selector');
     panel.unmount();
   });
@@ -107,8 +108,8 @@ test('Design mode: answers that land late and out of order never select a class 
 
 test('a class the picked element gains selects nothing beside the attribute, in Design mode and the editor', async (context) => {
   for (const mode of ['inline', 'selector']) {
-    await context.test(mode, async (inner) => {
-      const { panel } = await mount(inner, mode);
+    await subtest(mode, async () => {
+      const { panel } = await mount(context, mode);
       if (mode === 'selector') {
         await step(panel, 'pick the chip', () => press(panel, inlineChip(panel)));
       }

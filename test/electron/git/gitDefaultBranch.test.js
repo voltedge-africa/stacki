@@ -3,7 +3,7 @@
 // the trunk. Branch names are data: a name that looks like shell syntax comes back whole and runs nothing.
 // Methodology: real throwaway repositories and the real git, with origin/HEAD set by hand (no network needed). Negative space: no
 // origin/HEAD, a remote that is not called origin, an over-long name, an empty name, and a hostile name.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -26,7 +26,7 @@ const git = (cwd, args) =>
 
 async function repo(context) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-default-branch-'));
-  context.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(directory, { recursive: true, force: true }));
   await git(directory, ['init', '-q', '-b', 'main', '.']);
   return directory;
 }

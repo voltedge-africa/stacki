@@ -12,7 +12,7 @@
 // client installs them, and a stand-in for the demo's link guard after them. The
 // built preload runs in a second jsdom frame to check its navigation reports.
 // The Desktop switcher rules (src/app/model/previewPage.ts) are pure.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const Module = require('node:module');
 const { JSDOM } = require('jsdom');

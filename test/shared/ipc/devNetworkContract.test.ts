@@ -7,7 +7,7 @@
 // range, a list past its bound, an unknown failure code, null where a value belongs), and the phone URL
 // builder with its routes and the key, including the routes that must not move the host.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   DEV_NETWORK_LIMITS,
   isIPv4Address,

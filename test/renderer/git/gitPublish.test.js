@@ -2,7 +2,7 @@
 // deferred IPC. The project path must reach the contract, and an obsolete project
 // or unmounted dialog must never receive a stale authentication result.
 const { toastMessages } = require('../../helpers/toastCapture');
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

@@ -4,7 +4,7 @@
 // without offering a switch; a turn with no file edits shows nothing; nothing throws.
 // Method: reduce real chat events into the real view, mount the real note in jsdom against a fake
 // preload that records every setPreference call, click as a person would.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { loadTranscript } = require('../../helpers/aiTranscriptDom.js');
 
@@ -56,7 +56,7 @@ const saved = (enabled) => ({
 test('off: one quiet line, and Turn on flips the setting at once', async (context) => {
   const calls = fakePreferences(() => saved(true));
   const { container, root } = await mount('off');
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assert.match(container.textContent, /Snapshots are off/);
   const turnOn = [...container.querySelectorAll('button')].find((button) => button.textContent.trim() === 'Turn on');
   assert.ok(turnOn, 'a Turn on button');
@@ -71,7 +71,7 @@ test('off: one quiet line, and Turn on flips the setting at once', async (contex
 test('a failed save says so and keeps the button', async (context) => {
   fakePreferences(() => ({ ...saved(false), saved: false }));
   const { container, root } = await mount('off');
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   const turnOn = container.querySelector('button');
   await act(async () => {
     turnOn.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
@@ -88,7 +88,7 @@ test('a bridge that throws does not crash the note', async (context) => {
     },
   };
   const { container, root } = await mount('off');
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   await act(async () => {
     container.querySelector('button').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -99,7 +99,7 @@ test('a bridge that throws does not crash the note', async (context) => {
 test('unavailable: the line names the failure and offers no switch', async (context) => {
   fakePreferences(() => saved(true));
   const { container, root } = await mount('unavailable');
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assert.match(container.textContent, /could not be captured/);
   assert.equal(container.querySelectorAll('button').length, 0);
 });

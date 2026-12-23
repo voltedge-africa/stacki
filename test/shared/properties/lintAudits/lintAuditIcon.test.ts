@@ -4,7 +4,7 @@
 // Stylelint's standard rules and Lighthouse 13 audit ids with the icon each must get; every recommended audit Stacki
 // ships must resolve by a word, not by the fallback; substring traps; and totality: any string in, a panel icon out.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { chooseLintAuditIcon, lintAuditIcon, lintNameWords } from '#dist/shared/properties/lintAudits/lintAuditIcon.js';
 import { LINT_AUDIT_ICONS } from '#dist/shared/properties/lintAudits/lintAuditsTypes.js';
 import { RECOMMENDED_AUDITS } from '#dist/shared/properties/lintAudits/lintRecommended.js';

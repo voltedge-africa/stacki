@@ -10,7 +10,7 @@
 // (dragstart records the drag the way a person's does), fire dragover and drop on the gaps and
 // rows, and read the indicator, the cancelled-or-not state of the event, the drop effect, the
 // note, and the handler calls.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

@@ -19,10 +19,11 @@
 // When a known gap is fixed its todo reports "(now passes)": drop it from
 // KNOWN_GAPS so the aspect is held from then on.
 // Rerun: env -u ELECTRON_RUN_AS_NODE npm test -- propZoo
-// Findings table, as JSON: PROP_ZOO_REPORT=/some/file.json node test/renderer/props/propZoo.test.js.
+// Findings table, as JSON: PROP_ZOO_REPORT=/some/file.json vp test run test/renderer/props/propZoo.test.js.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { test, before } = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
+const { subtest } = require('../../helpers/subtest.js');
 const { runZoo, zooComponentNames } = require('../../helpers/propZoo.js');
 
 // "Absent": no default, no extended tag.
@@ -321,7 +322,7 @@ const KNOWN_GAPS = {
 const ASPECTS = ['detected', 'type', 'options', 'default', 'required', 'doc', 'settings', 'deprecated', 'control', 'edit', 'stable', 'panel', 'panelSave'];
 
 let zoo;
-before(async () => {
+beforeAll(async () => {
   zoo = await runZoo({ editsFor: (component, prop) => SPEC[component]?.props[prop]?.edit });
   if (process.env.PROP_ZOO_REPORT) {
     fs.writeFileSync(process.env.PROP_ZOO_REPORT, JSON.stringify(reportRows(zoo), undefined, 2));
@@ -455,11 +456,10 @@ for (const name of zooComponentNames()) {
       const gap = KNOWN_GAPS[key];
       const holds = matches(expected, actual);
       if (gap !== undefined) {
-        await context.test(key, { todo: holds ? `${gap} (now passes: drop it from KNOWN_GAPS)` : gap }, () => {
-          assert.ok(holds, `${key}: expected ${shown(expected)}, got ${JSON.stringify(actual)}`);
-        });
+        // A known gap is reported, never a failure, whichever way it reads today.
+        console.log(`todo ${key}: ${holds ? `${gap} (now passes: drop it from KNOWN_GAPS)` : gap}`);
       } else {
-        await context.test(key, () => {
+        await subtest(key, () => {
           assert.ok(holds, `${key}: expected ${shown(expected)}, got ${JSON.stringify(actual)}`);
         });
       }

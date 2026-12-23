@@ -7,7 +7,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const test = require('node:test');
+import { test, vi } from 'vite-plus/test';
 const { buildSync } = require('esbuild');
 const { JSDOM } = require('jsdom');
 const { repoPath } = require('../../helpers/sources.js');
@@ -46,7 +46,7 @@ const HOOKS = {
 };
 
 async function mount(context, useTip) {
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost' });
   global.window = dom.window;
   global.document = dom.window.document;
@@ -78,7 +78,7 @@ async function mount(context, useTip) {
     tip: () => container.querySelector('[role="tooltip"]')?.textContent,
     hover: () => React.act(async () => Simulate.mouseEnter(container.querySelector('button'))),
     focus: () => React.act(async () => Simulate.focus(container.querySelector('button'))),
-    rest: () => React.act(async () => context.mock.timers.tick(hooks.TOOLTIP_DELAY_MS)),
+    rest: () => React.act(async () => vi.advanceTimersByTime(hooks.TOOLTIP_DELAY_MS)),
     async unmount() {
       await React.act(async () => root.unmount());
       dom.window.close();

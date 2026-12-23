@@ -19,7 +19,7 @@
 
 const assert = require('node:assert/strict');
 const { assertSameElement } = require('../../helpers/domIdentity.js');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -107,7 +107,7 @@ async function project(context, source = COMPONENT) {
   fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');
   const { mainHarness } = await import('../../helpers/mainHarness.ts');
   const harness = mainHarness(path.join(root, 'user'));
-  context.after(() => {
+  context.onTestFinished(() => {
     harness.dispose();
     fs.rmSync(root, { recursive: true, force: true });
   });

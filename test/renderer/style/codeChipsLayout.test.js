@@ -1,7 +1,7 @@
 // The popups a code chip opens are the Style panel's compact editors, anchored under the chip, and a
 // layered property's chip opens the panel's whole list.
 //
-//   node test/renderer/style/codeChipsLayout.test.js
+//   vp test run test/renderer/style/codeChipsLayout.test.js
 //
 // Goal: a gradient (or any chip's) popup is as narrow as the panel's own, starts at the chip and stays
 // in the window; a create chip opens its editor and writes nothing until it is used; a transition's
@@ -17,7 +17,7 @@
 // editor's bounds are read from the stylesheets that set them, since jsdom applies no CSS; a Chromium
 // check of the same bounds is codeChipsEasingBounds in test/electron when a display is available.
 
-const { test, before } = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -101,7 +101,7 @@ const { act } = React;
 const { createRoot } = require('react-dom/client');
 
 let surfaces;
-before(async () => {
+beforeAll(async () => {
   const output = repoPath('node_modules/.stacki-test/code-chips-layout.cjs');
   fs.mkdirSync(path.dirname(output), { recursive: true });
   await build({

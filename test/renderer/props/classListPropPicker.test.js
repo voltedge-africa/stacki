@@ -14,7 +14,7 @@
 // text, then the step's inverses are sent as undo sends them.
 
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -105,7 +105,7 @@ async function project(context) {
   fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');
   const { mainHarness } = await import('../../helpers/mainHarness.ts');
   const harness = mainHarness(path.join(root, 'user'));
-  context.after(() => {
+  context.onTestFinished(() => {
     harness.dispose();
     fs.rmSync(root, { recursive: true, force: true });
   });

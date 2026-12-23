@@ -3,7 +3,7 @@
 // Method: the pure trailing-break rule over node shapes (deleted last line, blank text after a break, breaks inside
 // the closing markup, blank lines in the middle kept); then the field's own Enter in JSDOM over real markup, the caret
 // placed where a person's would be, reading the DOM and the caret after.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

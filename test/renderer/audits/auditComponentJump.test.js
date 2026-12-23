@@ -6,7 +6,7 @@
 // (src/app/shell/DesktopAudits.tsx) as a finding click does. Each file read is held and answered by the test, which
 // tells what the editor opened. The back arrow is the title bar's real `.comp-back` button, clicked in the DOM.
 // A finding on a page, clicked from inside a component, is checked to leave the component context entirely.
-const test = require('node:test');
+import { afterAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -29,7 +29,7 @@ const pageState = (label) => {
 const recorder = (name) => `export default function Stub(props) { globalThis.__panels[${jsLiteral(name)}] = props; return null; }`;
 
 // A failed assertion skips the unmount, leaving the App's timers alive; exit regardless once the tests are done.
-test.after(() => {
+afterAll(() => {
   setTimeout(() => process.exit(), 2000).unref();
 });
 

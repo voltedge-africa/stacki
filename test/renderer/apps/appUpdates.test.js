@@ -6,7 +6,7 @@
 // and never offers an update, whatever its lock entry holds. The waiting set follows update checks:
 // a held update waits like an available one, an installed one no longer does.
 // Method: the pure functions of src/features/apps/appUpdates.tsx over hand-made lock entries.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

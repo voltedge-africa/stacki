@@ -6,7 +6,7 @@
 // a code block) are kept as written, byte for byte, even beside an edit.
 // Method: the reader, the writer and the editor's HTML projection are bundled and run in a JSDOM document. An "edit"
 // changes the DOM as the editor would; the result is compared byte for byte, over valid and invalid input.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

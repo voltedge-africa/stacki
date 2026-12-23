@@ -5,7 +5,7 @@
 // the built parser and checked against its spans, its serialization, and the
 // output of both Astro compilers.
 
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { parsePage, serializePage, serializePageMarked } = require('#dist/electron/parse/astroParser.js');
 

@@ -13,7 +13,7 @@ const childProcess = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { after, test } = require('node:test');
+import { afterAll, test } from 'vite-plus/test';
 const soak = require('../../helpers/e2e/soakProcesses.js');
 const { repoPath } = require('../../helpers/sources.js');
 
@@ -26,7 +26,8 @@ const spawned = [];
 // The real-process tests spawn, list and kill processes through PowerShell and taskkill on
 // Windows, which GitHub's Windows runners make slow and racy; the soak itself is opt-in, so
 // there they skip with a message and the parsing tests still run.
-const REAL_PROCESSES = process.platform === 'win32' ? { skip: 'real-process reaping is checked on macOS and Linux; Windows runners make it racy' } : {};
+// Skipped when it cannot run: real-process reaping is checked on macOS and Linux; Windows runners make it racy.
+const REAL_PROCESSES = process.platform === 'win32' ? { skip: true } : {};
 
 function alive(pid) {
   try {
@@ -74,7 +75,7 @@ function deadPid() {
   return pid;
 }
 
-after(() => {
+afterAll(() => {
   fs.rmSync(WITHIN, { recursive: true, force: true });
   for (const pid of spawned) {
     try {

@@ -1,7 +1,7 @@
 // Goal: the converted ContentView still loads, edits, validates, and saves a
 // schema-backed entry. Methodology: bundle the real TSX panel, mount it in
 // jsdom behind a scripted preload bridge, edit one field, and inspect payloads.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

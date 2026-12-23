@@ -7,7 +7,7 @@
 // lapsed entry in the repository fails this suite as well as the gate.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { judgeQuarantine, PROTECTED_SUITE_PATTERN, QUARANTINE_LIMITS } from '#dist/scripts/gate/quarantine.js';
 
 const SUITES = new Set(['renderer/apps/appUiKitElements', 'electron/documents/atomicWrite', 'renderer/style/popoverLifetime']);

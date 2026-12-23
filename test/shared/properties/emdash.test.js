@@ -4,7 +4,7 @@
 // unsupported and never bound, and the project result that crosses to the renderer round-trips or is refused.
 // Method: each known-good shape (the real schema export and seed layouts) and each known-bad one, directly on the
 // parsers; the binding table is checked against every field type EmDash defines so a new type cannot go unmapped.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const emdash = require('#dist/shared/properties/emdash.js');
 

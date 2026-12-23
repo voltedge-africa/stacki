@@ -10,7 +10,7 @@
 // clipboard events and writes are driven by hand; the writer's own save delay
 // is waited on by polling for the write it sends, never a fixed pause.
 const { toastMessages } = require('../../helpers/toastCapture');
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

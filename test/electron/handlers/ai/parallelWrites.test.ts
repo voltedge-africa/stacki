@@ -5,7 +5,7 @@
 // disk), two replies overlapped by hand in each order that matters, then undo asked for and the disk read.
 import assert from 'node:assert/strict';
 import * as path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { ChangeLedger, parseLedgerTurns, serializeLedger } from '#dist/electron/handlers/ai/changeLedger.js';
 import { ParallelWrites } from '#dist/electron/handlers/ai/parallelWrites.js';
 import { toTurnId } from '#dist/shared/properties/ai/chatModel.js';

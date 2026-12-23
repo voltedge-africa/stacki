@@ -13,7 +13,7 @@
 // config decides.
 // Method: bundle the model with esbuild and call it on exact cases, valid and invalid, with the real English
 // translator (shared/core/i18n/catalog.ts) so plurals and placeholders are filled as the app fills them.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

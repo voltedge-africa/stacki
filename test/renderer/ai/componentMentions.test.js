@@ -11,7 +11,7 @@
 // React in jsdom (as in composerInput.test.js: Range geometry faked, keys dispatched to the editor);
 // the store runs in the same bundle against a fake preload that records every call, so the
 // component list the shell hands over is the one the composer and the send check both read.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

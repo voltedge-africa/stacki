@@ -3,7 +3,7 @@
 // boundary, hold each import promise, and drive the rail and editor callbacks.
 // Only loaded panel bodies are stubbed; import timing and Suspense remain real.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

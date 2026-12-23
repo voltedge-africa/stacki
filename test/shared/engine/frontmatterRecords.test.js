@@ -11,7 +11,7 @@
 // The negative space covers mixed lists, spreads, shorthands and top-level code, which must stay code.
 
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const load = require('../../helpers/rendererModule');
 const { parsePage } = require('#dist/electron/parse/astroParser.js');
 

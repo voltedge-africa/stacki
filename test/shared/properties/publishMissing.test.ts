@@ -3,7 +3,7 @@
 // Method: one case per field and provider, the all-filled case, the order when several are empty, then the
 // parser's own error on an empty identifier as the negative space (the two channels stay separate).
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { DEFAULT_PUBLISH_CONFIG, parsePublishConfig } from '#dist/shared/properties/publishConfig.js';
 import { findMissingPublishField } from '#dist/shared/properties/publishMissing.js';
 

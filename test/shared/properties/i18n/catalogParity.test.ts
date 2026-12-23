@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { parseCatalog, parseMessage, placeholderSet, templatesOf } from '#dist/shared/core/i18n/catalog.js';
 import { parseRichTemplate } from '#dist/shared/core/i18n/richText.js';
 import { LOCALE_INFO, LOCALES } from '#dist/shared/core/i18n/locales.js';
@@ -34,7 +34,7 @@ function namespacesOf(directory: string): readonly string[] {
 }
 
 async function loadNamespace(locale: (typeof LOCALES)[number], namespace: string): Promise<Messages> {
-  const loaded: unknown = await import(`#dist/shared/properties/i18n/messages/${directoryOf(locale)}/${namespace}.js`);
+  const loaded: unknown = await import(/* @vite-ignore */ `#dist/shared/properties/i18n/messages/${directoryOf(locale)}/${namespace}.js`);
   assert.ok(typeof loaded === 'object' && loaded !== null && 'messages' in loaded, `${locale}/${namespace} exports messages`);
   const messages: unknown = loaded.messages;
   assert.ok(typeof messages === 'object' && messages !== null, `${locale}/${namespace} messages is an object`);
@@ -42,7 +42,7 @@ async function loadNamespace(locale: (typeof LOCALES)[number], namespace: string
 }
 
 async function loadIndex(locale: (typeof LOCALES)[number]): Promise<Messages> {
-  const loaded: unknown = await import(`#dist/shared/properties/i18n/messages/${directoryOf(locale)}/index.js`);
+  const loaded: unknown = await import(/* @vite-ignore */ `#dist/shared/properties/i18n/messages/${directoryOf(locale)}/index.js`);
   assert.ok(typeof loaded === 'object' && loaded !== null && 'messages' in loaded, `${locale} index exports messages`);
   const messages: unknown = loaded.messages;
   assert.ok(typeof messages === 'object' && messages !== null, `${locale} index messages is an object`);

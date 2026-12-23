@@ -8,7 +8,7 @@
 // auto`: every step must still be an instant scroll of its own, so the site's setting
 // cannot turn the glide into a jump or a second animation.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');
 const { landingTop, boxComfortable, glideDurationMs, glidePosition, SCROLL_MARGIN } = loadRenderer('electron/preload/frameRevealMath.ts');

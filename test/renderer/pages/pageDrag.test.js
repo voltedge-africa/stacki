@@ -2,7 +2,7 @@
 // Method: mount the real page tree and ordering hook, dispatch native drag events, and verify
 // saved order, invalid payload rejection, cancellation, and move-into-folder event isolation.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const esbuild = require('esbuild');

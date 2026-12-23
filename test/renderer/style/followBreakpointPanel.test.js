@@ -7,7 +7,7 @@
 // `canvasWidthPx` prop; the first style is typed into the Gap field. Writes are the harness's recorded
 // stylesheet writes; events are dispatched, nothing is timed, and the project path is fake and unique per test.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { mountStylePanel, press } = require('../../helpers/stylePanelHarness.js');
 
@@ -37,7 +37,7 @@ const resizeTo = (panel, widthPx) => panel.data(`canvas ${widthPx}px`, () => pan
 
 test('following shows the canvas breakpoint as the empty target and writes nothing', async (context) => {
   const panel = await mount(GRID, 700);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   assert.match(shown(panel), /< 48rem/, 'Tablet: the target, not Base');
   await resizeTo(panel, 1000);
   assert.match(shown(panel), /< 64rem/, 'Laptop');
@@ -52,7 +52,7 @@ test('following shows the canvas breakpoint as the empty target and writes nothi
 
 test('held at Base, the canvas breakpoint is ignored', async (context) => {
   const panel = await mount(GRID, 1440);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   assert.equal(shown(panel), 'Base');
   pin(panel).dispatchEvent(new panel.window.MouseEvent('click', { bubbles: true }));
   await panel.settle();
@@ -65,7 +65,7 @@ test('held at Base, the canvas breakpoint is ignored', async (context) => {
 
 test('a mobile-first component keeps Base at the smallest width', async (context) => {
   const panel = await mount('.grid { gap: 1rem; @media (width >= 48rem) { gap: 2rem; } }', 400);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   assert.equal(shown(panel), 'Base');
   await resizeTo(panel, 1000);
   assert.match(shown(panel), /≥ 48rem/);
@@ -74,7 +74,7 @@ test('a mobile-first component keeps Base at the smallest width', async (context
 
 test('the first style written at that breakpoint creates the media block after the existing rules, once', async (context) => {
   const panel = await mount(GRID, 700);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   assert.match(shown(panel), /< 48rem/);
   const input = [...panel.container.querySelectorAll('input')].find((candidate) => /gap/i.test(candidate.closest('.embed-editor_size-row')?.textContent ?? ''));
   assert.ok(input, 'the Gap field is drawn');
@@ -111,7 +111,7 @@ test('held, choosing Base changes only the target and never the canvas; followin
   const canvasRequests = [];
   panel.rerender({ onCanvasWidth: (width) => canvasRequests.push(width), onDesktopCanvas: () => canvasRequests.push('desktop') });
   await panel.settle();
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   assert.match(shown(panel), /< 30rem/, 'following at Phone');
   pin(panel).dispatchEvent(new panel.window.MouseEvent('click', { bubbles: true }));
   await panel.settle();
@@ -133,7 +133,7 @@ test('while following, choosing Base moves the canvas to where Base is the layer
   const canvasRequests = [];
   panel.rerender({ onCanvasWidth: (width) => canvasRequests.push(width), onDesktopCanvas: () => canvasRequests.push('desktop') });
   await panel.settle();
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await panel.user('open the list', () => press(panel, trigger(panel)));
   const base = [...document.querySelectorAll('.embed-editor_context-select [role="option"]')].find((option) => text(option).startsWith('Base'));
   await panel.user('choose Base', () => press(panel, base));

@@ -18,7 +18,7 @@ import { PassThrough } from 'node:stream';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { AgentHost } from '#dist/electron/handlers/ai/agentHost.js';
 import { AgentSetup, readClaudeStatus, readClaudeTokenCheck, type SessionPermit, type SessionVerdict } from '#dist/electron/handlers/ai/agentSetup.js';
 import { ChatStore } from '#dist/electron/handlers/ai/chatStore.js';
@@ -38,7 +38,8 @@ import { parseSetupState, type SetupState } from '#dist/shared/ipc/aiChat.js';
 import { parseClaudeSessionSignal, type ClaudeBillingSignal } from '#dist/shared/properties/ai/claudeBilling.js';
 import { waitFor } from '../../../helpers/waitFor.js';
 
-const posix = { skip: process.platform === 'win32' ? 'the fake CLI is a /bin/sh script' : false };
+// Skipped on Windows: the fake CLI is a /bin/sh script.
+const posix = { skip: process.platform === 'win32' };
 const KEY = 'sk-ant-api03-made-up-for-this-test';
 /** The person's own key, as the opt-in holds it: parsed, made up for this test. */
 const OWN_KEY = 'sk-ant-api03-the-persons-own-made-up-key';
@@ -47,12 +48,12 @@ const parsedKey = (): ClaudeApiKey => {
   assert.ok(parsed.ok);
   return parsed.value;
 };
-const FAKE_ADAPTER = path.resolve('test/fixtures/ai/fakeAdapter.mjs');
+const FAKE_ADAPTER = path.resolve('test/fixtures/ai/fakeAdapter.mts');
 /** As an app launched from a terminal that sets up every other route would hand it over. */
 const EVERY_ROUTE: Readonly<Record<string, string>> = Object.fromEntries(CLAUDE_BLOCKED_VARIABLES.map((name) => [name, KEY]));
 const SIGN_IN_ARGS = ['--settings', JSON.stringify(CLAUDE_SUBSCRIPTION_SETTINGS), 'auth', 'login', '--claudeai'];
 
-type Context = { after: (run: () => void) => void };
+type Context = { onTestFinished: (run: () => void) => void };
 
 const status = (fields: Readonly<Record<string, unknown>>) => JSON.stringify({ loggedIn: true, apiProvider: 'firstParty', ...fields });
 const subscription = (plan: string) => status({ authMethod: 'claude.ai', subscriptionType: plan });
@@ -86,7 +87,7 @@ const TOKENS = {
 function world(context: Context) {
   const bin = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-subscription-only-')));
   // A stand-in CLI may still be exiting: removal retries a bounded number of times (docs/release-runbook.md).
-  context.after(() => fs.rmSync(bin, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
+  context.onTestFinished(() => fs.rmSync(bin, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
   const calls = path.join(bin, 'calls');
   const file = (name: string) => path.join(bin, name);
   // Which blocked variables reached a run, by name: none may.
@@ -153,7 +154,7 @@ function world(context: Context) {
       };
     },
   });
-  context.after(() => setup.stopAll());
+  context.onTestFinished(() => setup.stopAll());
   return { bin, set, runs: () => lines('calls'), asked: () => lines('asked'), states, setup, clock, terminals, signInExit, environment, billing };
 }
 
@@ -387,7 +388,7 @@ function hostWorld(context: Context, permit: () => Promise<SessionPermit>, sessi
         return child;
       },
     });
-    context.after(() => host.stopAll());
+    context.onTestFinished(() => host.stopAll());
     return host;
   };
   const chat = () => {

@@ -2,7 +2,7 @@
 // Methodology: use the real App, parser, and disk-edit pipeline for all eight
 // presets, verify their imports and nested values, and undo each insertion back
 // to the original page bytes. Pure cases cover partial libraries and aliases.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -25,7 +25,7 @@ const PAGE = '<main><!-- Preserve this existing content. --></main>\n';
 
 function fixture(context) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-instance-defaults-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'src/components'), { recursive: true });
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   const file = path.join(root, 'src/pages/index.astro');
@@ -98,7 +98,7 @@ test('instance defaults and imports save and undo together', async (context) => 
   const setup = fixture(context);
   const originals = setup.components.map((component) => fs.readFileSync(component.path, 'utf8'));
   const app = await mountApp(setup.root, { scan: setup.scan }, 'component-instances');
-  context.after(app.unmount);
+  context.onTestFinished(app.unmount);
   const palette = [...document.querySelectorAll('.rail-btn')].find((button) => String(button.getAttribute('aria-label')).startsWith('Components'));
   assert.ok(palette);
   await app.act(async () => {
@@ -219,7 +219,7 @@ test('project recipes preserve literal text and one-step undo', async (context) 
     }),
   );
   const app = await mountApp(setup.root, { scan: setup.scan }, 'project-component-defaults');
-  context.after(app.unmount);
+  context.onTestFinished(app.unmount);
   const palette = [...document.querySelectorAll('.rail-btn')].find((button) => String(button.getAttribute('aria-label')).startsWith('Components'));
   assert.ok(palette);
   await app.act(async () => {

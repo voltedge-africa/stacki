@@ -2,7 +2,7 @@
 // selected file flushes edits to their original owner. Old reads and completed
 // saves must not replace the newly selected collection or leak subscriptions.
 const { toastMessages } = require('../../helpers/toastCapture');
-const test = require('node:test');
+import { afterAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -143,4 +143,4 @@ test('obsolete reads cannot replace the selected ' + 'collection and unreadable 
   }
 });
 
-test.after(() => dom.window.close());
+afterAll(() => dom.window.close());

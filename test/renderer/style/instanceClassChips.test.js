@@ -11,7 +11,7 @@
 // built; the write target from instanceSourceKey and embedWriteTarget over
 // documents parsed from real `.astro` text. Valid and invalid shapes both: no
 // instance outside a component, no page block that is scoped.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

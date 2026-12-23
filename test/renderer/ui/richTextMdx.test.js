@@ -6,7 +6,7 @@
 // Method: the reader, writer and editor projection are bundled and run in a JSDOM document, as markdownRichText.test.js
 // does; the source model (mdxComponentSource.ts), the card's typed-editor rules (MdxComponentCard.tsx) and the
 // Dropdown's ranking are run directly. Each case pins the bytes written, and the negative space: what must not change.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

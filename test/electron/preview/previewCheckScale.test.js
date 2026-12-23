@@ -10,7 +10,7 @@
 // and the longest event-loop block must stay under the bound (the files are
 // hashed a chunk at a time). Then change one byte of the huge file and the
 // verdict must name it, and remove a component and it must be missing.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -36,7 +36,7 @@ function renderOf(project, files) {
 
 test('a huge page and thousands of components are judged without stalling the loop', async (context) => {
   const project = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-check-scale-'));
-  context.after(() => fs.rmSync(project, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(project, { recursive: true, force: true }));
   fs.mkdirSync(path.join(project, 'src', 'pages'), { recursive: true });
   fs.mkdirSync(path.join(project, 'src', 'components'), { recursive: true });
   const row = '<li class="row">A line of the page, long enough to look like markup.</li>\n';

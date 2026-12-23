@@ -14,7 +14,7 @@
 // (This frame, or All frames at the selected box's depth), its writes, the orange and blue labels, Layout on every box,
 // and no frame settings for the component itself are driven through the same exports.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');
@@ -205,7 +205,7 @@ test('a selection change reaches Frame settings in the same commit, with no elem
   }
   const host = document.getElementById('root');
   const root = createRoot(host);
-  context.after(() => act(async () => root.unmount()));
+  context.onTestFinished(() => act(async () => root.unmount()));
   await act(async () => root.render(React.createElement(Harness)));
   const removed = [];
   const observer = new MutationObserver((records) =>
@@ -280,7 +280,7 @@ test('Fixed at All frames writes from the drawn size, and frames that differ are
   const host = document.createElement('div');
   document.body.append(host);
   const root = createRoot(host);
-  context.after(() => act(async () => root.unmount()));
+  context.onTestFinished(() => act(async () => root.unmount()));
   const draw = (state) => act(async () => root.render(React.createElement(canvas.ComponentCanvasPanel, { canvas: panelControl, state })));
   const base = { ...opened, settings, frame: link, scopes: { props: link, frame: '' }, picked: { kind: 'box' } };
   canvas.noteComponentCanvas(base);
@@ -338,7 +338,7 @@ test('Layout shows direction icons, named and tipped by their words', async (con
   const host = document.createElement('div');
   document.body.append(host);
   const root = createRoot(host);
-  context.after(() => act(async () => root.unmount()));
+  context.onTestFinished(() => act(async () => root.unmount()));
   canvas.noteComponentCanvas(state);
   // A group selected: only a box around several frames has anything to lay out.
   const all = { ...state, picked: { kind: 'group', key: 'variant=main' }, scopes: { ...state.scopes, frame: '' } };
@@ -484,7 +484,7 @@ test('Layout arranges every group the chosen set holds, and a frame offers none'
   const host = document.createElement('div');
   document.body.append(host);
   const root = createRoot(host);
-  context.after(() => act(async () => root.unmount()));
+  context.onTestFinished(() => act(async () => root.unmount()));
   const draw = (state) =>
     act(async () =>
       root.render(React.createElement(canvas.ComponentCanvasPanel, { canvas: { ...control, setArrangement: (...call) => calls.push(call) }, state })),
@@ -543,7 +543,7 @@ test('the canvas root’s settings start at This component, and a picked All com
   }
   const open = async (settings) => {
     const root = createRoot(document.createElement('div'));
-    context.after(() => act(async () => root.unmount()));
+    context.onTestFinished(() => act(async () => root.unmount()));
     await act(async () => root.render(React.createElement(Harness, { initial: { ...opened, settings } })));
     await act(async () => held.select(rootId));
     assert.equal(held.state.subject, 'root', 'the canvas root is the subject');
@@ -655,7 +655,7 @@ test('at the canvas root, Layout arranges the whole canvas and says Mixed while 
   const host = document.createElement('div');
   document.body.append(host);
   const root = createRoot(host);
-  context.after(() => act(async () => root.unmount()));
+  context.onTestFinished(() => act(async () => root.unmount()));
   const draw = (settings) =>
     act(async () =>
       root.render(
@@ -749,7 +749,7 @@ test('Backspace on a borrowed background removes it for this component, and only
   const host = document.createElement('div');
   document.body.append(host);
   const root = createRoot(host);
-  context.after(() => act(async () => root.unmount()));
+  context.onTestFinished(() => act(async () => root.unmount()));
   const render = (state) =>
     act(async () => root.render(React.createElement(canvas.ComponentCanvasPanel, { canvas: { ...control, edit: (edit) => edits.push(edit) }, state })));
   const press = async () => {
@@ -877,7 +877,7 @@ test('Frame settings labels say set here in blue and set at All frames in orange
   const host = document.createElement('div');
   document.body.append(host);
   const root = createRoot(host);
-  context.after(() => act(async () => root.unmount()));
+  context.onTestFinished(() => act(async () => root.unmount()));
   const label = async (frames$, scope) => {
     const state = {
       ...opened,

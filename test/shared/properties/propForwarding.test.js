@@ -10,7 +10,7 @@
 // `forwardedFrom` and with each bad shape of it.
 
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { resolveForwardedSchemas, PROP_FORWARD_LIMITS } = require('#dist/shared/properties/propForwarding.js');
 const { parseField } = require('#dist/shared/properties/propSchema.js');
 const { LIMITS } = require('#dist/shared/core/limits.js');

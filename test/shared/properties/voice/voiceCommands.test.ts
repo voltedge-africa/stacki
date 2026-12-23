@@ -6,7 +6,7 @@
 // recognizer adds, and the empty phrase; then the history that backs "delete that" when the box
 // was typed in after the dictation.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { parseVoiceCommands, withParagraphBreak } from '#dist/shared/properties/voice/voiceCommands.js';
 import { pushDictated, takeBackLast } from '#dist/shared/properties/voice/voiceHistory.js';
 import { VOICE_LIMITS } from '#dist/shared/properties/voice/voiceLimits.js';

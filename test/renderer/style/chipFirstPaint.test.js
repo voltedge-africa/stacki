@@ -1,6 +1,6 @@
 // The selector chips are colored on the first paint and stay so while data loads.
 //
-//   node test/renderer/style/chipFirstPaint.test.js
+//   vp test run test/renderer/style/chipFirstPaint.test.js
 //
 // Goal: a user reported that the Style panel's selector chips are grey for a while and
 // gain their colors later. The cause was a neutral "provenance pending" state, applied
@@ -17,7 +17,7 @@
 // and none the removed neutral class; the source then resolves and each chip keeps
 // its color class in between (`.icon` green from the first paint when remembered, blue
 // when it was never seen, then green only as a true refinement).
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

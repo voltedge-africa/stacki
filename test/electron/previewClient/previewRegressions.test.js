@@ -5,7 +5,7 @@
 // against jsdom documents built for each case, with the same bounds main
 // prepends in the app.
 
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

@@ -14,7 +14,7 @@
 // covered on both halves: values with too many parts, properties the box does
 // not read, a var() that may hold several lengths, and a non-padding property
 // handed to the padding writer, whose assertion message is pinned.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

@@ -2,7 +2,7 @@
 // Method: edit parsed source, compile with the real Astro compiler, and render with
 // Astro's container. A counter proves the original expression still runs exactly once.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { pathToFileURL } = require('node:url');
 const { parsePage, serializePage } = require('#dist/electron/parse/astroParser.js');
 const load = require('../../helpers/rendererModule');

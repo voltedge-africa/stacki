@@ -13,7 +13,7 @@
 // Source tree for a component and a page, and the file names are read back.
 
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');
@@ -336,7 +336,7 @@ async function panel(context, input) {
   const host = document.createElement('div');
   document.body.append(host);
   const root = createRoot(host);
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     host.remove();
   });

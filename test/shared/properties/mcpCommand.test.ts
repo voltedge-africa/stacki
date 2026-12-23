@@ -6,7 +6,7 @@
 // check each is refused whole, or kept as a literal word when quoted; push each bound; for every failure,
 // check the detail is short and is not any pasted value.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { MCP_LIMITS } from '#dist/shared/properties/mcpConfig.js';
 import { MCP_PASTE_LIMITS, parseMcpCommand, tokenizeShellLine } from '#dist/shared/properties/mcpCommand.js';
 

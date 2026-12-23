@@ -8,7 +8,7 @@
 // The command rows of an opened group sit flush left: their chevron under the head's chevron, their duration right-aligned.
 // Method: bundle the real activity group, messages and stylesheets into one page, load it in Electron's Chromium at 340
 // and 600 px, and read the layout and computed colors back.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

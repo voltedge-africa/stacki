@@ -10,7 +10,7 @@
 // with the real frame code, and the `owner` each `avb:text-marks` message carries is read. (3) The real overlays are rendered to
 // static markup with those marks (hover, pick, edit) and the classes of every outline are read: green for the component's own,
 // blue only for slot-authored content, for every producer (text marks, nodes, pseudo-elements).
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

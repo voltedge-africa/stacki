@@ -15,7 +15,7 @@
 // Method: bundle the real panel and store with esbuild, mount them in jsdom against a fake preload
 // (window.avb) that records every call, and push events through its listener as main would. Layout and
 // color are checked in the Electron render probe, not here: jsdom has no layout.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -253,7 +253,7 @@ async function mount(context, over) {
   ai.forgetDangerousModeConfirmations();
   // Dictation's notices are toasts: the test is the toast owner and keeps what was shown.
   toasts.length = 0;
-  context.after(
+  context.onTestFinished(
     ai.subscribeErrorToasts(
       (notice) => toasts.push(notice),
       () => undefined,
@@ -288,7 +288,7 @@ async function mount(context, over) {
     );
   });
   await settle();
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     container.remove();
     document.body.innerHTML = '';
@@ -1095,7 +1095,7 @@ test('a network error while offline asks to reconnect', async (context) => {
   await mount(context, { voice: voice.environment });
   // An own property shadows jsdom's getter for this test only.
   Object.defineProperty(window.navigator, 'onLine', { configurable: true, get: () => false });
-  context.after(() => delete window.navigator.onLine);
+  context.onTestFinished(() => delete window.navigator.onLine);
   await pointer('pointerdown');
   await pointer('pointerup');
   await act(async () => voice.current().onerror({ error: 'network' }));

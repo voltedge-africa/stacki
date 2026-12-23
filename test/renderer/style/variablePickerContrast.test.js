@@ -7,7 +7,7 @@
 // picker's rules are read from embedEditor.css to find which token each part uses, so a
 // rule pointed back at a dimmer token fails here. The app has one theme (dark): there
 // is no light token set to measure. Ratios are printed.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { repoPath } = require('../../helpers/sources.js');

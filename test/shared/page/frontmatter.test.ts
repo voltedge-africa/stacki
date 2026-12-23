@@ -2,7 +2,7 @@
 // Methodology: parse real frontmatter, retain every preservation field, and
 // reject missing fields, invalid offsets and flags; large collections are accepted.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { readFrontmatter } from '#dist/shared/page/frontmatterSource.js';
 import { parseImportSlots, parseImportSlot, parseImportMember } from '#dist/shared/page/frontmatter.js';
 import { LIMITS, PLATFORM_LIMITS } from '#dist/shared/core/limits.js';

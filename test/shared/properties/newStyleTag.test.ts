@@ -9,7 +9,7 @@
 // with their reason. Last, the attribute parser: every shape an opening tag may hold, and the ones
 // it may not.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   DEFAULT_NEW_STYLE_TAG,
   NEW_STYLE_TAG_RULES_TOKEN,

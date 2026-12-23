@@ -3,7 +3,7 @@
 // loop) with controlled hardware hints and a deterministic animation-frame queue.
 // The shader component's own fallback and teardown are in welcomeShaderBackground.test.js.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { afterAll, test } from 'vite-plus/test';
 const path = require('node:path');
 const { repoPath } = require('../../helpers/sources');
 const { JSDOM } = require('jsdom');
@@ -42,7 +42,7 @@ async function main() {
   });
   const { welcomeMotionAllowed, welcomeDrawingSize, welcomeFrames } = require(path.join(directory, 'welcomeMotion.js'));
 
-  await test('hardware hints fail closed at invalid and low-resource boundaries', () => {
+  test('hardware hints fail closed at invalid and low-resource boundaries', () => {
     for (const processors of [undefined, '8', 0, -1, 1, 2, 4, 4.5, NaN, Infinity, 1025]) {
       assert.equal(welcomeMotionAllowed(processors, 8), false, String(processors));
     }
@@ -55,7 +55,7 @@ async function main() {
     assert.equal(welcomeMotionAllowed(4, undefined), false);
   });
 
-  await test('drawing budget covers Retina, ultrawide, portrait and collapsed canvases', () => {
+  test('drawing budget covers Retina, ultrawide, portrait and collapsed canvases', () => {
     for (const [width, height] of [
       [800, 600],
       [3840, 2160],
@@ -77,7 +77,7 @@ async function main() {
     assert.throws(() => welcomeDrawingSize(10, Infinity), /height must be finite/);
   });
 
-  await test('frame work is capped, suspended when inactive, and canceled on disposal', () => {
+  test('frame work is capped, suspended when inactive, and canceled on disposal', () => {
     let draws = 0;
     const stop = welcomeFrames(() => draws++);
     for (let time = 0; time < 1000; time += 5) {
@@ -112,10 +112,8 @@ async function main() {
     focused = true;
   });
 
-  dom.window.close();
+  afterAll(() => dom.window.close());
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+// The tests are registered as the bundle is ready, so the file is not loaded until then.
+await main();

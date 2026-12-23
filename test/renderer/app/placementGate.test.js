@@ -2,7 +2,7 @@
 // asked, go ahead at the nearest valid place with a note saying so, or stop with the reason; and
 // the words for that answer are the catalog's. Method: the gate over a generated tree, for a
 // move, a new node and the default end-of-page target, with the notice read back for each.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const { gatePlacement, placementNotice } = load('src/app/model/placementGate.ts');

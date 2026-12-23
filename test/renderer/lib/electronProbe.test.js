@@ -7,7 +7,7 @@
 // Method: an injected spawn replays scripted spawnSync results; the outcomes and the number of
 // launches are pinned. Chromium's real stderr lines from the failing Check run are the fixture.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { PROBE_LIMITS, launchNeverStarted, runElectronProbe, runElectronProbesTogether } = require('../../helpers/electronProbe.js');
 

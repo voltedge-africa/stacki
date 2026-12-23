@@ -16,7 +16,7 @@
 // strict equality against null, a literal on the left, nested `&&` in `||` in
 // `&&`) must come back as undefined, and every bound must hold at its limit.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const expression = load('src/editor/conditionExpression.ts');

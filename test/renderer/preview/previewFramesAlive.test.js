@@ -6,7 +6,7 @@
 // frame answers its parent only; a frame whose window is dead says nothing; a page not served over http (Chromium's
 // error document) says nothing. The one wait is the module's own timer, replaced by a fake that fires on demand.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const loadRenderer = require('../../helpers/rendererModule.js');
 
 function listeners() {

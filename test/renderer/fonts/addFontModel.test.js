@@ -5,7 +5,7 @@
 // Fonts screen's access follows Fonts, Code and Assets. Method: bundle the real modules with esbuild and call
 // them over hand-made states and checked files. The card's plain words (weights as names, roles as uses) and
 // the replace and add-files modes of the same window are checked the same way.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

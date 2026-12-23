@@ -3,7 +3,7 @@
 // Methodology: drive the real resolver with a fake fetch that records every request and
 // replies with GraphQL shapes, rate-limit statuses and network failures, on a fake clock.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { COMMIT_AVATAR_RESOLVER_LIMITS, createCommitAvatarResolver, githubRepositoryFromRemote } from '#dist/electron/git/commitAvatars.js';
 
 // GitHub writes JSON null for a commit with no GitHub user or a repository it will not show.

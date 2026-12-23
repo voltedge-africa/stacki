@@ -8,7 +8,7 @@
 // the wire parser, a counting clock and a `convert` that tags each update with
 // the turn it was given. Every event is run back through `parseChatEvent`.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { ReplayRecorder } from '#dist/electron/handlers/ai/replayRecorder.js';
 import { parseSessionNotification } from '#dist/shared/properties/ai/acpWire.js';
 import { AI_LIMITS } from '#dist/shared/properties/ai/aiLimits.js';

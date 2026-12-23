@@ -12,7 +12,7 @@
 // character, so every text node between elements is the same. Loops, both
 // conditional forms and expressions are covered, written tight and written
 // across lines, plus the inline runs, wrappers and roots around them.
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

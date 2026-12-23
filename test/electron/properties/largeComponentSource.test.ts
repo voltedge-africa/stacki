@@ -20,7 +20,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import ts from 'typescript';
 import { isAstroProps, syntaxNodes } from '#dist/electron/parse/astroSyntax.js';
 import { templateNodeCount, type TemplateNode } from '#dist/electron/parse/astroTemplateTree.js';

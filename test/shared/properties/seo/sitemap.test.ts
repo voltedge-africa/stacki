@@ -3,7 +3,7 @@
 // Method: exact-text comparisons over hand-formatted XML with comments and extension elements, hostile
 // documents and values, and a table of rules against paths.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { addSitemapUrls, parseSitemapFile, removeSitemapUrls, setSitemapField, starterSitemap } from '#dist/shared/properties/seo/sitemap/sitemapXml.js';
 import { isLeftOut, parseSitemapSettings, printSitemapSettings, leaveOutRule } from '#dist/shared/properties/seo/sitemap/sitemapRules.js';
 import { parseSitemapEdit } from '#dist/shared/properties/seo/sitemap/sitemapEdits.js';

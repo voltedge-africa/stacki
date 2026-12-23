@@ -6,7 +6,7 @@
 // Method: the built main modules (componentFile, discardComponentFile, componentImportPaths) on a temporary project per test;
 // each creation is written the way the component:create handler writes it (folders first, then the file), and Undo runs
 // discardComponentFile with the folders the creation reported, exactly as the renderer hands them back.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';

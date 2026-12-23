@@ -1,7 +1,7 @@
 // Goal: the git refusals we word ourselves reach the renderer with a reference to their translation, and git's own words do not.
 // Method: drive the real branch functions with a scripted git, then pass what they throw through the IPC wrapper and read it back the way
 // the renderer does (split the appended reference; translate through the catalog). A refusal git worded keeps no reference.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { deleteBranch, switchBranch } = require('#dist/electron/git/gitBranches.js');
 const { referencedFailure, referencingIpc } = require('#dist/electron/lib/referencingIpc.js');

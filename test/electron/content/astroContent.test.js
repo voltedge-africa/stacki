@@ -6,7 +6,7 @@
 // configs with and without an existing collections export; the service runs against a
 // temporary project with its content config injected (the child process that reads a real
 // config is covered by contentConfig.test.js), so every write lands in a throwaway folder.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

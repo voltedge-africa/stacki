@@ -7,7 +7,7 @@
 // window stays bounded by the viewport however long the list is. The view preferences are checked
 // against an in-memory storage: restored per project, independent between projects, bounded, and
 // falling back to the defaults on anything malformed, including a storage that throws.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const order = require('../../helpers/rendererModule')('src/features/assets/assetOrder.ts');
 const layout = require('../../helpers/rendererModule')('src/features/assets/assetLayout.ts');

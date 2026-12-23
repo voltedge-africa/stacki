@@ -5,7 +5,7 @@
 // Methodology: the real broker from dist/, driven directly. Each case asks one request, answers it in
 // the way under test, and checks the outcome, the settle count and the pending count.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { PermissionBroker } from '#dist/electron/handlers/ai/permissionBroker.js';
 import { toChatId, toPermissionRequestId } from '#dist/shared/properties/ai/chatModel.js';
 

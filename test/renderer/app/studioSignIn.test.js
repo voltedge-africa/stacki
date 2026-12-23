@@ -4,7 +4,7 @@
 // a person would: radios, typing, copy buttons. What reaches `installStudio` and `setStudioAuth`
 // is inspected, because the contract is that a secret has no way into the payload. Validation words, the change warning and the
 // saved note are toasts, never paragraphs in the dialog (owner rule), so those cases read the captured toasts.
-const test = require('node:test');
+import { afterAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -209,4 +209,4 @@ test('an installed Studio shows its sign-in type and Change edits only that, wit
   }
 });
 
-test.after(() => dom.window.close());
+afterAll(() => dom.window.close());

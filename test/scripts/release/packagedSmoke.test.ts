@@ -7,7 +7,7 @@
 // payload with the app's own IPC parser; the terminal answers first with the echo only (which must
 // not pass), then with the output.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { Script } from 'node:vm';
 import { appPageSocket, packagedProbe, packagedRendererProbe, smokePlatform, smokeTerminalCommand, SMOKE_OK } from '#dist/scripts/release/packagedSmoke.js';
 import { linuxSmokeRendererProbe } from '#dist/scripts/release/linuxSmoke.js';

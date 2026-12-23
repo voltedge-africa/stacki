@@ -9,7 +9,7 @@
 // sized for the zoom. The panel says where a value nobody set on the canvas comes from.
 // Method: build layouts from hand-written schemas and stored settings, generate pages from them, parse each page with the
 // app's Astro parser, and feed the message reader known-good and known-bad shapes.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule');
 const { parsePage, serializePageMarked } = require('#dist/electron/parse/astroParser.js');

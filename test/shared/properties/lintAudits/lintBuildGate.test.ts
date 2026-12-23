@@ -7,7 +7,7 @@
 // Methodology: the pure planner (shared/properties/lintAudits/lintBuildGate.ts) over hand-made scripts maps; edits are
 // applied to the map the way package.json would hold them, so on → off round trips can be checked exactly.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   buildGates,
   buildGateRecordText,

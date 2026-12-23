@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { removeIntelBindings, verifyMacNativeBindings } from '#dist/scripts/release/macNativeBindings.js';
 
 test('only the Apple silicon package leaves out the Intel terminal binaries', () => {

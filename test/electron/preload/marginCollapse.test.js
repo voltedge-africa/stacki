@@ -1,6 +1,6 @@
 // Which margin an element's top and bottom margins collapse with, as the frame reports it.
 //
-//   node test/electron/preload/marginCollapse.test.js
+//   vp test run test/electron/preload/marginCollapse.test.js
 //
 // Hovering `margin-top` in the style panel draws the strip that margin holds open. The page does not always
 // hold it open: next to a sibling whose margin is as large, the two collapse into one and the element's own
@@ -12,7 +12,7 @@
 // supplied (the seam a real browser fills; the real-layout half is test/electron/preload/spacingBandsLayout).
 // Each case is the structure from a page: siblings, a first child, a last child, a flex parent.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule.js');
 

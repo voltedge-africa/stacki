@@ -4,7 +4,7 @@
 // Method: the real PreviewSizeControls, bundled with esbuild, is mounted in jsdom. The field is focused,
 // typed into and blurred as a person does; every width it asks for is collected. The negative cases (no edit,
 // an edit undone by Escape, an edit overtaken by a new canvas width, an unusable entry) must ask for nothing.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -40,7 +40,7 @@ test('the width field asks for a width only after an edit', async (context) => {
   const { createRoot } = require('react-dom/client');
   const { PreviewSizeControls } = require(path.join(directory, 'controls.js'));
   const root = createRoot(document.getElementById('root'));
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     dom.window.close();
   });

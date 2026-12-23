@@ -8,7 +8,7 @@
 // Method: parse the known-good file, then each known-bad shape and each bound
 // just past its limit, pinning the error; round-trip through the serializer;
 // exercise withIgnore / withoutIgnore; build agent tasks across their bounds.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import {
   EMPTY_AUDIT_IGNORES,

@@ -6,7 +6,7 @@
 // listings: nested folders, equal names in different folders, a path listed twice, dot-folders and node_modules
 // (which the walk never lists, so a listing holding one is a walk gone wrong), bad paths, a listing past the bound,
 // and every kind of file. Storage is an in-memory stand-in, including one that throws.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const flat = load('src/features/assets/assetFlatListing.ts');

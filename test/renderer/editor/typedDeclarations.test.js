@@ -4,7 +4,7 @@
 // generics, a function type whose `=>` holds an `=`, a definite `!`), untyped neighbours that must read as before,
 // and forms that are not declarations of a value; each reader's answer is pinned.
 const assert = require('node:assert/strict');
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const { findDeclaration, parseDeclarations, parseDeclarationTypes } = require('../../helpers/rendererModule.js')('src/editor/dataSource.ts');
 
 const FRONTMATTER = [

@@ -1,7 +1,7 @@
 // Exercise the real variable edit, snapshot undo, and refresh coordinators with
 // controlled IPC replies. Invalid contracts must reject, disk failures must remain
 // visible, and deferred reads must coalesce without publishing after disposal.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const { BOUNDARY_LIMITS } = require('#dist/shared/core/boundary.js');

@@ -13,7 +13,8 @@
 // does not sit directly in is left alone.
 const assert = require('node:assert/strict');
 const Module = require('node:module');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
+const { subtest } = require('../../helpers/subtest.js');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');
 const { repoPath } = require('../../helpers/sources.js');
@@ -191,25 +192,25 @@ async function openPage() {
   };
 }
 
-test('the canvas resolves every pointer route by the same rule', async (route) => {
+test('the canvas resolves every pointer route by the same rule', async () => {
   const page = await openPage();
   const clicked = (x, y) => {
     const { path, occurrence, outside } = page.click(x, y);
     return { path, occurrence, outside };
   };
 
-  await route.test('a click in the gap between cards selects the loop', () => {
+  await subtest('a click in the gap between cards selects the loop', () => {
     assert.deepEqual(clicked(130, 70), { path: '0.0.0', occurrence: 0, outside: false });
     assert.deepEqual(clicked(250, 70), { path: '0.0.0', occurrence: 0, outside: false });
   });
 
-  await route.test('a click on a card selects that card', () => {
+  await subtest('a click on a card selects that card', () => {
     assert.deepEqual(clicked(70, 70), { path: '0.0.0.0', occurrence: 0, outside: false });
     assert.deepEqual(clicked(190, 70), { path: '0.0.0.0', occurrence: 1, outside: false });
     assert.deepEqual(clicked(310, 70), { path: '0.0.0.0', occurrence: 2, outside: false });
   });
 
-  await route.test('a click outside the union selects the parent', () => {
+  await subtest('a click outside the union selects the parent', () => {
     assert.equal(clicked(10, 70).path, '0.0', 'left of the first card');
     assert.equal(clicked(70, 10).path, '0.0', 'above the row');
     assert.equal(clicked(70, 150).path, '0.0', 'below the row');
@@ -217,7 +218,7 @@ test('the canvas resolves every pointer route by the same rule', async (route) =
     assert.equal(clicked(550, 70).path, '0.0.1', 'a static sibling is itself');
   });
 
-  await route.test('nested loops: the innermost union holding the point wins', () => {
+  await subtest('nested loops: the innermost union holding the point wins', () => {
     assert.deepEqual(clicked(75, 245), { path: '0.1.0.0', occurrence: 0, outside: false }, 'inside the first group');
     assert.deepEqual(clicked(275, 245), { path: '0.1.0.0', occurrence: 1, outside: false }, 'inside the second group');
     assert.deepEqual(clicked(175, 245), { path: '0.1.0', occurrence: 0, outside: false }, 'between the groups is the outer loop');
@@ -225,19 +226,19 @@ test('the canvas resolves every pointer route by the same rule', async (route) =
     assert.equal(clicked(500, 245).path, '0.1', 'past both is the parent');
   });
 
-  await route.test('a condition takes the gap in its branch, and never the then branch', () => {
+  await subtest('a condition takes the gap in its branch, and never the then branch', () => {
     assert.equal(clicked(85, 445).path, '0.2.0');
     assert.equal(clicked(45, 445).path, '0.2.0.0.0');
     assert.equal(clicked(500, 445).path, '0.2');
   });
 
-  await route.test('what has no union to point at is left alone', () => {
+  await subtest('what has no union to point at is left alone', () => {
     assert.equal(clicked(100, 700).path, '0.3', 'a loop with nothing rendered has no box');
     assert.equal(clicked(100, 900).path, '0.4', 'a lone element the browser skips is not a union');
     assert.equal(clicked(600, 1050).path, '0.5', 'outside the element the run sits in');
   });
 
-  await route.test('hover lights what a click would select', () => {
+  await subtest('hover lights what a click would select', () => {
     assert.equal(page.hover(130, 70).path, '0.0.0');
     assert.equal(page.hover(70, 70).path, '0.0.0.0');
     assert.equal(page.hover(190, 70).occurrence, 1);
@@ -247,7 +248,7 @@ test('the canvas resolves every pointer route by the same rule', async (route) =
     assert.equal(page.hover(275, 245).occurrence, 1);
   });
 
-  await route.test('a right-click and a double-click resolve the same way', () => {
+  await subtest('a right-click and a double-click resolve the same way', () => {
     assert.equal(page.context(130, 70).path, '0.0.0');
     assert.equal(page.context(70, 70).path, '0.0.0.0');
     assert.equal(page.context(10, 70).path, '0.0');
@@ -256,7 +257,7 @@ test('the canvas resolves every pointer route by the same rule', async (route) =
     assert.equal(page.open(10, 70).path, '0.0');
   });
 
-  await route.test('hover measures the union once while the pointer stays over one element', () => {
+  await subtest('hover measures the union once while the pointer stays over one element', () => {
     const card = page.window.document.querySelector('[data-box="card3"]');
     let reads = 0;
     const measure = card.getBoundingClientRect.bind(card);
@@ -278,7 +279,7 @@ test('the canvas resolves every pointer route by the same rule', async (route) =
     delete card.getBoundingClientRect;
   });
 
-  await route.test('the up arrow pressed on the canvas reaches the app', () => {
+  await subtest('the up arrow pressed on the canvas reaches the app', () => {
     page.sent.length = 0;
     const key = new page.window.KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true });
     page.window.document.body.dispatchEvent(key);

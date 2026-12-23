@@ -6,7 +6,7 @@
 // gesture (propsGesture) into the planner (previewEdits), and the whole file is
 // compared byte for byte. Placements are the ones readSpreads states.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const loadRenderer = require('../../helpers/rendererModule.js');
 const { parsePage } = require('#dist/electron/parse/astroParser.js');
 const { parsePageResult } = require('#dist/shared/page/pageNode.js');

@@ -1,7 +1,7 @@
 // A component instance's selector chips are drawn in their settled colors from the
 // first render, never grey first and colored a moment later.
 //
-//   node test/renderer/style/chipFirstColor.test.js
+//   vp test run test/renderer/style/chipFirstColor.test.js
 //
 // Goal: an instance's green (inComponentMarkup) needs its component's file text, read
 // asynchronously into the component source cache. The page's component files are read
@@ -15,7 +15,7 @@
 // pending flag and each chip's classes; a small cascade over the real embedEditor.css
 // (as selectorChipColor.test.js does) names the color family each chip wins, at rest,
 // on hover and active.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

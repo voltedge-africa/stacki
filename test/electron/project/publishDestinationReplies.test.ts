@@ -6,7 +6,7 @@
 // invented). Then the real publisher with those parsers answering for the host, on temporary projects whose deploy
 // CLIs only record. Nothing reaches a real host.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   parseNetlifyProject,
   parsePagesProductionBranch,

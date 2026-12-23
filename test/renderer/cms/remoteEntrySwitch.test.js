@@ -9,7 +9,7 @@
 // the DOM in every commit, because the bug lived for one commit that a check after `act` never
 // sees: the assertions read every frame, not just the last. The load state's rules are then
 // pinned directly, on the pure `entryLoadOf`.
-const test = require('node:test');
+import { beforeEach, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -58,7 +58,7 @@ const SLUGS = ['twenty-five', 'forty-five', 'fifty-two'];
 // The view's caches outlive a mount, as they do in the app, so each test reads its own collection.
 let run = 0;
 const collection = () => `stats${run}`;
-test.beforeEach(() => {
+beforeEach(() => {
   run += 1;
 });
 

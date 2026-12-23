@@ -3,7 +3,7 @@
 // Method: the pure decisions in src/features/welcome/folderDrop.ts run on plain item shapes: a Finder folder
 // (an untyped file item), typed files, in-app drags (string items, custom types, no `Files`), mixtures, and
 // lists past the drop bound; then the dropped items as `webkitGetAsEntry` reports them, and each refusal's toast.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const drop = require('../../helpers/rendererModule')('src/features/welcome/folderDrop.ts');
 const { FOLDER_OPEN_LIMITS } = require('../../helpers/rendererModule')('shared/ipc/folderOpen.ts');

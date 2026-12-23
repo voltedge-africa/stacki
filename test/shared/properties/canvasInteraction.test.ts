@@ -1,7 +1,7 @@
 // Goal: frame modes and navigation remain bounded, validated messages.
 // Method: accept both modes and local paths; reject foreign types and unsafe path shapes.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   isCanvasSitePage,
   parseCanvasInteraction,

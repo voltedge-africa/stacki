@@ -3,7 +3,7 @@
 // field binds is Shift+Option+F read from the physical key, as the Files editor reads it.
 // Method: the real registry, brand table and field module bundled with esbuild as the app bundles them, then each
 // entry's logo checked against the table and the chord checked with and without each modifier.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { AI_LIMITS } from '#dist/shared/properties/ai/aiLimits.js';
 import { toChatId, toSectionId, toTurnId, type ChatId, type SectionId } from '#dist/shared/properties/ai/chatModel.js';
 import {

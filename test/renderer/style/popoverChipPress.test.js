@@ -15,7 +15,7 @@
 // seeded walks mix switches, presses and the panel's own events. Waits on long timers use
 // Node's timers module directly: jsdom's window and the panel share the global timer ids.
 
-const test = require('node:test');
+import { test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const timers = require('node:timers');
 const { mountStylePanel, press, key, fieldRow, seededRandom } = require('../../helpers/stylePanelHarness.js');
@@ -85,7 +85,7 @@ async function panelEvents(panel, { seed }) {
 for (const caption of CHIP_FIELDS) {
   test(`the ${caption} chip's picker, opened right after a switch, stays open`, async (context) => {
     const panel = await mountStylePanel(FIXTURE);
-    context.after(() => panel.unmount());
+    context.onTestFinished(() => panel.unmount());
     panel.bridge.mode = 'held';
     await panel.user('switch to the heading', () => panel.select('n2'));
     for (let round = 0; round < 32 && chipOf(panel, caption) === undefined && panel.bridge.held > 0; round += 1) {
@@ -106,7 +106,7 @@ for (const caption of CHIP_FIELDS) {
 
 test('the large editor opened from a chip wider than its field stays open, with its picker', async (context) => {
   const panel = await mountStylePanel(FIXTURE);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   // The chip's field is narrower than its value: the press opens the large editor and its chooser.
   const editorClass = 'embed-editor_varconnect-editor';
   const prototype = panel.window.Element.prototype;
@@ -119,7 +119,7 @@ test('the large editor opened from a chip wider than its field stays open, with 
       return this.classList.contains(editorClass) ? 200 : 80;
     },
   });
-  context.after(() => {
+  context.onTestFinished(() => {
     Object.defineProperty(prototype, 'clientWidth', clientWidth);
     Object.defineProperty(prototype, 'scrollWidth', scrollWidth);
   });
@@ -136,7 +136,7 @@ test('the large editor opened from a chip wider than its field stays open, with 
 
 test('the Clear menu opened right after a switch survives the default pick moving', async (context) => {
   const panel = await mountStylePanel(FIXTURE);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await panel.user('switch to the heading', () => panel.select('n2'));
   const label = fieldRow(panel, 'Weight')?.querySelector('.u-field-label.is-active');
   assert.ok(label, 'the Weight label is set');
@@ -151,7 +151,7 @@ test('the Clear menu opened right after a switch survives the default pick movin
 for (const seed of [2, 9, 31]) {
   test(`switch-then-press walks never close a popover without a person (seed ${seed})`, async (context) => {
     const panel = await mountStylePanel(FIXTURE);
-    context.after(() => panel.unmount());
+    context.onTestFinished(() => panel.unmount());
     const random = seededRandom(seed);
     const pick = (items) => items[Math.floor(random() * items.length)];
     const STEPS_MAX = 60;

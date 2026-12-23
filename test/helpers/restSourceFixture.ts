@@ -46,7 +46,7 @@ function send(response: http.ServerResponse, status: number, body: string, type 
 }
 
 /** The fixture API: one address per behaviour a REST source has to handle. */
-export async function startApi(context: { after: (run: () => void | Promise<void>) => void }): Promise<Api> {
+export async function startApi(context: { onTestFinished: (run: () => void | Promise<void>) => void }): Promise<Api> {
   const api: Api = {
     port: 0,
     origin: '',

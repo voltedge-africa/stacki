@@ -8,7 +8,7 @@
 // and column the scan reports for each file. Method: the pure functions on hand-written sources, then the real service on a stand-in site whose
 // node_modules holds small fixture packages. Nothing runs and nothing reaches the network.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { clauseNames, importParts, registeredPlugins, shipsSubpath, wordOffset } from '#dist/electron/project/packages/importParts.js';
 import { lineStarts, spotAt } from '#dist/electron/project/packages/textSpots.js';
 import { plainTextPort } from '#dist/electron/project/changeSteps/textFiles.js';

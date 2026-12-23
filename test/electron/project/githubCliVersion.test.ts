@@ -3,7 +3,7 @@
 // Method: feed known-good output and each known-bad shape to the pure parser, then compare versions on both sides of
 // the boundary. No process starts and no real gh is read.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { GITHUB_CLI_MULTI_ACCOUNT_VERSION, githubCLITooOld, parseGitHubCLIVersion } from '#dist/electron/project/githubCliVersion.js';
 
 test('the minimum is the release that introduced multiple accounts', () => {

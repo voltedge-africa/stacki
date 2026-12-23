@@ -3,7 +3,7 @@
 // Method: a schema with self-referencing and mutually referencing types plus a long chain of
 // distinct ones, and page-builder values thousands of levels deep (far past any call stack a
 // recursive walk would survive), sent the way the panel gets them (wired, serialized, parsed).
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { definedTypes, sanityDocumentSchema } = require('#dist/electron/content/sanitySchema.js');
 const { documentFields, inferType, assetRefs } = require('#dist/electron/content/sanityFields.js');

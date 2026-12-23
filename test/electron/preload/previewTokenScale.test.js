@@ -11,7 +11,7 @@
 // measureOperation: the walk works in slices and yields between them, so the
 // loop's longest block must stay under the bound. (jsdom is far slower than a
 // browser, so the bound here is the harder test.)
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const Module = require('node:module');
 const { createHash } = require('node:crypto');
@@ -89,7 +89,7 @@ async function frame(html) {
 test('a page of a hundred thousand elements and thousands of stamps still gets its token', async (context) => {
   const elements = Math.max(FILES * COPIES_PER_FILE, Math.floor((scaleMegabytes() / 24) * 100_000));
   const { window, sent } = await frame(pageHtml(elements));
-  context.after(() => window.close());
+  context.onTestFinished(() => window.close());
   const track = new window.MessageEvent('message', { data: { type: 'avb:track', paths: ['0'], scope: '', focus: '', focusOcc: 0 } });
   Object.defineProperty(track, 'source', { value: window.parent });
 

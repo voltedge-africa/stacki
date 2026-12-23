@@ -4,7 +4,7 @@
 // the reason the new check found.
 // Method: mount the real connections field with deferred discovery IPC and a recorded toast
 // channel; resolve each check by hand and inspect the field, the toasts and the IPC calls.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -68,7 +68,7 @@ async function mount(context) {
     },
   );
   const root = require('react-dom/client').createRoot(document.getElementById('root'));
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     unsubscribe();
     dom.window.close();

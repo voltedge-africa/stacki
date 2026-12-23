@@ -4,7 +4,7 @@
 // twice, or one already redirected is kept out with why). No count caps it: a long paste is read whole.
 // Method: exact rows for good and bad lines, and a 3,000-line paste.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { readImport } from '#dist/shared/properties/redirects/redirectImport.js';
 
 const summary = (text: string, existing: readonly string[] = []): readonly string[] =>

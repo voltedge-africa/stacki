@@ -5,7 +5,7 @@
 // refusal names the rule, never a typed key. The snapshot/cache file parser refuses anything Stacki did not write.
 // Method: one known-good request per operation passes and round-trips; each field is then broken in turn.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { parseIpcPayload } from '#dist/shared/ipc/ipcPayloads.js';
 import { parseSourcePlanRequest } from '#dist/shared/properties/cmsSources/csvSourceContract.js';
 import {

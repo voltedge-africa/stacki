@@ -3,7 +3,7 @@
 // with its import only when nothing else uses it; configs Stacki will not change are refused, never guessed at.
 // Method: golden texts and refusal tables through the shipped patcher from dist; every result is parsed back.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { addFeedCollection, feedUrlOf, newFeedConfigText, removeFeedCollection, replaceFeedUrl } from '#dist/electron/content/sources/feed/feedConfigPatch.js';
 
 const DECLARATION = { collection: 'news', url: 'https://n.example/feed.xml', itemsMax: 50, idFrom: 'link' as const, snapshot: 'src/data/news.snapshot.json' };

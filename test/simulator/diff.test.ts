@@ -12,7 +12,7 @@
 // messages; (5) a 1 MB file with a small edit stays far inside the budget;
 // (6) diffing leaves its inputs untouched, bytes read from disk included.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { coarseHunks, diffBytes, diffHunks, DIFF_BUDGET, type ByteDiff, type DiffBudget } from '#dist/shared/engine/diff.js';
 import { LIMITS } from '#dist/shared/core/limits.js';
 import { encodeUtf8, toByteString, type ByteString } from '#dist/shared/core/span.js';

@@ -3,7 +3,7 @@
 // format request and reply on the same contract hold the same bounds, and a syntax line counts from 1.
 // Method: table-driven cases against the shared parsers and the payload inventory.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { CODE_INTEL_LIMITS, parseCodeFormatReply, parseCodeFormatRequest, parseCodeIntelReply, parseCodeIntelRequest } from '#dist/shared/ipc/codeIntel.js';
 import { parseIpcPayload } from '#dist/shared/ipc/ipcPayloads.js';
 

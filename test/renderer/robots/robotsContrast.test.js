@@ -7,7 +7,7 @@
 // what is measured. Translucent fills (rgba tokens, `color-mix(in srgb, X N%, transparent)`) are composited over the
 // panel, then over a hovered row, and WCAG 2 relative luminance gives each pair's contrast. The app draws one theme
 // today (dark: src/features/apps/appTheme.ts), so that is the theme measured; a light theme adds its `:root` here.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { repoPath } = require('../../helpers/sources.js');

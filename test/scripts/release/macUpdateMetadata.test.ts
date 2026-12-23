@@ -2,7 +2,7 @@
 // Method: round-trip realistic dual-architecture metadata, then remove each
 // required artifact and corrupt boundary fields to prevent partial publication.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { parseDocument, stringify } from 'yaml';
 import { macUpdateMetadata } from '#dist/scripts/release/macUpdateMetadata.js';
 

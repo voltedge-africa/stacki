@@ -21,7 +21,7 @@
 // gate asserts they STILL fail, so fixing one forces the entry to be deleted and
 // the fixture becomes a permanent regression test. See test/README.md.
 
-const { test, describe } = require('node:test');
+import { describe, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -289,7 +289,7 @@ describe('a single prop edit produces a single-line diff', () => {
 describe('external corpus sweep', () => {
   const root = process.env.STACKI_CORPUS;
 
-  test('parses every .astro file without throwing', { skip: !root && 'set STACKI_CORPUS to run' }, () => {
+  test('parses every .astro file without throwing', { skip: Boolean(!root && 'set STACKI_CORPUS to run') }, () => {
     const files = [];
     const skipDirectories = new Set(['node_modules', '.git', 'dist', '.astro', 'release']);
     // A corpus is a project tree: folders nest a handful deep, and a walk past

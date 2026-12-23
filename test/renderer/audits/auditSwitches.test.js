@@ -10,7 +10,7 @@
 // Method: bundle the real modules with esbuild, mount the real AuditsPanel in jsdom with the audit store filled by fixture
 // findings and settings, and a fake main that records every `.stacki/audits.json` write; read toasts with the toast log helper.
 // The fixture checks are ones that stayed built in (h1, duplicate id, duplicate title); the rest moved to the lint audits.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

@@ -6,7 +6,7 @@
 // with an instant sleeper, including a run that finishes on a later poll and one that never does;
 // the argument parser gets good and bad flags.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import type { CommandRunner } from '../../../scripts/release/releaseCommands.mts';
 import { decidePlan, parsePlanArguments, planTests } from '../../../scripts/release/releasePlan.mts';
 import { fail, ok } from '../../../scripts/release/releaseResult.mts';

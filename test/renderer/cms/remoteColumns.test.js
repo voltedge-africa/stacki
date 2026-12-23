@@ -2,7 +2,7 @@
 // empty values last; shows each cell as a short line; offers only fields with a line to
 // show as columns; and grows wide enough to scroll sideways instead of squeezing columns.
 // Method: the pure helpers behind the table run on summaries and fields written here.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

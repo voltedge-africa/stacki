@@ -10,7 +10,7 @@
 // Multiple selection has no case: the panel edits one element, and the selection key is that element's.
 // Method: the pure function over plain data, loaded through the app's bundler. No React, no timing.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule.js');
 

@@ -6,7 +6,7 @@
 // known-bad shape and each bound just past its limit (pinning the message),
 // round-trip edits through the serializer, and query the path helpers with
 // paths on both sides of every folder boundary.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import {
   DEFAULT_PROJECT_FOLDERS,

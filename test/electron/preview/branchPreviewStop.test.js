@@ -2,7 +2,7 @@
 // Method: exercise DevServers.pause with a real delayed-exit child and a temporary
 // daemon CLI; the external-server case proves that unowned processes are untouched.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { spawn } = require('node:child_process');
 const { once } = require('node:events');
 const fs = require('node:fs/promises');
@@ -20,7 +20,7 @@ test('pause waits for an owned process to exit', async (context) => {
     ['-e', ['process.on("SIGTERM", () => setTimeout(() => process.exit(0), 75));', 'setInterval(() => {}, 1000); process.stdout.write("ready");'].join('\n')],
     { detached: process.platform !== 'win32' },
   );
-  context.after(() => child.kill());
+  context.onTestFinished(() => child.kill());
   await once(child.stdout, 'data');
   // As spawn does: only a process in the registry of those Stacki started is ever stopped (ownedProcesses.ts).
   claimOwnedProcess(child);
@@ -39,7 +39,7 @@ test('pause waits for an owned process to exit', async (context) => {
 
 test('pause awaits daemon stop and leaves external servers alone', async (context) => {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'stacki-pause-preview-'));
-  context.after(() => fs.rm(directory, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rm(directory, { recursive: true, force: true }));
   const bin = path.join(directory, 'astro.mjs');
   await fs.writeFile(
     bin,
@@ -68,7 +68,7 @@ test('pause awaits daemon stop and leaves external servers alone', async (contex
 
 test('a daemon stop error prevents checkout from proceeding', async (context) => {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'stacki-pause-refusal-'));
-  context.after(() => fs.rm(directory, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rm(directory, { recursive: true, force: true }));
   const bin = path.join(directory, 'astro.mjs');
   await fs.writeFile(bin, 'process.exit(1);');
   const servers = new DevServers({ send() {} });

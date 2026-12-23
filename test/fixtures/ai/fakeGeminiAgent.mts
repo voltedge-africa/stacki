@@ -12,11 +12,11 @@
 // removes it (a sign-in); FAKE_GEMINI_REFUSE_AUTH=1 answers `authenticate` with an error.
 import fs from 'node:fs';
 import readline from 'node:readline';
+import { parseAgentMessage, send, update, type McpServer } from './agentMessage.mts';
 
-const send = (message) => process.stdout.write(`${JSON.stringify({ jsonrpc: '2.0', ...message })}\n`);
-const update = (sessionId, body) => send({ method: 'session/update', params: { sessionId, update: body } });
+const DEFAULT_MODEL = 'gemini-2.5-pro';
 const MODELS = [
-  { modelId: 'gemini-2.5-pro', name: 'Gemini 2.5 Pro', description: 'The most capable model' },
+  { modelId: DEFAULT_MODEL, name: 'Gemini 2.5 Pro', description: 'The most capable model' },
   { modelId: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash', description: 'Fast and light' },
 ];
 const MODES = [
@@ -24,18 +24,24 @@ const MODES = [
   { id: 'autoEdit', name: 'Auto edit', description: 'Edits without asking' },
   { id: 'yolo', name: 'YOLO', description: 'Runs everything without asking' },
 ];
-const sessions = new Map();
+interface Session {
+  readonly servers: readonly McpServer[];
+  model: string;
+  mode: string;
+}
+
+const sessions = new Map<string, Session>();
 let counter = 0;
 
-const trace = (method, params) => {
-  const file = process.env.FAKE_GEMINI_TRACE;
+const trace = (method: string, params: unknown): void => {
+  const file = process.env['FAKE_GEMINI_TRACE'];
   if (file !== undefined) {
     fs.appendFileSync(file, `${JSON.stringify({ method, params })}\n`);
   }
 };
 
-const signedOut = () => {
-  const file = process.env.FAKE_GEMINI_SIGNED_OUT;
+const signedOut = (): boolean => {
+  const file = process.env['FAKE_GEMINI_SIGNED_OUT'];
   return file !== undefined && fs.existsSync(file);
 };
 
@@ -43,17 +49,12 @@ const AUTH_REQUIRED = { code: -32000, message: 'Authentication required' };
 
 const lines = readline.createInterface({ input: process.stdin });
 lines.on('line', (line) => {
-  let message;
-  try {
-    message = JSON.parse(line);
-  } catch {
-    return;
-  }
-  const { id, method, params } = message;
-  if (method === undefined) {
+  const message = parseAgentMessage(line);
+  if (message?.kind !== 'call') {
     return; // An answer to a request this agent never makes.
   }
-  trace(method, params);
+  const { id, method, params } = message;
+  trace(method, message.rawParams);
   if (method === 'initialize') {
     send({
       id,
@@ -65,19 +66,19 @@ lines.on('line', (line) => {
       },
     });
   } else if (method === 'authenticate') {
-    if (process.env.FAKE_GEMINI_REFUSE_AUTH === '1') {
+    if (process.env['FAKE_GEMINI_REFUSE_AUTH'] === '1') {
       send({ id, error: { code: -32603, message: 'The sign-in was cancelled in the browser.' } });
       return;
     }
     process.stderr.write(
       'Attempting to open authentication page in your browser. Otherwise navigate to: https://accounts.google.com/o/oauth2/v2/auth?client_id=stand-in&redirect_uri=http%3A%2F%2F127.0.0.1%3A1%2Foauth2callback&state=stand-in\n',
     );
-    const file = process.env.FAKE_GEMINI_SIGNED_OUT;
+    const file = process.env['FAKE_GEMINI_SIGNED_OUT'];
     if (file !== undefined) {
       fs.rmSync(file, { force: true });
     }
     // Under a stand-in home only (GEMINI_CLI_HOME), the files Gemini CLI keeps after a sign-in, with no real token.
-    const home = process.env.GEMINI_CLI_HOME;
+    const home = process.env['GEMINI_CLI_HOME'];
     if (home !== undefined && home !== '') {
       fs.mkdirSync(`${home}/.gemini`, { recursive: true });
       fs.writeFileSync(`${home}/.gemini/oauth_creds.json`, '{"stand_in":true}\n');
@@ -91,37 +92,37 @@ lines.on('line', (line) => {
     }
     counter += 1;
     const sessionId = `gemini-session-${counter}`;
-    sessions.set(sessionId, { model: MODELS[0].modelId, mode: 'default', servers: params?.mcpServers ?? [] });
+    sessions.set(sessionId, { model: DEFAULT_MODEL, mode: 'default', servers: params.mcpServers });
     send({
       id,
-      result: { sessionId, modes: { currentModeId: 'default', availableModes: MODES }, models: { currentModelId: MODELS[0].modelId, availableModels: MODELS } },
+      result: { sessionId, modes: { currentModeId: 'default', availableModes: MODES }, models: { currentModelId: DEFAULT_MODEL, availableModels: MODELS } },
     });
   } else if (method === 'session/set_model') {
-    const session = sessions.get(params?.sessionId);
-    if (session === undefined || !MODELS.some((model) => model.modelId === params?.modelId)) {
+    const session = sessions.get(params.sessionId);
+    if (session === undefined || !MODELS.some((model) => model.modelId === params.modelId)) {
       send({ id, error: { code: -32602, message: 'Unknown model' } });
       return;
     }
     session.model = params.modelId;
     send({ id, result: {} });
   } else if (method === 'session/set_mode') {
-    const session = sessions.get(params?.sessionId);
+    const session = sessions.get(params.sessionId);
     if (session !== undefined) {
       session.mode = params.modeId;
     }
     send({ id, result: {} });
   } else if (method === 'session/prompt') {
-    const session = sessions.get(params?.sessionId);
-    const text = (params?.prompt ?? []).map((block) => (block.type === 'text' ? block.text : '')).join(' ');
+    const session = sessions.get(params.sessionId);
+    const text = params.prompt.map((block) => block.text).join(' ');
     if (signedOut() || text.includes('sign in')) {
       send({ id, error: AUTH_REQUIRED });
       return;
     }
     const servers = (session?.servers ?? []).map((server) => {
-      const values = [...(server.env ?? []), ...(server.headers ?? [])].map((pair) => `${pair.name}=${pair.value.length}`);
+      const values = server.values.map((pair) => `${pair.name}=${pair.value.length}`);
       return `${server.name}${values.length > 0 ? `(${values.join(',')})` : ''}`;
     });
-    const defaults = process.env.GEMINI_CLI_SYSTEM_DEFAULTS_PATH !== undefined ? 'AGENTS.md is read' : 'GEMINI.md only';
+    const defaults = process.env['GEMINI_CLI_SYSTEM_DEFAULTS_PATH'] !== undefined ? 'AGENTS.md is read' : 'GEMINI.md only';
     update(params.sessionId, {
       sessionUpdate: 'agent_message_chunk',
       content: { type: 'text', text: `Gemini stand-in on ${session?.model ?? 'no model'}, ${session?.mode ?? 'no'} mode. ` },

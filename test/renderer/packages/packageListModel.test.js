@@ -5,7 +5,7 @@
 // ones start closed; stored open states are parsed key by key; the add suggestions are bounded and grouped; the
 // arrow keys move within bounds. Method: the real modules bundled as the app bundles them, fed hand-built rows
 // (valid, invalid, and valid becoming invalid), and their results read back.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule.js');
 

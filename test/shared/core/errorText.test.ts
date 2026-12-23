@@ -3,7 +3,7 @@
 // Method: an Error gives its message (an empty one the fallback); a thrown object whose printing carries a stack,
 // a thrown string and undefined all give the fallback; the apps wire message keeps the same rule.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { errorMessage } from '#dist/shared/core/errorText.js';
 import { appsFailureMessage } from '#dist/shared/properties/apps.js';
 

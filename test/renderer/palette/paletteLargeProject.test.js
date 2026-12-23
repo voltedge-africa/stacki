@@ -2,7 +2,7 @@
 // failed with "Role listeners are bounded"). Rows past the old caps must be listed, searchable and reachable.
 // Method: build 6,000 components in 300 folders; rank them (the search runs over every component, not a drawn slice),
 // group them, and cut the groups the way the list draws its first batch and each later one.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const palette = require('../../helpers/rendererModule')('src/features/palette/PalettePanel.tsx');
 const model = require('../../helpers/rendererModule')('src/features/palette/paletteModel.ts');

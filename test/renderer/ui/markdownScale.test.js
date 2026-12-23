@@ -7,7 +7,7 @@
 // block count, the byte-for-byte print and the time ratio between a body and one
 // four times as long are asserted; the time is printed through measureOperation.
 
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule.js');
 const { measureOperation, scaleMegabytes } = loadRenderer('test/helpers/scaleFixtures.ts');

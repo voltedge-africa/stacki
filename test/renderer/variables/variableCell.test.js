@@ -1,6 +1,6 @@
 // Render sparse matrix cells through empty/populated transitions. The same React
 // positions are reused, exposing conditional hooks while pinning draft cleanup.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

@@ -4,7 +4,7 @@
 // and events that make no sense in a state (a release with nothing pressed, a second start) change nothing.
 // Methodology: drive the pure reducer through whole sessions and through every state with every event.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { isVoiceActive, reduceVoice, VOICE_IDLE, type VoiceEvent, type VoiceState } from '#dist/shared/properties/voice/voiceSession.js';
 import { VOICE_LIMITS } from '#dist/shared/properties/voice/voiceLimits.js';
 

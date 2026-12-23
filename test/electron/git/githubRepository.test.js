@@ -1,7 +1,7 @@
 // Goal: connecting an existing repository preserves its history and local remotes.
 // Method: push into isolated local bare Git repositories through the real workflow;
 // rewrite only the test's GitHub remote URL, then verify fast-forward refusal.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

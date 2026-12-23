@@ -8,7 +8,7 @@
 // Method: one known-good value per parser, then each known-bad variation of it;
 // archives are built in memory with writeStoredZip and corrupted byte by byte.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { inflateRawSync } from 'node:zlib';
 import {
   APP_LIMITS,

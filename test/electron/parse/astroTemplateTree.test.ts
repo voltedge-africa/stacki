@@ -17,7 +17,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { parse } from '@astrojs/compiler/sync';
 import type { Node } from '@astrojs/compiler/types';
 import { parseTemplateTree, templateNodeCount, type TemplateNode } from '#dist/electron/parse/astroTemplateTree.js';

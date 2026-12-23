@@ -6,7 +6,7 @@
 // records each question and every address opened, then the renderer-facing parser and
 // advice text from shared/ against known-good and malformed replies.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { microphoneStatus, narrowStatus, openMicrophoneSettings, requestMicrophone, type MicrophoneSystem } from '#dist/electron/app/microphoneAccess.js';
 import { MICROPHONE_SETTINGS_URL, microphoneAdvice, parseMicrophoneOpened, parseMicrophoneReport } from '#dist/shared/properties/microphone.js';
 

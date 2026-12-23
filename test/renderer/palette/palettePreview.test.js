@@ -2,7 +2,7 @@
 // Methodology: mount the real palette, move between rows and gaps, retain iframe identity,
 // and deliver ready/empty messages including late replies from abandoned requests.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

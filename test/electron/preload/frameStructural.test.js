@@ -5,7 +5,7 @@
 // Method: JSDOM pages with tagged elements, the real frame modules bundled for Node; selectors are
 // read with element.matches and the margin with getComputedStyle over a margin-trim rule.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');
 const inserts = loadRenderer('electron/preload/framePendingInsert.ts');

@@ -10,7 +10,7 @@
 // Method: the pure model (grouping, durations, headlines, the ticker with an injected clock, the UI
 // memory) is tested directly; the components are bundled with esbuild and mounted in jsdom against a
 // fake preload, with views folded by the real reducer from events shaped as the host writes them.
-const test = require('node:test');
+import { afterAll, afterEach, beforeEach, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -197,7 +197,7 @@ async function mount(view, over = {}) {
   return { container, render, root };
 }
 
-test.beforeEach(async () => {
+beforeEach(async () => {
   installPreload();
   calls.length = 0;
   scrolls.length = 0;
@@ -208,14 +208,14 @@ test.beforeEach(async () => {
   await ui.loadAiProject('/site');
 });
 
-test.afterEach(async () => {
+afterEach(async () => {
   for (const { root, container } of mounted.splice(0)) {
     await act(async () => root.unmount());
     container.remove();
   }
 });
 
-test.after(() => {
+afterAll(() => {
   Date.now = realNow;
 });
 

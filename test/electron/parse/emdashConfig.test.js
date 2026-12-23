@@ -6,7 +6,7 @@
 // is missing, empty, filled, trailing-comma, with React already, output unset, static and server, comments, single
 // quotes, another adapter, an unusual export). Each result is parsed again with the TypeScript compiler, checked for
 // each piece exactly once, compared byte for byte outside the inserted text, and merged a second time to prove idempotence.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const ts = require('typescript');
 const { mergeEmDashConfig, newEmDashConfig, emDashConfigIsWired } = require('#dist/electron/parse/emdashConfig.js');

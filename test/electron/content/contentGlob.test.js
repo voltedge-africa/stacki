@@ -2,7 +2,7 @@
 // `**/[^_]*.{md,mdx}` or a `!**/_*` entry beside the pattern; a set must read as a set and a `!` pattern must exclude, while a
 // plain pattern keeps matching what it always has.
 // Method: write a temporary collection folder and list, count and cover it through the real entry functions for each pattern.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

@@ -14,7 +14,7 @@
 // baseline measured in the same run (a model of 30 properties against one of 3,000), never against
 // wall-clock milliseconds: the hold reads one property's contributors, whatever the project's size.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -267,7 +267,7 @@ const inheritedOnly = () => new Map([['color', resolvedProp('color', [contributo
 
 test('a commit shows in the render of the press, and an older save never takes it back', async (context) => {
   const hook = await mountHook();
-  context.after(() => hook.unmount());
+  context.onTestFinished(() => hook.unmount());
   await hook.render(inheritedOnly());
   assert.equal(hook.shown(), 'other:var(--text)');
   const first = 'color-mix(in srgb, red 10%, transparent var(--mix))';
@@ -289,7 +289,7 @@ test('a commit shows in the render of the press, and an older save never takes i
 
 test('a failed save rolls back to the model once it settles', async (context) => {
   const hook = await mountHook();
-  context.after(() => hook.unmount());
+  context.onTestFinished(() => hook.unmount());
   await hook.render(own('blue'));
   await hook.act(async () => hook.api().setProp('color', 'red', false));
   assert.equal(hook.shown(), 'selected:red');
@@ -300,7 +300,7 @@ test('a failed save rolls back to the model once it settles', async (context) =>
 
 test('a clear shows the next declaration in the render of the press, and the settled model agrees', async (context) => {
   const hook = await mountHook();
-  context.after(() => hook.unmount());
+  context.onTestFinished(() => hook.unmount());
   await hook.render(own('blue'));
   const before = hook.painted.length;
   await hook.act(async () => hook.api().clearProp('color'));
@@ -313,7 +313,7 @@ test('a clear shows the next declaration in the render of the press, and the set
 
 test('a synchronous write waits for the model to move, and a refused one is never held', async (context) => {
   const hook = await mountHook();
-  context.after(() => hook.unmount());
+  context.onTestFinished(() => hook.unmount());
   await hook.render(own('blue'));
   hook.returns('until-model');
   await hook.act(async () => hook.api().setProp('color', 'red', false));
@@ -329,7 +329,7 @@ test('a synchronous write waits for the model to move, and a refused one is neve
 
 test('a group clear of any size goes through', async (context) => {
   const hook = await mountHook();
-  context.after(() => hook.unmount());
+  context.onTestFinished(() => hook.unmount());
   await hook.render(own('blue'));
   const names = Array.from({ length: 1500 }, (_, index) => `--p${index}`);
   await hook.act(async () => hook.api().clearProp(names));

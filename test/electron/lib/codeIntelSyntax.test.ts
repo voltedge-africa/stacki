@@ -3,7 +3,7 @@
 // pairs included), and which classes and variables a stylesheet declares at which scope.
 // Method: the cursor is written into each case as `‸`; offsets are checked by reading the characters they point at.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { astroDocument } from '#dist/electron/lib/codeIntel/astroDocument.js';
 import { markupContext } from '#dist/electron/lib/codeIntel/markupContext.js';
 import { colorValue, dialectFor, styleSymbols } from '#dist/electron/lib/codeIntel/styleSyntax.js';

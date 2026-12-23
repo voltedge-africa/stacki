@@ -10,7 +10,7 @@
 // default resolved breakpoints (laptop 1023, tablet 767, phone 479). The panel behaviour (the trigger, held
 // mode, the first write) is in followBreakpointPanel.test.js.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule.js');
 

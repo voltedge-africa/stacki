@@ -3,7 +3,7 @@
 // untouched, and a canvas file the parser refuses never blocks either operation (it is reported and left as it is).
 // Method: build a small project in a temp directory, run the real rename planner and apply it with the real writer, plan a
 // deletion's metadata changes, and read the canvas file back through the shared parser.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
@@ -51,7 +51,7 @@ const readCanvas = (root: string) => {
 
 test('a rename moves the canvas key with the file and keeps its settings', (context) => {
   const root = project(CANVAS);
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const planned = runSync(planComponentRenameWork(root, { from: 'src/components/Button.astro', to: 'src/components/ui/Action.astro' }));
   assert.ok(planned.ok, planned.ok ? '' : planned.error.message);
   assert.ok(planned.value.summary.files.some((file) => file.file === '.stacki/component-canvas.json' && file.kind === 'settings'));
@@ -63,7 +63,7 @@ test('a rename moves the canvas key with the file and keeps its settings', (cont
 
 test('a rename of a component without canvas settings leaves the file byte for byte', (context) => {
   const root = project(CANVAS);
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.writeFileSync(path.join(root, 'src/components/Badge.astro'), '<span />\n');
   const planned = runSync(planComponentRenameWork(root, { from: 'src/components/Badge.astro', to: 'src/components/Tag.astro' }));
   assert.ok(planned.ok);
@@ -76,7 +76,7 @@ test('a rename of a component without canvas settings leaves the file byte for b
 test('a canvas file the parser refuses is reported, never blocks the rename, and is left as it is', (context) => {
   const broken = '{"version":1,"components":{"src/components/Button.astro":{"split":"variant"}}}\n';
   const root = project(broken);
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const planned = runSync(planComponentRenameWork(root, { from: 'src/components/Button.astro', to: 'src/components/Action.astro' }));
   assert.ok(planned.ok);
   assert.ok(planned.value.summary.notices.some((notice) => notice.file === '.stacki/component-canvas.json' && notice.kind === 'unparsed'));
@@ -86,7 +86,7 @@ test('a canvas file the parser refuses is reported, never blocks the rename, and
 
 test('a deletion plans the removal of its canvas key and nothing else', (context) => {
   const root = project(CANVAS);
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const planned = planMetadataChanges(root, { kind: 'component', path: 'src/components/Button.astro' });
   assert.ok(planned.ok);
   const change = planned.value.find((candidate) => candidate.kind === 'componentCanvas');

@@ -4,7 +4,7 @@
 // Method: the shipping useFileEvents hook is bundled and rendered in JSDOM over a scan that does not list the open
 // file; main's page read is stood in for by one that answers with the shipping parser's result, or rejects as it does
 // for a missing file. The window's focus and the watcher's event are sent, and what the hook closes is recorded.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -81,7 +81,7 @@ async function openEditor(context) {
   }
   const root = createRoot(dom.window.document.getElementById('root'));
   await act(async () => root.render(React.createElement(Editor)));
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     dom.window.close();
   });

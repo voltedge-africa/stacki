@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { pathToFileURL } from 'node:url';
 import { plainFontPort } from '#dist/electron/project/fonts/fontFiles.js';
 import type { AdvancedEdit } from '#dist/shared/properties/fonts/fontAdvanced.js';
@@ -109,7 +109,7 @@ test('each advanced setting Stacki writes passes Astro’s own font schema, set 
     return;
   }
   const parent = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-fonts-advanced-')));
-  context.after(() => fs.rmSync(parent, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(parent, { recursive: true, force: true }));
   const project = path.join(parent, 'site');
   for (const [file, text] of Object.entries(SITE)) {
     fs.mkdirSync(path.dirname(path.join(project, file)), { recursive: true });

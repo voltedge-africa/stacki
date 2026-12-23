@@ -5,7 +5,7 @@
 // Method: a JSDOM page tagged like a rendered HomeHero (its own template's elements carry
 // `HomeHero.astro|0.N` paths, a nested Heading instance carries its root path too), boxes
 // stubbed, the frame's hover messages collected and their labels read.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');

@@ -4,7 +4,7 @@
 // Method: one known-good request per operation, then each known-bad operation, id, write and
 // name; the name parser is fed typed labels, edge lengths and reserved words.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   ASTRO_CONTENT_ID,
   ASTRO_CONTENT_LIMITS,

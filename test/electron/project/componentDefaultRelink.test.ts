@@ -5,15 +5,15 @@
 // negative space: a move nothing names writes nothing, and a settings file that
 // does not read is left byte for byte.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { relinkMovedDefaultAssets } from '#dist/electron/project/componentDefaultRelink.js';
 
-function project(context: { readonly after: (callback: () => void) => void }, source: string) {
+function project(context: { readonly onTestFinished: (callback: () => void) => void }, source: string) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-default-relink-')));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, '.stacki'));
   const file = path.join(root, '.stacki/components.json');
   fs.writeFileSync(file, source);

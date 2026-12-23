@@ -6,7 +6,7 @@
 // Method: the fake Payload (test/helpers/fakePayload.js, replies recorded from a real Payload 3.93) behind the
 // real provider code; assertions on the replies AND on the exact requests the server received. The same
 // flows were run against a real server (docs/cms-testing.md).
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { fakePayload, API_KEY } = require('../../helpers/fakePayload.js');
 const { payloadRemoteService } = require('#dist/electron/content/payloadService.js');

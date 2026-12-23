@@ -10,7 +10,7 @@
 // Method: the real modules, bundled by test/helpers/rendererModule.js, over documents parsed by jsdom from rendered
 // pages shaped like the dev server's (the markers as electron/parse/astroSerializeMarked.ts writes them), and
 // templates parsed by the real parser. Each rule has its negative case.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const load = require('../../../helpers/rendererModule');

@@ -13,7 +13,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const test = require('node:test');
+import { afterEach, test } from 'vite-plus/test';
 const { buildSync } = require('esbuild');
 const { JSDOM } = require('jsdom');
 const { sheetSourceService } = require('#dist/electron/content/sources/sheet/sheetSourceService.js');
@@ -250,7 +250,7 @@ async function render(element) {
   roots.push(root);
   await act(async () => root.render(element));
 }
-test.afterEach(async () => {
+afterEach(async () => {
   for (const root of roots.splice(0)) {
     await act(async () => root.unmount());
   }

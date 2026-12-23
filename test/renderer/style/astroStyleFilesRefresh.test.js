@@ -7,7 +7,7 @@
 // it). Each step counts the list's reads and checks what the panel published to its host; a re-render with equal
 // paths in a new array must not read the list again.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { mountStylePanel } = require('../../helpers/stylePanelHarness.js');
 
@@ -21,7 +21,7 @@ const PORTFOLIO = { rel: 'src/components/Portfolio.astro', name: 'Portfolio.astr
 
 test('a component added to the page, then taken off, lists the `.astro` style files again; equal paths do not', async (context) => {
   const panel = await mountStylePanel(FIXTURE);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await panel.settle();
   let reads = 0;
   let files = [];

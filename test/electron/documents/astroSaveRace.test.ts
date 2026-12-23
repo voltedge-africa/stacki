@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { test, type TestContext } from 'node:test';
+import { test, vi, type TestContext } from 'vite-plus/test';
 import { resolveConfig } from '../../../studio/node_modules/astro/dist/core/config/index.js';
 import * as settings from '../../../studio/node_modules/astro/dist/core/config/settings.js';
 import { AstroLogger } from '../../../studio/node_modules/astro/dist/core/logger/core.js';
@@ -20,7 +20,7 @@ const logger = new AstroLogger({ level: 'silent', destination: { write: () => {}
 
 async function fixture(context: TestContext) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-astro-save-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.writeFileSync(path.join(root, 'package.json'), '{}');
   const pages = path.join(root, 'src', 'pages');
   fs.mkdirSync(pages, { recursive: true });
@@ -35,7 +35,7 @@ type Fixture = Awaited<ReturnType<typeof fixture>>;
 function scanDuringRemoval(context: TestContext, site: Fixture, remove: () => void) {
   const stat = fs.statSync;
   let removed = false;
-  const patched = context.mock.method(fs, 'statSync', (file: fs.PathLike) => {
+  const patched = vi.spyOn(fs, 'statSync').mockImplementation((file: fs.PathLike) => {
     if (!removed) {
       if (path.dirname(String(file)) === site.pages) {
         removed = true;
@@ -50,7 +50,7 @@ function scanDuringRemoval(context: TestContext, site: Fixture, remove: () => vo
     assert.equal(removed, true, 'the save finishes after Astro enumerates the page directory');
     return routes;
   } finally {
-    patched.mock.restore();
+    patched.mockRestore();
   }
 }
 
@@ -72,7 +72,7 @@ test('Astro can scan across text, grid insertion, and grid removal saves', async
   for (const source of versions) {
     const rename = fs.renameSync;
     let scan: ReturnType<typeof routing.createRoutesList> | undefined;
-    const patched = context.mock.method(fs, 'renameSync', (from: fs.PathLike, to: fs.PathLike) => {
+    const patched = vi.spyOn(fs, 'renameSync').mockImplementation((from: fs.PathLike, to: fs.PathLike) => {
       scan = scanDuringRemoval(context, site, () => rename(from, to));
     });
     try {
@@ -82,7 +82,7 @@ test('Astro can scan across text, grid insertion, and grid removal saves', async
       assert.ok(routes.routes.some((route) => route.route === '/'));
       assert.equal(fs.readFileSync(site.file, 'utf8'), source);
     } finally {
-      patched.mock.restore();
+      patched.mockRestore();
     }
   }
 });

@@ -16,7 +16,7 @@
 //
 // Cleanup is one hook, the processes first: Windows refuses to remove the folder a live process works in.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -86,7 +86,7 @@ function fixture(context, mode) {
   const events = [];
   const servers = new DevServers({ send: (channel, payload) => events.push({ channel, payload }) });
   servers.installedBin = async () => bin;
-  context.after(async () => {
+  context.onTestFinished(async () => {
     const child = servers.current()?.proc;
     try {
       await servers.pause();

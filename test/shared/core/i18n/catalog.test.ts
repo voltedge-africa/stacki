@@ -6,7 +6,7 @@
 // Intl for real languages, and the translator driven with a catalog that lacks a key, holds a broken
 // message, and a call site that is itself wrong (which must crash, not fall back).
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   CATALOG_LIMITS,
   createTranslator,

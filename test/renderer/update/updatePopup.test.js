@@ -8,7 +8,7 @@
 // The look of the up-to-date state (icon, headline, version, one primary button, no outline or divider, dialog role with a name,
 // focus on the button, Escape closes) is pinned here; updateLookChromium.test.js reads the real computed styles and Enter.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');

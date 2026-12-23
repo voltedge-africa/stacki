@@ -5,7 +5,7 @@
 // Method: register a write handler on the real IPC registrar (the one main uses, which takes no
 // gate) over a project whose roles.json names the caller as a Client, invoke it, and check it
 // ran; the `gh auth status` reader is checked directly.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
@@ -18,7 +18,7 @@ type Listener = Parameters<Pick<Electron.IpcMain, 'handle'>['handle']>[1];
 
 test('a person named in a non-admin role still reaches a write handler on Desktop', async (context) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-roles-desktop-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, '.stacki'));
   const roles = {
     version: 1,

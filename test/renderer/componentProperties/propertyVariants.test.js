@@ -19,7 +19,7 @@
 // as a person would (clicks, typing, keys) and compares the bytes written
 // with the fixture plus the expected replacement.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const { toastMessages } = require('../../helpers/toastCapture');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -56,7 +56,7 @@ async function bundle() {
 }
 
 let modules;
-test.before(async () => {
+beforeAll(async () => {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { pretendToBeVisual: true });
   require('../../helpers/popupDom').installPopupDOM(dom.window);
   for (const key of ['window', 'document', 'navigator', 'HTMLElement', 'Element', 'Node', 'MutationObserver', 'Window', 'DOMRect']) {

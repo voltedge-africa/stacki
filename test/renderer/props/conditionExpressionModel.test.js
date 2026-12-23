@@ -8,7 +8,7 @@
 // belongs, blank code, unreadable code, and code that must never be cleared.
 
 const assert = require('node:assert/strict');
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const load = require('../../helpers/rendererModule');
 const decision = load('src/features/props/conditionViewDecision.ts');
 const model = load('src/features/props/conditionExpressionModel.ts');

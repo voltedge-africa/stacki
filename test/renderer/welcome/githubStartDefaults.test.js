@@ -3,7 +3,7 @@
 // Prettier; the repository's manager, else npm. A field the person changed keeps their choice when the repository's
 // defaults arrive, and the repository's own formatter, chosen as it is, is kept untouched rather than set up again.
 // Method: the pure helpers in src/features/welcome/githubStartDefaults.ts over every detected kind.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const defaults = require('../../helpers/rendererModule')('src/features/welcome/githubStartDefaults.ts');
 

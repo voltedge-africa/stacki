@@ -13,7 +13,7 @@
 // Method: temporary projects on a real disk; a fake network that serves an
 // index and a GitHub repository whose releases, digests and bytes each case sets.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as os from 'node:os';

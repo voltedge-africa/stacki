@@ -4,7 +4,7 @@
 // build.electronFuses) and the unsigned local build's overrides. The fuses
 // themselves were verified on packaged builds; this holds the settings.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import { record } from '#dist/shared/core/boundary.js';
 

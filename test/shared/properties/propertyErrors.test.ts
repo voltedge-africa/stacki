@@ -4,7 +4,7 @@
 // prefixes the key; `parsePropertiesResult` and `parseRefusal` read good, bad and absent references; condition and editing references
 // parse beside their English strings.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { described } from '#dist/shared/properties/i18n/messageRef.js';
 import { parseComponentProperty, parsePropertiesResult } from '#dist/shared/properties/propertyEditing.js';
 import { inFile, parseRefusal, propertyErrorText, refusal, withLead } from '#dist/shared/properties/propertyErrors.js';

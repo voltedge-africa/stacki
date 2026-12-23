@@ -10,7 +10,7 @@
 // and a change that has nowhere to land (a child added to a parent that is gone) still throw, which is the
 // reload the client turns them into, and the reload line says why (morphClient.ts reloadFor).
 
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { JSDOM } = require('jsdom');

@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { digestOf } from '#dist/electron/documents/atomicWrite.js';
 import { applySecretsChange, ignoreEnvFile, listSecrets, readSecret } from '#dist/electron/content/envSecrets.js';
 

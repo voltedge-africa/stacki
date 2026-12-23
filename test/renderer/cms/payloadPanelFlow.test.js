@@ -6,7 +6,7 @@
 // Method: the real RemoteCmsView in jsdom; its preload bridge (window.avb) answers from the real Payload
 // provider (electron/content/payloadService.ts) talking to the fake Payload (test/helpers/fakePayload.js, replies
 // recorded from a real Payload 3.93). Replies cross JSON like IPC does, and the renderer's own bridge parses them.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

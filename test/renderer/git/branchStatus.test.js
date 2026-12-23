@@ -4,7 +4,7 @@
 // default branch from the remote, from main or master, unknown, other branches, a detached HEAD, a repository with no
 // commits, no repository and nothing read yet. The stored answers (branchWarningPreference.ts) are parsed from good and
 // malformed storage text, and the bounds and the per-project separation are pinned.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const status = require('../../helpers/rendererModule')('src/features/git/branchStatus.ts');
 const preference = require('../../helpers/rendererModule')('src/features/git/branchWarningPreference.ts');

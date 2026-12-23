@@ -11,7 +11,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { repoPath } = require('../../helpers/sources.js');
 const { safeSchema } = require('#dist/electron/properties/propDefaults.js');
 const { forwardedSchemas } = require('#dist/electron/properties/scanForwarding.js');

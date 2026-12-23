@@ -11,7 +11,7 @@
 // press used to close only the submenu, a second the menu); a press inside the menu but outside the
 // submenu closes just the submenu.
 const assert = require('node:assert/strict');
-const { test, afterEach } = require('node:test');
+import { afterEach, test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');

@@ -4,7 +4,7 @@
 // writer and the parser, then feed the parser each known-bad shape: empty, oversized, not JSON, JSON that is not
 // an object, unknown types and tags, a tag on the wrong type, extra fields, and wrongly typed fields. The writer's
 // own precondition is checked too.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const drag = require('../../helpers/rendererModule')('src/editor/insertDragData.ts');
 

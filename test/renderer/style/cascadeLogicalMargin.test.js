@@ -12,7 +12,7 @@
 // value with too many parts reads no side, a vertical-only rule leaves the
 // horizontal sides alone, and a later physical longhand still beats an earlier
 // logical shorthand.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

@@ -16,7 +16,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
 
@@ -188,7 +188,7 @@ const pointer = (panel, type, target) => target.dispatchEvent(new panel.dom.wind
 
 test('selecting a variable-styled element never paints plain fields first', async (context) => {
   const panel = await mountPanel();
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   globalThis.__delayMs = DELAY_MS;
   const frames = [];
   const startedAt = Date.now();
@@ -236,7 +236,7 @@ async function openWeightPicker(panel) {
 
 test('a dropdown opened after the answer stays open through a data refresh, keeps its text, and closes on an outside press', async (context) => {
   const panel = await mountPanel();
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   globalThis.__delayMs = DELAY_MS;
   panel.select('n2', 'heading big');
   assert.ok(weightChip(panel.container) === undefined, "before the answer there is no chip to open: the held body is the last element's");
@@ -271,7 +271,7 @@ test('a dropdown opened after the answer stays open through a data refresh, keep
 
 test('selecting an element seen before never paints plain fields either', async (context) => {
   const panel = await mountPanel();
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   globalThis.__delayMs = 0;
   panel.select('n2', 'heading big');
   await wait(900);

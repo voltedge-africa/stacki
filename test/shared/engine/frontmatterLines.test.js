@@ -6,7 +6,7 @@
 // declaration with its comment. Then the negative space: no frontmatter, a statement outside it, and CRLF pages.
 
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const load = require('../../helpers/rendererModule');
 const { parsePage } = require('#dist/electron/parse/astroParser.js');
 

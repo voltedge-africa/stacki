@@ -11,7 +11,7 @@
 // placement is checked against is the real followedContextKey with followBreakpoint's unwritten
 // desktop-first breakpoint added, exactly as the panel computes it. No React, no timing.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule.js');
 

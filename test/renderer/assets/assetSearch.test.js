@@ -7,7 +7,7 @@
 // as milliseconds: the best of several runs over 5,000 files is compared with the same amount of
 // work done as repeated passes over a 65-file listing, so a slow machine slows both alike and only a
 // search that stops being linear (a pass per match, a pass per file) fails.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const search = require('../../helpers/rendererModule')('src/features/assets/assetSearch.ts');
 

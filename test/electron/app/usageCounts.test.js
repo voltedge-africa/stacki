@@ -2,7 +2,7 @@
 // and that network failures cannot interrupt project editing. The date case
 // pins the UTC boundary used for the local once-per-day guard.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { sendUsageCount, shouldCountUsage, usageDay } = require('#dist/electron/app/usageCounts.js');
 
 test('a usage count sends only an empty POST to the first-party endpoint', async () => {

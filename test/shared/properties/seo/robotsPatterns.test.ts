@@ -6,7 +6,7 @@
 // list, and the `add-rules` change parsed with good and hostile input and applied to awkward files, each compared
 // against the exact text expected.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { outlineRobots, parseRobots, printRobots } from '#dist/shared/properties/seo/robots/robotsDocument.js';
 import { applyRobotsEdit, parseRobotsEdit } from '#dist/shared/properties/seo/robots/robotsEdits.js';
 import {

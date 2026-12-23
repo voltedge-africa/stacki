@@ -3,7 +3,7 @@
 // Method: bundle the pure classifier with esbuild and feed it npm's real script echo,
 // the installer's `$ ` echo, and hostile shapes: no header, empty and CRLF lines,
 // lines over the coloring limit, control characters, and more lines than the cap.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

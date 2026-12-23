@@ -6,7 +6,7 @@
 // Method: a fake Payload (test/helpers/fakePayload.js) that answers with the replies recorded from a real
 // Payload 3.93 (test/fixtures/cms/payload/, docs/cms-testing.md), including `{"user":null}` with HTTP 200
 // for a key it does not accept. The same checks run against a real server by hand (docs/cms-testing.md).
-const test = require('node:test');
+import { beforeEach, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -31,7 +31,7 @@ const failure = async (run) => {
   }
   return undefined;
 };
-test.beforeEach(() => {
+beforeEach(() => {
   clearPayloadSessions();
   clearPayloadSchemas();
 });

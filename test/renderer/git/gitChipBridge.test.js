@@ -1,7 +1,7 @@
 // Goal: every GitChip IPC call validates its payload and response before UI
 // state can use it. Methodology: parse every response variant, exercise each
 // checkout mode through a scripted bridge, and separate transport from contract failures.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

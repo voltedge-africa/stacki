@@ -9,7 +9,7 @@
 // The dev server's error overlay over a page that loaded (`overlayShown`, a frame error) is checked separately:
 // a check of the page cannot see it, so only a change looks again, and one good look reloads the canvas once.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const loadRenderer = require('../../helpers/rendererModule.js');
 
 const { CANVAS_POLL_DELAYS_MS, CANVAS_RECOVERY_LIMITS, canvasErrorOf, createCanvasRecovery, isCurrentPageFailure, overlayErrorOf, pollDelayMs } =

@@ -8,7 +8,7 @@
 // Method: the pure rules (structuredCode.ts) are called on known-good and known-bad values. Then the real RemoteField
 // is bundled with esbuild and drawn with React in JSDOM, its `{}` pressed, its CodeMirror document replaced and the
 // editor left (a blur), and every write and toast recorded.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

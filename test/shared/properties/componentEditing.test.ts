@@ -5,7 +5,7 @@
 // relink a renamed owner and move a renamed prop, decide what each kind of field is offered, and check that
 // check-project names a stored setting a field cannot take, without the parser dropping it.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   defaultsIssues,
   editingOffered,

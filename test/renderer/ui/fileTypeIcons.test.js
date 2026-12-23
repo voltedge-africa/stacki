@@ -3,7 +3,7 @@
 // uncolored icon, and every color the table names is a theme token the stylesheet defines.
 // Method: bundle the real module with esbuild, ask `fileLookOf` for a table of names (whole names, extensions, paths,
 // case, near misses), render `FileTypeIcon` on the server to check the drawing and the box, and read styles.css.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { createRequire } = require('node:module');

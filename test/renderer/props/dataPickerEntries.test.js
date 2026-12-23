@@ -10,7 +10,7 @@
 // (the representative entry, then entries read by position), and its entry nodes, paths and
 // counts are read. Finally the real DataPicker is rendered to static markup — pager, shown
 // entry, the reading row for an entry not read yet, and the source headings for a component.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

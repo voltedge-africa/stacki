@@ -3,7 +3,7 @@
 // and the homepage can never be ticked. The deletion asks main for the top-most ticks only.
 // Method: the pure selection module over small trees, plus one tree of a thousand pages to pin that ticking stays a
 // Set operation: no per-row work, a bound on the time of a whole select-all.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const model = require('../../helpers/rendererModule')('src/features/pages/pageSelection.ts');
 const tree = require('../../helpers/rendererModule')('src/features/pages/pageTree.ts');

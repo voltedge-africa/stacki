@@ -8,7 +8,7 @@
 // real main-process handlers run in the windowless harness against temporary
 // files, with outside edits made directly on disk between read and write.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test, vi } from 'vite-plus/test';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import * as os from 'node:os';
@@ -156,7 +156,7 @@ test('edit refusals parse per code; unknown or malformed ones throw', () => {
 
 test('a read reports the checksum of the exact bytes on disk', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   fs.writeFileSync(file, '<h1>é</h1>\n');
   const read = parsePageDiskRead(await harness.invoke('page:read', file));
@@ -167,12 +167,12 @@ test('a read reports the checksum of the exact bytes on disk', async (context) =
 
 test('a failed replacement is retryable and reports the filesystem error', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   fs.writeFileSync(file, '<p>Before</p>\n');
   const before = parsePageDiskRead(await harness.invoke('page:read', file));
   const next = '<p>After</p>\n';
-  const rename = context.mock.method(fs, 'renameSync', () => {
+  const rename = vi.spyOn(fs, 'renameSync').mockImplementation(() => {
     throw Object.assign(new Error('EPERM: file temporarily held open'), { code: 'EPERM' });
   });
   const failed = await saveCode(harness, file, before, next);
@@ -184,7 +184,7 @@ test('a failed replacement is retryable and reports the filesystem error', async
   assert.match(failed.error.message, process.platform === 'win32' ? /Another program is using index\.astro/ : /EPERM/);
   assert.equal(fs.readFileSync(file, 'utf8'), before.source);
   assert.deepEqual(temporaries(path.dirname(file)), []);
-  rename.mock.restore();
+  rename.mockRestore();
   assert.ok((await saveCode(harness, file, before, next)).ok);
   assert.equal(fs.readFileSync(file, 'utf8'), next);
 });
@@ -203,7 +203,7 @@ test('a write race crosses IPC as an uncertain save, not an unsupported gesture'
 
 test('an outside edit between read and write is refused and left on disk', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   // A Markdown gesture on the heading someone rewrote outside Stacki.
   const notes = path.join(harness.root, 'src/pages/notes.md');
   fs.writeFileSync(notes, '# Before\n');
@@ -233,7 +233,7 @@ test('an outside edit between read and write is refused and left on disk', async
 
 test('a write against current bytes lands atomically with its checksum', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   fs.writeFileSync(file, '<h1>Before</h1>\n');
   fs.chmodSync(file, 0o640);
@@ -255,7 +255,7 @@ test('a write against current bytes lands atomically with its checksum', async (
 
 test('a page deleted since it was read is missing, not a conflict', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/gone.md');
   fs.writeFileSync(file, 'Gone.\n');
   const read = parsePageDiskRead(await harness.invoke('page:read', file));
@@ -267,7 +267,7 @@ test('a page deleted since it was read is missing, not a conflict', async (conte
 
 test('every round-trip fixture opens as read and takes an edit of its bytes', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const names = fs.readdirSync(FIXTURES).filter((name) => /\.(astro|mdx?)$/.test(name));
   assert.ok(names.filter((name) => name !== 'README.md').length >= 9, 'the corpus is not thin');
   for (const name of names.filter((entry) => entry !== 'README.md')) {
@@ -300,7 +300,7 @@ test('every round-trip fixture opens as read and takes an edit of its bytes', as
 
 test('a byte-order mark does not hide the frontmatter', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/page-bom-crlf.astro');
   fs.copyFileSync(path.join(FIXTURES, 'page-bom-crlf.astro'), file);
   const read = parsePageDiskRead(await harness.invoke('page:read', file));

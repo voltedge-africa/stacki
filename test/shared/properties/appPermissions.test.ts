@@ -6,7 +6,7 @@
 // Method: a known-good declaration, each bound at its limit and just past it,
 // then one bad field at a time, pinning each error.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { APP_PERMISSION_LIMITS, parseAppPermissionDeclarations, parseAppPermissionId } from '#dist/shared/properties/appPermissions.js';
 import { parseAppManifest } from '#dist/shared/properties/apps.js';
 

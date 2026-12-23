@@ -2,7 +2,7 @@
 // Method: exercise the installed updater's own architecture filter against a
 // mixed manifest in both orders, without constructing an Electron application.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { MacUpdater } from 'electron-updater/out/MacUpdater.js';
 import type { ResolvedUpdateFileInfo } from 'electron-updater';
 

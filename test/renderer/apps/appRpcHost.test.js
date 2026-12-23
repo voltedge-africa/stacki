@@ -9,7 +9,7 @@
 // sessions that subscribed and may hear them.
 // Method: the real dispatcher bundled with esbuild, a recording fake host, and
 // role views built from shared/properties/projectRoles.ts.
-const test = require('node:test');
+import { test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 
@@ -522,7 +522,7 @@ test('page.open and component.open open the file and answer once page.get names 
 });
 
 test('page.open says when the editor does not open the page in time', async (testContext) => {
-  testContext.mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const { host } = recordingHost();
   const stuck = {
     ...host,
@@ -533,7 +533,7 @@ test('page.open says when the editor does not open the page in time', async (tes
   const answer = rpc.answerAppMessage(session(), request(1, 'page.open', { path: 'src/pages/a.astro' }), context(stuck));
   for (let step = 0; step <= contract.APP_RPC_LIMITS.navigateTimeoutMs / 50; step += 1) {
     await Promise.resolve();
-    testContext.mock.timers.tick(50);
+    vi.advanceTimersByTime(50);
   }
   assert.match((await answer).value.reason, /did not open src\/pages\/a.astro within 5 s/);
 });

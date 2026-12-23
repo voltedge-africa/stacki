@@ -12,7 +12,7 @@
 // The Settings panel must then report that the instance takes slot content,
 // with no further event, and the scan that says so must have begun after the
 // save landed.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

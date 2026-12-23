@@ -3,7 +3,7 @@
 // whitespace inside <pre> and <textarea> is exact in both directions.
 // Method: the block code view (codeIndentView.ts) with the Astro line roles (codeLineRoles.ts), on content indented as
 // a Lumos page nests it; and what the rich text dialog writes back from such a source, in JSDOM.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');

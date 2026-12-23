@@ -5,7 +5,7 @@
 // layout, so "same left offset, height and row box" is asserted as "same row element, same classes, same children in
 // the same order, same icon element" (the CSS gives every `.dd-option` one height, padding and gap), and the
 // stylesheet is read to prove nothing styles the spacer beyond hiding it. Mouse, keyboard and aria are exercised.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -42,7 +42,7 @@ function fixture(context, withIcons) {
   const { createRoot } = require('react-dom/client');
   const root = createRoot(document.getElementById('root'));
   const { Dropdown } = require(output);
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     dom.window.close();
   });

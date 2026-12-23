@@ -6,7 +6,7 @@
 // Methodology: first the pure pieces through the app's bundler — the clock's transitions, the state for time alone,
 // lines alone, both and neither (at the threshold and one short of it), the kept-start parser on malformed storage and
 // at its bound, the git info's line count at its bounds, the duration wording, and the pinned assertion messages. Then
-// the real hook and the one-line note mounted in jsdom under node:test's mocked clock, so an hour passes in a tick: the
+// the real hook and the one-line note mounted in jsdom under Vitest's fake clock, so an hour passes in a tick: the
 // reminder appears at the hour and not a minute before, or at once when the lines reach the threshold, with no button
 // and no clock control, and stays until a commit quiets it; reopened on the same commit after hours closed it shows at
 // once with the whole time, and on another commit it starts afresh; another project starts from its own state. Last,
@@ -16,7 +16,7 @@
 // no answer yet (no flicker), 199 and 200 lines, a commit or discard, and the hour. Its tooltip says what grey and color
 // mean. The dot's own table (shared with Studio) is commitReminderDot.test.js.
 const assert = require('node:assert/strict');
-const { test, mock } = require('node:test');
+import { test, vi } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const esbuild = require('esbuild');
@@ -225,8 +225,8 @@ test('in the panel, the reminder appears after an hour or 200 changed lines, and
   window.matchMedia = () => ({ matches: true });
   global.IS_REACT_ACT_ENVIRONMENT = true;
   // React schedules its own work with setImmediate, which stays real; only the reminder's clock and timer are mocked.
-  mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1_764_000_000_000 });
-  context.after(() => mock.timers.reset());
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'], now: 1_764_000_000_000 });
+  context.onTestFinished(() => vi.useRealTimers());
   const React = require('react');
   const { act } = React;
   const { createRoot } = require('react-dom/client');
@@ -257,7 +257,7 @@ test('in the panel, the reminder appears after an hour or 200 changed lines, and
   };
   const keptStart = (project) => JSON.parse(localStorage.getItem('stacki.git.uncommittedSince') ?? '[]').find(([stored]) => stored === project)?.[1];
   const render = (info, project = site) => act(async () => root.render(React.createElement(Harness, { info, project })));
-  const pass = (milliseconds) => act(async () => mock.timers.tick(milliseconds));
+  const pass = (milliseconds) => act(async () => vi.advanceTimersByTime(milliseconds));
   const note = () => document.querySelector('.git-commit-reminder')?.textContent;
   try {
     // Open for two hours with nothing to commit: no reminder at all, and nothing kept.
@@ -380,8 +380,8 @@ test('driven by git reads, the dot follows the work and never blinks while git i
     global[key] = key === 'window' ? dom.window : dom.window[key];
   }
   global.IS_REACT_ACT_ENVIRONMENT = true;
-  mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1_764_000_000_000 });
-  context.after(() => mock.timers.reset());
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'], now: 1_764_000_000_000 });
+  context.onTestFinished(() => vi.useRealTimers());
   const React = require('react');
   const { act } = React;
   const { createRoot } = require('react-dom/client');
@@ -430,9 +430,9 @@ test('driven by git reads, the dot follows the work and never blinks while git i
     // The hour alone turns it color, with a single changed line.
     await render(repository(true, 1));
     assert.equal(dot(), 'grey');
-    await act(async () => mock.timers.tick(COMMIT_REMINDER_INTERVAL_MS - 1));
+    await act(async () => vi.advanceTimersByTime(COMMIT_REMINDER_INTERVAL_MS - 1));
     assert.equal(dot(), 'grey', 'a moment short of the hour: grey');
-    await act(async () => mock.timers.tick(1));
+    await act(async () => vi.advanceTimersByTime(1));
     assert.equal(dot(), 'color', 'the hour: color');
   } finally {
     await act(async () => root.unmount());

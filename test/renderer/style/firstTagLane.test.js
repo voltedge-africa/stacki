@@ -8,7 +8,7 @@
 // firstStylesPanel.test.js. Last, the template's one-line wrappers (`@layer components {}`) are
 // filled the way the panel fills them and the text is compared exactly.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const { FirstTagLane, LANE_SCANS_WITHOUT_TAG_MAX } = load('src/features/style/model/firstTagLane.ts');

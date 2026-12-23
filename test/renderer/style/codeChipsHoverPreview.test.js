@@ -1,6 +1,6 @@
 // Hovering a variable in the picker a code chip opens previews it on the canvas, live; leaving restores.
 //
-//   node test/renderer/style/codeChipsHoverPreview.test.js
+//   vp test run test/renderer/style/codeChipsHoverPreview.test.js
 //
 // Goal: pressing a variable chip in the code window (CodeMirror) opens the Style panel's VariablePicker.
 // Reported: hovering its rows changed nothing on the canvas, because the chip passed the picker no
@@ -27,7 +27,7 @@
 // (test/helpers/waitFor.js), never a fixed pause. The frame itself is covered in Chromium by
 // test/renderer/code/codeWindowHoverPreviewChromium.test.js.
 
-const { test, before } = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -112,7 +112,7 @@ const { act } = React;
 const { createRoot } = require('react-dom/client');
 
 let surfaces;
-before(async () => {
+beforeAll(async () => {
   const output = repoPath('node_modules/.stacki-test/code-chips-hover-preview.cjs');
   fs.mkdirSync(path.dirname(output), { recursive: true });
   await build({

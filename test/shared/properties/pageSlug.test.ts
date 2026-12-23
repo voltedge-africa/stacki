@@ -2,7 +2,7 @@
 // Method: known-good names become their slug; dynamic parameters and other alphabets survive; names with nothing
 // usable give an empty slug, which the page creator refuses.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { pageFileSlug } from '#dist/shared/properties/pageSlug.js';
 
 test('capitals and spaces become a lower-case, hyphenated slug', () => {

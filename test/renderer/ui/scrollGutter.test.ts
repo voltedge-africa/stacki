@@ -14,7 +14,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { SCAN_ROOTS, declaresGutterInText, listScanFiles, scanRepository, scanText, scriptAssignsOverflow } from '../../helpers/scrollGutter.ts';
 
 // The runner starts every suite at the repository root.

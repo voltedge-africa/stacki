@@ -11,7 +11,7 @@
 // CRLF. A 1 MB file (generated, never read from disk) checks the count at size and that the scan stays linear: the
 // same template at a quarter of the size must not take more than a bounded multiple of the time.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { scanStyleBlocks, type StyleBlockScan } from '#dist/electron/previewServer/styleBlockScan.js';
 import { measureSpeedFactor } from '../../helpers/scaleFixtures.ts';
 

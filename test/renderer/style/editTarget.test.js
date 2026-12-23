@@ -9,7 +9,7 @@
 // canvas's answer for which selectors match is given as `domMatched`, as the
 // live preview gives it. Each case names, per property, the rule an edit goes
 // to (editableRuleFor) and the rules a clear empties (selectedRulesSetting).
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

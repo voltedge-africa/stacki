@@ -6,7 +6,7 @@
 // which spreads `{...seo}` into BaseHead, whose `<meta content={description}>`
 // defaults to SITE_DESCRIPTION — parsed with the editor's parser, traced, and the
 // answer pinned for each way the value can be supplied.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { parsePage } from '#dist/electron/parse/astroParser.js';
 import { parsePageResult } from '#dist/shared/page/pageNode.js';

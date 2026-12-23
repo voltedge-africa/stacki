@@ -5,7 +5,7 @@
 // font lacks are listed for removal; while checking or unknown nothing is hidden. Method: the pure model
 // (src/features/fonts/advanced/supportModel.ts) bundled as the app bundles it, fed capabilities shaped as the host
 // sends them.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule.js');
 

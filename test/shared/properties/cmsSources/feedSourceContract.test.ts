@@ -2,7 +2,7 @@
 // shape fails; the feed descriptor a loader carries parses with its defaults and refuses bad fields.
 // Method: tables of requests, answers and descriptors through the shipped parsers from dist.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   FEED_SOURCE_LIMITS,
   parseFeedEditRequest,

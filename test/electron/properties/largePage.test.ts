@@ -24,7 +24,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { performance } from 'node:perf_hooks';
 import { transform } from '@astrojs/compiler-rs';
 import { waitForSteady } from '../../helpers/waitFor.js';
@@ -144,7 +144,7 @@ for (const kilobytes of SIZES_KB) {
     const { source, sections } = lumosPage(kilobytes * KILOBYTE);
     assert.ok(source.length >= kilobytes * KILOBYTE, `the page is ${source.length} characters`);
     const files = project(source);
-    context.after(() => fs.rmSync(files.root, { recursive: true, force: true }));
+    context.onTestFinished(() => fs.rmSync(files.root, { recursive: true, force: true }));
     const cards = sections * CARDS_PER_SECTION;
 
     const renamed = value(timed('rename', kilobytes, () => renameComponentReferences(source, CARD, { from: 'tone', to: 'mood' }, 'consumer')));

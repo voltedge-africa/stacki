@@ -4,7 +4,7 @@
 // Methodology: withInstructionFiles from dist/ with an in-memory writer.
 import assert from 'node:assert/strict';
 import * as path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   GEMINI_CONTEXT_FILES,
   GEMINI_DEFAULTS_VARIABLE,

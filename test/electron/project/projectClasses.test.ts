@@ -3,7 +3,7 @@
 // in markup, added by a script, or styled. Method: the real main handler in
 // the windowless harness over a temporary project.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -20,7 +20,7 @@ test('class suggestions read src/ and public/', async (context) => {
   fs.writeFileSync(path.join(root, 'public/js/menu.js'), "button.classList.toggle('is-open');\n");
   fs.writeFileSync(path.join(root, 'notes.css'), '.not-served { color: red; }\n');
   const harness = mainHarness(path.join(root, 'user'));
-  context.after(() => {
+  context.onTestFinished(() => {
     harness.dispose();
     fs.rmSync(root, { recursive: true, force: true });
   });

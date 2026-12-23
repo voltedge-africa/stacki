@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { verifyLinuxNativeBinding } from '#dist/scripts/release/linuxNativeBinding.js';
 
 test('Linux package requires an x64 ELF binding in a runtime-loadable location', () => {

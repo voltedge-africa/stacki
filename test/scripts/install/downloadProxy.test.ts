@@ -6,7 +6,7 @@ import { execFile } from 'node:child_process';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { promisify } from 'node:util';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 
 const execute = promisify(execFile);
 const proxyClient = `

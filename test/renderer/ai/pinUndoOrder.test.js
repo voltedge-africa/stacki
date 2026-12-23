@@ -3,7 +3,7 @@
 // Method: the real pin store with the app's real history hooks (useHistoryPush's pushCommand and useUndoRedo), installed
 // as DesktopPins.tsx installs them, with other recorded changes before and after the removal. The routing of ⌘Z
 // between a text field and the app is appShortcuts.ts's and is not touched by this.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

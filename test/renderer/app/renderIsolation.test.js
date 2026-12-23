@@ -9,7 +9,7 @@
 // output, and repeat a canvas report with equal content; each time, compare
 // the panels' render counts before and after. Then change a report's content,
 // which must still reach the panels.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -37,7 +37,7 @@ async function rendersDuring(app, run) {
 
 test('the busiest updates re-render only their readers', async (context) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-render-isolation-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   const file = path.join(root, 'src/pages/index.astro');
   fs.writeFileSync(file, PAGE);
@@ -53,7 +53,7 @@ test('the busiest updates re-render only their readers', async (context) => {
     return () => {};
   };
   const app = await mountApp(root, { scan }, 'render-isolation', { bridge: { onDevLog } });
-  context.after(app.unmount);
+  context.onTestFinished(app.unmount);
 
   const heading = nodeAt([0, 0]).id;
   const hovered = await rendersDuring(app, () => __panels.StructurePanel.onHoverNode(heading));

@@ -6,7 +6,7 @@
 // each scroller's position and size, and runs animation frames by hand. The
 // negative space: in the middle of the viewport, and at the end of the page,
 // nothing scrolls and the loop stops.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const { buildSync } = require('esbuild');

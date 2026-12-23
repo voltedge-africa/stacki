@@ -1,7 +1,7 @@
 // Parse real Git conflict parts through the renderer boundary, then exercise
 // the merge dialog's default, per-hunk, whole-file, and busy choices. Invalid
 // wire shapes must fail before choices reach a write; conflicts of any size parse.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

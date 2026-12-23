@@ -3,7 +3,7 @@
 // (FieldTypeIcon.tsx fieldIconType) are what the panel needs, on known-good
 // and known-bad shapes.
 //
-//   node test/renderer/props/listItemVariants.test.js
+//   vp test run test/renderer/props/listItemVariants.test.js
 //
 // Method: the pure modules loaded through the renderer module loader, fed
 // declared kinds as the schema carries them and items as the list reader
@@ -12,7 +12,7 @@
 // is not one object literal is not fields, and the bounds are held.
 
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const load = require('../../helpers/rendererModule');
 const { arrayItems } = load('src/features/props/arrayValue.ts');
 const variantsModule = load('src/features/props/listItemVariants.ts');

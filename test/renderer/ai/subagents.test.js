@@ -9,7 +9,7 @@
 // Method: views are folded by the real reducer from events shaped as the host writes them; the pure model
 // (src/features/ai/subagents.ts) is called directly; a seeded generator (xorshift, so a failing seed
 // reproduces) interleaves three speakers over 300 streams for the ordering property.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule.js');
 

@@ -2,7 +2,7 @@
 // many edits, saves, file events and window returns arrive while a check is under way.
 // Method: drive the Desktop hook with deferred IPC, save transitions and filesystem events, and record
 // every rendered frame, so a flash that lasts one render still fails the test.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -53,7 +53,7 @@ function fixture(context) {
     frames.push(latest);
     return undefined;
   }
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     dom.window.close();
   });

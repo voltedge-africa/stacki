@@ -15,7 +15,7 @@
 // if in the Lumos fixture (test/fixtures/lumos, a copy of the starter) must read,
 // with each locked part found verbatim in its test and the rewriting a fixed point.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

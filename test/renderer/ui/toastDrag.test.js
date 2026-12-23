@@ -2,7 +2,7 @@
 // Methodology: mount the real stack in jsdom, dispatch pointer sequences with capture loss,
 // and check offsets, cancellation, button isolation, hover expansion, overflow, and timer pauses.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const esbuild = require('esbuild');

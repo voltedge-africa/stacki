@@ -11,7 +11,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import type * as http from 'node:http';
-import { test, type TestContext } from 'node:test';
+import { test, type TestContext } from 'vite-plus/test';
 import * as zlib from 'node:zlib';
 import { importPasteImages, PASTE_STORE_LIMITS, pasteImageFolder } from '#dist/electron/lib/pasteImages/importImages.js';
 import { rasterKind } from '#dist/electron/lib/pasteImages/rasterImage.js';
@@ -206,7 +206,7 @@ test('an SVG with script is never saved, whatever type it is served as', async (
   const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><script>alert(2)</script></svg>');
   const { fetcher } = await imageServer(context, { '/a.svg': serve('image/svg+xml', svg), '/b.png': serve('image/png', svg) });
   const root = project();
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const results = await importPasteImages(
     [
       { token: 'a', name: 'a', source: { kind: 'url', url: 'https://img.example.com/a.svg' } },
@@ -236,7 +236,7 @@ test('size: a declared or streamed body past the bound brings nothing, and a pas
   assert.equal(await fetchWith(fetcher, 'https://img.example.com/declared', 1_000), undefined);
   assert.equal(await fetchWith(fetcher, 'https://img.example.com/streamed', 1_000), undefined);
   const root = project();
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const results = await importPasteImages([{ token: 'a', name: 'a', source: { kind: 'url', url: 'https://img.example.com/large' } }], {
     store: projectPasteImageStore(root, 'optimized', () => undefined),
     fetch: fetcher,
@@ -291,7 +291,7 @@ test('a paste holds at most imagesMax images and fetches no more than fetchesAtO
     source: { kind: 'url', url: `https://img.example.com/${index}.png` },
   }));
   const root = project();
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const host = { store: projectPasteImageStore(root, 'optimized', () => undefined), fetch: fetcher, report: () => undefined };
   const results = await importPasteImages(images, host);
   assert.equal(seen, PASTE_IMPORT_LIMITS.imagesMax);

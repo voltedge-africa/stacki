@@ -7,7 +7,7 @@
 // and is reported, a merge that fails for another reason gives the work straight
 // back, and without unsaved work nothing is parked.
 const assert = require('node:assert/strict');
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -23,7 +23,7 @@ const page = (changes = {}) => LINES.map((line, index) => changes[index] ?? line
 // first line. `folder` is where the project sits: '' for the repository root.
 async function repository(testContext, folder) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-merge-work-'));
-  testContext.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  testContext.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const project = path.join(root, folder);
   const sh = async (...args) => (await git(root, args)).stdout;
   const write = (file, text) => {

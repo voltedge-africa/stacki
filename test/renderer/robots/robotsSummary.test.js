@@ -5,7 +5,7 @@
 // string of one or two sentences, and every self-explanatory entry says why.
 // Method: the pure model (src/features/robots/robotsSummary.ts) and the help registry (robotsHelp.ts), bundled as the
 // app bundles them, over files written here; each preset applied with applyRobotsEdit and the result summarized again.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule.js');
 

@@ -7,7 +7,7 @@
 // against every frame kind. Evidence that the rules match what the Astro compilers and the
 // browser do is in placementEvidence.test.js; this file holds the logic.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   checkPlacement,
   frontmatterRefusal,

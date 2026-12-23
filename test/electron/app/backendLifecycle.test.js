@@ -8,7 +8,7 @@
 // exiting after its replacement started, a close during a build — and asserts
 // on what was spawned, resolved, rejected or cancelled.
 
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -96,7 +96,7 @@ function contentHarness(context) {
     clearTimeout: (timer) => timers.delete(timer),
   });
   moduleFactory((name) => mocks[name] || runtimeRequire(name), mod, path.dirname(modulePath), mod.exports);
-  context.after(() => {
+  context.onTestFinished(() => {
     mod.exports.stopAllServices();
     assert.equal(timers.size, 0, 'stopping releases every timeout');
     fs.rmSync(projectPath, { recursive: true, force: true });
@@ -243,7 +243,7 @@ test('the serial queue never starts waiting ' + 'captures together and continues
 test('project watchers route batched edits once ' + 'and cancel all pending events on close', async (context) => {
   const projectPath = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-watch-lifecycle-'));
   fs.mkdirSync(path.join(projectPath, 'public'));
-  context.after(() => fs.rmSync(projectPath, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(projectPath, { recursive: true, force: true }));
   const handlers = new Map();
   const closed = [];
   const events = [];
@@ -360,7 +360,7 @@ function thumbFixture(context) {
   const source = path.join(project, 'src', 'index.astro');
   fs.mkdirSync(path.dirname(source), { recursive: true });
   fs.writeFileSync(source, '<h1>Before</h1>');
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   return { root, project, userData, source };
 }
 
@@ -436,7 +436,7 @@ test('an edit during thumbnail rendering remains ' + 'stale and a missing image 
 
 test('legacy schema conversion resolves Astro ' + 'private dependencies without root hoisting', async (context) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-schema-resolution-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const modules = path.join(root, 'project', 'node_modules');
   const storeModules = path.join(root, 'store', 'astro-version', 'node_modules');
   const astro = path.join(storeModules, 'astro');

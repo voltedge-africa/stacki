@@ -10,7 +10,7 @@
 // Method: real files in a temporary directory; filesystem failures are
 // injected by wrapping one `fs` function at a time, since the module calls the
 // shared `fs` object.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const fs = require('node:fs');

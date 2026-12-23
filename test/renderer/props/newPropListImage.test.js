@@ -15,7 +15,7 @@
 // prop reads as it did. Last, the picker's fit rules, the item shapes the
 // list editor draws, and the booleans a list item can now hold.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const declaration = load('src/editor/propDeclaration.ts');

@@ -7,7 +7,7 @@
 // css:variables handler in the windowless harness, and every stylesheet's text goes through
 // readDeclarations directly. Nothing is compiled or executed: stylesheets are only read.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { afterAll, test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -19,7 +19,7 @@ import { toRecord } from '#dist/shared/core/record.js';
 
 const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-cssshapes-user-'));
 const harness = mainHarness(userData);
-test.after(() => {
+afterAll(() => {
   harness.dispose();
   fs.rmSync(userData, { recursive: true, force: true });
 });
@@ -27,7 +27,7 @@ test.after(() => {
 for (const shape of shapes().filter((candidate) => candidate.area === 'css')) {
   test(`stylesheets read: ${shape.name}`, async (context) => {
     const built = buildProject(shape.files);
-    context.after(() => removeProject(built.root));
+    context.onTestFinished(() => removeProject(built.root));
     const result = toRecord(await harness.invoke('css:variables', built.root));
     assert.ok(result !== undefined, 'css:variables answers an object');
     assert.ok(Array.isArray(result['files']), `files listed; got ${JSON.stringify(result).slice(0, 300)}`);
@@ -63,7 +63,7 @@ test('a stylesheet that imports itself, or two that import each other, is read o
     'src/styles/b.css': '@import "./a.css";\n:root { --b: 2; }\n',
     'src/styles/self.css': '@import "./self.css";\n:root { --s: 3; }\n',
   });
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   return harness.invoke('css:variables', built.root).then((result) => {
     const names = JSON.stringify(result);
     for (const name of ['--a', '--b', '--s']) {

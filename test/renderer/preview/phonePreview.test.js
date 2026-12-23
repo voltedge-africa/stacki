@@ -14,7 +14,7 @@
 // is a recorder that can refuse. Waits poll the DOM at a fixed interval for a bounded count, never a fixed pause. Sizes
 // and overlap need real layout: phoneUrlBarChromium.test.js holds those.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');

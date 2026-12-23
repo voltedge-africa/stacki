@@ -14,7 +14,7 @@
 // (electron/parse) is synchronous. Size follows STACKI_SCALE_MB when set; by
 // default it is 8 MB, because parsing 24 MB takes tens of seconds today and the
 // gate must stay quick (the report names that as a parser finding).
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -53,7 +53,7 @@ function countOf(text, needle) {
 
 test('a page of megabytes is marked completely, however long', async (context) => {
   const project = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-markers-scale-'));
-  context.after(() => fs.rmSync(project, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(project, { recursive: true, force: true }));
   const file = path.join(project, 'src', 'pages', 'big.astro');
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const parts = ['---\nconst title = "Big";\n---\n<main>\n'];

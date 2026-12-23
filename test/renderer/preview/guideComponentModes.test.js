@@ -6,7 +6,7 @@
 // pane between a page and a component. A MutationObserver counts every guide element ever added
 // while a component is the subject, and the metadata bridge counts every write. The test owns the
 // clock (mock timers), so the guide's save delay has passed when it says so, on any machine.
-const test = require('node:test');
+import { test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -78,11 +78,11 @@ test('Desktop and Studio tell the guide what they are editing', () => {
 
 test('a component is never drawn with the guide, and the page gets it back as saved', async (context) => {
   const dom = installDOM();
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   // Lets every settled promise run (setImmediate is not mocked), then moves the clock, then lets what that started run.
   const advanceClock = async (clockMs = SETTLE_MS) => {
     await new Promise((resolve) => setImmediate(resolve));
-    context.mock.timers.tick(clockMs);
+    vi.advanceTimersByTime(clockMs);
     await new Promise((resolve) => setImmediate(resolve));
   };
   const writes = [];

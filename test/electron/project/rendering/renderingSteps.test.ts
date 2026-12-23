@@ -6,7 +6,7 @@
 // without getStaticPaths, a page whose mode is code, a Markdown page). Each case snapshots every file first, so
 // "nothing written" is checked over the whole tree. The installer's runner is a stand-in: no network, no npm.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

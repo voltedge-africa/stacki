@@ -3,7 +3,7 @@
 // unanswered too long stops blocking.
 // Method: drive the gate with a fake clock through each sequence and check every answer; violated preconditions throw.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { DEEP_LINK_GATE_LIMITS, createDeepLinkGate } from '#dist/electron/project/deepLink/deepLinkGate.js';
 
 test('one link at a time; the next waits, and a newer one replaces it', () => {

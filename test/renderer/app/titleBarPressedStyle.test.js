@@ -4,7 +4,7 @@
 // Method: bundle the real TitleActions with esbuild and render it to static markup for the active and inactive cases (pure
 // string checks, no layout, no pointer, so it holds on Windows and Linux too); then read the shared stylesheets and assert the
 // token is defined once, both pressed rules use it, and the old accent fill for Play is gone.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const esbuild = require('esbuild');

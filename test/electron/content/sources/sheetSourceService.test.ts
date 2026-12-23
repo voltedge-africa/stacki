@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { test } from 'node:test';
+import { afterAll, test } from 'vite-plus/test';
 import { readContentConfig, stopAllServices } from '#dist/electron/content/contentConfig.js';
 import { parseContentConfig } from '#dist/electron/app/mainValidation.js';
 import { astroRemoteService } from '#dist/electron/content/astroRemoteService.js';
@@ -26,7 +26,8 @@ import { escapeRegExp } from '../../../helpers/codeLiteral.js';
 
 const STUDIO_MODULES = path.resolve('studio/node_modules');
 const REAL = ['astro', 'rolldown'].every((name) => fs.existsSync(path.join(STUDIO_MODULES, name, 'package.json')));
-const realOnly = REAL ? {} : { skip: 'studio/node_modules has no astro and rolldown (run npm --prefix studio ci)' };
+// Skipped when it cannot run: studio/node_modules has no astro and rolldown (run npm --prefix studio ci).
+const realOnly = REAL ? {} : { skip: true };
 
 const ID = '1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-abcd';
 const SHARE_LINK = `https://docs.google.com/spreadsheets/d/${ID}/edit?usp=sharing#gid=0`;
@@ -45,9 +46,9 @@ const posts = defineCollection({
 export const collections = { posts };
 `;
 
-test.after(() => stopAllServices());
+afterAll(() => stopAllServices());
 
-function project(context: { after: (run: () => void) => void }): string {
+function project(context: { onTestFinished: (run: () => void) => void }): string {
   const directory = scratchFolder(context, 'stacki-sheet-source-');
   const files: Record<string, string> = {
     'package.json': JSON.stringify({ name: 'fixture', private: true, type: 'module' }),

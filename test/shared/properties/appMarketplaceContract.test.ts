@@ -11,7 +11,7 @@
 // value; each known-bad variation changes one field of a copy of it.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   MARKETPLACE_ICON_PREFIX,
   MARKETPLACE_INDEX_URL,

@@ -5,7 +5,7 @@
 // Method: the schema editor runs on configs written here (inline, by name, shorthand, and the
 // one-line form a Webflow export writes); the settings service runs on a temporary project
 // with its content config injected, so every write lands in a throwaway folder.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

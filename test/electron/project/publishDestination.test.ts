@@ -7,7 +7,7 @@
 // answer are stubbed. Each publish is followed by the invariant: GitHub's main, the person's branch and
 // production's deployment record are unchanged, and no command could have targeted production.
 import assert from 'node:assert/strict';
-import test, { type TestContext } from 'node:test';
+import { test, type TestContext } from 'vite-plus/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { git } from '#dist/electron/lib/nodeTools.js';
@@ -91,7 +91,7 @@ test('issue 105: staging builds with build:staging and deploys env.staging to it
   // Variables of this computer that would send a Wrangler deploy elsewhere.
   process.env['WRANGLER_CI_OVERRIDE_NAME'] = 'my-site';
   process.env['CLOUDFLARE_ENV'] = 'production';
-  context.after(() => {
+  context.onTestFinished(() => {
     delete process.env['WRANGLER_CI_OVERRIDE_NAME'];
     delete process.env['CLOUDFLARE_ENV'];
   });

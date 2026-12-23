@@ -15,7 +15,7 @@
 // stubbed, and jsdom's "navigation not implemented" report standing in for the
 // browser following a link. The link rules themselves are pure and pinned on
 // literal URLs.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const Module = require('node:module');
 const { JSDOM, VirtualConsole } = require('jsdom');

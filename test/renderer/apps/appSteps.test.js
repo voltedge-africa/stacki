@@ -26,7 +26,7 @@
 // writer. The history is a plain AppHistory driven by recordCommand with a
 // test clock; undo and redo pop and run its entries as the editor does. The SDK
 // runs in a JSDOM iframe whose posts are answered by the same dispatcher.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

@@ -1,7 +1,7 @@
 // Variable chips in a custom property's value: `--_gap-size: var(--section-space-large);` draws its
 // reference as the purple chip, as `grid-column-gap: var(--_gap-size);` beside it does.
 //
-//   node test/renderer/style/codeChipsCustomProperties.test.js
+//   vp test run test/renderer/style/codeChipsCustomProperties.test.js
 //
 // Goal: every complete `var(--name)` in a declaration's value is found, whatever the declared name
 // starts with after its `--` (Lumos' private `--_gap-size`, a digit, a non-ASCII letter); before the
@@ -14,7 +14,7 @@
 // a CodeMirror view in jsdom with those rules, and the drawn chips are read from the DOM, unfocused
 // and with the reference selected as the audits' click-to-code selects it.
 
-const { test, before } = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -60,7 +60,7 @@ dom.window.Range.prototype.getClientRects = () => [];
 dom.window.Range.prototype.getBoundingClientRect = () => ({ top: 0, left: 0, bottom: 0, right: 0, width: 0, height: 0 });
 
 let chips;
-before(async () => {
+beforeAll(async () => {
   const output = repoPath('node_modules/.stacki-test/code-chips-custom-properties.cjs');
   fs.mkdirSync(path.dirname(output), { recursive: true });
   await build({

@@ -1,7 +1,7 @@
 // Goal: draw Git ancestry faithfully without moving lanes as older pages arrive.
 // Methodology: exercise forks, merges, disconnected roots, page boundaries and
 // invalid topology through the pure layout, and histories of any size.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { buildHistoryGraph } = require('../../helpers/rendererModule')('src/features/history/historyGraph.ts');
 

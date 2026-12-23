@@ -8,7 +8,7 @@
 // cssVars.setVariable does; the live-override tracker is driven through draft,
 // save and abandon; the frame half paints into a jsdom document; and a real
 // VariableCell is rendered to time a nudge from keystroke to canvas message.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

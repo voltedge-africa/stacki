@@ -4,7 +4,7 @@
 // dies mid-read or answers nonsense counts as a damaged file. Method: the built reading process under Node
 // (nodeReaderChild), and stand-in children that hang, die or misbehave on purpose.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { inProcessFontReader, nodeReaderChild, processFontReader, type ReaderChild } from '#dist/electron/project/fonts/fontReader.js';
 import { sfnt, woff, woff2 } from '../../../helpers/fontFiles.ts';
 

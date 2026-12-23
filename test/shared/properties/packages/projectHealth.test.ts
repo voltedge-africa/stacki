@@ -5,7 +5,7 @@
 // missing, behind by a small or a major step; lockfile conflicts, none, not installed; updates and security not
 // allowed, allowed but unchecked, failed, found), each passed through the pure function and its rows read back.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { healthTone, projectHealth } from '#dist/shared/properties/packages/projectHealth.js';
 import { toDigest } from '#dist/shared/core/brand.js';
 import type { Advisory, PackageRow, PackagesState } from '#dist/shared/properties/packages/packagesContract.js';

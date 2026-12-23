@@ -4,7 +4,7 @@
 // well-formed report and refuses each malformed shape; and an error's words lose terminal colours and keep a bound.
 // Method: build placeholders with sectionFailureHtml, read them back through a minimal stand-in for querySelectorAll
 // that parses the attributes the builder wrote, and drive parseSectionFailures with known-good and known-bad input.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import {
   SECTION_FAILURE_ATTRIBUTES,

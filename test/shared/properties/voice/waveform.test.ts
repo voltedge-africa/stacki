@@ -3,7 +3,7 @@
 // Methodology: synthetic sample buffers (silence, a loud tone, one loud half) through the pure maths,
 // including empty and oversized buffers.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { barsFromSamples, hasSound, silentBars, smoothBars } from '#dist/shared/properties/voice/waveform.js';
 import { VOICE_LIMITS } from '#dist/shared/properties/voice/voiceLimits.js';
 

@@ -7,7 +7,7 @@
 // its URL names a good font and rejects otherwise, and document.fonts is a set
 // the test reads. Tiles are mounted, unmounted and multiplied past the cap
 // through the registry (src/ui/fontPreview.ts) the tiles use.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

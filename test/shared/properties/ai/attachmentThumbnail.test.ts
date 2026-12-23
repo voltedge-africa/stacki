@@ -3,7 +3,7 @@
 // Methodology: parseChatEvent is fed a known-good user event, then each bad shape in turn (too long, wrong
 // media type, not base64, not a string, on a file); the limit's own edge is pinned on both sides.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { AI_LIMITS } from '#dist/shared/properties/ai/aiLimits.js';
 import { THUMBNAIL_PREFIX, parseChatEvent } from '#dist/shared/properties/ai/chatModel.js';
 

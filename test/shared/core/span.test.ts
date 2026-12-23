@@ -6,7 +6,7 @@
 // Method: known-good values, then each known-bad shape; the conversion is
 // compared with Buffer.byteLength of every prefix (slow and obviously right).
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { toByteOffset, toIntentId, toUtf16Offset } from '#dist/shared/core/brand.js';
 import { LIMITS } from '#dist/shared/core/limits.js';
 import {

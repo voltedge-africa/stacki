@@ -4,7 +4,7 @@
 // that Astro's language rule takes too.
 // Method: the real module, bundled by the app's bundler (rendererModule.js), on valid and invalid input; the picker's
 // search is the shared Dropdown's, which matches a row's words and keywords, so the keywords are checked directly.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule.js');
 

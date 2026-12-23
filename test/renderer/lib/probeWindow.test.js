@@ -5,7 +5,7 @@
 // differ; openProbeWindow is driven with a stand-in BrowserWindow that grants a chosen content size and records what
 // it was given. Every message is pinned, because the message is the guard's whole value to the next reader.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { PROBE_SCREEN, openProbeWindow, probeWindowSizeProblem } = require('../../helpers/probeWindow.js');
 

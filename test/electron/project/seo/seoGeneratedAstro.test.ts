@@ -9,7 +9,7 @@
 // when STACKI_SEO_FIXTURE_MODULES names a node_modules folder holding them (an offline `npm install` of
 // @astrojs/sitemap@3.7.6 and astro-robots-txt@1.0.0) and say they skipped otherwise. No network is used.
 // Cleanup runs last-registered first (`onCleanup`): the dev server is stopped, and waited for, before the folder it
-// serves is removed. Why: node:test runs `after` hooks in the order they were added, so the fixture's removal used to
+// serves is removed. Why: node:test, the runner until December 2026, ran `after` hooks in the order they were added, so the fixture's removal used to
 // run first, while the server was still writing Vite's cache into node_modules. When that removal lost the race it
 // threw ENOTEMPTY, the hooks after it were skipped, the server was never stopped, and its open pipes kept the suite
 // alive until the gate killed it at 10 minutes. Every cleanup now runs whatever an earlier one threw, and the server's
@@ -19,7 +19,7 @@ import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as net from 'node:net';
 import * as path from 'node:path';
-import test, { type TestContext } from 'node:test';
+import { test, type TestContext } from 'vite-plus/test';
 import { readGenerated } from '#dist/electron/project/seo/generatedResult.js';
 import { SEO_BUILD_PREFIX, type SeoBuildSeams } from '#dist/electron/project/seo/seoBuild.js';
 import { SeoGenerated } from '#dist/electron/project/seo/seoGeneratedService.js';
@@ -88,7 +88,7 @@ function onCleanup(context: TestContext, run: () => void | Promise<void>): void 
   }
   const stack = [run];
   cleanups.set(context, stack);
-  context.after(async () => {
+  context.onTestFinished(async () => {
     const errors: unknown[] = [];
     for (let next = stack.pop(); next !== undefined; next = stack.pop()) {
       try {

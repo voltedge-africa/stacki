@@ -7,7 +7,7 @@
 // snapshots with the real SHA-256 and break each precondition once.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { parsePage } from '#dist/electron/parse/astroParser.js';
 import { parseMarkdownPage } from '#dist/electron/parse/markdownParser.js';
 import { toDigest, toFilePath } from '#dist/shared/core/brand.js';

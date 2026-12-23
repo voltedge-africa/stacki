@@ -10,7 +10,7 @@
 // the signature against an independent SHA-256, and the parsers at each boundary.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { bunnyStreamStore, parseVideoPage, tusSignature, videoUploadTicket, videoUploadTicketFor } from '#dist/electron/content/media/bunnyStreamStore.js';
 import { storeFor } from '#dist/electron/content/media/mediaStore.js';
 import { mediaService } from '#dist/electron/content/media/mediaService.js';

@@ -1,7 +1,7 @@
 // Goal: discovery preserves choices, publish toggles always select at least one destination, and Save with an empty required
 // field names that field in a toast and marks its dropdown instead of showing a vague parser message.
 // Method: mount real settings with deferred IPC, exercise controls, and inspect saved metadata.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -70,7 +70,7 @@ function fixture(context, source) {
   };
   const { createRoot } = require('react-dom/client');
   const root = createRoot(document.getElementById('root'));
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     unsubscribe();
     dom.window.close();

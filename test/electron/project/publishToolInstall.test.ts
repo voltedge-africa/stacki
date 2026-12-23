@@ -4,7 +4,7 @@
 // Method: run prepare and finish against temporary folders, playing npm's part by writing the files npm would write.
 // Nothing is downloaded and npm never runs. Platform paths are computed for each operating system as pure values.
 import assert from 'node:assert/strict';
-import test, { type TestContext } from 'node:test';
+import { test, type TestContext } from 'vite-plus/test';
 import { existsSync } from 'node:fs';
 import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -24,7 +24,7 @@ import { wranglerAvailableWithoutPATH } from '#dist/electron/project/publishExec
 
 async function toolsFolder(context: TestContext): Promise<string> {
   const tools = await mkdtemp(path.join(tmpdir(), 'stacki-tools-'));
-  context.after(() => rm(tools, { recursive: true, force: true }));
+  context.onTestFinished(() => rm(tools, { recursive: true, force: true }));
   return tools;
 }
 
@@ -139,7 +139,7 @@ test('discarding removes only staging folders', () => {
 test('a site without Wrangler finds Stacki’s pinned copy once it is installed', async (context) => {
   const tools = await toolsFolder(context);
   const site = await mkdtemp(path.join(tmpdir(), 'stacki-tools-site-'));
-  context.after(async () => {
+  context.onTestFinished(async () => {
     setAppToolsDirectory(undefined);
     await rm(site, { recursive: true, force: true });
   });

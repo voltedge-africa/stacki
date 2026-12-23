@@ -4,7 +4,7 @@
 // (its terms forbid it). Method: the pure tables (src/features/fonts/fontProviderLogos.tsx, the shared registry, the
 // brand-logo table and paths) bundled as the app bundles them and compared; the vendored files and the drawing's
 // source read from disk.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule.js');
 

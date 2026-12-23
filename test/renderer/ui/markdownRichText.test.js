@@ -9,7 +9,7 @@
 // "edit" changes the DOM the way the editor would and passes its HTML through the same
 // projection HtmlField emits, then the writer turns it back into Markdown, which is
 // compared byte for byte with what the change should be.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

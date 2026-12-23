@@ -5,7 +5,7 @@
 // and the per-project memory of the choice (variableViewPreference.ts) restores, stays apart and survives bad storage.
 // Methodology: run the real modules through the app's bundler and check them on hand-made file lists shaped like the
 // panel's (`rel`, `name`, `count`, `groups`, `error`), from empty to tens of thousands of files.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const tree = load('src/features/variables/variableTree.ts');

@@ -4,7 +4,7 @@
 // Negative space: a form that has not been submitted, and a listing that is complete, say nothing.
 // Method: bundle the real AgentsSettings with the toast capture injected, mount it in jsdom over a fake `window.avb` that serves
 // the listing and answers the write, and read what the capture and the DOM hold after each step.
-const test = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -65,7 +65,7 @@ const React = require('react');
 const { act } = React;
 const { createRoot } = require('react-dom/client');
 let component;
-test.before(async () => {
+beforeAll(async () => {
   await bundled;
   component = require(output);
 });

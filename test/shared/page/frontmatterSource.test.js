@@ -5,7 +5,7 @@
 // built frontmatter and parser modules; tests edit imports and declarations and
 // compare the written text with the expected source.
 
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { readFrontmatter, writeFrontmatter } = require('#dist/shared/page/frontmatterSource.js');

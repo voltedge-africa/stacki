@@ -7,7 +7,7 @@
 // import-only frontmatter, a huge deletion that still leaves markup (shrinks, allowed), small
 // pages, non-page files, a fence that never closes, a BOM and CRLF.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { PAGE_WIPE_LIMITS, isGuardedPage, nonBlankLines, pageWipeOf, templateOf } from '#dist/shared/engine/pageWipe.js';
 
 const IMPORTS = Array.from({ length: 13 }, (_, index) => `import Part${index} from "@/components/Part${index}.astro";`).join('\n');

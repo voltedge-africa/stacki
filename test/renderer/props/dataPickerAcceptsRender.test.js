@@ -9,7 +9,7 @@
 // Method: the real DataPicker is bundled with esbuild and rendered into jsdom
 // with React's act, fed a hand-built tree; rows are found by their path (the
 // tooltip's first part), clicked, and the picks recorded.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

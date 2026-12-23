@@ -5,7 +5,7 @@
 // widest toolbar, every count, and both kinds of device, plus the negative space (no room, a broken tool size, a
 // count out of range), which must throw. The drawn row is checked in richToolbarChromium.test.js.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const load = require('../../helpers/rendererModule');
 const { RICH_TOOLS, RICH_TOOL_SECTIONS, fitCount, richToolsFor, splitTools } = load('src/ui/richToolbarModel.ts');
 

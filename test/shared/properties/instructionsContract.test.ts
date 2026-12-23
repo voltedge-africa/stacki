@@ -9,7 +9,7 @@
 // and each bound is tried at and just past its limit. Glob matching is probed on
 // both sides of every folder boundary. The listing parser is checked for the
 // invariants main must keep (section by path, skill meta only on skills).
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import {
   INSTRUCTION_LIMITS,

@@ -12,7 +12,7 @@
 // a frontmatter of 1500 sampled values and times opening the picker on the last one.
 
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');

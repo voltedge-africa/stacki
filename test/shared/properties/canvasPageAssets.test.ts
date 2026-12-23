@@ -3,7 +3,7 @@
 // may load, markup that cannot run, scripts of the project's own and values that stay one declaration.
 // Method: each parser with known-good input, then each known-bad shape and each bound just past its limit (the limit
 // itself accepted); the predicates with the edge cases that sit on the valid/invalid line.
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import {
   canvasAddress,

@@ -3,7 +3,7 @@
 // screen back when saving fails, and ignores a malformed reply at the boundary.
 // Method: bundle the real store with esbuild, give it a fake preload (window.avb) that records every save, and read
 // the mode back after each call.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { loadTranscript } = require('../../helpers/aiTranscriptDom.js');
 
@@ -53,7 +53,7 @@ test('the review preference defaults to auto, loads the saved choice, and saves 
 test('a failed save puts the screen back to what was saved, and a failed read keeps the default', async (context) => {
   const originalError = console.error;
   console.error = () => undefined;
-  context.after(() => {
+  context.onTestFinished(() => {
     console.error = originalError;
   });
   view.publishReviewMode('auto');

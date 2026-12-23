@@ -4,7 +4,7 @@
 // space (dots that are not classes, template holes, words that are not class
 // names) and the bounds.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { classNamesIn, classSourceKind } from '#dist/shared/page/classNames.js';
 
 test('markup classes: attributes, expressions and class:list', () => {

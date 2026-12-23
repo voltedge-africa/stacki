@@ -4,7 +4,7 @@
 // segment merely contains the word. The package naming it shares with the
 // injected-routes reader is pinned in test/electron/preview/injectedRoutes.test.js.
 // Method: a table of paths and the answer each must get; the function is pure.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { isInstalledFile, packageOf } = require('#dist/electron/lib/installedPackages.js');
 

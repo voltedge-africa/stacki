@@ -4,7 +4,7 @@
 // that is not 32 hex characters, an unknown answer, kind or reason, a relative path, an empty label, too many
 // messages, a page a link could not name) is refused.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   DEEP_LINK_CHANNEL_LIMITS,
   DEEP_LINK_FAILURES,

@@ -1,7 +1,7 @@
 // Goal: canvas text edits preserve nested markup and bindings instead of flattening HTML.
 // Method: parse real Astro sources, apply one witnessed text edit, and check exact bytes;
 // exercise malformed frame contracts, ambiguous runtime DOM and collection ownership.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');

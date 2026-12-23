@@ -5,7 +5,7 @@
 // parser in both Fragment spellings; the tree is flattened and each expected
 // node is checked for kind, editability and source identity.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { LIMITS } = require('#dist/shared/core/limits.js');
 const fs = require('node:fs');

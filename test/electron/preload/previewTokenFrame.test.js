@@ -9,7 +9,7 @@
 // Method: run the real built preload in jsdom as a canvas frame, with the
 // parent's postMessage captured; compare its `avb:render` announcement with
 // shared/page/previewToken.ts's manifestOf + canonicalManifest + SHA-256.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const Module = require('node:module');

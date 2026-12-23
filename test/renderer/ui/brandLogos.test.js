@@ -10,7 +10,7 @@
 // back to the robot.
 // Method: the pure tables (src/ui/brandLogos/brandLogoTable.ts, brandLogoPaths.ts, src/ui/logoTile.ts,
 // src/features/robots/crawlerLogos.ts) bundled as the app bundles them, the vendored files read from disk.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

@@ -13,7 +13,7 @@
 // remembers a package.json it looked for and missed, for the life of the process), and a read made
 // mid-install is followed by a working read once the install completes, with no restart. Studio's dependencies are installed by every CI job; without them the
 // real-bundle checks skip and say why.
-const test = require('node:test');
+import { afterAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -24,12 +24,13 @@ const { astroRemoteService } = require('#dist/electron/content/astroRemoteServic
 const { repoPath } = require('../../helpers/sources.js');
 const { pathToFileURL } = require('node:url');
 
-const WORKER = pathToFileURL(repoPath('electron/content/workers/bundleConfig.mjs')).href;
+const WORKER = pathToFileURL(repoPath('dist/electron/content/workers/bundleConfig.mjs')).href;
 const bundlerOf = async (directory) => (await import(WORKER)).findBundler(directory);
 
 const STUDIO_MODULES = repoPath('studio/node_modules');
 const REAL_BUNDLER = ['astro', 'rolldown'].every((name) => fs.existsSync(path.join(STUDIO_MODULES, name, 'package.json')));
-const realOnly = REAL_BUNDLER ? {} : { skip: 'studio/node_modules has no astro and rolldown (run npm --prefix studio ci)' };
+// Skipped when it cannot run: studio/node_modules has no astro and rolldown (run npm --prefix studio ci).
+const realOnly = REAL_BUNDLER ? {} : { skip: true };
 
 const CONFIG = `import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
@@ -44,7 +45,7 @@ export const collections = { posts };
 `;
 
 const projects = [];
-test.after(() => {
+afterAll(() => {
   stopAllServices();
   for (const directory of projects) {
     fs.rmSync(directory, { recursive: true, force: true });

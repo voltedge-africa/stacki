@@ -1,7 +1,7 @@
 // Goal: repository setup preserves project files and pins authentication without publishing.
 // Method: temporary real Git repositories plus recorded CLI replies; no remote writes occur.
 import assert from 'node:assert/strict';
-import test, { type TestContext } from 'node:test';
+import { test, vi, type TestContext } from 'vite-plus/test';
 import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
@@ -12,7 +12,7 @@ import discovery from '#dist/electron/project/publishDiscoveryCommand.js';
 setToolPathHome(homedir());
 async function fixture(context: TestContext) {
   const root = await mkdtemp(path.join(tmpdir(), 'stacki-repository-'));
-  context.after(() => rm(root, { recursive: true, force: true }));
+  context.onTestFinished(() => rm(root, { recursive: true, force: true }));
   await git(root, ['init', '--initial-branch=main']);
   await git(root, ['remote', 'add', 'origin', 'git@github.com:work/existing.git']);
   await writeFile(path.join(root, 'page.astro'), '<h1>Unpublished</h1>');
@@ -43,14 +43,14 @@ test('remote changes preserve project files', async (context) => {
 test('creation pins the account without committing or reconnecting', async (context) => {
   const root = await fixture(context);
   const recorded: string[][] = [];
-  context.mock.method(tools, 'run', async (executable: string, args: readonly string[], _root: string, options: { readonly env?: NodeJS.ProcessEnv }) => {
+  vi.spyOn(tools, 'run').mockImplementation(async (executable, args, _root, options) => {
     assert.equal(executable, 'gh');
     recorded.push([...args]);
     if (args[0] === 'auth') {
       assert.equal(args.at(-1), 'work');
       return { stdout: 'gho_private_test_token', stderr: '' };
     }
-    assert.equal(options.env?.['GH_TOKEN'], 'gho_private_test_token');
+    assert.equal(options?.env?.['GH_TOKEN'], 'gho_private_test_token');
     assert.deepEqual(args, ['repo', 'create', 'work/new-site', '--private']);
     return { stdout: 'https://github.com/work/new-site', stderr: '' };
   });
@@ -68,7 +68,7 @@ test('creation pins the account without committing or reconnecting', async (cont
 });
 test('automatic account choice matches the remote owner instead of list order', async (context) => {
   const root = await fixture(context);
-  context.mock.method(discovery, 'discoveryCommand', async () => ({
+  vi.spyOn(discovery, 'discoveryCommand').mockImplementation(async () => ({
     hosts: {
       'github.com': [
         { login: 'personal', state: 'success' },
@@ -86,13 +86,13 @@ test('automatic account choice matches the remote owner instead of list order', 
 test('creation under an organization creates org/name with the account credential', async (context) => {
   const root = await fixture(context);
   const recorded: string[][] = [];
-  context.mock.method(tools, 'run', async (_executable: string, args: readonly string[], _root: string, options: { readonly env?: NodeJS.ProcessEnv }) => {
+  vi.spyOn(tools, 'run').mockImplementation(async (_executable, args, _root, options) => {
     recorded.push([...args]);
     if (args[0] === 'auth') {
       assert.equal(args.at(-1), 'work');
       return { stdout: 'gho_private_test_token', stderr: '' };
     }
-    assert.equal(options.env?.['GH_TOKEN'], 'gho_private_test_token');
+    assert.equal(options?.env?.['GH_TOKEN'], 'gho_private_test_token');
     return { stdout: 'https://github.com/acme-co/new-site', stderr: '' };
   });
   const created = await publishingRepositories(root, { action: 'create', account: 'work', owner: 'acme-co', name: 'new-site', private: false });
@@ -105,7 +105,7 @@ test('creation under an organization creates org/name with the account credentia
 test('creation refusals say what to change', async (context) => {
   const root = await fixture(context);
   let stderr = '';
-  context.mock.method(tools, 'run', async (_executable: string, args: readonly string[]) => {
+  vi.spyOn(tools, 'run').mockImplementation(async (_executable: string, args: readonly string[]) => {
     if (args[0] === 'auth') {
       return { stdout: 'gho_private_test_token', stderr: '' };
     }
@@ -131,7 +131,7 @@ test('listing reads organizations from the active memberships endpoint, page by 
   const queries: string[] = [];
   const page = (prefix: string, count: number) =>
     JSON.stringify(Array.from({ length: count }, (_, index) => ({ state: 'active', role: 'member', organization: { login: `${prefix}${index}` } })));
-  context.mock.method(tools, 'run', async (_executable: string, args: readonly string[]) => {
+  vi.spyOn(tools, 'run').mockImplementation(async (_executable: string, args: readonly string[]) => {
     if (args[0] === 'auth') {
       return { stdout: 'gho_private_test_token', stderr: '' };
     }
@@ -152,7 +152,7 @@ test('listing reads organizations from the active memberships endpoint, page by 
 });
 test('a missing organization scope is reported, and repositories still list', async (context) => {
   const root = await fixture(context);
-  context.mock.method(tools, 'run', async (_executable: string, args: readonly string[]) => {
+  vi.spyOn(tools, 'run').mockImplementation(async (_executable: string, args: readonly string[]) => {
     if (args[0] === 'auth') {
       return { stdout: 'gho_private_test_token', stderr: '' };
     }
@@ -171,7 +171,7 @@ test('a missing organization scope is reported, and repositories still list', as
 });
 test('malformed organization replies are a failed read, never a trusted list', async (context) => {
   const root = await fixture(context);
-  context.mock.method(tools, 'run', async (_executable: string, args: readonly string[]) => {
+  vi.spyOn(tools, 'run').mockImplementation(async (_executable: string, args: readonly string[]) => {
     if (args[0] === 'auth') {
       return { stdout: 'gho_private_test_token', stderr: '' };
     }

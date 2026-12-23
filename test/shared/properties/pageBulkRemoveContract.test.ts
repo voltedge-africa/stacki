@@ -3,7 +3,7 @@
 // Method: one known-good request and tables of known-bad shapes for the request, the summary and the reply, through
 // both the contract's own parsers and the channel's payload parser, with each bound tested on both sides.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { parseIpcPayload } from '#dist/shared/ipc/ipcPayloads.js';
 import { parsePageBulkRemoveApplied, parsePageBulkRemoveRequest, parsePageBulkRemoveSummary } from '#dist/shared/properties/pageBulkRemove.js';
 

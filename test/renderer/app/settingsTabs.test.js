@@ -7,7 +7,7 @@
 // mount it in jsdom with a fake bridge and localStorage, and drive it through
 // the File menu, openAppSettings and keyboard events. The storage parser is
 // checked directly, including values an earlier build or a corrupt store could hold.
-const test = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { assertSameElement } = require('../../helpers/domIdentity.js');
 const path = require('node:path');
@@ -105,7 +105,7 @@ const React = require('react');
 const { act } = React;
 const { createRoot } = require('react-dom/client');
 let settings;
-test.before(async () => {
+beforeAll(async () => {
   await bundled;
   settings = require(output);
 });

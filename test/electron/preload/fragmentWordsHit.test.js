@@ -18,7 +18,8 @@
 // throw, and words whose holder the editor did not name stay their element's.
 const assert = require('node:assert/strict');
 const Module = require('node:module');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
+const { subtest } = require('../../helpers/subtest.js');
 const { JSDOM } = require('jsdom');
 const { repoPath } = require('../../helpers/sources.js');
 const { waitFor } = require('../../helpers/waitFor.js');
@@ -193,66 +194,66 @@ async function openPage({ holders }) {
   };
 }
 
-test('words a Fragment or a loop renders select it, by the loop rule', async (route) => {
+test('words a Fragment or a loop renders select it, by the loop rule', async () => {
   const page = await openPage({ holders: HOLDERS });
   const clicked = (x, y) => page.click(x, y).path;
 
-  await route.test('a Fragment of words: its words select it, the rest of the Paragraph is the Paragraph', () => {
+  await subtest('a Fragment of words: its words select it, the rest of the Paragraph is the Paragraph', () => {
     assert.deepEqual(page.click(100, 35), { path: '0.0.0', occurrence: 0 }, 'on the first line');
     assert.equal(clicked(100, 65), '0.0.0', 'on the short second line');
     assert.equal(clicked(500, 65), '0.0', 'beside the short second line');
     assert.equal(clicked(100, 90), '0.0', 'below the words');
   });
 
-  await route.test('a text node beside a block sibling stays its element’s', () => {
+  await subtest('a text node beside a block sibling stays its element’s', () => {
     assert.equal(clicked(50, 130), '0.1');
     assert.equal(clicked(450, 140), '0.1.1', 'the sibling is itself');
   });
 
-  await route.test('a Fragment inside a Fragment: the same box goes to the outer one', () => {
+  await subtest('a Fragment inside a Fragment: the same box goes to the outer one', () => {
     assert.equal(clicked(100, 235), '0.2.0');
     assert.equal(clicked(500, 235), '0.2');
   });
 
-  await route.test('a loop of Fragments: each item’s words are that copy, the space between is the loop', () => {
+  await subtest('a loop of Fragments: each item’s words are that copy, the space between is the loop', () => {
     assert.deepEqual(page.click(50, 335), { path: '0.3.0.0', occurrence: 0 });
     assert.deepEqual(page.click(250, 335), { path: '0.3.0.0', occurrence: 1 });
     assert.equal(clicked(150, 335), '0.3.0', 'between the items');
     assert.equal(clicked(500, 335), '0.3', 'past the last item');
   });
 
-  await route.test('a loop of one item of words: its words select the loop', () => {
+  await subtest('a loop of one item of words: its words select the loop', () => {
     assert.equal(clicked(50, 435), '0.4.0');
     assert.equal(clicked(500, 435), '0.4');
   });
 
-  await route.test('a Fragment of elements: an element is itself, the space between is the Fragment', () => {
+  await subtest('a Fragment of elements: an element is itself, the space between is the Fragment', () => {
     assert.equal(clicked(50, 540), '0.5.0.0');
     assert.equal(clicked(250, 540), '0.5.0.1');
     assert.equal(clicked(150, 540), '0.5.0');
     assert.equal(clicked(500, 540), '0.5');
   });
 
-  await route.test('an empty Fragment has nothing to click', () => {
+  await subtest('an empty Fragment has nothing to click', () => {
     assert.equal(clicked(50, 620), '0.6');
     assert.equal(page.hover(50, 620).path, '0.6');
   });
 
-  await route.test('a loop inside a Fragment: the same box goes to the Fragment', () => {
+  await subtest('a loop inside a Fragment: the same box goes to the Fragment', () => {
     assert.equal(clicked(50, 735), '0.7.0');
   });
 
-  await route.test('an element set:html writes is the Fragment’s', () => {
+  await subtest('an element set:html writes is the Fragment’s', () => {
     assert.equal(clicked(50, 835), '0.8.0');
   });
 
-  await route.test('a Fragment whose markers a component stripped: its words still select it', () => {
+  await subtest('a Fragment whose markers a component stripped: its words still select it', () => {
     assert.deepEqual(page.click(50, 935), { path: '0.9.0', occurrence: 0 });
     assert.equal(clicked(500, 935), '0.9', 'beside the words');
     assert.equal(page.hover(50, 935).path, '0.9.0');
   });
 
-  await route.test('hover, right-click and double-click resolve the same way', () => {
+  await subtest('hover, right-click and double-click resolve the same way', () => {
     assert.equal(page.hover(100, 35).path, '0.0.0');
     assert.equal(page.hover(500, 65).path, '0.0');
     assert.equal(page.hover(250, 335).occurrence, 1);

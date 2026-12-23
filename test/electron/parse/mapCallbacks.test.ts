@@ -3,7 +3,7 @@
 // marked previews, and apply a real attribute intent within an early return.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { transform } from '@astrojs/compiler';
 import { transform as transformModern } from '@astrojs/compiler-rs';
 import { transform as compileJavaScript } from 'esbuild';

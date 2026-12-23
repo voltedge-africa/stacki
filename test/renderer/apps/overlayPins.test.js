@@ -13,7 +13,7 @@
 // Method: the pure modules bundled with esbuild, driven by hand-made items and
 // measurements; no frames, no DOM. The pointer itself (wheel, clicks, capture)
 // is tested in a real window by overlayPointer.test.js.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 

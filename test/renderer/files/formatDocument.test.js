@@ -7,7 +7,7 @@
 // Method: the real FileEditorView bundled with esbuild and mounted in jsdom over a fake `window.avb` whose replies go
 // through the real boundary parsers: one text file on a fake disk, a Prettier answer set per test, and the preference
 // set per test. Keys are pressed on the editor's content as a person presses them; the test waits for what it reads.
-const test = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -98,7 +98,7 @@ const { act } = React;
 const { createRoot } = require('react-dom/client');
 
 let modules;
-test.before(async () => {
+beforeAll(async () => {
   const outfile = repoPath('node_modules/.stacki-test/files-format-document.cjs');
   fs.mkdirSync(path.dirname(outfile), { recursive: true });
   await esbuild.build({
@@ -138,7 +138,7 @@ async function open(context, settings) {
       }),
     ),
   );
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     host.remove();
   });

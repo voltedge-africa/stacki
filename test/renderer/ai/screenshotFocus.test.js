@@ -6,7 +6,7 @@
 // Method: bundle the real AiPanel with esbuild, mount it in jsdom against a fake preload (window.avb) that answers
 // the chat channels and `ai:screenshot` / `ai:record` as main would, drive it with real events, and wait on the
 // observable state (test/helpers/waitFor.js), never on a fixed pause. No window is opened and nothing is recorded.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -172,7 +172,7 @@ async function mount(context) {
   window.localStorage.clear();
   fakeMain();
   const toasts = [];
-  context.after(
+  context.onTestFinished(
     ai.subscribeErrorToasts(
       (notice) => toasts.push(notice),
       () => undefined,
@@ -192,7 +192,7 @@ async function mount(context) {
     ),
   );
   await until('the composer', () => document.querySelector('.ai-composer .cm-content'));
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     document.body.innerHTML = '';
   });

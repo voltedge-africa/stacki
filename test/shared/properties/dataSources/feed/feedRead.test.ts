@@ -5,7 +5,7 @@
 // Then focused tables pin the text rules (HTML to text, dates, links, page addresses), the bounds, and a seeded fuzz
 // over random XML-ish text and random valid feeds checks the invariants every result must keep.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { FEED_LIMITS, feedProblemMessage, FEED_PROBLEM_CODES, FEED_PROBLEM_MESSAGES } from '#dist/shared/properties/dataSources/feed/feedLimits.js';
 import { readFeed, suggestedIdSource, withIdSource, feedItemData, type FeedItem } from '#dist/shared/properties/dataSources/feed/feedRead.js';
 import { feedDate, htmlToText, linkSlugOf, safeLink, slugOf } from '#dist/shared/properties/dataSources/feed/feedText.js';

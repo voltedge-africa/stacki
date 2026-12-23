@@ -5,7 +5,7 @@
 // must carry no inline color (so it follows the row's CSS); other icons are unchanged. Then read styles.css and
 // check the component row sets label and icon to the same token in the plain, hover and selected states, and
 // that no rule recolors an asset icon.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { createRequire } = require('node:module');

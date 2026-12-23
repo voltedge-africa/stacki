@@ -1,6 +1,6 @@
 // An undo or redo of a stylesheet edit reaches the document the panel holds now.
 //
-//   node test/renderer/style/adoptReload.test.js
+//   vp test run test/renderer/style/adoptReload.test.js
 //
 // Goal: an undo step keeps the document its write was made from, and a background read
 // since then gives the panel a fresh document for the same file. Reloading only the step's
@@ -14,7 +14,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
 

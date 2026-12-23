@@ -8,7 +8,7 @@
 // of the source it was rendered from. JSDOM has no constructable stylesheets, so a stand-in
 // records the rule.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test, vi } from 'vite-plus/test';
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');
 const pending = loadRenderer('electron/preload/framePendingInsert.ts');
@@ -97,13 +97,13 @@ test('a component draws nothing: a node with no box and no words holds its path 
 
 test('a slow render gets a bar with a background, no border and no label, which the render then replaces', (context) => {
   const dom = page();
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   try {
     pending.listenForCanvasInserts();
     pending.showCanvasInsert(section());
-    context.mock.timers.tick(599);
+    vi.advanceTimersByTime(599);
     assert.equal(document.querySelector(`[${MARK}]`).tagName, 'TEMPLATE', 'still quiet');
-    context.mock.timers.tick(1);
+    vi.advanceTimersByTime(1);
     const bar = document.querySelector(`[${MARK}="component"]`);
     assert.equal(bar.tagName, 'DIV');
     assert.equal(bar.textContent, '');

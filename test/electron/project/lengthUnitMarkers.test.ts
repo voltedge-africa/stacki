@@ -7,15 +7,15 @@
 // LUMOS.md that is a symbolic link — and check the unit each one reads as.
 
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { readLengthUnit } from '#dist/electron/project/lengthUnitMarkers.js';
 
-function project(context: { after: (fn: () => void) => void }, files: Readonly<Record<string, string>>): string {
+function project(context: { onTestFinished: (fn: () => void) => void }, files: Readonly<Record<string, string>>): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-length-unit-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   for (const [name, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
     fs.writeFileSync(path.join(root, name), text);

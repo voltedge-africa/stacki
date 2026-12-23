@@ -6,7 +6,7 @@
 // path); a pin brings the node back as `hoverPath`, the frame's later reports are ignored while pinned, and the release ends
 // the hover. Negative space: no remembered hover pins nothing, an old one pins nothing, a reload forgets the memory.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');

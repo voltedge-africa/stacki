@@ -7,7 +7,7 @@
 // failure table shows at once, checked against a naive quadratic count;
 // (3) the preconditions assert with pinned messages.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { countOccurrences } from '#dist/shared/engine/byteSearch.js';
 import { encodeUtf8, toByteString, type ByteString } from '#dist/shared/core/span.js';
 import { Prng } from './prng.ts';

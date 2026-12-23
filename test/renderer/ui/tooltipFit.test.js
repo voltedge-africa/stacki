@@ -7,7 +7,7 @@
 // of the window (the rail's bottom icons) is shifted up, never cut off, and that the arrow follows the button.
 // Method: the pure `fitTooltip` is called with plain boxes (no DOM); the render test mounts FittedTooltip itself.
 const assert = require('node:assert/strict');
-const { test, afterEach } = require('node:test');
+import { afterEach, test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');

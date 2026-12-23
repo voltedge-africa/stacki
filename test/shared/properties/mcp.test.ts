@@ -4,7 +4,7 @@
 // Method: one known-good per contract and a table of bad shapes per parser; the channels' payloads go
 // through the real IPC payload parser as well, so a missing channel entry fails here.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { parseIpcPayload } from '#dist/shared/ipc/ipcPayloads.js';
 import {
   MCP_ERROR_CODES,

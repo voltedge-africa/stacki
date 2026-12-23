@@ -5,7 +5,7 @@
 // Method: the address parser over tables of good and bad input; inspectRepository against a fake GitHub API (a
 // local HTTP server answering from per-repository fixtures), one repository per formatter and manager; and
 // createFromGitHub cloning local fixture repositories (`file://`, no network) with a recording `finish`.
-const test = require('node:test');
+import { afterAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
@@ -17,7 +17,7 @@ const { inspectRepository } = require('#dist/electron/project/githubStart/github
 const { createFromGitHub, cloneArguments, cloneEnvironment, cloneProblem } = require('#dist/electron/project/githubStart/githubStartCreate.js');
 
 const folders = [];
-test.after(() => {
+afterAll(() => {
   for (const folder of folders) {
     fs.rmSync(folder, { recursive: true, force: true });
   }

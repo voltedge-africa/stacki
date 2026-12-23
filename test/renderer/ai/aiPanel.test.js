@@ -15,7 +15,7 @@
 // Method: bundle the real panel, store, rail and agent-task registry with
 // esbuild, mount them in jsdom against a fake preload (window.avb) that records
 // every call, and push events through its listener as main would.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -274,7 +274,7 @@ test('opening the panel goes straight to a new chat with the composer focused; t
   window.localStorage.clear();
   const { calls } = fakeMain({ trusted: true, codex: 'needs-install', setup: { codex: 'missing' } });
   const { container, root } = await mount();
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assert.equal(calls.filter((call) => call.name === 'aiChatCreate').length, 1, 'a fresh chat, not the list');
   assert.ok(document.activeElement?.classList.contains('cm-content'), 'the composer has the keyboard');
   // Codex is not on this computer: one sentence and one button, which runs the installer in main.
@@ -294,7 +294,7 @@ test('a reopened panel opens the chat that was open last', async (context) => {
   window.localStorage.setItem('stacki.ai.open./site', CHAT);
   const { calls } = fakeMain({ trusted: true, chats: [summary] });
   const { root } = await mount();
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assert.equal(calls.filter((call) => call.name === 'aiChatCreate').length, 0);
   assert.ok(calls.some((call) => call.name === 'aiChatRead' && call.payload.chat === CHAT));
 });
@@ -304,7 +304,7 @@ test('with "ask before allowing" on, a new project asks first', async (context) 
   window.localStorage.clear();
   const { calls } = fakeMain({ trusted: false });
   const { container, root } = await mount();
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assert.match(container.textContent, /Allow agents in this project\?/);
   for (const fact of ['read, change and run anything in this project', 'apply to your files right away', 'keep or undo each changed file']) {
     assert.ok(container.textContent.includes(fact), `the permission still says: ${fact}`);
@@ -324,7 +324,7 @@ test('streamed events draw text, tool diffs, permissions and changes, and every 
     },
   });
   const { container, root, merges } = await mount();
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assert.ok(
     [...container.querySelectorAll('.ai-status-line [aria-label]')].some((element) => element.getAttribute('aria-label') === 'Model'),
     'the agent’s models are offered before the chat starts',
@@ -407,7 +407,7 @@ test('a first-time sign-in is one card: Sign in runs the CLI’s login, then wai
   const { calls } = fakeMain({ trusted: true, setup: { codex: 'signed-out' }, signIn: 'signing-in' });
   const opened = [];
   const { container, root } = await mount({ onOpenExternal: (url) => opened.push(url) });
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assert.equal(container.querySelectorAll('.ai-signin').length, 1, 'one card, not several');
   assert.match(container.querySelector('.ai-signin strong').textContent, /^Sign in to Codex$/);
   assert.match(container.textContent, /Sign in to start chatting\./);
@@ -430,7 +430,7 @@ test('OpenCode signs in in the terminal: the card opens `opencode auth login` an
   window.localStorage.setItem('stacki.ai.agent', 'opencode');
   const { calls } = fakeMain({ trusted: true, opencode: 'ready', setup: { opencode: 'signed-out' } });
   const { container, root, terminals } = await mount();
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assert.equal(calls.find((call) => call.name === 'aiChatCreate')?.payload.agent, 'opencode');
   assert.equal(container.querySelectorAll('.ai-signin').length, 1, 'one card');
   assert.match(container.querySelector('.ai-signin strong').textContent, /^Sign in to OpenCode$/);
@@ -456,7 +456,7 @@ test('an expired sign-in is one card and nothing red or amber: the raw 401 sits 
   window.localStorage.setItem('stacki.ai.agent', 'codex');
   const { calls, listeners } = fakeMain({ trusted: true, codex: 'sign-in', signIn: 'ready' });
   const { container, root, terminals } = await mount();
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   // The legacy record too: an old stored chat has a sign-in notice before its error end.
   await push(listeners, [
     { kind: 'turn-start', turn: TURN, at: 1 },
@@ -499,7 +499,7 @@ test('a sign-in that fails says so in one sentence with Try again, its details c
   window.localStorage.setItem('stacki.ai.agent', 'codex');
   const { listeners } = fakeMain({ trusted: true, codex: 'sign-in', signIn: 'failed' });
   const { container, root } = await mount();
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   await push(listeners, expiredTurn());
   await click(button(container, 'Sign in'));
   assert.equal(container.querySelectorAll('.ai-signin').length, 1);
@@ -517,7 +517,7 @@ test('a failure that is not about signing in is a quiet row of its own, never th
   window.localStorage.setItem('stacki.ai.agent', 'codex');
   const { calls, listeners } = fakeMain({ trusted: true });
   const { container, root } = await mount();
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   await push(listeners, [
     { kind: 'turn-start', turn: TURN, at: 1 },
     { kind: 'user', turn: TURN, text: 'Change line two', attachments: [], at: 1 },
@@ -572,7 +572,7 @@ test('the rail carries the AI button at its foot, and Fix with AI reaches the pa
   const { calls } = fakeMain({ trusted: true });
   const container = document.body.appendChild(document.createElement('div'));
   const root = createRoot(container);
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   let selected = 0;
   await act(async () => {
     root.render(
@@ -596,7 +596,7 @@ test('the rail carries the AI button at its foot, and Fix with AI reaches the pa
     ai.AI_PANEL_HANDLER_PRIORITY,
     ai.aiAgentTaskHandler({ projectPath: () => PROJECT, available: () => true, openPanel: () => (opened += 1) }),
   );
-  context.after(() => {
+  context.onTestFinished(() => {
     unregisterTerminal();
     unregisterPanel();
   });
@@ -626,7 +626,7 @@ test('a draft hand-off (Build an app) waits unsent in the composer: ready or not
     ai.AI_PANEL_HANDLER_PRIORITY,
     ai.aiAgentTaskHandler({ projectPath: () => PROJECT, available: () => true, openPanel: () => (opened += 1) }),
   );
-  context.after(() => {
+  context.onTestFinished(() => {
     unregisterTerminal();
     unregisterPanel();
   });
@@ -674,7 +674,7 @@ test('the account line shows a name and plan, falls back to the plan, and keeps 
   window.localStorage.setItem('stacki.ai.agent', 'codex');
   fakeMain({ trusted: true });
   const { container, root } = await mount();
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assert.match(button(container, 'Account options').getAttribute('data-tooltip'), /Timothy Ricks · Max/, 'the tooltip names the account');
   assert.doesNotMatch(container.textContent, /designer@example\.com/, 'no email until the menu opens');
   await click(button(container, 'Account options'));
@@ -693,7 +693,7 @@ test('switching provider: an empty chat becomes the other provider’s; a starte
   window.localStorage.setItem('stacki.ai.agent', 'codex');
   const { calls } = fakeMain({ trusted: true });
   const { root } = await mount();
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   const created = calls.filter((call) => call.name === 'aiChatCreate').length;
   await act(async () => {
     await ai.switchProvider(CHAT, 'claude', { started: false });
@@ -721,7 +721,7 @@ test('archived chats are not in the list, and the panel is on screen exactly whi
   assert.deepEqual(titles, ['New chat'], 'the archived chat is out of the list');
   await act(async () => root.unmount());
   assert.equal(ai.aiState().visibility, 'hidden');
-  context.after(() => undefined);
+  context.onTestFinished(() => undefined);
 });
 
 test('choosing a slash command completes it in the box and never sends the message', async (context) => {
@@ -730,7 +730,7 @@ test('choosing a slash command completes it in the box and never sends the messa
   const { calls, listeners } = fakeMain({ trusted: true, chats: [summary] });
   window.localStorage.setItem('stacki.ai.open./site', CHAT);
   const { container, root } = await mount();
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   await push(listeners, [{ kind: 'commands', commands: [{ name: 'plan', description: 'Plan the work', hint: undefined }] }]);
   await act(async () => ai.setDraft(CHAT, () => ai.draftFromText('/pl')));
   const option = container.querySelector('.ai-commands [role="option"]');
@@ -784,7 +784,7 @@ test('whole panel: a new chat is empty, with its composer, status line and ring,
   window.localStorage.clear();
   fakeMain({ trusted: true });
   const { container, root } = await mount();
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assertWholePanel(container, 'empty chat');
   assert.match(container.querySelector('.ai-empty').textContent, /Ask for a change/);
   assert.equal(container.querySelector('.ai-tasks') ?? undefined, undefined, 'no tray without background work');
@@ -797,7 +797,7 @@ test('whole panel: a running turn shows its tool group, the loader with a timer,
   window.localStorage.clear();
   const { calls, listeners } = fakeMain({ trusted: true });
   const { container, root } = await mount();
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   await push(listeners, [
     { kind: 'turn-start', turn: TURN, at: Date.now() - 5000 },
     { kind: 'user', turn: TURN, text: 'Fix the build', attachments: [], at: Date.now() - 5000 },
@@ -828,7 +828,7 @@ test('whole panel: subagents show in a strip and as units holding their own call
   // The strip scrolls a unit into view; the test DOM has no layout, so that scroll is a no-op here.
   window.HTMLElement.prototype.scrollIntoView ??= function () {};
   const { container, root } = await mount();
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   const now = Date.now();
   const sub = (over) => ({ ...over, parent: 'toolu_a' });
   await push(listeners, [
@@ -922,7 +922,7 @@ test('whole panel: a finished turn folds its work, and its changes card loads th
   ai.resetChangeDiffs();
   const { calls, listeners } = fakeMain({ trusted: true });
   const { container, root } = await mount({ onOpenFile: (file) => opened.push(file) });
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   await push(listeners, [
     { kind: 'turn-start', turn: TURN, at: 1000 },
     { kind: 'user', turn: TURN, text: 'Change line two', attachments: [], at: 1000 },
@@ -951,7 +951,7 @@ test('whole panel: a waiting permission is a card with the command, answered by 
   window.localStorage.clear();
   const { calls, listeners } = fakeMain({ trusted: true });
   const { container, root } = await mount();
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   await push(listeners, [
     { kind: 'turn-start', turn: TURN, at: Date.now() - 1000 },
     { kind: 'user', turn: TURN, text: 'Run the tests', attachments: [], at: Date.now() - 1000 },
@@ -982,7 +982,7 @@ test('whole panel: an expired sign-in is the card above a composer that says wha
   window.localStorage.setItem('stacki.ai.agent', 'codex');
   const { listeners } = fakeMain({ trusted: true, codex: 'sign-in', signIn: 'ready' });
   const { container, root } = await mount();
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   await push(listeners, expiredTurn());
   assertWholePanel(container, 'expired sign-in');
   assert.equal(container.querySelectorAll('.ai-signin').length, 1);
@@ -994,7 +994,7 @@ test('whole panel: a failed reply is one quiet row with Retry and Details, and t
   window.localStorage.clear();
   const { listeners } = fakeMain({ trusted: true });
   const { container, root } = await mount();
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   await push(listeners, [
     { kind: 'turn-start', turn: TURN, at: 1 },
     { kind: 'user', turn: TURN, text: 'Do it', attachments: [], at: 1 },
@@ -1011,7 +1011,7 @@ test('whole panel: a compaction shows under way, then failed with the reason the
   window.localStorage.clear();
   const { listeners } = fakeMain({ trusted: true });
   const { container, root } = await mount();
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   await push(listeners, [
     { kind: 'turn-start', turn: TURN, at: Date.now() - 1000 },
     { kind: 'user', turn: TURN, text: '/compact', attachments: [], at: Date.now() - 1000 },
@@ -1051,7 +1051,7 @@ test('whole panel: the sessions list groups chats into their sections, with the 
   });
   window.localStorage.setItem('stacki.ai.open./site', CHAT);
   const { container, root } = await mount();
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   await click(button(container, 'All chats'));
   assert.doesNotMatch(container.textContent, /Loading/);
   assert.equal(container.querySelector('h2').textContent, 'Chats');
@@ -1076,11 +1076,11 @@ async function mountAtWidth(context, widthPx) {
     const width = this.classList.contains('ai-body') ? widthPx : 0;
     return { left: 0, top: 0, right: width, bottom: 0, width, height: 0, x: 0, y: 0, toJSON: () => undefined };
   };
-  context.after(() => {
+  context.onTestFinished(() => {
     window.HTMLElement.prototype.getBoundingClientRect = original;
   });
   const mounted = await mount();
-  context.after(() => act(() => mounted.root.unmount()));
+  context.onTestFinished(() => act(() => mounted.root.unmount()));
   return mounted;
 }
 
@@ -1143,7 +1143,7 @@ test('a sign-in that could not be checked blocks nothing: no card, a quiet note 
   window.localStorage.clear();
   const { calls, listeners } = fakeMain({ trusted: true, setup: { codex: 'unchecked' } });
   const { container, root } = await mount();
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assert.equal(container.querySelector('.ai-signin') ?? undefined, undefined, 'no sign-in card');
   assert.equal(container.querySelector('.ai-gate') ?? undefined, undefined, 'no setup card');
   assert.equal(container.querySelector('.ai-composer.is-blocked') ?? undefined, undefined, 'typing and sending are open');
@@ -1171,7 +1171,7 @@ test('a key, token or cloud sign-in is named quietly, without a value; an accoun
   window.localStorage.clear();
   fakeMain({ trusted: true, account: { name: undefined, plan: undefined, email: undefined, source: 'api-key' } });
   const { container, root } = await mount();
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   const note = container.querySelector('.ai-sign-in-chip');
   assert.equal(note.textContent, 'API key');
   assert.equal(note.tagName, 'SPAN', 'it only tells');
@@ -1185,7 +1185,7 @@ test('a Claude chat says when it is billed per use, and what a sign-in that is n
   const claude = { ...summary, agent: 'claude' };
   const { calls, listeners } = fakeMain({ trusted: true, chats: [claude] });
   const { container, root } = await mount();
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   const account = { name: undefined, plan: 'Max', email: undefined, source: 'account' };
   const push = async (state) => {
     await act(async () => listeners.setup({ agent: 'claude', ...state }));
@@ -1232,7 +1232,7 @@ test('a chat whose agent needs a server sign-in says so above the composer, with
     };
   };
   const { container, root } = await mount();
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assert.equal(container.querySelector('.ai-mcp-signins') ?? undefined, undefined, 'nothing while this agent can use its servers');
   // The agent meets the server it cannot use: the panel asks again.
   state = 'needs-sign-in';

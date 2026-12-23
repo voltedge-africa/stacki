@@ -14,7 +14,7 @@
 // The negative space is pinned too: the all-breakpoints canvas, an unmeasured width and a query that
 // is not about width choose nothing, and rem boundaries are read at 16px (48rem holds from 768).
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule.js');
 

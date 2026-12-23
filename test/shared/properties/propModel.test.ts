@@ -10,7 +10,7 @@
 // The tag reader every panel shares (propTags.ts) is pinned beside it, and the
 // schema parser's new optional keys (`deprecated`, `usage`).
 
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { PROP_MODEL_LIMITS, parsePropModel } from '#dist/shared/properties/propModel.js';
 import { PROP_TAG_LIMITS, readPropTags, tagStep, withoutSettingTags } from '#dist/shared/properties/propTags.js';

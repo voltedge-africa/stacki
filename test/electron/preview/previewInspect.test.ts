@@ -6,7 +6,7 @@
 // port is closed. The thrown error is taken from a log tail handed in, as the real handler does.
 import assert from 'node:assert/strict';
 import * as http from 'node:http';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { inspectPreviewPage } from '#dist/electron/preview/previewInspect.js';
 
 const GOOD_PAGE = '<!doctype html><html><head><title>t</title></head><body><main>ok</main></body></html>';
@@ -113,7 +113,7 @@ test('a healthy page is ok and carries no log', async () => {
   );
 });
 
-test('a chunked page that never finishes is cut by the time limit, not waited on forever', async (context) => {
+test('a chunked page that never finishes is cut by the time limit, not waited on forever', async () => {
   await withServer(
     (_request, response) => {
       response.writeHead(200, { 'content-type': 'text/html' });
@@ -123,7 +123,7 @@ test('a chunked page that never finishes is cut by the time limit, not waited on
     async (url) => {
       const pending = inspectPreviewPage(url, '');
       const raced = await Promise.race([pending, new Promise<'late'>((resolve) => setTimeout(() => resolve('late'), 12_000).unref())]);
-      context.diagnostic('inspection answered within the limit');
+      console.log('inspection answered within the limit');
       assert.notEqual(raced, 'late');
     },
   );

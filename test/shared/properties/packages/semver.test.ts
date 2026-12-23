@@ -4,7 +4,7 @@
 // unknown rather than as a guess. Method: tables of versions against ranges checked with the pure functions, each
 // row a case npm's own documentation names; bad input in every slot.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   compareVersions,
   formatVersion,

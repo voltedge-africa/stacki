@@ -10,7 +10,7 @@
 // precise read, a bound met beside the bound exceeded, and types that name
 // themselves, which must end rather than loop.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { readPropModel } = require('#dist/electron/parse/propModel/readPropModel.js');
 const { PROP_MODEL_LIMITS } = require('#dist/shared/properties/propModel.js');
 

@@ -5,7 +5,7 @@
 // expression, component props, text, rename, structure), then the single added or removed node an
 // undo makes, then known-bad messages.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { parseCanvasEdits, planModelEdits, singleStructuralChange, type EditTreeNode } from '#dist/shared/page/canvasEdit.js';
 
 const pathOf = (id: string): string => `p${id}`;

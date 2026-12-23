@@ -11,7 +11,7 @@
 // indents, a class attribute, a class:list, a template literal, an element in a loop, a
 // component instance, text with no tag, a page with markup at several roots, and a Markdown page
 // that cannot hold a block. The panel half (what it chooses to write) is firstStylesPanel.test.js.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -28,7 +28,7 @@ const refusals = () => [...document.querySelectorAll('.toast.error')].map((toast
 // A project holding one page, with no stylesheet, and the app open on it.
 async function openProject(context, { file = 'index.astro', text = PAGE, extra = {} } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-first-styles-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'src', 'pages'), { recursive: true });
   fs.mkdirSync(path.join(root, 'src', 'components'), { recursive: true });
   fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');
@@ -43,7 +43,7 @@ async function openProject(context, { file = 'index.astro', text = PAGE, extra =
   const scan = { pages: [{ name: file, path: page, route: '/' }], components, layouts: [], pageFolders: [] };
   const bridge = { resolveImport: async () => ({ path: components[0]?.path }), watchProject: async () => ({ ok: true }) };
   const app = await mountApp(root, { scan }, 'first-styles', { bridge });
-  context.after(app.unmount);
+  context.onTestFinished(app.unmount);
   return { app, page };
 }
 

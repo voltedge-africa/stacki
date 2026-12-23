@@ -5,11 +5,11 @@
 // terminal never drew again. Codex 0.171 sends that query before it draws, so
 // it showed an empty terminal. Neither `npm run dev` nor the unbundled package
 // has the fault, so only the built output can show it.
-// Method: xterm is built through the repository's own vite.config.mjs, as
+// Method: xterm is built through the repository's own vite.config.mts, as
 // `vite build` builds the renderer, then imported into Node and fed the bytes a
 // terminal program writes. No window is opened: parsing and replies need none.
 
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -28,7 +28,7 @@ async function buildXterm() {
   };
   const result = await build({
     root: repoPath('.'),
-    configFile: repoPath('vite.config.mjs'),
+    configFile: repoPath('vite.config.mts'),
     logLevel: 'silent',
     plugins: [entry],
     build: {

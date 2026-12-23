@@ -6,7 +6,7 @@
 // corrupt the inputs (zero columns, gutters wider than the box, lengths and
 // names out of bounds) and check the assertions and parsers say so. Column
 // counts follow --site-columns by default, fall back to 12, and respect overrides.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 
 const {

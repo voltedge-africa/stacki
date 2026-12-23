@@ -2,7 +2,7 @@
 // Method: bundle src/editor/saveState.ts and apply each transition to each state. A
 // transition a state does not accept is a programmer error, so those cases
 // assert and the test pins the message; the accepted ones pin the result.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

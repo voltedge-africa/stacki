@@ -4,11 +4,11 @@
 // the strip's head never says finished while an agent works; pins agents restart in a later reply move with it;
 // separate messages stay separate paragraphs; and a turn the app closed on does not tick for ever.
 // Method: end to end for the background agent: the real host from dist/ drives the stand-in adapter
-// (test/fixtures/ai/fakeAdapter.mjs, whose launch sends the prompt and then the launch note as Claude's adapter
+// (test/fixtures/ai/fakeAdapter.mts, whose launch sends the prompt and then the launch note as Claude's adapter
 // does), and every prefix of its events goes through the real reducer, subagent model and pin model. The other
 // cases fold events shaped as the host writes them, after a stored chat in which four pins read "Needs you" with
 // nothing to answer. Nothing reaches a real provider.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -93,7 +93,7 @@ async function hostRun(comment) {
     now: () => 1_000,
     version: 'test',
     askBeforeTrust: () => true,
-    entryOf: () => repoPath('test/fixtures/ai/fakeAdapter.mjs'),
+    entryOf: () => repoPath('test/fixtures/ai/fakeAdapter.mts'),
     spawnAdapter: (entry, cwd, environment) => spawn(process.execPath, [entry], { cwd, env: { ...environment }, stdio: ['pipe', 'pipe', 'pipe'] }),
   });
   try {

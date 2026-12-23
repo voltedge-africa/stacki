@@ -10,7 +10,7 @@
 // inside a frame budget.
 // Method: the pure modules are bundled with esbuild and called with values written here; mixed, empty, malformed
 // and large inputs are built in the test. Timings use performance.now over the real functions.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

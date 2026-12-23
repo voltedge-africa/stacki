@@ -12,7 +12,7 @@
 // main-process handlers run in the windowless harness on temporary files, with
 // outside edits made directly on disk between requests.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
 import mainFs from 'node:fs';
@@ -243,7 +243,7 @@ const SIBLINGS = '<Hero title="Old" />\n<Card title="Old" />\n<Card title="Old" 
 
 test('an edit writes only its splice; its inverse restores every byte', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   fs.writeFileSync(file, SIBLINGS);
   const page = await read(harness, file);
@@ -277,7 +277,7 @@ const EXPRESSION_CLASSES = [
 
 test('an edit that sets a value the source already holds writes nothing at all', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   fs.writeFileSync(file, EXPRESSION_CLASSES);
   const past = new Date(Date.now() - 60_000);
@@ -294,7 +294,7 @@ test('an edit that sets a value the source already holds writes nothing at all',
   const watcher = fs.watch(path.dirname(file));
   const heard: string[] = [];
   watcher.on('change', (kind, name) => heard.push(`${kind} ${String(name)}`));
-  context.after(() => watcher.close());
+  context.onTestFinished(() => watcher.close());
   // macOS delivers file events late, and a watcher opened after the seeding write can still hear it
   // (the rename of index.astro that the fixture's own writeFileSync made). A marker written now is
   // delivered after what came before it: once it is heard and the watcher holds still, those events
@@ -331,7 +331,7 @@ test('an edit that sets a value the source already holds writes nothing at all',
     renames += 1;
     renameSync(...argumentsList);
   };
-  context.after(() => {
+  context.onTestFinished(() => {
     mainFs.renameSync = renameSync;
   });
   for (const { at, name, value } of unchanged) {
@@ -355,7 +355,7 @@ test('an edit that sets a value the source already holds writes nothing at all',
 
 test('renames and node rewrites write only their bytes; inverses restore them', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   const before = '<section title="a">\n    <p>Hello   <b>world</b></p>\n  <!-- note -->\n</section>\n';
   fs.writeFileSync(file, before);
@@ -430,7 +430,7 @@ test('renames and node rewrites write only their bytes; inverses restore them', 
 // `hello `.
 test('a Content edit keeps its boundary spaces through the save echo', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   const cases: readonly (readonly [string, string, string])[] = [
     ['hello', 'hello ', '<h1>hello </h1>\n'],
@@ -462,7 +462,7 @@ test('a Content edit keeps its boundary spaces through the save echo', async (co
 
 test('a layout picked wraps the page; removed, its tags go and the page stays', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   // The page imports the layout first, as the wrap gesture sends it: the pre-flight check refuses a
   // wrap that adds a tag nothing imports (shared/engine/preflight.ts).
@@ -499,7 +499,7 @@ test('a layout picked wraps the page; removed, its tags go and the page stays', 
 
 test("an edit authored before the app's own last edit is rebased exactly", async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   fs.writeFileSync(file, SIBLINGS);
   const page = await read(harness, file);
@@ -516,7 +516,7 @@ test("an edit authored before the app's own last edit is rebased exactly", async
 
 test('queued edits follow a moved subtree even beside an identical sibling', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   const card = '<article><p>Same</p></article>';
   fs.writeFileSync(file, `<main>${card}${card}</main><aside></aside>`);
@@ -554,7 +554,7 @@ test('queued edits follow a moved subtree even beside an identical sibling', asy
 
 test('edits follow moves in either direction with UTF-8 text and line breaks', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   const heading = '<h1>😀 café</h1>';
   fs.writeFileSync(file, `<main>\n  <p>Before</p>\n  ${heading}\n  <p>After</p>\n</main>`);
@@ -579,7 +579,7 @@ test('edits follow moves in either direction with UTF-8 text and line breaks', a
 
 test('deleting a moved element never redirects edits onto its twin', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   const card = '<article><p>Same</p></article>';
   fs.writeFileSync(file, `<main>${card}${card}</main><aside></aside>`);
@@ -603,7 +603,7 @@ test('deleting a moved element never redirects edits onto its twin', async (cont
 
 test('an outside edit elsewhere maps; one on the same value is refused', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   const text = '<h1 title="Heading">Hi</h1>\n<p class="lead">Words</p>\n';
   fs.writeFileSync(file, text);
@@ -635,7 +635,7 @@ test('an outside edit elsewhere maps; one on the same value is refused', async (
 
 test('unknown bytes, or a node the page lacks, are refused', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   fs.writeFileSync(file, SIBLINGS);
   const page = await read(harness, file);
@@ -648,7 +648,7 @@ test('unknown bytes, or a node the page lacks, are refused', async (context) => 
 
 test('a preview plans against the bytes it is sent and writes nothing', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   fs.writeFileSync(file, SIBLINGS);
   const page = await read(harness, file);
@@ -700,7 +700,7 @@ test('a preview plans against the bytes it is sent and writes nothing', async (c
 
 test('new nodes print where they land; the frontmatter changes its slot', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   const text = "---\nimport Hero from '../components/Hero.astro';\nconst title = 'T';\n---\n" + '<main>\n  <Hero />\n</main>\n';
   fs.writeFileSync(file, text);
@@ -749,7 +749,7 @@ test('new nodes print where they land; the frontmatter changes its slot', async 
 
 test('undo after an outside edit maps through it and never reverts it', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   const filler = '<p>A paragraph long enough to keep the two edits out of each other’s context.</p>\n';
   fs.writeFileSync(file, `<h1 title="One">Hi</h1>\n${filler}<footer>Old</footer>\n`);
@@ -767,7 +767,7 @@ test('undo after an outside edit maps through it and never reverts it', async (c
 
 test('an edit authored before more commits than the host retains is refused', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   fs.writeFileSync(file, SIBLINGS);
   const page = await read(harness, file);
@@ -790,7 +790,7 @@ test('two frontmatter requests against one read add each import once', async (co
   // app's own commit, main compares it with the block on disk now, or it would
   // write that import a second time.
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   fs.writeFileSync(file, "---\nimport A from './A.astro';\n---\n<A />\n");
   const page = await read(harness, file);
@@ -828,7 +828,7 @@ const STYLED = [
 
 test("a page's opaque code stays intact around visual raw-node edits", async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   fs.writeFileSync(file, STYLED);
   const page = await read(harness, file);
@@ -892,7 +892,7 @@ test('parseEditBatchRequest takes two to sixteen edits and refuses every other s
 
 test('a node edit and a frontmatter edit of one gesture land in one write', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   const text = "---\nimport Hero from '../components/Hero.astro';\n---\n<main>\n  <Hero />\n</main>\n";
   fs.writeFileSync(file, text);
@@ -901,7 +901,7 @@ test('a node edit and a frontmatter edit of one gesture land in one write', asyn
   const imports = [...page.model.imports, { name: 'Card', path: '../components/Card.astro', quote: "'" }];
   const writes: string[] = [];
   const watcher = fs.watch(path.dirname(file), () => writes.push(fs.readFileSync(file, 'utf8')));
-  context.after(() => watcher.close());
+  context.onTestFinished(() => watcher.close());
   const applied = await batch(harness, file, page.checksum, [
     title(refAt(page, [0, 0]), 'New'),
     { tag: 'set-frontmatter', model: { ...page.model, imports, nodes: [] } },
@@ -925,7 +925,7 @@ test('a node edit and a frontmatter edit of one gesture land in one write', asyn
 
 test('a batch with a refused edit, or against changed bytes, writes nothing', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   fs.writeFileSync(file, SIBLINGS);
   const page = await read(harness, file);
@@ -950,7 +950,7 @@ test('a batch with a refused edit, or against changed bytes, writes nothing', as
 // "editor error" (or, placed, wrote new rules at a doubled indent).
 test('a style block edit writes its contents exactly, never re-indented', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   const css = ['', '    .faq_summary {', '      cursor: pointer;', '      & > span {', '        color: red;', '      }', '    }', '    '].join('\n');
   const page = (inner: string) =>
@@ -982,7 +982,7 @@ test('a style block edit writes its contents exactly, never re-indented', async 
 // written as the diff of its own text, so the space goes and nothing else moves.
 test('removing the space at the end of a text run before an element applies', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   const before =
     '<div class="button-wrapper">\n      <a href="#" class="button secondary"\n        >Send your first pigeon <span>→</span></a\n      >\n    </div>\n';
@@ -1010,7 +1010,7 @@ const CODE_RUNS = '<code>import &#123; Pidgin &#125; from "x";<br /> to: "Dana",
 
 test('an attribute edit on bare text is a refusal, never a thrown intent', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   fs.writeFileSync(file, CODE_RUNS);
   const page = await read(harness, file);
@@ -1033,7 +1033,7 @@ test('an attribute edit on bare text is a refusal, never a thrown intent', async
 
 test('every text run of a code element saves its edit and keeps its meaning', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   for (const [at, value, expected] of [
     [0, 'import { Pidgin } from "y";', '<code>import &#123; Pidgin &#125; from "y";<br /> to: "Dana",<br />&#125;);</code>\n'],
@@ -1056,7 +1056,7 @@ test('every text run of a code element saves its edit and keeps its meaning', as
 
 test('wrap-text writes the tag tight around the run and its inverse restores the bytes', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   fs.writeFileSync(file, CODE_RUNS);
   const page = await read(harness, file);
@@ -1070,7 +1070,7 @@ test('wrap-text writes the tag tight around the run and its inverse restores the
 
 test('wrap-text refuses what has no words to wrap, and a Markdown page', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   const body = '<div><b>x</b> <i>y</i></div>\n';
   fs.writeFileSync(file, body);
@@ -1121,7 +1121,7 @@ const STYLE_BLOCK = '<style>\n  @layer components {\n    .my-class {\n      padd
 
 test('deleting a <style> block from the Navigator writes the file without it and no stray lines', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   fs.mkdirSync(path.join(harness.root, 'src/components'), { recursive: true });
   const cases: readonly (readonly [string, string, string])[] = [
     ['only block, after a blank line', `---\n---\n<div class="my-class">Hello</div>\n\n${STYLE_BLOCK}\n`, '---\n---\n<div class="my-class">Hello</div>\n'],
@@ -1154,7 +1154,7 @@ test('deleting a <style> block from the Navigator writes the file without it and
 // editor error. Each shape a typed break makes is written here and read back.
 test('a component content restated with line breaks applies in every position', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   const words = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse varius enim in eros elementum tristique.';
   const page = (inner: string) => `---\nimport Paragraph from "../components/Paragraph.astro";\n---\n<Paragraph>\n  ${inner}\n</Paragraph>\n`;
@@ -1196,7 +1196,7 @@ test('a component content restated with line breaks applies in every position', 
 // break can have in a page is tried, and each content the canvas can send for it.
 test('a break saved in the page and deleted on the canvas applies, whatever the source looks like', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   const imports = '---\nimport Paragraph from "../components/Paragraph.astro";\nimport RichText from "../components/RichText.astro";\n---\n';
   const sources: readonly (readonly [string, string])[] = [
@@ -1240,7 +1240,7 @@ test('a break saved in the page and deleted on the canvas applies, whatever the 
 // still apply (never an editor error) and change only this node. Each layout is crossed with each edit kind.
 test('mixed inline content applies every edit kind whatever its indentation', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   const words = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor pariatur.';
   const layouts: readonly (readonly [string, (eol: string) => string])[] = [

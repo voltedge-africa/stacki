@@ -2,7 +2,7 @@
 // well-formed key with a bounded bag of strings and finite numbers.
 // Method: known-good references, then each known-bad shape (not an object, bad key, bad params, over the bounds).
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { CATALOG_LIMITS } from '#dist/shared/core/i18n/catalog.js';
 import { parseMessageRef } from '#dist/shared/core/i18n/messageReference.js';
 

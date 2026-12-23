@@ -5,7 +5,7 @@
 // (unclosed, mismatched and over-deep tags, bad slot names, bounds), then the translator driven with a catalog that lacks a
 // key, uses a mark the call site did not offer, and a plural that picks its form by language.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import type { CatalogIssue } from '#dist/shared/core/i18n/catalog.js';
 import { RICH_LIMITS, createRichTranslator, parseRichTemplate, richNamesOf, richNamesOfTemplate } from '#dist/shared/core/i18n/richText.js';
 

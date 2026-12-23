@@ -5,7 +5,7 @@
 // Choosing a result ends the search, keeping that row selected, its ancestors open and the row scrolled into view.
 // Methodology: bundle the real StructurePanel with esbuild, mount it in jsdom over a hand-made page,
 // type into the search box and read the rows as a person would. Waits are for state, never for time.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

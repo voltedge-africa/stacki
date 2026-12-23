@@ -12,7 +12,7 @@
 // with esbuild and fed hand-built rows; the real DataPicker is rendered into jsdom
 // with React's act, its rows read by their tooltips, clicked, and their picks
 // recorded. Session storage is jsdom's, cleared before each picker.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

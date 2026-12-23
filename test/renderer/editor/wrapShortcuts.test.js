@@ -9,7 +9,7 @@
 // are checked in both platforms' forms and as aria-keyshortcuts names. Last, no wrap
 // chord may sit on the history keys or the range reserved for apps.
 const assert = require('node:assert/strict');
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const load = require('../../helpers/rendererModule');
 
 const { WRAP_SHORTCUTS, isWrapShortcut, wrapShortcutLabel, wrapShortcutPress, wrapTagOfPress } = load('src/editor/wrapShortcuts.ts');

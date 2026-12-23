@@ -5,7 +5,7 @@
 // operations through a preload stub, then corrupt one field in each shape and
 // pin the boundary failure. The calls also prove payloads reach preload intact.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule');
 const { BOUNDARY_LIMITS } = require('#dist/shared/core/boundary.js');

@@ -5,7 +5,7 @@
 // directives, unknown tags and attributes); convert editor HTML to nodes; rewrite an element's inner source against
 // stale and self-closing cases; split real parsed pages' inline content in JSDOM; read which texts of a page get which
 // Enter from component settings; check the frame contract's `breaks` and the line-end space a save drops.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');

@@ -4,7 +4,7 @@
 // handled and that the work stays fast.
 // Method: JSDOM, content built as markup strings, and the shared functions called as both editors call them. Timings
 // are generous (a few seconds) so a slow machine passes while a quadratic walk still fails.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');

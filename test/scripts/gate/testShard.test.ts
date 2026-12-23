@@ -1,4 +1,4 @@
-// Goal: `npm test -- --shard=k/n` splits the suites so that the n shards together are exactly the
+// Goal: `bun run test --shard=k/n` splits the suites so that the n shards together are exactly the
 // full gate: every suite in exactly one shard, the same shard on every run and platform, and the
 // static checks in their own checks-only run, never in a shard. A shard that dropped or duplicated a suite would let CI go green
 // without running it.
@@ -7,7 +7,7 @@
 // disjoint, and the assignment is stable under reordering and path separators. The parser and
 // the gate plan get good and bad shards.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { gatePlanFor } from '#dist/scripts/gate/gatePlan.js';
 import { discoverTestFiles, suitesFor, type Suite } from '#dist/scripts/gate/testDiscovery.js';
 import { parseShard, SHARD_LIMITS, shardOf, stableHash, suitesInShard } from '#dist/scripts/gate/testShard.js';

@@ -3,7 +3,7 @@
 // holds, and files written before the CLI existed still read the same.
 // Method: parse known-good and known-bad roles files and pin the results; ask `cliFeatureAllowed` on both sides of
 // every rule; and hold every locale to a label for the group and each grantable CLI feature.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { CLI_ACCESS_FEATURES, cliFeatureAllowed } from '#dist/shared/properties/cli/stackiFeatures.js';
 import {

@@ -10,7 +10,7 @@
 // for a frame directly in the window, for one the site embeds, and for one the
 // app itself points somewhere, and record what is cancelled and opened.
 
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { keepPreviewsOnSite } = require('#dist/electron/app/previewNavigation.js');
 

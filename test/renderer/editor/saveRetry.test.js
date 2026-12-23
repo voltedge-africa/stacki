@@ -1,7 +1,7 @@
 // Goal: brief sharing failures recover without replaying uncertain writes or conflicts.
 // Method: control replies and time, checking the original checksum survives each
 // attempt, retries stop at their bound, and transport exceptions are not swallowed.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const { sendPageEditWithRetry } = load('src/ipc/saveRetry.ts');

@@ -7,7 +7,7 @@
 //   window bound, at least a pixel each way, and a width bound of 1 to 800.
 // Method: the pure helpers bundled with esbuild, and the frame's receiver over
 // a fake window that records where it was asked to scroll.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 

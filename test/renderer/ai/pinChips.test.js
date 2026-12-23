@@ -6,7 +6,7 @@
 // Method: the real contract parsers on values; then the real PinOverlay, popover, list and card in jsdom, driven
 // through the editor and its keys, and the payload `aiPrompt` receives built into agent blocks by the host's real
 // buildPrompt beside the chat's own parts for the same draft.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

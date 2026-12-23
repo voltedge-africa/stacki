@@ -7,7 +7,7 @@
 // put it. prettier-plugin-astro itself is not installed here (adding it needs a download the owner has not approved), so
 // a stand-in plugin with the same package name registers the `astro` parser; Prettier resolves and runs it exactly as it
 // would the real one. The installer's command runner is a stand-in that writes what `npm install -D` would.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';

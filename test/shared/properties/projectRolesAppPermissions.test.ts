@@ -8,7 +8,7 @@
 // limit; round-trip through the serializer; then resolve one declaration list
 // for admin, a role without the app, a role with it, and stored stray ids.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { APP_PERMISSION_LIMITS, parseAppPermissionDeclarations } from '#dist/shared/properties/appPermissions.js';
 import {
   ADMIN_VIEW,

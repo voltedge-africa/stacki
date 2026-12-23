@@ -5,7 +5,7 @@
 // Method: run the real walk over sources shaped like such a renderer, with the component roots a click there reports,
 // outermost first; render the real overlays to static markup with the answer; and install the real pointer listeners
 // into a stand-in window that has no document yet, as the preload does before any page script runs.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

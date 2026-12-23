@@ -2,7 +2,7 @@
 // Method: a realistic two-package file passes the registry and the app parser; known-bad documents (unknown key, wrong type,
 // bad package name, import prefix without a trailing slash, too many sources, missing required) are refused by the registry.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { COMPONENT_SOURCES_FILE } from '#dist/shared/properties/cli/files/componentSourcesFile.js';
 import { refusalOfSource } from '#dist/shared/properties/cli/stackiFiles.js';
 import { checkValue } from '#dist/shared/properties/cli/stackiSchema.js';

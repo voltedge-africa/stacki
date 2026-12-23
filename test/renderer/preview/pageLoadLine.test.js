@@ -5,7 +5,7 @@
 // end its report on unmount and to draw no "Loading page" text. No timers and no pointer: the store is
 // synchronous, and the line's own give-up bound is a stated constant.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { repoPath } = require('../../helpers/sources.js');

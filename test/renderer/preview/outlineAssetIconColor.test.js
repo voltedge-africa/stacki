@@ -4,7 +4,7 @@
 // Method: bundle the real PreviewOverlays module with esbuild, render outlineIcon for an astroAsset
 // node on the server, and check the markup carries no inline color (so the SVG's currentColor stroke
 // follows the tag); then check astroAssetIcon's default still sets the accent.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { createRequire } = require('node:module');
 const esbuild = require('esbuild');

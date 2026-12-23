@@ -1,7 +1,7 @@
 // Goal: only well-formed, project-relative Astro changes, of any number, cross the notification boundary.
 // Method: parse valid events and malformed inputs, then compare inventories and burst summaries.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { astroChangeMessages, diffAstroFiles, parseAstroFileChanges } from '#dist/shared/properties/astroFileChanges.js';
 
 const added = { kind: 'added', file: 'src/components/Hero.astro' } as const;

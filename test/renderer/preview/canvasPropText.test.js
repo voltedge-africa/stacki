@@ -7,7 +7,7 @@
 // messages and rejects malformed ones. A JSDOM document stands in for the renderer's.
 // A Webflow-exported page (ButtonMain beside TypographyHeading) checks that a prop read
 // under a renamed local still yields a target, and that the frame finds its rendered words.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');

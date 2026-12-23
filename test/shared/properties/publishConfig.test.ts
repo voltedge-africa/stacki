@@ -1,7 +1,7 @@
 // Goal: both hosts accept the same bounded publish settings and reject unsafe command inputs.
 // Method: parse round trips, corrupt each boundary, and inspect provider command arguments.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { DEFAULT_PUBLISH_CONFIG, parsePublishConfig, parsePublishSource, parsePublishTarget } from '#dist/shared/properties/publishConfig.js';
 import { savedPublishedSite } from '#dist/shared/properties/publishSite.js';
 import { hostingCommand, scriptCommand } from '#dist/shared/properties/publishCommands.js';

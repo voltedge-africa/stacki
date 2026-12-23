@@ -8,7 +8,7 @@
 // receives (`restartOnRequest`). Every wait is on observed state, bounded (waitFor.js): the watcher's report, then
 // the page's text. The config check (configCheck.ts) is exercised with real syntax and runtime errors.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -22,7 +22,8 @@ setToolPathHome(os.homedir());
 
 const STUDIO_MODULES = repoPath('studio/node_modules');
 const REAL = fs.existsSync(path.join(STUDIO_MODULES, 'astro', 'package.json'));
-const realOnly = REAL ? {} : { skip: 'studio/node_modules has no astro (run npm --prefix studio ci)' };
+// Skipped when it cannot run: studio/node_modules has no astro (run npm --prefix studio ci).
+const realOnly = REAL ? {} : { skip: true };
 
 const configWith = (suffix) =>
   [
@@ -60,7 +61,7 @@ function fixture(context) {
       }
     },
   });
-  context.after(async () => {
+  context.onTestFinished(async () => {
     watcher.close();
     const child = servers.current()?.proc;
     try {
@@ -131,7 +132,7 @@ test('the config check: a config that loads, one with a syntax error, one that t
 
 test('the config check without Node or without Astro: unchecked, so the restart goes ahead as before', async (context) => {
   const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-config-unchecked-')));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.writeFileSync(path.join(root, 'astro.config.mjs'), 'export default {};\n');
   assert.equal((await checkAstroConfig(root, {}, { nodeBin: () => undefined })).kind, 'unchecked');
   const withoutAstro = await checkAstroConfig(root, {});

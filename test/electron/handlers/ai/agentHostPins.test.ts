@@ -2,7 +2,7 @@
 // there, the agent's one-subagent-per-pin work comes back as Agent calls the panel matches to each pin, pins that
 // share a file run in separate waves, and the chat keeps only the person's pins: the stored message has the pins'
 // words and names, never the instructions, a path or a locator.
-// Method: the real host from dist/ against the stand-in adapter (test/fixtures/ai/fakeAdapter.mjs), which acts as
+// Method: the real host from dist/ against the stand-in adapter (test/fixtures/ai/fakeAdapter.mts), which acts as
 // Claude's coordinator for a prompt carrying `<comment-pins>`: it reads the waves the instructions give and reports
 // an Agent call per pin, with a child call each, wave after wave. Nothing reaches a real provider.
 import assert from 'node:assert/strict';
@@ -11,7 +11,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { spawn } from 'node:child_process';
 import { PassThrough } from 'node:stream';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { AgentHost, pinsEnvironment } from '#dist/electron/handlers/ai/agentHost.js';
 import { ChatStore } from '#dist/electron/handlers/ai/chatStore.js';
 import { PIN_PICTURE_LIMITS, PinPictures, readRuleFor } from '#dist/electron/handlers/ai/pinPictures.js';
@@ -22,7 +22,7 @@ import { parseAiEventsPush } from '#dist/shared/ipc/aiChat.js';
 import { PIN_LIMITS, parsePinBrief } from '#dist/shared/properties/ai/commentPinBrief.js';
 import { parseIpcPayload } from '#dist/shared/ipc/ipcPayloads.js';
 
-const FAKE_ADAPTER = path.resolve('test/fixtures/ai/fakeAdapter.mjs');
+const FAKE_ADAPTER = path.resolve('test/fixtures/ai/fakeAdapter.mts');
 
 function temporary(name: string): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), `stacki-pins-${name}-`));
@@ -33,7 +33,7 @@ type Request = { readonly method: string; readonly params: Record<string, unknow
 interface FakeOptions {
   /** Told each request the host writes to the adapter, before the adapter gets it. */
   readonly heard?: (request: Request) => void;
-  /** Switches for the stand-in adapter (fakeAdapter.mjs). */
+  /** Switches for the stand-in adapter (fakeAdapter.mts). */
   readonly environment?: Readonly<Record<string, string>>;
   readonly sessionSignal?: () => Promise<'continue' | 'stop'>;
   readonly permit?: () => Promise<'allowed'>;
@@ -127,7 +127,7 @@ const entry = (number: number, file: string, images: readonly number[]) => ({
 
 test('one turn of pins: the agent gets every instruction and image, each pin its own subagent, all at once', async (context) => {
   const { root, store, host, events, until } = fakeHost();
-  context.after(() => host.stopAll());
+  context.onTestFinished(() => host.stopAll());
   store.trust(root);
   const chat = store.create(root, 'claude', 'New chat', 1);
   assert.ok(chat !== undefined);
@@ -166,7 +166,7 @@ test('one turn of pins: the agent gets every instruction and image, each pin its
 
 test('a pin naming an image the message lacks is refused before anything runs', async (context) => {
   const { root, store, host, events } = fakeHost();
-  context.after(() => host.stopAll());
+  context.onTestFinished(() => host.stopAll());
   store.trust(root);
   const chat = store.create(root, 'claude', 'New chat', 1);
   assert.ok(chat !== undefined);
@@ -179,7 +179,7 @@ test('a pin naming an image the message lacks is refused before anything runs', 
 
 test('four pins on one file run at the same time and every edit is kept; each subagent is asked for its own model', async (context) => {
   const { root, store, host, events, until } = fakeHost();
-  context.after(() => host.stopAll());
+  context.onTestFinished(() => host.stopAll());
   store.trust(root);
   const file = path.join(root, 'src', 'pages', 'index.astro');
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -270,7 +270,7 @@ test('parallel pins: each subagent’s words name its own pictures, readable wit
       }
     },
   });
-  context.after(() => host.stopAll());
+  context.onTestFinished(() => host.stopAll());
   store.trust(root);
   const chat = store.create(root, 'claude', 'New chat', 1);
   assert.ok(chat !== undefined);
@@ -309,7 +309,7 @@ test('pictures are kept while a pin has asked a question, and go with the chat o
       }
     },
   });
-  context.after(() => host.stopAll());
+  context.onTestFinished(() => host.stopAll());
   store.trust(root);
   const asking = { ...entry(1, 'src/pages/index.astro', [0]), comment: 'ask which blue' };
   const send = async () => {
@@ -358,7 +358,7 @@ const sendOfPins = (count: number) =>
 test('a full board in one send: forty subagents at work at once, and the chat keeps a picture of each pin', async (context) => {
   const gate = temporary('gate');
   const { root, store, host, events, until } = fakeHost({ environment: { FAKE_PIN_GATE: gate } });
-  context.after(() => host.stopAll());
+  context.onTestFinished(() => host.stopAll());
   store.trust(root);
   const chat = store.create(root, 'claude', 'New chat', 1);
   assert.ok(chat !== undefined);
@@ -396,7 +396,7 @@ test('pins run beside a chat reply: stopping one reply leaves the others working
       return 'allowed';
     },
   });
-  context.after(() => host.stopAll());
+  context.onTestFinished(() => host.stopAll());
   store.trust(root);
   const make = () => {
     const record = store.create(root, 'claude', 'New chat', 1);
@@ -432,7 +432,7 @@ test('pins run beside a chat reply: stopping one reply leaves the others working
 
 test('every reply running at once is stopped when its own session reports billing per use', async (context) => {
   const { root, store, host, until, events } = fakeHost({ sessionSignal: async () => 'stop' });
-  context.after(() => host.stopAll());
+  context.onTestFinished(() => host.stopAll());
   store.trust(root);
   const chats = [1, 2, 3].map(() => {
     const record = store.create(root, 'claude', 'New chat', 1);
@@ -464,7 +464,7 @@ test('a chat made for pins lets its session go when the reply ends, and a later 
     },
     environment: { FAKE_CLOSE: '1' },
   });
-  context.after(() => host.stopAll());
+  context.onTestFinished(() => host.stopAll());
   store.trust(root);
   const forPins = store.create(root, 'claude', 'New chat', 1);
   const ordinary = store.create(root, 'claude', 'New chat', 1);

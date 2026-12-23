@@ -4,7 +4,7 @@
 // choice whose agent was deleted or broken degrades to the default as `missing` so the panel can say so.
 // Method: call the pure parser, the update and the resolution with hand-built definitions.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   AGENT_CHOICE_LIMITS,
   CLAUDE_AGENT_OPTION_ID,

@@ -11,7 +11,7 @@
 // second and third copy. The overlay and runtime wiring is checked as source,
 // because they are React modules the node runner does not mount.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const esbuild = require('esbuild');

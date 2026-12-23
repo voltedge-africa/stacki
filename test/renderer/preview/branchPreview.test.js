@@ -2,7 +2,7 @@
 // Method: mount the real lifecycle hooks with deferred IPC to prove stop/checkout/start
 // ordering, failure recovery, project-change isolation, and offline state after startup failure.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const esbuild = require('esbuild');

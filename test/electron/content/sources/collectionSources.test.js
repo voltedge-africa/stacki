@@ -8,7 +8,7 @@
 // real `astro build` of the same project, whose page prints getCollection() ids, and compares them with Stacki's
 // listing: the same ids for every collection (Astro 7 sorts by id, so as sets). Without Studio's dependencies the
 // checks skip and say why. No network: the web loader's load() only sets fixed rows.
-const test = require('node:test');
+import { afterAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -23,7 +23,8 @@ const { repoPath } = require('../../../helpers/sources.js');
 
 const STUDIO_MODULES = repoPath('studio/node_modules');
 const REAL = ['astro', 'rolldown'].every((name) => fs.existsSync(path.join(STUDIO_MODULES, name, 'package.json')));
-const realOnly = REAL ? {} : { skip: 'studio/node_modules has no astro and rolldown (run npm --prefix studio ci)' };
+// Skipped when it cannot run: studio/node_modules has no astro and rolldown (run npm --prefix studio ci).
+const realOnly = REAL ? {} : { skip: true };
 const TEAM_CSV = fs.readFileSync(repoPath('test/fixtures/cmsSources/team.csv'), 'utf8');
 
 const TABLE_FILE = `// stacki:source csv-file v1. Written by Stacki; safe to edit.
@@ -128,7 +129,7 @@ for (const name of names) { out[name] = (await getCollection(name as any)).map((
 `;
 
 const projects = [];
-test.after(() => {
+afterAll(() => {
   stopAllServices();
   for (const directory of projects) {
     fs.rmSync(directory, { recursive: true, force: true });

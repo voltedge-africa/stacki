@@ -2,7 +2,7 @@
 // inherited values into authored declarations or overwriting explicit values.
 // Method: mount real typography and size controls, answer the real canvas query
 // protocol with parent styles, then change selection and provide explicit CSS.
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { ROOT } = require('../../helpers/sources.js');

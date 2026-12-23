@@ -3,7 +3,7 @@
 // list, map) asserting the new document, that the input document is never changed, and one refusal per rule: unknown key, wrong type,
 // out of bounds, required key removed, duplicate map entry, bad list position.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { applyConfigOperation, readConfigValue } from '#dist/shared/properties/cli/stackiConfigEdit.js';
 import { formatConfigPath, parseConfigPath } from '#dist/shared/properties/cli/stackiConfigPath.js';
 import { fileSchemaById } from '#dist/shared/properties/cli/stackiFiles.js';

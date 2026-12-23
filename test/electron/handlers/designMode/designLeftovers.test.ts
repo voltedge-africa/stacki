@@ -11,7 +11,7 @@
 // that is no JavaScript runtime naming a file in it, and the server of a copy the sweep is told to keep. A copy that
 // cannot be deleted is made the way each system makes one: a program standing in it on Windows, a folder without
 // write access elsewhere (not as root, whom no folder refuses). Every process started is ended again.
-import test from 'node:test';
+import { test, vi } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -360,10 +360,10 @@ async function lock(copy: { readonly live: string }): Promise<() => Promise<void
 
 // Node's own `maxRetries` multiplies by folder depth (minutes for one held folder on Windows), so the delete asks it
 // for none and counts its own. The refusal is made up, so every system holds this.
-test('a held copy is tried a bounded number of times, whatever its depth, and a lasting refusal is not retried', async (context) => {
+test('a held copy is tried a bounded number of times, whatever its depth, and a lasting refusal is not retried', async () => {
   const asked: unknown[] = [];
   const refusal = { code: 'EBUSY' };
-  context.mock.method(fs.promises, 'rm', (_root: unknown, options: unknown) => {
+  vi.spyOn(fs.promises, 'rm').mockImplementation((_root: unknown, options: unknown) => {
     asked.push(options);
     return Promise.reject(Object.assign(new Error('held'), refusal));
   });
@@ -378,7 +378,8 @@ test('a held copy is tried a bounded number of times, whatever its depth, and a 
   assert.equal(asked.length, 1);
 });
 
-const ROOT_IGNORES_MODES = process.getuid?.() === 0 ? { skip: 'root deletes from a folder whatever its mode' } : {};
+// Skipped when it cannot run: root deletes from a folder whatever its mode.
+const ROOT_IGNORES_MODES = process.getuid?.() === 0 ? { skip: true } : {};
 
 test('a copy that will not go loses its secrets, holds no other back, and goes at a later start', ROOT_IGNORES_MODES, async () => {
   const appData = scratchAppData();

@@ -3,7 +3,7 @@
 // Method: pin the pure rule (frameDoubleTap.ts) that frameText.ts applies to consecutive touch clicks: inside
 // the time and distance bounds, at each bound, just past each, and out of order.
 // Invalid taps are programmer errors and must crash with a message that names them.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule');
 const { isTouchDoubleTap, DOUBLE_TAP_MS_MAX, DOUBLE_TAP_PX_MAX } = loadRenderer('electron/preload/frameDoubleTap.ts');

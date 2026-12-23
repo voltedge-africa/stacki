@@ -5,7 +5,7 @@
 // empty reviewers, self-review prevented, protected-branches policy); readEnvironmentVerdict gets a
 // scripted gh that answers 404, a server error and malformed JSON.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { assessEnvironment, readEnvironmentVerdict } from '../../../scripts/release/environmentGate.mts';
 import { fail, ok } from '../../../scripts/release/releaseResult.mts';
 

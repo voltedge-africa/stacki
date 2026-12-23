@@ -3,7 +3,7 @@
 // Method: every row is checked for a unique feature key and tool name and a feature in the CLI group; each row's own example line is parsed back
 // to the row; unknown flags and missing arguments are refused; the success and failure envelopes and the exit codes are compared with golden values.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { parseLine, flagOf } from '#dist/shared/properties/cli/stackiArgs.js';
 import { COMMANDS, toolNameOf } from '#dist/shared/properties/cli/stackiCommands.js';
 import { CLI_ACCESS_FEATURES } from '#dist/shared/properties/cli/stackiFeatures.js';

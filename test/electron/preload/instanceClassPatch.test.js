@@ -7,7 +7,7 @@
 // Method: a JSDOM page, the real preload ledger and the real morph patcher, driven in the morph
 // client's order: avb:before-morph, patchAttrs from the previous rendering to the next, avb:after-patch.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');
 const loadMorphModules = require('../../helpers/morphModules.js');

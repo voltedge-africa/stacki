@@ -3,7 +3,7 @@
 // overtaken by the panel's own write never puts the older text back.
 // Method: bundle the real runner hook, mount it in jsdom over a fake main whose audit file the test rewrites, ask for a run as
 // Re-audit does, and wait on the store the panel reads.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

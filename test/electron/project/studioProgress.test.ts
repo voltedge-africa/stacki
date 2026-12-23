@@ -2,7 +2,7 @@
 // Method: real short Node processes exercise both streams, failure and timeout;
 // reporter snapshots verify batching, terminal cleanup, final flush and disposal.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import os from 'node:os';
 import { setTimeout as delay } from 'node:timers/promises';
 import { setToolPathHome } from '#dist/electron/lib/nodeTools.js';

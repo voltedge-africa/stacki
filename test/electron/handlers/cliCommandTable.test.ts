@@ -3,7 +3,7 @@
 // Method: the registration modules are loaded as the executable loads them, then each row is run on a fixture project with no arguments or wrong ones;
 // whatever the refusal, it must not be `planner-unavailable`, and a read command must succeed.
 import assert from 'node:assert/strict';
-import { afterEach, test } from 'node:test';
+import { afterEach, test } from 'vite-plus/test';
 import '#dist/electron/handlers/cliComponentCommands.js';
 import { runCommand } from '#dist/electron/project/cli/cliRun.js';
 import { COMMANDS } from '#dist/shared/properties/cli/stackiCommands.js';

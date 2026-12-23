@@ -9,7 +9,7 @@
 // compared with the exact expected string; each known-bad chip shape goes through `parseMentionChip`
 // and `parseDraftSegments` one at a time.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   chipPlainText,
   memberReference,

@@ -2,7 +2,7 @@
 // it, as a dependency or a dev dependency, and says no for anything it cannot read.
 // Method: package.json texts with the package in each list, in neither, under another name, and
 // texts that are not a manifest: malformed, empty, a version that is not a string, large.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const { hasDependency } = load('src/lib/packageManifest.ts');

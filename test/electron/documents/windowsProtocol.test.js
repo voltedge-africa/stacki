@@ -11,7 +11,7 @@
 // Method: runs on native Windows, or on WSL against the NTFS temp folder with a
 // Windows PowerShell process holding the file (helpers/platformSupport.js detects both, and
 // the tests skip with the reason anywhere else). Real files, real processes.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

@@ -6,7 +6,7 @@
 // install that failed before any suite, a runner that was never acquired), the format is checked
 // for counts and bounds, and the argument parser gets good and bad flags.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { DIGEST_LIMITS, digestJob, digestJobs, formatDigest, parseDigestArguments } from '../../../scripts/release/runDigest.mts';
 
 const SHARD = 'test shard (windows-latest, 4/4)';

@@ -7,7 +7,7 @@
 // that the button's label, its disabled state and the Changes header all follow the status read. Waits are on the
 // state read, never on a fixed pause.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const esbuild = require('esbuild');

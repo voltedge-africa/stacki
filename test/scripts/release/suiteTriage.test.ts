@@ -8,7 +8,7 @@
 // stages run against a scripted gh (no network): the reads it answers, the writes it records. The
 // issue writer's allowlist and the argument parser get good and bad shapes.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { recordingReporter } from '../../../scripts/release/actionsReport.mts';
 import type { CommandRequest } from '../../../scripts/release/releaseCommands.mts';
 import { ok, type Result } from '../../../scripts/release/releaseResult.mts';

@@ -10,7 +10,7 @@
 // picture, a computed one, an image outside the open file). Last, the double click's decision over every one
 // of them (imageDecision): inside a closed component only a picture a prop of the instance decides opens the
 // popup; one the component writes, computes or cannot be read for opens nothing at all.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { parsePage } = require('#dist/electron/parse/astroParser.js');
 const loadRenderer = require('../../helpers/rendererModule');

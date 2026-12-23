@@ -3,7 +3,7 @@
 // Method: one bad URL and one bad bucket through the real parsers (the error carries the key, the field name as a parameter and the
 // exact English the panel always showed), then `parseMediaResult` and `parseMediaSaveResult` with a good, a bad-shaped and an absent ref.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { parseMediaConnectionDraft, parseMediaResult, parseMediaSaveResult, parseMediaURL } from '#dist/shared/properties/mediaHosting.js';
 import { MediaInputError } from '#dist/shared/properties/mediaInputError.js';
 

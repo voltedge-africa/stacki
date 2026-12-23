@@ -7,7 +7,7 @@
 // the validated constructor and the consumer's assertion are checked on both
 // sides of the boundary, with the refusal messages pinned.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   PSEUDO_ELEMENTS,
   assertPseudoLayerHost,

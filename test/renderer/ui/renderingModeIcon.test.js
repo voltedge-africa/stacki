@@ -6,7 +6,7 @@
 // through this table, so it is also checked that no shared panel still reaches for the old server outline to mean SSR.
 // Method: bundle the real module with esbuild for Node, render each mapping to static markup and read the
 // `data-central-icon` name and the drawing; then scan the sources that show a mode for a direct ServerIcon use.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { createRequire } = require('node:module');

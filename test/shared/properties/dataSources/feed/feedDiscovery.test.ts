@@ -3,7 +3,7 @@
 // Method: hand-written pages, including hostile ones (huge pages, thousands of link tags, javascript: and http feeds,
 // credentials, odd attribute quoting), run through the shipped scanner from dist.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { discoverFeeds, FEED_DISCOVERY_LIMITS } from '#dist/shared/properties/dataSources/feed/feedDiscovery.js';
 import { timeGrowth } from '../../../../helpers/scaleFixtures.ts';
 

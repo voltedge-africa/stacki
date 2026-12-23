@@ -15,7 +15,7 @@
 // why. Hand-written cases then pin the exact bytes for the shapes the stress
 // test found being rewritten (docs/plans/prop-stress-findings.md).
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { repoPath } = require('../../helpers/sources.js');

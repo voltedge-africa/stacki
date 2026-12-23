@@ -2,7 +2,7 @@
 // Method: preserve session node handles across text, move and deletion gestures,
 // validate the rewritten manifest, and inject outside changes and navigation
 // while the disk check is pending. No old numeric path may select a neighbour.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const load = require('../../helpers/rendererModule');
@@ -123,7 +123,7 @@ test('the real App retains the rendered origin after saving content', async (con
   const { mountApp, gesture, select } = require('../../helpers/appGestures.js');
   const { checkPreviewRender } = require('#dist/electron/preview/previewCheck.js');
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-canvas-selection-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const pagePath = path.join(root, 'src/pages/index.astro');
   fs.mkdirSync(path.dirname(pagePath), { recursive: true });
   fs.writeFileSync(path.join(root, 'package.json'), '{}');
@@ -142,7 +142,7 @@ test('the real App retains the rendered origin after saving content', async (con
       checkPreview: async ({ projectPath, render }) => checkPreviewRender(projectPath, render),
     },
   });
-  context.after(app.unmount);
+  context.onTestFinished(app.unmount);
   await select(app, [0, 0]);
   await gesture(app, async () => __panels.PropsPanel.onSetContent('After'));
   assert.match(fs.readFileSync(pagePath, 'utf8'), /After/);

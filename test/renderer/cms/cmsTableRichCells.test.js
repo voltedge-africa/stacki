@@ -9,7 +9,7 @@
 // the cell, its tooltip, and the negative space (no tag text, no script, no attribute carried over from the value).
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { buildSync } = require('esbuild');
 const { JSDOM } = require('jsdom');
 const load = require('../../helpers/rendererModule');

@@ -6,7 +6,7 @@
 // folder and a folder hint only when two names collide; a "not set up" row's off button
 // says the project's, the person's or the files' reason, and nothing when it may act.
 // Method: bundle the real modules with esbuild and call them over hand-made families and states.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

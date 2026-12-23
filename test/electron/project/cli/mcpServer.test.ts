@@ -5,7 +5,7 @@
 // a project with roles and no pinned role (no tool runs, never admin by default), the deletion confirmation in tool terms, and the list_changed
 // notification a new settings file owes.
 import assert from 'node:assert/strict';
-import { afterEach, test } from 'node:test';
+import { afterEach, test } from 'vite-plus/test';
 import { handleLine, McpSession } from '#dist/electron/project/cli/mcpServer.js';
 import { COMMANDS, toolNameOf } from '#dist/shared/properties/cli/stackiCommands.js';
 import { makeProject, readText, removeProjects, ROLES_FIXTURE } from '../../../helpers/cliProject.ts';

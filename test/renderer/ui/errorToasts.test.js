@@ -2,7 +2,7 @@
 // Method: mount the real toast owner, error-state bridge and native-dialog wrapper in jsdom;
 // exercise rerenders, recovery failures, nested modal transitions, and the bounded early queue.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const esbuild = require('esbuild');

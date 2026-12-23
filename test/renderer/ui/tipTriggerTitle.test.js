@@ -6,7 +6,7 @@
 // and check the trigger's own tip is empty (which stops inheritance), that it has no non-empty tip anywhere between it and
 // the ancestor, and that its accessible name and description are still present and point at the explanation.
 const assert = require('node:assert/strict');
-const { test, afterEach } = require('node:test');
+import { afterEach, test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');

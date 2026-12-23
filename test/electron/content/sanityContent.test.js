@@ -3,7 +3,7 @@
 // Method: a stubbed fetch plays the Content Lake query and actions endpoints with raw rows
 // (a draft beside its published document, a draft alone, a published alone); each request is
 // recorded so the write's endpoint and body can be checked exactly.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { sanityCollections, sanityDocument, sanityDocuments, sanityReferenceOptions, sanityWriteDraft } = require('#dist/electron/content/sanityContent.js');
 

@@ -10,7 +10,7 @@
 // the page. A panel showing the page renders once per edit: for the gesture's model. The save's reply parses to the
 // same tree (src/editor/shownTree.ts), which the panels keep.
 // The hidden inspector tab renders not at all, and catches up once when it is shown again.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -92,14 +92,14 @@ async function showTab(app, tab) {
 
 test('a page edit re-renders only the panels that show it', async (context) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-panel-redraws-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   const file = path.join(root, 'src/pages/index.astro');
   fs.writeFileSync(file, PAGE);
   const read = () => fs.readFileSync(file, 'utf8');
   const scan = { pages: [{ name: 'index.astro', path: file, route: '/' }], components: [], layouts: [], pageFolders: [] };
   const app = await mountApp(root, { scan }, 'panel-redraws', { keptTabs: 'held' });
-  context.after(app.unmount);
+  context.onTestFinished(app.unmount);
   await select(app, [0, 1]);
   await settle(app);
 

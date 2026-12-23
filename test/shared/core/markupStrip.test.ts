@@ -4,7 +4,7 @@
 // Method: plain markup passes through; the hostile shapes code scanning names are removed whole; comments are kept or
 // removed as asked; a removing pattern without the global flag is a programmer error.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { removeUntilStable, withoutHtmlComments, withoutRawTextElements } from '#dist/shared/core/markupStrip.js';
 
 test('markup without comments or raw-text elements passes through', () => {

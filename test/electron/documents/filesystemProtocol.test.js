@@ -8,12 +8,12 @@
 // see the old bytes or the new ones, never a torn or empty file; and a file is
 // one actor however it is spelled — on a case-sensitive disk two names are two
 // files.
-// Method: node:test against the OS temp directory. The flush order is observed
+// Method: run against the OS temp directory. The flush order is observed
 // by wrapping fs.fsyncSync and fs.renameSync without changing what they do.
 // The reader is a real second process. Windows-only semantics and a
 // case-insensitive disk are in windowsProtocol.test.js; processes that cooperate or
 // crash are in processesProtocol.test.js.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
@@ -21,7 +21,8 @@ const os = require('node:os');
 const path = require('node:path');
 const { protocolLeftovers, realHost, scratch, sha256 } = require('../../helpers/platformSupport.js');
 
-const posixOnly = { skip: process.platform === 'win32' ? 'POSIX permissions and links' : false };
+// Skipped on Windows: POSIX permissions and links.
+const posixOnly = { skip: process.platform === 'win32' };
 
 test('permission bits and ownership survive a save, whatever the umask', posixOnly, async () => {
   await scratch(os.tmpdir(), (root) => {

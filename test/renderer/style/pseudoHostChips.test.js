@@ -8,7 +8,7 @@
 // (setHost, readPanelLayer) for an element, a loop and an instance. The negative
 // space: a pseudo-element the element's display could still reach keeps its
 // chip, and so does an unknown tag.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

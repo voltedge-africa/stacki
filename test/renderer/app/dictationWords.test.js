@@ -9,7 +9,7 @@
 // nothing and crashes nothing; another project replaces the last one's names. A source check pins that the word list
 // no longer reaches into the AI store. The add-word and snippet dialogs refuse a field with the error look (aria-invalid) and say why
 // once, as a toast, when they are submitted, never as a paragraph in the dialog; a valid submit says nothing.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -104,14 +104,14 @@ test('the word list reads project files through the main process, not through th
 
 test('with no project open (the welcome screen), the list renders, asks nothing and suggests nothing', async (context) => {
   const view = await mount(undefined, () => ({ ok: true, value: FILES }));
-  context.after(view.close);
+  context.onTestFinished(view.close);
   await view.suggestionsStayEmpty();
   assert.deepEqual(view.asked, []);
 });
 
 test('with a project open and the AI panel never opened, the list suggests that project’s new component names', async (context) => {
   const view = await mount('/work/site', () => ({ ok: true, value: FILES }));
-  context.after(view.close);
+  context.onTestFinished(view.close);
   await view.suggestionsBecome(['HeroCard']);
   assert.equal(view.asked.length, 1);
   assert.equal(view.asked[0].projectPath, '/work/site');
@@ -121,13 +121,13 @@ test('with a project open and the AI panel never opened, the list suggests that 
 
 test('a failed or thrown read leaves no suggestions and no crash', async (context) => {
   const failed = await mount('/work/site', () => ({ ok: false, error: { code: 'agent-failed', message: 'the project could not be read' } }));
-  context.after(failed.close);
+  context.onTestFinished(failed.close);
   await failed.asksBecome(1);
   await failed.suggestionsStayEmpty();
   const thrown = await mount('/work/site', () => {
     throw new Error('main went away');
   });
-  context.after(thrown.close);
+  context.onTestFinished(thrown.close);
   await thrown.asksBecome(1);
   await thrown.suggestionsStayEmpty();
 });
@@ -137,7 +137,7 @@ test('another project replaces the last one’s names, and closing the project c
     ok: true,
     value: projectPath === '/work/site' ? FILES : [{ kind: 'file', path: 'src/components/PriceTable.astro', name: 'PriceTable.astro' }],
   }));
-  context.after(view.close);
+  context.onTestFinished(view.close);
   await view.suggestionsBecome(['HeroCard']);
   await view.render('/work/shop');
   await view.suggestionsBecome(['PriceTable']);
@@ -149,7 +149,7 @@ test('another project replaces the last one’s names, and closing the project c
 
 test('the word and snippet dialogs wear the error look and say why once as a toast; a valid entry says nothing', async (context) => {
   const view = await mount('/work/site', () => ({ ok: true, value: [] }));
-  context.after(view.close);
+  context.onTestFinished(view.close);
   const { act } = require('react');
   window.HTMLDialogElement.prototype.showModal = function showModal() {
     this.setAttribute('open', '');

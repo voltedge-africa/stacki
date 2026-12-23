@@ -4,7 +4,7 @@
 // window's top frame, a frame inside it, another window and no window; then the
 // Desktop sources are read for any other way to Electron's `ipcMain`.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test, vi } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { guardIpcSenders, isAppWindowSender } from '#dist/electron/lib/ipcSenders.js';
@@ -70,8 +70,8 @@ test('an invoke from any other sender is rejected before the handler runs', () =
   assert.deepEqual(ran, ['mine']);
 });
 
-test('a one-way message from any other sender is dropped', (context) => {
-  context.mock.method(console, 'warn', () => undefined);
+test('a one-way message from any other sender is dropped', () => {
+  vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   const { handlers, ipc } = guarded();
   const ran: unknown[] = [];
   ipc.on('terminal:input', (_event, payload) => ran.push(payload));

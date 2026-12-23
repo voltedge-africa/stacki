@@ -1,7 +1,7 @@
 // Goal: while the full-window busy cover shows, the window is held, so the menu's edit commands do nothing, and it is
 // free again once every cover is gone; a release called twice releases once.
 // Method: the real module through the renderer loader, holds taken and released by hand, read through windowHeld.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const { holdWindow, windowHeld } = load('src/ui/busyLock.ts');

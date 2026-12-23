@@ -1,7 +1,7 @@
 // Goal: Git listings stay bounded and lossless across arbitrary pipe chunk boundaries.
 // Method: exercise the real record decoder and tree parser with valid and malformed byte streams.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test, vi } from 'vite-plus/test';
 import childProcess from 'node:child_process';
 import { homedir } from 'node:os';
 import { setToolPathHome } from '#dist/electron/lib/nodeTools.js';
@@ -80,22 +80,22 @@ for (const scenario of [
   { name: 'failed child', script: 'process.exitCode = 1;' },
   { name: 'oversized diagnostics', script: "process.stderr.write('x'.repeat(2 * 1024 * 1024));" },
 ]) {
-  test(`stream reports ${scenario.name} as an operating failure`, async (context) => {
+  test(`stream reports ${scenario.name} as an operating failure`, async () => {
     const spawn = childProcess.spawn;
-    context.mock.method(childProcess, 'spawn', () => spawn(process.execPath, ['-e', scenario.script], { stdio: ['ignore', 'pipe', 'pipe'] }));
+    vi.spyOn(childProcess, 'spawn').mockImplementation(() => spawn(process.execPath, ['-e', scenario.script], { stdio: ['ignore', 'pipe', 'pipe'] }));
     const result = await readPublishRecords(process.cwd(), [], process.env, () => Promise.resolve(ok(undefined)));
     assert.equal(result.ok, false);
   });
 }
 
-test('stream timeout kills and reaps a child that never produces records', async (context) => {
+test('stream timeout kills and reaps a child that never produces records', async () => {
   const spawn = childProcess.spawn;
-  context.mock.timers.enable({ apis: ['setTimeout'] });
-  context.mock.method(childProcess, 'spawn', () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  vi.spyOn(childProcess, 'spawn').mockImplementation(() => {
     const child = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000);'], {
       stdio: ['ignore', 'pipe', 'pipe'],
     });
-    child.once('spawn', () => context.mock.timers.tick(PUBLISH_RECORD_LIMITS.timeoutMs + 1));
+    child.once('spawn', () => vi.advanceTimersByTime(PUBLISH_RECORD_LIMITS.timeoutMs + 1));
     return child;
   });
   const result = await readPublishRecords(process.cwd(), [], process.env, () => Promise.resolve(ok(undefined)));
@@ -105,9 +105,9 @@ test('stream timeout kills and reaps a child that never produces records', async
   }
 });
 
-test('stream cleanup preserves visitor assertion failures', async (context) => {
+test('stream cleanup preserves visitor assertion failures', async () => {
   const spawn = childProcess.spawn;
-  context.mock.method(childProcess, 'spawn', () =>
+  vi.spyOn(childProcess, 'spawn').mockImplementation(() =>
     spawn(process.execPath, ['-e', "process.stdout.write('file\\0');"], {
       stdio: ['ignore', 'pipe', 'pipe'],
     }),

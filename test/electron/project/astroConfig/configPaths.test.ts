@@ -6,7 +6,7 @@
 // against the exact text expected, and every refusal against the original text; the `redirects` entries are
 // read and edited the same way.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { readConfigTree, type Literal } from '#dist/electron/project/astroConfig/configAst.js';
 import { literalCode, setAt, settingAt } from '#dist/electron/project/astroConfig/configPaths.js';
 import { readConfigRedirects, redirectValue, setConfigRedirect } from '#dist/electron/project/astroConfig/configRedirects.js';

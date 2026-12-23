@@ -2,7 +2,7 @@
 // spells it, without running it: literal limits, link schemes, warnings, and nothing invented
 // from a limit computed by code or a custom check.
 // Method: validation sources shaped like real ones are read and the rules compared.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { rulesOf } = require('#dist/electron/content/sanityRules.js');
 

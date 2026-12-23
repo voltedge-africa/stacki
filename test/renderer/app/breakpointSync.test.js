@@ -2,7 +2,7 @@
 // dialog that lists the places by file, starts the right ones checked, writes nothing until "Update N places" is pressed, and
 // remembers nothing when "Just save the number" is chosen.
 //
-//   node test/renderer/app/breakpointSync.test.js
+//   vp test run test/renderer/app/breakpointSync.test.js
 //
 // Method: bundle the real BreakpointsSettings, the dialog and the selection rules with esbuild and mount them in jsdom over an
 // in-memory breakpoints file and a fake `window.avb` whose scan, apply and restore calls are recorded (no real project and no
@@ -14,7 +14,7 @@
 // unavailable bridge (Studio) opens nothing. What a sync or a scan reports (done, failed, cut short) is a toast through the app's
 // toast handoff (the bundle is injected with the toast capture), never a paragraph in the panel or the dialog.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');

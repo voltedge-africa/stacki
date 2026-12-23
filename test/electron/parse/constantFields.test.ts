@@ -14,7 +14,7 @@
 // literal sources, each case asserting the exact output text, or the refusal and that
 // nothing else came back.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   constantFileOf,
   insertConstant,

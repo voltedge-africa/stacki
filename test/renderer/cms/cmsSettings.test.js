@@ -1,7 +1,7 @@
 // Drive collection settings through its real controls and confirmation host.
 // Verify nested schema paths, retaining a typed name while changing field kind,
 // and reporting disk failures without announcing a successful deletion.
-const test = require('node:test');
+import { afterAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -153,4 +153,4 @@ test('collection deletion handles usage and write failures before reporting succ
   }
 });
 
-test.after(() => dom.window.close());
+afterAll(() => dom.window.close());

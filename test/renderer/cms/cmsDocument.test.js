@@ -1,7 +1,7 @@
 // Exercise the CMS save/read coordinators with deferred IPC. Serialized writes,
 // coalesced bursts, retryable failures, file ownership, and read/edit races are
 // pinned without timer sleeps or an Electron process.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const { BOUNDARY_LIMITS } = require('#dist/shared/core/boundary.js');

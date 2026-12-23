@@ -5,7 +5,7 @@
 // field, past a bound, hostile text), asserting a throw or a dropped entry; registry replies come from stored
 // examples of the real reply shapes.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { exactVersion, packageName, packageOfSpecifier, sourceOfSpec } from '#dist/shared/properties/packages/packageNames.js';
 import { parseInstalledManifest, parseProjectManifest } from '#dist/shared/properties/packages/packageManifest.js';
 import {

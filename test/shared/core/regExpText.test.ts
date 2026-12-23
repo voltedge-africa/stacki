@@ -5,7 +5,7 @@
 // names (a trailing backslash, an alternation, a lookbehind opener) neither throw nor widen the match, and the escaped
 // text stays valid under the `u` and `v` flags.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { escapeRegExp } from '#dist/shared/core/regExpText.js';
 
 test('a plain identifier keeps its spelling, and `$` is escaped', () => {

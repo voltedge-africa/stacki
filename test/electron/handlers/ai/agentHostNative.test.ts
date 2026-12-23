@@ -6,14 +6,14 @@
 // file Stacki keeps in its own folder, its session models become the composer's model option and a pick is sent
 // with `session/set_model`, and "authentication required" turns the agent's availability to sign-in.
 // Negative space: no CLI on PATH is `missing-cli`, an unknown model is refused, Antigravity is given no servers.
-// Methodology: AgentHost from dist/ with the stand-in Gemini agent (test/fixtures/ai/fakeGeminiAgent.mjs) behind the
+// Methodology: AgentHost from dist/ with the stand-in Gemini agent (test/fixtures/ai/fakeGeminiAgent.mts) behind the
 // `spawnNative` seam, a temporary PATH holding stand-in `gemini` and `agy` files, and temporary project and data folders.
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { spawn } from 'node:child_process';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { waitFor } from '../../../helpers/waitFor.js';
 import { AgentHost } from '#dist/electron/handlers/ai/agentHost.js';
 import { geminiDefaultsPath, geminiDefaultsText } from '#dist/electron/handlers/ai/agentInstructions.js';
@@ -23,7 +23,7 @@ import type { AgentId } from '#dist/shared/properties/ai/agentIds.js';
 import type { ChatEvent, ChatId } from '#dist/shared/properties/ai/chatModel.js';
 import type { McpServerConfig } from '#dist/shared/properties/mcpConfig.js';
 
-const FAKE_GEMINI = path.resolve('test/fixtures/ai/fakeGeminiAgent.mjs');
+const FAKE_GEMINI = path.resolve('test/fixtures/ai/fakeGeminiAgent.mts');
 
 function temporary(name: string): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), `stacki-ai-native-${name}-`));
@@ -150,7 +150,7 @@ async function runTurn(setup: ReturnType<typeof nativeHost>, chat: ChatId, text:
 
 test('a native agent is ready without an adapter, and its install button installs nothing', async (context) => {
   const setup = nativeHost();
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   for (const agent of ['gemini', 'antigravity'] as const) {
     const availability = setup.host.availability(agent, setup.root);
     assert.equal(availability.state, 'ready', `${agent} needs only its CLI`);
@@ -161,14 +161,14 @@ test('a native agent is ready without an adapter, and its install button install
   }
   assert.deepEqual(setup.npmCalls, [], 'no npm install runs for a native agent');
   const missing = nativeHost({ clis: [] });
-  context.after(() => missing.host.stopAll());
+  context.onTestFinished(() => missing.host.stopAll());
   assert.equal(missing.host.availability('gemini', missing.root).state, 'missing-cli');
   assert.equal(missing.host.availability('antigravity', missing.root).state, 'missing-cli');
 });
 
 test('Gemini is started directly, given the project’s servers expanded, and pointed at AGENTS.md', async (context) => {
   const setup = nativeHost();
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   const reply = await runTurn(setup, setup.chat('gemini'), 'hello');
   const start = setup.started[0];
   assert.ok(start !== undefined);
@@ -188,7 +188,7 @@ test('Gemini is started directly, given the project’s servers expanded, and po
 
 test('Gemini’s session models become the model option, and a pick is sent with session/set_model', async (context) => {
   const setup = nativeHost();
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   const chat = setup.chat('gemini');
   await runTurn(setup, chat, 'hello');
   const options = ofKind(setup.events(), 'options').at(-1)?.options ?? [];
@@ -216,7 +216,7 @@ test('Gemini’s session models become the model option, and a pick is sent with
 
 test('“authentication required” from a native agent turns its availability to sign-in', async (context) => {
   const setup = nativeHost();
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   const chat = setup.chat('gemini');
   assert.ok((await setup.host.prompt(setup.root, chat, 'please sign in', [])).ok);
   await until('the sign-in end', () => ofKind(setup.events(), 'turn-end').length > 0);
@@ -230,7 +230,7 @@ test('“authentication required” from a native agent turns its availability t
 
 test('Antigravity is started with `acp`, given no servers, and not pointed at a defaults file', async (context) => {
   const setup = nativeHost();
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   const reply = await runTurn(setup, setup.chat('antigravity'), 'hello');
   const start = setup.started[0];
   assert.ok(start !== undefined);
@@ -243,7 +243,7 @@ test('Antigravity is started with `acp`, given no servers, and not pointed at a 
 test('a defaults path the person set is theirs and is kept', async (context) => {
   const own = path.join(os.tmpdir(), 'their-defaults.json');
   const setup = nativeHost({ agentEnvironment: { GEMINI_CLI_SYSTEM_DEFAULTS_PATH: own } });
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   await runTurn(setup, setup.chat('gemini'), 'hello');
   assert.equal(setup.started[0]?.environment['GEMINI_CLI_SYSTEM_DEFAULTS_PATH'], own);
   assert.equal(fs.existsSync(geminiDefaultsPath(setup.userData)), false, 'nothing is written when the person chose their own');

@@ -8,7 +8,7 @@
 // tries to leave node_modules, and arguments outside the safe alphabet.
 import assert from 'node:assert/strict';
 import * as path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   describeAttempt,
   nodeMissingMessage,

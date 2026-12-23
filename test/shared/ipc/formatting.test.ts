@@ -3,7 +3,7 @@
 // resolution, style and extensions are each a known shape. Each known-bad shape is refused, and a request's text past
 // the input bound never leaves the renderer.
 // Method: a known-good reply of each kind, then each corruption in turn, pinning the message.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { FORMAT_LIMITS, formatDetail, infoFormats, parseFormatInfo, parseFormatTextReply, type FormatInfo } from '#dist/shared/ipc/formatting.js';
 import { parseIpcPayload } from '#dist/shared/ipc/ipcPayloads.js';

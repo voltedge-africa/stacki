@@ -6,7 +6,7 @@
 // the literal keeps its quote style, and undo (writing the old bytes back) restores the file exactly.
 // Refusals, the multiple-use count, loop items, the frame contracts and a frame-level double click
 // (a JSDOM session over the rendered markup) are checked the same way.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');

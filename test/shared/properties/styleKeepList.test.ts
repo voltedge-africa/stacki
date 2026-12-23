@@ -5,7 +5,7 @@
 // Method: parse known-good shapes, then each known-bad shape and each bound
 // just past its limit, pinning the error; round-trip through the serializer;
 // and query the matchers with paths on both sides of every lock.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import {
   EMPTY_KEEP_LIST,

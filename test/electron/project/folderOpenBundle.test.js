@@ -5,7 +5,7 @@
 // with a role, and ranked `Alternate`, so Stacki is offered folders without claiming to be the app that opens them.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const { repoPath } = require('../../helpers/sources.js');
 
 const manifest = JSON.parse(fs.readFileSync(repoPath('package.json'), 'utf8'));

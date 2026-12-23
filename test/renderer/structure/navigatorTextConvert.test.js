@@ -5,7 +5,7 @@
 // which is the component the navigator renders too. Each gesture goes through the
 // real edit engine and the disk bytes are compared. The menu's rule is checked apart
 // on valid and invalid trees, because its refusals have no bytes to compare.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -31,13 +31,13 @@ const source = [
 
 async function mounted(context, name) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), `stacki-${name}-`));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   const file = path.join(root, 'src/pages/index.astro');
   fs.writeFileSync(file, source);
   const scan = { pages: [{ name: 'index.astro', path: file, route: '/' }], components: [], layouts: [], pageFolders: [] };
   const app = await mountApp(root, { scan }, name);
-  context.after(app.unmount);
+  context.onTestFinished(app.unmount);
   return { app, disk: () => fs.readFileSync(file, 'utf8') };
 }
 

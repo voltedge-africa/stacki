@@ -2,7 +2,7 @@
 // write worked, and says nothing about it once its moment has passed. A refused or missing clipboard is a label.
 // Method: mount the real toast stack in jsdom with a stand-in clipboard and mocked timers.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test, vi } from 'vite-plus/test';
 const fs = require('node:fs');
 const esbuild = require('esbuild');
 const { JSDOM } = require('jsdom');
@@ -40,7 +40,7 @@ test('an error toast copies its message and reports how that went', async (conte
       written.push(text);
     },
   };
-  context.mock.method(console, 'error', () => {});
+  vi.spyOn(console, 'error').mockImplementation(() => {});
   const React = require('react');
   const { act } = React;
   const { createRoot } = require('react-dom/client');
@@ -60,7 +60,7 @@ test('an error toast copies its message and reports how that went', async (conte
   const shown = () => document.querySelector('.toast-copy > [data-shown="true"]').textContent;
   const click = () => act(async () => document.querySelector('.toast-copy').click());
   try {
-    context.mock.timers.enable({ apis: ['setTimeout'] });
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     await act(() => root.render(React.createElement(ToastStack, { notices, dismiss: () => (dismissed += 1) })));
     assert.equal(document.querySelectorAll('.toast-copy').length, 1, 'Only the error offers Copy');
     assert.ok(document.querySelector('.toast.error .toast-copy'));
@@ -73,11 +73,11 @@ test('an error toast copies its message and reports how that went', async (conte
     assert.equal(dismissed, 0);
 
     // A second click starts the moment again.
-    await act(() => context.mock.timers.tick(CONFIRM_MS - 100));
+    await act(() => vi.advanceTimersByTime(CONFIRM_MS - 100));
     await click();
-    await act(() => context.mock.timers.tick(CONFIRM_MS - 100));
+    await act(() => vi.advanceTimersByTime(CONFIRM_MS - 100));
     assert.equal(shown(), 'Copied');
-    await act(() => context.mock.timers.tick(100));
+    await act(() => vi.advanceTimersByTime(100));
     assert.equal(shown(), 'Copy');
 
     refuse = true;
@@ -85,13 +85,13 @@ test('an error toast copies its message and reports how that went', async (conte
     assert.equal(shown(), 'Copy failed');
 
     // A browser with no clipboard (a page served without HTTPS) fails the same way, without throwing.
-    await act(() => context.mock.timers.tick(CONFIRM_MS));
+    await act(() => vi.advanceTimersByTime(CONFIRM_MS));
     globalThis.navigator = {};
     await click();
     assert.equal(shown(), 'Copy failed');
   } finally {
     await act(() => root.unmount());
-    context.mock.timers.reset();
+    vi.useRealTimers();
     if (navigatorBefore === undefined) {
       delete globalThis.navigator;
     } else {

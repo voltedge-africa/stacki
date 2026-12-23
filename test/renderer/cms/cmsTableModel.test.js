@@ -11,7 +11,7 @@
 // screen or long the collection.
 // Method: the modules are bundled together and called with values written
 // here; a translator that names its key stands in for the catalog.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

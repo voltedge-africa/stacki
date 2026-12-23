@@ -9,7 +9,7 @@
 // the result still parses to the same shape; compile the marked preview with both Astro compilers; and feed the
 // negative space (unknown methods, side effects, non-markup returns, a dropped item) through the same parser.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { transform } from '@astrojs/compiler';
 import { transform as transformModern } from '@astrojs/compiler-rs';
 import { parsePage, serializePage, serializePageMarked } from '#dist/electron/parse/astroParser.js';

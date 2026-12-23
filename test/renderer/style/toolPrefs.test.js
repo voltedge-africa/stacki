@@ -5,7 +5,7 @@
 // Method: the pure parser runs on known-good keys and on each known-bad value
 // (absent, empty, wrong type, past the bound); the load path runs against a
 // stub localStorage, including one whose read throws.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { BOUNDARY_LIMITS } = require('#dist/shared/core/boundary.js');
 const { parseStoredEmbedSource, loadEmbedSource, parseStoredSelectorFilters, loadSelectorFilters, saveSelectorFilters, SELECTOR_FILTERS_DEFAULT } =
@@ -27,7 +27,7 @@ test('a stored embed source is restored only when it is a bounded key', () => {
 
 test('loading falls back to no preference when storage is corrupt or unreadable', (context) => {
   const previous = globalThis.localStorage;
-  context.after(() => {
+  context.onTestFinished(() => {
     globalThis.localStorage = previous;
   });
   globalThis.localStorage = { getItem: () => 'x'.repeat(BOUNDARY_LIMITS.pathLengthMax + 1) };
@@ -50,7 +50,7 @@ test('the selector Hide toggles are off by default and remembered for the person
     assert.deepEqual(parseStoredSelectorFilters(raw), { hideGlobals: false, hideInherited: false }, String(raw).slice(0, 20));
   }
   const previous = globalThis.localStorage;
-  context.after(() => {
+  context.onTestFinished(() => {
     globalThis.localStorage = previous;
   });
   const stored = new Map();

@@ -4,7 +4,7 @@
 // Method: a project written to a temporary folder, with this repository's packages linked in, is read through the
 // same child process the app uses; the result is then laid over a document's types as a read of it would be. The
 // project imports `sanity`, which is not installed: the stand-in is what answers.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -17,7 +17,7 @@ const { parseRemoteType } = require('#dist/shared/properties/cmsRemoteSchema.js'
 function project(context, files) {
   // The native form: Vite names modules by it, and Windows' temporary folder is often a short 8.3 name.
   const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-studio-types-')));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.symlinkSync(repoPath('node_modules'), path.join(root, 'node_modules'), 'junction');
   for (const [file, text] of Object.entries({ 'package.json': '{"type":"module"}', ...files })) {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
@@ -51,7 +51,7 @@ const ICONS = `export const Square = () => (
 
 test('a schema built in code gives each type its title and its icon', async (context) => {
   process.env.STACKI_TEST_SECRET = 'leaked';
-  context.after(() => delete process.env.STACKI_TEST_SECRET);
+  context.onTestFinished(() => delete process.env.STACKI_TEST_SECRET);
   const root = project(context, { 'sanity/schema.ts': SCHEMA, 'sanity/icons.tsx': ICONS, 'blocks/hero.txt': '', 'blocks/quote.txt': '' });
   const types = await sanityStudioTypes(root);
   assert.equal(types.get('blockHERO').title, 'HERO');

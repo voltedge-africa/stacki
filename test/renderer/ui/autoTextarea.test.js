@@ -5,7 +5,7 @@
 // JSDOM lays nothing out, so each case sets the text's scroll height by hand
 // and reads the height and overflow the textarea gave itself; a bound that is
 // not a positive number is refused by its assertion.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

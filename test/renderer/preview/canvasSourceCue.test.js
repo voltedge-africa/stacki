@@ -2,7 +2,7 @@
 // of a long path first. It sits under the element, left-aligned; directly above it only when there is no room below.
 // Method: bundle the real components for the browser, mount them in jsdom with react-dom's act, set the live values the editor
 // sets, and read the text drawn. The pure path helper is tested directly.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const { buildSync } = require('esbuild');

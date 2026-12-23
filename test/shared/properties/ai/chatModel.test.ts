@@ -5,7 +5,7 @@
 // Methodology: known-good values, then each bad shape in turn; old events (no
 // timings) are replayed to prove nothing stored before this change is refused.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { AI_LIMITS } from '#dist/shared/properties/ai/aiLimits.js';
 import {
   parseChatEvent,

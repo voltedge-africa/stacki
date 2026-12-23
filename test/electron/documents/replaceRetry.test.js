@@ -10,7 +10,7 @@
 // calls the shared `fs` object, so wrapping one function reaches it, and no
 // Windows machine is needed. Primitive-level tests record the pauses through the
 // module's seam; actor-level tests use the real host and the real pauses.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');

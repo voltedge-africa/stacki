@@ -4,7 +4,7 @@
 // texts for the bounds. The negative space matters most: a rule for a class (in a stylesheet or in another
 // component's <style>) is not a use, the page itself is left out, and a class nothing names maps to [].
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';

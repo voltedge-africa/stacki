@@ -9,7 +9,7 @@
 // follows the name while the sync button is pressed, and once the pause has
 // passed both are saved; unpressed, the slug stays as it is; pressed again, it
 // comes back in step. Opening a document writes nothing.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

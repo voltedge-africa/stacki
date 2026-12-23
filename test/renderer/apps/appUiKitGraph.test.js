@@ -6,13 +6,13 @@
 // Icons: the kit draws its controls' icons and an icon per element tag, never the editor's other icons. Before the icon modules'
 // factory calls were marked pure, every Central drawing came along (237,221 of 451,148 characters on 2026-12-01); a drawing only
 // the editor uses (the AI panel's robot, the microphone, the marketplace) must not appear in the script.
-const test = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { pathToFileURL } = require('node:url');
 const { repoPath } = require('../../helpers/sources');
 
 let bundle;
-test.before(async () => {
+beforeAll(async () => {
   const builder = await import(pathToFileURL(repoPath('scripts/build/appUiKitSource.mts')).href);
   bundle = await builder.bundleAppUiKit(repoPath('.'));
 });

@@ -5,7 +5,7 @@
 // Methodology: candidateProblem is pure and gets each near miss; provePromotion runs against a
 // scripted gh (no network); the argument parser gets good and bad flags.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { recordingReporter } from '../../../scripts/release/actionsReport.mts';
 import { candidateProblem, parseCandidateRuns, parsePromoteArguments, provePromotion, runPromote, type CandidateEvidence } from '../../../scripts/release/promote.mts';
 import type { CommandRunner } from '../../../scripts/release/releaseCommands.mts';

@@ -7,7 +7,7 @@
 // encoding rules a wrong signature would hide: per-segment path encoding and
 // sorted, strictly encoded query strings.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { EMPTY_PAYLOAD_HASH, amzTime, sha256Hex, signRequest, uriEncode } from '#dist/electron/content/media/sigV4.js';
 
 const SUITE_KEYS = { accessKeyId: 'AKIDEXAMPLE', secretAccessKey: 'wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY' };

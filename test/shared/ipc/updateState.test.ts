@@ -4,7 +4,7 @@
 // backwards, total changing or absent) and each result is checked against the invariants; the parsers get one known-good value per
 // state and each known-bad shape (wrong kind, mismatched percent, transferred above total, oversized text, unknown enum value).
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   advanceProgress,
   megabytesOf,

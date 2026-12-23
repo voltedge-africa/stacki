@@ -4,7 +4,7 @@
 // columns) holds on hostile input.
 // Method: bundle the pure parser with esbuild and compare its blocks with what a person would draw from the text,
 // then feed it generated nesting and size to prove it neither throws nor runs past its bounds.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule.js');
 

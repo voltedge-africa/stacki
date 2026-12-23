@@ -7,7 +7,7 @@
 // Method: a fresh temporary project per case, the real operations from dist/electron/project/explorerOps.js, and the
 // disk read back after each one. Links are made only where the platform allows it (Windows needs a privilege).
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';

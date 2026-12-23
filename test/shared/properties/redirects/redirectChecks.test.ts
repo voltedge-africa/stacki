@@ -5,7 +5,7 @@
 // with the exact problems expected; then lists far past the old caps (2,000 rules, 500 problems, 64 chain steps),
 // which are checked whole in time that grows with the list (AGENTS.md rule 11).
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { checkRedirects, comparable } from '#dist/shared/properties/redirects/redirectChecks.js';
 
 const PAGES = ['/', '/about/', '/blog/', '/contact/'];

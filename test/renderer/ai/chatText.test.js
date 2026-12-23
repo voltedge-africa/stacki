@@ -5,7 +5,7 @@
 // answered.
 // Method: bundle the real components with esbuild, mount them in jsdom with a fake preload and a fake clipboard,
 // click as a person would, and read the DOM back.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { loadTranscript } = require('../../helpers/aiTranscriptDom.js');
 
@@ -38,7 +38,7 @@ const text = (value, props = {}) => React.createElement(view.ChatText, { text: v
 
 test('a table is a real table in its own scrolling box, with aligned cells and inline code kept', async (context) => {
   const { container, root } = await render(text('| Area | Features |\n|:---|---:|\n| Roles | `roles.json` |\n| Pages | 3 |'));
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   const box = container.querySelector('.ai-md-table-wrap');
   assert.ok(box, 'a box that scrolls the table, so a wide one never widens the panel');
   assert.equal(box.getAttribute('role'), 'region');
@@ -55,7 +55,7 @@ test('a table is a real table in its own scrolling box, with aligned cells and i
 
 test('lists nest, ordered lists keep their start, and task items carry a read-only box', async (context) => {
   const { container, root } = await render(text('3. three\n4. four\n   - nested\n\n- [x] done\n- [ ] open'));
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   const ordered = container.querySelector('ol');
   assert.equal(ordered.getAttribute('start'), '3');
   assert.equal(ordered.querySelectorAll(':scope > li').length, 2);
@@ -70,7 +70,7 @@ test('lists nest, ordered lists keep their start, and task items carry a read-on
 
 test('headings, quotes and rules are drawn as what they are', async (context) => {
   const { container, root } = await render(text('## Title\n\n> a quote\n\n---\n\nplain'));
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assert.equal(container.querySelector('h2').textContent, 'Title');
   assert.equal(container.querySelector('blockquote').textContent, 'a quote');
   assert.ok(container.querySelector('hr'));
@@ -78,7 +78,7 @@ test('headings, quotes and rules are drawn as what they are', async (context) =>
 
 test('HTML in a reply is shown as text and builds no elements', async (context) => {
   const { container, root } = await render(text('<img src=x onerror=alert(1)> and <b>bold</b>'));
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assert.equal(container.querySelector('img') === null, true);
   assert.equal(container.querySelector('b') === null, true);
   assert.match(container.textContent, /<img src=x onerror=alert\(1\)>/);
@@ -87,9 +87,9 @@ test('HTML in a reply is shown as text and builds no elements', async (context) 
 test('fenced code shows its language and Copy writes the code', async (context) => {
   const written = [];
   Object.defineProperty(window.navigator, 'clipboard', { configurable: true, value: { writeText: async (value) => void written.push(value) } });
-  context.after(() => delete window.navigator.clipboard);
+  context.onTestFinished(() => delete window.navigator.clipboard);
   const { container, root } = await render(text('```ts\nconst a = 1;\n```'));
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assert.equal(container.querySelector('.ai-md-code-lang').textContent, 'ts');
   assert.ok(container.querySelector('pre.code-block'), 'code goes through CodeBlock, so it is highlighted');
   await click(container.querySelector('[aria-label="Copy code"]'));
@@ -100,7 +100,7 @@ test('a link opens through the shell, never by navigating; an unsafe target is n
   const opened = [];
   window.avb = { openExternal: async (url) => (opened.push(url), { ok: true }) };
   const { container, root } = await render(text('See [docs](https://example.com/a) or [bad](javascript:alert(1)).'));
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assert.equal(container.querySelectorAll('a').length, 1);
   const event = new window.MouseEvent('click', { bubbles: true, cancelable: true });
   await act(async () => {
@@ -114,7 +114,7 @@ test('a numbered options block is buttons that send the reply, and stays code wh
   const sent = [];
   const reply = '```\n1. Do X\n2. Do Y\n3. Leave it\n```';
   const live = await render(text(reply, { onQuickReply: (value) => void sent.push(value) }));
-  context.after(() => act(() => live.root.unmount()));
+  context.onTestFinished(() => act(() => live.root.unmount()));
   const options = [...live.container.querySelectorAll('.ai-quick-option')];
   assert.equal(options.length, 3);
   assert.equal(live.container.querySelector('pre') === null, true, 'the block is replaced by its buttons');
@@ -122,11 +122,11 @@ test('a numbered options block is buttons that send the reply, and stays code wh
   await click(options[1]);
   assert.deepEqual(sent, ['2. Do Y']);
   const stale = await render(text(reply));
-  context.after(() => act(() => stale.root.unmount()));
+  context.onTestFinished(() => act(() => stale.root.unmount()));
   assert.equal(stale.container.querySelectorAll('.ai-quick-option').length, 0);
   assert.ok(stale.container.querySelector('pre'), 'an older reply keeps its options as code');
   const other = await render(text('```ts\n1. Do X\n2. Do Y\n```', { onQuickReply: () => undefined }));
-  context.after(() => act(() => other.root.unmount()));
+  context.onTestFinished(() => act(() => other.root.unmount()));
   assert.equal(other.container.querySelectorAll('.ai-quick-option').length, 0, 'code in a language is never options');
 });
 
@@ -158,7 +158,7 @@ test('an agent message passes the reply handler to its text', async (context) =>
       onQuickReply: (value) => void sent.push(value),
     }),
   );
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   await click(container.querySelectorAll('.ai-quick-option')[0]);
   assert.deepEqual(sent, ['1. A']);
 });

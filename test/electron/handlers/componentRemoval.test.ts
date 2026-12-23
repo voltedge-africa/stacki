@@ -6,7 +6,7 @@
 // the planner and the deletion directly with a disk writer and a recording trash, and compare whole files. Import shapes
 // are a table: each row is a page's text before and the text it must hold after. Files are written with CRLF in one row,
 // and every path is joined with `path.join`, so the test means the same thing on Windows.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';

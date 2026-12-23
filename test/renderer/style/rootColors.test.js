@@ -1,6 +1,6 @@
 // A code editor's color swatches: a variable painted as the page computes it on `:root`.
 //
-//   node test/renderer/style/rootColors.test.js
+//   vp test run test/renderer/style/rootColors.test.js
 //
 // Goal: a stylesheet's swatches show the color the page really has for a variable (a var() chain, a
 // color-mix(), a value from another stylesheet), asked of the canvas's root element in bounded
@@ -12,7 +12,7 @@
 // refuse, and the declared-text reading over chains, fallbacks, cycles and missing names. Then the
 // imperative read the code chips use (rootColorNow) is checked with no canvas, where it never asks.
 
-const { test, before } = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -20,7 +20,7 @@ const { build } = require('esbuild');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
 
 let colors;
-before(async () => {
+beforeAll(async () => {
   const output = repoPath('node_modules/.stacki-test/root-colors.cjs');
   fs.mkdirSync(path.dirname(output), { recursive: true });
   await build({

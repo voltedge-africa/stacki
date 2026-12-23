@@ -1,7 +1,7 @@
 // Goal: asset listings stay attached to their project and watcher bursts stay bounded.
 // Methodology: render the real panel with held IPC replies, resolve projects out
 // of order, then fire repeated watcher notifications during one active read.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

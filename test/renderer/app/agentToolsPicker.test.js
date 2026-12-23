@@ -7,7 +7,7 @@
 // agent shows its stored tools, unknown names included, as chips. No (i) mark is left beside any label.
 // Method: bundle the real AgentsSettings with the toast capture injected, mount it in jsdom over a fake `window.avb`
 // that serves a listing, the MCP servers and the write, and drive the box with key and input events.
-const test = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -79,7 +79,7 @@ const React = require('react');
 const { act } = React;
 const { createRoot } = require('react-dom/client');
 let component;
-test.before(async () => {
+beforeAll(async () => {
   await bundled;
   component = require(output);
 });

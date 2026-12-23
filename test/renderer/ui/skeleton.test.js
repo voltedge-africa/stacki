@@ -6,7 +6,7 @@
 // Method: bundle the real component with esbuild, mount it in jsdom, and read the DOM. The stylesheet is
 // read as text for the reduced-motion rule and for the absence of borders, because jsdom runs no animation.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');

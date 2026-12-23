@@ -5,7 +5,7 @@
 // Method: the real css.ts (bundled as the app bundles it) splits a page into
 // its <style> regions, adds a rule at the root through the same function the
 // panel uses, and renders the page back; the output is compared byte for byte.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule.js');
 

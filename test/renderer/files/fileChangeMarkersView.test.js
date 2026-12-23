@@ -10,7 +10,7 @@
 // codeChips.test.js mounts its own, beside the history extension and keymap the app's editors carry (basicSetup).
 // The view's text already differs from the committed one when it is made, as a file with uncommitted work does; the
 // test waits (test/helpers/waitFor.js) until the gutter draws its markers or the panel is published.
-const { test, before } = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -48,7 +48,7 @@ dom.window.Range.prototype.getClientRects = () => [];
 dom.window.Range.prototype.getBoundingClientRect = () => ({ top: 0, left: 0, bottom: 0, right: 0, width: 0, height: 0 });
 
 let markers;
-before(async () => {
+beforeAll(async () => {
   const output = repoPath('node_modules/.stacki-test/file-change-markers.cjs');
   fs.mkdirSync(path.dirname(output), { recursive: true });
   await build({
@@ -82,7 +82,7 @@ function mount(context, bridge, text) {
   document.body.append(parent);
   const extensions = [markers.history(), markers.keymap.of(markers.historyKeymap), bridge.extension];
   const view = new markers.EditorView({ parent, state: markers.EditorState.create({ doc: text, extensions }) });
-  context.after(() => {
+  context.onTestFinished(() => {
     view.destroy();
     parent.remove();
   });
@@ -282,7 +282,7 @@ test('after a revert, focus is back in the editor, where the menu’s undo is se
   const panel = await openChangeAt(view, bridge, 2);
   const outside = document.createElement('button');
   document.body.append(outside);
-  context.after(() => outside.remove());
+  context.onTestFinished(() => outside.remove());
   outside.focus();
   assert.equal(document.activeElement, outside, 'focus starts outside the editor, as after a click on a panel button');
   panel.revert();

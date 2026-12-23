@@ -2,7 +2,7 @@
 // main process or Studio answers, and the Sanity sign-in steps — and keys are never part of a
 // reply. Method: one known-good value per shape, then each known-bad field, bound and address.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   CMS_CONNECTION_LIMITS,
   CmsInputError,

@@ -14,7 +14,7 @@
 // windowless harness for the end-to-end run, undo included, on a temporary
 // project.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -382,7 +382,7 @@ test('requests reach the page as splices; the undo step restores every byte', as
   fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');
   const { mainHarness } = await import('../../helpers/mainHarness.ts');
   const harness = mainHarness(path.join(root, 'user'));
-  context.after(() => {
+  context.onTestFinished(() => {
     harness.dispose();
     fs.rmSync(root, { recursive: true, force: true });
   });
@@ -442,7 +442,7 @@ test('a delete and the prune it leaves undo together: every import comes back', 
   fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');
   const { mainHarness } = await import('../../helpers/mainHarness.ts');
   const harness = mainHarness(path.join(root, 'user'));
-  context.after(() => {
+  context.onTestFinished(() => {
     harness.dispose();
     fs.rmSync(root, { recursive: true, force: true });
   });
@@ -501,7 +501,7 @@ test('visual attributes stay editable on ' + 'markup with runtime-provided child
   fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');
   const { mainHarness } = await import('../../helpers/mainHarness.ts');
   const harness = mainHarness(path.join(root, 'user'));
-  context.after(() => {
+  context.onTestFinished(() => {
     harness.dispose();
     fs.rmSync(root, { recursive: true, force: true });
   });
@@ -538,7 +538,7 @@ test('a structural fallback can edit page roots as semantic hunks', async (conte
   fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');
   const { mainHarness } = await import('../../helpers/mainHarness.ts');
   const harness = mainHarness(path.join(root, 'user'));
-  context.after(() => {
+  context.onTestFinished(() => {
     harness.dispose();
     fs.rmSync(root, { recursive: true, force: true });
   });

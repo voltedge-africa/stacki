@@ -6,7 +6,7 @@
 // Methodology: whole-file round trips through readOxlintLiteral and editOxlintLiteral (pure, no disk), each expected
 // text written out in full so any stray byte fails.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { editOxlintLiteral, readOxlintLiteral } from '#dist/electron/project/lintAudits/oxlintLiteralConfig.js';
 
 const VITE = `import { defineConfig } from 'vite-plus';

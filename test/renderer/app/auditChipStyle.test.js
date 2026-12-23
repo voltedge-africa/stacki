@@ -3,7 +3,7 @@
 // line above the sections (where the checks a code tool runs moved) is muted text, never a bordered notice. The placeholder phrases and token lists this file
 // once pinned as tags are gone with the checks that read them (docs/lint-audits.md, "Built-in checks that moved").
 // Method: read the stylesheet and assert the structure the design depends on.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { repoPath } = require('../../helpers/sources.js');

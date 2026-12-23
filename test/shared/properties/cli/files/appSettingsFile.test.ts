@@ -2,7 +2,7 @@
 // Method: a known-good file with two apps passes the registry check, the app's parser through `refusalOfSource` and the canonical writer;
 // then each known-bad shape (unknown top-level key, wrong type, bad app or setting id, over-long value, too many entries) is refused.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { APP_SETTINGS_FILE } from '#dist/shared/properties/cli/files/appSettingsFile.js';
 import { refusalOfSource, serializeDocument } from '#dist/shared/properties/cli/stackiFiles.js';
 import { checkValue } from '#dist/shared/properties/cli/stackiSchema.js';

@@ -2,7 +2,7 @@
 // sign-in picker or the Settings "Sign-in" line draws a blank, and an id with no icon fails loudly.
 // Method: bundle the real mapping with esbuild, render each provider's icon to static markup and expect an
 // svg, then ask for an unknown id and expect the assertion to throw with its message.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

@@ -8,7 +8,7 @@
 // index. The reply parser accepts the known-good shapes and refuses every bad one.
 // Method: pure calls on hand-built sources and a parsed index; no network.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   APP_PLACE_LIMITS,
   appListedInMarketplace,

@@ -6,7 +6,7 @@
 // storage and IPC give them back) and the text builders, compared with exact strings; each bad shape and each
 // bound is refused one at a time.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { AI_LIMITS } from '#dist/shared/properties/ai/aiLimits.js';
 import { parseChatEvent } from '#dist/shared/properties/ai/chatModel.js';
 import {

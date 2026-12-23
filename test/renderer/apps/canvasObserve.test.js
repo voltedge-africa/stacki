@@ -4,7 +4,7 @@
 // passed; a double click (which enters a component at once) reaches the app as nothing.
 // The capture mode is unchanged: it still takes clicks and Escape.
 // Method: the click slot and the capture store with a fake handler, on Node's mock clock.
-const test = require('node:test');
+import { test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 
@@ -22,28 +22,28 @@ function install(mode) {
 }
 
 test('an observed single click reaches the app after the double-click window; the editor still has it', (context) => {
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const taken = install('observe');
   assert.equal(slot.canvasClicksCaptured(), false, 'the editor selects: nothing is captured');
   assert.equal(slot.takeCanvasClick(click('0.1')), false);
   assert.equal(slot.observeCanvasClick(click('0.1')), true);
-  context.mock.timers.tick(slot.OBSERVE_DOUBLE_CLICK_MS - 1);
+  vi.advanceTimersByTime(slot.OBSERVE_DOUBLE_CLICK_MS - 1);
   assert.deepEqual(taken, [], 'not before the window passes');
-  context.mock.timers.tick(1);
+  vi.advanceTimersByTime(1);
   assert.deepEqual(taken, ['0.1']);
   slot.setCanvasClickHandler(undefined);
 });
 
 test('a double click reaches the observing app as nothing; a later click as one', (context) => {
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const taken = install('observe');
   slot.observeCanvasClick(click('0.1'));
   slot.observeCanvasClick(click('0.1'));
   slot.noteCanvasOpen(); // The frame's open: the editor enters the component at once.
-  context.mock.timers.tick(slot.OBSERVE_DOUBLE_CLICK_MS * 2);
+  vi.advanceTimersByTime(slot.OBSERVE_DOUBLE_CLICK_MS * 2);
   assert.deepEqual(taken, []);
   slot.observeCanvasClick(click('src/components/Nav.astro|0.2'));
-  context.mock.timers.tick(slot.OBSERVE_DOUBLE_CLICK_MS);
+  vi.advanceTimersByTime(slot.OBSERVE_DOUBLE_CLICK_MS);
   assert.deepEqual(taken, ['src/components/Nav.astro|0.2'], 'inside the component now open');
   slot.setCanvasClickHandler(undefined);
 });

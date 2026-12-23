@@ -6,7 +6,7 @@
 // Method: the real ChangesList fed by the real useGitChanges, bundled with esbuild and mounted in jsdom over a fake `window.avb.gitStatus` whose
 // reply goes through the real boundary parser. The tree changing is announced as the app announces it (a new git info
 // or a new signal), and mutations of the list are watched to prove an unchanged answer draws nothing.
-const test = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -60,7 +60,7 @@ const { act } = React;
 const { createRoot } = require('react-dom/client');
 
 let modules;
-test.before(async () => {
+beforeAll(async () => {
   const outfile = repoPath('node_modules/.stacki-test/git-changes-list.cjs');
   fs.mkdirSync(path.dirname(outfile), { recursive: true });
   await esbuild.build({
@@ -95,7 +95,7 @@ const all = (selector) => [...document.querySelectorAll(selector)];
 
 test('closed by default, counted, one row per file with its letter, deleted included, and only present files open', async (context) => {
   const root = createRoot(document.getElementById('root'));
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   const opened = [];
   const toasts = [];
   const render = (projectPath, extra) =>
@@ -203,7 +203,7 @@ test('a reply without a state (Studio) reads its letter', () => {
 
 test('Discard changes: a button on each file the last commit has, only where the host gives one, named for its file', async (context) => {
   const root = createRoot(document.getElementById('root'));
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   const discarded = [];
   const opened = [];
   const render = (extra) =>

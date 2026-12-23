@@ -2,7 +2,7 @@
 // transport failures distinct from malformed replies, preserve expression/asset
 // metadata, reject unknown or structurally too deep or too wide field declarations
 // at the boundary, and accept data of any size.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const { BOUNDARY_LIMITS } = require('#dist/shared/core/boundary.js');

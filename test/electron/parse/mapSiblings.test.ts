@@ -8,7 +8,7 @@
 // children reads back as a loop with the same children. Negative space: a
 // written comma is a JavaScript sequence, not siblings.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { transform } from '@astrojs/compiler';
 import { parsePage, serializePage, serializePageMarked } from '#dist/electron/parse/astroParser.js';
 import { parsePageResult } from '#dist/shared/page/pageNode.js';

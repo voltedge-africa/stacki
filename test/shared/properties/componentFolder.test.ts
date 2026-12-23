@@ -5,7 +5,7 @@
 // boundary parser) refuses the same structural problems for a folder chosen from the list.
 // Method: tables of typed inputs against the expected path or problem kind, in both naming styles, then the structural check and
 // the boundary parser on the shapes that must cross into main and the ones that must not.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { componentFolderProblem, parseComponentSubfolder, parseTypedFolderPath } from '#dist/shared/properties/componentNaming.js';
 

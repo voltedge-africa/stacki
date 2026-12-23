@@ -11,7 +11,7 @@
 // from the report (a heading with a 20px top margin from a variable, under a sibling). Physical sides
 // only: `margin-top` is the top edge in every writing mode and direction, so rtl and vertical text need
 // no case of their own; a left or right band is the same arithmetic as the top one on the other axis.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

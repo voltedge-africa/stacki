@@ -5,7 +5,7 @@
 // Method: one generated page tree, then each entry shape against it: an existing node moved
 // (never into itself, never into the frontmatter), a node about to be made from a palette item,
 // and the snap search, each with its refusal reason pinned. Fixtures only, never a real project.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const { checkTarget, resolveTarget, snapTarget, placementNodeOfItem, documentOfPath } = load('src/editor/placementCheck.ts');

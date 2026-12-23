@@ -3,7 +3,7 @@
 // (refusalOfSource), then check known-bad shapes: unknown key, wrong type, out-of-bounds, missing required, legacy-free closed world. The retired
 // fields (`tokens`, `placeholders`, `customAudits`) are not settings the CLI knows: a file holding them still reads, and the canonical writer drops them.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { AUDITS_FILE } from '#dist/shared/properties/cli/files/auditsFile.js';
 import { refusalOfSource, serializeDocument } from '#dist/shared/properties/cli/stackiFiles.js';
 import { checkValue } from '#dist/shared/properties/cli/stackiSchema.js';

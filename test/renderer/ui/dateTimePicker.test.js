@@ -11,7 +11,7 @@
 // The picker is then mounted in JSDOM and driven as a person would: open the
 // calendar, step to the next month, pick a day, move on to the time tab and
 // pick an hour, a minute and PM; and type a value over the text.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

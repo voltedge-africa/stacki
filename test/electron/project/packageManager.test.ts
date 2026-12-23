@@ -6,7 +6,7 @@
 // Detection walks up to the filesystem root, so every folder sits under one with an npm lockfile:
 // a stray lockfile above the temp folder cannot change an answer. Nothing is installed.
 import assert from 'node:assert/strict';
-import test, { type TestContext } from 'node:test';
+import { test, type TestContext } from 'vite-plus/test';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -31,7 +31,7 @@ const starter = (packageManager: string | undefined) => ({
 
 async function project(context: TestContext, files: Readonly<Record<string, string>>) {
   const root = await mkdtemp(path.join(tmpdir(), 'stacki-package-manager-'));
-  context.after(() => rm(root, { recursive: true, force: true }));
+  context.onTestFinished(() => rm(root, { recursive: true, force: true }));
   await writeFile(path.join(root, 'package-lock.json'), '{}');
   const directory = path.join(root, 'project');
   await mkdir(directory);

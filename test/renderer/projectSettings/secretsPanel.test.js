@@ -12,7 +12,7 @@
 // Method: bundle the real panel with esbuild, mount it in jsdom over a fake `window.avb` that keeps one
 // `.env` text in memory and answers like main does (using the real codec), then click and type as a
 // person would and read the DOM and the stored text.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

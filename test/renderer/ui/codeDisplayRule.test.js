@@ -10,7 +10,7 @@
 // to still match, so one cannot outlive its reason. That a converted site really
 // shows tokens is codeBlock.test.js's job, not this scan's.
 
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

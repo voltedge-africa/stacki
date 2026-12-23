@@ -7,7 +7,7 @@
 // 260px (the left panel's minimum) and 600px, left to right and right to left, in Electron's Chromium (only a real
 // layout engine wraps text and places boxes), and read every tile's, icon's and name's box back. A word is broken
 // in the middle when a range over it has rects on two lines.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

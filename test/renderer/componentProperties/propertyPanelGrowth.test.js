@@ -7,7 +7,7 @@
 // compare the heap before and after (with collection forced) and the keystroke times of the first
 // and last fifty keys. The bounds are loose on purpose: a leak or a loop is orders past them.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const engine = require('node:v8');

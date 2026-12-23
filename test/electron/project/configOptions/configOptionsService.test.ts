@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { plainTextPort } from '#dist/electron/project/changeSteps/textFiles.js';
 import { ConfigOptionsService } from '#dist/electron/project/configOptions/configOptionsService.js';
 import { parseConfigChangeRequest, type ConfigOptionsState, type OptionView } from '#dist/shared/properties/configOptions/configOptionsContract.js';
@@ -65,9 +65,14 @@ function write(service: ConfigOptionsService, root: string, changes: readonly { 
   return parseConfigResult(JSON.parse(JSON.stringify(service.change(root, request, ALL))), parseConfigChanged);
 }
 
-function scratch(context: { readonly after: (fn: () => void) => void }, config: string, files?: Readonly<Record<string, string>>, version?: string): string {
+function scratch(
+  context: { readonly onTestFinished: (fn: () => void) => void },
+  config: string,
+  files?: Readonly<Record<string, string>>,
+  version?: string,
+): string {
   const root = project(config, files, version);
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   return root;
 }
 

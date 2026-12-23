@@ -5,7 +5,7 @@
 // a refused request instead of running it; pollUntil runs with an instant sleeper and counts
 // attempts at, below and above its bound. Nothing here reaches GitHub, npm or the network.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { flowtricksEnvironment, pollUntil, readOnlyViolation, systemCommandRunner, type CommandRequest } from '../../../scripts/release/releaseCommands.mts';
 import { fail, ok } from '../../../scripts/release/releaseResult.mts';
 

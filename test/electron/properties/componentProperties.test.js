@@ -2,7 +2,7 @@
 // Method: edit real Astro source and temporary project files, then exercise malformed
 // input, source conflicts, ambiguous spreads, unicode positions, and failed writes.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');

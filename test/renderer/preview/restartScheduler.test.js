@@ -7,7 +7,7 @@
 // Method: the real scheduler under a fake clock with a scripted world: the gate it asks and the restart it calls are
 // counted, and time moves only when the test advances it, so a loop would show as a count that keeps growing.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const loadRenderer = require('../../helpers/rendererModule.js');
 
 const { createRestartScheduler, holdMsMax, RESTART_SCHEDULE_LIMITS: LIMITS } = loadRenderer('src/features/preview/server/restartScheduler.ts');

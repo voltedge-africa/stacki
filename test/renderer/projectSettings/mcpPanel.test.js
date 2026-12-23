@@ -12,7 +12,7 @@
 // layout), mount it in jsdom over a fake `window.avb` that keeps `.mcp.json`, `.env` and Codex's file in memory
 // and answers like main does with the real codecs, then click and type as a person would and read the DOM and
 // the stored texts.
-const test = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -270,7 +270,7 @@ const FILE = `{
 `;
 const CODEX = '# codex\nmodel = "x"\n\n[mcp_servers.only_codex]\ncommand = "node"\nargs = ["a"]\n\n[features]\nx = true\n';
 
-test.before(async () => {
+beforeAll(async () => {
   await built;
   panel = require(output);
 });

@@ -1,7 +1,7 @@
 // Goal: preview frames retain their lifecycle and render the paths users interact with.
 // Methodology: mount the real preview, deliver iframe messages, and answer only
 // requested measurements so a missing hover subscription cannot pass unnoticed.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

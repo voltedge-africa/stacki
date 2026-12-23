@@ -5,7 +5,7 @@
 // or U+2029 in its text; plainStringBody accepts single-character escapes and refuses every other kind; stringBody
 // escapes backslashes and the closing quote for each quote and reads back exactly, the hostile trailing backslash too.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import vm from 'node:vm';
 import { codeLiteral, isStringQuote, plainStringBody, stringBody } from '#dist/shared/core/codeLiteral.js';
 

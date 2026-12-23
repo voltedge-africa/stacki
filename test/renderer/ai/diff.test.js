@@ -4,7 +4,7 @@
 // Method: bundle the pure modules (lineDiff, diffModel, messageModel, permissionModel) with esbuild
 // and call them with known-good inputs, then with the negative space: empty and absent files, CRLF,
 // binary text, a large file aligned by anchors, lines too long to compare, and a cap smaller than the diff.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

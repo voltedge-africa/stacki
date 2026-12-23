@@ -1,7 +1,7 @@
 // Goal: StylePanel receives bounded stylesheet records rather than trusting
 // preload replies. Methodology: parse valid and invalid shapes, then exercise
 // both endpoints through a scripted transport failure and payload capture.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const bridge = require('../../helpers/rendererModule')('src/features/style/stylePanelBridge.ts');
 

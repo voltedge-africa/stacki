@@ -5,7 +5,7 @@
 // access is offered no `{}`.
 // Method: the real components are bundled together, drawn with React in JSDOM, their `{}` pressed and their CodeMirror
 // document read and edited; every write is recorded and compared byte for byte. No project is read.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

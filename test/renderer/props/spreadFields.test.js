@@ -9,7 +9,7 @@
 // gives it. Negative rows (mutated objects, clipped samples, unreadable loops)
 // pin that nothing is guessed.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const loadRenderer = require('../../helpers/rendererModule.js');
 
 const { readSpreads } = loadRenderer('src/editor/spread/spreadFields.ts');

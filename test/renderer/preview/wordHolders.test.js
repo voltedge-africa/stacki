@@ -6,7 +6,7 @@
 // left out, an empty tree names nothing, and a component file's paths carry its
 // namespace.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const loadRenderer = require('../../helpers/rendererModule');
 const { wordHolderPaths } = loadRenderer('src/features/preview/wordHolders.ts');
 

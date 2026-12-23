@@ -3,7 +3,7 @@
 // long the list is (AGENTS.md rule 11: there is no most).
 // Method: bundle the module with esbuild and step the rule by hand, as the hook's observer would, over lists
 // shorter than a batch, far longer than any old cap, and counts that must be refused.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

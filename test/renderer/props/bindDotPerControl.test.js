@@ -1,7 +1,7 @@
 // Goal: the purple binding dot is on every bindable control, and absent only
 // where binding is meaningless by design.
 //
-//   node test/renderer/props/bindDotPerControl.test.js
+//   vp test run test/renderer/props/bindDotPerControl.test.js
 //
 // One table of control kinds, each drawn by the real PropField: a text, a
 // number, a switch, a choice, a list, an object, a color, a link, and a list
@@ -11,7 +11,7 @@
 // as the exceptions. Fixtures are generated here; no project is read.
 
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');

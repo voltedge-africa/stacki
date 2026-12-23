@@ -1,7 +1,7 @@
 // Goal: repository setup rejects malformed IPC and bounds account/repository inventories.
 // Method: round-trip each action and mutate identifiers, revisions, kinds, and collection sizes.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { parseIpcPayload } from '#dist/shared/ipc/ipcPayloads.js';
 import {
   classifyCreateFailure,

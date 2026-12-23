@@ -5,7 +5,7 @@
 // `1e3`, `1.50`, `2026-02-30`, a mixed column), the plan's examples for keys and slugs, entries on
 // a small table including every id problem, and the formula flag on its positive and negative space.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { csvBooleanValue, csvNumberValue, guessCsvColumnType, CSV_COLUMN_FIELDS } from '#dist/shared/properties/dataSources/csv/csvColumnTypes.js';
 import { csvFieldKeyOf, csvFieldKeys, csvSlugOf } from '#dist/shared/properties/dataSources/csv/csvFieldKeys.js';
 import { csvEntries, csvRowsWithoutId } from '#dist/shared/properties/dataSources/csv/csvEntries.js';

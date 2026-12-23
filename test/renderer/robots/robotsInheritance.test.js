@@ -7,7 +7,7 @@
 // Method: the pure model (src/features/robots/robotsInheritance.ts) and RobotsSitemaps' sitemapOffer, bundled as
 // the app bundles them, over files written here; each configuration built twice (the old ops and the new row
 // actions) through the shared edit module, and the printed files compared, with a few pinned in full.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule.js');
 

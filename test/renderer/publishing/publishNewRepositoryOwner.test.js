@@ -2,7 +2,7 @@
 // shows skeletons while organizations load, offers the fix for a missing scope, and sends the chosen owner.
 // Method: mount the real PublishRepositories with a scripted window.avb.publishingRepositories (no network),
 // open the dialog, pick an owner in the custom Dropdown, create, and inspect the recorded request.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -56,7 +56,7 @@ function fixture(context, onList) {
   };
   const { createRoot } = require('react-dom/client');
   const root = createRoot(document.getElementById('root'));
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     dom.window.close();
   });

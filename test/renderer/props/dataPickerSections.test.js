@@ -15,7 +15,7 @@
 // Last, a component's frontmatter is read as part of the component's own group
 // (sectionHeads, then the rendered picker), a page's keeps its own group, and
 // an imported function is drawn dimmed, says why, and picks nothing.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

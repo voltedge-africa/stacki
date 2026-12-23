@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { ClaudeBillingStore, type ClaudeBillingCrypt } from '#dist/electron/handlers/ai/claudeBillingStore.js';
 import { BILLING_ACKNOWLEDGEMENT, type ClaudeBillingRequest } from '#dist/shared/ipc/claudeBillingChannel.js';
 
@@ -30,9 +30,9 @@ function crypt(options: { readonly available: () => boolean } = { available: () 
   };
 }
 
-function world(context: { after: (run: () => void) => void }, cryptography: ClaudeBillingCrypt = crypt()) {
+function world(context: { onTestFinished: (run: () => void) => void }, cryptography: ClaudeBillingCrypt = crypt()) {
   const folder = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-claude-billing-')));
-  context.after(() => fs.rmSync(folder, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(folder, { recursive: true, force: true }));
   const file = path.join(folder, 'claude-billing.json');
   const open = () => new ClaudeBillingStore(cryptography, () => folder);
   return { folder, file, open, store: open() };
@@ -50,7 +50,7 @@ test('an environment variable holding a key never turns it on: nothing but a sav
   const it = world(context);
   const before = { ...process.env };
   process.env['ANTHROPIC_API_KEY'] = KEY;
-  context.after(() => {
+  context.onTestFinished(() => {
     delete process.env['ANTHROPIC_API_KEY'];
     Object.assign(process.env, before);
   });
@@ -176,7 +176,7 @@ test('a write that fails is reported and leaves the choice as it was', (context)
   // A folder where the file's temporary copy must go makes the next save fail.
   fs.rmSync(it.folder, { recursive: true, force: true });
   fs.writeFileSync(it.folder, 'a file where the folder should be');
-  context.after(() => fs.rmSync(it.folder, { force: true }));
+  context.onTestFinished(() => fs.rmSync(it.folder, { force: true }));
   const failed = it.open().apply(enable(OTHER_KEY));
   assert.deepEqual(failed, { ok: false, error: 'save-failed' });
   assert.deepEqual(it.open().current(), { kind: 'subscription' });

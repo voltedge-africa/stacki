@@ -2,7 +2,7 @@
 // Methodology: parse valid SHA-1/SHA-256 requests and reject malformed identities,
 // path escapes and wrong response shapes at the boundary; a patch of any length is accepted.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { parseCommitDiffRequest, parseCommitDiffResult } from '#dist/shared/ipc/gitCommitDiff.js';
 
 const request = { projectPath: '/project', commit: 'a'.repeat(40), path: 'src/page.astro' };

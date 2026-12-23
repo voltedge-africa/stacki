@@ -12,7 +12,7 @@
 // commit and a malformed message leave pulls plain again. The single-flight cases swap in a
 // fetch the test answers by hand, so they can count the renders on their way at any moment.
 
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

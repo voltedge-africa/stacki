@@ -3,7 +3,7 @@
 // page, a failure with no message, and a failure long after the last edit say nothing.
 // Method: the pure rules over generated health verdicts, at the edges of the time window and the
 // message bound.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { compileFailureMessage, failureFollowsEdit, COMPILE_RECOVERY_LIMITS } = require('../../helpers/rendererModule')('src/app/model/compileRecovery.ts');
 

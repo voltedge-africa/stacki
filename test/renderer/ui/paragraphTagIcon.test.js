@@ -3,7 +3,7 @@
 // Method: bundle the real ElementIcons module with esbuild, render elementIcon('p') on the server
 // and compare its markup with the text-1 geometry, then check the SVG strokes with currentColor
 // and that heading and span rows still resolve to their own icons.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { createRequire } = require('node:module');
 const esbuild = require('esbuild');

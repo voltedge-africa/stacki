@@ -8,7 +8,7 @@
 // heading's offsets come from the read, so a span that is off by a line fails as
 // a wrong write, not a passing read.
 import assert from 'node:assert/strict';
-import { test, type TestContext } from 'node:test';
+import { test, type TestContext } from 'vite-plus/test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -21,7 +21,7 @@ const FILE = 'src/styles/base.css';
 
 function project(context: TestContext, text: string): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-comment-headings-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.dirname(path.join(root, FILE)), { recursive: true });
   fs.writeFileSync(path.join(root, FILE), text);
   return root;

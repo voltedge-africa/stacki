@@ -3,7 +3,7 @@
 // Method: a known-good case per parser, then one known-bad case per rule (types, bounds, unknown
 // kinds and codes), and a check that a rejected value's text is absent from the thrown message.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { parseIpcPayload } from '#dist/shared/ipc/ipcPayloads.js';
 import {
   SECRETS_FILE_NAMES,

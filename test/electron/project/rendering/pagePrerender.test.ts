@@ -4,7 +4,7 @@
 // every edit is checked byte for byte: the only change is the literal or one added line, and a page whose mode is
 // decided by code is refused.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { hasStaticPaths, pageRenderingOf, readPrerender, setPrerender } from '#dist/electron/project/rendering/pagePrerender.js';
 
 const STATIC = { output: 'static', adapter: 'present' } as const;

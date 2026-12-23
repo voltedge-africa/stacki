@@ -7,7 +7,7 @@
 // (test/helpers/releaseWorld.ts) with recorded writes; argument parsing and the next-step table
 // are pure and tested directly.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { recordingReporter } from '../../../scripts/release/actionsReport.mts';
 import { nextStepFor, parseGoArguments, reportPreflight, reportTag, runPreflight, runTag, type GoDependencies, type TagInput } from '../../../scripts/release/releaseGo.mts';
 import { fail, ok } from '../../../scripts/release/releaseResult.mts';

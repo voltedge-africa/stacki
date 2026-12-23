@@ -3,7 +3,7 @@
 // Method: walk every state with every event (including the late and impossible ones), then drive the queue
 // and the cache with small scripted sequences.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { nextTileState, readPageReason, tileView, TILE_IDLE, type TileEvent, type TileState } from '#dist/shared/properties/previewTile.js';
 import {
   cancel,

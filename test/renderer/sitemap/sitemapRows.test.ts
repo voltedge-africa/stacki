@@ -8,7 +8,7 @@
 // key and its parameters, so each assertion names the words the row will use.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import type * as RowsModule from '../../../src/features/sitemap/sitemapRows.ts';
 import type * as ChoiceModule from '../../../src/ui/seo/generatedChoice.ts';
 import type { IntegrationView } from '../../../shared/properties/seo/seoContract.ts';

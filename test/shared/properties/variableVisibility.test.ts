@@ -3,7 +3,7 @@
 // idempotent and bounded.
 // Method: parse the known-good file, then each known-bad shape and each bound one past its limit, pinning the error
 // code; round-trip through the serializer; hide and show names, repeatedly and out of order; apply the suggestion rule.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import {
   EMPTY_VARIABLE_VISIBILITY,

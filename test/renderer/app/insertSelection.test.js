@@ -8,7 +8,7 @@
 // through the same callbacks the UI uses (Components panel insert, Navigator
 // drop with a target, keyboard-less insert at the end of the page). Waits are
 // on observable state (test/helpers/waitFor.js), never wall-clock.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -20,7 +20,7 @@ const PAGE = '<main><p>One</p><p>Two</p></main>\n';
 
 function fixture(context) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-insert-selection-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'src/components'), { recursive: true });
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   const file = path.join(root, 'src/pages/index.astro');
@@ -52,7 +52,7 @@ function find(matches) {
 test('inserting a Grid selects the Grid, not a Card, and never writes by selecting', async (context) => {
   const setup = fixture(context);
   const app = await mountApp(setup.root, { scan: setup.scan }, 'insert-selection');
-  context.after(app.unmount);
+  context.onTestFinished(app.unmount);
   const main = nodeAt([0]);
   await app.act(async () => {
     __panels.StructurePanel.onSelect(main.id);
@@ -86,7 +86,7 @@ test('inserting a Grid selects the Grid, not a Card, and never writes by selecti
 test('the palette insert with a Card selected still selects the new Grid root', async (context) => {
   const setup = fixture(context);
   const app = await mountApp(setup.root, { scan: setup.scan }, 'insert-selection');
-  context.after(app.unmount);
+  context.onTestFinished(app.unmount);
   const palette = [...document.querySelectorAll('.rail-btn')].find((button) => String(button.getAttribute('aria-label')).startsWith('Components'));
   assert.ok(palette);
   await app.act(async () => {
@@ -114,7 +114,7 @@ for (const index of [0, 1, 2]) {
   test(`a Grid dropped at position ${index} selects the Grid`, async (context) => {
     const setup = fixture(context);
     const app = await mountApp(setup.root, { scan: setup.scan }, 'insert-selection');
-    context.after(app.unmount);
+    context.onTestFinished(app.unmount);
     const main = nodeAt([0]);
     await gesture(app, async () => {
       __panels.StructurePanel.onDropComponent('Grid', { parentId: main.id, index });
@@ -143,7 +143,7 @@ const LOOKALIKE = [
 
 function accordionFixture(context, sibling) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-insert-accordion-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   for (const folder of ['src/components', 'src/pages', '.stacki']) {
     fs.mkdirSync(path.join(root, folder), { recursive: true });
   }
@@ -169,7 +169,7 @@ for (const sibling of LOOKALIKE) {
     const listen = (event) => (listener) => (watchers.push(() => listener(event(setup.file))), () => {});
     const bridge = { onFsChanged: listen((file) => ({ files: [file] })), onPageMaybeChanged: listen(() => ({ external: false })) };
     const app = await mountApp(setup.root, { scan: setup.scan }, 'insert-selection', { bridge });
-    context.after(app.unmount);
+    context.onTestFinished(app.unmount);
     const section = nodeAt([0]);
     const accordion = nodeAt([0, 1]).id;
     await app.act(async () => {
@@ -206,7 +206,7 @@ for (const sibling of LOOKALIKE) {
 test('duplicate, paste and wrap beside a look-alike sibling select the node they made', async (context) => {
   const setup = accordionFixture(context, '<Accordion />');
   const app = await mountApp(setup.root, { scan: setup.scan }, 'insert-selection');
-  context.after(app.unmount);
+  context.onTestFinished(app.unmount);
   const intro = nodeAt([0, 0]).id;
   const accordion = nodeAt([0, 1]).id;
   const press = (key) =>
@@ -260,7 +260,7 @@ for (const item of REREAD_ITEMS) {
   test(`an inserted ${item.tag ? `<${item.tag}> element` : `${item.type} block`} is what ends up selected`, async (context) => {
     const setup = fixture(context);
     const app = await mountApp(setup.root, { scan: setup.scan }, 'insert-selection');
-    context.after(app.unmount);
+    context.onTestFinished(app.unmount);
     const main = nodeAt([0]);
     await app.act(async () => {
       __panels.StructurePanel.onSelect(main.id);

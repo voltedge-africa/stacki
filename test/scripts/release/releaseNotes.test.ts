@@ -5,7 +5,7 @@
 // subjects and noise) to the pure functions, compare whole rendered entries byte for byte, render
 // twice to prove determinism, and insert into a releases.md text with and without an entry.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { classifySubject, groupSubjects, insertNotesEntry, NOTES_LIMITS, parseNotesOverride, renderNotesEntry } from '../../../scripts/release/releaseNotes.mts';
 
 const subjects = (list: readonly string[]) => list.map((subject) => ({ subject }));

@@ -7,7 +7,7 @@
 // change nothing.
 // Method: the real page script (canvasChrome.ts chromeScript) runs in jsdom over a canvas page's skeleton, and messages
 // are dispatched as the editor's would arrive; the attributes the chrome's arrangement rules hang on are read back.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');

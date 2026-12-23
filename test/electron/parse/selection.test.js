@@ -14,7 +14,7 @@
 // Together those pin the range to the right markup: (4) proves the start line
 // is the node's own opening tag, (3) proves the end line didn't run past it.
 
-const { test, describe } = require('node:test');
+import { describe, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

@@ -2,7 +2,7 @@
 // sends the current branch and a branch nobody chose is easy to publish from. The notice is independent of the snapshot setting,
 // names the branch as data (never interpolated into a command), and a slow, failing or missing git can never hold up or
 // break the turn's end.
-// Methodology: the real AgentHost against the stand-in adapter (test/fixtures/ai/fakeAdapter.mjs), with `currentBranch`
+// Methodology: the real AgentHost against the stand-in adapter (test/fixtures/ai/fakeAdapter.mts), with `currentBranch`
 // replaced by a scripted reader whose answers are the turn's start and end. Negative space: same branch, unknown start,
 // unknown end, a throwing reader, a reader that never answers, no reader at all, and a name that looks like shell syntax.
 import assert from 'node:assert/strict';
@@ -10,13 +10,13 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { spawn } from 'node:child_process';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { AgentHost } from '#dist/electron/handlers/ai/agentHost.js';
 import { ChatStore } from '#dist/electron/handlers/ai/chatStore.js';
 import { parseAiEventsPush } from '#dist/shared/ipc/aiChat.js';
 import type { ChatEvent } from '#dist/shared/properties/ai/chatModel.js';
 
-const FAKE_ADAPTER = path.resolve('test/fixtures/ai/fakeAdapter.mjs');
+const FAKE_ADAPTER = path.resolve('test/fixtures/ai/fakeAdapter.mts');
 const noSnapshots = { snapshot: async () => undefined, changes: async () => [], blob: async () => undefined };
 const plainFiles = {
   read: (file: string) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : undefined),

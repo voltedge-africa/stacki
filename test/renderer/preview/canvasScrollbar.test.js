@@ -8,7 +8,7 @@
 // is the iframe's window, as in the app. jsdom has no layout, so the track's box is at the origin and every position
 // is read from the inline styles the component writes. Presses and drags are pointer events on the track and the
 // window, as usePointerDrag listens; animation frames are held and run by each pointer step, never waited for.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -147,7 +147,7 @@ test('a scale that is not a positive finite number is a programmer error, with i
 
 test('each page is told to hide its own bar, on mount and on every load, with nothing to choose', async (context) => {
   const view = await mount({ scale: 1 });
-  context.after(view.close);
+  context.onTestFinished(view.close);
   // Mounted before the spy: the first word went to the real postMessage. A load says it again.
   await view.load();
   assert.deepEqual(view.posted.at(-1), { message: { type: 'avb:canvas-scrollbar' }, origin: 'http://localhost:4321' });
@@ -157,7 +157,7 @@ test('each page is told to hide its own bar, on mount and on every load, with no
 
 test('no bar until the page reports, none while the page still draws its own, none for a page that does not scroll', async (context) => {
   const view = await mount({ scale: 1 });
-  context.after(view.close);
+  context.onTestFinished(view.close);
   assert.equal(view.bar(), undefined);
   await view.report({ ...REPORT, chromium: true });
   assert.equal(view.bar(), undefined, 'the page has not hidden its own bar yet');
@@ -176,7 +176,7 @@ test('no bar until the page reports, none while the page still draws its own, no
 
 test('the bar sits in the gutter just outside the frame, never over the page, at the same size on screen at any zoom', async (context) => {
   const view = await mount({ scale: 1 });
-  context.after(view.close);
+  context.onTestFinished(view.close);
   await view.report(REPORT);
   // 800 of 4000 visible on the 800px track, 1600 of 3200 scrolled: a 160px thumb 320px down.
   assert.equal(px(view.thumb().style.height), 160);
@@ -197,7 +197,7 @@ test('the bar sits in the gutter just outside the frame, never over the page, at
 
 test('a press on the track jumps the thumb under the pointer, and a drag scrolls the page with it', async (context) => {
   const view = await mount({ scale: 1 });
-  context.after(view.close);
+  context.onTestFinished(view.close);
   await view.report({ ...REPORT, topPx: 0 });
   view.posted.length = 0;
   // The thumb is 0–160; a press at 600 centres it there: offset 520 of 640 to travel, 2600 of 3200 scrolled.

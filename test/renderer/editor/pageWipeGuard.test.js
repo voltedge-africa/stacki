@@ -9,7 +9,7 @@
 // harness on a temporary project. First the fingerprint: the predicted page is the wiped file,
 // byte for byte. Then the write: refused by main's page-wipe guard, the page untouched, and an
 // ordinary delete on the same page still applies and undoes.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -85,7 +85,7 @@ test('main refuses that write: the page stays byte for byte; an ordinary delete 
   fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');
   const { mainHarness } = await import('../../helpers/mainHarness.ts');
   const harness = mainHarness(path.join(root, 'user'));
-  context.after(() => {
+  context.onTestFinished(() => {
     harness.dispose();
     fs.rmSync(root, { recursive: true, force: true });
   });

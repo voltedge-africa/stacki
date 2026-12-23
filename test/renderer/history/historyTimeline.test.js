@@ -2,7 +2,7 @@
 // Methodology: mount the real component with a stubbed IPC boundary, exercise
 // expansion, file summaries and dialog actions, paging, branch scope, automatic refresh,
 // and out-of-order repository responses.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

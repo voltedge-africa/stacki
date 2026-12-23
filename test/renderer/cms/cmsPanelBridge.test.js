@@ -1,7 +1,7 @@
 // Goal: CmsPanel receives validated file and content inventories of any size from preload.
 // Methodology: parse valid and malformed replies, then script each operation to
 // distinguish expected transport failures from contract violations.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const bridge = require('../../helpers/rendererModule')('src/features/cms/cmsPanelBridge.ts');
 const { BOUNDARY_LIMITS } = require('#dist/shared/core/boundary.js');

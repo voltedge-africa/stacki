@@ -4,7 +4,7 @@
 // made it compile, tsc reports the directive as unused and the gate fails. The
 // runtime test only keeps the file in the suite and asserts the helpers exist.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { toByteOffset, toIntentId, toUtf16Offset, type ByteOffset, type Digest, type IntentId } from '#dist/shared/core/brand.js';
 import type { Capability } from '#dist/shared/page/capability.js';
 import type { ByteDiff, DiffOutcome } from '#dist/shared/engine/diff.js';

@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { readSanitySite } from '#dist/electron/content/sanitySite.js';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
 import { parseSanitySite, type SanitySite, type SanitySiteType } from '#dist/shared/properties/sanitySite.js';

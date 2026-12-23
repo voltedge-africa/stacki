@@ -7,7 +7,7 @@
 // kind of source, including an export of a left-out file; toggle sources on and
 // off and round-trip the result through the serializer, checking that the CMS
 // keys beside it are kept and that showing everything again removes the key.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import {
   PROJECT_FOLDER_LIMITS,

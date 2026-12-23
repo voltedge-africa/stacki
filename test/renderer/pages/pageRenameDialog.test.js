@@ -2,7 +2,7 @@
 // (never as a paragraph under the field), and a late server failure arrives as a toast too.
 // Method: mount the real Desktop Pages panel and shared dialog, type through DOM events, and exercise invalid inputs,
 // Enter on a refused name, cancellation, pending saves and late server failures; read aria-invalid and the captured toasts.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -46,7 +46,7 @@ function fixture(context) {
   const { createRoot } = require('react-dom/client');
   const root = createRoot(document.getElementById('root'));
   const components = require(output);
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     dom.window.close();
   });

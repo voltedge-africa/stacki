@@ -3,7 +3,7 @@
 // front of each layered property that opens its whole list, and a create chip where a value is still
 // to be written.
 //
-//   node test/renderer/style/codeChips.test.js
+//   vp test run test/renderer/style/codeChips.test.js
 //
 // Goal: the chips find exactly the values the panel has editors for, and nothing else; they are only
 // drawn, so the document, a copy and a write-back are the CSS as written; and the "Show CSS chips in
@@ -22,7 +22,7 @@
 // chips is checked by name and caret, then in a focused view as a reference is spelt. Last, the settings store is read from a stubbed desktop bridge, and the code
 // surfaces are scanned to hold that each one carries the chips.
 
-const { test, before } = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -72,7 +72,7 @@ dom.window.Range.prototype.getClientRects = () => [];
 dom.window.Range.prototype.getBoundingClientRect = () => ({ top: 0, left: 0, bottom: 0, right: 0, width: 0, height: 0 });
 
 let chips;
-before(async () => {
+beforeAll(async () => {
   const output = repoPath('node_modules/.stacki-test/code-chips.cjs');
   fs.mkdirSync(path.dirname(output), { recursive: true });
   await build({

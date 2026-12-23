@@ -4,7 +4,7 @@
 // project-relative component or folder path.
 // Method: call each function over generated values, including the negative space (taken names, climbing paths,
 // unknown kinds, an unrelated recipe that must come back untouched).
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { parseComponentDefaults } from '#dist/shared/properties/componentDefaults.js';
 import {

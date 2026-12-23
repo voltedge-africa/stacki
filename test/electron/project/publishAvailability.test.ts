@@ -1,7 +1,7 @@
 // Goal: only confirmed destinations become current, independently and across app restarts.
 // Method: use real temporary Git repositories and stub deployment commands, never a live host.
 import assert from 'node:assert/strict';
-import test, { type TestContext } from 'node:test';
+import { test, vi, type TestContext } from 'vite-plus/test';
 import { mkdtemp, mkdir, writeFile, rm, truncate } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 import { homedir, tmpdir } from 'node:os';
@@ -25,7 +25,7 @@ const repositoryUrl = 'https://github.com/example/fixture';
 
 async function fixture(context: TestContext) {
   const root = await mkdtemp(path.join(tmpdir(), 'stacki-availability-test-'));
-  context.after(() => rm(root, { recursive: true, force: true }));
+  context.onTestFinished(() => rm(root, { recursive: true, force: true }));
   await mkdir(path.join(root, 'node_modules'));
   await mkdir(path.join(root, '.stacki'));
   await writeFile(path.join(root, '.gitignore'), 'node_modules/\n.env\n');
@@ -82,14 +82,14 @@ for (const branch of ['main', 'feature/new-page']) {
   test(`GitHub push clears the commit count on ${branch}`, async (context) => {
     const root = await fixture(context);
     const remote = await mkdtemp(path.join(tmpdir(), 'stacki-push-remote-'));
-    context.after(() => rm(remote, { recursive: true, force: true }));
+    context.onTestFinished(() => rm(remote, { recursive: true, force: true }));
     await git(remote, ['init', '--bare']);
     // Both incoming checks and pushes use a local remote; origin retains its GitHub identity.
     await git(root, ['config', `url.${remote}.insteadOf`, `${repositoryUrl}.git`]);
     if (branch !== 'main') {
       await git(root, ['switch', '--create', branch]);
     }
-    context.mock.method(commands, 'runPublishScripts', async () => undefined);
+    vi.spyOn(commands, 'runPublishScripts').mockImplementation(async () => undefined);
     await writeFile(path.join(root, 'page.txt'), 'Ready to publish');
     const publisher = new DesktopPublisher();
     publisher.start(root, 'github', 'Update the homepage');
@@ -115,7 +115,7 @@ for (const branch of ['main', 'feature/new-page']) {
 
 test('Dirty publishing requires a message before building or staging', async (context) => {
   const root = await fixture(context);
-  const scripts = context.mock.method(commands, 'runPublishScripts', async () => undefined);
+  const scripts = vi.spyOn(commands, 'runPublishScripts').mockImplementation(async () => undefined);
   const head = (await git(root, ['rev-parse', 'HEAD'])).stdout;
   await writeFile(path.join(root, 'page.txt'), 'Needs a message');
   const publisher = new DesktopPublisher();
@@ -126,7 +126,7 @@ test('Dirty publishing requires a message before building or staging', async (co
     assert.match(state.message, /Enter a commit message/);
     assert.equal(state.github, false);
   }
-  assert.equal(scripts.mock.callCount(), 0);
+  assert.equal(scripts.mock.calls.length, 0);
   assert.equal((await git(root, ['rev-parse', 'HEAD'])).stdout, head);
   assert.equal((await git(root, ['diff', '--cached', '--name-only'])).stdout, '');
 });
@@ -134,12 +134,12 @@ test('Dirty publishing requires a message before building or staging', async (co
 test('A failed push never marks its commit as published', async (context) => {
   const root = await fixture(context);
   const remote = await mkdtemp(path.join(tmpdir(), 'stacki-rejected-push-'));
-  context.after(() => rm(remote, { recursive: true, force: true }));
+  context.onTestFinished(() => rm(remote, { recursive: true, force: true }));
   await git(remote, ['init', '--bare']);
   await git(root, ['config', `url.${remote}.insteadOf`, `${repositoryUrl}.git`]);
   await git(root, ['config', `url.${root}/missing.git.pushInsteadOf`, `${repositoryUrl}.git`]);
   const previous = (await git(root, ['rev-parse', 'refs/remotes/origin/main'])).stdout;
-  context.mock.method(commands, 'runPublishScripts', async () => undefined);
+  vi.spyOn(commands, 'runPublishScripts').mockImplementation(async () => undefined);
   await writeFile(path.join(root, 'page.txt'), 'Push will fail');
   const publisher = new DesktopPublisher();
   publisher.start(root, 'github', 'Update the homepage');
@@ -154,9 +154,9 @@ test('A failed push never marks its commit as published', async (context) => {
 
 test('Hosting records the dirty snapshot and preserves staging', async (context) => {
   const root = await fixture(context);
-  context.mock.method(commands, 'runPublishScripts', async () => undefined);
-  context.mock.method(commands, 'checkHostingReady', async () => ({ ok: true, value: undefined }));
-  context.mock.method(commands, 'deployHosting', async () => undefined);
+  vi.spyOn(commands, 'runPublishScripts').mockImplementation(async () => undefined);
+  vi.spyOn(commands, 'checkHostingReady').mockImplementation(async () => ({ ok: true, value: undefined }));
+  vi.spyOn(commands, 'deployHosting').mockImplementation(async () => undefined);
   await writeFile(path.join(root, 'page.txt'), 'Staged');
   await git(root, ['add', 'page.txt']);
   await writeFile(path.join(root, 'page.txt'), 'Unstaged');
@@ -188,9 +188,9 @@ test('Hosting records the dirty snapshot and preserves staging', async (context)
 
 test('New edits and failed deployments stay pending', async (context) => {
   const root = await fixture(context);
-  context.mock.method(commands, 'runPublishScripts', async () => undefined);
-  context.mock.method(commands, 'checkHostingReady', async () => ({ ok: true, value: undefined }));
-  const deployment = context.mock.method(commands, 'deployHosting', async () => {
+  vi.spyOn(commands, 'runPublishScripts').mockImplementation(async () => undefined);
+  vi.spyOn(commands, 'checkHostingReady').mockImplementation(async () => ({ ok: true, value: undefined }));
+  const deployment = vi.spyOn(commands, 'deployHosting').mockImplementation(async () => {
     await writeFile(path.join(root, 'page.txt'), 'Newer than deployment');
   });
   const publisher = new DesktopPublisher();
@@ -198,7 +198,7 @@ test('New edits and failed deployments stay pending', async (context) => {
   assert.equal((await waitForPublish(publisher, root)).kind, 'done');
   const receipt = await readDeploymentReceipt(root);
   assert.equal((await readPublishAvailability(root)).hosting, 'pending');
-  deployment.mock.mockImplementation(async () => {
+  deployment.mockImplementation(async () => {
     throw new Error('Deployment failed');
   });
   publisher.start(root, 'hosting');

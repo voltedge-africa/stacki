@@ -4,7 +4,7 @@
 // what the disk said, otherwise the chosen model's own install.
 // Method: the real src/app/settings/dictationDisplay.ts, bundled with esbuild and called directly; known-good values, then
 // the negative space (a path already short, the limit's edges, a bad limit that asserts, both path separators).
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const esbuild = require('esbuild');
 const { repoPath } = require('../../helpers/sources.js');

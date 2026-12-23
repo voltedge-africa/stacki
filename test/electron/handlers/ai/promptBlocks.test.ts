@@ -11,7 +11,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { buildPrompt, type PromptSource } from '#dist/electron/handlers/ai/promptBlocks.js';
 import { AI_LIMITS } from '#dist/shared/properties/ai/aiLimits.js';
 import type { PromptPart } from '#dist/shared/properties/ai/mentions.js';

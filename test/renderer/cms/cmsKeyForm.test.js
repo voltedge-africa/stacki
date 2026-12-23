@@ -7,7 +7,7 @@
 // change live content, and it says so).
 // Method: bundle the real CmsKeyForm with esbuild, mount it in jsdom over a fake preload bridge
 // that records what it is sent and answers from a queue, and type into the fields.
-const test = require('node:test');
+import { afterEach, beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -75,7 +75,7 @@ const React = require('react');
 const { act } = React;
 const { createRoot } = require('react-dom/client');
 let component;
-test.before(async () => {
+beforeAll(async () => {
   await bundled;
   component = require(output);
 });
@@ -115,7 +115,7 @@ async function mount() {
   await act(async () => root.render(React.createElement(component.CmsKeyForm, { projectPath: '/project', cms: 'payload', close: () => (closed += 1) })));
   await settle();
 }
-test.afterEach(async () => {
+afterEach(async () => {
   await act(async () => root.unmount());
   unsubscribe();
 });

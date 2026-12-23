@@ -8,7 +8,7 @@
 // a positive fixture, a negative one, and the negative made invalid by one
 // change; then pin each fix's patch and preview, and the bounds and helpers. The markup of every check that moved is
 // pinned too: it is no built-in finding any more.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { parsePage } from '#dist/electron/parse/astroParser.js';
 import { parsePageResult } from '#dist/shared/page/pageNode.js';

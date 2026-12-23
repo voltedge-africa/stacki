@@ -5,7 +5,7 @@
 // Method: tables of known-good and known-bad inputs run through the shipped parsers from dist; each refusal pins its
 // problem code, and every problem code is turned into its English sentence once.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { judgeContent, mediaTypeOf } from '#dist/shared/properties/safeFetch/contentKinds.js';
 import { FETCH_HEADER_LIMITS, parseSecretHeaders } from '#dist/shared/properties/safeFetch/fetchHeaders.js';
 import { describeFetchProblem, FETCH_PROBLEM_CODES, sizeLabel, type FetchProblem } from '#dist/shared/properties/safeFetch/fetchProblem.js';

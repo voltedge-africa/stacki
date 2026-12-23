@@ -6,7 +6,7 @@
 // the function every way of opening a folder ends in. A search that records its calls stands in where the question
 // is whether it ran. Bounds are driven with small limits and a clock the test moves. Nothing is installed or run.
 import assert from 'node:assert/strict';
-import test, { type TestContext } from 'node:test';
+import { test, type TestContext } from 'vite-plus/test';
 import * as path from 'node:path';
 import { ASTRO_BASE, buildProject, removeProject, type FixtureFiles } from '../../helpers/projectFixtures.ts';
 import { folderOpenChoice, type NestedSiteSearch } from '#dist/electron/project/folderOpen.js';
@@ -30,7 +30,7 @@ function site(folder: string, name = 'web'): FixtureFiles {
 
 function project(context: TestContext, files: FixtureFiles): string {
   const built = buildProject(files, 'stacki-nested-');
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   return built.root;
 }
 

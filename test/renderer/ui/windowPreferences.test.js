@@ -2,7 +2,7 @@
 // Method: round-trip the real storage helpers, reject malformed and oversized inputs,
 // and restore a saved rectangle against smaller viewport and minimum-size bounds.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const load = require('../../helpers/rendererModule');
 const { parseStoredWindowRectangle, readWindowRectangle, storeWindowRectangle, readWindowMode, storeWindowMode } = load('src/ui/windowPreferences.ts');
 const viewport = { width: 1440, height: 900 };

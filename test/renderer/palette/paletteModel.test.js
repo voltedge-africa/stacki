@@ -1,7 +1,7 @@
 // Goal: component usage replies cannot put malformed files or counts into the popup.
 // Methodology: parse valid success/error variants, then exercise nested fields,
 // totals, duplicates, and collection bounds; also pin grouping and preview URLs.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const model = require('../../helpers/rendererModule')('src/features/palette/paletteModel.ts');
 

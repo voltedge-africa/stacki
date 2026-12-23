@@ -5,7 +5,7 @@
 // itself on Windows (electron/documents/replaceRetry.ts) and answers in plain words, so
 // the renderer resends only refusals that still carry a system code (src/ipc/saveRetry.ts).
 // A refused rename would test main's retry on Windows and this one elsewhere.
-const test = require('node:test');
+import { test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -20,7 +20,7 @@ const SOURCE = '<main><p>Before</p></main>\n';
 
 async function fixture(context, build, beforeEdit = async () => {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-save-recovery-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const file = path.join(root, 'src/pages/index.astro');
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(path.join(root, 'package.json'), '{}');
@@ -51,7 +51,7 @@ async function fixture(context, build, beforeEdit = async () => {}) {
       },
     },
   });
-  context.after(app.unmount);
+  context.onTestFinished(app.unmount);
   await select(app, [0, 0]);
   return { app, file };
 }
@@ -85,10 +85,10 @@ test('an edit reaches disk after a brief file lock without another edit', async 
       await retryGate;
     }
   });
-  context.after(() => releaseRetry());
+  context.onTestFinished(() => releaseRetry());
   const open = fs.openSync;
   let attempts = 0;
-  context.mock.method(fs, 'openSync', (file, ...rest) => {
+  vi.spyOn(fs, 'openSync').mockImplementation((file, ...rest) => {
     // Only the exclusive create that stages the bytes; reading the temporary back opens it too.
     if (String(file).includes('.stacki-write-') && rest[0] === 'wx') {
       attempts += 1;
@@ -115,7 +115,7 @@ test('a failed save stays visible and Retry saves the retained edit', async (con
   const open = fs.openSync;
   let attempts = 0;
   let locked = true;
-  context.mock.method(fs, 'openSync', (file, ...rest) => {
+  vi.spyOn(fs, 'openSync').mockImplementation((file, ...rest) => {
     // Only the exclusive create that stages the bytes; reading the temporary back opens it too.
     if (String(file).includes('.stacki-write-') && rest[0] === 'wx') {
       attempts += 1;

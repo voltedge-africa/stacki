@@ -7,7 +7,7 @@
 // answer can change between clicks (a branch switched outside the app) and which records each checkout and publish start.
 // Negative space: the default branch, no repository, no commits, a stale cached branch, a dirty tree, a refused checkout, a
 // silenced branch in another project, and Cancel. A refusal is a toast, never a paragraph in the dialog (owner rule).
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -62,7 +62,7 @@ function installDom(context) {
   global.IS_REACT_ACT_ENVIRONMENT = true;
   const { createRoot } = require('react-dom/client');
   const root = createRoot(document.getElementById('root'));
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     dom.window.close();
     delete global.localStorage;

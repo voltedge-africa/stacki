@@ -7,7 +7,7 @@
 // Method: bundle the real modules with esbuild and mount the real AuditsPanel and AuditsSettings in jsdom over a FAKE
 // main (an in-memory lint-audits service answering the channels with contract-shaped values), as lintAudits.test.js
 // does. No tool, browser or project on disk is touched.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

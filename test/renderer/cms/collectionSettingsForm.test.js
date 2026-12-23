@@ -14,7 +14,7 @@
 // Method: the real settings view is mounted over a project held in memory. Requests pass the real
 // renderer boundary, and the host runs the real schema editor on a config text, so each test can
 // read what Save wrote. The test drives the form by clicking and typing, as a person does.
-const test = require('node:test');
+import { test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -408,7 +408,7 @@ test('a new list says what its items are, and Group of fields makes a repeater w
 });
 
 test('every field-type tile is an icon and a name; List and Group explain themselves in a delayed tooltip', async (context) => {
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const form = await mount();
   await form.click(form.button('Add field'));
   const tiles = [...form.container.querySelectorAll('.remote-cms-settings-kind-tile')];
@@ -424,7 +424,7 @@ test('every field-type tile is an icon and a name; List and Group explain themse
   // React hears a pointer entering and leaving as mouseover and mouseout, and focus as focusin and focusout.
   const event = (name, target, type = window.MouseEvent) => act(async () => target.dispatchEvent(new type(name, { bubbles: true })));
   // The tooltip delay runs on the mocked clock, so moving it forward is deterministic: no real time passes.
-  const advanceClock = (ms) => act(async () => context.mock.timers.tick(ms));
+  const advanceClock = (ms) => act(async () => vi.advanceTimersByTime(ms));
   const list = form.button('List');
   await event('mouseover', list);
   await advanceClock(499);

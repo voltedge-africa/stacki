@@ -8,7 +8,7 @@
 // space: bad `use` values, path shapes that escape the project or are not stylesheets, a file
 // without balanced braces, a marker inside a rule, an `@media` block at the end of a file.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   DEFAULT_NEW_STYLE_LOCATIONS,
   effectiveLocation,

@@ -2,7 +2,7 @@
 // Method: use real child processes with deterministic CLI output; never authenticate with GitHub. GitHub tests here
 // skip the version step (publishAccountGitHubVersion.test.ts covers it) so one fake process stands for the sign-in.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test, vi } from 'vite-plus/test';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { PublishingAccount } from '#dist/electron/project/publishAccount.js';
@@ -71,9 +71,9 @@ test('sign-in limits output before retaining it', async () => {
   });
 });
 
-test('sign-in expires and terminates a stalled child', async (context) => {
+test('sign-in expires and terminates a stalled child', async () => {
   const child = spawn(process.execPath, ['-e', waiting], { stdio: 'pipe', shell: false });
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const account = new PublishingAccount(
     () => child,
     () => true,
@@ -81,7 +81,7 @@ test('sign-in expires and terminates a stalled child', async (context) => {
   account.versionCheck = 'skipped';
   account.request(root, { action: 'start', id });
   await once(child.stderr, 'data');
-  context.mock.timers.tick(ACCOUNT_SIGN_IN_TIMEOUT_MS);
+  vi.advanceTimersByTime(ACCOUNT_SIGN_IN_TIMEOUT_MS);
   await once(child, 'close');
   assert.deepEqual(account.request(root, { action: 'status', id }), {
     kind: 'failed',
@@ -128,7 +128,9 @@ test('Cloudflare cancellation also stops the launcher child', { timeout: 5000 },
     () => true,
   );
   const request = { id, provider: 'cloudflare' as const };
-  context.after(() => account.request(root, { ...request, action: 'cancel' }));
+  context.onTestFinished(() => {
+    account.request(root, { ...request, action: 'cancel' });
+  });
   account.request(root, { ...request, action: 'start' });
   await once(child.stdout, 'data');
   account.request(root, { ...request, action: 'cancel' });

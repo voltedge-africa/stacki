@@ -6,7 +6,7 @@
 // them; the decision becomes the app's move gesture (editGestures.ts moveGesture), whose request is sent through
 // `page:edit` with node refs built from the page as read. The file's bytes are compared after the move, and after
 // the reply's inverse is applied as a revert: the one Undo step.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -31,7 +31,7 @@ async function scratch(context) {
   fs.writeFileSync(file, SOURCE);
   const { mainHarness } = await import('../../helpers/mainHarness.ts');
   const harness = mainHarness(path.join(root, 'user'));
-  context.after(() => {
+  context.onTestFinished(() => {
     harness.dispose();
     fs.rmSync(root, { recursive: true, force: true });
   });

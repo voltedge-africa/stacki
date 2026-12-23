@@ -4,7 +4,7 @@
 // only when that file was first needed.
 // Method: load the built module and check that each path it returns exists
 // in the build, and that the asar rewrite leaves an unpackaged path alone.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { RUNTIME_PATHS, contentWorkerPath, resourcePath } = require('#dist/electron/lib/runtimePaths.js');

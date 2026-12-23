@@ -2,7 +2,7 @@
 // malformed boundary values. Methodology: exercise an explicit fixture for
 // each payload family, then corrupt types, nested fields, and resource bounds.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { IPC_PAYLOADS, parseIpcPayload, TERMINAL_DIMENSION_MAX, parseTerminalAck, parseTerminalInput } from '#dist/shared/ipc/ipcPayloads.js';
 import { BOUNDARY_LIMITS, data, object, text, optional } from '#dist/shared/core/boundary.js';
 import { PLATFORM_LIMITS } from '#dist/shared/core/limits.js';

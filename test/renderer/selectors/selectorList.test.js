@@ -8,7 +8,7 @@
 // include the negative space: expression attributes, blank class lists and an
 // oversized subtree.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const loadRenderer = require('../../helpers/rendererModule.js');
 
 const { firstRows, selectorCounts, selectorGroups, selectorSegments, unusedEntries, exactPatterns, unknownReasons, initialFilter, folderGroups, folderOf } =

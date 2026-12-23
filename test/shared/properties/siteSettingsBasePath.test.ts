@@ -6,7 +6,7 @@
 // itself (timeGrowth): the hostile path at 250 and at 2,000 characters, timed alternately in the same run. Eight times
 // the input reads about 8x when linear and 64x or far more when the pattern backtracks; the bound sits between.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { basePathValue } from '#dist/shared/properties/siteSettings/siteSettingsContract.js';
 import { timeGrowth } from '../../helpers/scaleFixtures.ts';
 

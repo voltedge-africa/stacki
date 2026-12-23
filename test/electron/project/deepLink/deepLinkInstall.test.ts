@@ -6,7 +6,7 @@
 // `"Stacki.exe" "%1"`, Chromium's own switches before it) and Linux (`stacki %U`) pass them.
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   DEEP_LINK_INSTALL_LIMITS,
   DEV_PROTOCOL_VARIABLE,

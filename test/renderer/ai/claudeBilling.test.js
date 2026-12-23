@@ -10,7 +10,7 @@
 // Method: the real components (the setting, the chip and the shared confirmation host) bundled with esbuild and mounted
 // in jsdom over a fake `ai:billing` that follows the main process's rules; clicks and typing are real DOM events and the
 // DOM text and the recorded requests are read back. Every key is made up.
-const test = require('node:test');
+import { afterEach, beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -101,11 +101,11 @@ function fakeMain(initial) {
   return { requests, world, bridge };
 }
 
-test.before(async () => {
+beforeAll(async () => {
   await bundled;
   ui = require(output);
 });
-test.afterEach(async () => {
+afterEach(async () => {
   if (root !== undefined) {
     const mounted = root;
     root = undefined;

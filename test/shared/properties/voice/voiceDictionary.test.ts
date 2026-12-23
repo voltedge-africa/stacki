@@ -3,7 +3,7 @@
 // Methodology: name splitting and entry building over camelCase, kebab, snake and odd names,
 // then the matcher over adversarial names (regex characters, repeated words, partial matches).
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { applyDictionary, entriesFromPaths, mergeDictionary, wordsOfName } from '#dist/shared/properties/voice/voiceDictionary.js';
 import { VOICE_LIMITS } from '#dist/shared/properties/voice/voiceLimits.js';
 

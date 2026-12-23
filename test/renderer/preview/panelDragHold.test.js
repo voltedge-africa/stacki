@@ -8,7 +8,7 @@
 // no renders mid-drag, one on release with the final width. A fixed-width frame renders
 // each step with the live scale. `previewViewport` itself is checked as space grows and shrinks.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');

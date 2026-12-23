@@ -2,7 +2,7 @@
 // failed refresh never blanks a view that has something to show, reads of one subject share a
 // request, and each cache keeps no more than its bound.
 // Method: a cache is driven with reads whose answers the test controls, counting the requests.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule');
 const { createRemoteCache } = loadRenderer('src/features/cms/remoteCmsCache.ts');

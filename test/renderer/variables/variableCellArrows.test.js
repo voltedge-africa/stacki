@@ -7,7 +7,7 @@
 // DOM change, input); each arrow is a keydown and a keyup. The saves the cell
 // asks for are recorded: none while the chooser takes the arrows, one for a nudge
 // of a plain number.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

@@ -5,7 +5,7 @@
 // `npm test -- <names>` runs), the list's own rule checks on good and broken lists, and the output
 // line the workflow reads.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { discoverTestFiles, selectSuites, suitesFor } from '#dist/scripts/gate/testDiscovery.js';
 import { recordingReporter } from '../../../scripts/release/actionsReport.mts';
 import { WINDOWS_RISK_CLASSES, WINDOWS_RISK_LIMITS, WINDOWS_RISK_SUITES, windowsRiskArguments, type WindowsRiskSuite } from '../../../scripts/release/windowsRiskSuites.mts';

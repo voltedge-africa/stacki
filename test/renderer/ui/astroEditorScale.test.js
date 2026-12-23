@@ -12,7 +12,7 @@
 // colors, merely shifted, would not). Every wait runs under measureOperation,
 // so the longest event-loop block is held to lagMsBound().
 
-const { test, before } = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const { build } = require('esbuild');
@@ -34,7 +34,7 @@ dom.window.Range.prototype.getClientRects = () => [];
 dom.window.Range.prototype.getBoundingClientRect = () => ({ left: 0, right: 0, top: 0, bottom: 0, width: 0, height: 0 });
 
 let editor;
-before(async () => {
+beforeAll(async () => {
   const output = repoPath('node_modules/.stacki-test/astro-editor-scale.cjs');
   await build({
     stdin: {

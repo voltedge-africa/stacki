@@ -9,7 +9,7 @@
 // negative space (events out of order, rows that cannot lock, a full table),
 // and pin the assertion messages.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const loadRenderer = require('../../helpers/rendererModule.js');
 
 const {

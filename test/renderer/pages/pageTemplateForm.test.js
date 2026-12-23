@@ -3,7 +3,7 @@
 // Method: the pure form model is driven field by field; the real panel and dialog are
 // mounted in JSDOM with a fake bridge, clicked through, and their requests inspected. Problems and notices are toasts, never
 // paragraphs in the form (owner rule), so each case reads the captured toasts and checks the form holds no problem node.
-const test = require('node:test');
+import { test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -209,7 +209,7 @@ function fixture(context, bridge = {}) {
   };
   const { createRoot } = require('react-dom/client');
   const root = createRoot(document.getElementById('root'));
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     dom.window.close();
   });
@@ -965,7 +965,7 @@ test('a failure no form value caused reads as a sentence, and the detail goes to
     },
   });
   const logged = [];
-  context.mock.method(console, 'error', (...items) => logged.push(items.join(' ')));
+  vi.spyOn(console, 'error').mockImplementation((...items) => logged.push(items.join(' ')));
   await act(async () => root.render(React.createElement(form.PagesPanel, panelProps())));
   await click(document.querySelector('button[data-tooltip="New page"]'));
   await click(byText('.more-menu [role="menuitem"]', 'Create page template'));

@@ -11,7 +11,7 @@
 // loaded in a hidden Electron window at each width; the probe opens the panel and an agent with real clicks, waits
 // for each state by observing the DOM (no fixed pauses), and reads the layout back.
 const WINDOW_HEIGHT_PX = 900;
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

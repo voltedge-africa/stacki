@@ -4,7 +4,7 @@
 // Method: known-good sections pass and their rows and registry entries are checked; each known-bad shape fails with the expected reason; the
 // registry is set and cleared per run and refuses ids and paths it must not take; cli.json parses good and bad documents.
 import assert from 'node:assert/strict';
-import { afterEach, test } from 'node:test';
+import { afterEach, test } from 'vite-plus/test';
 import { parseLine } from '#dist/shared/properties/cli/stackiArgs.js';
 import { appCommandSpec, appFileSchema, ownsPath, parseAppCliSection } from '#dist/shared/properties/cli/stackiAppCli.js';
 import { allFiles, appFilePathProblem, clearAppFiles, fileSchemaById, registerAppFiles, STACKI_FILES } from '#dist/shared/properties/cli/stackiFiles.js';

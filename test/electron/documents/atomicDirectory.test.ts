@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { test, type TestContext } from 'node:test';
+import { test, vi, type TestContext } from 'vite-plus/test';
 import { atomicDirectoryOf, prepareAtomicDirectory } from '#dist/electron/documents/atomicDirectory.js';
 import { NodeDocumentDisk } from '#dist/electron/documents/documentDisk.js';
 import { toFilePath } from '#dist/shared/core/brand.js';
@@ -13,7 +13,7 @@ import { replaceFileAtomic } from '#dist/electron/documents/atomicWrite.js';
 
 function fixture(context: TestContext): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-staging-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const file = path.join(root, 'page.astro');
   fs.writeFileSync(file, 'before');
   return file;
@@ -57,7 +57,7 @@ test('a staging mount on another device refuses the save', (context) => {
   assert.ok(prepareAtomicDirectory(file).ok);
   const directory = atomicDirectoryOf(file);
   const lstat = fs.lstatSync;
-  context.mock.method(fs, 'lstatSync', (target: fs.PathLike) => {
+  vi.spyOn(fs, 'lstatSync').mockImplementation((target: fs.PathLike) => {
     const metadata = lstat(target);
     if (target === directory) {
       Object.defineProperty(metadata, 'dev', { value: metadata.dev + 1 });
@@ -70,7 +70,7 @@ test('a staging mount on another device refuses the save', (context) => {
 
 test('a permission failure preparing staging is returned as a filesystem failure', (context) => {
   const file = fixture(context);
-  context.mock.method(fs, 'mkdirSync', () => {
+  vi.spyOn(fs, 'mkdirSync').mockImplementation(() => {
     throw Object.assign(new Error('EACCES: permission denied'), { code: 'EACCES' });
   });
   const result = replaceFileAtomic(file, Buffer.from('after'));

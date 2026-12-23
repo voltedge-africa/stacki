@@ -5,7 +5,7 @@
 // Method: pure tests of the header filter and the loopback check, then a real browser: an Electron window frames a local
 // http server that sends both rules, once in a session without the fix (the frame must be blocked: this proves the
 // failure) and once in a session with it (the frame must load, and a request to a non-loopback address is untouched).
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');

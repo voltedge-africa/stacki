@@ -5,15 +5,15 @@
 // commented-out imports, specifiers that name no file. The config Astro loads is the first of its names in Astro's order.
 // Method: the pure specifier reader over tables of source text, then the walk over a temporary project on disk.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { ASTRO_CONFIG_SEARCH, astroConfigFile, configImportFiles, localSpecifiers, resolveLocalImport } from '#dist/electron/preview/configImports.js';
 
-function project(context: { after: (run: () => void) => void }, files: Readonly<Record<string, string>>): string {
+function project(context: { onTestFinished: (run: () => void) => void }, files: Readonly<Record<string, string>>): string {
   const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-config-imports-')));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   for (const [name, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
     fs.writeFileSync(path.join(root, name), text);

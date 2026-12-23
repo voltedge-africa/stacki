@@ -1,7 +1,7 @@
 // Goal: incoming commits update in the background without stale branch results or request bursts.
 // Methodology: mount the real hook with deferred IPC and controlled intervals; drive focus,
 // remote changes, HEAD changes, offline recovery and unmount without network or wall-clock waits.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -63,7 +63,7 @@ function fixture(context) {
     latest = useGitIncoming(projectPath, info).state;
     return undefined;
   }
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     assert.equal(timers.size, 0);
     dom.window.close();

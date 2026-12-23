@@ -12,7 +12,7 @@
 // labels are read back, since a value the panel wrote but no longer shows is
 // the defect this replaces. An Alt-click, the reset gesture, ends on a side
 // that was grouped into an axis. Waits poll for the condition they need.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

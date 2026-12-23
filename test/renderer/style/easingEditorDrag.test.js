@@ -5,7 +5,7 @@
 // no layout), and pointer sequences are dispatched on the header, its close button
 // and a graph handle, reading the offset the sheet applies as margins.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const esbuild = require('esbuild');

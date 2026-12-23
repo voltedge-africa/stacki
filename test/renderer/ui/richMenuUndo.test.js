@@ -3,7 +3,7 @@
 // Method: the router both menu items use (editor/canvasTextFocus.ts) in JSDOM: a focused dialog field that takes the
 // step, one that does not, and the canvas editor while its frame has focus. The route from the real menu items was
 // checked in the built app, on the canvas and in the dialog.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');

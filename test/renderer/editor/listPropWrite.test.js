@@ -13,7 +13,7 @@
 // literal is rewritten on one line: the field writes the array it shows, and
 // the project's formatter may split it again.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -108,7 +108,7 @@ async function projectWithChips(context) {
   fs.writeFileSync(file, PAGE);
   const { mainHarness } = await import('../../helpers/mainHarness.ts');
   const harness = mainHarness(path.join(root, 'user'));
-  context.after(() => {
+  context.onTestFinished(() => {
     harness.dispose();
     fs.rmSync(root, { recursive: true, force: true });
   });

@@ -7,10 +7,10 @@
 // type -> the item kind (and a choice's words, a number's bounds). The negative
 // space is pinned beside it: a list of objects, a tuple, an unknown element
 // type and a plain (non-list) prop carry no item kind.
-// Run on its own with `node test/electron/parse/listItemKind.test.js`.
+// Run on its own with `vp test run test/electron/parse/listItemKind.test.js`.
 
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { parsePropSchema } = require('#dist/electron/parse/astroParser.js');
 
 const read = (typeText) => parsePropSchema(`---\ninterface Props {\n  x?: ${typeText};\n}\n---\n<div />`).find((entry) => entry.name === 'x');

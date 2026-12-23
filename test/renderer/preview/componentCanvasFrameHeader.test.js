@@ -8,7 +8,7 @@
 // header are read from the stylesheet's own rules.
 
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');
@@ -64,7 +64,7 @@ test('the whole header is one button: a press and the keyboard toggle, a drag on
   const canvas = { coverRight: noop, showFramePanel: () => toggles.push('shown'), hideFramePanel: () => toggles.push('hidden') };
   const Harness = () => React.createElement(ComponentCanvasFramePopup, { canvas, state: { kind: 'open', framePanel: 'hidden' } });
   const root = createRoot(document.getElementById('root'));
-  context.after(() => act(async () => root.unmount()));
+  context.onTestFinished(() => act(async () => root.unmount()));
   await act(async () => root.render(React.createElement(Harness)));
   const head = document.querySelector('.component-canvas-popup-head');
   assert.equal(head.tagName, 'BUTTON', 'the header row itself is the button');

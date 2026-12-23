@@ -15,7 +15,7 @@
 // tags. Then the negative space: a tag that already holds rules keeps its layout, removing the last
 // property leaves no blank line, and a CRLF region keeps CRLF.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const css = load('src/features/style/model/css.ts');

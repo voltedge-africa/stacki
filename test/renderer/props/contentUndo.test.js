@@ -3,7 +3,7 @@
 // Method: the field is marked as one whose undo is the app's (data-app-undo, which the menu and key routes read), and
 // the pure caret rule the field uses when its words are replaced (RichContent.tsx). The routes themselves were checked
 // in the built app: every step of undo and redo, by the menu's own items and by the keys, matched the file.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const fs = require('node:fs');

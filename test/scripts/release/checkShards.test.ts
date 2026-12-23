@@ -5,7 +5,7 @@
 // Methodology: assessShards and checkJobProblems get built job lists: all green, then each single
 // defect.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { assessShards, parseShardArguments } from '../../../scripts/release/checkShards.mts';
 import { CHECK_OPERATING_SYSTEMS, CHECK_SHARD_COUNT, checkJobProblems, REQUIRED_CHECK_JOBS, shardJobName, staticJobName, staticJobsFor, studioJobName, type CheckJob } from '../../../scripts/release/releaseStatus.mts';
 

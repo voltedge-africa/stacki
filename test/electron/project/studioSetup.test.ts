@@ -3,7 +3,7 @@
 // Local bundles and mocked downloads also prove development releases stay
 // scoped to the application checkout while packaged apps use published releases.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test, vi } from 'vite-plus/test';
 import { mkdtemp, mkdir, writeFile, readFile, rm, symlink, access } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -27,8 +27,8 @@ function release() {
   });
 }
 
-test('development setup uses its matching bundle without network', async (context) => {
-  context.mock.method(globalThis, 'fetch', () => {
+test('development setup uses its matching bundle without network', async () => {
+  vi.spyOn(globalThis, 'fetch').mockImplementation(() => {
     assert.fail('Development setup must not depend on a published release');
   });
   const root = await mkdtemp(path.join(os.tmpdir(), 'stacki-studio-development-'));
@@ -47,13 +47,14 @@ test('development setup uses its matching bundle without network', async (contex
   }
 });
 
-test('packaged setup downloads the exact release and reports missing bundles', async (context) => {
-  const download = context.mock.method(globalThis, 'fetch', async (url: string) => {
+test('packaged setup downloads the exact release and reports missing bundles', async () => {
+  const download = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+    const url = String(input);
     assert.equal(url, 'https://github.com/flowtricks/stacki-releases/releases/download/v1.2.3/' + 'stacki-studio-1.2.3.json');
     return new Response(JSON.stringify(release()), { status: 200 });
   });
   assert.deepEqual(await automaticStudio('1.2.3', { kind: 'packaged' }), release());
-  download.mock.mockImplementation(async () => new Response('Not found', { status: 404 }));
+  download.mockImplementation(async () => new Response('Not found', { status: 404 }));
   await assert.rejects(automaticStudio('1.2.3', { kind: 'packaged' }), /use the agent setup prompt in Go live/);
 });
 

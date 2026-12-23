@@ -10,7 +10,7 @@
 // too, to show it lost to the real npm.cmd.
 import assert from 'node:assert/strict';
 import * as path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { resolveWindowsCommand, type CommandFileSystem } from '#dist/electron/handlers/ai/windowsCommand.js';
 import { commandNeedsShell } from '#dist/electron/lib/platform.js';
 import { managerCommand, type ManagerAction } from '#dist/electron/project/packages/packageCommands.js';

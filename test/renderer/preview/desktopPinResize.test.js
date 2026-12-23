@@ -5,11 +5,11 @@
 // the choice is over. Rounding jitter and the layout the pick itself causes are not resizes.
 // Method: the real sizing hook (usePreviewSizing) in jsdom, over a pane whose width the test sets and announces
 // through the ResizeObserver, as a window or panel resize does. A pick settles after a delay: the tests that need it past
-// drive node:test's mock timers by the hook's own constant. Each step reads the frame's own width (undefined:
+// drive Vitest's fake timers by the hook's own constant. Each step reads the frame's own width (undefined:
 // filling), the width and scale it draws at, and the device the toolbar presses.
 
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test, vi } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');
@@ -106,7 +106,7 @@ async function mount({ widthPx, breakpoints = pin.BREAKPOINT_DEFAULTS, preview =
     read,
     render,
     // Past the pick's settle window, on the test's own clock (driveClock).
-    settle: (context) => act(async () => context.mock.timers.tick(pin.DESKTOP_PICK_SETTLE_MS)),
+    settle: (context) => act(async () => vi.advanceTimersByTime(pin.DESKTOP_PICK_SETTLE_MS)),
     resize: (next, height = paneHeightPx) =>
       act(async () => {
         paneHeightPx = height;
@@ -121,7 +121,7 @@ async function mount({ widthPx, breakpoints = pin.BREAKPOINT_DEFAULTS, preview =
 }
 
 // Before the canvas mounts, so the hook's settle timer is the test's to run.
-const driveClock = (context) => context.mock.timers.enable({ apis: ['setTimeout'] });
+const driveClock = (context) => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 
 const filling = (page, active) => ({ frame: undefined, page, scale: 1, active });
 const framed = (panePx) => ({ frame: 1440, page: 1440, scale: Number(((panePx - 24) / 1440).toFixed(3)), active: 'desktop' });

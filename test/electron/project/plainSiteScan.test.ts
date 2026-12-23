@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { classifyListing, classifySiteFolder, listSiteFiles } from '#dist/electron/project/plainSiteScan.js';
 
 function folder(files: Readonly<Record<string, string>>): string {

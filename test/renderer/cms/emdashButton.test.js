@@ -12,7 +12,7 @@
 // Method: bundle the real CmsConnections and EmDashButton with esbuild, mount them in jsdom over a fake preload bridge
 // (queued answers for `emdash:project`, `emdash:installPlan` and `emdash:install`, a recorded Cancel, a pushable log
 // stream), drive the dialog with dispatched events, and read the DOM. Waits go through test/helpers/waitFor.js.
-const test = require('node:test');
+import { afterEach, beforeAll, beforeEach, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { assertSameElement } = require('../../helpers/domIdentity.js');
 const path = require('node:path');
@@ -104,7 +104,7 @@ const React = require('react');
 const { act } = React;
 const { createRoot } = require('react-dom/client');
 let component;
-test.before(async () => {
+beforeAll(async () => {
   await bundled;
   component = require(output);
 });
@@ -160,7 +160,7 @@ const mountRow = async () => {
 // Every toast the app raised, in order: the dialog's failures and warnings are said there, never as a paragraph in the dialog.
 const toasts = [];
 let unsubscribe;
-test.beforeEach(() => {
+beforeEach(() => {
   toasts.length = 0;
   unsubscribe?.();
   unsubscribe = component.subscribeErrorToasts(
@@ -171,7 +171,7 @@ test.beforeEach(() => {
   planAnswer = async () => READY_PLAN;
   installAnswer = async () => ({ kind: 'failed', reason: 'other', changedFiles: [] });
 });
-test.afterEach(async () => {
+afterEach(async () => {
   await act(async () => root.unmount());
 });
 const openDialog = async () => {

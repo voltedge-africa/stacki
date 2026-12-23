@@ -7,7 +7,7 @@
 const assert = require('node:assert/strict');
 const { ChildProcess } = require('node:child_process');
 const { EventEmitter } = require('node:events');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { stopProcessTree } = require('#dist/electron/lib/nodeTools.js');
 
 // Past every system's largest process id, so no real process can be signalled even if the injection were ignored.

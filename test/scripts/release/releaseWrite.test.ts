@@ -4,7 +4,7 @@
 // Methodology: writeViolation is pure; each allowed request is checked once, then each forbidden
 // variant of it, so a loosened rule fails here. The system runner's assertion is pinned too.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { systemWriteRunner, writeViolation, type WriteRequest } from '../../../scripts/release/releaseWrite.mts';
 
 const SHA = 'c'.repeat(40);

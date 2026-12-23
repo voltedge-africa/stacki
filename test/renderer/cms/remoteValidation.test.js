@@ -6,7 +6,7 @@
 // requiredFieldsMissing is fed each value shape, empty and present, on required, optional and
 // defaulted fields; the create path is replayed on a pending stats card as it is filled in, and
 // the save path on single-field edits of an existing one.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule');
 const { problemsOf, publishBlockers, requiredFieldsMissing, requiredMessage, saveRefused, valuesOf } = loadRenderer('src/features/cms/remoteValidation.ts');

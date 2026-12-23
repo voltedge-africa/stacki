@@ -4,7 +4,7 @@
 // Selecting the slot itself (a Navigator click) stays the ordinary selection outline.
 // Method: the real PreviewOverlays rendered to static markup with a slot's overlay info, comparing the
 // classes and label of the hover and of the selection, and an ordinary element for contrast.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const esbuild = require('esbuild');
 const { createRequire } = require('node:module');

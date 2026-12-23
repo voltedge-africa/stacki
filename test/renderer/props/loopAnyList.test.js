@@ -13,7 +13,7 @@
 // stays as it was.
 
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');
@@ -308,7 +308,7 @@ async function panel(context, data, frontmatter = FRONTMATTER) {
   const root = createRoot(host);
   const toasts = installToastLog(modules.subscribeErrorToasts);
   const state = { head: `${data}.map((card) => (`, frontmatter, applied: [], toasts };
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     host.remove();
     toasts.uninstall();

@@ -30,7 +30,7 @@
 // broken row with its reason, and every other app still lists.
 // Method: the real panel and rail mounted in JSDOM with a stubbed `window.avb`,
 // driven by events, reading the DOM after each step.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { assertSameElement } = require('../../helpers/domIdentity.js');
 const fs = require('node:fs');

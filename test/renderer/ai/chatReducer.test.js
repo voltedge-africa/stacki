@@ -10,7 +10,7 @@
 // Method: bundle the reducer with esbuild and drive it with a seeded generator
 // (a small xorshift, so a failing seed reproduces) over 400 streams, plus
 // directed cases for permissions, reviews and duplicate notices.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule.js');
 

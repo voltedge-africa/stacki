@@ -4,7 +4,7 @@
 // the page for a fresh frame.
 // Method: a stand-in webContents that refuses on chosen attempts, as Electron does, and records what was asked of it.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { CAPTURE_LIMITS, capturePageRetrying, isTransientCaptureError } = require('../../helpers/capturePage.js');
 

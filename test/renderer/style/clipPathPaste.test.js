@@ -20,7 +20,7 @@
 // ⌘V to the browser's paste. Last, three variables are stubbed in and each shape
 // variable field is bound from its dot and by typing `--`.
 
-const { test, before } = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -108,7 +108,7 @@ const { createRoot } = require('react-dom/client');
 
 let model;
 let editor;
-before(async () => {
+beforeAll(async () => {
   model = await bundle(
     'clip-path-paste-model',
     `

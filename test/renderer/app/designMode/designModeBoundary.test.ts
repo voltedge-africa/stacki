@@ -7,7 +7,7 @@
 //
 // Method: a bounded scan of the source trees' text, and the built IPC payload table for the channel names. Each rule
 // also checks a known-bad line, so a pattern that matches nothing cannot pass vacuously.
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';

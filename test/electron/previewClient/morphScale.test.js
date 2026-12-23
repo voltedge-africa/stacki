@@ -18,7 +18,7 @@
 // wall bounds, which a quadratic matrix (10^10 cells at this size) could not
 // meet, apply only under STACKI_SOAK. The patch is synchronous by design
 // (nothing may paint between a patch's first and last write).
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadMorphModules = require('../../helpers/morphModules.js');

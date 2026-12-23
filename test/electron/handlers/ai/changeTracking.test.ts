@@ -11,14 +11,14 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { spawn } from 'node:child_process';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { AgentHost } from '#dist/electron/handlers/ai/agentHost.js';
 import { ChangeLedger } from '#dist/electron/handlers/ai/changeLedger.js';
 import { ChatStore } from '#dist/electron/handlers/ai/chatStore.js';
 import { toTurnId, type ChatEvent } from '#dist/shared/properties/ai/chatModel.js';
 import { parseAiEventsPush } from '#dist/shared/ipc/aiChat.js';
 
-const FAKE_ADAPTER = path.resolve('test/fixtures/ai/fakeAdapter.mjs');
+const FAKE_ADAPTER = path.resolve('test/fixtures/ai/fakeAdapter.mts');
 const FIRST_TREE = 'a'.repeat(40);
 const SECOND_TREE = 'b'.repeat(40);
 
@@ -132,7 +132,7 @@ async function editingTurn(
 test('off: no snapshot at either end, the turn still ends, and the edit is reported as untracked', async (context) => {
   const { calls, snapshots } = countingSnapshots();
   const fixture = hostWith(snapshots, { track: false });
-  context.after(() => fixture.host.stopAll());
+  context.onTestFinished(() => fixture.host.stopAll());
   const chat = fixture.store.create(fixture.root, 'codex', 'New chat', 1);
   const turn = await editingTurn(fixture, chat, () => {
     assert.equal(totalCalls(calls), 0, 'the model call was not held up by a snapshot');
@@ -150,7 +150,7 @@ test('off: no snapshot at either end, the turn still ends, and the edit is repor
 test('on: both snapshots are taken and the change is kept for review, as before', async (context) => {
   const { calls, snapshots } = countingSnapshots();
   const fixture = hostWith(snapshots, { track: true });
-  context.after(() => fixture.host.stopAll());
+  context.onTestFinished(() => fixture.host.stopAll());
   const chat = fixture.store.create(fixture.root, 'codex', 'New chat', 1);
   const turn = await editingTurn(fixture, chat, () => {
     assert.equal(calls.snapshot, 1, 'the first snapshot is taken before the agent can edit');
@@ -164,7 +164,7 @@ test('a toggle takes effect on the next turn, and a turn keeps the decision it b
   const { calls, snapshots } = countingSnapshots();
   const setting = { track: true };
   const fixture = hostWith(snapshots, setting);
-  context.after(() => fixture.host.stopAll());
+  context.onTestFinished(() => fixture.host.stopAll());
   const chat = fixture.store.create(fixture.root, 'codex', 'New chat', 1);
   // Began on, switched off mid-turn: still finishes tracked, with its after-snapshot.
   const first = await editingTurn(fixture, chat, () => {

@@ -10,7 +10,7 @@
 // which must hold the text the tool pointed at. LF, CRLF and a byte-order mark; lines past the end, columns past a line,
 // the opening tag itself, and a place in no element. The address mapping: built files, URLs on any port, queries,
 // hashes, encoded characters, templates, and addresses that name no page.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

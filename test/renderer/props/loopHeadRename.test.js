@@ -11,7 +11,7 @@
 // is checked to hold no alert or note element.
 
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');
@@ -104,7 +104,7 @@ async function panel(context, filePath = 'src/components/PricingCard.astro') {
   const root = createRoot(host);
   const toasts = installToastLog(modules.subscribeErrorToasts);
   const state = { source: SOURCE, writes: 0, texts: [], toasts };
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     host.remove();
     toasts.uninstall();
@@ -244,7 +244,7 @@ test('a host with no check keeps writing the head as it did', async (context) =>
   const host = document.createElement('div');
   document.body.append(host);
   const root = createRoot(host);
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     host.remove();
   });

@@ -5,7 +5,7 @@
 // Method: bundle the real store, the add, the composer's editor and the shell's chip builder with esbuild, and
 // drive them in jsdom: the editor takes real transactions, the card real pointer and focus events (the tooltip's
 // wait is waited out on what appears, never a fixed pause).
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { loadTranscript } = require('../../helpers/aiTranscriptDom.js');
 const { waitFor, waitForSteady } = require('../../helpers/waitFor.js');
@@ -96,7 +96,7 @@ test('with the box open, the chips go in at the editor’s caret as one edit the
   ui.setDraft(CHAT, () => ({ segments: [text('before after')], attachments: [] }));
   const host = window.document.body.appendChild(window.document.createElement('div'));
   const root = createRoot(host);
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   const handle = React.createRef();
   let latest = draft();
   await act(async () => {
@@ -117,7 +117,7 @@ test('with the box open, the chips go in at the editor’s caret as one edit the
       }),
     );
   });
-  context.after(ui.registerComposerTarget(CHAT, (change) => handle.current.editBeforeCaret(change)));
+  context.onTestFinished(ui.registerComposerTarget(CHAT, (change) => handle.current.editBeforeCaret(change)));
   await act(async () => {
     await ui.addSelectionToChat('/site', chips, ui.ENGLISH_TRANSLATE);
   });
@@ -203,7 +203,7 @@ test('the second chip names the file for what it is, and the page on the canvas 
 test('copying a selection with chips writes each chip out where it stood, the code on its own lines', async (context) => {
   const host = window.document.body.appendChild(window.document.createElement('div'));
   const root = createRoot(host);
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   await act(async () => {
     root.render(
       React.createElement(

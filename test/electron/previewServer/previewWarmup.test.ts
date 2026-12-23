@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { IncomingMessage, ServerResponse } from 'node:http';
 import { Socket } from 'node:net';
-import { test } from 'node:test';
+import { test, vi } from 'vite-plus/test';
 import { setImmediate } from 'node:timers/promises';
 import { previewWarmupAfterPage, previewWarmupFiles, previewWarmupURL } from '#dist/electron/previewServer/previewWarmup.js';
 
@@ -72,19 +72,19 @@ test('warmup chooses two reusable templates, excluding endpoints and the homepag
   assert.equal(previewWarmupFiles([...many, ...routes]).length, 2, 'templates past very many routes are still found');
 });
 
-test('warmup waits for HTML and compiles at most two modules once', async (context) => {
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+test('warmup waits for HTML and compiles at most two modules once', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const host = harness();
   previewWarmupAfterPage(host.server, host.plan(['a.astro', 'b.astro', 'c.astro'], 'http://127.0.0.1:4321/__avb/preview'), (error) => host.errors.push(error));
   host.request('application/javascript');
   host.request('text/html', 500);
-  context.mock.timers.tick(1000);
+  vi.advanceTimersByTime(1000);
   assert.deepEqual(host.loaded, []);
   host.request('text/html; charset=utf-8');
   host.request('text/html');
-  context.mock.timers.tick(499);
+  vi.advanceTimersByTime(499);
   assert.deepEqual(host.loaded, []);
-  context.mock.timers.tick(1);
+  vi.advanceTimersByTime(1);
   await setImmediate();
   assert.deepEqual(host.loaded, ['a.astro', 'b.astro']);
   assert.deepEqual(host.requested, ['http://127.0.0.1:4321/__avb/preview'], 'the preview route renders once, after the templates');
@@ -106,12 +106,12 @@ test('the preview route URL follows the address, base and slash policy', () => {
   assert.throws(() => previewWarmupURL({ address: '127.0.0.1', family: 'IPv4', port: 1.5 }, {}), /integer port/);
 });
 
-test('an unknown address skips the route render and a failed render is reported', async (context) => {
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+test('an unknown address skips the route render and a failed render is reported', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const host = harness();
   previewWarmupAfterPage(host.server, host.plan([], undefined), (error) => host.errors.push(error));
   host.request('text/html');
-  context.mock.timers.tick(500);
+  vi.advanceTimersByTime(500);
   await setImmediate();
   assert.deepEqual(host.requested, []);
   host.close();
@@ -130,27 +130,27 @@ test('an unknown address skips the route render and a failed render is reported'
     (error) => failing.errors.push(error),
   );
   failing.request('text/html');
-  context.mock.timers.tick(500);
+  vi.advanceTimersByTime(500);
   await setImmediate();
   assert.deepEqual(failing.errors, [failure]);
   failing.close();
 });
 
-test('closing a preview cancels scheduled compilation', async (context) => {
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+test('closing a preview cancels scheduled compilation', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const host = harness();
   previewWarmupAfterPage(host.server, host.plan(['a.astro'], 'http://127.0.0.1:4321/__avb/preview'), (error) => host.errors.push(error));
   host.request('text/html');
   host.close();
-  context.mock.timers.tick(1000);
+  vi.advanceTimersByTime(1000);
   await setImmediate();
   assert.deepEqual(host.loaded, []);
   assert.deepEqual(host.requested, []);
   assert.deepEqual(host.errors, []);
 });
 
-test('modern Astro uses its rendering environment and reports warmup failures', async (context) => {
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+test('modern Astro uses its rendering environment and reports warmup failures', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const host = harness();
   const failure = new Error('template compilation failed');
   const server: WarmupServer = {
@@ -167,7 +167,7 @@ test('modern Astro uses its rendering environment and reports warmup failures', 
   };
   previewWarmupAfterPage(server, host.plan(['a.astro'], 'http://127.0.0.1:4321/__avb/preview'), (error) => host.errors.push(error));
   host.request('text/html');
-  context.mock.timers.tick(500);
+  vi.advanceTimersByTime(500);
   await setImmediate();
   assert.deepEqual(host.loaded, []);
   assert.deepEqual(host.errors, [failure]);

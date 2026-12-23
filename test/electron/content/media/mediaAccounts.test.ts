@@ -9,7 +9,7 @@
 // and the contract parsers' known-good and known-bad shapes.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { accountConnectionDraft, bucketKeysFromToken, discoverMediaAccounts } from '#dist/electron/content/media/mediaAccounts.js';
 import {
   CLOUDFLARE_TOKEN_TEMPLATE_URL,

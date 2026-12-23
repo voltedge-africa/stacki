@@ -8,12 +8,12 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { parse } from 'yaml';
 
 const require = createRequire(import.meta.url);
 const SETTING = 'ONNXRUNTIME_NODE_INSTALL';
-const INSTALLS = /\bnpm (?:ci|install)\b|\bnpm --prefix \S+ (?:ci|install)\b/;
+const INSTALLS = /\bbun install\b|\bnpm (?:ci|install)\b|\bnpm --prefix \S+ (?:ci|install)\b/;
 const WORKFLOWS_MAX = 100;
 
 /** onnxruntime-node's parseInstallFlag, run in a child process so this process's environment is untouched. */

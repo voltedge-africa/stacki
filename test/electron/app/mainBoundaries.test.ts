@@ -2,7 +2,7 @@
 // Methodology: register main in a windowless VM, use isolated disk fixtures, and
 // exercise disk/network parsers plus the failure boundaries before side effects.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -51,7 +51,7 @@ function fixture() {
 
 test('the complete channel inventory matches real main and terminal registration', (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const terminal = fs.readFileSync(path.resolve('dist/electron/terminal/terminal.js'), 'utf8');
   const terminalChannels = [...terminal.matchAll(/ipcMain\.handle\(['"]([^'"]+)['"]/g)].map((match) => match[1]);
   // Every channel main registers, by name, is one the payload table parses, and the reverse: the deepEqual below. A
@@ -78,7 +78,7 @@ test('the complete channel inventory matches real main and terminal registration
 
 test('malformed writes fail before altering disk; valid writes still work', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const file = path.join(harness.root, 'src/pages/index.astro');
   fs.writeFileSync(file, '<h1>Before</h1>\n');
   await harness.invoke('project:scan', harness.root);
@@ -260,7 +260,7 @@ test('content validation replies keep their issues, refuse corrupt ones and acce
 
 test('CMS discovers data modules outside a content glob', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   fs.mkdirSync(path.join(harness.root, 'src/data/posts'), { recursive: true });
   fs.mkdirSync(path.join(harness.root, 'src/lib'), { recursive: true });
   fs.writeFileSync(
@@ -298,7 +298,7 @@ test('CMS discovers data modules outside a content glob', async (context) => {
 
 test('CMS discovers root site constants and preserves unrelated source', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const source = [
     '/** Site name. Keep this comment. */',
     'export const SITE_NAME: string = "Original";',
@@ -382,10 +382,12 @@ test('directory budgets refuse malformed counts and absurd depth, but never a wi
 
 test('port search skips busy sockets and rejects invalid starts', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const server = net.createServer();
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  context.after(() => server.close());
+  context.onTestFinished(() => {
+    server.close();
+  });
   const address = server.address();
   assert.ok(address && typeof address === 'object');
   const port = await harness.call('findFreePort', address.port);
@@ -396,7 +398,7 @@ test('port search skips busy sockets and rejects invalid starts', async (context
 
 test('Markdown array metadata and source-file size have explicit bounds', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const parsed = parseMarkdownPage('Hello\n');
   assert.ok(parsed.editable);
   const { model } = parsed;
@@ -410,7 +412,7 @@ test('Markdown array metadata and source-file size have explicit bounds', async 
 
 test('an empty tsconfig alias map takes precedence over jsconfig', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const config = path.join(harness.root, 'tsconfig.json');
   fs.writeFileSync(config, '{"compilerOptions":{"paths":{}}}');
   fs.writeFileSync(path.join(harness.root, 'jsconfig.json'), '{"compilerOptions":{"paths":{"@/*":["src/*"]}}}');
@@ -428,7 +430,7 @@ test('an empty tsconfig alias map takes precedence over jsconfig', async (contex
 
 test('Studio setup accepts the open project root and refuses outside projects', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   await harness.invoke('project:scan', harness.root);
   assert.deepEqual(await harness.invoke('studio:status', harness.root), {
     kind: 'missing',
@@ -458,7 +460,7 @@ test('Studio setup accepts the open project root and refuses outside projects', 
 
 test('changing the sign-in type edits only the sign-in variables and reports the new type', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   await harness.invoke('project:scan', harness.root);
   const studio = path.join(harness.root, 'studio');
   const config = path.join(studio, 'cloudflare/wrangler.jsonc');
@@ -491,7 +493,7 @@ test('changing the sign-in type edits only the sign-in variables and reports the
 
 test('popup preferences persist independently and reject invalid changes', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   await harness.invoke('settings:set', { setting: 'sound', enabled: true });
   await harness.invoke('settings:set', { setting: 'usageCountsEnabled', enabled: false });
   const result = toRecord(await harness.invoke('settings:get'));

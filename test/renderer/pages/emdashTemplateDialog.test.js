@@ -5,7 +5,7 @@
 // Method: bundle the real dialog and the menu builder with esbuild, mount in jsdom over a fake preload bridge that
 // answers the project read and the plan, and read the DOM, the toasts and the draft handed to the creator. A refusal is a
 // toast, never a paragraph in the form (owner rule: nothing appends text into a dialog).
-const test = require('node:test');
+import { afterEach, beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -66,7 +66,7 @@ const React = require('react');
 const { act } = React;
 const { createRoot } = require('react-dom/client');
 let component;
-test.before(async () => {
+beforeAll(async () => {
   await bundled;
   component = require(output);
 });
@@ -105,7 +105,7 @@ async function mount(layouts = []) {
   );
   await wait();
 }
-test.afterEach(async () => {
+afterEach(async () => {
   await act(async () => root.unmount());
 });
 const create = () => [...document.querySelectorAll('button')].find((button) => button.textContent.trim() === 'Create template');

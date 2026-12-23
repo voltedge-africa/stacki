@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { afterEach, test } from 'node:test';
+import { afterEach, test } from 'vite-plus/test';
 import '#dist/electron/handlers/cliComponentCommands.js';
 import { runCommand, type RunRequest } from '#dist/electron/project/cli/cliRun.js';
 import { makeProject, readText, removeProjects } from '../../helpers/cliProject.ts';

@@ -1,14 +1,13 @@
 // Goal: reject the incomplete optional dependency graphs that broke clean CI installs.
-// Method: check all shipped lockfiles, then remove historical missing packages and
+// Method: check every npm lockfile (the root's is Bun's, whose one format holds every platform), then remove historical missing packages and
 // exercise nested resolution, foreign platforms, optional peers, and malformed input.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { lockfileMissingDependencies } from '#dist/scripts/release/lockfileClosure.js';
 import { record } from '#dist/shared/core/boundary.js';
 
 const LOCKFILES = [
-  'package-lock.json',
   'studio/package-lock.json',
   'studio/test/fixtures/site/package-lock.json',
 ] as const;
@@ -26,16 +25,9 @@ for (const file of LOCKFILES) {
   });
 }
 
-for (const name of [
-  '@emnapi/core',
-  '@emnapi/runtime',
-  '@emnapi/wasi-threads',
-  '@electron/windows-sign',
-  'cross-dirname',
-  'postject',
-]) {
+for (const name of ['@emnapi/core', '@emnapi/runtime', '@emnapi/wasi-threads']) {
   test(`removing ${name} reproduces the October clean-install failures`, () => {
-    const lockfile = readLockfile('package-lock.json');
+    const lockfile = readLockfile('studio/package-lock.json');
     const packages = record(lockfile['packages']);
     assert.ok(Object.hasOwn(packages, `node_modules/${name}`));
     const remaining = Object.fromEntries(

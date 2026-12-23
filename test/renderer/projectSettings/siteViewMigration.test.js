@@ -4,7 +4,7 @@
 // (another word, a number, an inherited key such as `__proto__`) migrates to nothing.
 // Method: the real settingsSections.ts and railOrder.ts, bundled by the app's bundler (rendererModule.js), are run on
 // stored values written the way an older build wrote them.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule.js');
 

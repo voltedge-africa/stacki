@@ -10,7 +10,7 @@
 // asset. Each is measured with `measureOperation`: the answer must be complete, and the longest
 // block of the event loop must stay under `lagMsBound()`. The numbers print as `SCALE ...` lines.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -81,7 +81,7 @@ function createScaleProject(): ScaleProject {
 
 test('project:scan lists thousands of pages and counts every instance without stalling the thread', async (context) => {
   const project = createScaleProject();
-  context.after(project.dispose);
+  context.onTestFinished(project.dispose);
   const measured = await measureOperation('project:scan', `pages=${PAGES_COUNT} components=${COMPONENTS_COUNT}`, () =>
     project.harness.invoke('project:scan', project.root),
   );
@@ -100,7 +100,7 @@ test('project:scan lists thousands of pages and counts every instance without st
 
 test('project:classes reads thousands of files and loses none', async (context) => {
   const project = createScaleProject();
-  context.after(project.dispose);
+  context.onTestFinished(project.dispose);
   const measured = await measureOperation('project:classes', `files=${PAGES_COUNT + COMPONENTS_COUNT + 1}`, () =>
     project.harness.invoke('project:classes', project.root),
   );
@@ -113,7 +113,7 @@ test('project:classes reads thousands of files and loses none', async (context) 
 
 test('cms:list reads thousands of data files and one very large JSON file whole', async (context) => {
   const project = createScaleProject();
-  context.after(project.dispose);
+  context.onTestFinished(project.dispose);
   fs.mkdirSync(path.join(project.root, 'src/data/records'), { recursive: true });
   for (let index = 0; index < DATA_FILES_COUNT; index += 1) {
     fs.writeFileSync(path.join(project.root, 'src/data/records', `record-${index}.json`), JSON.stringify({ id: index, title: `Record ${index}` }));
@@ -148,7 +148,7 @@ test('cms:list reads thousands of data files and one very large JSON file whole'
 
 test('assets:list lists a public folder of tens of thousands of files without a cap', async (context) => {
   const project = createScaleProject();
-  context.after(project.dispose);
+  context.onTestFinished(project.dispose);
   const publicFolder = path.join(project.root, 'public/images');
   fs.mkdirSync(publicFolder, { recursive: true });
   for (let index = 0; index < PUBLIC_FILES_COUNT; index += 1) {
@@ -177,7 +177,7 @@ test('assets:list lists a public folder of tens of thousands of files without a 
 
 test('a stylesheet of any size is listed and its variables are read whole', async (context) => {
   const project = createScaleProject();
-  context.after(project.dispose);
+  context.onTestFinished(project.dispose);
   fs.mkdirSync(path.join(project.root, 'src/styles'), { recursive: true });
   const megabytes = scaleMegabytes();
   const rule = '.rule-NN { color: var(--brand); padding: 4px 8px; margin: 0 auto; }\n';
@@ -214,7 +214,7 @@ test('a stylesheet of any size is listed and its variables are read whole', asyn
 
 test('assets:readText opens a text asset of any size whole', async (context) => {
   const project = createScaleProject();
-  context.after(project.dispose);
+  context.onTestFinished(project.dispose);
   fs.mkdirSync(path.join(project.root, 'public'), { recursive: true });
   const megabytes = scaleMegabytes();
   const line = 'const value = "0123456789abcdef0123456789abcdef";\n';

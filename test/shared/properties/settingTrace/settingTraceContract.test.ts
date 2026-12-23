@@ -4,7 +4,7 @@
 // Method: one known-good value per parser, then each field corrupted in turn, including values that become invalid
 // at a bound (one character, one segment, one hop over).
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   parseLiteralEditRequest,
   parseTracePath,

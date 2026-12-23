@@ -7,7 +7,7 @@
 // Method: the real components are bundled with esbuild and mounted in jsdom, one test per field kind, then the new
 // item form is driven by focus, blur and the Create button. The colors are checked from the design tokens themselves
 // (contrast of the danger red on the panels), and the stylesheets are scanned so no rule paints the whole field red.
-const test = require('node:test');
+import { beforeEach, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -179,7 +179,7 @@ function assertRequiredEmptyState(fieldElement, kind) {
   return { describedBy };
 }
 
-test.beforeEach(() => {
+beforeEach(() => {
   toasts.length = 0;
 });
 

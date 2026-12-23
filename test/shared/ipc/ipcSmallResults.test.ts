@@ -6,7 +6,7 @@
 // line, path past its limit) must throw. Text is bounded only by the platform's
 // string length, so a large text is accepted and the bound is pinned instead.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { parseOkResult, parseResolvePathResult, parseSymbolReadResult, parseTextResult } from '#dist/shared/ipc/ipcContract.js';
 import { BOUNDARY_LIMITS } from '#dist/shared/core/boundary.js';
 import { PLATFORM_LIMITS } from '#dist/shared/core/limits.js';

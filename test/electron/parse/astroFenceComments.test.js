@@ -3,14 +3,14 @@
 // reported as a fence behind a comment, and anything else means no frontmatter.
 // Reading stays quick on a long run of comments.
 //
-//   node test/electron/parse/astroFenceComments.test.js
+//   vp test run test/electron/parse/astroFenceComments.test.js
 //
 // Method: a table of ordinary openings with the answer each must give, then
 // very long runs of comments with each possible ending. The runs are far longer
 // than a reader whose work doubled with each comment could ever finish, so such
 // a reader fails by timing out the suite; no duration is measured.
 
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { readFence } = require('#dist/electron/parse/astroFence.js');
 

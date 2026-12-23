@@ -6,7 +6,7 @@
 // a function, spread, a name taken, `z` from somewhere else, a syntax error, legacy config folder) pins the answer
 // for each. The changed-lines helper the Review step highlights with is checked on the same texts.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   addCsvCollection,
   addSchemaField,

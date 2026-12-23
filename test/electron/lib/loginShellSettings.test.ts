@@ -9,16 +9,17 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { CLAUDE_BLOCKED_VARIABLES } from '#dist/electron/lib/claudeSubscriptionOnly.js';
 import { LoginShellSettings, parseShellEnvironment, readLoginShell, withSignInSettings } from '#dist/electron/lib/loginShellSettings.js';
 import { adapterEnvironment } from '#dist/electron/handlers/ai/agentHost.js';
 
-const posix = { skip: process.platform === 'win32' ? 'nothing is read on Windows' : false };
+// Skipped on Windows: nothing is read on Windows.
+const posix = { skip: process.platform === 'win32' };
 
-function fakeShell(context: { after: (run: () => void) => void }, startup: string, run = 'eval "$2"') {
+function fakeShell(context: { onTestFinished: (run: () => void) => void }, startup: string, run = 'eval "$2"') {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-login-shell-'));
-  context.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(home, { recursive: true, force: true }));
   const log = path.join(home, 'started');
   fs.writeFileSync(path.join(home, '.fakerc'), `${startup}\n`);
   const shell = path.join(home, 'fake-shell');

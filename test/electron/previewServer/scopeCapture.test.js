@@ -1,7 +1,7 @@
 // A file's last-rendered frontmatter values reach the binding picker without
 // running anything again.
 //
-//   node test/electron/previewServer/scopeCapture.test.js
+//   vp test run test/electron/previewServer/scopeCapture.test.js
 //
 // Goal: the marked copy of an .astro file ends its frontmatter with one
 // statement that files the file's top-level value bindings — and only those —
@@ -19,7 +19,7 @@
 // asked for the file — the same code the dev server runs, with no dev server.
 // markSourceFile is smoke-tested on a project file on disk.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

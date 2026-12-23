@@ -1,7 +1,7 @@
 // Goal: closing or reopening a component-usage popup invalidates older scans.
 // Methodology: hold multiple replies for the same component, resolve them out
 // of order, and assert only the newest owned request can populate the popup.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import vm from 'node:vm';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import ts from 'typescript';
 import { FEED_LOADER_LIMITS, FEED_LOADER_PATH, FEED_LOADER_TEXT } from '#dist/shared/properties/dataSources/feed/feedLoaderFile.js';
 import { readFeed } from '#dist/shared/properties/dataSources/feed/feedRead.js';

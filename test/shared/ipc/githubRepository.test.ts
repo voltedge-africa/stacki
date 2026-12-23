@@ -1,7 +1,7 @@
 // Goal: repository operations never accept command options, URLs, or traversal.
 // Method: exercise valid owner/name and clone results, then malformed wire data.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { parseGitHubRepository, parseGitHubRepositories, parseCloneResult } from '#dist/shared/ipc/githubRepository.js';
 
 test('GitHub repository boundaries', () => {

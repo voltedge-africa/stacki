@@ -4,7 +4,7 @@
 // the inherited one, the chevron mirrors in right-to-left interfaces, and dragging the panel back out drops it.
 // Method: bundle the real SettingsBackScope and PanelHeader with esbuild, mount them in jsdom with a rail order in
 // localStorage (the store the rail and Settings share), and drive clicks and keys with real DOM events.
-const test = require('node:test');
+import { beforeEach, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -77,7 +77,7 @@ async function unmount() {
 const backButton = () => document.querySelector('.panel-header-back') ?? undefined;
 const press = (target, key) => act(async () => target.dispatchEvent(new window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })));
 
-test.beforeEach(async () => {
+beforeEach(async () => {
   localStorage.clear();
   backs = 0;
   // Assets moved into Settings; Pages stays on the rail.

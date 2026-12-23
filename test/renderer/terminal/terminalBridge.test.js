@@ -1,7 +1,7 @@
 // Goal: terminal data reaches renderer state only after bounded parsing.
 // Methodology: exercise each pushed event and request result, reject malformed
 // values, and verify transport failures remain explicit Result values.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const terminal = require('../../helpers/rendererModule')('src/features/terminal/terminalBridge.ts');
 

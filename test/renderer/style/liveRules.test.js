@@ -19,7 +19,7 @@
 // with stand-in hooks; and one probe runs the frame half in Electron's Chromium,
 // where the cascade is real, to show the canvas computing the value before the
 // save and agreeing after it.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

@@ -13,7 +13,7 @@
 // Then the declaration: `class?: string` read as `class: className`, and the
 // alias when that name is taken.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const model = load('src/features/props/classListProp.ts');

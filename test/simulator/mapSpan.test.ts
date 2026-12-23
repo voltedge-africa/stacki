@@ -15,7 +15,7 @@
 // never refuses: a span inside a proven block resolves, anything else is
 // `gone`; and a precondition breach asserts with a pinned message.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { diffBytes, DIFF_BUDGET } from '#dist/shared/engine/diff.js';
 import { mapSpan, mapSpanThroughDiff, type SpanMapping } from '#dist/shared/engine/mapSpan.js';
 import { encodeUtf8, toByteSpan, toByteString, type ByteSpan, type ByteString } from '#dist/shared/core/span.js';

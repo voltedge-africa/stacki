@@ -27,7 +27,7 @@
 // frame. The measurement is printed per panel; the assertions are that a
 // re-open and a prefetched first open each produce exactly one frame.
 
-const test = require('node:test');
+import { afterAll, beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -138,7 +138,7 @@ const fixtures = {
 globalThis.__panelStubs = fixtures;
 
 let modules;
-test.before(async () => {
+beforeAll(async () => {
   const outfile = repoPath('node_modules/.stacki-test/panel-switch.cjs');
   fs.mkdirSync(path.dirname(outfile), { recursive: true });
   const stubbed = new Set(stubbedModules);
@@ -353,7 +353,7 @@ function report(panel, open, frames) {
   });
 }
 
-test.after(() => {
+afterAll(() => {
   console.log('Panel open sequences (frames until the panel held still):');
   console.table(measured);
 });

@@ -10,7 +10,7 @@
 // on a jsdom document: cancelled while a touch is claimed, left alone otherwise, and installed
 // once per document.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test, vi } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');
@@ -71,7 +71,7 @@ test('a mouse or pen press is claimed at once and never released', () => {
 });
 
 test('touch presses: tap, swipe, drag and hold', (context) => {
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   let holds = 0;
   const onHold = () => {
     holds += 1;
@@ -80,14 +80,14 @@ test('touch presses: tap, swipe, drag and hold', (context) => {
   const tap = claim.startTouchClaim(touch(100, 100), { axis: 'x' }, onHold);
   assert.equal(tap.move({ clientX: 102, clientY: 101 }), 'pending');
   tap.end();
-  context.mock.timers.tick(TOUCH_CLAIM.holdMs * 2);
+  vi.advanceTimersByTime(TOUCH_CLAIM.holdMs * 2);
   assert.equal(tap.state(), 'pending', 'an ended press is not claimed by its timer');
   assert.equal(holds, 0);
 
   const swipe = claim.startTouchClaim(touch(100, 100), { axis: 'x' }, onHold);
   assert.equal(swipe.move({ clientX: 103, clientY: 80 }), 'released');
   assert.equal(swipe.move({ clientX: 160, clientY: 80 }), 'released', 'a released touch stays released');
-  context.mock.timers.tick(TOUCH_CLAIM.holdMs * 2);
+  vi.advanceTimersByTime(TOUCH_CLAIM.holdMs * 2);
   assert.equal(swipe.state(), 'released');
   assert.equal(claim.touchClaimHeld(), false);
   swipe.end();
@@ -102,9 +102,9 @@ test('touch presses: tap, swipe, drag and hold', (context) => {
   assert.equal(holds, 0);
 
   const hold = claim.startTouchClaim(touch(100, 100), { axis: 'hold' }, onHold);
-  context.mock.timers.tick(TOUCH_CLAIM.holdMs - 1);
+  vi.advanceTimersByTime(TOUCH_CLAIM.holdMs - 1);
   assert.equal(hold.state(), 'pending');
-  context.mock.timers.tick(1);
+  vi.advanceTimersByTime(1);
   assert.equal(hold.state(), 'claimed');
   assert.equal(holds, 1);
   assert.equal(hold.move({ clientX: 100, clientY: 20 }), 'claimed');
@@ -114,7 +114,7 @@ test('touch presses: tap, swipe, drag and hold', (context) => {
 });
 
 test('the touchmove guard cancels a pan only while a control holds a touch', (context) => {
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const { window } = new JSDOM('<!doctype html><p>panel</p>');
   const added = [];
   const addEventListener = window.document.addEventListener.bind(window.document);

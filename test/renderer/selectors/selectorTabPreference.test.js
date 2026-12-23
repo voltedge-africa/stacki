@@ -5,7 +5,7 @@
 // over hand-made counts and an in-memory storage, including the negative space: malformed JSON,
 // unknown tab names, wrong shapes, oversized and duplicated entries, and storage that throws.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const loadRenderer = require('../../helpers/rendererModule.js');
 
 const { initialFilter, isSelectorFilter, resolveInitialSelectorTab } = loadRenderer('src/features/selectors/selectorList.ts');

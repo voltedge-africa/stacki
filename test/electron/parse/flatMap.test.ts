@@ -2,7 +2,7 @@
 // Method: round-trip nested cards, compile marked previews with both Astro compilers,
 // and apply a source-preserving attribute intent to a card inside the callback.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { transform } from '@astrojs/compiler';
 import { transform as transformModern } from '@astrojs/compiler-rs';
 import { transform as compileJavaScript } from 'esbuild';

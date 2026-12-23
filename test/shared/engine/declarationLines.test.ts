@@ -9,7 +9,7 @@
 // name, a re-export from another module and `export *`, an empty file, invalid names and non-string input; a
 // 50,000-line module and a long minified line (no size cap: any file must work), and a .tsx module with JSX. The line arithmetic (lineSpan) has its assertions pinned.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { declarationLines, exportPairs, importedNameOf, lineSpan } from '#dist/shared/engine/declarationLines.js';
 
 const named = (name: string) => ({ kind: 'named', name }) as const;

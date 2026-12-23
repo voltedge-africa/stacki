@@ -1,6 +1,6 @@
 // Exercise the real design-frame listener with DOM keyboard events. Escape must
 // reach the parent editor from the canvas, while typing and modified keys stay local.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const { buildSync } = require('esbuild');

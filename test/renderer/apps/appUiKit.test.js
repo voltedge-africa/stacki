@@ -13,7 +13,7 @@
 // Method: import the builder, load the generated module and the shared modules
 // through the renderer bundler, read the editor's sheets from disk, and compare; build
 // bundles in memory from the example app's files.
-const test = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -30,7 +30,7 @@ const read = (file) => fs.readFileSync(repoPath(file), 'utf8');
 // The builder runs under Node itself (it drives esbuild, which cannot be bundled into a test module).
 let builder;
 let sources;
-test.before(async () => {
+beforeAll(async () => {
   builder = await import(pathToFileURL(repoPath('scripts/build/appUiKitSource.mts')).href);
   sources = Object.fromEntries(Object.entries(builder.KIT_SOURCE_FILES).map(([name, file]) => [name, read(file)]));
 });

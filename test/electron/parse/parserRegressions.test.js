@@ -4,7 +4,7 @@
 // Method: one minimal source per regression runs through the built parser and
 // helpers; each assertion states the behavior that used to be wrong.
 
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { parsePage, serializePage, parseAttrs } = require('#dist/electron/parse/astroParser.js');
 const { decodeEntities, encodeText } = require('#dist/shared/page/htmlText.js');

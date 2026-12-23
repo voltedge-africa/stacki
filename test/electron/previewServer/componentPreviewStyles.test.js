@@ -1,6 +1,6 @@
 // Preserve the website's CSS cascade when rendering isolated components.
 // Exercise import graphs and the actual Vite plugin to catch eager leaf imports.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -65,7 +65,7 @@ test('malformed and cyclic stylesheet graphs fail explicitly, and size never doe
 
 test('the Vite graph contains only entry styles and reflects edited imports', (context) => {
   const project = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-preview-styles-'));
-  context.after(() => fs.rmSync(project, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(project, { recursive: true, force: true }));
   const plugin = componentPreviewPlugin([project]);
   const id = plugin.resolveId('virtual:stacki-component-preview-styles');
   assert.equal(plugin.resolveId('/src/styles/global.css'), undefined);

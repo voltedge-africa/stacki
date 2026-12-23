@@ -6,7 +6,7 @@
 // typed address is checked at the boundary. Method: exact text comparisons over awkward files, and good and
 // hostile values for each parser.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { editedRedirects, isPlainRule, parseRedirectsFile, parseRuleLine, ruleText } from '#dist/shared/properties/redirects/redirectsFile.js';
 import { htaccessRules, netlifyRules, vercelRules } from '#dist/shared/properties/redirects/hostRules.js';
 import { newAddress, oldAddress, redirectStatus } from '#dist/shared/properties/redirects/redirectValues.js';

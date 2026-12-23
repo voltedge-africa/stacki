@@ -5,7 +5,7 @@
 // Stand-in Astro CLIs record the real spawned environments: Studio's child carries the telemetry
 // opt-outs, and the canvas spawn, which Studio shares a host with, gains none of them.
 import assert from 'node:assert/strict';
-import test, { type TestContext } from 'node:test';
+import { test, type TestContext } from 'vite-plus/test';
 import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -131,7 +131,7 @@ async function recordedEnvironment(root: string): Promise<Readonly<Record<string
 // The host's own values decide what a child inherits, so each test states them.
 function withHostEnvironment(context: TestContext, values: Readonly<Record<string, string>>): void {
   const previous = Object.fromEntries(TELEMETRY_NAMES.map((name) => [name, process.env[name]]));
-  context.after(() => {
+  context.onTestFinished(() => {
     for (const [name, value] of Object.entries(previous)) {
       if (value === undefined) {
         delete process.env[name];
@@ -163,7 +163,7 @@ test('Studio started from Desktop carries the telemetry opt-outs, over an inheri
   );
   const studio = createLocalStudio(root, () => {});
   // Stop the child first: Windows cannot remove a directory a process is running in.
-  context.after(async () => {
+  context.onTestFinished(async () => {
     studio.close();
     await rm(root, { recursive: true, force: true, maxRetries: 5 });
   });
@@ -176,7 +176,7 @@ test('Studio started from Desktop carries the telemetry opt-outs, over an inheri
 test("Desktop's canvas spawn keeps its environment", async (context) => {
   withHostEnvironment(context, {});
   const root = await mkdtemp(path.join(os.tmpdir(), 'stacki-canvas-telemetry-'));
-  context.after(() => rm(root, { recursive: true, force: true }));
+  context.onTestFinished(() => rm(root, { recursive: true, force: true }));
   const bin = path.join(root, 'astro.mjs');
   await writeFile(bin, RECORD_ENVIRONMENT);
   const child = spawnAstroServer(root, bin, ['dev']);

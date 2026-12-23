@@ -6,7 +6,7 @@
 // that looks like a filler or a marker ("like", "I mean", "that that"), phrases with nothing to
 // clean, empty input, the capital that is withheld mid-sentence, and the parser that guards the boundary.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { cleanTranscript, rulesForLanguage, startsSentence } from '#dist/shared/properties/voice/transcriptCleanup.js';
 import { parseTranscript } from '#dist/shared/properties/voice/transcript.js';
 import { BUILT_IN_TERMS, entriesFromPaths, mergeDictionary } from '#dist/shared/properties/voice/voiceDictionary.js';

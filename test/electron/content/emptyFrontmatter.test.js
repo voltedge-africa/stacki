@@ -8,7 +8,7 @@
 // body untouched, LF and CRLF, edits that write nothing), then writeEntry on a
 // temporary collection exactly as the CMS creates and fills an entry.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -39,7 +39,7 @@ test('writing into an empty block fills that block, with one fence pair', () => 
 
 test('a new entry filled field by field has one frontmatter and an empty body', (context) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-empty-frontmatter-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'src/content/stats'), { recursive: true });
   const file = path.join(root, 'src/content/stats/untitled.md');
   fs.writeFileSync(file, '---\n---\n'); // The CMS's starter for a new entry.

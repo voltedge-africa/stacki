@@ -6,7 +6,7 @@
 // for the popup phase and its animations). The Electron half, the probes run
 // under slow motion, is exercised by running `npm run check:linux` itself.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   caseCollisions,
   caseMismatches,

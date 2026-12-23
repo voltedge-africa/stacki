@@ -5,7 +5,7 @@
 // draft/parts conversions as round trips, then each known-bad shape (wrong kind,
 // `..` and absolute paths, over-long text, too many chips) one at a time.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { AI_LIMITS } from '#dist/shared/properties/ai/aiLimits.js';
 import {
   isProjectRelativePath,

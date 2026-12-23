@@ -7,7 +7,7 @@
 // deliver the frame's messages, and read the DOM. The frame never answers `avb:track`, so any
 // outline on screen came from the event. Waits are bounded polls on observable state; there are
 // no timing assertions (the latency budget lives in the opt-in soak, stylePanelSoak).
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

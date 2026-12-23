@@ -3,7 +3,7 @@
 // value leaves the placeholder visible rather than an "undefined".
 //
 // Method: the real catalogs, bundled by test/helpers/rendererModule.js.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../../helpers/rendererModule');
 

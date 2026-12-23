@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { fileURLToPath } from 'node:url';
 import { sourceStart, tablePreview } from '#dist/electron/content/sources/csvProjectFiles.js';
 import { isEarlierLoader } from '#dist/electron/content/sources/sourceSteps.js';
@@ -17,7 +17,7 @@ import { REST_LOADER_SOURCE } from '#dist/shared/properties/cmsSources/rest/rest
 
 test('every table file is listed, however deep or many, and a large one previews whole', (context) => {
   const project = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-large-sources-'));
-  context.after(() => fs.rmSync(project, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(project, { recursive: true, force: true }));
   const deep = `src/${Array.from({ length: 12 }, (_, index) => `d${index}`).join('/')}`;
   fs.mkdirSync(path.join(project, deep), { recursive: true });
   for (let index = 0; index < 450; index += 1) {

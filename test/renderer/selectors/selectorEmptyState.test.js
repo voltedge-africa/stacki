@@ -5,7 +5,7 @@
 // over a fake translator that returns each key, so the test pins which message each case chooses
 // without depending on wording, and check the Show all action calls back.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { renderToStaticMarkup } = require('react-dom/server');
 const loadRenderer = require('../../helpers/rendererModule.js');
 

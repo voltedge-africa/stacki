@@ -6,7 +6,7 @@
 // cases, including the negative space (non-width queries, containers, em, `or`, oversize text,
 // no query at all, a width exactly on a boundary). No DOM, no timing.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule.js');
 

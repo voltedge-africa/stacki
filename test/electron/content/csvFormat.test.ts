@@ -6,7 +6,7 @@
 // and edited with applyEdits as contentEntries.ts calls them (paths [row, column] and [row] with
 // DELETE); edits are checked against the exact expected text, so untouched bytes are pinned.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import * as csv from '#dist/electron/content/formats/csv.js';
 import * as tsv from '#dist/electron/content/formats/tsv.js';
 import { formatName } from '#dist/electron/content/contentEntries.js';

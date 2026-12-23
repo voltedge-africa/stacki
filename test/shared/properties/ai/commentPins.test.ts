@@ -5,7 +5,7 @@
 // Method: known-good values and one known-bad variation each through the parsers; the schedule's properties over
 // seeded random sends (xorshift, so a failing seed reproduces) plus the cases a person meets.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   PIN_LIMITS,
   parsePinBrief,

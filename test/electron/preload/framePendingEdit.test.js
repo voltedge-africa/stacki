@@ -7,7 +7,7 @@
 // a patch is the two events the morph client dispatches around a rendering Document with the stamps of
 // the source it came from. Time is real but short (the updating wait is 80 ms).
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');
 const edits = loadRenderer('electron/preload/framePendingEdit.ts');

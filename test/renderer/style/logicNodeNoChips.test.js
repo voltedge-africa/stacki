@@ -11,7 +11,7 @@
 // Method: a tree with one node of each kind. Elements and component instances
 // keep their selection; every other kind, and a node the tree no longer has,
 // comes back undefined, which is what StylePanel shows as "select an element".
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const { styleableSelection } = load('src/features/style/model/styleTarget.ts');

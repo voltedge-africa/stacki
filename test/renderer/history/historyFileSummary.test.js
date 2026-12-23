@@ -1,7 +1,7 @@
 // Goal: commit summaries account for every changed file exactly once.
 // Methodology: check mixed Git statuses, empty commits, and a large commit
 // under the platform's array ceiling; copies add paths while renames and type changes update them.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const { summarizeHistoryFiles } = load('src/features/history/historyFileSummary.ts');

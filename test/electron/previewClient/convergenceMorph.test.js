@@ -14,7 +14,7 @@
 // page is the previous rendering plus what a "script" did to it.
 
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { JSDOM } = require('jsdom');
 const loadMorphModules = require('../../helpers/morphModules.js');
 

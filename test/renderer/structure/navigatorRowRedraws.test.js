@@ -4,7 +4,7 @@
 // Method: the real StructurePanel bundled with esbuild and mounted in jsdom over a page of many sections, with the
 // row's status badge (NodeStatus.tsx, drawn once per row render) replaced by a stub that counts renders by node id.
 // An edit is a new tree built the way a gesture builds one (the edited node and its ancestors new, the rest shared).
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

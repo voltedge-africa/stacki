@@ -4,23 +4,23 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { test } from 'node:test';
+import { test, vi } from 'vite-plus/test';
 import { Thumbnails } from '#dist/electron/handlers/thumbnails.js';
 import nodeTools from '#dist/electron/lib/nodeTools.js';
 import projectFiles from '#dist/electron/project/projectFiles.js';
 import serverChecks from '#dist/electron/preview/devServerChecks.js';
 
 test('opening a project cancels active and queued thumbnail startups', async (context) => {
-  context.mock.method(projectFiles, 'hasDependencies', () => true);
-  context.mock.method(nodeTools, 'findFreePort', async () => 54321);
-  context.mock.method(serverChecks, 'serverAlive', async () => false);
+  vi.spyOn(projectFiles, 'hasDependencies').mockImplementation(() => true);
+  vi.spyOn(nodeTools, 'findFreePort').mockImplementation(async () => 54321);
+  vi.spyOn(serverChecks, 'serverAlive').mockImplementation(async () => false);
   const children: ReturnType<typeof spawn>[] = [];
   const launches: (readonly string[])[] = [];
   let announce: () => void = () => {};
   const started = new Promise<void>((resolve) => {
     announce = resolve;
   });
-  context.mock.method(nodeTools, 'spawnAstroServer', (_project: string, _binary: string, argumentsList: readonly string[]) => {
+  vi.spyOn(nodeTools, 'spawnAstroServer').mockImplementation((_project: string, _binary: string, argumentsList: readonly string[]) => {
     launches.push(argumentsList);
     const child = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], {
       detached: process.platform !== 'win32',
@@ -30,7 +30,7 @@ test('opening a project cancels active and queued thumbnail startups', async (co
     announce();
     return child;
   });
-  context.after(() => {
+  context.onTestFinished(() => {
     for (const child of children) {
       nodeTools.stopProcessTree(child);
     }
@@ -53,8 +53,8 @@ test('opening a project cancels active and queued thumbnail startups', async (co
   assert.ok(launches[0]?.includes('--ignore-lock'));
 });
 
-test('closing during thumbnail port lookup prevents server startup', async (context) => {
-  context.mock.method(projectFiles, 'hasDependencies', () => true);
+test('closing during thumbnail port lookup prevents server startup', async () => {
+  vi.spyOn(projectFiles, 'hasDependencies').mockImplementation(() => true);
   let release: (port: number) => void = () => {};
   let announce: () => void = () => {};
   const started = new Promise<void>((resolve) => {
@@ -63,11 +63,11 @@ test('closing during thumbnail port lookup prevents server startup', async (cont
   const port = new Promise<number>((resolve) => {
     release = resolve;
   });
-  context.mock.method(nodeTools, 'findFreePort', () => {
+  vi.spyOn(nodeTools, 'findFreePort').mockImplementation(() => {
     announce();
     return port;
   });
-  const spawned = context.mock.method(nodeTools, 'spawnAstroServer', () => {
+  const spawned = vi.spyOn(nodeTools, 'spawnAstroServer').mockImplementation(() => {
     throw new Error('A cancelled thumbnail must not start a server');
   });
   const thumbnails = new Thumbnails({
@@ -79,5 +79,5 @@ test('closing during thumbnail port lookup prevents server startup', async (cont
   thumbnails.stop();
   release(54321);
   assert.deepEqual(await active, { ok: false, error: 'skipped' });
-  assert.equal(spawned.mock.callCount(), 0);
+  assert.equal(spawned.mock.calls.length, 0);
 });

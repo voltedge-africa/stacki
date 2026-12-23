@@ -3,7 +3,7 @@
 // language moves both to the other side together and the toggle stays on the end side.
 // Method: TableHead is bundled with esbuild and mounted in jsdom; the order of the Select button and the toggle
 // group is read from the document, and Select must come earlier in the tab order than the toggle's buttons.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

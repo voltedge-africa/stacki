@@ -15,7 +15,7 @@
 // Desktop's held edit makes: the frontmatter gesture and the field's gesture
 // as one, with both changes. Finally the real DataPicker renders the sections,
 // the hint, and passes the need to onPick.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

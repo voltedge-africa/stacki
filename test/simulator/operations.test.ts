@@ -19,7 +19,7 @@
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { toFilePath, toIntentId } from '#dist/shared/core/brand.js';
 import { editInlineStyle, singleDeclarationChange } from '#dist/shared/engine/inlineStyle.js';
 import { toIntent, type Intent, type Operation } from '#dist/shared/engine/intent.js';
@@ -536,7 +536,7 @@ const ALLOWED: ReadonlySet<string> = new Set(['unsupported-operation', 'anchor-a
 
 for (const [label, sweep] of Object.entries(SWEEPS)) {
   const title = `corpus sweep: ${label} plans a parsing candidate whose inverse restores the input`;
-  test(title, (testContext) => {
+  test(title, () => {
     let planned = 0;
     let shifted = 0;
     const refused = new Map<string, number>();
@@ -597,7 +597,7 @@ for (const [label, sweep] of Object.entries(SWEEPS)) {
       }
     }
     const reasons = [...refused].map(([reason, count]) => `${count} ${reason}`).join(', ');
-    testContext.diagnostic(`${planned} planned, ${shifted} mapped stale; refused: ${reasons || 'none'}`);
+    console.log(`${planned} planned, ${shifted} mapped stale; refused: ${reasons || 'none'}`);
     assert.ok(planned > 60, `the sweep plans many real edits (${planned})`);
     assert.ok(shifted > 30, `and maps many of them stale (${shifted})`);
   });

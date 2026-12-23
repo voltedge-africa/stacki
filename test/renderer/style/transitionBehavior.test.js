@@ -4,7 +4,7 @@
 // Method: values are read by the panel's parser, one field is edited as the layer
 // editor does (a spread over the layer), and the written text is compared. The
 // negative space: a list with no behaviour keyword gains none.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadModule = require('../../helpers/rendererModule');
 

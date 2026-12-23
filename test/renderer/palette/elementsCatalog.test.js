@@ -5,7 +5,7 @@
 // Methodology: bundle the pure catalog, the English `elements` catalog and the element icons, then check the
 // catalog against HTML_TAGS and against itself (ids, groups, keys), run searches that hit one section, both, none
 // and a translated label, and walk the focus over group sizes with ragged last rows, including every edge.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { createRequire } = require('node:module');
 const esbuild = require('esbuild');

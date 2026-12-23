@@ -1,7 +1,7 @@
 // Goal: class search exposes matches beyond the former twelve-row cutoff.
 // Method: query a large utility family, select its last match, and check
 // exclusion and prefix ranking using the same search as the rendered menu.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { classMatches } = require('../../helpers/rendererModule')('src/features/props/ClassInput.tsx');
 

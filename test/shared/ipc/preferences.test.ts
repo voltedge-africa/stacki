@@ -1,7 +1,7 @@
 // Verify preference replies before the desktop settings popup consumes them.
 // Valid values round-trip; missing and malformed boolean fields are rejected.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { parsePreferenceName, parsePreferences, parsePreferenceResult } from '#dist/shared/ipc/preferences.js';
 
 test('desktop preference replies require boolean values and save status', () => {

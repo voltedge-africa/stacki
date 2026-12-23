@@ -4,7 +4,7 @@
 // nothing before a request, at most DIMENSION_READS_MAX at once, nothing again for a known file,
 // a new read when the modified time or size changes, the queue bounded with its oldest request
 // dropped, an error or a throw recorded as "none", and a size learned from a video kept as known.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const cacheModule = require('../../helpers/rendererModule')('src/features/assets/assetDimensionCache.ts');
 

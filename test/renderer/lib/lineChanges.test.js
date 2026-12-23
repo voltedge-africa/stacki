@@ -5,7 +5,7 @@
 // Method: hand-written cases pin the replacements for edits at the start, middle and end, pure inserts and deletes,
 // and empty texts; then a seeded random run (a fixed seed reproduces a failure) edits random lines of random texts
 // and checks that the replacements rebuild the target and never cover an unchanged line.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const { lineChanges } = load('src/lib/lineDiff.ts');

@@ -4,7 +4,7 @@
 // the chosen language's flag, and the settings row's label carries a globe.
 // Method: the real LanguageSetting and Dropdown bundled as the app bundles them, rendered in jsdom with the default (English) translator and
 // driven by DOM events; each case awaits React's act, never a timer.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -68,7 +68,7 @@ test('the menu marks every language, the trigger shows the chosen one, and globe
   dom.window.Element.prototype.scrollIntoView = function scrollIntoView() {};
   const { createRoot } = require('react-dom/client');
   const root = createRoot(document.getElementById('root'));
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     dom.window.close();
   });

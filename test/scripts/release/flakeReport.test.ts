@@ -6,7 +6,7 @@
 // counter, a repeated failure) must not count. The tally gets hand-built shard results: a flake, a
 // real failure on a commit that never passed, and the same suite failing on two platforms.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { failedSuitesIn, formatTally, shardOfJob, tallySuites, type ShardResult } from '../../../scripts/release/flakeReport.mts';
 
 test('a log yields each failed suite once, in order, and nothing else', () => {

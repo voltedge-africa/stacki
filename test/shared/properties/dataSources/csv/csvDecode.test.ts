@@ -5,7 +5,7 @@
 // next to well-formed 1–4 byte sequences that must pass; a seeded sweep checks the hand-rolled
 // validator agrees with TextDecoder's fatal mode on random bytes.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { decodeCsvBytes, firstInvalidUtf8Byte, hasUtf8Bom } from '#dist/shared/properties/dataSources/csv/csvDecode.js';
 import { seededRandom } from '../../../../helpers/csvCorpus.ts';
 

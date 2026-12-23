@@ -5,7 +5,7 @@
 // well-formed id, and its reply holds at most the frame bound of small thumbnails, in order.
 // Methodology: the shared parsers from dist/ with one known-good case and each known-bad shape.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { parseIpcPayload } from '#dist/shared/ipc/ipcPayloads.js';
 import {
   parsePromptAttachment,

@@ -8,7 +8,7 @@
 // literal key; real SHA-256 for the line hashes; bound cases one past each limit.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   APP_SECRET_LIMITS,
   isScannedFile,

@@ -13,7 +13,7 @@ import { spawn } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { test } from 'node:test';
+import { afterAll, test } from 'vite-plus/test';
 import { readContentConfig, stopAllServices } from '#dist/electron/content/contentConfig.js';
 import { parseContentConfig } from '#dist/electron/app/mainValidation.js';
 import { astroRemoteService } from '#dist/electron/content/astroRemoteService.js';
@@ -25,7 +25,8 @@ import { CERTIFICATES, PUBLIC_IPV4, startTestServer, testFetch } from '../../../
 const ROOT = process.cwd();
 const STUDIO_MODULES = path.join(ROOT, 'studio/node_modules');
 const REAL = ['astro', 'rolldown'].every((name) => fs.existsSync(path.join(STUDIO_MODULES, name, 'package.json')));
-const realOnly = REAL ? {} : { skip: 'studio/node_modules has no astro and rolldown (run npm --prefix studio ci)' };
+// Skipped when it cannot run: studio/node_modules has no astro and rolldown (run npm --prefix studio ci).
+const realOnly = REAL ? {} : { skip: true };
 const EXTRA = (process.env['STACKI_ASTRO_NODE_MODULES'] ?? '')
   .split(',')
   .map((folder) => folder.trim())
@@ -76,7 +77,7 @@ const FEED = `<?xml version="1.0" encoding="UTF-8"?>
 </channel></rss>`;
 
 const projects: string[] = [];
-test.after(() => {
+afterAll(() => {
   stopAllServices();
   for (const directory of projects) {
     fs.rmSync(directory, { recursive: true, force: true });
@@ -149,7 +150,7 @@ async function build(projectPath: string) {
   return { ok: true as const, output, rows };
 }
 
-async function runOn(context: { after: (run: () => void | Promise<void>) => void; diagnostic: (message: string) => void }, modules: string | undefined) {
+async function runOn(context: { onTestFinished: (run: () => void | Promise<void>) => void }, modules: string | undefined) {
   forgetFeedReads();
   let mode: 'up' | 'down' = 'up';
   const conditional: string[] = [];
@@ -246,7 +247,7 @@ async function runOn(context: { after: (run: () => void | Promise<void>) => void
   assert.equal(failed.ok, false, `Astro ${String(major)}: a feed with nothing to fall back on fails the build`);
   assert.match(failed.output, /Could not update the feed at news\.example\.com:\d+: it answered 503\./);
   assert.doesNotMatch(failed.output, /s3cret|token=/, 'the build log never shows the feed’s query');
-  context.diagnostic(`Astro ${String(major)}: build, conditional rebuild, warm cache, snapshot and failure checked`);
+  console.log(`Astro ${String(major)}: build, conditional rebuild, warm cache, snapshot and failure checked`);
 }
 
 test('Stacki’s feed source builds on Astro 7, keeps the last good posts and falls back to its snapshot', realOnly, async (context) => {

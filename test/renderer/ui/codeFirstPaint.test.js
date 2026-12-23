@@ -13,7 +13,7 @@
 // editor and a new block carry token colors in their first frame; a Markdown
 // fence is colored in its first frame too.
 
-const test = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -40,7 +40,7 @@ const create = React.createElement;
 const ASTRO = '---\nconst title = "x";\n---\n<h1 class="a">{title}</h1>\n';
 
 let code;
-test.before(async () => {
+beforeAll(async () => {
   const outfile = repoPath('node_modules/.stacki-test/code-first-paint.cjs');
   fs.mkdirSync(path.dirname(outfile), { recursive: true });
   await esbuild.build({

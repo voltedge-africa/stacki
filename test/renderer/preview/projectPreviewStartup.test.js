@@ -2,7 +2,7 @@
 // Method: mount the real navigation/start hooks and hold scanning and startup independently;
 // verify loading precedes the scan and final success/failure still controls the preview.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const esbuild = require('esbuild');

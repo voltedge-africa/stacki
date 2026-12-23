@@ -1,7 +1,7 @@
 // Goal: opening or renaming a page never destroys Astro route syntax.
 // Method: exercise unchanged and intentional edits for dynamic/rest routes,
 // endpoints, MDX, Unicode, and invalid filesystem segments.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { routeName, pageRenameBase } = require('../../helpers/rendererModule')('src/features/pages/routeName.ts');
 

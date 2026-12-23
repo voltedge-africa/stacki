@@ -11,7 +11,7 @@
 // it up with its session, and a catch-up still running after a short wait shows as syncing until it answers.
 // Method: bundle the real store with esbuild and drive it against a fake preload (window.avb) that
 // records every call, with a Map-backed localStorage; push events through receiveEvents as main would.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

@@ -17,7 +17,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { test } = require('node:test');
+import { afterAll, test } from 'vite-plus/test';
 const { buildSync } = require('esbuild');
 const { JSDOM } = require('jsdom');
 const { repoPath } = require('../../helpers/sources.js');
@@ -362,7 +362,7 @@ test('color detection holds names, formats and values apart', () => {
   assert.equal(ux.hexOfColor('rgb(1, 2, 3)'), undefined);
 });
 
-test.after(() => {
+afterAll(() => {
   act(() => root.unmount());
   dom.window.close();
 });

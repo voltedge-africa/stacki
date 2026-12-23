@@ -11,7 +11,7 @@
 // patch (the slow, obviously right reference is the text itself); then each
 // known-bad shape.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { applyCodePatch, codePatchBytes, diffCodePatch, mergeTyping, type CodeHunk } from '#dist/shared/engine/codePatch.js';

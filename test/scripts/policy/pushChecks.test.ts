@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { closeSync, mkdtempSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { POLICY_LIMITS } from '../../../scripts/policy/limits.mts';
 import { decidePushGate, NO_PUSH_EVIDENCE, parsePushedRefs, readPushedRefs, runPushChecks, type PushEvidence } from '../../../scripts/policy/pushChecks.mts';
 

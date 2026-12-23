@@ -3,7 +3,7 @@
 // Method: classify real MutationObserver records for restyles, class changes, markup and
 // mixed batches, including script responses that turn an attribute change into new content.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');
 const { mutationKind } = loadRenderer('electron/preload/frameReports.ts');

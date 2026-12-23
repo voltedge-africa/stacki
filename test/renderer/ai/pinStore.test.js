@@ -8,7 +8,7 @@
 // refused send keeps the drafts.
 // Method: bundle the real stores with esbuild and drive them against a fake preload (window.avb) that records
 // every call; push turn events through the chat store as main would; let the save timer run out on a fake clock.
-const test = require('node:test');
+import { test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -185,23 +185,23 @@ test('a board is read when the project opens; a pin sent with no reply of its ow
 });
 
 test('changes are saved after a pause, each image once; nothing is sent by itself', async (context) => {
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const fake = await start();
-  context.mock.timers.tick(0);
+  vi.advanceTimersByTime(0);
   const id = drop();
   pins.setPinComment(id, 'Make it bigger');
   pins.addImagesToPin(id, [{ kind: 'added', name: 'ref.png', mimeType: 'image/png', data: 'aGVsbG8=' }], translate);
   assert.equal(fake.named('aiPinsWrite').length, 0, 'typing does not save on every key');
-  context.mock.timers.tick(400);
+  vi.advanceTimersByTime(400);
   await pins.flushPinSave();
-  context.mock.timers.tick(0);
+  vi.advanceTimersByTime(0);
   const writes = fake.named('aiPinsWrite');
   assert.equal(writes.length, 1);
   assert.equal(writes[0].payload.board.pins[0].edit.comment, 'Make it bigger', 'unsaved words are stored, so a crash loses nothing');
   assert.equal(writes[0].payload.board.pins[0].comment, '', 'they are not the comment until Save');
   assert.equal(writes[0].payload.images.length, 1);
   pins.setPinComment(id, 'Make it much bigger');
-  context.mock.timers.tick(400);
+  vi.advanceTimersByTime(400);
   await pins.flushPinSave();
   assert.equal(fake.named('aiPinsWrite')[1].payload.images.length, 0, 'a stored image is not sent again');
   assert.equal(fake.named('aiPrompt').length, 0, 'no pin is ever sent without Send all');

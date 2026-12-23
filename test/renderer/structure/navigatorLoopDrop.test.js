@@ -10,7 +10,7 @@
 // onMoveNode with the DropLocation each drop position produces (a gap inside
 // the loop, the loop's row, the item's row), let the save land, and compare
 // the bytes on disk; then undo and check the page is restored exactly.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -80,13 +80,13 @@ const cardText = CARD.join('\n').trimStart();
 
 async function mounted(context, source, build) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-loop-drop-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   const file = path.join(root, 'src/pages/index.astro');
   fs.writeFileSync(file, source);
   const scan = { pages: [{ name: 'index.astro', path: file, route: '/' }], components: [], layouts: [], pageFolders: [] };
   const app = await mountApp(root, { scan }, build);
-  context.after(app.unmount);
+  context.onTestFinished(app.unmount);
   return { app, disk: () => fs.readFileSync(file, 'utf8') };
 }
 

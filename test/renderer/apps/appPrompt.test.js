@@ -9,7 +9,7 @@
 // for every method in its namespace; and the manifest's window modes, size bounds and default popup size; neither names an external host the Studio bundle would have to review.
 // Method: read both Markdown files and the generated module's text, load the
 // prompt and the tables through the renderer bundler, and compare.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const load = require('../../helpers/rendererModule');

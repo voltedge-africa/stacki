@@ -6,7 +6,7 @@
 // proven parent, a bump that changed code, a bump whose parent never passed, an ordinary commit
 // without a marker, a commit this clone does not have, and failed git reads; then the assertions.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { proveLocalGate, type LocalGateProbe } from '../../../scripts/release/localGate.mts';
 import { fail, ok } from '../../../scripts/release/releaseResult.mts';
 

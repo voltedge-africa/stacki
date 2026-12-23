@@ -6,14 +6,15 @@
 // root is selected, never while the component inside a frame is, so the test checks both: the stacked frame selected,
 // with Frame settings standing beside the panel (the lock this test is about), then the reported Img inside its Card,
 // where Frame settings are not drawn.
-//   node test/electron/app/stylePanelScroll.test.js
+//   vp test run test/electron/app/stylePanelScroll.test.js
 // Method: the built app (Playwright from studio/node_modules, mock keychain, temporary user data, hidden window,
 // stand-in claude and codex commands, classic scrollbars so a bar can be dragged) on a temporary copy of Studio's Lumos
 // fixture site, never a real project. Card defaults give every frame an image. Input is real: the wheel over the
 // panel, the scrollbar dragged, keys. At the owner's window height and at a short one the test checks that the panel
 // scrolls, that nothing lies over any Size control (elementFromPoint at its centre lands on the control) and that the
 // panel's last control can be scrolled into view and pressed. Every wait is for a stated condition (waitFor.js).
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
+const { subtest } = require('../../helpers/subtest.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -246,10 +247,10 @@ async function checkHeight(app, window, heightPx) {
 
 const missing = missingRequirement();
 
-test('the Style panel scrolls on a component canvas', { skip: missing ?? false, timeout: 300_000 }, async (context) => {
+test('the Style panel scrolls on a component canvas', { skip: Boolean(missing ?? false), timeout: 300_000 }, async (context) => {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-style-scroll-')));
   const app = await launch(root);
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await app.close();
     fs.rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   });
@@ -260,7 +261,7 @@ test('the Style panel scrolls on a component canvas', { skip: missing ?? false, 
   });
   await selectStackedFrame(window);
   for (const heightPx of HEIGHTS_PX) {
-    await context.test(`the stacked frame, Frame settings open, ${heightPx} px tall`, () => checkHeight(app, window, heightPx));
+    await subtest(`the stacked frame, Frame settings open, ${heightPx} px tall`, () => checkHeight(app, window, heightPx));
   }
   await app.evaluate(({ BrowserWindow }, size) => BrowserWindow.getAllWindows()[0].setSize(size.width, size.height), {
     width: WIDTH_PX,
@@ -268,6 +269,6 @@ test('the Style panel scrolls on a component canvas', { skip: missing ?? false, 
   });
   await selectStackedImage(window);
   for (const heightPx of HEIGHTS_PX) {
-    await context.test(`the Img inside the stacked Card, ${heightPx} px tall`, () => checkHeight(app, window, heightPx));
+    await subtest(`the Img inside the stacked Card, ${heightPx} px tall`, () => checkHeight(app, window, heightPx));
   }
 });

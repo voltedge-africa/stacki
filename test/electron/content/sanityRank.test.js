@@ -2,7 +2,7 @@
 // neighbours — the way Sanity's orderable-document-list plugin sorts them — and nothing else
 // needs renumbering. Method: real ranks in the plugin's format (`0|i00007:`), the ends of a list,
 // a run of repeated inserts into one gap, and malformed input.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { rankBetween, isRank } = require('#dist/electron/content/sanityRank.js');
 

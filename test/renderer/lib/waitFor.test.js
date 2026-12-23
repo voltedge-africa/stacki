@@ -6,7 +6,7 @@
 // 1 ms interval so the file runs in milliseconds; failure messages are pinned. waitForSteady's
 // slow runner is simulated with a clock each read moves on, as a slow executeJavaScript would.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { MOTION_SETTLED_EXPRESSION, WAIT_LIMITS, pollUntil, waitFor, waitForSteady } = require('../../helpers/waitFor.js');
 

@@ -14,7 +14,7 @@
 // Method: the frame modules over jsdom markup written as the marker serializer
 // writes it; the owner and drag stores with fake callbacks; the real dispatcher
 // with a fake host whose insert records each call as one undo step.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const load = require('../../helpers/rendererModule');

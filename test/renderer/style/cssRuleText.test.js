@@ -17,7 +17,7 @@
 // A nested rule shows the chain it sits in, read only, and saves to the rule
 // alone: those tests compare the shown text, the file after a save, and what
 // CodeMirror's change filter lets through.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

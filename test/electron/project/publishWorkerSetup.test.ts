@@ -4,7 +4,7 @@
 // runs before it builds, so setup and Publish are held to one answer. Refusals cover sites that cannot be set up,
 // authored configs that name nothing to deploy, install failures, and an install that leaves the tool missing.
 import assert from 'node:assert/strict';
-import test, { type TestContext } from 'node:test';
+import { test, vi, type TestContext } from 'vite-plus/test';
 import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -20,7 +20,7 @@ const today = () => new Date('2026-11-24T12:00:00Z');
 
 async function site(context: TestContext, files: Readonly<Record<string, string>>): Promise<string> {
   const root = await mkdtemp(path.join(tmpdir(), 'stacki-worker-setup-'));
-  context.after(() => rm(root, { recursive: true, force: true }));
+  context.onTestFinished(() => rm(root, { recursive: true, force: true }));
   for (const [name, source] of Object.entries(files)) {
     await mkdir(path.dirname(path.join(root, name)), { recursive: true });
     await writeFile(path.join(root, name), source);
@@ -151,7 +151,7 @@ test('An install failure or a tool still missing after it is a sanitized refusal
   ]) {
     const root = await site(context, astroSite);
     const tool = fakeTool(options);
-    context.mock.method(console, 'warn', () => undefined);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const result = await setUpWorkerHosting(root, request, tool.seams);
     assert.equal(result.kind, 'failed');
     if (result.kind === 'failed') {

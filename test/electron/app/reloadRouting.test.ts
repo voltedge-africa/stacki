@@ -4,7 +4,7 @@
 // Then the real menu template is built for a dev and a packaged run, the items are found by accelerator or label and clicked, and
 // each reports the command it asked to run, so the pairing of accelerator and command is pinned for both modes.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { buildApplicationMenuTemplate, type ReloadCommand } from '#dist/electron/app/applicationMenu.js';
 import { routeReload } from '#dist/electron/app/reloadRouting.js';
 import { MAIN_ENGLISH } from '#dist/electron/lib/mainLocale.js';

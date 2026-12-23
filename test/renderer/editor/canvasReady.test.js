@@ -5,7 +5,7 @@
 // Method: the real canvasQuery module, bundled; listeners are counted across
 // a ready signal, an unsubscribe and a second signal. The two caches'
 // registration is pinned in their source, since their state is private.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const loadRenderer = require('../../helpers/rendererModule.js');

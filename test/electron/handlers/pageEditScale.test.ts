@@ -14,7 +14,7 @@
 // Mac measures, so a loaded CI runner passes): they catch a change in kind, not a slow day. The reply must
 // hold every node of the page (rule 11: nothing is cut for being big). The numbers print as `SCALE` lines.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';

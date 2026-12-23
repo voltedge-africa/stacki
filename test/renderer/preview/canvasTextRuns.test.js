@@ -4,7 +4,7 @@
 // it the mouse events a drag produces, then exercise the run buffer and the combined source
 // edit directly. JSDOM lays nothing out, so caretRangeFromPoint is stubbed with the point the
 // release would hit; real pointer input is covered by studio/test/canvasTextBreak.browser.ts.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');

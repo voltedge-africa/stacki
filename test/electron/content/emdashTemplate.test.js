@@ -5,7 +5,7 @@
 // Method: the generated text is compared exactly for a type with an image and rich text, with a layout and
 // without; the plan and the write run against a copy of test/fixtures/emdash/site in a temporary folder, listing
 // the files before and after; the written page goes through the real page parser.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const { repoPath } = require('../../helpers/sources.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

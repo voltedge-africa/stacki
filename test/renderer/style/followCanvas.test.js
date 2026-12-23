@@ -14,7 +14,7 @@
 // opens, and must be ignored and deleted. No pointer, no timing, no real project (the project path is fake and unique
 // per test, so one test's pin never leaks into the next).
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { mountStylePanel, press, key } = require('../../helpers/stylePanelHarness.js');
 
@@ -57,7 +57,7 @@ const resizeTo = (panel, widthPx) => panel.data(`canvas ${widthPx}px`, () => pan
 
 test('the target follows the canvas width, with no write and no canvas move', async (context) => {
   const { panel, canvasRequests } = await mount(1000);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   assert.match(shown(panel), /≥ 48rem/, '1000px is inside the 48rem query');
   await resizeTo(panel, 1100);
   assert.match(shown(panel), /≥ 64rem/);
@@ -71,7 +71,7 @@ test('the target follows the canvas width, with no write and no canvas move', as
 
 test('clicking the row the canvas is already on changes nothing: same target, still following, no canvas move', async (context) => {
   const { panel, canvasRequests } = await mount(1000);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await open(panel);
   assert.match(checkedRow(), /≥ 48rem/, 'the matched row is the checked one');
   await panel.user('click the matched row', () => press(panel, row('Tablet')));
@@ -85,7 +85,7 @@ test('clicking the row the canvas is already on changes nothing: same target, st
 
 test('the link turns following off onto Base with the canvas where it is; held through resizes; the matched row follows again', async (context) => {
   const { panel, canvasRequests } = await mount(1000);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await panel.user('press the link', () => press(panel, pinOf(panel)));
   assert.equal(shown(panel), 'Base', 'the target is Base');
   assert.equal(pinOf(panel).getAttribute('aria-pressed'), 'false', 'the trigger says it is held');
@@ -103,7 +103,7 @@ test('the link turns following off onto Base with the canvas where it is; held t
 
 test('choosing Base while following moves the canvas under the smallest query and keeps following', async (context) => {
   const { panel, canvasRequests } = await mount(1000);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await open(panel);
   await panel.user('click Base', () => press(panel, row('Base')));
   assert.deepEqual(canvasRequests, [479], 'Base lands one pixel under 30rem');
@@ -117,7 +117,7 @@ test('choosing Base while following moves the canvas under the smallest query an
 
 test('choosing another query while following moves the canvas inside it and keeps following', async (context) => {
   const { panel, canvasRequests } = await mount(1000);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await open(panel);
   await panel.user('pick 30rem', () => press(panel, row('Phone')));
   assert.deepEqual(canvasRequests, [480]);
@@ -131,7 +131,7 @@ test('choosing another query while following moves the canvas inside it and keep
 
 test('an open list stays open and checks the new row in place while the canvas is resized', async (context) => {
   const { panel, canvasRequests } = await mount(1000);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await open(panel);
   const element = list();
   assert.match(checkedRow(), /≥ 48rem/);
@@ -148,7 +148,7 @@ test('an open list stays open and checks the new row in place while the canvas i
 
 test('with no known canvas width nothing follows, and a pick is not pinned', async (context) => {
   const { panel } = await mount(undefined);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   assert.equal(shown(panel), 'Base');
   await open(panel);
   await panel.user('pick 48rem', () => press(panel, row('Tablet')));
@@ -159,7 +159,7 @@ const STALE_KEY = (path) => `stacki.styleContext:${path}`;
 
 test('a fresh session follows even when an old stored pin exists, and the old record is deleted', async (context) => {
   const panel = await mountStylePanel(FIXTURE);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   counter += 1;
   const project = `/fixture-follow-${counter}`;
   // The harness page has no origin, so jsdom refuses its storage: a small stand-in.
@@ -177,7 +177,7 @@ test('a fresh session follows even when an old stored pin exists, and the old re
 
 test('the pin on the trigger lets go of the hold', async (context) => {
   const { panel, canvasRequests } = await mount(1000);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await panel.user('hold', () => press(panel, pinOf(panel)));
   assert.equal(shown(panel), 'Base');
   const pin = trigger(panel).querySelector('.u-select-pin');
@@ -190,7 +190,7 @@ test('the pin on the trigger lets go of the hold', async (context) => {
 
 test('each breakpoint width the preview can report moves the checked row', async (context) => {
   const { panel } = await mount(1280);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   // Desktop (fluid), laptop, tablet, phone: the default breakpoints' canvas widths, then a custom one.
   const expected = [
     [1280, /≥ 64rem/],

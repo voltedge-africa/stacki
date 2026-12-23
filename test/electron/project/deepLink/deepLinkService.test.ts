@@ -13,7 +13,7 @@ import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { pathToFileURL } from 'node:url';
 import { createDeepLinkService, type DeepLinkSystem } from '#dist/electron/project/deepLink/deepLinkService.js';
 import { DEEP_LINK_GATE_LIMITS } from '#dist/electron/project/deepLink/deepLinkGate.js';
@@ -81,11 +81,11 @@ interface Harness {
   readonly root: string;
 }
 
-function harness(context: { readonly after: (fn: () => void) => void }, stand: { readonly runGit?: DeepLinkSystem['runGit'] } = {}): Harness {
+function harness(context: { readonly onTestFinished: (fn: () => void) => void }, stand: { readonly runGit?: DeepLinkSystem['runGit'] } = {}): Harness {
   // Named the way the service names what it opens (realpathSync.native): on Windows the plain real path keeps the
   // runner's 8.3 short temp name (RUNNER~1), which the opened project's long path never equals.
   const root = longTemporaryFolder('stacki-deep-link-');
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const { bare, marker } = bareRepository(root);
   const projectsRoot = path.join(root, 'Documents', 'Stacki');
   const sent: DeepLinkMessage[] = [];

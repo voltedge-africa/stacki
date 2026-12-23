@@ -7,7 +7,7 @@
 // with uniform lines and optional folds, since that is all the module reads from it.
 // Each test scrolls to a place named by line and reads back lines and offsets. Layout
 // on screen is covered by the mounted test and by hand in Chromium.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

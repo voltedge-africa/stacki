@@ -4,7 +4,7 @@
 // Method: walk every entry; build each with and without its optional inputs and parse the result; then
 // feed the option builder bad URLs and bad project references.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { MCP_LIMITS, isMcpEnvName, isMcpServerName, mcpConfigFromFileEntry, mcpFileFields } from '#dist/shared/properties/mcpConfig.js';
 import { MCP_PROVIDERS, buildProviderConfig, findMcpProvider } from '#dist/shared/properties/mcpProviders.js';
 

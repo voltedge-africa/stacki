@@ -5,7 +5,7 @@
 // Method: throwaway projects whose node_modules link Studio's real astro and rolldown (an Astro 7 install), read by
 // Stacki's real content config reader with the build check on, so every listing is what the build makes. Files are
 // compared byte for byte before and after each step. Without Studio's dependencies the checks skip and say why.
-const test = require('node:test');
+import { afterAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -20,7 +20,8 @@ const { repoPath } = require('../../../helpers/sources.js');
 
 const STUDIO_MODULES = repoPath('studio/node_modules');
 const REAL = ['astro', 'rolldown'].every((name) => fs.existsSync(path.join(STUDIO_MODULES, name, 'package.json')));
-const realOnly = REAL ? {} : { skip: 'studio/node_modules has no astro and rolldown (run npm --prefix studio ci)' };
+// Skipped when it cannot run: studio/node_modules has no astro and rolldown (run npm --prefix studio ci).
+const realOnly = REAL ? {} : { skip: true };
 const TEAM_CSV = fs.readFileSync(repoPath('test/fixtures/cmsSources/team.csv'), 'utf8');
 
 const CONFIG = `import { defineCollection } from 'astro:content';
@@ -36,7 +37,7 @@ export const collections = { posts };
 `;
 
 const projects = [];
-test.after(() => {
+afterAll(() => {
   stopAllServices();
   for (const directory of projects) {
     fs.rmSync(directory, { recursive: true, force: true });

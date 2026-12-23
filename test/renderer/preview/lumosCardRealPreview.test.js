@@ -8,7 +8,7 @@
 // rendered for the first Card (captured from the running app on a copy of the project: the
 // `data-avb-p` tags are the preview's own). The real finder runs over the real page; the frame
 // matches its targets on the real markup.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

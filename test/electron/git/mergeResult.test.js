@@ -1,7 +1,7 @@
 // Goal: commit exactly the reviewed merge result, including manual overrides,
 // without overwriting a changed repository. Method: real disposable Git repos,
 // trial conflicts, stale/clean reruns, and exact source/HEAD/worktree assertions.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const os = require('node:os');

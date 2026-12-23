@@ -6,7 +6,7 @@
 // point, with CRLF line ends, behind other addresses, and in bulk; then the address check and the terminal-code
 // stripper it reads through. The end-to-end path (AgentSetup opening the page) is in agentSetup.test.ts.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { checkSignInLink, readSignInLink, SIGN_IN_LINK_LIMITS } from '#dist/electron/handlers/ai/signInLink.js';
 import { stripTerminalCodes } from '#dist/electron/handlers/ai/terminalText.js';
 

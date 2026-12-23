@@ -5,7 +5,7 @@
 // and the scrolling are checked in the stylesheets that hold them. The negative space: a move with no file at all, and
 // two groups sharing a heading, are programmer errors and throw.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');

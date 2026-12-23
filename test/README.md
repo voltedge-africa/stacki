@@ -1,20 +1,20 @@
 # Tests
 
 ```bash
-npm run check:changed                      # before you finish: format, lint, scan and types for what changed
-npm test                                   # the full gate (about 16 minutes); the push hook and CI run it
-npm run roundtrip:report                   # where the parser stands, and what is left to fix
+bun run check:changed                      # before you finish: format, lint, scan and types for what changed
+bun run test                                   # the full gate (about 16 minutes); the push hook and CI run it
+bun run roundtrip:report                   # where the parser stands, and what is left to fix
 node dist/scripts/reports/roundtripReport.js ~/a-site  # same report against any Astro project
-STACKI_CORPUS=~/a-site npm test            # crash-sweep a real project as part of the gate
-npm test -- queryCache                     # one suite, by name (case and dashes do not matter)
-npm test -- simulator/                     # every suite under a folder: run the folders you touched while working
-npm test -- --list                         # the suites the gate runs
-npm run performance:report -- d9f9c05      # compare preview diff with the pre-refactor checkpoint
-npm run integration:dev                    # real Electron/Astro lifecycle smoke test
+STACKI_CORPUS=~/a-site bun run test            # crash-sweep a real project as part of the gate
+bun run test queryCache                     # one suite, by name (case and dashes do not matter)
+bun run test simulator/                     # every suite under a folder: run the folders you touched while working
+bun run test --list                         # the suites the gate runs
+bun run performance:report d9f9c05      # compare preview diff with the pre-refactor checkpoint
+bun run integration:dev                    # real Electron/Astro lifecycle smoke test
 ```
 
 The gate runs every file named `*.test.js` or `*.test.ts` under `test/`
-(`scripts/gate/testDiscovery.ts`), each as `node <file>` in its own process,
+(`scripts/gate/testDiscovery.ts`) under Vitest, each in a process of its own,
 outside `fixtures/`, `corpus/`, `helpers/` and `integration/`. A new test is in
 the gate the moment it exists; there is no list to add it to. The few suites
 that need a different runner, Node flags or to run alone say so in
@@ -25,13 +25,23 @@ mirror, and that only suites sit in it). Harnesses live in `helpers/`, and
 `helpers/sources.js` is how a test names a repository file (see
 `sourcePaths.test.js`).
 
-`npm test -- simulator/` runs the editor-core simulator (`simulator/`): seeded runs of
+A suite imports `test` (and `vi`, `onTestFinished`, `beforeAll`…) from
+`vite-plus/test` and asserts with `node:assert`. `vp test run <path>` runs suites
+over the build that is already there; `bun run test <suite>` builds first. Only
+the test file passes through Vite, so a suite may `require` what it tests: the
+compiled CommonJS in `dist/`, as the app runs it. A file that imports nothing
+from `vite-plus/test` is a program: it runs as `node <file>` (or under Electron,
+which it often starts itself) and passes when it exits with 0
+(`scripts/gate/programSuite.mts`). `scripts/gate/testConfig.mts` is the whole
+configuration.
+
+`bun run test simulator/` runs the editor-core simulator (`simulator/`): seeded runs of
 the step-wise actor over a fake disk, checked against the nine invariants of
 plan §10, plus the oracle scenarios over the hostile corpus in
 `fixtures/editor-core/`, and the step-2 suites (`diff`, `map-span`, `planner`)
 that hold `shared/engine/diff.ts`, `shared/engine/mapSpan.ts` and `shared/engine/planner.ts` to the
 brute-force references in `simulator/reference-diff.ts`.
-`STACKI_SIMULATOR_SEEDS=2000 npm test -- simulator/` is
+`STACKI_SIMULATOR_SEEDS=2000 bun run test simulator/` is
 the long run. From step 3 the simulator's actor plans `set-attribute` with the
 shipping planner, and every stale plan is judged against the byte origins the
 simulator recorded (`simulator/provenance.ts`, `simulator/remap-judge.ts`); a
@@ -39,7 +49,7 @@ wrong-site plan fails the run. Everything under `simulator/` except its
 entry points (`*.test.ts`, `*.bench.ts`) and the `*.entry.ts` modules only they
 import is lint-fenced: no timers, clocks, promises, `Math.random` or I/O.
 
-`npm run spike:editor-core` (after `npm run fixtures:large`) prints the step-3
+`bun run spike:editor-core` (after `bun run fixtures:large`) prints the step-3
 spike report: remap verdicts per fixture over 400 seeds, and intent→applied and
 last keystroke→disk latency on the six large fixtures, on a real disk, against
 the pre-registered thresholds. It measures and asserts no threshold, so it is
@@ -93,7 +103,7 @@ That makes `expectations.json` the parser worklist. Shrinking it to `{}` is the 
 ## Adding a fixture
 
 1. Drop a minimal, valid `.astro` file in `corpus/` named after the shape it covers.
-2. Run `npm test`.
+2. Run `bun run test`.
 3. If it passes, you're done — it now guards that shape forever.
 4. If it fails, that's a real defect. Add an entry to `expectations.json` with the
    root cause (file:line) and a severity, and it becomes tracked work.

@@ -2,7 +2,7 @@
 // and imported-image selection. Rendering assertions also pin collection, text,
 // and recursion limits before a malformed model can grow the editor without bound,
 // and that text past a prop attribute's limit (a sermon transcript) still renders.
-const test = require('node:test');
+import { afterAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -197,4 +197,4 @@ test('CMS text of any length renders in an editable box instead of failing', asy
   }
 });
 
-test.after(() => dom.window.close());
+afterAll(() => dom.window.close());

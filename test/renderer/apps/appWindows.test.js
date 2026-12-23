@@ -9,7 +9,7 @@
 // from one bundle (so they share the runtime, the slot and the width store), the
 // dock toggle is clicked, and the DOM, the iframe's identity, local storage and
 // the requested panel width are read after each step.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

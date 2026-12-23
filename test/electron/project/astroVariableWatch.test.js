@@ -4,7 +4,7 @@
 // Method: the real watcher runs on a scripted `fs.watch`, each event alone, so one
 // channel cannot stand in for another; debounces settle before the channels are read.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -14,7 +14,7 @@ const { watchProject } = require('#dist/electron/project/projectWatcher.js');
 test('The panel hears a change to an Astro file, however it was written', async (context) => {
   const projectPath = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-astro-variable-watch-'));
   fs.mkdirSync(path.join(projectPath, 'src'));
-  context.after(() => fs.rmSync(projectPath, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(projectPath, { recursive: true, force: true }));
   const sent = [];
   const handlers = new Map();
   const watcher = watchProject({
@@ -30,7 +30,7 @@ test('The panel hears a change to an Astro file, however it was written', async 
       return { close: () => {} };
     },
   });
-  context.after(() => watcher.close());
+  context.onTestFinished(() => watcher.close());
   const channels = async (name) => {
     sent.length = 0;
     handlers.get('src')('change', name);

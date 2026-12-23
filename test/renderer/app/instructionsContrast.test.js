@@ -3,7 +3,7 @@
 // Method: read the solid colors from the stylesheets (tokens in styles.css, the bar's own custom
 // properties and the chip fill in instructionsSettings.css), composite translucent fills over the card the
 // way the browser does, and compute the WCAG contrast ratio of each pair. Pure arithmetic, no browser.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { repoPath } = require('../../helpers/sources.js');

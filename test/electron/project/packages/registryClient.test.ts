@@ -6,7 +6,7 @@
 // The service's "Check for updates" and security check run against it on a stand-in npm site, and the recorded
 // requests are searched for the project's name and path. Nothing reaches the network.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import type * as http from 'node:http';
 import { plainTextPort } from '#dist/electron/project/changeSteps/textFiles.js';
 import { memoryOnly } from '#dist/electron/project/packages/packagesMemory.js';

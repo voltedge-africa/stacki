@@ -9,7 +9,7 @@
 // createRuleForWrite, the calls a write makes, comparing the bytes each file ends up holding.
 // Valid and invalid shapes both: unpinned, pinned, a scoped tag of another file, a query written
 // elsewhere, a tag whose tree path moved, a file deleted, renamed, or not yet listed.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

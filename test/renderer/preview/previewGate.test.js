@@ -7,7 +7,7 @@
 // and a fake main check. Each rejection is exercised along with the valid case
 // beside it — a clean page, then the same page one save later; unsaved text,
 // then an unsaved move.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

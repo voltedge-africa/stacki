@@ -9,7 +9,7 @@
 // the contract parser, its shares are checked file by file, and each file's live count (the real
 // parser's tree, counted by the renderer module) is compared with its share.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -79,7 +79,7 @@ test('project:scan writes each component’s per-file shares, and each file’s 
   const root = project();
   const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-scan-uses-data-'));
   const harness = mainHarness(userData);
-  context.after(() => {
+  context.onTestFinished(() => {
     harness.dispose();
     fs.rmSync(root, { recursive: true, force: true });
     fs.rmSync(userData, { recursive: true, force: true });

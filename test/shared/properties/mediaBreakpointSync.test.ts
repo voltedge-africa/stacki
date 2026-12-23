@@ -5,7 +5,7 @@
 // non-matches (65rem, height, min-height, prefers-color-scheme, em, calc, comments, strings, selectors); nested @media inside
 // @supports and @layer; then the replacement text (rem, px, Lumos conversion, inclusive forms) and byte-exact application over
 // CRLF, tabs and a minified line.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import {
   applyReplacements,

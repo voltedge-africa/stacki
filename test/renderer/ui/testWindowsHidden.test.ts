@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 
 const REPOSITORY = process.cwd();
 const SCAN_ROOTS = ['test', 'scripts'] as const;

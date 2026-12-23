@@ -11,7 +11,7 @@
 // input byte for byte. The negative space: a comment that labels nothing (above
 // text, above another comment, or last in its list) is never carried or removed.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { toFilePath, toIntentId } from '#dist/shared/core/brand.js';
 import { toIntent, type Operation } from '#dist/shared/engine/intent.js';
 import { planIntent, planIntentThroughDiff } from '#dist/shared/engine/planner.js';

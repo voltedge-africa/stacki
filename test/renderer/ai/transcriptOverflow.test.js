@@ -7,7 +7,7 @@
 // real transcript structure inside a column of each width (260, 340 and 600 px), load it in Electron's Chromium
 // and read the layout back: the scroller's scrollWidth must not exceed its clientWidth, no element outside a table
 // or code box may reach past the scroller's right edge, and the table box must itself scroll sideways.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

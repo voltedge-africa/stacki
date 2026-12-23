@@ -2,7 +2,7 @@
 // Methodology: exercise real parser/serializer/IPC round trips, then corrupt
 // one field at a time and cross each new collection, text, and depth boundary.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { parsePage, parseTemplate, serializeNodes, serializePage, serializePageMarked } from '#dist/electron/parse/astroParser.js';
 import { assertTreeInvariants, parsePageNode, parsePageResult } from '#dist/shared/page/pageNode.js';
 import { LIMITS } from '#dist/shared/core/limits.js';

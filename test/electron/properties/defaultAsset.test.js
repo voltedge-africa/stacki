@@ -5,7 +5,7 @@
 // the defaults that must not resolve: non-media imports, missing files, files
 // outside the project, deeper alias chains and plain literals.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');

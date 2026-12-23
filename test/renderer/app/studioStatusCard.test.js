@@ -4,7 +4,7 @@
 // Method: mount the real StudioSetup against a fake preload bridge whose upgrade replies are deferred, then walk each
 // state: checking (skeletons), not installed, blocked, up to date, update available, running, failure with Retry and
 // success with the backup note. In every state count the `button.primary` elements and read the visible structure.
-const test = require('node:test');
+import { afterAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -188,4 +188,4 @@ test('running shows one progress line and no primary; failure offers Retry as th
   }
 });
 
-test.after(() => dom.window.close());
+afterAll(() => dom.window.close());

@@ -7,13 +7,13 @@
 // commit or a discard clears it without passing through grey, and a status read still in flight never blinks it.
 // Methodology: the real StudioGitProvider, useStudioGit, GitPanel and the shared rail dot are bundled from Studio's
 // source, its `vendor/stacki/` imports resolved to this repository (what Studio's assembly copies), and mounted in jsdom
-// under node:test's mocked clock, so an hour passes in a tick. Git answers through a fake preload bridge that counts the
+// under Vitest's fake clock, so an hour passes in a tick. Git answers through a fake preload bridge that counts the
 // status reads; the role comes from Studio's own role store, with an admin's "View as" for the role change. The rail's
 // own source is held to drawing the dot and its tooltip on the Git tab, the dot only while that panel is closed, since the
 // rail needs a browser. A second run drives the git answers through clean, one line, 199 and 200 lines, a read held in
 // flight and a commit, recording every dot state the provider rendered, so a blink would show as an extra entry.
 const assert = require('node:assert/strict');
-const { test, mock } = require('node:test');
+import { test, vi } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const esbuild = require('esbuild');
@@ -82,8 +82,8 @@ test('Studio: one clock for the panel and the Git tab, running with the panel cl
   window.matchMedia = () => ({ matches: true });
   global.IS_REACT_ACT_ENVIRONMENT = true;
   // React schedules its own work with setImmediate, which stays real; only the reminder's clock and timers are mocked.
-  mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1_764_000_000_000 });
-  context.after(() => mock.timers.reset());
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'], now: 1_764_000_000_000 });
+  context.onTestFinished(() => vi.useRealTimers());
 
   // The preload bridge git answers through: one uncommitted change on a commit, and a count of the status reads.
   let statusReads = 0;
@@ -141,7 +141,7 @@ test('Studio: one clock for the panel and the Git tab, running with the panel cl
         ),
       ),
     );
-  const pass = (milliseconds) => act(async () => mock.timers.tick(milliseconds));
+  const pass = (milliseconds) => act(async () => vi.advanceTimersByTime(milliseconds));
   const settle = () => act(async () => {});
   const dot = () => document.querySelector('.probe .rail-badge')?.getAttribute('aria-label') ?? undefined;
   const panelLine = () => document.querySelector('.git-commit-reminder')?.textContent ?? undefined;
@@ -218,8 +218,8 @@ test('Studio: the Git tab dot is grey from the first change, color at 200 lines,
   }
   window.matchMedia = () => ({ matches: true });
   global.IS_REACT_ACT_ENVIRONMENT = true;
-  mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1_764_000_000_000 });
-  context.after(() => mock.timers.reset());
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'], now: 1_764_000_000_000 });
+  context.onTestFinished(() => vi.useRealTimers());
 
   // Git's answer, changed by the test between reads; `hold` keeps the next read in flight until it is let go.
   let answer = {
@@ -334,7 +334,7 @@ test('Studio: the Git tab dot is grey from the first change, color at 200 lines,
     // The hour turns one line color too, as on Desktop.
     await edit({ dirty: true, dirtyFiles: ['src/pages/about.astro'], changedLines: 1 });
     assert.equal(dot().getAttribute('data-state'), 'grey');
-    await act(async () => mock.timers.tick(HOUR_MS));
+    await act(async () => vi.advanceTimersByTime(HOUR_MS));
     assert.equal(dot().getAttribute('data-state'), 'color', 'an hour of one changed line: color');
 
     assert.deepEqual(seen, ['none', 'grey', 'color', 'none', 'grey', 'color'], 'no state in between: nothing blinked');

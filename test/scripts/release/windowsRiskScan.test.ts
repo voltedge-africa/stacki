@@ -6,7 +6,7 @@
 // repository is scanned against the committed baseline, so a regression fails here as in Check.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   BASELINE_PATH,
   compareBaseline,

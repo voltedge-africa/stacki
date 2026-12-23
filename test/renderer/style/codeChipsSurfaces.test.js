@@ -1,6 +1,6 @@
 // Pressing a CSS chip on each code surface opens the Style panel's chooser, and a pick lands in the code.
 //
-//   node test/renderer/style/codeChipsSurfaces.test.js
+//   vp test run test/renderer/style/codeChipsSurfaces.test.js
 //
 // Goal: a variable chip is not only drawn. On every surface that carries the chips (the CSS Code
 // section's CssCodeEditor, the code window that edits a CSS file or a `<style>` node, and the style tag
@@ -13,7 +13,7 @@
 // the chip's element (mousedown, mouseup, click); the chooser's rows are read from the document and a
 // row is clicked as a person clicks it.
 
-const { test, before } = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -97,7 +97,7 @@ const { act } = React;
 const { createRoot } = require('react-dom/client');
 
 let surfaces;
-before(async () => {
+beforeAll(async () => {
   const output = repoPath('node_modules/.stacki-test/code-chips-surfaces.cjs');
   fs.mkdirSync(path.dirname(output), { recursive: true });
   await build({

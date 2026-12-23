@@ -14,7 +14,7 @@
 // jobs kill themselves with SIGKILL at the rename. Real files in the OS temp
 // directory. One regression injects a disappearing lock observation to prove
 // recovery never moves a replacement lock into a temporary ownership gap.
-const test = require('node:test');
+import { test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -55,7 +55,7 @@ test('cooperating writers in separate processes never lose an update', async (co
     // is all the protocol promises; the count is logged for the record.
     assert.ok(applied > 0, 'the writers made progress');
     assert.ok(refused.length > 0, 'the writers really contended');
-    context.diagnostic(`applied ${applied}, refused ${refused.length} of ${events.length}`);
+    console.log(`applied ${applied}, refused ${refused.length} of ${events.length}`);
     assert.deepEqual(protocolLeftovers(root), [], 'no lock or temporary file is left');
   });
 });
@@ -73,7 +73,7 @@ test('a failed stale-lock observation never moves a fresh replacement lock', asy
     const freshOwner = { pid: process.pid, host: os.hostname(), token: 'fresh-writer' };
     const stat = fs.statSync;
     let observations = 0;
-    const patched = context.mock.method(fs, 'statSync', (target, options) => {
+    const patched = vi.spyOn(fs, 'statSync').mockImplementation((target, options) => {
       if (target === lockFile) {
         observations++;
         if (observations === 2) {
@@ -85,17 +85,17 @@ test('a failed stale-lock observation never moves a fresh replacement lock', asy
       }
       return stat(target, options);
     });
-    const renamed = context.mock.method(fs, 'renameSync');
+    const renamed = vi.spyOn(fs, 'renameSync');
     try {
       const contender = new NodeDocumentDisk().lock(file);
       assert.equal(contender.ok, false);
       assert.equal(contender.error.code, 'held');
       assert.equal(observations, 2);
-      assert.equal(renamed.mock.callCount(), 0, 'recovery must not expose a fresh lock gap');
+      assert.equal(renamed.mock.calls.length, 0, 'recovery must not expose a fresh lock gap');
       assert.deepEqual(JSON.parse(fs.readFileSync(lockFile, 'utf8')), freshOwner);
     } finally {
-      patched.mock.restore();
-      renamed.mock.restore();
+      patched.mockRestore();
+      renamed.mockRestore();
     }
   });
 });

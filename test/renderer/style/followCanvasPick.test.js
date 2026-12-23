@@ -17,7 +17,7 @@
 // straight from the old picture to the new one: no flicker through a passing state. Dispatched events
 // only; the project path is fake and unique per test; nothing touches a real project.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { mountStylePanel, recordFrames, press, key } = require('../../helpers/stylePanelHarness.js');
 const loadRenderer = require('../../helpers/rendererModule.js');
@@ -118,7 +118,7 @@ for (const [name, device, query] of TOGGLES) {
   for (const [actionName, act] of TOGGLE_ACTIONS) {
     test(`${name}: following on a query, ${actionName} edits Base with the canvas where it is, and again follows back`, async (context) => {
       const { panel, canvas } = await mount(name, device, deviceWidthPx(device));
-      context.after(() => panel.unmount());
+      context.onTestFinished(() => panel.unmount());
       assert.match(label(panel), query, 'following: the canvas query is the target');
       assert.equal(following(panel), true);
       const before = { device: canvas.device, widthPx: canvas.widthPx, pressed: pressedDevice(canvas) };
@@ -143,7 +143,7 @@ for (const [name, device, query] of TOGGLES) {
 
 test('desktop-first: following on Base, the 0 key only turns following off', async (context) => {
   const { panel, canvas } = await mount('desktopFirst', 'desktop', DESKTOP_WIDTH_PX);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   assert.equal(label(panel), 'Base');
   const frames = await recorded(panel, '0', () => panel.followToggleKey());
   assert.equal(label(panel), 'Base');
@@ -165,7 +165,7 @@ const PICKS = [
 for (const [name, start, row, widthPx, pressed, query] of PICKS) {
   test(`${name}: following on ${start}, clicking ${row} moves the canvas to ${widthPx}px and keeps following`, async (context) => {
     const { panel, canvas } = await mount(name, start, deviceWidthPx(start));
-    context.after(() => panel.unmount());
+    context.onTestFinished(() => panel.unmount());
     const before = picture(panel.container);
     await openList(panel);
     const frames = await recorded(panel, `click ${row}`, () => press(panel, option(row)));
@@ -186,7 +186,7 @@ for (const [name, start, row, widthPx, pressed, query] of PICKS) {
 for (const name of ['desktopFirst', 'mobileFirst']) {
   test(`${name}: following, clicking the row the canvas is on moves nothing`, async (context) => {
     const { panel, canvas } = await mount(name, 'tablet', deviceWidthPx('tablet'));
-    context.after(() => panel.unmount());
+    context.onTestFinished(() => panel.unmount());
     const before = picture(panel.container);
     await openList(panel);
     const current = options().find((candidate) => candidate.getAttribute('aria-selected') === 'true');
@@ -197,7 +197,7 @@ for (const name of ['desktopFirst', 'mobileFirst']) {
 
   test(`${name}: following, a row with no canvas width is held and the canvas stays`, async (context) => {
     const { panel, canvas } = await mount(name, 'tablet', deviceWidthPx('tablet'));
-    context.after(() => panel.unmount());
+    context.onTestFinished(() => panel.unmount());
     await openList(panel);
     const motion = options().find((candidate) => /prefers-reduced-motion/.test(text(candidate)));
     assert.ok(motion, 'the motion query is listed');
@@ -210,7 +210,7 @@ for (const name of ['desktopFirst', 'mobileFirst']) {
 
   test(`${name}: choosing Phone with the arrow keys and Enter behaves like a click`, async (context) => {
     const { panel, canvas } = await mount(name, 'desktop', DESKTOP_WIDTH_PX);
-    context.after(() => panel.unmount());
+    context.onTestFinished(() => panel.unmount());
     await openList(panel);
     const list = () => document.querySelector('.embed-editor_context-select .u-select-list');
     const active = () => list().querySelector('[data-active="true"]');

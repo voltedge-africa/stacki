@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { projectOpenLink } from '#dist/electron/handlers/deepLinkHandlers.js';
 import { git, setToolPathHome } from '#dist/electron/lib/nodeTools.js';
 import { parseStackiLink } from '#dist/shared/ipc/deepLink.js';
@@ -17,9 +17,9 @@ setToolPathHome(os.homedir());
 
 const readGit = (projectPath: string, args: readonly string[]) => git(projectPath, args);
 
-function repository(context: { readonly after: (fn: () => void) => void }, remote: string | undefined): string {
+function repository(context: { readonly onTestFinished: (fn: () => void) => void }, remote: string | undefined): string {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-open-link-')));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   execFileSync('git', ['-c', 'init.defaultBranch=main', 'init', '--quiet'], { cwd: root });
   execFileSync('git', ['checkout', '--quiet', '-b', 'feature/home'], { cwd: root });
   if (remote !== undefined) {

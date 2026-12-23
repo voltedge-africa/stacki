@@ -1,5 +1,5 @@
 // Goal: Stacki's main window runs only the scripts it ships with. The build writes a Content Security Policy into
-// index.html (scripts/build/rendererCsp.mts, vite.config.mjs): scripts from the app's own files plus each inline
+// index.html (scripts/build/rendererCsp.mts, vite.config.mts): scripts from the app's own files plus each inline
 // script by its SHA-256, no plugins, no moved base. Styles, images, fonts and frames are left open on purpose.
 // Method: the pure helper over hand-written pages, valid and invalid: one and several inline scripts, a script with a
 // src (never hashed), a page with no charset, two charsets, a script before the charset, a page that already has a
@@ -7,7 +7,7 @@
 // policy right after its charset, and every inline script in it is allowed by its hash, so editing the startup script
 // cannot silently leave it outside the policy. Last, the built page in a real Electron window: the app's scripts load
 // and the inline startup mark runs, and nothing is refused.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -62,7 +62,7 @@ test('a page the policy cannot be placed in safely is refused', async () => {
   assert.equal(inlineScriptHashes(page(CHARSET, '<script>a();</script>'.repeat(16))).length, 16, 'the bound itself is allowed');
 });
 
-test('the built page carries the policy, and allows each of its inline scripts by hash', { skip: !fs.existsSync(BUILT) && 'no built page' }, () => {
+test('the built page carries the policy, and allows each of its inline scripts by hash', { skip: Boolean(!fs.existsSync(BUILT) && 'no built page') }, () => {
   const html = fs.readFileSync(BUILT, 'utf8');
   const policies = [...html.matchAll(/<meta http-equiv="Content-Security-Policy" content="([^"]*)" \/>/g)].map((match) => match[1]);
   assert.equal(policies.length, 1, 'exactly one policy');
@@ -76,7 +76,7 @@ test('the built page carries the policy, and allows each of its inline scripts b
   }
 });
 
-test('in a real window, the built page loads its scripts and nothing is refused', { skip: !fs.existsSync(BUILT) && 'no built page' }, () => {
+test('in a real window, the built page loads its scripts and nothing is refused', { skip: Boolean(!fs.existsSync(BUILT) && 'no built page') }, () => {
   const electronPath = (() => {
     try {
       return require('electron');

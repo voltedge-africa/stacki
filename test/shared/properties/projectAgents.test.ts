@@ -7,7 +7,7 @@
 // Method: call the pure functions with hand-written sources; the YAML reading itself is main's
 // (test/electron/project/agentFiles.test.ts covers it end to end).
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   PROJECT_AGENT_LIMITS,
   agentFieldProblems,

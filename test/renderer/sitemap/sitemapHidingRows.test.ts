@@ -9,7 +9,7 @@
 // views; valid inputs, each refusal, and valid data as it becomes invalid.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import type * as HidingModule from '../../../src/features/sitemap/sitemapHiding.ts';
 import type * as TreeModule from '../../../src/features/sitemap/sitemapTree.ts';
 import type * as AddressModule from '../../../src/features/sitemap/sitemapAddress.ts';

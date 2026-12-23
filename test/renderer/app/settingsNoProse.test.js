@@ -4,7 +4,7 @@
 // catalog parity test): the hint is a labelled, described button that shows at once on focus and is drawn on
 // the body above popups; the Editor settings catalog has no description or intro keys; each tip stays within
 // 30 words; and the screens' sources no longer render the removed intro sentences.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { repoPath } = require('../../helpers/sources.js');

@@ -8,7 +8,7 @@
 // record their calls, and each press is also named by the SDK's path
 // (forwardedShortcutOf) so the two are compared row by row.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { JSDOM } = require('jsdom');
 const load = require('../../helpers/rendererModule');
 

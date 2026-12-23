@@ -1,7 +1,7 @@
 // Goal: real image conversion updates references without losing original assets.
 // Method: encode both formats in isolated projects, inspect decoded size, and
 // exercise name collisions, invalid bytes, symlinks and portable codec packaging.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

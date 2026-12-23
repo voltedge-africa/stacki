@@ -9,7 +9,7 @@
 // boundary (src/ipc/remoteSource.ts) and are answered by the real CSV source service from dist, over a throwaway
 // project on disk with a stand-in node_modules/astro/package.json (no Astro runs: these steps never need it).
 // Toasts are read through the app's own subscription; the undo step through the recorder the host would pass.
-const test = require('node:test');
+import { afterAll, afterEach, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -99,7 +99,7 @@ subscribeErrorToasts(
   () => undefined,
 );
 const projects = [];
-test.after(() => {
+afterAll(() => {
   for (const directory of projects) {
     fs.rmSync(directory, { recursive: true, force: true });
   }
@@ -159,7 +159,7 @@ async function render(element) {
   await act(async () => root.render(element));
   return container;
 }
-test.afterEach(async () => {
+afterEach(async () => {
   for (const root of roots.splice(0)) {
     await act(async () => root.unmount());
   }

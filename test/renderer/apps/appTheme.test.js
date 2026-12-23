@@ -9,7 +9,7 @@
 // kit through the renderer bundler; the page is a jsdom window running the SDK
 // and ui.js as served, whose requests to its parent reach the real dispatcher
 // and whose answers and events come back as message events.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const load = require('../../helpers/rendererModule');

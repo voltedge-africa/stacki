@@ -3,7 +3,7 @@
 // loses an attribute, and never reads the frontmatter's end somewhere else
 // than the compiler does.
 //
-//   node test/electron/parse/parserRobustness.test.js
+//   vp test run test/electron/parse/parserRobustness.test.js
 //
 // Method, three layers over one catalogue of awkward sources:
 //   1. Outcome: each source is expected to open as an editable tree or to
@@ -18,7 +18,7 @@
 // Offsets of located parses are checked too: every attribute's spans slice the
 // text they name, and string values sit between their quotes.
 
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const compiler = require('@astrojs/compiler');
 const { parsePage, serializePageMarked } = require('#dist/electron/parse/astroParser.js');

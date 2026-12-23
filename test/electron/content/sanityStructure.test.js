@@ -1,7 +1,7 @@
 // Goal: collections are listed in the order the site's own Sanity Studio lists them, read from
 // its structure code — the full sidebar, through helper calls, and not from query strings or a
 // narrower editors' list. Method: a project folder with a structure file shaped like a real one.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

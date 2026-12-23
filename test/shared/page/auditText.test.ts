@@ -3,7 +3,7 @@
 // Method: hold `AUDIT_TEXT` equal to the `audits.detail.*`, `audits.fix.*` and `audits.measure.*` keys of the English catalog,
 // key for key; hold every check's title and reason (`AUDIT_CHECKS`) to the English catalog through its reference; and assert
 // that a sentence built with the wrong parameters crashes, since that is a programmer error, not a result.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { formatMessage, type MessageValue } from '#dist/shared/core/i18n/catalog.js';
 import { AUDIT_CHECKS, AUDIT_CHECK_IDS, detailText, labelText, measureText } from '#dist/shared/page/auditFindings.js';

@@ -7,7 +7,7 @@
 // esbuild and mounted in jsdom. Their calls pass the real renderer boundary and are answered by the real CSV source
 // service from dist over a throwaway project on disk, with the collection described as the config reader describes a
 // Stacki CSV source (no Astro runs). The recorder the app's history would get collects the undo steps.
-const test = require('node:test');
+import { afterAll, afterEach, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -105,7 +105,7 @@ subscribeErrorToasts(
   () => undefined,
 );
 const projects = [];
-test.after(() => {
+afterAll(() => {
   for (const directory of projects) {
     fs.rmSync(directory, { recursive: true, force: true });
   }
@@ -147,7 +147,7 @@ const buttonNamed = (name) => [...document.querySelectorAll('button')].find((but
 const read = (projectPath, file) => fs.readFileSync(path.join(projectPath, file), 'utf8');
 
 const roots = [];
-test.afterEach(async () => {
+afterEach(async () => {
   for (const root of roots.splice(0)) {
     await act(async () => root.unmount());
   }

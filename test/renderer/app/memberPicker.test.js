@@ -12,7 +12,7 @@
 // answers from a table (or from promises the test settles by hand, to order replies), and
 // drive it with key events and clicks on real timers. Element identity across renders shows
 // that the list and its rows were kept rather than remounted.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

@@ -6,7 +6,7 @@
 // `CSS.supports` call is exercised in the renderer test through the picker. Each case states the
 // expression the engine would be asked, so a change in how the string is built fails loudly.
 
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { filterBySlot, isWholeSlot, slotAccepts, SLOT_MARK, slotOfMarked, VerdictCache, VALUE_SLOT_LIMITS } from '#dist/shared/properties/valueSlot.js';
 

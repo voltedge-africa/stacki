@@ -1,6 +1,6 @@
 // The selector well's chip colors: one color family per chip, in every state.
 //
-//   node test/renderer/style/selectorChipColor.test.js
+//   vp test run test/renderer/style/selectorChipColor.test.js
 //
 // Goal: a chip's color says what its selector is and where its rule lives, and the
 // pointer never changes that. A class chip (a class, id or attribute in any compound,
@@ -24,7 +24,7 @@
 // selectorSpecificity ranks them, and source order breaks ties. The color family of
 // the winners must be the same with and without hover, green exactly when the rule
 // comes from a component, and absent on a pending chip.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

@@ -5,7 +5,7 @@
 // random corpus; read entries; apply add, update and remove and compare the whole text; then push each
 // bound and each invalid name or value through the edit functions.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   changeEnvFile,
   envEntries,

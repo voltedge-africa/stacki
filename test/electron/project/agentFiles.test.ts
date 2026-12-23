@@ -7,7 +7,7 @@
 // Method: temporary projects on disk and the real module the IPC handlers delegate to
 // (electron/project/agentFiles.ts); every write goes through the document actors as in the app.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -46,7 +46,7 @@ test('discovery lists both CLIs’ definitions and shows each problem inline', (
     '.codex/agents/explorer.toml': 'name = "explorer"\ndescription = "Maps code."\ndeveloper_instructions = """\nExplore.\n"""\n',
     '.codex/agents/bad.toml': 'name = "bad"\n',
   });
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const listing = listAgents(root);
   assert.deepEqual(
     listing.agents.map((agent) => [agent.provider, agent.path, agent.name, agent.problems.map((problem) => problem.kind)]),
@@ -74,7 +74,7 @@ test('YAML aliases cannot expand a definition, and a huge file is read like any 
 
 test('a paired agent is a source and two files; a collision with any agent is refused', (context) => {
   const root = project({ 'package.json': '{}', '.codex/agents/taken.toml': 'name = "taken"\ndescription = "x"\ndeveloper_instructions = "y"\n' });
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const created = saveAgent(root, { fields: FIELDS, mode: 'create', overwrite: [] });
   assert.deepEqual(created, {
     ok: true,
@@ -94,7 +94,7 @@ test('a paired agent is a source and two files; a collision with any agent is re
 
 test('a hand edit of a generated file is detected and overwritten only when asked', (context) => {
   const root = project({ 'package.json': '{}' });
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   assert.equal(saveAgent(root, { fields: FIELDS, mode: 'create', overwrite: [] }).ok, true);
   const codexFile = path.join(root, '.codex/agents/code-reviewer.toml');
   fs.appendFileSync(codexFile, 'model_reasoning_effort = "high"\n');
@@ -114,7 +114,7 @@ test('a hand edit of a generated file is detected and overwritten only when aske
 
 test('deleting moves a definition, or a pair and its source, to the Trash', async (context) => {
   const root = project({ 'package.json': '{}', '.claude/agents/solo.md': '---\nname: solo\ndescription: x\n---\n' });
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   assert.equal(saveAgent(root, { fields: FIELDS, mode: 'create', overwrite: [] }).ok, true);
   const trashed: string[] = [];
   const trash = (file: string): Promise<void> => {

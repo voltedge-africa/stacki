@@ -7,7 +7,7 @@
 // element as the selection, over a stand-in editor that records writes and toasts. Component files are read
 // through the same bridge the app uses, answered from memory, and the rendered style comes through the real canvas
 // query, answered by a stand-in page. Fixtures only.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

@@ -4,7 +4,7 @@
 // menu offers Start only when stopped, Stop and Restart only when there is a server.
 // Method: the pure functions over every state × event pair and over the time around the slow-start bound.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const loadRenderer = require('../../helpers/rendererModule.js');
 
 const { nextServerStatus, serverActions, serverStatusShown, serverStatusShownAtMs, serverTone, SERVER_STATUS_INITIAL, SERVER_STATUS_LIMITS } = loadRenderer(

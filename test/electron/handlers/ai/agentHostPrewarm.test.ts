@@ -8,23 +8,23 @@
 // pressure or with more than two adapters alive), when the app is in the background, and the
 // 4-process limit holds. A failed start falls back to the cold path, and the startup timing
 // log carries durations and one of prewarmed/cold/resumed, never a prompt or a path.
-// Methodology: the real AgentHost against the stand-in adapter process (fakeAdapter.mjs, which
+// Methodology: the real AgentHost against the stand-in adapter process (fakeAdapter.mts, which
 // traces every method it is called with, so `session/new` calls are counted, not inferred);
-// real timers where the 250 ms debounce is cheap to wait out, node:test mock timers where a
+// real timers where the 250 ms debounce is cheap to wait out, Vitest's fake timers where a
 // test must jump 30 minutes; a clock that advances on every read so eviction order is defined.
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { spawn } from 'node:child_process';
-import { test, type TestContext } from 'node:test';
+import { test, vi } from 'vite-plus/test';
 import { AgentHost } from '#dist/electron/handlers/ai/agentHost.js';
 import { ChatStore } from '#dist/electron/handlers/ai/chatStore.js';
 import { AI_LIMITS } from '#dist/shared/properties/ai/aiLimits.js';
 import { parseAiEventsPush } from '#dist/shared/ipc/aiChat.js';
 import type { ChatEvent } from '#dist/shared/properties/ai/chatModel.js';
 
-const FAKE_ADAPTER = path.resolve('test/fixtures/ai/fakeAdapter.mjs');
+const FAKE_ADAPTER = path.resolve('test/fixtures/ai/fakeAdapter.mts');
 
 function temporary(name: string): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), `stacki-prewarm-${name}-`));
@@ -126,9 +126,9 @@ async function settle(label: string, condition: () => boolean): Promise<void> {
   assert.fail(`timed out waiting for ${label}`);
 }
 
-function debugLines(context: TestContext): () => string[] {
-  const spy = context.mock.method(console, 'debug', () => undefined);
-  return () => spy.mock.calls.map((call) => String(call.arguments[0]));
+function debugLines(): () => string[] {
+  const spy = vi.spyOn(console, 'debug').mockImplementation(() => undefined);
+  return () => spy.mock.calls.map((call) => String(call[0]));
 }
 
 async function sendHello(host: AgentHost, store: ChatStore, root: string, agent: 'codex' | 'claude', text = 'hello') {
@@ -141,7 +141,7 @@ async function sendHello(host: AgentHost, store: ChatStore, root: string, agent:
 
 test('a focus starts one process and one empty session, and nothing anyone can see', async (context) => {
   const { host, store, project, count, spawned, events, snapshotCalls } = warmHost();
-  context.after(() => host.stopAll());
+  context.onTestFinished(() => host.stopAll());
   const root = project('site');
   host.prewarm(root, 'codex', 'warm');
   assert.equal(host.prewarmPhase(), 'empty', 'nothing starts before the debounce');
@@ -159,7 +159,7 @@ test('a focus starts one process and one empty session, and nothing anyone can s
 
 test('rapid focus changes are one start, and a focus on a parked session starts nothing', async (context) => {
   const { host, project, count, spawned } = warmHost();
-  context.after(() => host.stopAll());
+  context.onTestFinished(() => host.stopAll());
   const root = project('site');
   for (let focus = 0; focus < 5; focus++) {
     host.prewarm(root, 'codex', 'warm');
@@ -172,9 +172,9 @@ test('rapid focus changes are one start, and a focus on a parked session starts 
 });
 
 test('a message adopts the parked session: no second session/new, and the startup line says prewarmed', async (context) => {
-  const lines = debugLines(context);
+  const lines = debugLines();
   const { host, store, project, count, events } = warmHost();
-  context.after(() => host.stopAll());
+  context.onTestFinished(() => host.stopAll());
   const root = project('site');
   host.prewarm(root, 'codex', 'warm');
   await settle('the parked session', () => host.prewarmPhase() === 'parked');
@@ -192,7 +192,7 @@ test('a message adopts the parked session: no second session/new, and the startu
 
 test('a message sent while the start is still under way waits for it instead of starting a second session', async (context) => {
   const { host, store, project, count, events } = warmHost();
-  context.after(() => host.stopAll());
+  context.onTestFinished(() => host.stopAll());
   const root = project('site');
   host.prewarm(root, 'codex', 'warm');
   await settle('the start to begin', () => host.prewarmPhase() === 'starting');
@@ -202,9 +202,9 @@ test('a message sent while the start is still under way waits for it instead of 
 });
 
 test('without a pre-warm the first message starts the session itself, and the startup line says cold', async (context) => {
-  const lines = debugLines(context);
+  const lines = debugLines();
   const { host, store, project, count, events } = warmHost();
-  context.after(() => host.stopAll());
+  context.onTestFinished(() => host.stopAll());
   const root = project('site');
   await sendHello(host, store, root, 'codex');
   await settle('the end of the turn', () => events().some((event) => event.kind === 'turn-end'));
@@ -221,7 +221,7 @@ test('without a pre-warm the first message starts the session itself, and the st
 
 test('a pre-warmed session takes the remembered settings before the first prompt, like a fresh one', async (context) => {
   const { host, store, project, count, events, methods } = warmHost();
-  context.after(() => host.stopAll());
+  context.onTestFinished(() => host.stopAll());
   const root = project('site');
   host.prewarm(root, 'codex', 'warm');
   await settle('the parked session', () => host.prewarmPhase() === 'parked');
@@ -241,7 +241,7 @@ test('a pre-warmed session takes the remembered settings before the first prompt
 
 test('another agent, another project and a release each discard what was parked', async (context) => {
   const { host, store, project, count } = warmHost();
-  context.after(() => host.stopAll());
+  context.onTestFinished(() => host.stopAll());
   const site = project('site');
   const other = project('other');
   host.prewarm(site, 'codex', 'warm');
@@ -269,9 +269,9 @@ test('another agent, another project and a release each discard what was parked'
 test('a failed start is silent and the first message starts the agent as usual', async (context) => {
   const marker = path.join(temporary('fail'), 'fail');
   fs.writeFileSync(marker, '');
-  const lines = debugLines(context);
+  const lines = debugLines();
   const { host, store, project, count, events } = warmHost({ adapterEnvironment: { FAKE_NEW_FAILS_FILE: marker } });
-  context.after(() => host.stopAll());
+  context.onTestFinished(() => host.stopAll());
   const root = project('site');
   host.prewarm(root, 'codex', 'warm');
   await settle('the failed start', () => count('session/new') === 1);
@@ -286,20 +286,20 @@ test('a failed start is silent and the first message starts the agent as usual',
 });
 
 test('no start when the app is in the background, the agent is not installed, or the project is not trusted', async (context) => {
-  const lines = debugLines(context);
+  const lines = debugLines();
   let foreground = false;
   const background = warmHost({ foreground: () => foreground });
-  context.after(() => background.host.stopAll());
+  context.onTestFinished(() => background.host.stopAll());
   const root = background.project('site');
   background.host.prewarm(root, 'codex', 'warm');
   await new Promise((resolve) => setTimeout(resolve, AI_LIMITS.prewarmDebounceMs + 100));
   assert.equal(background.spawned.length, 0, 'hidden app');
   foreground = true;
   const missing = warmHost({ installed: false });
-  context.after(() => missing.host.stopAll());
+  context.onTestFinished(() => missing.host.stopAll());
   missing.host.prewarm(missing.project('site'), 'codex', 'warm');
   const untrusted = warmHost();
-  context.after(() => untrusted.host.stopAll());
+  context.onTestFinished(() => untrusted.host.stopAll());
   untrusted.host.prewarm(fs.realpathSync(temporary('untrusted')), 'codex', 'warm');
   await new Promise((resolve) => setTimeout(resolve, AI_LIMITS.prewarmDebounceMs + 100));
   assert.equal(missing.spawned.length, 0, 'not installed');
@@ -310,7 +310,7 @@ test('no start when the app is in the background, the agent is not installed, or
 
 test('the process limit holds: starting early never goes past four, and a new process evicts the one used longest ago', async (context) => {
   const { host, store, project, spawned, count, events } = warmHost();
-  context.after(() => host.stopAll());
+  context.onTestFinished(() => host.stopAll());
   const roots = ['a', 'b', 'c', 'd', 'e'].map((name) => project(name));
   for (const root of roots.slice(0, 4)) {
     host.prewarm(root, 'codex', 'warm');
@@ -336,51 +336,51 @@ test('the process limit holds: starting early never goes past four, and a new pr
 });
 
 test('an idle adapter stays 30 minutes, and its parked session leaves with it', async (context) => {
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const { host, project, count } = warmHost();
-  context.after(() => host.stopAll());
+  context.onTestFinished(() => host.stopAll());
   const root = project('site');
   host.prewarm(root, 'codex', 'warm');
-  context.mock.timers.tick(AI_LIMITS.prewarmDebounceMs);
+  vi.advanceTimersByTime(AI_LIMITS.prewarmDebounceMs);
   await settle('the parked session', () => host.prewarmPhase() === 'parked');
   assert.equal(AI_LIMITS.idleMsMax, 30 * 60 * 1000);
-  context.mock.timers.tick(AI_LIMITS.idleMsMax - 1);
+  vi.advanceTimersByTime(AI_LIMITS.idleMsMax - 1);
   assert.equal(host.prewarmPhase(), 'parked', 'one millisecond before the limit');
   assert.equal(alive(host, root), true);
-  context.mock.timers.tick(1);
+  vi.advanceTimersByTime(1);
   assert.equal(host.prewarmPhase(), 'empty', 'discarded with its process');
   assert.equal(alive(host, root), false);
   assert.equal(count('session/new'), 1);
 });
 
 test('under memory pressure an idle adapter leaves after the shorter time', async (context) => {
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const { host, project } = warmHost({ freeMemoryRatio: () => AI_LIMITS.memoryFreeRatioMin / 2 });
-  context.after(() => host.stopAll());
+  context.onTestFinished(() => host.stopAll());
   const root = project('site');
   host.prewarm(root, 'codex', 'warm');
-  context.mock.timers.tick(AI_LIMITS.prewarmDebounceMs);
+  vi.advanceTimersByTime(AI_LIMITS.prewarmDebounceMs);
   await settle('the parked session', () => host.prewarmPhase() === 'parked');
-  context.mock.timers.tick(AI_LIMITS.idleMsCrowded - 1);
+  vi.advanceTimersByTime(AI_LIMITS.idleMsCrowded - 1);
   assert.equal(host.prewarmPhase(), 'parked');
-  context.mock.timers.tick(1);
+  vi.advanceTimersByTime(1);
   assert.equal(host.prewarmPhase(), 'empty');
 });
 
 test('with more than two adapters alive the idle ones leave after the shorter time', async (context) => {
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const { host, project, spawned } = warmHost();
-  context.after(() => host.stopAll());
+  context.onTestFinished(() => host.stopAll());
   const roots = ['a', 'b', 'c'].map((name) => project(name));
   for (const root of roots) {
     host.prewarm(root, 'codex', 'warm');
-    context.mock.timers.tick(AI_LIMITS.prewarmDebounceMs);
+    vi.advanceTimersByTime(AI_LIMITS.prewarmDebounceMs);
     await settle('a start', () => host.prewarmPhase() === 'parked' && spawned.at(-1) === root);
   }
   const isAlive = (root: string): boolean => alive(host, root);
   assert.deepEqual(roots.map(isAlive), [true, true, true]);
-  context.mock.timers.tick(AI_LIMITS.idleMsCrowded - 1);
+  vi.advanceTimersByTime(AI_LIMITS.idleMsCrowded - 1);
   assert.equal(roots.some(isAlive), true, 'not yet');
-  context.mock.timers.tick(AI_LIMITS.idleMsCrowded);
+  vi.advanceTimersByTime(AI_LIMITS.idleMsCrowded);
   assert.deepEqual(roots.map(isAlive), [false, false, false], 'well before thirty minutes');
 });

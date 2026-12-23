@@ -12,7 +12,7 @@
 // straight to the final state, with placeholders allowed only before it. No pointer, no
 // timing thresholds; the fixture is in memory.
 
-const test = require('node:test');
+import { test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { mountStylePanel, recordFrames, directFailure, fieldRow } = require('../../helpers/stylePanelHarness.js');
 const loadRenderer = require('../../helpers/rendererModule.js');
@@ -97,7 +97,7 @@ const ROUTE = ['n2', 'n1', 'n2', 'n3', 'n4', 'n2', 'n4', 'n3', 'n1'];
 for (const order of ['fifo', 'reverse', 'shuffle']) {
   test(`every switch paints straight to its final state (${order})`, async (context) => {
     const panel = await mountStylePanel(FIXTURE);
-    context.after(() => panel.unmount());
+    context.onTestFinished(() => panel.unmount());
     const seen = new Set();
     for (const [step, id] of ROUTE.entries()) {
       const frames = await switchTo(panel, id, { order, seed: 11 + step });
@@ -122,7 +122,7 @@ for (const order of ['fifo', 'reverse', 'shuffle']) {
 
 test('an element whose source classes are unreadable shows a placeholder, never the previous chips', async (context) => {
   const panel = await mountStylePanel(FIXTURE);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await switchTo(panel, 'n4', { order: 'fifo', seed: 1 });
   const frames = await switchTo(panel, 'n3', { order: 'fifo', seed: 1 });
   const previous = JSON.stringify(frames[0].chips);
@@ -257,7 +257,7 @@ for (const timing of ['at once', 'late', 'after its deadline', 'never']) {
   ]) {
     test(`connected rows never show a plain editor (${pageOnly ? 'page-only rules' : 'own rules'}, canvas answers ${timing})`, async (context) => {
       const panel = await mountStylePanel({ ...CONNECTED, selectedId: first });
-      context.after(() => panel.unmount());
+      context.onTestFinished(() => panel.unmount());
       // A rule only the page can match is unknowable without the canvas: when it never
       // answers, the source's answer (no rule) is the truth there is.
       const knowable = !pageOnly || timing === 'at once' || timing === 'late';

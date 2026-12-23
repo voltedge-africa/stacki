@@ -3,7 +3,7 @@
 // because the frame was still waiting: it never cleared.
 // Method: the real PageLoadLine and its store, bundled with esbuild, are mounted in jsdom. The line's own
 // window timers are replaced by a manual queue, so its bound is run by hand with no waiting.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -50,7 +50,7 @@ test('a page that never answers clears the line, and the next switch raises it a
   const { createRoot } = require('react-dom/client');
   const line = require(path.join(directory, 'line.js'));
   const root = createRoot(document.getElementById('root'));
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     dom.window.close();
   });

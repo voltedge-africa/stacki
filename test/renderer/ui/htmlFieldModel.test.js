@@ -3,7 +3,7 @@
 // could act (scripts, frames, handlers) or that the editor would drop.
 // Method: the projection runs in a JSDOM document over known-good and known-bad fragments,
 // and the editable HTML is compared with what went in.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const { buildSync } = require('esbuild');

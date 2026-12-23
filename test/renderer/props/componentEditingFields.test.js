@@ -1,11 +1,11 @@
 // Goal: the Properties panel's two editing switches and the rich text Content field behave as specified: rich text
 // is offered only where the component qualifies, a switch reports the change it asks for, rich content opens the
 // editor in a dialog from a button, and content the editor cannot give back shows as code with the toggle locked.
-//   node test/renderer/props/componentEditingFields.test.js
+//   vp test run test/renderer/props/componentEditingFields.test.js
 // Method: bundle the real components with esbuild, draw them with React in JSDOM, click them, and read the DOM and
 // the calls they make. No project is read.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');

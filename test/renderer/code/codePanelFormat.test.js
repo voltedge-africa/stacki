@@ -5,7 +5,7 @@
 // Method: the real CodePanel bundled with esbuild and mounted in jsdom inside an owner that keeps the source in state,
 // as the shell does, over a fake `window.avb` whose replies go through the real boundary parsers. Keys and right
 // clicks go to the editor's content as a person's would; the test waits for what it reads.
-const test = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -72,7 +72,7 @@ const { act } = React;
 const { createRoot } = require('react-dom/client');
 
 let modules;
-test.before(async () => {
+beforeAll(async () => {
   const outfile = repoPath('node_modules/.stacki-test/code-panel-format.cjs');
   fs.mkdirSync(path.dirname(outfile), { recursive: true });
   await esbuild.build({
@@ -116,7 +116,7 @@ async function mount(context, options) {
     });
   }
   await act(async () => root.render(React.createElement(Owner)));
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     host.remove();
   });

@@ -10,7 +10,7 @@
 // reached the watcher and the burst is over, and nothing was sent. Arming is shown the same way: probe files the
 // watcher ignores are written until it is seen receiving them. Every wait is bounded (waitFor.js).
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -26,7 +26,7 @@ interface Delivered {
   readonly name: string | undefined;
 }
 
-function project(context: { after: (run: () => void) => void }, files: Readonly<Record<string, string>> = {}) {
+function project(context: { onTestFinished: (run: () => void) => void }, files: Readonly<Record<string, string>> = {}) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-restart-watch-')));
   fs.writeFileSync(path.join(root, 'astro.config.mjs'), 'export default {};\n');
   for (const [name, text] of Object.entries(files)) {
@@ -60,7 +60,7 @@ function project(context: { after: (run: () => void) => void }, files: Readonly<
   // An outside observer of the project folder, for what happens after the watcher itself is closed.
   const observed: (string | undefined)[] = [];
   const observer = watchFolder(root, (name) => observed.push(name));
-  context.after(() => {
+  context.onTestFinished(() => {
     watch.close();
     observer.close();
     fs.rmSync(root, { recursive: true, force: true });

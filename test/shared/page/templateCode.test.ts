@@ -7,7 +7,7 @@
 // Method: parse fixture pages with the shipping Astro parser (with offsets), take each loop's source and each
 // expression's text from the model as the Navigator does, and read them; every span is checked against the file's
 // own text at the node's offset. Then the bounds, garbage text and the cache, straight against the reader.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { parsePage } from '#dist/electron/parse/astroParser.js';
 import type { ParserNode } from '#dist/electron/parse/astroParserTypes.js';

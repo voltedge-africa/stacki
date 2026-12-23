@@ -7,7 +7,7 @@
 // reference to a file that does not move, an unresolvable specifier, a folder
 // that moves only in part, and a regular expression over a moved folder.
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, it } from 'vite-plus/test';
 import { applyEdits, planStep, resolvePath, type StepPlan } from '../../../scripts/move/moveSourcesPlan.mts';
 import { nameProblem, parseManifest } from '../../../scripts/move/moveSources.mts';
 

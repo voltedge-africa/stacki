@@ -3,10 +3,10 @@
 // that cannot find the words (a save rebuilding the catalog, an empty selection while the page is re-read) keeps it.
 // Second, a prop's HTML is matched by position in the live page, where the canvas markers leave a component's template
 // whitespace as text nodes of its own beside the words (markup parsed from a string joins them, which hid this).
-//   node test/electron/preload/frameTextPick.test.js
+//   vp test run test/electron/preload/frameTextPick.test.js
 // Method: the pick is a pure state machine, driven with plain objects. The matcher runs in jsdom over text nodes built
 // one by one, as the page holds them after its markers are removed.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { JSDOM } = require('jsdom');

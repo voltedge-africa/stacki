@@ -11,7 +11,7 @@
 // carries. The pure helpers are called directly; the data picker's group mark is read from its source.
 
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');

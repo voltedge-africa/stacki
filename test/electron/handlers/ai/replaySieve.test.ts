@@ -9,7 +9,7 @@
 // held turn, an unfinished compaction, a new turn whose answer repeats a held one, an event outside a turn, a turn left
 // open at `finish`, a mark of the wrong types.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { ReplaySieve, heldTurns } from '#dist/electron/handlers/ai/replaySieve.js';
 import { parseSessionSeen } from '#dist/electron/handlers/ai/chatStore.js';
 import { type ChatEvent, type TurnId, toTurnId } from '#dist/shared/properties/ai/chatModel.js';

@@ -14,7 +14,7 @@
 // document and must color a late line, then recolor after an edit at the top,
 // without a block over the bound.
 
-const { test, before } = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule.js');
@@ -63,7 +63,7 @@ function countLines(text) {
 let highlight;
 let astro;
 let slices;
-before(() => {
+beforeAll(() => {
   highlight = loadRenderer('src/ui/codeHighlight.ts');
   astro = loadRenderer('src/ui/astroHighlight.ts');
   slices = loadRenderer('src/ui/codeSlices.ts');

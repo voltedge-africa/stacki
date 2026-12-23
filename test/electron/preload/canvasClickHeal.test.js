@@ -9,7 +9,7 @@
 // with the parent's postMessage captured and elementFromPoint pointed at the
 // element under test (jsdom lays nothing out). Assertions read only what the
 // frame posts, the same messages the editor parses.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const Module = require('node:module');
 const { createHash } = require('node:crypto');

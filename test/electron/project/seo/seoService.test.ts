@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { SeoService, type SeoHost } from '#dist/electron/project/seo/seoService.js';
 import type { SeoChanged, SeoResult, SeoState } from '#dist/shared/properties/seo/seoContract.js';
 import { parseSeoState, parseSitemapDetection } from '#dist/shared/properties/seo/seoContract.js';

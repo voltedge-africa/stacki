@@ -4,7 +4,7 @@
 // Method: open a real canvas text session in JSDOM over rendered markup with a catalog target that carries `breaks`
 // (or not), press keys on the editing element, and read the words and the messages the frame posts. JSDOM lays
 // nothing out; the editor's own text model is what is checked.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');

@@ -8,7 +8,7 @@
 // on a delete, and the canvas announces a rendering, which is the signal the panel re-asks on.
 // The rule is written `:last-child` here: jsdom's selector engine answers `:where(:last-child)` from a
 // cache that a removal does not clear, so the owner's `:where` form is checked in Chromium by hand.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { mountStylePanel, press } = require('../../helpers/stylePanelHarness.js');
 
@@ -51,7 +51,7 @@ async function deleteParagraph(panel) {
 
 test('the :last-child chip appears after the sibling is deleted, without reselecting', async (context) => {
   const panel = await mountStylePanel(FIXTURE);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   counter += 1;
   panel.rerender({ project: { path: `/fixture-refresh-${counter}` } });
   await panel.settle();
@@ -64,7 +64,7 @@ test('the :last-child chip appears after the sibling is deleted, without reselec
 
 test('the chip list is never empty between the two states', async (context) => {
   const panel = await mountStylePanel(FIXTURE);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   counter += 1;
   panel.rerender({ project: { path: `/fixture-refresh-${counter}` } });
   await panel.settle();
@@ -78,7 +78,7 @@ test('the chip list is never empty between the two states', async (context) => {
 
 test('the selector the person picked survives the recompute', async (context) => {
   const panel = await mountStylePanel(FIXTURE);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   counter += 1;
   panel.rerender({ project: { path: `/fixture-refresh-${counter}` } });
   await panel.settle();

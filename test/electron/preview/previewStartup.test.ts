@@ -1,7 +1,7 @@
 // Goal: first-open readiness requires HTTP, and only failed preview navigations
 // trigger recovery. Exercise real sockets and the native event adapter with a fake host.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { EventEmitter } from 'node:events';
 import { createServer } from 'node:http';
 import { portAnswers, previewPort, serverResponds } from '#dist/electron/preview/devServerChecks.js';

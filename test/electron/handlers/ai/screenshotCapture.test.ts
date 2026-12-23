@@ -7,7 +7,7 @@
 // test chooses, and a scan of the compiled module's imports.
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   captureScreenshot,
   cssRectToWindow,

@@ -9,7 +9,7 @@
 // component's arrangement round-trips and its default is never stored; an edit to a scope reaches every frame in it,
 // those with values of their own too, and frames that differ are told apart from frames that agree.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   CANVAS_LIMITS,
   EMPTY_CANVAS_FILE,

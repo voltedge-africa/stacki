@@ -9,7 +9,7 @@
 // Method: the reader, the writer, the editor's HTML projection and the image model
 // are bundled and run in a JSDOM document. An "edit" changes the DOM as the editor
 // would; the result is compared byte for byte, over valid and invalid input.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

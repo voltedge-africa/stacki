@@ -6,7 +6,7 @@
 // text), each read through the same entry point the project scan uses; the answer is checked
 // for the key under test and for the keys that must stay unset.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { readConfigText, settingOf } from '#dist/shared/properties/astroConfigText.js';
 import { sourceDirectoryFromConfig } from '#dist/shared/properties/astroSourceDirectory.js';
 

@@ -2,7 +2,7 @@
 // first batch, never says rows are hidden, searches every option and lets the keys reach the last one.
 // Method: Dropdown.tsx is bundled and rendered in JSDOM with 5,000 options and an IntersectionObserver that never
 // fires, so only the first batch is drawn unless a search or the highlight asks for more.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

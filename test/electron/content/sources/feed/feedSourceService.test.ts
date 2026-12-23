@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { test } from 'node:test';
+import { afterAll, test } from 'vite-plus/test';
 import { readContentConfig, stopAllServices } from '#dist/electron/content/contentConfig.js';
 import { parseContentConfig } from '#dist/electron/app/mainValidation.js';
 import { astroRemoteService } from '#dist/electron/content/astroRemoteService.js';
@@ -27,7 +27,8 @@ import { startTestServer, testFetch, PUBLIC_IPV4 } from '../../../../helpers/saf
 const ROOT = process.cwd();
 const STUDIO_MODULES = path.join(ROOT, 'studio/node_modules');
 const REAL = ['astro', 'rolldown'].every((name) => fs.existsSync(path.join(STUDIO_MODULES, name, 'package.json')));
-const realOnly = REAL ? {} : { skip: 'studio/node_modules has no astro and rolldown (run npm --prefix studio ci)' };
+// Skipped when it cannot run: studio/node_modules has no astro and rolldown (run npm --prefix studio ci).
+const realOnly = REAL ? {} : { skip: true };
 
 const CONFIG = `import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
@@ -56,7 +57,7 @@ const PAGE = (port: number) => `<!doctype html><html><head><title>News</title>
 <link rel="stylesheet" href="/site.css"></head><body>Hi</body></html>`;
 
 const projects: string[] = [];
-test.after(() => {
+afterAll(() => {
   stopAllServices();
   for (const directory of projects) {
     fs.rmSync(directory, { recursive: true, force: true });
@@ -113,7 +114,7 @@ async function refusal(run: () => Promise<unknown>): Promise<string> {
 }
 
 // The local "internet": a feed, a page that names feeds, a page that names none, a redirect, and the bad replies.
-async function internet(context: { after: (run: () => void | Promise<void>) => void }) {
+async function internet(context: { onTestFinished: (run: () => void | Promise<void>) => void }) {
   let titles: readonly string[] = ['One', 'Two', 'Three'];
   let down = false;
   const server = await startTestServer(context, (request, response) => {

@@ -6,7 +6,7 @@
 // pinned message. Entry counts and title lengths are bounded only by the
 // platform, so those bounds are pinned and large scans are accepted.
 
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { parseScanResult } from '#dist/shared/properties/projectScan.js';
 import { LIMITS, PLATFORM_LIMITS } from '#dist/shared/core/limits.js';

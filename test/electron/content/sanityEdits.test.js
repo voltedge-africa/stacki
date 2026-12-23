@@ -2,7 +2,7 @@
 // draft, or a never-published draft discarded), and a move writes one rank between the new
 // neighbours to the moved document's published and draft versions. Method: a stubbed fetch plays
 // Sanity's query, actions and mutate endpoints; each request's body is checked exactly.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { sanityAct, sanityCreateDraft, sanityDelete, sanityMove } = require('#dist/electron/content/sanityEdits.js');
 

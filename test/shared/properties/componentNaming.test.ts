@@ -2,7 +2,7 @@
 // folders, CLI): words joined in the project's style, separators of every kind dropped, accents flattened, and anything that cannot be
 // part of a name reported by character rather than silently lost.
 // Method: a table of typed inputs against the expected PascalCase and dashed results, then the style detectors and the file-name check.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import {
   detectFolderStyle,

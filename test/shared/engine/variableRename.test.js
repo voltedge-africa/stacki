@@ -9,7 +9,7 @@
 // counts the writes and the undo inverses. Every refusal is pinned by its message.
 
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const load = require('../../helpers/rendererModule');
 const { parsePage } = require('#dist/electron/parse/astroParser.js');
 

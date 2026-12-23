@@ -9,7 +9,7 @@
 // code, and the bounds. `labelParts` is checked for paired, unpaired and
 // empty backticks.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { COMMENT_LABEL_LIMITS, commentLabel, labelParts, labelPlainText } from '#dist/shared/page/commentLabel.js';
 
 // The span is the contract the rename relies on: always check it.

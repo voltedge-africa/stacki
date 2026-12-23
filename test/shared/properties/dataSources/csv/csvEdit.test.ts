@@ -7,7 +7,7 @@
 // exact expected text; then a seeded model test applies random edit sequences to random files and
 // checks the result against a plain array-of-arrays model and the line-level diff bound.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { editCsv, type CsvEdit } from '#dist/shared/properties/dataSources/csv/csvEdit.js';
 import { parseCsv } from '#dist/shared/properties/dataSources/csv/csvParse.js';
 import { writeCsv, newCsvText } from '#dist/shared/properties/dataSources/csv/csvWrite.js';

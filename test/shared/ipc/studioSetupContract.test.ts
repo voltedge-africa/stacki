@@ -1,7 +1,7 @@
 // Verify setup boundaries accept every declared result and reject malformed
 // values before UI code can use them or installation can begin.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { BOUNDARY_LIMITS } from '#dist/shared/core/boundary.js';
 import { parseIpcPayload } from '#dist/shared/ipc/ipcPayloads.js';
 import { parseStudioStatus, parseStudioInstallResult, parseStudioAuthResult } from '#dist/shared/ipc/studioSetup.js';

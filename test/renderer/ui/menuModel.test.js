@@ -5,7 +5,7 @@
 // negative space (an empty menu, every row disabled, a digit nobody owns, modified keys,
 // duplicate ids, a menu taller than the window), and where a long menu scrolls to show a row.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const load = require('../../helpers/rendererModule');
 const { assertMenuEntries, decideKey, initialIndex, placeMenu, revealScrollTop, stepIndex, indexOfNumberKey, indexOfAccelerator } = load('src/ui/menuModel.ts');
 

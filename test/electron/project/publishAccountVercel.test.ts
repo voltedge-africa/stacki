@@ -4,7 +4,7 @@
 // Method: drive the real session manager with a fake CLI (a Node child that prints what the CLI
 // prints) through the injected launcher. Nothing is downloaded and no account is touched.
 import assert from 'node:assert/strict';
-import test, { type TestContext } from 'node:test';
+import { test, type TestContext } from 'vite-plus/test';
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { once } from 'node:events';
 import path from 'node:path';
@@ -32,7 +32,7 @@ function fakeCLI(context: TestContext, options: { readonly installed: boolean; r
     },
     () => installed,
   );
-  context.after(() => {
+  context.onTestFinished(() => {
     account.request(root, { ...request, action: 'cancel' });
     for (const child of children) {
       child.kill('SIGKILL');

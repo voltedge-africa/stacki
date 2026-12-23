@@ -9,7 +9,7 @@
 // Method: bundle the real panel and settings components with esbuild, mount them
 // in jsdom over a fake `window.avb` that keeps the project's files and the
 // settings file in memory, and click through as a person would.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

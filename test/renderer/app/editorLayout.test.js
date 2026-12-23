@@ -5,7 +5,7 @@
 // and a 320px Style panel), with each side of both thresholds, with the user's resized panel
 // widths, with a window dragged back and forth across the threshold, and with invalid widths.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');

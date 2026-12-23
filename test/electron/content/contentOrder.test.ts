@@ -9,7 +9,7 @@
 // as astroContent.test.js does, and the files are read back after each move; the edit contract's
 // parser is fed a good move and the bad shapes it must refuse.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { afterAll, test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -19,7 +19,7 @@ import { parseAstroRemoteEdit } from '#dist/shared/properties/astroContent.js';
 import type { ContentCollection } from '#dist/electron/content/contentEntries.js';
 
 const roots: string[] = [];
-test.after(() => {
+afterAll(() => {
   for (const root of roots) {
     fs.rmSync(root, { recursive: true, force: true });
   }

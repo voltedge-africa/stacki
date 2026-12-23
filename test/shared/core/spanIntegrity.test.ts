@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { parseAttrs, parsePage } from '#dist/electron/parse/astroParser.js';
 import { LIMITS, PLATFORM_LIMITS } from '#dist/shared/core/limits.js';
 import { parsePageResult, type PageNode } from '#dist/shared/page/pageNode.js';

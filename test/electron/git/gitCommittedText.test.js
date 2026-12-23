@@ -6,7 +6,7 @@
 // Method: real git in temporary repositories, run through the reader main uses (electron/git/gitCommittedText.ts), each
 // answer passed through the wire parser (shared/ipc/fileExplorer.ts) as the renderer receives it. The size bound and
 // malformed git output are checked on hand-written ls-tree records, and the parser on known-good and known-bad shapes.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -23,7 +23,7 @@ const run = (cwd, ...args) => execFileSync('git', args, { cwd, env: environment,
 
 function temporary(context) {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-committed-'));
-  context.after(() => fs.rmSync(folder, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(folder, { recursive: true, force: true }));
   return folder;
 }
 function write(root, file, text) {
@@ -117,13 +117,17 @@ test('the byte-order mark is left out, as the editor leaves it out, and line end
   assert.deepEqual(await answerFor(root, 'windows.txt'), { kind: 'text', text: 'one\r\ntwo\r\n' });
 });
 
-test('a name holding pathspec characters is read literally', { skip: process.platform === 'win32' && 'Windows names cannot hold *' }, async (context) => {
-  const root = repository(context);
-  write(root, 'a*.txt', 'star\n');
-  write(root, 'ab.txt', 'plain\n');
-  commitAll(root, 'start');
-  assert.deepEqual(await answerFor(root, 'a*.txt'), { kind: 'text', text: 'star\n' });
-});
+test(
+  'a name holding pathspec characters is read literally',
+  { skip: Boolean(process.platform === 'win32' && 'Windows names cannot hold *') },
+  async (context) => {
+    const root = repository(context);
+    write(root, 'a*.txt', 'star\n');
+    write(root, 'ab.txt', 'plain\n');
+    commitAll(root, 'start');
+    assert.deepEqual(await answerFor(root, 'a*.txt'), { kind: 'text', text: 'star\n' });
+  },
+);
 
 test('ls-tree records: a file past the text bound, a link, a tree and another path are refused; bad output throws', () => {
   const limit = FILE_EXPLORER_LIMITS.textBytesMax;

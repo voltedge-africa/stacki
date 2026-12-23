@@ -3,7 +3,7 @@
 // shapes: unknown key, wrong type, bad identifier, token-looking account, URL that is not an origin, out-of-bounds hooks, missing required.
 // Also pins that no key of the file is credential-shaped.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { PUBLISH_FILE } from '#dist/shared/properties/cli/files/publishFile.js';
 import { refusalOfSource, serializeDocument } from '#dist/shared/properties/cli/stackiFiles.js';
 import { checkValue } from '#dist/shared/properties/cli/stackiSchema.js';

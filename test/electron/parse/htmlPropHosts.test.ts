@@ -8,7 +8,7 @@
 // fragments inside a host, nested hosts, several uses, renamed props, dynamic tags, printed text, an unreadable
 // template, and the bounds.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { combinedContentModel, hostContentModel, HOST_ANCESTRY_MAX, PHRASING_HOSTS } from '#dist/shared/page/htmlContentModel.js';
 import { inlineHtmlPropsOf } from '#dist/electron/parse/htmlPropHosts.js';
 

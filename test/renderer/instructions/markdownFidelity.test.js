@@ -10,7 +10,7 @@
 // panel's pure modules with esbuild and run them in a JSDOM document, as the
 // existing rich text test does. An "edit" changes the DOM as the editor would,
 // passes it through the projection HtmlField emits, and writes it back.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

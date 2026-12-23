@@ -5,7 +5,7 @@
 // certain (a missing neighbour, a gap of two, siblings out of order, an index past the end, a
 // root path) claims nothing rather than a wrong box.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');
 const regions = loadRenderer('electron/preload/frameRegions.ts');

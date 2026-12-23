@@ -3,7 +3,7 @@
 // selection, a drop never lands in `.git` or inside itself, and the editor's unsaved text is never replaced or closed
 // without the settler's answer.
 // Method: the real modules bundled by the app's bundler (test/helpers/rendererModule.js), driven with plain values.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule.js');
 

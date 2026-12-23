@@ -8,7 +8,7 @@
 // findings with file:line and Open Audits; a build that failed for another reason gets no such toast.
 // Method: bundle the real modules with esbuild and mount the real AuditsSettings in jsdom over a FAKE main that answers
 // the lint-audits channels with contract-shaped values and records every call. No tool, browser or project is touched.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

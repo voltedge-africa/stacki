@@ -11,7 +11,7 @@
 // input, deep nesting, broken entities). A compact notation (`show`) writes a
 // tree as text so each expectation reads as one line.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const load = require('../../helpers/rendererModule');
 const { RICH_PREVIEW_LIMITS, hasRichMarkup, richPreviewOf } = load('src/ui/richPreview/richPreviewModel.ts');
 const { decodeEntities, previewTokens } = load('src/ui/richPreview/richPreviewTokens.ts');

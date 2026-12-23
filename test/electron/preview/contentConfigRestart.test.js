@@ -11,7 +11,7 @@
 // started with the config, one whose project still has none, the stale one
 // (restarted, then never again), and a restart that comes back elsewhere.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -21,7 +21,7 @@ const URL = 'http://127.0.0.1:48781';
 
 function project(context, { withConfig }) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-content-restart-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'src'), { recursive: true });
   if (withConfig) {
     addConfig(root);

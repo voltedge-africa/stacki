@@ -14,7 +14,7 @@
 // through esbuild, mount it in jsdom with a fake bridge that records metadata
 // writes (and can fail the next one), drive it with clicks, typing and form
 // submits, and read each write back with the shared parser.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { assertSameElement } = require('../../helpers/domIdentity.js');
 const path = require('node:path');

@@ -5,7 +5,7 @@
 // Method: the host's saver (src/features/preview/canvasRichSave.ts) over pages the test hands it, with a wait the test
 // steps, so each timing is forced rather than hoped for; and the formatter both apps build (canvasTextFormat.ts) over
 // a parsed page in JSDOM.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');

@@ -2,7 +2,7 @@
 // inspector mounted, and never let a stale read replace the edited model.
 // Method: render the real App in jsdom over a bridge whose disk replies are
 // held on deferreds; saves record their payload and answer like main does.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

@@ -11,7 +11,7 @@
 // own parser, matcher and chip list (chipsFor) for the user's `p.cta_lede.text-style-large`,
 // with the tag styled and unstyled, nested `&` rules and `:where()`, and bySpecificity
 // and wellOrder are checked on their own for ties, invalid input and bounds.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

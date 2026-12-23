@@ -8,7 +8,7 @@
 // on packaged, development and Linux-launcher argument lists, switches and its own bound. Nothing touches a
 // real project: every folder is made under the system's temporary folder and removed after.
 import assert from 'node:assert/strict';
-import { after, test } from 'node:test';
+import { afterAll, test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -19,7 +19,7 @@ import { BOUNDARY_LIMITS } from '#dist/shared/core/boundary.js';
 
 // The real path: macOS puts the temporary folder behind a link (/var → /private/var).
 const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-folder-open-')));
-after(() => fs.rmSync(root, { recursive: true, force: true }));
+afterAll(() => fs.rmSync(root, { recursive: true, force: true }));
 
 const folder = path.join(root, 'site');
 fs.mkdirSync(folder);

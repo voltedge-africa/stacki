@@ -6,7 +6,7 @@
 // an HTML comment.
 // Method: the real cssRegions.ts (bundled as the app bundles it) splits fixture texts; the
 // regions found, their CSS, whether they parse, and the file rebuilt from them are compared.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule.js');
 

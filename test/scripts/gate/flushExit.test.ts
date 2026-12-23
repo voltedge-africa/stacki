@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { drainStreams, FLUSH_LIMITS, type FlushStream } from '#dist/scripts/gate/flushExit.js';
 
 function heldStream(): { readonly stream: FlushStream; readonly release: () => void } {

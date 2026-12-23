@@ -8,7 +8,7 @@
 // src/consts.ts, src/sitemap.settings.json), driven through the same service Desktop and Studio call, with the
 // whole folder compared before and after; the list editor is also held directly against tricky list layouts.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { SeoService } from '#dist/electron/project/seo/seoService.js';
 import { editHideList, entryFor } from '#dist/electron/project/seo/sitemapHideList.js';
 import type { IntegrationView, SeoChanged, SeoResult } from '#dist/shared/properties/seo/seoContract.js';

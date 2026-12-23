@@ -1,6 +1,6 @@
 // A side label of the spacing box toggles its editor, however fast it is pressed.
 //
-//   node test/renderer/style/spacingToggle.test.js
+//   vp test run test/renderer/style/spacingToggle.test.js
 //
 // Goal: an odd number of presses on a side's label leaves its editor open and an even number
 // leaves it shut, at a person's pace and at a quick double or triple press. The soak's rapid
@@ -17,7 +17,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { repoPath, stubSources } = require('../../helpers/sources.js');
 
@@ -123,7 +123,7 @@ for (const [gapName, gapMs] of [
 ]) {
   test(`${gapName} presses on a side label leave its editor open after an odd count and shut after an even one`, async (context) => {
     const box = await mountBox();
-    context.after(box.unmount);
+    context.onTestFinished(box.unmount);
     for (let presses = 1; presses <= 6; presses += 1) {
       box.press();
       await wait(gapMs);
@@ -147,7 +147,7 @@ for (const [gapName, gapMs] of [
 
 test('a draft is written once when a new opening replaces an editor still closing', async (context) => {
   const box = await mountBox();
-  context.after(box.unmount);
+  context.onTestFinished(box.unmount);
   box.press();
   await wait(SETTLE_MS);
   const input = box.field();

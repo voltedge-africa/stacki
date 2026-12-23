@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { judgeTestTiming, measureTestTiming, scanTestTiming, TEST_TIMING_ALLOWLIST, TEST_TIMING_LIMITS } from '#dist/scripts/gate/testTimingScan.js';
 import type { TestTimingFinding } from '#dist/scripts/gate/testTimingScan.js';
 import { repositoryRoot } from '#dist/scripts/lib/repoRoot.js';

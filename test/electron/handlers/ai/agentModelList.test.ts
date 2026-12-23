@@ -4,7 +4,7 @@
 // each way Claude Code installs; one too old to list today's models is said to be so, and `claude update` runs only
 // when asked; a saved list is read again once a run and after an update, with the adapter replaced when the update
 // moved the CLI; and the list shown before any report names only the CLI's own aliases, never a model or a version.
-// Methodology: findCli with an in-memory disk; AgentHost against the stand-in adapter process (fakeAdapter.mjs)
+// Methodology: findCli with an in-memory disk; AgentHost against the stand-in adapter process (fakeAdapter.mts)
 // with real stand-in CLI files laid out as the native installer lays them; AgentSetup with fake processes. No real
 // Claude Code runs and nothing is signed in.
 import assert from 'node:assert/strict';
@@ -12,7 +12,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { spawn } from 'node:child_process';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { AgentHost } from '#dist/electron/handlers/ai/agentHost.js';
 import { AgentSetup, type SetupCommand, type SetupProcess } from '#dist/electron/handlers/ai/agentSetup.js';
 import { ADAPTERS, FALLBACK_OPTIONS, findCli, type CliFileSystem } from '#dist/electron/handlers/ai/agentRegistry.js';
@@ -20,7 +20,7 @@ import { claudeInstalledVersion, isOlderVersion } from '#dist/electron/handlers/
 import { ChatStore } from '#dist/electron/handlers/ai/chatStore.js';
 import { parseAgentAvailability, parseSetupAction } from '#dist/shared/ipc/aiChat.js';
 
-const FAKE_ADAPTER = path.resolve('test/fixtures/ai/fakeAdapter.mjs');
+const FAKE_ADAPTER = path.resolve('test/fixtures/ai/fakeAdapter.mts');
 const REMOVE_OPTIONS = { recursive: true, force: true, maxRetries: 5, retryDelay: 100 } as const;
 
 /** A disk where each key of `links` resolves to its value, and `texts` are the readable files. */
@@ -166,7 +166,7 @@ test('POSIX: a saved list is read again each run and after an update, which also
       return spawn(process.execPath, [entry], { cwd, env: { ...environment }, stdio: ['pipe', 'pipe', 'pipe'] });
     },
   });
-  context.after(() => {
+  context.onTestFinished(() => {
     host.stopAll();
     fs.rmSync(home, REMOVE_OPTIONS);
   });

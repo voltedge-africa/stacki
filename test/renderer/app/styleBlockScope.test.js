@@ -10,7 +10,7 @@
 // attribute is checked as the parser reads it, bare, on both sides of the
 // write. The negative space: a Script Block takes no attribute.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');

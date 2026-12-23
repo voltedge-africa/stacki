@@ -1,19 +1,19 @@
 // Goal: files a clone hides from git for itself (.git/info/exclude, the global excludes
-// file) are named to ESLint, so a contributor's local notes folder cannot fail the gate
+// file) are named to the linter, so a contributor's local notes folder cannot fail the gate
 // (issue #78), while a clean checkout is checked exactly as before.
 // Method: build a throwaway git repository for each case, with its own excludes and a
 // private global git config so the machine running the test cannot leak in. The listing
 // is checked for what it must name and, as the negative space, for what it must not: a
 // tracked file, a path only .gitignore hides, and a directory that is not a repository.
-// The ESLint case runs the real ESLint with a config that wires the helpers the way
-// eslint.config.mjs does, and the wiring itself is pinned in the real config's text.
+// The lint case runs the real `vp lint` with a config that wires the helpers the way
+// lintConfig.mts does, and the wiring itself is pinned in the real config's text.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { test } from 'node:test';
-import { eslintIgnoresFor, localExcludedPaths } from '../../../scripts/policy/gitExcludes.mts';
+import { test } from 'vite-plus/test';
+import { lintIgnoresFor, localExcludedPaths } from '../../../scripts/policy/gitExcludes.mts';
 
 // The runner starts every suite at the repository root.
 const REPOSITORY = process.cwd();
@@ -114,28 +114,30 @@ test('a repository with no local excludes lists nothing, and neither does a fold
   }
 });
 
-test('eslintIgnoresFor turns a folder into a glob and escapes glob characters in names', () => {
-  assert.deepEqual(eslintIgnoresFor(['notes/', 'a/b/', 'scratch.ts']), ['notes/**', 'a/b/**', 'scratch.ts']);
-  assert.deepEqual(eslintIgnoresFor(['odd[1].ts', 'x(y)/', '!bang.ts', 'a{b}.ts']), ['odd\\[1\\].ts', 'x\\(y\\)/**', '\\!bang.ts', 'a\\{b\\}.ts']);
-  assert.deepEqual(eslintIgnoresFor([]), []);
+test('lintIgnoresFor turns a folder into a glob and escapes glob characters in names', () => {
+  assert.deepEqual(lintIgnoresFor(['notes/', 'a/b/', 'scratch.ts']), ['notes/**', 'a/b/**', 'scratch.ts']);
+  assert.deepEqual(lintIgnoresFor(['odd[1].ts', 'x(y)/', '!bang.ts', 'a{b}.ts']), ['odd\\[1\\].ts', 'x\\(y\\)/**', '\\!bang.ts', 'a\\{b\\}.ts']);
+  assert.deepEqual(lintIgnoresFor([]), []);
 });
 
-test('ESLint skips a local notes folder and still lints everything else', () => {
+test('lint skips a local notes folder and still lints everything else', () => {
   const { root, home } = repository();
   try {
     const helpers = pathToFileUrl(path.join(REPOSITORY, 'scripts', 'policy', 'gitExcludes.mts'));
+    // Vite+ takes the folder that holds a package.json for the project it lints.
+    write(root, 'package.json', '{ "name": "sample", "private": true }\n');
     write(
       root,
-      'eslint.config.mjs',
-      `import { eslintIgnoresFor, localExcludedPaths } from '${helpers}';\n` +
-        `export default [{ ignores: [...eslintIgnoresFor(localExcludedPaths(import.meta.dirname))] }, { files: ['**/*.js'], rules: { 'no-undef': 'error' } }];\n`,
+      'vite.config.mts',
+      `import { lintIgnoresFor, localExcludedPaths } from '${helpers}';\n` +
+        `export default { lint: { ignorePatterns: [...lintIgnoresFor(localExcludedPaths(import.meta.dirname))], rules: { 'no-undef': 'error' } } };\n`,
     );
     write(root, 'src/ok.js', 'export const a = 1;\n');
     write(root, 'notes/bad.js', 'export const b = missingName;\n');
     write(root, '.git/info/exclude', 'notes/\n');
-    const eslint = path.join(REPOSITORY, 'node_modules', 'eslint', 'bin', 'eslint.js');
+    const vitePlus = path.join(REPOSITORY, 'node_modules', 'vite-plus', 'bin', 'vp');
     const run = (): ReturnType<typeof spawnSync> =>
-      spawnSync(process.execPath, [eslint, '--max-warnings', '0', '.'], { cwd: root, encoding: 'utf8', env: process.env });
+      spawnSync(process.execPath, [vitePlus, 'lint', '--deny-warnings', '.'], { cwd: root, encoding: 'utf8', env: process.env });
     withPrivateGitConfig(path.join(home, 'gitconfig'), () => {
       const clean = run();
       assert.equal(clean.status, 0, String(clean.stdout) + String(clean.stderr));
@@ -143,7 +145,7 @@ test('ESLint skips a local notes folder and still lints everything else', () => 
       write(root, 'src/bad.js', 'export const c = missingName;\n');
       const dirty = run();
       assert.equal(dirty.status, 1);
-      // ESLint prints the platform's separator: `\` on Windows.
+      // The linter prints the platform's separator: `\` on Windows.
       assert.match(String(dirty.stdout), /src[\\/]bad\.js/);
       assert.doesNotMatch(String(dirty.stdout), /notes/);
       // Without the exclude, the notes folder fails like any other: only the exclude changed the verdict.
@@ -159,9 +161,9 @@ test('ESLint skips a local notes folder and still lints everything else', () => 
   }
 });
 
-test('the real ESLint config, the format runner and the gate all read the local excludes', () => {
-  const config = readFileSync(path.join(REPOSITORY, 'eslint.config.mjs'), 'utf8');
-  assert.match(config, /eslintIgnoresFor\(localExcludedPaths\(import\.meta\.dirname\)\)/);
+test('the real lint config, the format runner and the gate all read the local excludes', () => {
+  const config = readFileSync(path.join(REPOSITORY, 'scripts', 'policy', 'lintConfig.mts'), 'utf8');
+  assert.match(config, /lintIgnoresFor\(localExcludedPaths\(ROOT\)\)/);
   const gate = readFileSync(path.join(REPOSITORY, 'scripts', 'gate', 'runTests.ts'), 'utf8');
   assert.match(gate, /scripts', 'policy', 'formatTree\.mts'/);
   assert.doesNotMatch(gate, /prettier\.cjs/);

@@ -6,7 +6,7 @@
 // compare the whole text (not just the parsed value); then feed invalid JSON, repeated keys, wrong
 // shapes, oversize and over-deep files, and check each is refused with a line and column.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { MCP_LIMITS, type McpServerConfig } from '#dist/shared/properties/mcpConfig.js';
 import { changeMcpJson, mcpFileEntries, mcpJsonIssues, scanMcpJson } from '#dist/shared/properties/mcpJson.js';
 

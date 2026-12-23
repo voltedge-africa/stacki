@@ -4,7 +4,7 @@
 // each entry's `modifiedMs` is the whole-millisecond mtime; folders carry none. Names that differ only
 // in case live in separate folders, so the test holds on case-insensitive disks (macOS, Windows).
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';

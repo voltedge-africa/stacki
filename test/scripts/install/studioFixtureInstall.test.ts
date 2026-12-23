@@ -2,12 +2,12 @@
 // batches of 20, each a child process with a 300 s limit (scripts/policy/studioChecks.mts); the bake tests install
 // test/fixtures/site with `npm ci` the first time they need it, so on Windows a registry stall in that install ran
 // the batch out with no message (Check run 47107073321, demoAssetMap and demoBake never reported).
-// Method: parse every workflow and, for each job that runs the Studio verify (`npm test -- --checks=studio`, a whole
-// `npm test`, or `npm run verify` in studio/), require a step before it that installs the fixture site. The candidate
+// Method: parse every workflow and, for each job that runs the Studio verify (`bun run test --checks=studio`, a whole
+// `bun run test`, or `npm run verify` in studio/), require a step before it that installs the fixture site. The candidate
 // workflow already did this; the check reads it too, so the rule holds wherever the verify runs.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { parse } from 'yaml';
 
 const FIXTURE_INSTALL = /\bnpm --prefix studio\/test\/fixtures\/site ci\b/;
@@ -22,10 +22,10 @@ interface Step {
 /** Whether a step runs the Studio verify: the studio checks, a whole gate, or Studio's own verify script. */
 export function runsStudioVerify(step: Step): boolean {
   for (const line of step.run.split('\n')) {
-    if (/\bnpm test -- --checks=studio\b/.test(line)) {
+    if (/\bbun run test --checks=studio\b/.test(line)) {
       return true;
     }
-    if (/\bnpm test\s*$/.test(line.trim())) {
+    if (/\bbun run test\s*$/.test(line.trim())) {
       return true;
     }
     if (/\bnpm run verify\b/.test(line)) {
@@ -77,12 +77,12 @@ test('every job that runs the Studio verify installs the fixture site first', ()
 
 test('the verify is recognised in each form, and the Desktop checks, shards and tiers are not it', () => {
   const at = (run: string, workingDirectory = '') => runsStudioVerify({ run, workingDirectory });
-  assert.equal(at('npm test -- --checks=studio'), true);
-  assert.equal(at('xvfb-run --auto-servernum npm test -- --checks=studio'), true);
-  assert.equal(at('xvfb-run --auto-servernum npm test'), true);
+  assert.equal(at('bun run test --checks=studio'), true);
+  assert.equal(at('xvfb-run --auto-servernum bun run test --checks=studio'), true);
+  assert.equal(at('xvfb-run --auto-servernum bun run test'), true);
   assert.equal(at('npm run verify', 'studio'), true);
   assert.equal(at('npm run verify'), false, 'the root verify is not Studio’s');
-  assert.equal(at('npm test -- --checks=desktop'), false);
-  assert.equal(at('npm test -- --shard=1/4'), false);
-  assert.equal(at('npm test -- --tier=nightly'), false);
+  assert.equal(at('bun run test --checks=desktop'), false);
+  assert.equal(at('bun run test --shard=1/4'), false);
+  assert.equal(at('bun run test --tier=nightly'), false);
 });

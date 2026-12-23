@@ -1,7 +1,7 @@
 // Goal: Git-only publishing handles large projects without a checkout, build, or unsafe Git update.
 // Method: publish to local bare repositories, inject changes at boundaries, and inspect refs/files.
 import assert from 'node:assert/strict';
-import test, { type TestContext } from 'node:test';
+import { test, vi, type TestContext } from 'vite-plus/test';
 import { mkdtemp, mkdir, writeFile, rm, truncate, readdir } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
@@ -21,7 +21,7 @@ const repositoryURL = 'https://github.com/example/fixture.git';
 
 async function fixture(context: TestContext) {
   const directory = await mkdtemp(path.join(tmpdir(), 'stacki-git-only-'));
-  context.after(() => rm(directory, { recursive: true, force: true }));
+  context.onTestFinished(() => rm(directory, { recursive: true, force: true }));
   const root = path.join(directory, 'site');
   const remote = path.join(directory, 'remote.git');
   await mkdir(root);
@@ -61,7 +61,7 @@ async function waitForPublish(publisher: DesktopPublisher, root: string) {
 for (const target of ['github', 'all'] as const) {
   test(`${target} without hosting skips build, hooks and node_modules`, async (context) => {
     const { root, remote } = await fixture(context);
-    const scripts = context.mock.method(commands, 'runPublishScripts', async () => {
+    const scripts = vi.spyOn(commands, 'runPublishScripts').mockImplementation(async () => {
       throw new Error('Scripts must not run');
     });
     await writeFile(path.join(root, 'page.txt'), 'Ready');
@@ -72,7 +72,7 @@ for (const target of ['github', 'all'] as const) {
       github: true,
       hosting: false,
     });
-    assert.equal(scripts.mock.callCount(), 0);
+    assert.equal(scripts.mock.calls.length, 0);
     assert.equal((await git(root, ['rev-parse', 'HEAD'])).stdout, (await git(remote, ['rev-parse', 'refs/heads/main'])).stdout);
     assert.equal((await readPublishAvailability(root)).github, 'current');
   });
@@ -109,7 +109,7 @@ test('large listings and assets can push and report current', async (context) =>
   await removeLargeFixtureFiles(root);
   const smaller = await createPublishSnapshot(root);
   assert.ok(smaller.ok, smaller.ok ? '' : smaller.error.message);
-  context.after(() => rm(smaller.value.temporary, { recursive: true, force: true }));
+  context.onTestFinished(() => rm(smaller.value.temporary, { recursive: true, force: true }));
 });
 
 async function removeLargeFixtureFiles(root: string): Promise<void> {
@@ -132,7 +132,7 @@ test('capture contains only an index and preserves real staging', async (context
   const staged = (await git(root, ['write-tree'])).stdout;
   const source = await createPublishSource(root);
   assert.ok(source.ok);
-  context.after(() => rm(source.value.temporary, { recursive: true, force: true }));
+  context.onTestFinished(() => rm(source.value.temporary, { recursive: true, force: true }));
   assert.deepEqual(await readdir(source.value.temporary), ['index']);
   assert.equal((await git(root, ['write-tree'])).stdout, staged);
   assert.notEqual(`${source.value.tree}\n`, staged);
@@ -143,7 +143,7 @@ for (const change of ['file', 'branch', 'head'] as const) {
     const { root } = await fixture(context);
     const source = await createPublishSource(root);
     assert.ok(source.ok);
-    context.after(() => rm(source.value.temporary, { recursive: true, force: true }));
+    context.onTestFinished(() => rm(source.value.temporary, { recursive: true, force: true }));
     if (change === 'file') {
       await writeFile(path.join(root, 'page.txt'), 'Changed after capture');
     } else if (change === 'branch') {
@@ -190,7 +190,7 @@ test('incoming changes require Pull and preserve local work', async (context) =>
 
 test('bookkeeping failure preserves confirmation of the push', async (context) => {
   const { root, remote } = await fixture(context);
-  context.mock.method(github, 'recordPublishedGitHub', async () => {
+  vi.spyOn(github, 'recordPublishedGitHub').mockImplementation(async () => {
     throw new Error('Tracking reference is locked');
   });
   const publisher = new DesktopPublisher();
@@ -312,7 +312,7 @@ for (const outcome of ['never clears', 'clears after retries'] as const) {
     if (outcome === 'never clears') {
       assert.equal(logs.length, 1);
       assert.match(logs[0] ?? '', /EBUSY/);
-      context.after(() => rm(directory, { recursive: true, force: true }));
+      context.onTestFinished(() => rm(directory, { recursive: true, force: true }));
     } else {
       assert.equal(removals.length, 3);
       assert.deepEqual(logs, []);

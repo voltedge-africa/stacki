@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { record, text } from '#dist/shared/core/boundary.js';
 
 // The runner starts every suite at the repository root.

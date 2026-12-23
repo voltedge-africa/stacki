@@ -6,7 +6,7 @@
 // intents authored with the simulator's anchors, planned through `planIntent`, and every
 // accepted plan applied and re-parsed to prove the result is still a page.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { toFilePath, toIntentId } from '#dist/shared/core/brand.js';
 import { decodeUtf8, encodeUtf8 } from '#dist/shared/core/span.js';
 import { toIntent, type Operation } from '#dist/shared/engine/intent.js';

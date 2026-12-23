@@ -4,7 +4,7 @@
 // Method: a scan with good warnings passes intact; each known-bad shape fails with its pinned
 // message; the package manager field is checked the same way.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { parseScanResult, SCAN_WARNING_CODES } from '#dist/shared/properties/projectScan.js';
 
 const base = { pages: [], pageFolders: [], layouts: [], components: [] };

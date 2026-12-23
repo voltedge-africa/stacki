@@ -8,7 +8,7 @@
 // one element (a text animation) stay one copy, a second pass derives the same copies, and a
 // closed block and a hidden tab panel are shown for a go-to, then restored exactly.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');
 

@@ -18,7 +18,7 @@
 // results are counted and reported; a model difference fails.
 const assert = require('node:assert/strict');
 const { LIMITS } = require('#dist/shared/core/limits.js');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -236,7 +236,7 @@ function sweep(label, casesFor) {
 
 function report(context, tally) {
   const refused = [...tally.refused].map(([reason, count]) => `${count} ${reason}`).join(', ');
-  context.diagnostic(`${tally.compared} compared, ${tally.identical} byte-identical, ` + `${tally.legacyOnly} legacy-only, refused: ${refused || 'none'}`);
+  console.log(`${tally.compared} compared, ${tally.identical} byte-identical, ` + `${tally.legacyOnly} legacy-only, refused: ${refused || 'none'}`);
 }
 
 const TAGS = new Set(['element', 'component', 'raw']);
@@ -386,7 +386,7 @@ test('parity, inline CSS: one declaration set, changed, added or removed in plac
     });
   });
   report(context, tally);
-  context.diagnostic(`${inPlace} of them edit one declaration in place`);
+  console.log(`${inPlace} of them edit one declaration in place`);
   assert.ok(tally.compared >= 15, `the sweep compares every style gesture (${tally.compared})`);
   assert.ok(inPlace >= 10, `most of them in place (${inPlace})`);
 });

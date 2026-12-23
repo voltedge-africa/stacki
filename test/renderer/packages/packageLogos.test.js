@@ -4,7 +4,7 @@
 // color rule (src/ui/logoTile.ts, checked in test/renderer/ui/brandLogos.test.js) hold here too.
 // Method: the pure name table (src/features/packages/packageLogoTable.ts) bundled as the app bundles it, and the
 // screen's sources read as text.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const loadRenderer = require('../../helpers/rendererModule.js');

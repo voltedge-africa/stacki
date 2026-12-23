@@ -6,7 +6,7 @@
 // Method: the real controller under a fake clock, with a scripted server and frames. Time moves only when the test
 // advances it, and every action is counted, so a loop would show as a count that keeps growing over fake hours.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const loadRenderer = require('../../helpers/rendererModule.js');
 
 const { createPreviewSupervisor, PREVIEW_SUPERVISOR_LIMITS: LIMITS } = loadRenderer('src/features/preview/previewSupervisor.ts');

@@ -8,7 +8,7 @@
 // nested fragment, separate component instances (which must stay separate copies), and 8,000 loop items, whose cost
 // must grow linearly (eight times the items, far less than the sixty-four times a quadratic pass takes).
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');
 const frame = loadRenderer('electron/preload/frameRegions.ts');

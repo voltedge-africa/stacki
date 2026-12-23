@@ -8,7 +8,7 @@
 // The moved rules' layout in the new tag (tagIndentedRules, templateRulesDepth) is pinned byte for byte against the
 // Style panel's Create <style> layout (newStyleTagLayout.test.js), from sources indented with spaces and with tabs,
 // nested and starting one level in, with the bad depths that must throw.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const { moveStyleCandidates, movableSheets, classesOutside, tagIndentedRules, templateRulesDepth } = load('src/editor/componentStyles.ts');

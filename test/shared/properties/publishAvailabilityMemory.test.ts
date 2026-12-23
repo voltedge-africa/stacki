@@ -2,7 +2,7 @@
 // Method: drive the pure reducer with event sequences (first load, failures, flips, bursts) and
 // assert what would be drawn after each step, plus the file-path filter for generated files.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   EMPTY_PUBLISH_AVAILABILITY_MEMORY,
   publishRelevantChange,

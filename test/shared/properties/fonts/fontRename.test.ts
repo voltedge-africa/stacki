@@ -5,7 +5,7 @@
 // another font or role, taken without regard to case for family names), a very long name taken whole, and the
 // `variable` change request parsed good and bad.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { parseFontChangeRequest } from '#dist/shared/properties/fonts/fontChanges.js';
 import { checkFamilyRename, checkVariableRename, isNewFontVariable, variableDraft } from '#dist/shared/properties/fonts/fontRename.js';
 

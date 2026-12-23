@@ -7,7 +7,7 @@
 // handlers through the windowless harness, and call the scanners and helpers
 // the handlers delegate to, once with no settings and once with custom ones.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -100,7 +100,7 @@ test('the settings file reads absent, ready or invalid, and never follows a link
 test('the project scan lists src/components and src/layouts by default, and the chosen folders when set', async (context) => {
   const root = project(SITE);
   const harness = harnessFor(root);
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const before = await scan(harness, root);
   assert.deepEqual(before.components, ['src/components/Card.astro']);
   assert.deepEqual(before.layouts, ['src/layouts/Base.astro']);
@@ -128,7 +128,7 @@ test('the project scan lists src/components and src/layouts by default, and the 
 test('assets list both roots by default, only the chosen folders when set, and writes stay inside them', async (context) => {
   const root = project(SITE);
   const harness = harnessFor(root);
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   await harness.invoke('project:scan', root);
   const listed = async () => (toArray(toRecord(await harness.invoke('assets:list', root))?.['entries']) ?? []).map((entry) => String(toRecord(entry)?.['rel']));
   assert.deepEqual((await listed()).sort(), [
@@ -258,7 +258,7 @@ test('the CMS panel detects its data files by default, and lists exactly the cho
     'src/data/team.json': '[{"name":"Ada"}]',
   });
   const harness = harnessFor(root);
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   await harness.invoke('project:scan', root);
   const listed = async () =>
     [
@@ -286,7 +286,7 @@ test('the CMS panel detects its data files by default, and lists exactly the cho
 test('the scan reports the pages folder from a literal srcDir, and src/pages without one', async (context) => {
   const root = project({ ...SITE, 'astro.config.mjs': "export default { srcDir: './app' };" });
   const harness = harnessFor(root);
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const withConfig = toRecord(await harness.invoke('project:scan', root));
   assert.equal(withConfig?.['pagesFolder'], 'app/pages');
   assert.equal(withConfig?.['astroConfig'], 'astro.config.mjs');

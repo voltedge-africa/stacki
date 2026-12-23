@@ -1,7 +1,7 @@
-// Goal: the whole-repository Prettier run sees the files git sees, so a local notes folder
+// Goal: the whole-repository format check sees the files git sees, so a local notes folder
 // (.git/info/exclude) cannot fail it (issue #78), and checks every other file as before.
 // Method: batchFiles is checked on its bounds. The runner itself runs against a throwaway
-// git repository that borrows this repository's Prettier: an unformatted file in an excluded
+// git repository that borrows this repository's Vite+: an unformatted file in an excluded
 // folder passes, then (negative space) an unformatted tracked file, an untracked file nobody
 // ignored, and the same folder once its exclude is removed all fail, while a file the
 // repository's own .gitignore hides stays hidden as it always was.
@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { batchFiles, formatTree } from '../../../scripts/policy/formatTree.mts';
 
 // The runner starts every suite at the repository root.
@@ -22,7 +22,7 @@ test('batchFiles bounds each batch by count and by characters and loses no file'
   const batches = batchFiles(many);
   assert.deepEqual(batches.flat(), many);
   for (const batch of batches) {
-    assert.ok(batch.length <= 400, 'at most 400 files');
+    assert.ok(batch.length <= 200, 'at most 200 files');
   }
   const long = Array.from({ length: 10 }, (_, index) => `${'d/'.repeat(3_000)}${index}.ts`);
   for (const batch of batchFiles(long)) {
@@ -39,7 +39,10 @@ function fixture(): string {
   };
   run('init', '--quiet');
   mkdirSync(path.join(root, 'node_modules'));
-  symlinkSync(path.join(REPOSITORY, 'node_modules', 'prettier'), path.join(root, 'node_modules', 'prettier'), 'junction');
+  symlinkSync(path.join(REPOSITORY, 'node_modules', 'vite-plus'), path.join(root, 'node_modules', 'vite-plus'), 'junction');
+  // Vite+ takes the folder that holds a package.json for the project it formats.
+  writeFileSync(path.join(root, 'package.json'), '{\n  "name": "sample",\n  "private": true\n}\n');
+  writeFileSync(path.join(root, 'vite.config.mts'), 'export default { fmt: { singleQuote: true, printWidth: 160 } };\n');
   writeFileSync(path.join(root, '.gitignore'), 'node_modules/\nbuilt/\n');
   mkdirSync(path.join(root, 'src'));
   writeFileSync(path.join(root, 'src', 'ok.ts'), 'export const a = 1;\n');
@@ -53,13 +56,13 @@ function put(root: string, file: string, text: string): void {
 }
 
 function quietFormat(root: string): number {
-  // Prettier reports its findings on the streams; the status is what the gate reads.
+  // The formatter reports its findings on the streams; the status is what the gate reads.
   const write = process.stderr.write.bind(process.stderr);
   const out = process.stdout.write.bind(process.stdout);
   process.stderr.write = (): boolean => true;
   process.stdout.write = (): boolean => true;
   try {
-    return formatTree(root, ['--check', '--log-level', 'warn']);
+    return formatTree(root, 'check');
   } finally {
     process.stderr.write = write;
     process.stdout.write = out;

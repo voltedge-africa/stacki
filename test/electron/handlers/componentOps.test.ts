@@ -6,7 +6,7 @@
 // the settings back byte for byte, and leaves settings alone when they changed since.
 // Method: build a generated project in a temp directory, call the operations directly with a recording trash that
 // moves the file aside, and compare disk before and after.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';

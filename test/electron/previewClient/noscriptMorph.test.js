@@ -15,7 +15,7 @@
 // static demo's early script is taken from a baked page and run against the
 // same kind of window.
 
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

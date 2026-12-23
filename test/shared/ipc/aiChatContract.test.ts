@@ -4,7 +4,7 @@
 // Methodology: known-good and each known-bad payload through the shared payload
 // inventory, and replies and pushes through the renderer's parsers.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { parseIpcPayload } from '#dist/shared/ipc/ipcPayloads.js';
 import {
   parseAgentAvailability,

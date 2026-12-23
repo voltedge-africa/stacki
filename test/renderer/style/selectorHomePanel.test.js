@@ -9,7 +9,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
 
@@ -143,14 +143,14 @@ async function mountPanel({ nodes, files, disk }) {
 
 test('selecting a selector defined in base.css targets base.css, and writes nothing', async (context) => {
   const panel = await mountPanel({ nodes: [element('n1', { 'data-home-hero-height': { type: 'bare' } }), other('n2')], files: [ANIMATION, BASE], disk: DISK });
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   assert.match(panel.target(), /base\.css/, `the target is the file that defines the selector: ${panel.target()}`);
   assert.deepEqual(panel.writes, []);
 });
 
 test('the target follows the canvas selection, and an unrelated selection keeps the current one', async (context) => {
   const panel = await mountPanel({ nodes: [element('n1', { 'data-home-hero-height': { type: 'bare' } }), other('n2')], files: [ANIMATION, BASE], disk: DISK });
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   await panel.select('n2', ['fade']);
   assert.match(panel.target(), /animation\.css/, `the other element's rule is in animation.css: ${panel.target()}`);
   await panel.select('n1', ['home-hero_height']);
@@ -175,7 +175,7 @@ async function addSelector(panel, text) {
 
 test('a selector that names the whole element follows the file holding the rule for its class', async (context) => {
   const panel = await mountPanel({ nodes: [element('n1', { 'data-home-hero-height': { type: 'bare' } }), other('n2')], files: [ANIMATION, BASE], disk: DISK });
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   await panel.select('n2', ['fade']);
   assert.match(panel.target(), /animation\.css/);
   await panel.select('n1', ['home-hero_height']);
@@ -201,7 +201,7 @@ async function chooseSource(panel, name) {
 
 test('a manual pick holds while the selection stays, and a new selector goes back to the file that defines it', async (context) => {
   const panel = await mountPanel({ nodes: [element('n1', { 'data-home-hero-height': { type: 'bare' } }), other('n2')], files: [ANIMATION, BASE], disk: DISK });
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   assert.match(panel.target(), /base\.css/);
   await chooseSource(panel, 'animation.css');
   assert.match(panel.target(), /animation\.css/, 'the pick is taken');
@@ -229,7 +229,7 @@ test('h2.heading.heading--2.u-text-center.u-text-balance starts on :where(.headi
     children: [],
   };
   const panel = await mountPanel({ nodes: [heading], files: [utilities, components], disk });
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   const active = [...panel.container.querySelectorAll('.embed-editor_selector-chip.is-active')].map((chip) => chip.textContent);
   assert.deepEqual(active, [':where(.heading)'], `the default chip is the component's: ${active}`);
   assert.match(panel.target(), /heading\.css/, `and the target is the file defining it: ${panel.target()}`);

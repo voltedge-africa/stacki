@@ -7,7 +7,7 @@
 // expression prop in a loop; negative space: literals in a loop, props the instance does not set, a branch, an instance
 // outside a loop, an expression the binding reader could resolve by name). Then a JSDOM frame with the real marks module
 // draws three copies of a tilted card and one unrelated card, with boxes stubbed as the bounding boxes a 3D transform gives.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');

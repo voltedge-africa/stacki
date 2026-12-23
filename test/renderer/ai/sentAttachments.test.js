@@ -4,7 +4,7 @@
 // picture that fails to decode drops its box.
 // Method: bundle the real UserMessage with esbuild, mount it in jsdom with attachments of each kind, and read the
 // markup; load and error events are dispatched by hand, since jsdom decodes nothing.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { loadTranscript } = require('../../helpers/aiTranscriptDom.js');
 
@@ -23,7 +23,7 @@ async function render(attachments) {
 
 test('a screenshot with a stored thumbnail shows the box before its label, with the label as alt text and a skeleton until decoded', async (context) => {
   const { container, root } = await render([{ kind: 'image', name: 'Screenshot 1 (1600×933)', thumbnail: THUMB }]);
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   const entry = container.querySelector('.ai-message-attachment');
   assert.ok(entry.querySelector('.ai-message-thumb'), 'the thumbnail box is there');
   assert.equal(entry.firstElementChild.className, 'ai-message-thumb', 'it sits before the label');
@@ -45,7 +45,7 @@ test('an attachment without a thumbnail, and a file, show the label alone', asyn
     { kind: 'image', name: 'Screenshot 2 (800×600)' },
     { kind: 'file', name: 'src/a.ts' },
   ]);
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assert.equal(container.querySelector('.ai-message-thumb') ?? undefined, undefined, 'no box and no broken image');
   assert.equal(container.querySelector('img') ?? undefined, undefined);
   assert.deepEqual(
@@ -59,7 +59,7 @@ test('every recorded frame with a thumbnail gets its own box, and a picture that
     { kind: 'image', name: 'Frame 1', thumbnail: THUMB },
     { kind: 'image', name: 'Frame 2', thumbnail: THUMB },
   ]);
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assert.equal(container.querySelectorAll('.ai-message-thumb').length, 2);
   await act(async () => {
     container.querySelectorAll('img')[0].dispatchEvent(new window.Event('error'));

@@ -3,7 +3,7 @@
 // each known-bad shape fails, text bounds are pinned at the platform ceiling (a longer string cannot
 // be built), and the whitespace-only comparison treats runs of spaces as equal while a different
 // expression is not.
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { BOUNDARY_LIMITS } from '#dist/shared/core/boundary.js';
 import { LIMITS, PLATFORM_LIMITS } from '#dist/shared/core/limits.js';

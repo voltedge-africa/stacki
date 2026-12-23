@@ -8,7 +8,7 @@
 // callback, the reset is driven through the Settings panel's onSetProp exactly
 // as the panel calls it, and the file is read back after the save and after
 // the undo.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -30,7 +30,7 @@ const CARD = [
 
 test('Reset to default removes the attribute, and one undo restores it', async (context) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-prop-reset-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'src', 'pages'), { recursive: true });
   fs.mkdirSync(path.join(root, 'src', 'components'), { recursive: true });
   fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');
@@ -46,7 +46,7 @@ test('Reset to default removes the attribute, and one undo restores it', async (
   };
   const bridge = { resolveImport: async () => ({ path: card }), watchProject: async () => ({ ok: true }) };
   const app = await mountApp(root, { scan }, 'prop-reset', { bridge });
-  context.after(app.unmount);
+  context.onTestFinished(app.unmount);
   await select(app, [0, 0]);
   assert.equal(__panels.PropsPanel.node.name, 'Card', 'the instance is selected');
   assert.deepEqual(__panels.PropsPanel.node.props.heading, { type: 'string', value: 'Hi' });

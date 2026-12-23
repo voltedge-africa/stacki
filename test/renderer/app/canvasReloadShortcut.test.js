@@ -2,7 +2,7 @@
 // own action.
 // Method: bundle the real ReloadButton and render it to static markup (no title attribute, no key text on the button itself);
 // then read the menu-shortcut hook and assert the `refreshPreview` menu event bumps the same refresh key the button bumps.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const esbuild = require('esbuild');

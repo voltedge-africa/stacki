@@ -8,7 +8,7 @@
 // platform's array length, so their bounds are pinned and large inputs pass. assertTreeInvariants is tested on
 // the invariants the type cannot express (unique ids, branch names).
 
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { parsePageNode, parsePageTree, parsePageModel, parsePageResult, assertTreeInvariants } from '#dist/shared/page/pageNode.js';
 import { LIMITS, PLATFORM_LIMITS } from '#dist/shared/core/limits.js';

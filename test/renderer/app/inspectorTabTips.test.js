@@ -8,7 +8,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { test } = require('node:test');
+import { test, vi } from 'vite-plus/test';
 const { buildSync } = require('esbuild');
 const { JSDOM } = require('jsdom');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
@@ -61,7 +61,7 @@ for (const [tab, label, key] of [
   ['settings', 'Settings', 'D'],
 ]) {
   test(`the ${label} tab tips "${label} (${key})" after the wait, and a press takes it away`, async (context) => {
-    context.mock.timers.enable({ apis: ['setTimeout'] });
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const picked = [];
     const root = createRoot(document.getElementById('root'));
     await act(async () => root.render(React.createElement(tabs.InspectorTabButton, { tab, label, active: false, select: (value) => picked.push(value) })));
@@ -71,16 +71,16 @@ for (const [tab, label, key] of [
     assert.equal(button.hasAttribute('title'), false, 'never a native tooltip');
     assert.equal(button.getAttribute('aria-keyshortcuts'), key);
     await mouse('mouseover');
-    await act(async () => context.mock.timers.tick(tabs.TOOLTIP_DELAY_MS - 1));
+    await act(async () => vi.advanceTimersByTime(tabs.TOOLTIP_DELAY_MS - 1));
     assert.equal(tip(), undefined, 'nothing before the pointer has rested');
-    await act(async () => context.mock.timers.tick(1));
+    await act(async () => vi.advanceTimersByTime(1));
     assert.equal(tip(), `${label} (${key})`);
     await mouse('click');
     assert.equal(tip(), undefined, 'the press takes the tip away');
     assert.deepEqual(picked, [tab]);
     await mouse('mouseover');
     await mouse('mouseout');
-    await act(async () => context.mock.timers.tick(tabs.TOOLTIP_DELAY_MS));
+    await act(async () => vi.advanceTimersByTime(tabs.TOOLTIP_DELAY_MS));
     assert.equal(tip(), undefined, 'a pointer that leaves early gets no tip');
     await act(async () => root.unmount());
   });

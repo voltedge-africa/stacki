@@ -7,7 +7,7 @@
 // compile, so if a change made it compile tsc reports the directive as unused and the gate fails. The runtime test only keeps the file
 // in the suite and asserts the queries exist.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { findNodeById, isDescendantOf, nodeAtPath } from '../../../src/editor/editorTree.ts';
 import type { BranchNode, CondNode, PageNode } from '../../../shared/page/pageNodeTypes.ts';
 

@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { afterEach, test } from 'node:test';
+import { afterEach, test } from 'vite-plus/test';
 import '#dist/electron/handlers/cliComponentCommands.js';
 import { setRenameWriter } from '#dist/electron/handlers/cliComponentCommands.js';
 import { desktopRenameWriter } from '#dist/electron/project/pageRenameDesktop.js';

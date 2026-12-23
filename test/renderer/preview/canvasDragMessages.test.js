@@ -6,7 +6,7 @@
 // each kind is broken in turn (missing, wrong type, not finite, past its bound, a path that is no node path, a flow
 // that is no flow, a negative size, one level or child too many) and the message is refused. The same messages go
 // through parsePreviewMessage, the canvas's single entry, so the wiring is pinned too.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const { parseCanvasDragMessage, CANVAS_DRAG_LIMITS } = load('src/features/preview/canvasDragMessages.ts');

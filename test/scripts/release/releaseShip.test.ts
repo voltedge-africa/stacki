@@ -1,4 +1,4 @@
-// Goal: `npm run release:ship` always takes the one right next step from what GitHub says, and
+// Goal: `bun run release:ship` always takes the one right next step from what GitHub says, and
 // never a wrong one: bump only when the version on main is public (or was burned by the old
 // process), tag only when Check and the candidate are both green on the exact SHA, rerun only an
 // explained infrastructure flake once, re-run a failed promotion on the same tag instead of
@@ -9,7 +9,7 @@
 // sleeper and a fake clock, so the minute-five forecast and the bounded dispatch fallback are
 // exercised without waiting.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import type { CandidateEvidence } from '../../../scripts/release/promote.mts';
 import { parseCompareSubjects, planRemoteBump, writeRemoteBump } from '../../../scripts/release/releaseBump.mts';
 import type { CommandRunner } from '../../../scripts/release/releaseCommands.mts';
@@ -149,7 +149,6 @@ test('progress, forecast, tags and arguments', () => {
 
 const FILES: ReadonlyMap<string, string> = new Map([
   ['package.json', '{\n  "name": "stacki",\n  "version": "1.4.7",\n  "private": true\n}\n'],
-  ['package-lock.json', '{\n  "name": "stacki",\n  "version": "1.4.7",\n  "lockfileVersion": 3,\n  "packages": {\n    "": {\n      "name": "stacki",\n      "version": "1.4.7"\n    }\n  }\n}\n'],
   ['packages/create-stacki/package.json', '{\n  "name": "create-stacki",\n  "version": "1.4.7"\n}\n'],
   ['studio/package.json', '{\n  "name": "astro-studio",\n  "version": "1.4.7"\n}\n'],
   ['studio/package-lock.json', '{\n  "name": "astro-studio",\n  "version": "1.4.7",\n  "lockfileVersion": 3,\n  "packages": {\n    "": {\n      "name": "astro-studio",\n      "version": "1.4.7"\n    }\n  }\n}\n'],
@@ -199,8 +198,8 @@ test('the remote bump plans from origin files and writes blobs, a tree, a commit
   const commit = writeRemoteBump(plan.value, remote(), writer);
   assert.ok(commit.ok);
   const endpoints = writes.map((request) => request.argumentsList.slice(1, 4).join(' '));
-  assert.equal(endpoints.filter((endpoint) => endpoint.endsWith('git/blobs')).length, 7);
-  assert.deepEqual(endpoints.slice(7), ['--method POST repos/flowtricks/stacki/git/trees', '--method POST repos/flowtricks/stacki/git/commits', '--method PATCH repos/flowtricks/stacki/git/refs/heads/main']);
+  assert.equal(endpoints.filter((endpoint) => endpoint.endsWith('git/blobs')).length, 6);
+  assert.deepEqual(endpoints.slice(6), ['--method POST repos/flowtricks/stacki/git/trees', '--method POST repos/flowtricks/stacki/git/commits', '--method PATCH repos/flowtricks/stacki/git/refs/heads/main']);
   assert.deepEqual(writes.at(-1)?.argumentsList.slice(-2), ['-F', 'force=false'], 'main moves by fast-forward only');
   const refusing: WriteRunner = (request) => (request.argumentsList[2] === 'PATCH' ? fail('command-failed', '422 Update is not a fast forward') : ok(JSON.stringify({ sha: HEAD })));
   const moved = writeRemoteBump(plan.value, remote(), refusing);

@@ -2,7 +2,7 @@
 // typed field with its icon, its binding circle and its `{}` toggle; the rows
 // themselves stay plain text.
 //
-//   node test/renderer/props/listScalarRows.test.js
+//   vp test run test/renderer/props/listScalarRows.test.js
 //
 // `widths: number[]` lists its items as rows reading '320', '480', ...: no
 // inputs in the list. Clicking a row opens the popup, which shows the number
@@ -18,7 +18,7 @@
 // Fixtures are generated here; no project is read.
 
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');

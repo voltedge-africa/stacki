@@ -12,7 +12,7 @@
 //    keeps its `.primary` exclusion, and a rendered primary button carries the class the rules key on.
 // A policy-level lint (scripts/eslintPlugin or a stylelint rule) would hold this at edit time; it needs a human's approval, so this
 // test is the guard until then.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

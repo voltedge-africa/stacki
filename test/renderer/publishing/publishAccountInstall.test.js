@@ -4,7 +4,7 @@
 // turns into Try again. Nothing about tools or dependencies is ever shown, and no status paragraphs are added.
 // Method: render the account dialog with controlled IPC replies, record openExternal and error toasts, and advance the
 // real poll with mocked timers.
-const test = require('node:test');
+import { test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -65,10 +65,10 @@ async function render(context, reply) {
     (notice) => toasts.push(notice),
     () => {},
   );
-  context.after(unsubscribe);
+  context.onTestFinished(unsubscribe);
   const root = require('react-dom/client').createRoot(document.getElementById('root'));
-  context.after(() => dom.window.close());
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+  context.onTestFinished(() => dom.window.close());
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   await act(async () =>
     root.render(
       React.createElement(AddPublishAccount, {
@@ -103,10 +103,10 @@ test('setup and browser sign-in share one screen; the button carries the progres
   assert.ok(primary().querySelector('.mini-spinner'), 'the spinner sits in the button');
   assert.equal(primary().disabled, false, 'the blue button is never dimmed by the disabled attribute');
   assert.doesNotMatch(document.body.textContent, /Wrangler|dependenc|command-line/);
-  await act(async () => context.mock.timers.tick(1000));
+  await act(async () => vi.advanceTimersByTime(1000));
   assert.equal(primary().textContent, 'Waiting for you in the browser…');
   assert.deepEqual(opened, [browserURL], 'the sign-in page opens by itself');
-  await act(async () => context.mock.timers.tick(1000));
+  await act(async () => vi.advanceTimersByTime(1000));
   assert.deepEqual(opened, [browserURL], 'and only once');
   assert.doesNotMatch(document.body.textContent, /Wrangler|dependenc/);
   assert.deepEqual(
@@ -138,7 +138,7 @@ test('a failure is a toast and the button offers Try again', async (context) => 
     }
     return { kind: 'browser', url: browserURL };
   });
-  await act(async () => context.mock.timers.tick(1000));
+  await act(async () => vi.advanceTimersByTime(1000));
   assert.match(document.body.textContent, /Sign in to Cloudflare/);
   assert.doesNotMatch(document.body.textContent, /Could not finish/, 'the cause is a toast, not a line in the dialog');
   assert.deepEqual(

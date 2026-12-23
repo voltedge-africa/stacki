@@ -7,7 +7,7 @@
 // (registerEditorSaver), point the Files view's editor at a path, and count the saves and opens for each case: the
 // same file saved, the same file whose save fails, a different file in the editor, no editor mounted. The root path
 // is a programmer error, and the test pins its assertion message.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

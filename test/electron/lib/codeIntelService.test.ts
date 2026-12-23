@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { test, type TestContext } from 'node:test';
+import { test, type TestContext } from 'vite-plus/test';
 import { createCodeIntelService } from '#dist/electron/lib/codeIntel/service.js';
 import { shippedLibraryFiles, type LibraryFiles } from '#dist/electron/lib/codeIntel/typeFiles.js';
 import { createProjectIndex, type ProjectWatching } from '#dist/electron/lib/codeIntel/projectIndex.js';
@@ -39,7 +39,7 @@ function site(
     ...(options.libraries === undefined ? {} : { libraries: options.libraries }),
     ...(options.watching === undefined ? {} : { watching: options.watching }),
   });
-  context.after(() => {
+  context.onTestFinished(() => {
     service.dispose();
     fs.rmSync(root, { recursive: true, force: true });
   });
@@ -319,7 +319,7 @@ test('without a watch, the interval expires on the next question, not only on th
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-intel-index-')));
   let nowMs = 1_000;
   const index = createProjectIndex(root, { clock: () => nowMs, watching: 'walk' });
-  context.after(() => {
+  context.onTestFinished(() => {
     index.dispose();
     fs.rmSync(root, { recursive: true, force: true });
   });
@@ -339,7 +339,7 @@ test('without a watch, the interval expires on the next question, not only on th
 
 test("the packaged app's copy of TypeScript's libraries is enough", (context) => {
   const shipped = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-intel-libraries-'));
-  context.after(() => fs.rmSync(shipped, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(shipped, { recursive: true, force: true }));
   const installed = repositoryPath('node_modules/typescript/lib');
   for (const name of fs.readdirSync(installed).filter((entry) => /^lib(\..+)?\.d\.ts$/.test(entry))) {
     fs.copyFileSync(path.join(installed, name), path.join(shipped, `${name}.txt`));
@@ -351,7 +351,7 @@ test("the packaged app's copy of TypeScript's libraries is enough", (context) =>
 
 test('no question runs any of the project', (context) => {
   const marker = path.join(os.tmpdir(), `stacki-intel-ran-${process.pid}`);
-  context.after(() => fs.rmSync(marker, { force: true }));
+  context.onTestFinished(() => fs.rmSync(marker, { force: true }));
   const runs = `require("node:fs").writeFileSync(${JSON.stringify(marker)}, "ran");\nmodule.exports = () => ({});\n`;
   const project = site(context, {
     'astro.config.cjs': runs,

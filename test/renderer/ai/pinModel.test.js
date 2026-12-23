@@ -6,7 +6,7 @@
 // place, and is detached when its element is gone; a crop stays inside the canvas and its size bounds.
 // Method: the real reducer folds events shaped as the host writes them (a scripted Claude run: Agent calls titled
 // per pin, a permission inside one, results); the pure model (src/features/ai/pins/pinModel.ts) is called directly.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule.js');
 

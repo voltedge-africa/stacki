@@ -7,7 +7,7 @@
 // read back. Waits are on promises and the event loop turning, never on elapsed time.
 const assert = require('node:assert/strict');
 const { EventEmitter } = require('node:events');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { AutoUpdates, updateStateOf } = require('#dist/electron/app/autoUpdate.js');
 const { NO_DOWNLOAD_PROGRESS } = require('#dist/shared/ipc/updateState.js');
 

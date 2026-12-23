@@ -8,7 +8,7 @@
 // the task keeps the room, and the opened unit shows it in full instead. A finished step shows no time of its own.
 // Method: bundle the real strip, unit card, message and stylesheets into one page, load it in Electron's Chromium at
 // 340 and 600 px, open the strip's summary and the unit with real clicks, and read the layout back.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

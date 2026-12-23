@@ -15,7 +15,7 @@
 // top and inside a nested list) are checked against the default items they
 // carry, and the data tree is asked for a field three lists down.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const kinds = load('src/editor/itemFields.ts');

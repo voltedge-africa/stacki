@@ -5,7 +5,7 @@
 // app, sent both ways, and found as an image block in what each agent is given.
 // Method: the real cropRect, pin store, send and the host's buildPrompt, bundled with esbuild, against a fake preload
 // whose capture returns marked bytes. The geometry is the one measured in the app when the bug was reproduced.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

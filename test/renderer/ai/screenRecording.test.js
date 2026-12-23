@@ -10,7 +10,7 @@
 // released) and stays red in every state while it records.
 // Method: bundle the real modules with esbuild and run them in jsdom against a fake preload (window.avb) that
 // answers `ai:record` frame requests. No window is opened and nothing is recorded.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

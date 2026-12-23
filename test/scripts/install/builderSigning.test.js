@@ -12,7 +12,7 @@ const os = require('node:os');
 const path = require('node:path');
 const vm = require('node:vm');
 const { createRequire } = require('node:module');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { patchSigningSource, fixElectronBuilderSigning } = require('#dist/scripts/install/fixBuilderSigning.js');
 
 const builderRequire = createRequire(require.resolve('electron-builder/package.json'));
@@ -147,7 +147,7 @@ test('regression harness rejects the original wrong-password implementation', as
 
 function fixture(context, source = original, version = '26.15.3') {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-builder-signing-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.writeFileSync(path.join(root, 'package.json'), '{}');
   const builder = path.join(root, 'node_modules/electron-builder');
   const library = path.join(builder, 'node_modules/app-builder-lib');

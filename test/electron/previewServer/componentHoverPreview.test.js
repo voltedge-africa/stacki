@@ -1,6 +1,6 @@
 // Palette hover previews must provide visible text without replacing authored defaults.
 // Exercise real schema parsing, exact glob selection, and the generated Astro route.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const fs = require('node:fs');
@@ -276,7 +276,7 @@ test('generated Astro route keeps its default slot and loads the selected source
 
 test('Vite metadata exports plain ESM data and reflects source edits', async (context) => {
   const project = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-hover-metadata-'));
-  context.after(() => fs.rmSync(project, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(project, { recursive: true, force: true }));
   const file = path.join(project, 'src', 'components', 'AccordionItem.astro');
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, accordion);

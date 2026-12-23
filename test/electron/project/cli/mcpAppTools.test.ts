@@ -4,7 +4,7 @@
 // is disabled and enabled through the server itself (which owes a tools/list_changed notification); tools/call is a dry run, then an apply; a viewer's list and call are checked; resources/list
 // and resources/read name the app's declared settings file.
 import assert from 'node:assert/strict';
-import { afterEach, test } from 'node:test';
+import { afterEach, test } from 'vite-plus/test';
 import { handleLine, McpSession } from '#dist/electron/project/cli/mcpServer.js';
 import { dig, parseJson } from '../../../helpers/cliJson.ts';
 import { APP_ROLES_FIXTURE, installApp, listOf, notesProject } from '../../../helpers/cliApp.ts';

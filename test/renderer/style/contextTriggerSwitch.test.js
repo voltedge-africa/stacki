@@ -12,7 +12,7 @@
 // The fake canvas holds every reply and releases them one at a time, so each stage of a switch
 // is a frame the recorder can see. Everything is dispatched events; the project path is fake.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { mountStylePanel, recordFrames, press, key } = require('../../helpers/stylePanelHarness.js');
 const loadRenderer = require('../../helpers/rendererModule.js');
@@ -97,7 +97,7 @@ async function switchTo(panel, id) {
 
 test('switching elements while following never paints Base or an empty trigger on the way', async (context) => {
   const panel = await mount(1000);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   const before = text(trigger(panel));
   assert.match(before, /≥ 48rem/, '1000px is inside the 48rem query');
   for (const id of ['n2', 'n1', 'n2', 'n1']) {
@@ -110,7 +110,7 @@ test('switching elements while following never paints Base or an empty trigger o
 
 test('switching elements while held keeps the held target in every frame', async (context) => {
   const panel = await mount(1000);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await holdAt(panel, 'Tablet', 1000);
   const held = text(trigger(panel));
   for (const id of ['n2', 'n1']) {
@@ -123,7 +123,7 @@ test('switching elements while held keeps the held target in every frame', async
 
 test('the trigger carries the Follow canvas size toggle, pressed while following', async (context) => {
   const panel = await mount(1000);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   assert.ok(pin(panel), 'the pin is on the closed trigger while following');
   assert.equal(pin(panel).getAttribute('aria-pressed'), 'true');
   assert.equal(pin(panel).getAttribute('title') === null, true, 'the tooltip is the app tooltip, not a native title');
@@ -142,7 +142,7 @@ test('the trigger carries the Follow canvas size toggle, pressed while following
 
 test('a breakpoint target tints the trigger; Base keeps the plain look', async (context) => {
   const panel = await mount(1000);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   assert.ok(select(panel).classList.contains('is-query'), 'a breakpoint is the target');
   panel.rerender({ canvasWidthPx: 300 });
   await panel.settle();
@@ -153,7 +153,7 @@ test('a breakpoint target tints the trigger; Base keeps the plain look', async (
 
 test('the list has no Follow canvas size row: the trigger toggle is the only control', async (context) => {
   const panel = await mount(1000);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await panel.user('open the list', () => press(panel, trigger(panel)));
   const list = document.querySelector('.embed-editor_context-select .u-select-list');
   assert.ok(list, 'the list opened');
@@ -173,7 +173,7 @@ test('a following panel retargets only once the element has been read', async ()
 
 test('held at a breakpoint, the target ignores every canvas width and device change; following still retargets', async (context) => {
   const panel = await mount(1000);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await holdAt(panel, 'Tablet', 1000);
   const held = text(trigger(panel));
   assert.match(held, /≥ 48rem/);
@@ -222,7 +222,7 @@ function openMenuPicture(container) {
 for (const order of ['fifo', 'reverse']) {
   test(`the open dropdown goes straight from the previous element's picture to the new one's (${order})`, async (context) => {
     const panel = await mount(1000);
-    context.after(() => panel.unmount());
+    context.onTestFinished(() => panel.unmount());
     await panel.user('open the list', () => press(panel, trigger(panel)));
     for (const id of ['n3', 'n2', 'n1', 'n3', 'n1']) {
       const before = JSON.stringify(openMenuPicture(panel.container));
@@ -252,7 +252,7 @@ for (const order of ['fifo', 'reverse']) {
 
 test('group headers are labels: no icon, not focusable, not clickable, skipped by the arrow keys; options are and Add query is the action row', async (context) => {
   const panel = await mount(1000);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await panel.user('open the list', () => press(panel, trigger(panel)));
   const list = document.querySelector('.embed-editor_context-select .u-select-list');
   const headings = [...list.querySelectorAll('.u-select-heading')];

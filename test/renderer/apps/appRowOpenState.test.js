@@ -8,7 +8,7 @@
 // read right after each act(), so a missing live subscription shows as a stale row.
 // Negative space: nothing running, an app closed again, a different app running,
 // and clicking an open row calling `launchApp` again, which must keep one window.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

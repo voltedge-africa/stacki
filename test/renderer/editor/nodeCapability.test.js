@@ -7,7 +7,7 @@
 // same path (shared/page/sourceProjection.ts run on the same bytes), for .astro
 // corpus pages and Markdown and MDX pages alike. Absent ids are the negative
 // space.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

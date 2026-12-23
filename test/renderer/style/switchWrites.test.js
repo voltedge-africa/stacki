@@ -10,7 +10,7 @@
 // are the app's node-addressed callbacks over an in-memory document of class lists; stylesheet
 // writes are the harness's recorded file writes. Events are dispatched; nothing is timed.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { mountStylePanel, press, fieldRow } = require('../../helpers/stylePanelHarness.js');
 
@@ -86,7 +86,7 @@ async function switchWithAnswersHeld() {
 
 test('element writes before the canvas answers land on the selected element only', async (context) => {
   const { panel, document } = await switchWithAnswersHeld();
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   const beforeParagraph = JSON.stringify(document.of('n1'));
   const host = panel.host();
   assert.deepEqual(await host.addClass('extra', { kind: 'end' }), { tag: 'applied' });
@@ -101,7 +101,7 @@ test('element writes before the canvas answers land on the selected element only
 
 test('once the canvas answers, writes still go to the selected element', async (context) => {
   const { panel, document } = await switchWithAnswersHeld();
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   panel.bridge.mode = 'immediate';
   await panel.data('the canvas answers', () => panel.bridge.release());
   const label = fieldRow(panel, 'Weight')?.querySelector('.u-field-label.is-active');

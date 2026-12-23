@@ -2,7 +2,7 @@
 // rather than fetch's own "fetch failed"; any other Error keeps its own message, and a thrown non-Error is never
 // printed (it could carry a stack, js/stack-trace-exposure), so it reads as the fallback sentence.
 // Method: the failures fetch and AbortSignal.timeout really throw are passed to the formatter.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { failureMessage } = require('#dist/electron/handlers/cmsConnectionHandlers.js');
 

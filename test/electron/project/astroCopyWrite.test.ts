@@ -11,7 +11,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { ASTRO_COPY_TEMPORARY_PREFIX, checkAstroCopyTarget, createAstroCopy } from '#dist/electron/project/astroCopyWrite.js';
 
 const SITE: Readonly<Record<string, string>> = {
@@ -94,7 +94,7 @@ const read = (root: string, relative: string): string => fs.readFileSync(path.jo
 
 test('the copy is the planned project, the original is untouched byte for byte, and modes are kept', async (context) => {
   const site = fixture();
-  context.after(site.dispose);
+  context.onTestFinished(site.dispose);
   const before = hashes(site.source);
   const logs: string[] = [];
   const made = await createAstroCopy({ sourcePath: site.source, parentPath: site.parent, name: 'shop-astro' }, (text) => logs.push(text));
@@ -144,7 +144,7 @@ test('a copy that fails part way leaves no target and no temporary folder, and t
     return;
   }
   const site = fixture();
-  context.after(site.dispose);
+  context.onTestFinished(site.dispose);
   fs.chmodSync(path.join(site.source, 'img', 'logo.png'), 0o000);
   const before = walk(site.source);
   const made = await createAstroCopy({ sourcePath: site.source, parentPath: site.parent, name: 'shop-astro' }, () => {});
@@ -156,7 +156,7 @@ test('a copy that fails part way leaves no target and no temporary folder, and t
 
 test('a target that appears while the copy runs is never overwritten', async (context) => {
   const site = fixture();
-  context.after(site.dispose);
+  context.onTestFinished(site.dispose);
   const target = path.join(site.parent, 'shop-astro');
   // The first log line comes after the boundary check and before the files are written.
   const made = await createAstroCopy({ sourcePath: site.source, parentPath: site.parent, name: 'shop-astro' }, (text) => {
@@ -174,7 +174,7 @@ test('a target that appears while the copy runs is never overwritten', async (co
 
 test('the boundary check refuses a bad name, an existing target, a place inside the original, and a missing or read-only location', (context) => {
   const site = fixture();
-  context.after(site.dispose);
+  context.onTestFinished(site.dispose);
   const ask = (parentPath: string, name: string) => checkAstroCopyTarget({ sourcePath: site.source, parentPath, name });
   assert.deepEqual(ask(site.parent, 'shop-astro'), { ok: true, value: { targetPath: path.join(site.parent, 'shop-astro') } });
   assert.deepEqual(ask(site.parent, ''), { ok: false, error: 'name-empty' });
@@ -197,7 +197,7 @@ test('the boundary check refuses a bad name, an existing target, a place inside 
 
 test('a refused request writes nothing at all', async (context) => {
   const site = fixture({ 'notes.md': '# no pages' });
-  context.after(site.dispose);
+  context.onTestFinished(site.dispose);
   assert.deepEqual(await createAstroCopy({ sourcePath: site.source, parentPath: site.parent, name: 'shop-astro' }, () => {}), {
     ok: false,
     error: { code: 'not-plain-website' },

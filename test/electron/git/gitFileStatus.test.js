@@ -5,7 +5,7 @@
 // Method: real git in temporary repositories, run through the same reader main uses (electron/git/gitFileStatus.ts),
 // each answer passed through the wire parser (shared/ipc/fileExplorer.ts) as the renderer receives it. Large answers and
 // the codes git rarely makes are checked on porcelain text.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -24,7 +24,7 @@ const run = (cwd, ...args) => execFileSync('git', args, { cwd, env: environment,
 
 function temporary(context) {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-files-git-'));
-  context.after(() => fs.rmSync(folder, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(folder, { recursive: true, force: true }));
   return folder;
 }
 function write(root, file, text = `${file}\n`) {

@@ -10,7 +10,7 @@
 // Heading that takes `text` and prints it through `set:html`), build the prop edits
 // the way the desktop shell does, and read each heading target's key, path, value and
 // binding. Two near misses (two props, a quoted word) are checked to show nothing.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');

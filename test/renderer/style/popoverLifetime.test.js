@@ -11,7 +11,7 @@
 // failure. A seeded random walk (bounded, 200 steps per seed) mixes the two kinds and checks the
 // same invariant plus a consistent end state. Events are dispatched; nothing is timed.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { mountStylePanel, press, key, fieldRow, seededRandom } = require('../../helpers/stylePanelHarness.js');
 
@@ -65,7 +65,7 @@ const DATA_STEPS = {
 
 test('the Clear menu opened right after a switch survives every refresh, and closes on Escape', async (context) => {
   const panel = await mountStylePanel(FIXTURE);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   panel.bridge.mode = 'held';
   await panel.user('select the heading', () => panel.select('n2'));
   await panel.data('the first answers land', () => panel.bridge.release({ order: 'reverse' }));
@@ -90,7 +90,7 @@ test('the Clear menu opened right after a switch survives every refresh, and clo
 
 test('Clear in the menu clears the property and closes the menu, once', async (context) => {
   const panel = await mountStylePanel(FIXTURE);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await panel.user('select the heading', () => panel.select('n2'));
   await openClearMenu(panel);
   const item = clearMenu().querySelector('[role="menuitem"]');
@@ -104,7 +104,7 @@ test('Clear in the menu clears the property and closes the menu, once', async (c
 for (const seed of [1, 7, 42]) {
   test(`a random walk never closes a popover without a person's reason (seed ${seed})`, async (context) => {
     const panel = await mountStylePanel(FIXTURE);
-    context.after(() => panel.unmount());
+    context.onTestFinished(() => panel.unmount());
     const random = seededRandom(seed);
     const pick = (items) => items[Math.floor(random() * items.length)];
     const STEPS_MAX = 200;

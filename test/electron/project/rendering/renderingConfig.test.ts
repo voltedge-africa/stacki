@@ -4,7 +4,7 @@
 // read back; adapter edits checked byte for byte in both quote styles and layouts, and refused for every config the
 // edit cannot confirm (spread, adapter present or computed, a taken name, a config built by a function).
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { ADAPTER_PACKAGES } from '#dist/shared/properties/pageRendering.js';
 import { addAdapter, readProjectRendering } from '#dist/electron/project/rendering/renderingConfig.js';
 

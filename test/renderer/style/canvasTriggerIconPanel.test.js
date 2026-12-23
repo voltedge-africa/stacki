@@ -8,7 +8,7 @@
 // frame sampler while the device changes; events are dispatched, nothing is timed, and each test uses
 // a unique fake project path so follow state never leaks between tests.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { mountStylePanel, recordFrames, directFailure, press } = require('../../helpers/stylePanelHarness.js');
 
@@ -43,7 +43,7 @@ const PHONE_WIDTH = { device: 'custom', canvasWidthPx: 390 };
 
 test('mobile-first at the Desktop device: the trigger follows ≥ 48rem and wears the Desktop icon', async (context) => {
   const panel = await mount(MOBILE_FIRST, DESKTOP);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   assert.match(text(trigger(panel.container)), /≥ 48rem/, 'the query that holds at 1033px is the target');
   assert.equal(iconName(panel.container), 'studioDisplay', 'the Desktop icon, as the toolbar shows');
   assert.notEqual(iconName(panel.container), 'tablet', 'never the Tablet icon');
@@ -51,7 +51,7 @@ test('mobile-first at the Desktop device: the trigger follows ≥ 48rem and wear
 
 test('mobile-first at a dragged laptop width wears the Laptop icon, and Base at a phone width', async (context) => {
   const panel = await mount(MOBILE_FIRST, LAPTOP_WIDTH);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   assert.equal(iconName(panel.container), 'macbookAir', '900px is the Laptop device');
   await moveCanvas(panel, PHONE_WIDTH);
   assert.equal(text(trigger(panel.container)), 'Base', 'mobile-first Base is the smallest layout');
@@ -59,14 +59,14 @@ test('mobile-first at a dragged laptop width wears the Laptop icon, and Base at 
 
 test('desktop-first at the Desktop device reads Base', async (context) => {
   const panel = await mount(DESKTOP_FIRST, DESKTOP);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   assert.equal(text(trigger(panel.container)), 'Base', 'Desktop is Base');
   assert.notEqual(iconName(panel.container), 'tablet', 'no device icon of a narrower breakpoint');
 });
 
 test('held on ≥ 48rem, the icon still tracks the device the edit shows on', async (context) => {
   const panel = await mount(MOBILE_FIRST, DESKTOP);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   const pin = trigger(panel.container).querySelector('.u-select-pin');
   assert.ok(pin, 'the follow toggle is drawn');
   // The link holds on Base (embed/followTransition.ts); a row picked while held, away from the canvas, is the target alone.
@@ -84,7 +84,7 @@ test('held on ≥ 48rem, the icon still tracks the device the edit shows on', as
 
 test('switching devices paints no frame with a device the toolbar is not on', async (context) => {
   const panel = await mount(MOBILE_FIRST, LAPTOP_WIDTH);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   for (const [canvas, final] of [
     [DESKTOP, 'studioDisplay .heading·≥ 48rem'],
     [LAPTOP_WIDTH, 'macbookAir .heading·≥ 48rem'],

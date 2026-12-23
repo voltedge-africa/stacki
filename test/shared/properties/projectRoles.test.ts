@@ -6,7 +6,7 @@
 // Method: parse known-good shapes and pin the result, then each known-bad shape
 // and each bound just past its limit, pinning the error; round-trip through the
 // serializer; then ask `can()` and `resolveRole()` on both sides of every rule.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import {
   ACCESS_FEATURES,

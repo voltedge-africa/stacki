@@ -11,7 +11,7 @@
 // .stacki/components.json that sets the clinic and the tone wins over both first choices, and a
 // collection the host cannot read leaves the prop unset rather than guessed.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -38,7 +38,7 @@ const CLINICS = {
 
 function fixture(context, recipes) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-required-choices-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'src/components'), { recursive: true });
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   const file = path.join(root, 'src/pages/index.astro');
@@ -65,7 +65,7 @@ async function mount(context, setup, answer) {
     },
   };
   const app = await mountApp(setup.root, { scan: setup.scan }, 'insert-required-choices', { bridge });
-  context.after(app.unmount);
+  context.onTestFinished(app.unmount);
   // The Components palette is the Insert panel a designer adds from.
   const palette = [...document.querySelectorAll('.rail-btn')].find((button) => String(button.getAttribute('aria-label')).startsWith('Components'));
   assert.ok(palette, 'the Components palette');

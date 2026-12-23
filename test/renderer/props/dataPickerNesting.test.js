@@ -13,7 +13,7 @@
 // content collection, and two project data files of which one is imported). Headings, counts, rows and aria
 // attributes are read from the DOM after each gesture. The pure grouping rules (dataPickerParts.ts) are checked
 // directly, including a stable order, a tree with no frontmatter, and a part with no rows.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

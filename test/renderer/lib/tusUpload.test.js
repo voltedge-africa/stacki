@@ -7,7 +7,7 @@
 // stops the upload without retrying.
 // Method: a fake transport plays the TUS server over a Blob, recording each
 // request; failures are injected per request; waits resolve at once.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const { tusUpload, encodeMetadata, TusError } = load('src/lib/tusUpload.ts');

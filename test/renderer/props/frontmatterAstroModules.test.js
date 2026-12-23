@@ -10,7 +10,7 @@
 // fake host that records what each opener and the writer are asked for. The pure readers are called directly.
 
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');

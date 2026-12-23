@@ -9,7 +9,7 @@
 // hierarchy is pinned too, so lightening one step cannot collapse it into the
 // next. The helpers are checked against known ratios and reject what they
 // cannot read, so a renamed token fails loudly instead of passing vacuously.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { repoPath } = require('../../helpers/sources.js');

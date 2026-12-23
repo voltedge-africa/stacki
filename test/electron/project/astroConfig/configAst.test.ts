@@ -4,7 +4,7 @@
 // Method: one config per way of overriding or mutating, read through the generic engine, then the same cases
 // pushed through the edits to prove they are refused and the text is untouched.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { integrationCalls, readConfigTree, settingOf } from '#dist/electron/project/astroConfig/configAst.js';
 import { addIntegration } from '#dist/electron/project/astroConfig/configEdit.js';
 import { connectSitemap, setConfigAddresses, setSitemapOption } from '#dist/electron/project/seo/sitemapConfigEdit.js';

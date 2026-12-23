@@ -15,7 +15,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
 const { waitFor, waitForSteady } = require('../../helpers/waitFor.js');
@@ -395,7 +395,7 @@ const kinds = (calls) => calls.map((call) => call[0]);
 
 test('no style source: one host call adds the block and the class, and the pick becomes .class', async (context) => {
   const panel = await mountPanel({ nodes: [div('n1')] });
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   await panel.typeOpacity('0.5');
   assert.deepEqual(kinds(panel.calls), ['addStyleBlock'], 'one call to the host, no separate class edit and no stylesheet write');
   const [, request] = panel.calls[0];
@@ -407,7 +407,7 @@ test('no style source: one host call adds the block and the class, and the pick 
 
 test('after the first edit, more edits write into the same rule and add nothing new', async (context) => {
   const panel = await mountPanel({ nodes: [div('n1')] });
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   await panel.typeOpacity('0.5');
   await panel.typeOpacity('0.25');
   const later = panel.calls.slice(1);
@@ -421,7 +421,7 @@ test('after the first edit, more edits write into the same rule and add nothing 
 
 test('the next class-less element gets .class-2 in the block that exists', async (context) => {
   const panel = await mountPanel({ nodes: [div('n1'), div('n2')] });
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   await panel.typeOpacity('0.5');
   await panel.select('n2');
   await panel.typeOpacity('0.3');
@@ -434,7 +434,7 @@ test('the next class-less element gets .class-2 in the block that exists', async
 
 test('an element that already has a class gets a block holding that class, and no new class', async (context) => {
   const panel = await mountPanel({ nodes: [div('n1', 'hero')] });
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   await panel.typeOpacity('0.5');
   assert.deepEqual(kinds(panel.calls), ['addStyleBlock']);
   assert.equal(panel.calls[0][1].className, undefined);
@@ -443,14 +443,14 @@ test('an element that already has a class gets a block holding that class, and n
 
 test('a name already used in the file is skipped', async (context) => {
   const panel = await mountPanel({ nodes: [div('n1'), div('n2', 'class')] });
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   await panel.typeOpacity('0.5');
   assert.equal(panel.calls[0][1].className, 'class-2');
 });
 
 test('a refusal from the host is shown and nothing is claimed saved', async (context) => {
   const panel = await mountPanel({ nodes: [div('n1')], refuse: 'the edit could not be queued' });
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   await panel.typeOpacity('0.5');
   assert.deepEqual(kinds(panel.calls), ['addStyleBlock']);
   assert.match(panel.errorText(), /the edit could not be queued/);
@@ -459,7 +459,7 @@ test('a refusal from the host is shown and nothing is claimed saved', async (con
 
 test('a Markdown page is refused with what to do, and the host is not asked', async (context) => {
   const panel = await mountPanel({ nodes: [div('n1')], openFilePath: '/p/src/pages/notes.md' });
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   await panel.typeOpacity('0.5');
   assert.deepEqual(panel.calls, []);
   assert.match(panel.errorText(), /no place for a style block/);
@@ -468,7 +468,7 @@ test('a Markdown page is refused with what to do, and the host is not asked', as
 test('a project with a style of its own is written as it always was', async (context) => {
   // A hand-written block: the class-less tag gets a tag rule in it, no class, no new block.
   const handWritten = await mountPanel({ nodes: [div('n1'), styleNode('\n.hero {\n\tcolor: red;\n}\n')] });
-  context.after(handWritten.unmount);
+  context.onTestFinished(handWritten.unmount);
   await handWritten.typeOpacity('0.5');
   assert.deepEqual(kinds(handWritten.calls), ['writeStyleNode']);
   assert.match(handWritten.calls[0][2], /\.hero \{\s*color: red;\s*\}[\s\S]*div \{\s*opacity: 0\.5;\s*\}/);
@@ -476,7 +476,7 @@ test('a project with a style of its own is written as it always was', async (con
 
   // An empty block is a style tag the person made: still theirs.
   const empty = await mountPanel({ nodes: [div('n1'), styleNode('')] });
-  context.after(empty.unmount);
+  context.onTestFinished(empty.unmount);
   await empty.typeOpacity('0.5');
   assert.deepEqual(kinds(empty.calls), ['writeStyleNode']);
   assert.match(empty.calls[0][2], /div \{\s*opacity: 0\.5;\s*\}/);
@@ -486,7 +486,7 @@ test('a project with a style of its own is written as it always was', async (con
   // and a selector the stylesheet already defines is still written there.
   const sheet = { rel: 'src/styles/site.css', name: 'site.css', path: '/p/src/styles/site.css', size: 20 };
   const stylesheet = await mountPanel({ nodes: [div('n1', 'hero')], files: [sheet], disk: '.hero { color: red; }' });
-  context.after(stylesheet.unmount);
+  context.onTestFinished(stylesheet.unmount);
   await stylesheet.typeOpacity('0.5');
   assert.deepEqual(kinds(stylesheet.calls), ['writeStyleFile']);
   assert.match(stylesheet.calls[0][1], /\.hero \{ color: red;[\s\S]*opacity: 0\.5;/);
@@ -495,7 +495,7 @@ test('a project with a style of its own is written as it always was', async (con
 test('a new selector with a stylesheet and no <style> goes to Create <style>: nothing is written until the first style, then one block', async (context) => {
   const sheet = { rel: 'src/styles/site.css', name: 'site.css', path: '/p/src/styles/site.css', size: 20 };
   const panel = await mountPanel({ nodes: [div('n1', 'fresh')], files: [sheet], disk: '.other { color: red; }' });
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   assert.deepEqual(panel.calls, [], 'selecting writes nothing');
   assert.match(panel.container.querySelector('.embed-editor_source-picker').textContent, /Create <style>/);
   await panel.typeOpacity('0.5');
@@ -510,14 +510,14 @@ test('with the setting on, the block is global and the template wraps the rule; 
   const styles = { version: 1, keep: [], newStyleTag: { version: 1, isGlobal: true, content: '@layer components {}' } };
   const sheet = { rel: 'src/styles/site.css', name: 'site.css', path: '/p/src/styles/site.css', size: 20 };
   const panel = await mountPanel({ nodes: [div('n1', 'fresh')], files: [sheet], disk: '', styles });
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   await panel.typeOpacity('0.5');
   const request = panel.calls[0][1];
   assert.deepEqual(request.attributes, [{ name: 'is:global', value: undefined }]);
   assert.match(request.css, /@layer components \{[\s\S]*\.fresh \{[\s\S]*opacity: 0\.5;[\s\S]*\}\s*\}/);
   panel.unmount();
   const tagged = await mountPanel({ nodes: [div('n1', 'fresh'), scopedNode('')], files: [sheet], disk: '' });
-  context.after(tagged.unmount);
+  context.onTestFinished(tagged.unmount);
   const label = tagged.container.querySelector('.embed-editor_source-picker').textContent;
   assert.match(label, /<style>/);
   assert.doesNotMatch(label, /Create/);
@@ -550,7 +550,7 @@ const lastOpacityLands = (panel, value) =>
 
 test('a Shift-drag of a padding on a fresh class makes ONE tag holding all four sides, in one host call', async (context) => {
   const panel = await mountPanel({ nodes: [div('n1', 'my-class')], files: [STYLESHEET], disk: '.other { color: red; }', holdBlock: true });
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   await panel.dragPadding(24, { shiftKey: true });
   assert.equal(blockCalls(panel.calls).length, 1, `one tag is created: ${kinds(panel.calls)}`);
   assert.equal(panel.calls[0][0], 'addStyleBlock', 'the four sides go in with the tag, so one undo takes the whole drag back');
@@ -568,7 +568,7 @@ test('a Shift-drag of a padding on a fresh class makes ONE tag holding all four 
 
 test('drags that arrive while the first tag is saving land in that tag: one rule, one declaration', async (context) => {
   const panel = await mountPanel({ nodes: [div('n1', 'my-class')], files: [STYLESHEET], disk: '', holdBlock: true });
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   for (const distancePx of [4, 8, 12, 16, 20]) {
     await panel.dragPadding(distancePx, {}, 'continue');
   }
@@ -604,7 +604,7 @@ async function commitWhileTheFieldTakesThem(panel, values) {
 
 test('commits made while the first tag is saving: the last value wins', async (context) => {
   const panel = await mountPanel({ nodes: [div('n1', 'my-class')], files: [STYLESHEET], disk: '', holdBlock: true });
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   const taken = await commitWhileTheFieldTakesThem(panel, ['0.1', '0.2', '0.3', '0.4', '0.5']);
   assert.ok(taken.length >= 1, 'the first commit is taken');
   panel.releaseBlock();
@@ -622,7 +622,7 @@ test('a commit made as the first tag lands is not overwritten by an older one th
   // for the tag, over it. The commit here is made at that moment, found by watching the panel: the
   // source picker names the tag (the scan shows it) before the lane has let go.
   const panel = await mountPanel({ nodes: [div('n1', 'my-class')], files: [STYLESHEET], disk: '', holdBlock: true });
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   const taken = await commitWhileTheFieldTakesThem(panel, ['0.1', '0.2', '0.3', '0.4']);
   assert.ok(taken.length >= 1, 'the first commit is taken');
   const pickerText = () => panel.container.querySelector('.embed-editor_source-picker').textContent;
@@ -652,7 +652,7 @@ test('a commit made as the first tag lands is not overwritten by an older one th
 
 test('two properties interleaved during the first save share one tag and one rule', async (context) => {
   const panel = await mountPanel({ nodes: [div('n1', 'my-class')], files: [STYLESHEET], disk: '', holdBlock: true });
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   await panel.dragPadding(10, {}, 'continue');
   await panel.typeOpacity('0.5', 'continue');
   await panel.dragPadding(30, { altKey: true }, 'continue');
@@ -668,7 +668,7 @@ test('two properties interleaved during the first save share one tag and one rul
 test('with the template on, the first tag holds the wrapper once and later commits stay inside it', async (context) => {
   const styles = { version: 1, keep: [], newStyleTag: { version: 1, isGlobal: true, content: '@layer components {}' } };
   const panel = await mountPanel({ nodes: [div('n1', 'my-class')], files: [STYLESHEET], disk: '', styles, holdBlock: true });
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   await panel.dragPadding(12, { shiftKey: true }, 'continue');
   await panel.typeOpacity('0.5', 'continue');
   panel.releaseBlock();
@@ -683,7 +683,7 @@ test('with the template on, the first tag holds the wrapper once and later commi
 
 test('a refused first tag leaves nothing queued behind it: the next commit tries again, once', async (context) => {
   const panel = await mountPanel({ nodes: [div('n1', 'my-class')], files: [STYLESHEET], disk: '', refuse: 'the edit could not be queued' });
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   await panel.dragPadding(10, { shiftKey: true });
   assert.equal(blockCalls(panel.calls).length, 1, 'four sides, one attempt');
   assert.match(panel.errorText(), /the edit could not be queued/);
@@ -698,7 +698,7 @@ const pickerListOpen = (what) => waitFor({ what, read: () => document.querySelec
 test('the "Add custom styles in" list ends with a link to the style tag defaults, only where the host has them', async (context) => {
   const opened = [];
   const panel = await mountPanel({ nodes: [div('n1', 'my-class')], files: [STYLESHEET], disk: '', openStyleTagSettings: () => opened.push('styles') });
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   const trigger = panel.container.querySelector('.embed-editor_source-picker button');
   assert.ok(trigger, 'the source picker is drawn');
   trigger.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
@@ -718,7 +718,7 @@ test('the "Add custom styles in" list ends with a link to the style tag defaults
   panel.unmount();
 
   const studio = await mountPanel({ nodes: [div('n1', 'my-class')], files: [STYLESHEET], disk: '' });
-  context.after(studio.unmount);
+  context.onTestFinished(studio.unmount);
   studio.container.querySelector('.embed-editor_source-picker button').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
   await pickerListOpen('the source list open, without settings to link to');
   assert.ok(
@@ -730,7 +730,7 @@ test('the "Add custom styles in" list ends with a link to the style tag defaults
 test('a version 2 setting with its own attributes gives the new tag exactly those, and a scoped one stays scoped', async (context) => {
   const styles = { version: 1, keep: [], newStyleTag: { version: 2, attributes: 'lang="scss" media="screen"', content: '' } };
   const panel = await mountPanel({ nodes: [div('n1', 'fresh')], files: [STYLESHEET], disk: '', styles });
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   await panel.typeOpacity('0.5');
   assert.deepEqual(panel.calls[0][1].attributes, [
     { name: 'lang', value: 'scss' },
@@ -743,7 +743,7 @@ test('a version 2 setting with its own attributes gives the new tag exactly thos
     disk: '',
     styles: { version: 1, keep: [], newStyleTag: { version: 1, isGlobal: false } },
   });
-  context.after(scoped.unmount);
+  context.onTestFinished(scoped.unmount);
   await scoped.typeOpacity('0.5');
   assert.deepEqual(scoped.calls[0][1].attributes, [], 'an explicit version 1 choice of a plain <style> is kept');
 });

@@ -5,7 +5,7 @@
 // Method: the content service runs against a temporary project with its config injected (as
 // astroContent.test.js does), each rename is made through the service, and the files on disk
 // are read back. The code rewrite is also fed source text directly, quoted every way.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

@@ -10,10 +10,10 @@
 // path; the item's place in the list it reads for a plain loop, a filtered and
 // sorted one, a sliced one, a loop over Object.values; -1 for an item that
 // appears twice; and no marker where the list is not a value the page names.
-// Run on its own with `node test/electron/parse/iterationMarkers.test.js`.
+// Run on its own with `vp test run test/electron/parse/iterationMarkers.test.js`.
 
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { parsePage, serializePageMarked } = require('#dist/electron/parse/astroParser.js');
 const { iterationMarkerExpression, parseIterationMarker, iterationMarkerData } = require('#dist/shared/page/previewIteration.js');
 

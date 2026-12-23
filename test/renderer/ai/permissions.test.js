@@ -5,7 +5,7 @@
 // only while it is waiting and scrolled out of view.
 // Method: bundle the real card and pin with esbuild and mount them in jsdom; press keys on the
 // document as a browser delivers them; stand in for IntersectionObserver to scroll cards away.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { assertSameElement } = require('../../helpers/domIdentity.js');
 const { loadTranscript } = require('../../helpers/aiTranscriptDom.js');
@@ -81,7 +81,7 @@ test('the card shows the command as code, the options allow-first, and the recom
   const { container, root } = await render(
     React.createElement(view.PermissionCard, { item: permission('p1'), tool: tool(), projectPath: '/site', onAnswer: () => undefined }),
   );
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assert.match(container.querySelector('.ai-ask-label').textContent, /Run a command/);
   assert.equal(container.querySelector('.ai-ask-code').textContent, 'npm test -- --watch=false');
   assert.ok(container.querySelector('.ai-ask-code .code-token'), 'the command is syntax colored');
@@ -113,7 +113,7 @@ test('an edit request shows the diff of the change, and a request with no tool s
   const second = await render(
     React.createElement(view.PermissionCard, { item: permission('p2', { title: 'Allow /site/x?' }), projectPath: '/site', onAnswer: () => undefined }),
   );
-  context.after(() => act(() => second.root.unmount()));
+  context.onTestFinished(() => act(() => second.root.unmount()));
   assert.equal(second.container.querySelector('.ai-ask-title').textContent, 'Allow x?');
 });
 
@@ -122,7 +122,7 @@ test('clicking a button answers with that option’s id', async (context) => {
   const { container, root } = await render(
     React.createElement(view.PermissionCard, { item: permission('p1'), tool: tool(), onAnswer: (id) => answers.push(id) }),
   );
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   await act(async () => {
     container.querySelectorAll('.ai-permission-actions button')[1].dispatchEvent(new dom.MouseEvent('click', { bubbles: true }));
   });
@@ -132,7 +132,7 @@ test('clicking a button answers with that option’s id', async (context) => {
 test('number keys answer by the order drawn; Esc denies; a key with no button does nothing', async (context) => {
   const answers = [];
   const { root } = await render(React.createElement(view.PermissionCard, { item: permission('p1'), tool: tool(), onAnswer: (id) => answers.push(id) }));
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   await key('1');
   await key('2');
   await key('3');
@@ -152,7 +152,7 @@ test('shortcuts leave text fields, modified keys and handled keys alone', async 
       React.createElement(view.PermissionCard, { item: permission('p1'), tool: tool(), onAnswer: (id) => answers.push(id) }),
     ),
   );
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   const composer = container.querySelector('#composer');
   await key('1', {}, composer);
   await key('Escape', {}, composer);
@@ -174,7 +174,7 @@ test('Esc with no reject option answers nothing: a key can never stop the turn',
   const { root } = await render(
     React.createElement(view.PermissionCard, { item: permission('p1', { options: only }), tool: tool(), onAnswer: (id) => answers.push(id) }),
   );
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   await key('Escape');
   assert.deepEqual(answers, []);
   await key('1');
@@ -191,7 +191,7 @@ test('with two requests waiting only the older one hears the keys', async (conte
       React.createElement(view.PermissionCard, { item: permission('p2'), tool: tool(), onAnswer: (id) => answers.push(`second ${id}`) }),
     ),
   );
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   await key('1');
   assert.deepEqual(answers, ['first yes']);
 });
@@ -215,7 +215,7 @@ test('answered, the card is one line: the verdict and what was asked, with no bu
   const stopped = await render(
     React.createElement(view.PermissionCard, { item: answered({ outcome: 'cancelled', optionId: undefined }), onAnswer: () => undefined }),
   );
-  context.after(() => act(() => stopped.root.unmount()));
+  context.onTestFinished(() => act(() => stopped.root.unmount()));
   assert.equal(stopped.container.querySelector('.ai-ask-verdict').textContent, 'Stopped');
 });
 
@@ -223,7 +223,7 @@ test('a card that appears while the composer is empty takes the keyboard; a comp
   view.resetPermissionAttention();
   const container = document.body.appendChild(document.createElement('div'));
   const root = createRoot(container);
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   const composer = document.body.appendChild(document.createElement('textarea'));
   composer.focus();
   await act(async () => {
@@ -255,7 +255,7 @@ class FakeObserver {
 test('the pin appears only for the oldest waiting request that is scrolled away, answers it, and shows it', async (context) => {
   global.IntersectionObserver = FakeObserver;
   FakeObserver.all = [];
-  context.after(() => {
+  context.onTestFinished(() => {
     delete global.IntersectionObserver;
   });
   const answers = [];
@@ -268,7 +268,7 @@ test('the pin appears only for the oldest waiting request that is scrolled away,
       React.createElement(view.PermissionPin, { permissions: [item], projectPath: '/site', onAnswer: (target, id) => answers.push([target.request, id]) }),
     ),
   );
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assert.equal(container.querySelector('.ai-ask-pin') ?? undefined, undefined, 'a card not yet reported counts as on screen: the pin never flashes on mount');
   const observer = FakeObserver.all[0];
   await act(async () => observer.report(false));
@@ -298,7 +298,7 @@ test('the pin appears only for the oldest waiting request that is scrolled away,
 test('an answered request is never pinned, and the pin follows the oldest waiting request only', async (context) => {
   global.IntersectionObserver = FakeObserver;
   FakeObserver.all = [];
-  context.after(() => {
+  context.onTestFinished(() => {
     delete global.IntersectionObserver;
   });
   const first = permission('p1');
@@ -312,7 +312,7 @@ test('an answered request is never pinned, and the pin follows the oldest waitin
       React.createElement(view.PermissionPin, { permissions: [first, second], onAnswer: () => undefined }),
     ),
   );
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   await act(async () => FakeObserver.all.forEach((observer) => observer.report(false)));
   assert.match(container.querySelector('.ai-ask-pin').textContent, /npm test/);
   assert.doesNotMatch(container.querySelector('.ai-ask-pin').textContent, /npm build/);

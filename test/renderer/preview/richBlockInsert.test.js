@@ -2,7 +2,7 @@
 // inside a paragraph, heading or quote; it replaces an empty line, goes before or after a block the caret is at an edge
 // of, and splits one the caret is inside. What the browser's own commands leave nested is moved out before saving.
 // Method: JSDOM, a caret set in the markup, and the shared functions both editors use (shared/page/richBlockDom.ts).
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');

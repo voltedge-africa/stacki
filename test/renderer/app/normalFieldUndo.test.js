@@ -8,7 +8,7 @@
 // Method: the real App in jsdom with stub panels (test/helpers/appGestures.js)
 // over a temporary project, as test/renderer/app/propReset.test.js does; the
 // file is read back after the save and after the undo.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -30,7 +30,7 @@ const CARD = [
 
 test('Use the normal field rewrites a literal expression, and one undo restores it exactly', async (context) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-normal-field-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'src', 'pages'), { recursive: true });
   fs.mkdirSync(path.join(root, 'src', 'components'), { recursive: true });
   fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');
@@ -46,7 +46,7 @@ test('Use the normal field rewrites a literal expression, and one undo restores 
   };
   const bridge = { resolveImport: async () => ({ path: card }), watchProject: async () => ({ ok: true }) };
   const app = await mountApp(root, { scan }, 'normal-field-undo', { bridge });
-  context.after(app.unmount);
+  context.onTestFinished(app.unmount);
   await select(app, [0, 0]);
   assert.equal(__panels.PropsPanel.node.name, 'Card', 'the instance is selected');
   assert.deepEqual(__panels.PropsPanel.node.props.heading, { type: 'expr', value: '"Hi"' }, 'the instance holds an expression');
@@ -61,7 +61,7 @@ test('Use the normal field rewrites a literal expression, and one undo restores 
 
 test('Replacing code with the empty value is one undo step too', async (context) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-normal-field-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'src', 'pages'), { recursive: true });
   fs.mkdirSync(path.join(root, 'src', 'components'), { recursive: true });
   fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');
@@ -77,7 +77,7 @@ test('Replacing code with the empty value is one undo step too', async (context)
   };
   const bridge = { resolveImport: async () => ({ path: card }), watchProject: async () => ({ ok: true }) };
   const app = await mountApp(root, { scan }, 'normal-field-undo', { bridge });
-  context.after(app.unmount);
+  context.onTestFinished(app.unmount);
   await select(app, [0, 0]);
   assert.equal(__panels.PropsPanel.node.name, 'Card', 'the instance is selected');
   const CODE_PAGE = PAGE.replace('heading={"Hi"}', 'heading={card.title}');

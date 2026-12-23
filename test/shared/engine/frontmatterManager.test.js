@@ -9,7 +9,7 @@
 // The send path runs against a stub of main, as the variable rename's suite does, to pin one write and one inverse.
 
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const load = require('../../helpers/rendererModule');
 const { parsePage } = require('#dist/electron/parse/astroParser.js');
 

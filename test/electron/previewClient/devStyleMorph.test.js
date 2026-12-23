@@ -9,7 +9,7 @@
 // stylesheets left in the live head, in order, and that the live elements of the blocks that stayed are the same
 // nodes (Vite updates them in place; replacing them would flash the page unstyled).
 
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadMorphModules = require('../../helpers/morphModules.js');

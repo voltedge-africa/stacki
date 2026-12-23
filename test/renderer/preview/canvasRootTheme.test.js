@@ -7,7 +7,7 @@
 // element's class once. The negative space: no class chosen keeps the page's own theme (class or attribute); a chosen
 // class drops the page's theme attribute and a body class of the same family, but keeps every other attribute and class;
 // names that are not plain classes, and too many, are refused.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule');
 const root = loadRenderer('src/features/preview/componentCanvas/canvasRootTheme.ts');

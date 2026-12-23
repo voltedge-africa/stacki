@@ -6,7 +6,7 @@
 // Method: the pure reading (model/componentStyleForwarding.ts) over small components, one spelling each, accepted
 // and rejected, then over every component of the repo's three fixture copies of Lumos, which must agree with
 // each other, the ones that write their own style all combining it.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

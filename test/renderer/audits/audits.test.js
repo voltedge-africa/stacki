@@ -19,7 +19,7 @@
 // rail in jsdom. The raw-value review window, its value field and the placeholder copy's attribution went with
 // the checks that moved to the project's own Stylelint and ESLint (docs/lint-audits.md); the rendered tree's own
 // placing of a slotted element, which every rendered check reads, is still pinned.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

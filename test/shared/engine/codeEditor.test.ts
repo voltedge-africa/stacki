@@ -12,7 +12,7 @@
 // The wire parser gets its known-good and each known-bad shape; the corpus is
 // swept with malformed intermediates written and then repaired, byte for byte.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
@@ -128,7 +128,7 @@ test('parseEditRequest takes a code patch and refuses each malformed shape', () 
 
 test('a code save writes only its hunks, and the reply is the page as written', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const text = '---\nconst a = 1;\n---\n<main>\n  <h1>Old</h1>\n</main>\n';
   const file = page(harness, 'index.astro', text);
   const before = await read(harness, file);
@@ -144,7 +144,7 @@ test('a code save writes only its hunks, and the reply is the page as written', 
 
 test('an invalid intermediate is written; visual edits wait until it parses', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const text = '<main>\n  <p title="Old">Hi</p>\n</main>\n';
   const file = page(harness, 'index.astro', text);
   const valid = await read(harness, file);
@@ -176,7 +176,7 @@ test('an invalid intermediate is written; visual edits wait until it parses', as
 
 test('an outside edit elsewhere merges; one that overlaps is refused', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const lines = Array.from({ length: 12 }, (_, index) => `  <p>line ${index}</p>`);
   const text = `<main>\n${lines.join('\n')}\n</main>\n`;
   const file = page(harness, 'index.astro', text);
@@ -201,7 +201,7 @@ test('an outside edit elsewhere merges; one that overlaps is refused', async (co
 
 test("a code save authored before the app's own edit rebases, or conflicts", async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const text = '<main>\n  <p title="a">One</p>\n  <p>Two</p>\n</main>\n';
   const file = page(harness, 'index.astro', text);
   const before = await read(harness, file);
@@ -221,7 +221,7 @@ test("a code save authored before the app's own edit rebases, or conflicts", asy
 
 test('hunks that are not of the named bytes are refused, writing nothing', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const text = '<p>café</p>\n';
   const file = page(harness, 'index.astro', text);
   const before = await read(harness, file);
@@ -242,7 +242,7 @@ test('hunks that are not of the named bytes are refused, writing nothing', async
 
 test('a patch of many megabytes is applied whole, never refused for its size and never truncated', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const text = '<p>x</p>\n';
   const file = page(harness, 'index.astro', text);
   const before = await read(harness, file);
@@ -261,7 +261,7 @@ test('a patch of many megabytes is applied whole, never refused for its size and
 
 test('Markdown pages take code patches, and gestures on what they wrote', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const text = '---\ntitle: Post\n---\n\n# Heading\r\n\nBody.\n';
   const file = page(harness, 'post.md', text);
   const before = await read(harness, file);
@@ -283,7 +283,7 @@ test('Markdown pages take code patches, and gestures on what they wrote', async 
 
 test('every corpus page survives a malformed intermediate and its repair', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const names = fs.readdirSync(CORPUS).filter((name) => name.endsWith('.astro'));
   assert.ok(names.length >= 30, 'the corpus is not thin');
   const breaks = ['<div', '{', '<p title="', '---\n', '</main>'];

@@ -7,7 +7,7 @@
 // with a core command and with another app, a malformed section and an unknown apiVersion are refused without breaking core commands; roles are
 // checked for visibility and for the call.
 import assert from 'node:assert/strict';
-import { afterEach, test } from 'node:test';
+import { afterEach, test } from 'vite-plus/test';
 import { loadExtensions } from '#dist/electron/project/cli/cliExtensions.js';
 import { runCommand, visibleCommands, type RunRequest } from '#dist/electron/project/cli/cliRun.js';
 import { resolveRoleContext } from '#dist/electron/project/cli/cliRole.js';

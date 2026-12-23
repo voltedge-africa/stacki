@@ -6,7 +6,7 @@
 // called after the parent moved on, to see which closure answers. The comparison is checked on its own for the
 // negative space: a function going absent, a different value deep down, a Map rebuilt with the same entries, a value
 // past the depth bound.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

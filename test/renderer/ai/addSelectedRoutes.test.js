@@ -5,7 +5,7 @@
 // save is still pending (an edit shows in the tree before the file's text has it, as a gesture does), take each
 // route (the "+" menu's offer, the element menus' offer, ⌘L, the Code panel with no text selected), and read the
 // draft. A stand-in agent gets the blocks the host's real prompt builder makes of that draft.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { loadTranscript } = require('../../helpers/aiTranscriptDom.js');
 const { waitFor } = require('../../helpers/waitFor.js');
@@ -126,7 +126,7 @@ test('every route adds the selected element’s whole code and its file, and the
   }
   const host = window.document.body.appendChild(window.document.createElement('div'));
   const root = createRoot(host);
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   await act(async () => root.render(React.createElement(Shell)));
 
   const routes = [

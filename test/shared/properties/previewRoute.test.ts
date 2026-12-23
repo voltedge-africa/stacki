@@ -1,6 +1,6 @@
 // Goal: defaults may morph only a same-origin page. Methodology: exercise entry,
 // exit, normal navigation, malformed messages, unsafe origins and URL bounds.
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { parsePreviewRoute, defaultsPreviewTransition } from '#dist/shared/properties/previewRoute.js';
 const page = 'http://localhost:4321/about';

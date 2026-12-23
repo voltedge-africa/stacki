@@ -1,7 +1,7 @@
 // Goal: GitHub publishing validates both directions of IPC and stops at the
 // first expected failure. Methodology: drive the real workflow with a scripted
 // preload bridge, verify ordering and payloads, then corrupt each wire reply.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { parseGitCommit, parseGitInfo, parseGitPublish, parseGitSuccess } = require('../../helpers/rendererModule')('src/features/git/gitChipBridge.ts');
 const { publishGitProject } = require('../../helpers/rendererModule')('src/features/git/gitPublishWorkflow.ts');

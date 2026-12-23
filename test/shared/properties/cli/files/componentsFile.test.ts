@@ -3,7 +3,7 @@
 // Method: a realistic recipe file in the shape componentRenamePlan writes passes the registry and the app parser; known-bad
 // documents (unknown key, wrong type, bad path, out-of-bounds list, missing required) are refused by the registry.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { COMPONENTS_FILE } from '#dist/shared/properties/cli/files/componentsFile.js';
 import { refusalOfSource } from '#dist/shared/properties/cli/stackiFiles.js';
 import { checkValue } from '#dist/shared/properties/cli/stackiSchema.js';

@@ -150,7 +150,7 @@ function writeLaunchers(folder: string, name: string, script: string): void {
 
 /** A temporary npm site with a lockfile, installed packages, and the stand-in npm first on PATH. */
 export function standInSite(
-  context: { readonly after: (run: () => void) => void },
+  context: { readonly onTestFinished: (run: () => void) => void },
   options: {
     readonly library: StandInLibrary;
     readonly latest?: Readonly<Record<string, string>>;
@@ -201,7 +201,7 @@ export function standInSite(
   const found = programOnPath('npm', { platform: process.platform, environment: process.env, fileExists: isFile });
   assert.ok(found !== undefined, 'an npm is found on PATH');
   assert.equal(path.dirname(found), bin, `the npm found first is the stand-in, not ${found}`);
-  context.after(() => {
+  context.onTestFinished(() => {
     process.env['PATH'] = previousPath;
     delete process.env['STANDIN_MODE'];
     delete process.env['STANDIN_BUILD'];

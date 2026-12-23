@@ -6,7 +6,7 @@
 // file, and the text around the edited strings compared byte for byte. The service is then driven on temporary
 // projects for permissions, dry runs and undo.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { readRobotsRoute, routeOutput, quoted } from '#dist/electron/project/seo/robotsRoute.js';
 import { routeChange } from '#dist/electron/project/seo/robotsRouteChange.js';
 import { SeoService } from '#dist/electron/project/seo/seoService.js';

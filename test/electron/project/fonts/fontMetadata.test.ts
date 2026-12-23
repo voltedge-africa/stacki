@@ -4,7 +4,7 @@
 // then each format cut short, given impossible counts and offsets, renamed, or wrapped as a collection.
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { readFontMetadata } from '#dist/electron/project/fonts/fontMetadata.js';
 import { formatOfName, formatsAgree, sniffFontFormat } from '#dist/shared/properties/fonts/fontFormat.js';
 import { sfnt, woff, woff2, type FontSpec } from '../../../helpers/fontFiles.ts';

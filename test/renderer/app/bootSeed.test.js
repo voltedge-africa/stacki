@@ -2,7 +2,7 @@
 // the preload are parsed, bad ones dropped, and a missing bridge (Studio, tests) is simply "no seed".
 // Method: parseBootSeed, the pure part, is driven with a good seed and each bad shape.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const loadRenderer = require('../../helpers/rendererModule.js');
 
 const { parseBootSeed } = loadRenderer('src/lib/bootSeed.ts');

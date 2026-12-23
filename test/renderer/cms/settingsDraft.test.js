@@ -2,7 +2,7 @@
 // is refused while it is made, so a Save never stops halfway on a change known to fail.
 // Method: the pure draft applier runs over settings written here, through each change kind
 // and the invalid ones beside them.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

@@ -6,7 +6,7 @@
 // real git. A repository whose root is the site is checked to answer as before.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import test, { type TestContext } from 'node:test';
+import { test, type TestContext } from 'vite-plus/test';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { buildProject, buildProjectAt, removeProject } from '../../helpers/projectFixtures.ts';
@@ -24,7 +24,7 @@ function commit(directory: string, message: string): string {
 
 function monorepo(context: TestContext) {
   const { root } = buildProject({ 'README.md': 'one\n', 'apps/api/server.js': 'api\n' }, 'stacki-subfolder-');
-  context.after(() => removeProject(root));
+  context.onTestFinished(() => removeProject(root));
   run(root, ['init', '-q', '-b', 'main', '.']);
   run(root, ['config', 'core.autocrlf', 'false']);
   run(root, ['config', 'user.email', 'test@example.com']);

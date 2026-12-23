@@ -4,7 +4,7 @@
 // Methodology: the pure decision over file lists: each source root Studio is built from, files
 // outside them, an empty list, and the same lists under both scopes.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { runChild } from '../../../scripts/policy/child.mts';
 import { POLICY_LIMITS } from '../../../scripts/policy/limits.mts';
 import { studioAffected, studioCheckWanted } from '../../../scripts/policy/studioChecks.mts';

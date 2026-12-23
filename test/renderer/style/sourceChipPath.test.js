@@ -9,7 +9,7 @@
 // tooltip and the native title. Paths are generated fixtures, covering the leading
 // `/`, `./` and `../` and names with dots, underscores and hyphens, which an RTL box
 // would reorder without the isolate.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

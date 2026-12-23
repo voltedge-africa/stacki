@@ -10,7 +10,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { repoPath } = require('../../helpers/sources.js');
 
 const MARKER = 'zzbootmarker';

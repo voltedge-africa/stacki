@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { test } from 'node:test';
+import { afterAll, test } from 'vite-plus/test';
 import { readContentConfig, stopAllServices } from '#dist/electron/content/contentConfig.js';
 import { parseContentConfig } from '#dist/electron/app/mainValidation.js';
 import { astroRemoteService } from '#dist/electron/content/astroRemoteService.js';
@@ -23,7 +23,8 @@ import { childNetwork, scratchFolder, sheetFetch, startSheetServer } from '../..
 
 const STUDIO_MODULES = path.resolve('studio/node_modules');
 const REAL = ['astro', 'rolldown'].every((name) => fs.existsSync(path.join(STUDIO_MODULES, name, 'package.json')));
-const realOnly = REAL ? {} : { skip: 'studio/node_modules has no astro and rolldown (run npm --prefix studio ci)' };
+// Skipped when it cannot run: studio/node_modules has no astro and rolldown (run npm --prefix studio ci).
+const realOnly = REAL ? {} : { skip: true };
 const EXTRA = (process.env['STACKI_ASTRO_NODE_MODULES'] ?? '')
   .split(',')
   .map((folder) => folder.trim())
@@ -53,10 +54,10 @@ const team = (await getCollection('team')).map((entry: any) => ({ id: entry.id, 
 <pre id="rows" set:html={JSON.stringify(team)} />
 `;
 
-test.after(() => stopAllServices());
+afterAll(() => stopAllServices());
 
 /** A project on one Astro install, with a node_modules folder of its own whose entries link to the install's. */
-function project(context: { after: (run: () => void) => void }, modules: string): string {
+function project(context: { onTestFinished: (run: () => void) => void }, modules: string): string {
   const directory = scratchFolder(context, 'stacki-sheet-build-');
   const files: Record<string, string> = {
     'package.json': JSON.stringify({ name: 'fixture', private: true, type: 'module' }),
@@ -129,7 +130,7 @@ const majorOf = (projectPath: string): number => {
   return Number(String(Reflect.get(Object(manifest), 'version')).split('.')[0]);
 };
 
-async function runOn(context: { after: (run: () => void) => void; diagnostic: (message: string) => void }, modules: string): Promise<void> {
+async function runOn(context: { onTestFinished: (run: () => void) => void }, modules: string): Promise<void> {
   let state: 'up' | 'down' = 'up';
   let rows = ROWS;
   const server = await startSheetServer(context, (request, response) => {
@@ -238,7 +239,7 @@ async function runOn(context: { after: (run: () => void) => void; diagnostic: (m
     server.requests.slice(before).some((request) => request.host.startsWith('accounts.')),
     false,
   );
-  context.diagnostic(`Astro ${major}: fetch, refetch, keep last good, saved copy, no copy, not shared checked`);
+  console.log(`Astro ${major}: fetch, refetch, keep last good, saved copy, no copy, not shared checked`);
 }
 
 test('Stacki’s sheet source builds on Astro 7 from a local Google stand-in', realOnly, async (context) => {

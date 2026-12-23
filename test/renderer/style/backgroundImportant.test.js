@@ -5,7 +5,7 @@
 // model, a layer is removed with its own button, and the recorded writes are
 // checked: from the longhand, and from the `background` shorthand the list
 // migrates off. The negative space: an unflagged list stays unflagged.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const esbuild = require('esbuild');

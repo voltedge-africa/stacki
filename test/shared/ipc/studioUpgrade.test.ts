@@ -6,7 +6,7 @@
 // retained and generated paths, identical files); the decision is run over each version order; the wire
 // parsers and the manifest parser accept their own output and refuse each known-bad shape.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   STUDIO_UPGRADE_LIMITS,
   compareStudioVersions,

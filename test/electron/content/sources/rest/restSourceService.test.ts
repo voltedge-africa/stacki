@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { test } from 'node:test';
+import { afterAll, beforeAll, test } from 'vite-plus/test';
 import { stopAllServicesSettled } from '#dist/electron/content/contentConfig.js';
 import { parseSourcePlan } from '#dist/shared/properties/cmsSources/csvSourceContract.js';
 import { parseRestPreview, parseRestSourceSpec } from '#dist/shared/properties/cmsSources/rest/restSourceContract.js';
@@ -21,11 +21,12 @@ import { DescribedError } from '#dist/shared/properties/describedError.js';
 import { isMentionableFile } from '#dist/electron/handlers/ai/mentionIndex.js';
 import { FIXTURE_KEY, fakeGit, makeProject, projectTexts, REAL_ASTRO, services, startApi } from '../../../../helpers/restSourceFixture.ts';
 
-const realOnly = REAL_ASTRO ? {} : { skip: 'studio/node_modules has no astro and rolldown (run npm --prefix studio ci)' };
+// Skipped when it cannot run: studio/node_modules has no astro and rolldown (run npm --prefix studio ci).
+const realOnly = REAL_ASTRO ? {} : { skip: true };
 const projects: string[] = [];
 const logged: string[] = [];
 
-test.before(() => {
+beforeAll(() => {
   for (const method of ['log', 'warn', 'error', 'info'] as const) {
     const original = console[method].bind(console);
     console[method] = (...parts: unknown[]) => {
@@ -35,7 +36,7 @@ test.before(() => {
   }
 });
 
-test.after(async () => {
+afterAll(async () => {
   // Waited for, not only stopped: a runner works in its project folder, and Windows refuses to remove a folder a
   // live process works in (EBUSY).
   assert.equal(await stopAllServicesSettled(), 'exited', 'every content config runner exited');

@@ -2,7 +2,7 @@
 // stays inside its bounds, and turns a run into durations. Method: a fake clock, then the
 // bounds (runs kept, stages per run), then stamps from another process sorted by time.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { STAGE_TRACE_LIMITS, STAGE_TRACE_OFF, createStageTrace, stageDurations } from '#dist/shared/core/stageTrace.js';
 
 test('a trace that is off is the shared no-op and records nothing', () => {

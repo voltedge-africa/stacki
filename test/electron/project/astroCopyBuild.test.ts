@@ -11,7 +11,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { createAstroCopy } from '#dist/electron/project/astroCopyWrite.js';
 import { linkStudioModules } from '../../helpers/linkedStudioModules.ts';
 
@@ -41,7 +41,7 @@ test('the copy builds, and every old address is a file of the built site', (cont
     return;
   }
   const parent = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-astro-copy-build-')));
-  context.after(() => fs.rmSync(parent, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(parent, { recursive: true, force: true }));
   const source = path.join(parent, 'shop');
   for (const [relative, content] of Object.entries(SITE)) {
     fs.mkdirSync(path.dirname(path.join(source, relative)), { recursive: true });

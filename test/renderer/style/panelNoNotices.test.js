@@ -5,7 +5,7 @@
 // open, and require that no element is an alert, a status block, or a block whose class says note, notice, problem, hint or warning.
 // Negative space: a custom width the form cannot take wears the error look, adds no element to the panel, and says why once, in a
 // toast; a valid width adds nothing but the Add button's tooltip text. (The Insert palette and its dialogs have their own tests.)
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { mountStylePanel, press } = require('../../helpers/stylePanelHarness.js');
 const { toastMessages } = require('../../helpers/toastCapture');
@@ -33,7 +33,7 @@ const appended = (panel) =>
 
 test('the panel opens with no appended notice, status or error text', async (context) => {
   const panel = await mountStylePanel(FIXTURE);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   assert.deepEqual(
     appended(panel).map((element) => element.className),
     [],
@@ -43,7 +43,7 @@ test('the panel opens with no appended notice, status or error text', async (con
 
 test('a custom query it cannot take adds no text row: the field wears the error look and Enter raises one toast', async (context) => {
   const panel = await mountStylePanel(FIXTURE);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   const trigger = panel.container.querySelector('.embed-editor_context-select .u-select-button');
   await panel.user('open the context list', () => press(panel, trigger));
   const add = [...panel.window.document.querySelectorAll('.u-select-footer [role="option"]')].find((row) => row.textContent.includes('Add query'));

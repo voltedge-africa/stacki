@@ -3,7 +3,7 @@
 // Method: a good reference is kept next to the English text; each malformed one is dropped without failing the report; old
 // reports without references still parse; every rename refusal code has a sentence, and two codes pin their English text.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { parseSelectorReport } from '#dist/shared/properties/selectorUsage.js';
 import { describeRenameProblem, variableNameProblem } from '#dist/shared/engine/variableRename.js';
 

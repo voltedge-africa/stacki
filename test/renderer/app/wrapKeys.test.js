@@ -10,7 +10,7 @@
 // whether the node may be wrapped at all (canWrapNode, the role) is wrapNode's own check, held by
 // navigatorContextMenu.test.js and navigatorWrapSave.test.js.
 const assert = require('node:assert/strict');
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const load = require('../../helpers/rendererModule');
 
 class FakeElement {

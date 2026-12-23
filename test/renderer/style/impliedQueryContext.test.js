@@ -11,7 +11,7 @@
 // goes (editableRuleFor). The containment reader (queryContextImplies) is
 // pinned directly for the bounds, units, media types, chains and the queries
 // it must not guess at.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

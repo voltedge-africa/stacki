@@ -18,7 +18,7 @@
 //   appCanvasTools.test.js.
 // Method: the real dispatcher, runtime and contract bundled with esbuild, driven
 // by fake hosts and fake frame windows that record what they are posted.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 

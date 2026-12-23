@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { afterEach, test } from 'node:test';
+import { afterEach, test } from 'vite-plus/test';
 import '#dist/electron/handlers/cliComponentCommands.js';
 import { main } from '#dist/electron/project/cli/cliMain.js';
 import { spellingOf, usageOf } from '#dist/shared/properties/cli/stackiArgs.js';

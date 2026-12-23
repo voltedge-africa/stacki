@@ -2,7 +2,7 @@
 // Method: count our attribute reads after native selection, then test repeated paths,
 // nesting, focused instances, unusual path tokens, limits and synchronous DOM changes.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');
 const regions = loadRenderer('electron/preload/frameRegions.ts');

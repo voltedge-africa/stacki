@@ -19,7 +19,7 @@
 // and left alone by Prettier; then what each shape means, and the code that
 // still cannot be read, which is Computed.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const prettier = require('prettier');
 const load = require('../../helpers/rendererModule');

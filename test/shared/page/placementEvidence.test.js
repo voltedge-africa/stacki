@@ -5,7 +5,7 @@
 // @astrojs/compiler (parse), compiler-rs (transform) and jsdom's spec-conforming HTML parser, and
 // compare the tree that comes back with the tree that was written. The model's verdict for the
 // same place is checked against that outcome. Fixtures are generated here, never a real project.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const { LIMITS } = require('#dist/shared/core/limits.js');

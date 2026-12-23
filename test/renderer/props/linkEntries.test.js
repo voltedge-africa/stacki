@@ -4,7 +4,7 @@
 // skeleton while loading, search by title and by path, the "N more" row, the check on a matched href,
 // the fallback row, and that only a click writes anything.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const esbuild = require('esbuild');

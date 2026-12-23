@@ -4,7 +4,7 @@
 // undo entry puts it back. Refusals (unknown key, bad value, built-in breakpoint, delete without --yes) are asserted by code, and a bad
 // settings file is never overwritten.
 import assert from 'node:assert/strict';
-import { afterEach, test } from 'node:test';
+import { afterEach, test } from 'vite-plus/test';
 import { runCommand, type RunRequest } from '#dist/electron/project/cli/cliRun.js';
 import { dig, parseJson } from '../../../helpers/cliJson.ts';
 import { makeProject, readText, removeProjects } from '../../../helpers/cliProject.ts';

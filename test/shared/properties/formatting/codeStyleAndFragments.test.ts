@@ -5,7 +5,7 @@
 // is refused rather than guessed.
 // Method: pure inputs and outputs, including nested YAML that must not leak, comments inside strings, huge sources,
 // and each unwrap failure.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { parseJsonc, styleFromBiomeSource, styleFromEditorConfig, styleFromPrettierSource } from '#dist/shared/properties/formatting/codeStyle.js';
 import { unwrapFragment, wrapFragment } from '#dist/shared/properties/formatting/formatFragment.js';

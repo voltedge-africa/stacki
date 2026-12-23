@@ -1,7 +1,7 @@
 // Goal: Pin the icon each CMS source row wears: the content collections row the colored Astro logo, a page's data row the
 // Pages icon (the rail's), a component or data file its own file-type icon.
 // Methodology: Mount the panel with in-memory inventories for each row type and read the icon element each row renders.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

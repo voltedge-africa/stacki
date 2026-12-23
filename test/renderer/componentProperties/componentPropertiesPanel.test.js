@@ -4,7 +4,7 @@
 // External events exercise fresh snapshots, races, save deferral, and cleanup.
 const { toastMessages } = require('../../helpers/toastCapture');
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const esbuild = require('esbuild');

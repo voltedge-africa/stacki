@@ -13,7 +13,7 @@
 // to patch (the reload) while a transform, a pointer custom property, a server-written
 // size or a plain text edit must not.
 
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadMorphModules = require('../../helpers/morphModules.js');

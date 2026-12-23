@@ -14,7 +14,7 @@
 // prewarmed cache must open on its data rather than on the loading state, while
 // a failed prewarm and an existing entry are left alone.
 
-const test = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -33,7 +33,7 @@ const { createRoot } = require('react-dom/client');
 const create = React.createElement;
 
 let modules;
-test.before(async () => {
+beforeAll(async () => {
   const outfile = repoPath('node_modules/.stacki-test/panel-first-open.cjs');
   fs.mkdirSync(path.dirname(outfile), { recursive: true });
   await esbuild.build({

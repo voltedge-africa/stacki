@@ -4,7 +4,7 @@
 // no icon element at all, so no gap is left where it would be.
 // Method: bundle the real Settings frame and header with esbuild, mount them in jsdom with a stub view body, open
 // each view from its row as a person would, and compare the row's rendered icon markup with the header's.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

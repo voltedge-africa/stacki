@@ -3,7 +3,7 @@
 // Method: real prop models read from source text (readPropModel), sampled, then checked per kind (string,
 // number, boolean, enum, list, object, image, unknown named type); the prelude is driven with a fake file map.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import * as path from 'node:path';
 import { readPropModel } from '#dist/electron/parse/propModel/readPropModel.js';
 import {

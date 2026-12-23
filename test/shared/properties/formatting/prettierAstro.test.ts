@@ -4,7 +4,7 @@
 // their indentation, a project with no config gets the plugin's recommended .prettierrc, and a config written as code,
 // YAML or TOML is never rewritten: its lines come back to show, in that file's syntax.
 // Method: FormatterFacts built by hand for each form, the plan applied and parsed back.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { astroConfigured, planAstroConfig, prettierAstroState, ASTRO_PLUGIN } from '#dist/shared/properties/formatting/prettierAstro.js';
 import type { FormatterFacts } from '#dist/shared/properties/formatting/formatterDetection.js';

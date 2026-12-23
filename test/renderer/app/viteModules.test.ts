@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, posix } from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { SourceTextModule } from 'node:vm';
 import { createServer, normalizePath, type ViteDevServer } from 'vite';
 

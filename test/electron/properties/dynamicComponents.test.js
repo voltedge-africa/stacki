@@ -20,7 +20,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
+const { subtest } = require('../../helpers/subtest.js');
 const { repoPath } = require('../../helpers/sources.js');
 const { readDynamicTags } = require('#dist/electron/properties/dynamicComponents/pageDynamicTags.js');
 const { projectModuleHost, globFiles } = require('#dist/electron/properties/dynamicComponents/moduleHost.js');
@@ -171,7 +172,7 @@ test('the lookup map, wherever it is defined', async (context) => {
     ],
   };
   for (const [name, [files, imports]] of Object.entries(cases)) {
-    await context.test(name, () => {
+    await subtest(name, () => {
       const root = project({ ...files, ...page(`${imports}\nimport home from "@/content/home.json";`, LOOP) });
       assert.deepEqual(outcomes(root), ['Hero', 'Section', 'Cta']);
     });
@@ -219,7 +220,7 @@ test('a Map, a function, a switch and a glob are lookups too', async (context) =
     ],
   };
   for (const [name, [frontmatter, template]] of Object.entries(cases)) {
-    await context.test(name, () => {
+    await subtest(name, () => {
       const root = project({
         'src/lib/blocks.ts':
           'import Hero from "@/components/blocks/Hero.astro";\nimport Section from "@/components/blocks/Section.astro";\nimport Cta from "@/components/blocks/Cta.astro";\nexport function resolveBlock(type: string) {\n  if (type === "hero") return Hero;\n  if (type === "section") { return Section; }\n  return type === "cta" ? Cta : undefined;\n}\n',
@@ -241,7 +242,7 @@ test('fallbacks and choices pick the component the page would', async (context) 
     'optional chaining on the map': '{home.sections.map((s) => { const Block = blocks?.[s?._type] ?? Fallback; return <Block {...s} />; })}',
   };
   for (const [name, template] of Object.entries(cases)) {
-    await context.test(name, () => {
+    await subtest(name, () => {
       assert.deepEqual(outcomes(project(page(imports, template, data))), ['Hero', 'Fallback']);
     });
   }
@@ -250,13 +251,13 @@ test('fallbacks and choices pick the component the page would', async (context) 
 test('the type field may have any name, or sit deeper in the item', async (context) => {
   const imports = 'import { blocks } from "@/components/blocks";\nimport home from "@/content/home.json";';
   for (const field of ['type', 'component', 'blockType', '__component', '_template', 'kind']) {
-    await context.test(field, () => {
+    await subtest(field, () => {
       const data = { sections: SECTIONS.sections.map(({ _type, ...rest }) => ({ [field]: _type, ...rest })) };
       const template = `{home.sections.map(({ ${field}: key, ...props }) => { const Block = blocks[key]; return Block ? <Block {...props} /> : null; })}`;
       assert.deepEqual(outcomes(project({ 'src/components/blocks/index.ts': DEFAULT_MAP, ...page(imports, template, data) })), ['Hero', 'Section', 'Cta']);
     });
   }
-  await context.test('section.block.type', () => {
+  await subtest('section.block.type', () => {
     const data = { sections: [{ block: { type: 'cta' }, label: 'Go' }] };
     const template = '{home.sections.map((section) => { const Block = blocks[section.block.type]; return <Block {...section} />; })}';
     assert.deepEqual(outcomes(project({ 'src/components/blocks/index.ts': DEFAULT_MAP, ...page(imports, template, data) })), ['Cta']);
@@ -274,17 +275,17 @@ test('props: the rest of the item, the item, a field of it, and explicit props m
       home: copy.propsOrigin?.pointer.join('/'),
     };
   };
-  await context.test('{...section}', () => {
+  await subtest('{...section}', () => {
     const read = propsOf('{home.sections.map((section) => { const Block = blocks[section._type]; return <Block {...section} />; })}');
     assert.deepEqual(read.props.title, ['Outer', 'sections/0/title']);
     assert.equal(read.home, 'sections/0');
   });
-  await context.test('{...section.props}', () => {
+  await subtest('{...section.props}', () => {
     const read = propsOf('{home.sections.map((section) => { const Block = blocks[section._type]; return <Block {...section.props} />; })}');
     assert.deepEqual(read.props, { title: ['Inner', 'sections/0/props/title'] });
     assert.equal(read.home, 'sections/0/props');
   });
-  await context.test('explicit after a spread wins, a literal has no origin', () => {
+  await subtest('explicit after a spread wins, a literal has no origin', () => {
     const read = propsOf(
       '{home.sections.map(({ _type, ...rest }) => { const Block = blocks[_type]; return <Block {...rest} title={rest.props.title} size="lg" featured />; })}',
     );
@@ -308,7 +309,7 @@ test('a tag written as the item’s own field, from a list in the frontmatter', 
 test('loop forms: filtered, entries, index arguments, conditional returns and nested loops', async (context) => {
   const imports = 'import { blocks } from "@/components/blocks";\nimport home from "@/content/home.json";';
   const withMap = (frontmatter, template, data) => project({ 'src/components/blocks/index.ts': DEFAULT_MAP, ...page(frontmatter, template, data) });
-  await context.test('.filter().map()', () => {
+  await subtest('.filter().map()', () => {
     const data = { sections: [{ _type: 'hero', hidden: true }, { _type: 'section' }, { _type: 'cta' }] };
     const root = withMap(imports, '{home.sections.filter((s) => !s.hidden).map((s) => { const Block = blocks[s._type]; return <Block {...s} />; })}', data);
     assert.deepEqual(outcomes(root), ['Section', 'Cta']);
@@ -319,7 +320,7 @@ test('loop forms: filtered, entries, index arguments, conditional returns and ne
       'a filtered item keeps its place in the file',
     );
   });
-  await context.test('Object.entries of a keyed object', () => {
+  await subtest('Object.entries of a keyed object', () => {
     const data = { sections: { intro: { _type: 'hero' }, end: { _type: 'cta' } } };
     const root = withMap(
       imports,
@@ -328,16 +329,16 @@ test('loop forms: filtered, entries, index arguments, conditional returns and ne
     );
     assert.deepEqual(outcomes(root), ['Hero', 'Cta']);
   });
-  await context.test('index and list arguments', () => {
+  await subtest('index and list arguments', () => {
     const root = withMap(imports, '{home.sections.map((s, i, all) => { const Block = blocks[all[i]._type]; return <Block {...s} />; })}');
     assert.deepEqual(outcomes(root), ['Hero', 'Section', 'Cta']);
   });
-  await context.test('&& in an expression body', () => {
+  await subtest('&& in an expression body', () => {
     const root = withMap(imports, '{home.sections.map((s) => blocks[s._type] && <Dynamic {...s} />)}');
     // `<Dynamic>` names nothing the loop declares: the reader cannot say what it is, and says nothing.
     assert.deepEqual(read(root).tags, []);
   });
-  await context.test('nested loops', () => {
+  await subtest('nested loops', () => {
     const data = { pages: [{ sections: [{ _type: 'hero' }, { _type: 'cta' }] }, { sections: [{ _type: 'section' }] }] };
     const root = withMap(
       imports,
@@ -358,14 +359,14 @@ test('loop forms: filtered, entries, index arguments, conditional returns and ne
 
 test('negative space: what cannot be read is unresolved, never a guess', async (context) => {
   const imports = 'import { blocks } from "@/components/blocks";\nimport home from "@/content/home.json";';
-  await context.test('a key the map does not have renders nothing', () => {
+  await subtest('a key the map does not have renders nothing', () => {
     const root = project({ 'src/components/blocks/index.ts': DEFAULT_MAP, ...page(imports, LOOP, { sections: [{ _type: 'gone' }] }) });
     const [copy] = read(root).tags[0].copies;
     assert.equal(copy.outcome.kind, 'none');
     assert.equal(copy.outcome.reason, 'missing-key');
     assert.equal(copy.key, 'gone');
   });
-  await context.test('a map built by a call the reader does not follow keeps the key, as a hint', () => {
+  await subtest('a map built by a call the reader does not follow keeps the key, as a hint', () => {
     const root = project({
       'src/components/blocks/index.ts': 'import { load } from "some-package";\nexport const blocks = load();\n',
       ...page(imports, LOOP),
@@ -381,13 +382,13 @@ test('negative space: what cannot be read is unresolved, never a guess', async (
       ],
     );
   });
-  await context.test('a map that is not an object', () => {
+  await subtest('a map that is not an object', () => {
     const root = project({ 'src/components/blocks/index.ts': 'export const blocks = "hero";\n', ...page(imports, LOOP) });
     for (const copy of read(root).tags[0].copies) {
       assert.notEqual(copy.outcome.kind, 'component');
     }
   });
-  await context.test('a circular re-export ends', () => {
+  await subtest('a circular re-export ends', () => {
     const root = project({
       'src/components/blocks/index.ts': 'export * from "./other";\n',
       'src/components/blocks/other.ts': 'export * from "./index";\n',
@@ -397,13 +398,13 @@ test('negative space: what cannot be read is unresolved, never a guess', async (
       assert.equal(copy.outcome.kind, 'unresolved');
     }
   });
-  await context.test('a binding that refers to itself ends', () => {
+  await subtest('a binding that refers to itself ends', () => {
     const root = project({ ...page('import home from "@/content/home.json";\nconst a = b;\nconst b = a;\nconst blocks = a;', LOOP) });
     for (const copy of read(root).tags[0].copies) {
       assert.equal(copy.outcome.kind, 'unresolved');
     }
   });
-  await context.test('a recursive function ends', () => {
+  await subtest('a recursive function ends', () => {
     const root = project({
       'src/components/blocks/index.ts': DEFAULT_MAP,
       ...page(
@@ -413,14 +414,14 @@ test('negative space: what cannot be read is unresolved, never a guess', async (
     });
     assert.deepEqual(read(root).tags, [], 'nothing about it is a component or a lookup');
   });
-  await context.test('an import that resolves nowhere', () => {
+  await subtest('an import that resolves nowhere', () => {
     const root = project(page('import { blocks } from "@/components/missing";\nimport home from "@/content/home.json";', LOOP));
     assert.deepEqual(
       read(root).tags[0].copies.map((copy) => copy.outcome.reason),
       ['unreadable-lookup', 'unreadable-lookup', 'unreadable-lookup'],
     );
   });
-  await context.test('a list built where the reader cannot follow is not the empty literal it was declared as', () => {
+  await subtest('a list built where the reader cannot follow is not the empty literal it was declared as', () => {
     const root = project({
       'src/components/blocks/index.ts': DEFAULT_MAP,
       ...page(
@@ -436,7 +437,7 @@ test('negative space: what cannot be read is unresolved, never a guess', async (
       'what the tag can be is still known',
     );
   });
-  await context.test('a collection the reader cannot list', () => {
+  await subtest('a collection the reader cannot list', () => {
     const root = project({
       'src/components/blocks/index.ts': DEFAULT_MAP,
       ...page(
@@ -448,7 +449,7 @@ test('negative space: what cannot be read is unresolved, never a guess', async (
     assert.equal(tag.copies, undefined);
     assert.equal(tag.candidates.length, 3);
   });
-  await context.test('a component reading its sections from Astro.props', () => {
+  await subtest('a component reading its sections from Astro.props', () => {
     const root = project({
       'src/components/blocks/index.ts': DEFAULT_MAP,
       'src/components/Page.astro':
@@ -458,7 +459,7 @@ test('negative space: what cannot be read is unresolved, never a guess', async (
     assert.equal(tag.copies, undefined);
     assert.equal(tag.candidates.length, 3);
   });
-  await context.test('an element tag stays an element', () => {
+  await subtest('an element tag stays an element', () => {
     const root = project({ 'src/pages/index.astro': '---\nconst { level = 2 } = Astro.props;\nconst Tag = `h${level}`;\n---\n<Tag>Title</Tag>\n' });
     assert.deepEqual(read(root).tags, []);
   });
@@ -531,14 +532,14 @@ test('a wrapper component told which component to render', async (context) => {
     'component={Block}': '{home.sections.map(({ _type, ...props }) => <Dynamic component={blocks[_type]} {...props} />)}',
     'as={Block}': '{home.sections.map((section) => { const Block = blocks[section._type]; return <Dynamic as={Block} title="x" {...section} />; })}',
   })) {
-    await context.test(name, () => {
+    await subtest(name, () => {
       const root = project({ ...files, ...page(imports, template) });
       assert.deepEqual(outcomes(root), ['Hero', 'Section', 'Cta']);
       const props = read(root).tags[0].copies[0].props.map((prop) => prop.name);
       assert.ok(!props.includes('component') && !props.includes('as'), 'the wrapper’s own attribute is not a prop');
     });
   }
-  await context.test('a wrapper given something that is no component stays as it is', () => {
+  await subtest('a wrapper given something that is no component stays as it is', () => {
     const root = project({ ...files, ...page(imports, '{home.sections.map((s) => <Dynamic component={s.title} />)}') });
     assert.deepEqual(read(root).tags, []);
   });
@@ -562,21 +563,21 @@ test('a list the frontmatter builds: for…of, for, forEach, push and continue',
     'a literal then spread pushes': 'const sections = [home.sections[0]];\nsections.push(...home.sections.slice(2));',
   };
   for (const [name, code] of Object.entries(cases)) {
-    await context.test(name, () => {
+    await subtest(name, () => {
       const root = project({ 'src/components/blocks/index.ts': DEFAULT_MAP, ...page(`${imports}\n${code}`, template, data) });
       assert.deepEqual(outcomes(root), ['Hero', 'Cta']);
       const title = read(root).tags[0].copies[0].props.find((prop) => prop.name === 'title');
       assert.deepEqual(title.origin, { file: 'src/content/home.json', pointer: ['sections', 0, 'title'] }, 'a pushed item keeps its place in the file');
     });
   }
-  await context.test('a push under a condition the reader cannot decide leaves the list unknown', () => {
+  await subtest('a push under a condition the reader cannot decide leaves the list unknown', () => {
     const root = project({
       'src/components/blocks/index.ts': DEFAULT_MAP,
       ...page(`${imports}\nconst sections = [];\nfor (const s of home.sections) {\n  if (Math.random() > 0.5) sections.push(s);\n}`, template, data),
     });
     assert.equal(read(root).tags[0].copies, undefined);
   });
-  await context.test('a list replaced after it is declared is unknown', () => {
+  await subtest('a list replaced after it is declared is unknown', () => {
     const root = project({
       'src/components/blocks/index.ts': DEFAULT_MAP,
       ...page(`${imports}\nlet sections = [];\nsections = load();`, template, data),
@@ -594,7 +595,7 @@ test('a content collection and Astro.props, read as the CMS reads them', async (
   ];
   const withEntries = { collections: new Map([['sections', entries]]), astroProps: undefined };
   const files = { 'src/components/blocks/index.ts': DEFAULT_MAP };
-  await context.test('getCollection with a filter', () => {
+  await subtest('getCollection with a filter', () => {
     const root = project({
       ...files,
       ...page(
@@ -607,14 +608,14 @@ test('a content collection and Astro.props, read as the CMS reads them', async (
     assert.deepEqual(hero.props.find((prop) => prop.name === 'title').origin, { file: 'src/content/sections/one.json', pointer: ['title'] });
     assert.equal(cta.props.find((prop) => prop.name === 'label').origin, undefined, 'a Markdown entry is read, not written');
   });
-  await context.test('getEntry', () => {
+  await subtest('getEntry', () => {
     const root = project({
       ...files,
       ...page(`${imports}\nconst entry = await getEntry("sections", "two");\nconst Block = blocks[entry.data._type];`, '<Block {...entry.data} />'),
     });
     assert.deepEqual(outcomes(root, undefined, withEntries), ['Cta']);
   });
-  await context.test('an entry’s Content from render', () => {
+  await subtest('an entry’s Content from render', () => {
     const root = project({
       ...files,
       ...page(
@@ -628,7 +629,7 @@ test('a content collection and Astro.props, read as the CMS reads them', async (
       entries.map((entry) => entry.file),
     );
   });
-  await context.test('a collection the CMS could not list stays unknown', () => {
+  await subtest('a collection the CMS could not list stays unknown', () => {
     const root = project({
       ...files,
       ...page(
@@ -638,7 +639,7 @@ test('a content collection and Astro.props, read as the CMS reads them', async (
     });
     assert.equal(read(root, undefined, withEntries).tags[0].copies, undefined);
   });
-  await context.test('Astro.props from the instance being edited', () => {
+  await subtest('Astro.props from the instance being edited', () => {
     const root = project({
       ...files,
       'src/components/Page.astro':

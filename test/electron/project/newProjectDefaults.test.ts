@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { writeNewProjectDefaults } from '#dist/electron/project/newProjectDefaults.js';
 import { DEFAULT_NEW_STYLE_TAG } from '#dist/shared/properties/newStyleTag.js';
 import { newProjectStylesSource, parseStyleKeepList } from '#dist/shared/properties/styleKeepList.js';

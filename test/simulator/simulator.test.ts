@@ -13,7 +13,7 @@
 // passing quietly. Nightly: STACKI_SIMULATOR_SEEDS raises the seed count (up to
 // SEEDS_MAX) without changing the gate; spike.bench.ts reports the judgements.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { loadSimulationFixtures } from './fixtures.entry.ts';
 import { Prng } from './prng.ts';
 import { runSimulation, type SimulationReport } from './world.ts';

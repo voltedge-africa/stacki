@@ -17,7 +17,7 @@
 // any earlier one), and "a minute later" by moving the window's clock on, which the restart cap reads.
 // STACKI_PREVIEW_RESTART_SHOTS=<folder> saves screenshots of the dot hidden and shown, its menu, the restart
 // placeholder and the offer.
-const { test, before, after } = require('node:test');
+import { afterAll, beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -82,23 +82,23 @@ async function assertNoTriggerSince(begunAtMs) {
 }
 const lastBegun = async () => (await app.restarts()).filter((notice) => notice.kind === 'begun').at(-1);
 
-before(async () => {
+beforeAll(async () => {
   if (skip === undefined) {
     app = await openPreviewRestartApp();
   }
 });
 
-after(async () => {
+afterAll(async () => {
   await app?.close();
 });
 
-test('the server status dot is hidden by default', { skip }, async () => {
+test('the server status dot is hidden by default', { skip: Boolean(skip) }, async () => {
   await waitForSteady({ what: 'the titlebar at rest without the dot', read: () => app.dot().count(), until: (count) => count === 0 });
   assert.equal(await app.dot().count(), 0);
   await shot('dot-hidden', (file) => app.shotTitlebar(file));
 });
 
-test('an astro.config edit restarts the preview once, back on the same page, scroll and selection', { skip }, async () => {
+test('an astro.config edit restarts the preview once, back on the same page, scroll and selection', { skip: Boolean(skip) }, async () => {
   const { window } = app;
   const site = await origin();
   await window.locator('.titlebar .url').click();
@@ -151,7 +151,7 @@ test('an astro.config edit restarts the preview once, back on the same page, scr
   assert.equal(await app.begunCount(), before + 1, 'exactly one restart');
 });
 
-test('a stand-in install restarts nothing until it finishes, then restarts once', { skip }, async () => {
+test('a stand-in install restarts nothing until it finishes, then restarts once', { skip: Boolean(skip) }, async () => {
   const before = await app.begunCount();
   const modules = path.join(app.project, 'node_modules');
   for (let step = 0; step < 10; step++) {
@@ -178,7 +178,7 @@ test('a stand-in install restarts nothing until it finishes, then restarts once'
   assert.equal(await app.begunCount(), before + 1, 'one restart for the whole install');
 });
 
-test('typing in a field holds the restart back, and the field keeps its focus and text', { skip }, async () => {
+test('typing in a field holds the restart back, and the field keeps its focus and text', { skip: Boolean(skip) }, async () => {
   const { window } = app;
   // The two automatic restarts above leave room under the cap (three a minute), so the cap does not decide this one.
   assert.ok((await app.begunCount()) <= 2, 'at most two restarts so far');
@@ -216,7 +216,7 @@ test('typing in a field holds the restart back, and the field keeps its focus an
   await window.keyboard.press('Escape');
 });
 
-test('past three automatic restarts in a minute, the next is offered instead of made', { skip }, async () => {
+test('past three automatic restarts in a minute, the next is offered instead of made', { skip: Boolean(skip) }, async () => {
   const { window } = app;
   const offer = window.locator('.toast', { hasText: 'Restart needed' });
   // A minute on, by the window's clock, which the cap reads: the restarts above fall out of its window, so the three
@@ -252,14 +252,14 @@ test('past three automatic restarts in a minute, the next is offered instead of 
   await waitFor({ what: 'the offer gone', read: () => offer.count(), until: (count) => count === 0 });
 });
 
-test('View › Restart Preview is always there and restarts the preview', { skip }, async () => {
+test('View › Restart Preview is always there and restarts the preview', { skip: Boolean(skip) }, async () => {
   const before = await app.begunCount();
   await clickMenuItem('Restart Preview');
   await waitFor({ what: 'the restart from the menu', read: app.begunCount, until: (count) => count === before + 1, pollCountMax: app.RESTART_POLLS_MAX });
   await app.restartDone(before);
 });
 
-test('with the setting on, the dot stops the preview and starts it again', { skip }, async () => {
+test('with the setting on, the dot stops the preview and starts it again', { skip: Boolean(skip) }, async () => {
   const { window } = app;
   await setServerStatusShown(true);
   await app.dot().waitFor({ timeout: 10_000 });
@@ -302,7 +302,7 @@ test('with the setting on, the dot stops the preview and starts it again', { ski
   });
 });
 
-test('with the setting off, the dot shows itself when the server dies and hides once it is back', { skip }, async () => {
+test('with the setting off, the dot shows itself when the server dies and hides once it is back', { skip: Boolean(skip) }, async () => {
   await setServerStatusShown(false);
   await waitFor({ what: 'the dot hidden', read: () => app.dot().count(), until: (count) => count === 0 });
   const port = new URL(await app.address()).port;

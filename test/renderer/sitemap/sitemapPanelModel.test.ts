@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import type * as StatusModule from '../../../src/features/sitemap/sitemapStatus.ts';
 import type * as TabsModule from '../../../src/features/sitemap/sitemapTabs.ts';
 import type * as OpenModule from '../../../src/features/sitemap/sitemapOpen.ts';

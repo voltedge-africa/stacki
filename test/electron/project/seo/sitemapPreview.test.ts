@@ -6,7 +6,7 @@
 // Method: temporary projects (test/helpers/seoProject.ts) read through the same service Desktop and Studio call;
 // the real build is compared with these previews in seoGeneratedAstro.test.ts.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { SeoService } from '#dist/electron/project/seo/seoService.js';
 import { readGenerated } from '#dist/electron/project/seo/generatedResult.js';
 import { readSiteModel } from '#dist/electron/project/seo/siteModel.js';

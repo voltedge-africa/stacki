@@ -7,7 +7,7 @@
 // stubbed (a listing of nested folders, equal names in two folders, and a 5,001-file listing for the bound), and
 // drive it with DOM events the way a person would: clicks on the segmented control, menu rows, keys on tiles and a
 // drop carrying a dragged asset. Each check reads what is drawn, never the panel's internals.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

@@ -7,7 +7,7 @@
 // Method: the pure resolvers (chipScope.ts) and the picker's fitting
 // (dataPickerAccepts.ts) are bundled with esbuild and fed hand-built nodes and
 // imports; the icon table is read for the kind.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule');
 

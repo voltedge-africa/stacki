@@ -14,7 +14,7 @@
 // "Spacing and type sizes use variables"); eslint-moved-checks-report.json and stylelint-colors-units-report.json (every
 // recommended ESLint and Stylelint audit, on the src/pages/a11y.astro probe whose source the ESLint report carries).
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import {

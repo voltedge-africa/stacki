@@ -4,7 +4,7 @@
 // every placeholder is filled), and require that the labels the panel builds its option lists from (the segment and menu
 // labels of the layout, size, position and borders controls) are non-empty and differ between the lists they sit in.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { formatMessage, parseMessage } from '#dist/shared/core/i18n/catalog.js';
 import { LOCALE_INFO, LOCALES } from '#dist/shared/core/i18n/locales.js';
 
@@ -19,7 +19,7 @@ const FLOW_LABEL_KEYS = [
 ] as const;
 
 async function loadStyle(locale: (typeof LOCALES)[number]): Promise<Readonly<Record<string, unknown>>> {
-  const loaded: unknown = await import(`#dist/shared/properties/i18n/messages/${LOCALE_INFO[locale].directory}/style.js`);
+  const loaded: unknown = await import(/* @vite-ignore */ `#dist/shared/properties/i18n/messages/${LOCALE_INFO[locale].directory}/style.js`);
   assert.ok(typeof loaded === 'object' && loaded !== null && 'messages' in loaded, `${locale}/style exports messages`);
   const messages: unknown = loaded.messages;
   assert.ok(typeof messages === 'object' && messages !== null, `${locale}/style messages is an object`);

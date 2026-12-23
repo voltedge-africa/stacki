@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterEach, test } from 'node:test';
+import { afterEach, test } from 'vite-plus/test';
 import '#dist/electron/handlers/cliComponentCommands.js';
 import { writeStoredZip } from '#dist/shared/properties/appBundle.js';
 import { DEFAULT_EFFECTS } from '#dist/electron/project/cli/cliEffects.js';

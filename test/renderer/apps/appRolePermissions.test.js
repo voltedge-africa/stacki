@@ -9,7 +9,7 @@
 // app frames are JSDOM iframes whose posts are recorded; requests are dispatched
 // as message events from them. Roles are parsed from a real roles file, and a
 // changed file is applied through `setActualRole`, as useProjectRoles does.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

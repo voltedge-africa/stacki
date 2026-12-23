@@ -6,7 +6,7 @@
 // Methodology: hand-built LintConfigModels (what main reads from a project) through planRuleOperation, a pure function.
 import { LINT_GENERATED_GLOBS } from '#dist/shared/properties/lintAudits/lintGenerated.js';
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   chosenSeverity,
   eslintLoaderText,

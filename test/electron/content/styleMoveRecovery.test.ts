@@ -8,7 +8,7 @@
 // space: a file someone edited refuses both, writing nothing; a page saved before the journal learnt its text refuses
 // undo; a page not saved yet cannot be finished; a journal for a move that is whole or never started only goes.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';

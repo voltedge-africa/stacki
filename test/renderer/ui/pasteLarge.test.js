@@ -4,7 +4,7 @@
 // one of those and checks that every word, cell, level and image arrives, and that the work stays fast.
 // Method: JSDOM and the shared entry points both editors call (clipboardBlocks, writePaste, wordPictures,
 // preparePastedImages). Timings are generous, so a slow machine passes while a quadratic step still fails.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');

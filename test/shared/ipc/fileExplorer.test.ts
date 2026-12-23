@@ -2,7 +2,7 @@
 // refuse, and every malformed reply, and accepts the good shapes (one parse test per contract, negative space included).
 // Method: table-driven cases against the shared parsers and the payload inventory.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   compareEntries,
   entryNameProblem,

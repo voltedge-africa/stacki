@@ -6,7 +6,7 @@
 // sets the canvas's size and calls its resize observer by hand, then reads the
 // zoom from the world's transform. The negative space: a real drag pans and ends
 // auto-fit, and a trackpad pinch's small deltas zoom exactly as before.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -69,7 +69,7 @@ async function mounted(context) {
   size.width = 1000;
   const host = document.body.appendChild(document.createElement('div'));
   const root = createRoot(host);
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     host.remove();
   });

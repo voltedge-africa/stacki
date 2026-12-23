@@ -9,7 +9,7 @@
 // simulator's projector (the real parser). Steps are driven one at a time so
 // each phase transition is visible. `reconcileUncertain` is pinned as a table.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { toFilePath, toIntentId, type Digest } from '#dist/shared/core/brand.js';
 import {
   actorQuiescent,

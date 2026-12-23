@@ -4,7 +4,7 @@
 // Methodology: known-good keys (made up), then the negative space: each boundary of length, every kind of wrong
 // prefix and character, non-strings, and the redaction of keys quoted back by another program's output.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { CLAUDE_API_KEY_LIMITS, CLAUDE_API_KEY_REFUSALS, parseClaudeApiKey, withoutClaudeApiKeys } from '#dist/shared/properties/ai/claudeApiKey.js';
 
 const GOOD = 'sk-ant-api03-made-up-for-this-test_AbC-123';

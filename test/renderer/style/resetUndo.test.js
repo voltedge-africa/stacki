@@ -1,7 +1,7 @@
 // Resetting and undoing in the Style panel: the field, its variable chip, its label and the
 // page agree after every step.
 //
-//   node test/renderer/style/resetUndo.test.js
+//   vp test run test/renderer/style/resetUndo.test.js
 //
 // Goal: after a reset from the blue label, after undo and after redo, the field, the chip
 // inside it, the label's state and the element's computed style all show the same value, at
@@ -17,7 +17,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const test = require('node:test');
+import { afterAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
 
@@ -239,7 +239,7 @@ async function mountPanel() {
 
 test('a reset shows the field cleared at once, chip and all, before the canvas answers', async (context) => {
   const panel = await mountPanel();
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   for (const name of ['Color', 'Weight', 'Letter spacing', 'Capitalize']) {
     const before = panel.shown(name);
     assert.ok(before.active && before.chip !== '', `${name} starts as a blue label with a chip: ${JSON.stringify(before)}`);
@@ -263,7 +263,7 @@ test('a reset shows the field cleared at once, chip and all, before the canvas a
 
 test('a reset, its undo and its redo each leave one step and every reader in agreement', async (context) => {
   const panel = await mountPanel();
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   const expectSet = (when) => {
     const state = panel.shown('Color');
     assert.equal(state.active, true, `${when}: the label is blue`);
@@ -299,7 +299,7 @@ const type = (panel, input, text) => {
 
 test('typing a value is one undo step, and undo and redo bring the field back each way', async (context) => {
   const panel = await mountPanel();
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   await panel.select('n1');
   assert.equal(panel.shown('Letter spacing').active, false, 'the plain element sets no letter spacing');
   const input = panel.rowOf('Letter spacing').querySelector('input');
@@ -338,7 +338,7 @@ const openWeight = async (panel) => {
 
 test('hovering rows then picking one is a single undo step that restores the original', async (context) => {
   const panel = await mountPanel();
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   await panel.select('n1');
   await openWeight(panel);
   await hoverRow(panel, '600');
@@ -358,7 +358,7 @@ test('hovering rows then picking one is a single undo step that restores the ori
 
 test('hovering rows then leaving or pressing Escape leaves no step and the file as it was', async (context) => {
   const panel = await mountPanel();
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   await panel.select('n1');
   const original = panel.disk.css;
   await openWeight(panel);
@@ -378,7 +378,7 @@ test('hovering rows then leaving or pressing Escape leaves no step and the file 
 
 test('picking another variable is one step, and undo restores the previous value and its chip', async (context) => {
   const panel = await mountPanel();
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   const chip = panel.rowOf('Color').querySelector('[data-chip]');
   assert.ok(chip, 'the color is a variable chip');
   panel.press(chip, 'mousedown');
@@ -400,4 +400,4 @@ test('picking another variable is one step, and undo restores the previous value
   assert.equal(panel.computed('n2', 'color'), '#ff3366', 'redo: the page agrees');
 });
 
-test.after(() => setTimeout(() => process.exit(0), 100));
+afterAll(() => setTimeout(() => process.exit(0), 100));

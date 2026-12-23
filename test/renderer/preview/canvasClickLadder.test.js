@@ -9,7 +9,7 @@
 // with an `avb:click-node` carrying `replay` and the current token, and read
 // only what the pane hands the app: selections, notices and reloads. Waits are
 // bounded polls on that observable state, never fixed sleeps on the outcome.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

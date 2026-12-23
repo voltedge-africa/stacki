@@ -5,7 +5,7 @@
 // resetting.
 // Method: the runtime, dispatcher and outline store in one bundle, over a fake host
 // whose files are hand-made trees and whose canvas answers every chain with one copy.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 

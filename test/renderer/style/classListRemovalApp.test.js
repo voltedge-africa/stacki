@@ -16,7 +16,7 @@
 // ⇧⌘Z the edit. The panel's own keyboard half (focus, key repeat, the chip
 // going at once) is selectorCaret.test.js; the shapes one by one are
 // test/shared/engine/classExpressionRemoval.test.ts.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -28,7 +28,7 @@ const errorToasts = () => [...document.querySelectorAll('.toast.error')];
 // A project holding one page, and the app open on it.
 async function openProject(context, text, extra = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-class-list-removal-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
   fs.mkdirSync(path.join(root, 'src', 'pages'), { recursive: true });
   fs.mkdirSync(path.join(root, 'src', 'components'), { recursive: true });
   fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');
@@ -43,7 +43,7 @@ async function openProject(context, text, extra = {}) {
   const scan = { pages: [{ name: 'index.astro', path: page, route: '/' }], components, layouts: [], pageFolders: [] };
   const bridge = { resolveImport: async () => ({ path: components[0]?.path }), watchProject: async () => ({ ok: true }) };
   const app = await mountApp(root, { scan }, 'class-list-removal', { bridge });
-  context.after(app.unmount);
+  context.onTestFinished(app.unmount);
   return { app, page };
 }
 

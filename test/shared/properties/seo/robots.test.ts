@@ -3,7 +3,7 @@
 // awkward files (CRLF, byte order mark, comments, unknown directives, no final newline), each edit compared
 // against the exact text expected, and every boundary parser given good and hostile input.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { outlineRobots, parseRobots, printRobots } from '#dist/shared/properties/seo/robots/robotsDocument.js';
 import { applyRobotsEdit, parseRobotsEdit, starterRobots } from '#dist/shared/properties/seo/robots/robotsEdits.js';
 import { accessOf, newlyBlockedSearchEngines, pathMatches } from '#dist/shared/properties/seo/robots/robotsAccess.js';

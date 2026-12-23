@@ -3,7 +3,7 @@
 // generated page to see that the mode reaches the head, that the page layout branch exists, and
 // that the popup fit is still in it untouched.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { componentPreviewLayout, renderComponentPreviewPage } from '#dist/electron/previewServer/componentPreview.js';
 
 test('only the exact word page selects the page layout', () => {

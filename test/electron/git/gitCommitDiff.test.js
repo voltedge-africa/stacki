@@ -3,7 +3,7 @@
 // Methodology: create a real temporary Git repository and inspect its patches;
 // use a stub runner only to exercise output limits and command failure.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');

@@ -8,7 +8,7 @@
 // Negative space: text that only looks like markup (`a < b`), unterminated tags and comments, JSON scripts
 // and SVG/template styles, which must all come through unchanged.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { transform } from '@astrojs/compiler';
 import { htmlToAstro } from '#dist/electron/project/htmlToAstro.js';
 

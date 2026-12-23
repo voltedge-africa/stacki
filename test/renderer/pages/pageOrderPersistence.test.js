@@ -1,6 +1,6 @@
 // Goal: pages and folders share a durable sibling order without overwriting another editor.
 // Method: exercise the parser and controller with real IPC validation and a witnessed memory disk.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { setTimeout: delay } = require('node:timers/promises');
 const loadRenderer = require('../../helpers/rendererModule');

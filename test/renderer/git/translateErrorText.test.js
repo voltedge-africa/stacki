@@ -1,6 +1,6 @@
 // Goal: error text from the main process shows in the language on screen when it carries a reference we know, and as received otherwise.
 // Method: a fake translator stands in for the catalog; known references translate, unknown keys, bad params and plain text fall back to English.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule.js');
 const { withReferencedMessage } = require('#dist/shared/core/i18n/referencedMessage.js');

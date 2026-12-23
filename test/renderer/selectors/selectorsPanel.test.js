@@ -8,7 +8,7 @@
 // main-process functions over a temporary project on disk, click through
 // lock, clean-up and undo, and compare the files' bytes after each step.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');

@@ -8,7 +8,7 @@
 // block; with it, before the block ended. No wall-clock bound: the check is the order of two stamps.
 // A fetch refused before it writes (a closed port) must leave the yield's set of unsent requests:
 // the turns one later yield takes, counted by a loop turning beside it, show it ended at once.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
 const net = require('node:net');

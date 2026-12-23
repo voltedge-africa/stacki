@@ -12,7 +12,7 @@
 // mode each start would spawn in, as contentConfigRestart.test.js does; network interfaces are passed in
 // as tables, so the answer never depends on the machine running the test.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -53,7 +53,7 @@ test('the app reaches the server on loopback in every mode', () => {
 
 function project(context) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-network-preview-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'src', 'pages'), { recursive: true });
   fs.writeFileSync(path.join(root, 'astro.config.mjs'), 'export default {};\n');
   return root;

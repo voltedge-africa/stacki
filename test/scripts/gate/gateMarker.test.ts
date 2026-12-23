@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { commitTreeHash, gateVersion, MARKER_LIMITS, markerVerdict, parseMarker, workingTreeHash, writeMarker } from '#dist/scripts/gate/gateMarker.js';
 
 function scratchRepository(): string {

@@ -5,7 +5,7 @@
 // (a `vite-error-overlay` element with an open shadow root holding the message), appended to and removed from the
 // body. Every message the frame posts is recorded and compared whole; a frame that is not the canvas posts nothing.
 
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule.js');

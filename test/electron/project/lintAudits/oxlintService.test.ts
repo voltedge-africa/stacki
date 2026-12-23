@@ -9,7 +9,7 @@
 // CAPTURED outputs (test/fixtures/lintAudits/outputs/oxlint-*.json), and writing the arguments they got to a file so the
 // test sees the exact command. The package manager is a recording stand-in, as in lintAuditsService.test.ts.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';

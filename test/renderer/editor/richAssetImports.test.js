@@ -4,7 +4,7 @@
 // Method: the pure translation both directions (src/editor/richAssetImports.ts), and the whole write through the real
 // parser, the page gestures and main's printer path, read back with the same projection. That Astro builds the written
 // form and not the path was checked against a real build of a Lumos fixture; this test holds the written form.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const { parsePage } = require('#dist/electron/parse/astroParser.js');

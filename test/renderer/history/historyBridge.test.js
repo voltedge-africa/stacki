@@ -1,7 +1,7 @@
 // Goal: history data reaches the renderer only after complete bounded parsing.
 // Methodology: parse valid logs, files, and worktrees, reject malformed and
 // duplicate identities, then verify transport failures remain Result values.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const history = require('../../helpers/rendererModule')('src/features/history/historyBridge.ts');
 

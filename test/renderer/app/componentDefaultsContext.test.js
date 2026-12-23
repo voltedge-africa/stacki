@@ -1,6 +1,6 @@
 // Exercise contextual defaults with the real Astro parser. Preserve ancestors and siblings,
 // rebase module imports, capture edits to the owned subtree, and reject outside edits.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const esbuild = require('esbuild');

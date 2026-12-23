@@ -6,7 +6,7 @@
 // the request and reply parsers refusing a reason that would end its comment, a comma in a rule, a line 0.
 // Methodology: hand-written sources through the pure functions (lintSilences.ts) and the contract parsers.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { directiveText, lintDirectives, silenceReason, silencesIn, withoutSilence } from '#dist/shared/properties/lintAudits/lintSilences.js';
 import { parseLintOperation } from '#dist/shared/properties/lintAudits/lintAuditsRequests.js';
 import { parseLintRun, parseLintSilence } from '#dist/shared/properties/lintAudits/lintAuditsReplies.js';

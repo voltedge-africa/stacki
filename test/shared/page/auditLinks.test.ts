@@ -15,7 +15,7 @@
 // parser and run `instanceLinkFindings` over them, pinning each finding's file,
 // path, tag, prop and detail, and the cases that must find nothing; build rendered
 // trees by hand (the shape renderedDom.ts makes) and trace them over the same files.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { parsePage } from '#dist/electron/parse/astroParser.js';
 import { parsePageResult } from '#dist/shared/page/pageNode.js';

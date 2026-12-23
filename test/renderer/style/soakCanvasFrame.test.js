@@ -5,7 +5,7 @@
 // Methodology: pickCanvasFrame is pure, so it runs on frame lists shaped like Electron's
 // `webContents.mainFrame.frames` (only `url` is read): snapshot frames first, the canvas later,
 // a previous page's canvas kept beside the current one, and lists with no canvas at all.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { pickCanvasFrame } = require('../../helpers/e2e/soakDriver.js');
 

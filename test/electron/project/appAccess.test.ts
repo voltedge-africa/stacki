@@ -15,7 +15,7 @@
 // Method: temporary projects on a real disk, a fake seal, and a fake token
 // endpoint (a fetch that records each request and answers as each case says).
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as os from 'node:os';

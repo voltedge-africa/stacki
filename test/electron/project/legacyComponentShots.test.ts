@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { LEGACY_SHOTS_DIRECTORY, removeLegacyComponentShots } from '#dist/electron/project/legacyComponentShots.js';
 
 function userData(): string {

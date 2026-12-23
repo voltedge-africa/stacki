@@ -5,7 +5,7 @@
 // must be refused for (option injection, other transports, credentials, lookalike hosts, encoding tricks, path
 // escapes, bounds); then the builder round trip over a set of inputs, and the reading of a project's own remote.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { DEEP_LINK_LIMITS, buildStackiLink, parseStackiLink, remoteFromGitConfig, remoteKey, remoteUrl, type StackiLink } from '#dist/shared/ipc/deepLink.js';
 
 const github = { transport: 'https', host: 'github.com', repositoryPath: 'owner/name' } as const;

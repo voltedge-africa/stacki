@@ -6,7 +6,7 @@
 // arrow, Escape and the title bar all pop one entry (closeComponent), so "back" here is dropping the top entry. The
 // call sites are checked as source, because they are React modules the node runner does not mount.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const load = require('../../helpers/rendererModule');
 const { repoPath } = require('../../helpers/sources.js');

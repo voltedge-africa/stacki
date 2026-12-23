@@ -8,7 +8,7 @@
 // Method: the pure row model (src/features/apps/repositoryChooser.ts) over a
 // hand-made account of tagged and untagged repositories, a list not there yet,
 // and each kind of typed text.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 

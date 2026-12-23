@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { afterEach, test } from 'node:test';
+import { afterEach, test } from 'vite-plus/test';
 import { saveAgent } from '#dist/electron/project/agentFiles.js';
 import { main } from '#dist/electron/project/cli/cliMain.js';
 import { parseLine } from '#dist/shared/properties/cli/stackiArgs.js';

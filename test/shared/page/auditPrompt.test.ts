@@ -5,7 +5,7 @@
 // findings is pinned alongside, since the prompt and the panel share it.
 // Method: build findings with `auditFinding`, render prompts, and pin the
 // lines that matter and the context the task carries.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { AUDIT_PROMPT_FINDINGS_MAX, STACKI_PROJECT_RULES, auditPrompt, promptBatches } from '#dist/shared/page/auditPrompt.js';
 import { auditFinding, findingId, groupedFindings, safeFixes, uniqueFindings, type AuditFinding } from '#dist/shared/page/auditFindings.js';

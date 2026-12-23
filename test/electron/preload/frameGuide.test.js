@@ -2,7 +2,7 @@
 // Run the real frame module against a DOM, parse its replies through the renderer
 // boundary, and resolve the guide while variables change. Oversized and malformed
 // requests must still be rejected. Animation frames are flushed explicitly.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const { buildSync } = require('esbuild');

@@ -14,7 +14,7 @@ import * as fs from 'node:fs';
 import * as http from 'node:http';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { readGenerated, type GeneratedAccess } from '#dist/electron/project/seo/generatedResult.js';
 import { collectionOf } from '#dist/electron/project/seo/generatedRoutes.js';
 import { loopbackOrigin, readPreviewText } from '#dist/electron/project/seo/previewText.js';
@@ -91,7 +91,7 @@ test('an endpoint-made robots.txt is read from the running preview and drawn wit
   const root = seoProject({ 'astro.config.mjs': SITE, 'src/pages/robots.txt.ts': ENDPOINT, 'src/pages/index.astro': '<h1>Home</h1>\n' });
   let body = 'User-agent: *\nDisallow: /admin\n\nUser-agent: GPTBot\nDisallow: /\n\nSitemap: https://example.com/sitemap-index.xml\n';
   const server = await standIn({ '/robots.txt': (_request, response) => text(body)(_request, response) });
-  context.after(server.close);
+  context.onTestFinished(server.close);
   const reply = await generated(root, 'robots', access(server.origin));
   assert.equal(reply.served, true);
   assert.equal(reply.running, true);
@@ -134,19 +134,19 @@ test('the preview’s failures are named, never shown as a file', async (context
   // A robots.txt of several megabytes, far past the old one-million-character bound, is the site's own and is shown whole.
   const large = 'Disallow: /x\n'.repeat(300_000);
   const server = await standIn({ '/robots.txt': text(large) });
-  context.after(server.close);
+  context.onTestFinished(server.close);
   assert.equal((await generated(root, 'robots', access(server.origin))).result?.files[0]?.text.length, large.length);
 
   const html = await standIn({ '/robots.txt': text('<!DOCTYPE html><html><body>Error</body></html>', 'text/html') });
-  context.after(html.close);
+  context.onTestFinished(html.close);
   assert.equal((await generated(root, 'robots', access(html.origin))).problem, 'unreadable', 'an error page is not robots.txt');
 
   const missing = await standIn({});
-  context.after(missing.close);
+  context.onTestFinished(missing.close);
   assert.equal((await generated(root, 'robots', access(missing.origin))).problem, 'not-served');
 
   const slow = await standIn({ '/robots.txt': () => undefined });
-  context.after(slow.close);
+  context.onTestFinished(slow.close);
   // Bounded by the ask's own deadline, plus the time to see it pass, which a slower machine is given in proportion.
   const answeredWithinMs = ASK_TIMEOUT_MS + Math.round(1_500 * measureSpeedFactor());
   const started = performance.now();
@@ -187,7 +187,7 @@ test('only this computer is asked, and a redirect never leaves the preview', asy
     },
     '/robots-real.txt': text('User-agent: *\n'),
   });
-  context.after(server.close);
+  context.onTestFinished(server.close);
   assert.deepEqual(await readPreviewText(server.origin, '/robots.txt'), { kind: 'missing', status: 302 });
   const followed = await readPreviewText(server.origin, '/hop');
   assert.equal(followed.kind === 'text' ? followed.text : followed.kind, 'User-agent: *\n');
@@ -212,7 +212,7 @@ test('an endpoint-made sitemap index is followed into its sitemaps, bounded, eac
     '/sitemap-1.xml': text(urlset(['/blog/a/']), 'application/xml'),
     '/broken.xml': text('<html>nope</html>', 'text/html'),
   });
-  context.after(server.close);
+  context.onTestFinished(server.close);
   const reply = await generated(root, 'sitemap', access(server.origin));
   assert.equal(reply.result?.origin, 'served');
   assert.deepEqual(
@@ -244,7 +244,7 @@ test('a sitemap index reads every sitemap it names, however many', async (contex
     routes[name] = text(`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://example.com${name}</loc></url></urlset>`);
   }
   const server = await standIn(routes);
-  context.after(server.close);
+  context.onTestFinished(server.close);
   const reply = await generated(root, 'sitemap', access(server.origin));
   assert.equal(reply.result?.files.length, count + 1, 'the index and every part');
   assert.equal(reply.result?.filesSkipped, 0);
@@ -277,7 +277,7 @@ test('pages made from content are listed from the preview’s own paths route, o
       );
     },
   });
-  context.after(server.close);
+  context.onTestFinished(server.close);
   const running = await generated(root, 'sitemap', access(server.origin));
   const vets = running.routes.find((route) => route.file.endsWith('[slug].astro'));
   assert.deepEqual(vets?.paths, ['/vets/ann/', '/vets/bo%20b/'], 'a missing parameter makes no page');

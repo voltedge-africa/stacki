@@ -7,7 +7,7 @@
 // answers with search pages, collaborator pages, 403 rate limits and thrown network errors,
 // on a fake clock.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   GITHUB_USER_SEARCH_RESOLVER_LIMITS,
   createGitHubUserSearch,

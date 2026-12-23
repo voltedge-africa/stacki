@@ -5,7 +5,7 @@
 // lines far longer than a search whose work doubled with each line could finish,
 // so such a search times out the suite; no duration is measured.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { mdxImport } from '#dist/electron/lib/codeIntel/components.js';
 
 const NEW_IMPORT = "import New from './New.astro';";

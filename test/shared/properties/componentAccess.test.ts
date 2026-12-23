@@ -5,7 +5,7 @@
 // edits keep the fewest rules, and stored data that is malformed or past a bound is refused by the parser.
 // Method: parse rules the way the file stores them, resolve known paths on each side of every rule, pin the
 // error text for each known-bad shape and each bound just past its limit, and round-trip through roles.json.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import {
   componentRuleFile,

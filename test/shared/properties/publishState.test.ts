@@ -3,7 +3,7 @@
 // Method: enumerate every destination state for every target and compare against a table
 // written out by hand, then check that any change at all brings the button back to "ready".
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { parseDesktopPublishState, publishButtonState } from '#dist/shared/properties/publishState.js';
 
 const GITHUB = ['current', 'pending', 'unknown'] as const;

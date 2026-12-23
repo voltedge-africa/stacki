@@ -4,7 +4,7 @@
 // Method: tables of routes against paths that match and paths that must not (the negative space), and parameter
 // sets that fill a route, including ones that cannot.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { fillRoute, isDynamicRoute, routeMatcher } from '#dist/shared/properties/seo/sitemap/sitemapRoutes.js';
 
 test('a route matches the paths it makes and no others', () => {

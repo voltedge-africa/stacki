@@ -9,7 +9,7 @@
 // Method: the shipping parser with offsets; the planner's own intents against a snapshot, comparing the bytes; the wire
 // boundary with malformed parts.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { transform } from '@astrojs/compiler';
 import { transform as transformModern } from '@astrojs/compiler-rs';
 import { transform as compileJavaScript } from 'esbuild';

@@ -7,7 +7,7 @@
 // whose body is only scripts, a non-HTML answer, a body capped by the reader), the log extractor on a generated
 // Astro-style log, and the wire parser on good and corrupted values.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   PREVIEW_HEALTH_LIMITS,
   classifyPreviewResponse,

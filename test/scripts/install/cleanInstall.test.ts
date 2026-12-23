@@ -1,18 +1,21 @@
 // Goal: catch manifest/lockfile drift without trusting the developer's node_modules.
-// Method: ask the active npm to plan clean installs in disposable directories for
-// each release target. Offline dry runs neither download packages nor run lifecycle scripts.
+// Method: Studio and its fixture site install with npm, so npm plans a clean install of each in a
+// disposable directory for every release target. The root installs with Bun, whose dry run accepts a
+// lockfile that no longer matches the manifest: Bun resolves the lockfile again instead, and a
+// matching one comes back byte for byte (one file holds every platform's packages). Nothing here
+// downloads a package or runs a lifecycle script.
 import assert from 'node:assert/strict';
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
-import { copyFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 
 const INPUTS = [
-  ['package.json', 'package-lock.json'],
   ['studio/package.json', 'studio/package-lock.json'],
   ['studio/test/fixtures/site/package.json', 'studio/test/fixtures/site/package-lock.json'],
 ] as const;
+const BUN_FILES = ['package.json', 'bun.lock', 'bunfig.toml'] as const;
 const TARGETS = [
   { os: 'darwin', cpu: 'arm64' },
   { os: 'darwin', cpu: 'x64' },
@@ -20,11 +23,39 @@ const TARGETS = [
   { os: 'linux', cpu: 'x64' },
 ] as const;
 
+/** The lockfile Bun resolves for a manifest, starting from the committed one, or undefined when it cannot. */
+function resolvedBunLockfile(manifest: string): string | undefined {
+  const active = process.env['npm_execpath'];
+  const bun = active !== undefined && /(?:^|[\\/])bun(?:\.exe)?$/.test(active) ? active : 'bun';
+  const directory = mkdtempSync(join(tmpdir(), 'stacki-bun-lockfile-'));
+  try {
+    for (const file of BUN_FILES) {
+      copyFileSync(file, join(directory, file));
+    }
+    writeFileSync(join(directory, 'package.json'), manifest);
+    const result = spawnSync(bun, ['install', '--lockfile-only', '--ignore-scripts', '--offline'], { cwd: directory, encoding: 'utf8', timeout: 60_000 });
+    assert.equal(result.error, undefined, `bun: ${String(result.error)}`);
+    return result.status === 0 ? readFileSync(join(directory, 'bun.lock'), 'utf8') : undefined;
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+test('bun.lock is the lockfile package.json resolves to, and a changed manifest is noticed', () => {
+  const manifest = readFileSync('package.json', 'utf8');
+  const committed = readFileSync('bun.lock', 'utf8');
+  assert.equal(resolvedBunLockfile(manifest), committed, 'run `bun install` and commit bun.lock');
+  const changed = manifest.replace(/"react": "[^"]+"/, '"react": "^17.0.0"');
+  assert.notEqual(changed, manifest);
+  assert.notEqual(resolvedBunLockfile(changed), committed);
+});
+
 for (const [manifest, lockfile] of INPUTS) {
   test(`${manifest} has a clean npm install plan for every release target`, () => {
-    const npmCLI = process.env['npm_execpath'];
-    // Git hooks invoke the gate directly, outside npm's environment. In that case
-    // use the npm on PATH, which is the same entry a manual npm test would launch.
+    // Under `bun run` this names Bun's own binary, and outside a package script nothing at all. In both
+    // cases use the npm on PATH, the one a person installing Studio runs.
+    const active = process.env['npm_execpath'];
+    const npmCLI = active !== undefined && /\.c?js$/.test(active) ? active : undefined;
     const executable = npmCLI === undefined ? 'npm' : process.execPath;
     const directory = mkdtempSync(join(tmpdir(), 'stacki-clean-install-'));
     try {

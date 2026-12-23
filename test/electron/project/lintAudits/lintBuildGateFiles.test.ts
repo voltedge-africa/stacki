@@ -12,7 +12,7 @@
 // that writes dist/index.html. The chain runs through the real npm CLI (it only runs scripts; nothing is installed).
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -288,7 +288,7 @@ test('a stale revision, a plan that writes nothing and a manual build are refuse
 
 test(
   'the chain: an Error stops the build, Warnings alone let it pass',
-  { skip: process.platform === 'win32' ? 'the fake bins are POSIX scripts' : false },
+  { skip: Boolean(process.platform === 'win32' ? 'the fake bins are POSIX scripts' : false) },
   async () => {
     const root = site();
     const lint = service();

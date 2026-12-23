@@ -11,7 +11,7 @@
 // well: 3:1 against that grey needs a fill so bright that white text falls to about 3.7:1,
 // so the two bars are mutually exclusive for any grey surface and the blue chip makes the
 // same trade.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { repoPath } = require('../../helpers/sources.js');

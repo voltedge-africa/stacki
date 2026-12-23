@@ -12,7 +12,7 @@
 // gesture helpers bundled with esbuild. Every result is checked as text, including the negative
 // space: what must not be copied and what must not be written.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const esbuild = require('esbuild');

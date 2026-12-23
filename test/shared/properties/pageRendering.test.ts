@@ -4,7 +4,7 @@
 // dynamic with and without getStaticPaths, each adapter state) including a page whose current mode would be refused;
 // and the host-to-adapter table, unknown hosts included.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   ADAPTER_PACKAGE_NAMES,
   ADAPTER_PACKAGES,

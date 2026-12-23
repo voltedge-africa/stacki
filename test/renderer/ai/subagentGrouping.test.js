@@ -12,7 +12,7 @@
 // parseSessionNotification (shared/properties/ai/acpWire.ts), eventsForUpdate (electron/handlers/ai/chatEvents.ts),
 // the wire check parseChatEvent (shared/properties/ai/chatModel.ts), the reducer (chatReducer.ts), then the pure model
 // (src/features/ai/subagents.ts) and the row folding (transcript/transcriptModel.ts) are read directly.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const loadRenderer = require('../../helpers/rendererModule.js');

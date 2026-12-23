@@ -5,7 +5,7 @@
 // project's Astro version. Invalid input (a table edit past its last row, a version that is no version) is refused.
 // Method: the commands are bundled and run in a JSDOM document; each result goes through the real writer and is
 // compared byte for byte.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

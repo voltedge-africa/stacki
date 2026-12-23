@@ -6,7 +6,7 @@
 // Method: a real page with one Card per way of spreading is parsed, the prop
 // edits are built as the desktop shell builds them, and each instance's offer
 // and write are checked.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule');
 

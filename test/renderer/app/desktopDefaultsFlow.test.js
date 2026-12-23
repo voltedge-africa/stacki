@@ -1,6 +1,6 @@
 // Exercise the Desktop host with the real App, parser, document actor, and metadata writer.
 // The navigator callback opens an isolated copy; closing saves defaults and restores the page.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -9,7 +9,7 @@ const { mountApp, nodeAt, gesture, tick } = require('../../helpers/appGestures.j
 const { safeSchema } = require('#dist/electron/properties/propDefaults.js');
 function fixture(context) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-defaults-flow-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   fs.mkdirSync(path.join(root, 'src/components'), { recursive: true });
   fs.mkdirSync(path.join(root, '.stacki/canvas'), { recursive: true });
@@ -57,7 +57,7 @@ test('Desktop defaults preserve context and restore the original instance', asyn
       removeDefaultsCanvas: async ({ file }) => fs.rmSync(path.join(setup.root, file)),
     },
   });
-  context.after(app.unmount);
+  context.onTestFinished(app.unmount);
   await app.act(async () => {
     __panels.StructurePanel.onSelect(nodeAt([0, 1]).id);
     await tick();

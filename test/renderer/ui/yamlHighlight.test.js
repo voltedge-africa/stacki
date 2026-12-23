@@ -12,7 +12,7 @@
 // at the first line indented no deeper than its key. The editable editor's colors in real Chromium are held by
 // yamlHighlightChromium.test.js.
 
-const { test, before } = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -47,7 +47,7 @@ const WORKFLOW = [
 ].join('\n');
 
 let code;
-before(async () => {
+beforeAll(async () => {
   const output = repoPath('node_modules/.stacki-test/yaml-highlight.cjs');
   fs.mkdirSync(path.dirname(output), { recursive: true });
   await build({

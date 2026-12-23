@@ -59,7 +59,7 @@ type Handler = (request: http.IncomingMessage, response: http.ServerResponse) =>
 
 /** An HTTPS server on 127.0.0.1, closed when the test ends. `selfSigned` serves a certificate the test CA never signed. */
 export async function startTestServer(
-  context: { after: (run: () => void | Promise<void>) => void },
+  context: { onTestFinished: (run: () => void | Promise<void>) => void },
   handler: Handler,
   options: { readonly certificate?: 'test-ca' | 'self-signed' } = {},
 ): Promise<TestServer> {
@@ -77,7 +77,7 @@ export async function startTestServer(
     },
   );
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  context.after(
+  context.onTestFinished(
     () =>
       new Promise<void>((resolve) => {
         server.closeAllConnections();

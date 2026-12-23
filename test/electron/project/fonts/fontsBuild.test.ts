@@ -12,7 +12,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { plainFontPort } from '#dist/electron/project/fonts/fontFiles.js';
 import { fontTagCode } from '#dist/electron/project/fonts/fontHead.js';
 import { testFontService } from '../../../helpers/fontServiceHost.ts';
@@ -45,7 +45,7 @@ test('FontFamilyNotFound is found, repaired by an upload, and the repaired site 
     return;
   }
   const parent = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-fonts-build-')));
-  context.after(() => fs.rmSync(parent, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(parent, { recursive: true, force: true }));
   const project = path.join(parent, 'site');
   for (const [file, text] of Object.entries(SITE)) {
     fs.mkdirSync(path.dirname(path.join(project, file)), { recursive: true });
@@ -113,7 +113,7 @@ test('an online entry Stacki writes passes Astro’s own font schema', async (co
     return;
   }
   const parent = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-fonts-schema-')));
-  context.after(() => fs.rmSync(parent, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(parent, { recursive: true, force: true }));
   const project = path.join(parent, 'site');
   for (const [file, text] of Object.entries(SITE)) {
     fs.mkdirSync(path.dirname(path.join(project, file)), { recursive: true });

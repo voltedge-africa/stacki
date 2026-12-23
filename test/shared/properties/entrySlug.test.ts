@@ -5,7 +5,7 @@
 // Method: checkEntrySlug is fed valid slugs, text with invalid characters, duplicates, empty
 // and over-long text; the boundary parsers get one known-good value, then each known-bad one.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   ENTRY_SLUG_LIMITS,
   checkEntrySlug,

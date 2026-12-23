@@ -7,7 +7,7 @@
 // trailing commas, an existing AUTH_PROVIDER and one-line objects, and must change only the
 // sign-in members. The wire parser must refuse unknown keys, so a secret cannot ride along.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   STUDIO_AUTH_KINDS,
   STUDIO_AUTH_LIMITS,

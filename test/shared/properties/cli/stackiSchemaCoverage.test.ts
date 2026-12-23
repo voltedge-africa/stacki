@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { METADATA_FILES } from '#dist/shared/properties/projectMetadata.js';
 import { STACKI_DOMAIN_FOLDERS, STACKI_FILES, STACKI_UNSETTABLE, refusalOfSource, serializeDocument } from '#dist/shared/properties/cli/stackiFiles.js';
 import { checkValue } from '#dist/shared/properties/cli/stackiSchema.js';

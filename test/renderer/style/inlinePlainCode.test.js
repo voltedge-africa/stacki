@@ -2,7 +2,7 @@
 // styles" chip shows only `element.style { … }` with that element's declarations,
 // editable, written back as the attribute; deselecting returns to the rules.
 //
-//   node test/renderer/style/inlinePlainCode.test.js
+//   vp test run test/renderer/style/inlinePlainCode.test.js
 //
 // Goal: the release bug this pins showed the class rules in the CSS code section with
 // the chip picked, because only an expression gave the section anything to show.
@@ -12,7 +12,7 @@
 // the card they produce is read before and after the chip is picked, its CSS code view
 // is committed as the editor commits it, and the host write is recorded. The commit
 // rules themselves (plainStyleCommit) are checked on their own for the edge cases.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

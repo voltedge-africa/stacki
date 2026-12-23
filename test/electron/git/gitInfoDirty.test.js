@@ -1,7 +1,7 @@
 // What `git:info` says about uncommitted work, the input of the reminder to commit (src/features/git/useGitSession.ts):
 // its dot on the rail's History tab and the title bar's branch chip shows once that work is an hour old or 200 lines.
 //
-//   node test/electron/git/gitInfoDirty.test.js
+//   vp test run test/electron/git/gitInfoDirty.test.js
 //
 // Goal: `dirty`, `dirtyFiles` and `changedLines` describe exactly the project's own uncommitted, non-ignored files, in
 // every repository shape a person can open: an edit to a tracked file, a new untracked file, a change git ignores (none),
@@ -11,7 +11,7 @@
 // Methodology: the built handler (dist/electron, `npm run build:runtime`) is registered on a stand-in ipcMain and asked
 // about real temporary repositories, edited the way an outside tool or agent edits them: by writing files on disk.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -36,7 +36,7 @@ const commitAll = (directory) => {
 
 function repository(context) {
   const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-git-info-dirty-')));
-  context.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(directory, { recursive: true, force: true }));
   sh(directory, 'init', '-q', '-b', 'main', '.');
   sh(directory, 'config', 'user.email', 'fixture@example.com');
   sh(directory, 'config', 'user.name', 'Fixture');

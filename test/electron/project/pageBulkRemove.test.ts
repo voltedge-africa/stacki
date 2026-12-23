@@ -6,7 +6,7 @@
 // whole tree. The failure cases make the second of several writes fail for real (a read-only folder) and check that
 // the first is put back.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

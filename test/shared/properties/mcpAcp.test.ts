@@ -4,7 +4,7 @@
 // reference inside longer text, and a remote kind the agent did not advertise.
 // Methodology: acpMcpServers and expandMcpValue from dist/ on hand-built configs (the panel's model, mcpConfig.ts).
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { acpMcpServers, expandMcpValue } from '#dist/shared/properties/mcpAcp.js';
 import type { McpServerConfig } from '#dist/shared/properties/mcpConfig.js';
 

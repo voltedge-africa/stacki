@@ -9,7 +9,7 @@
 // Method: read each listed suite's source and require offscreen rendering on every hidden window its probe opens, so
 // a later edit that drops it fails here, in a second, instead of slowing Linux CI toward the kill.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { repoPath } = require('../../helpers/sources.js');

@@ -9,7 +9,7 @@
 // reduced motion), a column puts the cursor on its token, and the shared CodeEditor bands a revealed range and leaves the cursor, not a selection, at the setting.
 // Method: bundle the real SettingCodeValue (with the toast capture) and CodeEditor, mount them in jsdom over a
 // stand-in host that records every call, and read the DOM and the calls after each step.
-const test = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -68,7 +68,7 @@ const React = require('react');
 const { act } = React;
 const { createRoot } = require('react-dom/client');
 let lib;
-test.before(async () => {
+beforeAll(async () => {
   await bundled;
   lib = require(output);
 });

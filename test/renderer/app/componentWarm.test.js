@@ -1,7 +1,7 @@
 // Goal: a read started while the palette highlights a component is the read the insert uses, a read
 // never outlives its age or a metadata write, a failed read is not kept, and the number kept is bounded.
 // Method: the real WarmReads class with a counting reader and an injected clock.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule');
 const { WarmReads, WARM_READ_LIMITS } = loadRenderer('src/app/model/componentWarm.ts');

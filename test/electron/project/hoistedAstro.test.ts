@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import test, { type TestContext } from 'node:test';
+import { test, type TestContext } from 'vite-plus/test';
 import { ASTRO_BIN_NAME, buildProject, removeProject, type FixtureFiles } from '../../helpers/projectFixtures.ts';
 import { resolveAstroBin } from '#dist/electron/project/projectFiles.js';
 import { astroManifestPath, installFolders, usesYarnPlugAndPlay } from '#dist/electron/lib/installFolders.js';
@@ -22,7 +22,7 @@ const WORKSPACE = '{"private":true,"workspaces":["apps/*"]}';
 
 function project(context: TestContext, files: FixtureFiles): { readonly root: string; readonly at: (relative: string) => string } {
   const built = buildProject(files, 'stacki-hoisted-');
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   return { root: built.root, at: (relative) => path.join(built.root, ...relative.split('/').filter((part) => part !== '')) };
 }
 

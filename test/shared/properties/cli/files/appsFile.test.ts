@@ -3,7 +3,7 @@
 // the canonical writer; then each known-bad shape (unknown key, wrong type, out-of-bounds value, missing key) is refused by the registry,
 // and the parser-level rules the registry cannot state (a duplicate id, a marketplace id that is not the entry id) by `refusalOfSource`.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { APPS_FILE } from '#dist/shared/properties/cli/files/appsFile.js';
 import { refusalOfSource, serializeDocument } from '#dist/shared/properties/cli/stackiFiles.js';
 import { checkValue } from '#dist/shared/properties/cli/stackiSchema.js';

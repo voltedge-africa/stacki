@@ -16,7 +16,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import vm from 'node:vm';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import ts from 'typescript';
 import { REST_LOADER_SOURCE } from '#dist/shared/properties/cmsSources/rest/restLoaderSource.js';
 import { REST_SOURCE_LIMITS } from '#dist/shared/properties/cmsSources/rest/restLimits.js';

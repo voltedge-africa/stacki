@@ -6,7 +6,7 @@
 // Method: hand-made marks with known answers (nearest-rank percentiles, runs missing a mark), every
 // refused input, and the fixture's text checked by counting, at two sizes. Pure functions only.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { percentile, stageTable, markdownTable, withinBaseline } = require('../../helpers/e2e/stageLatency.js');
 const { latencyStylesheet, latencyPage, TARGET } = require('../../helpers/e2e/fieldLatencyFixture.js');

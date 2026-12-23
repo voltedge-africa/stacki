@@ -6,7 +6,7 @@
 // list item or quote hangs under its words.
 // Method: the modules are bundled and run in a JSDOM document; the pick's order is read from what each step sees,
 // over valid input and the edges (empty content, content of line breaks alone, Windows line endings).
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

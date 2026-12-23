@@ -12,7 +12,7 @@
 // placement rule (menuLayer.placeTip) is also driven directly, its negative space included.
 
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test, vi } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');
@@ -82,9 +82,9 @@ dom.window.Element.prototype.getBoundingClientRect = function getBoundingClientR
   return rect(ROW);
 };
 
-// The clock is driven, not waited on: once the tree is mounted the test takes over `setTimeout` (node:test's mock
+// The clock is driven, not waited on: once the tree is mounted the test takes over `setTimeout` (Vitest's fake
 // timers) and moves it past the product's own delays, so a loaded runner cannot show a tip late.
-const advance = (context, ms) => act(async () => context.mock.timers.tick(ms));
+const advance = (context, ms) => act(async () => vi.advanceTimersByTime(ms));
 const hover = (element) =>
   act(async () => {
     element.dispatchEvent(new window.MouseEvent('mouseover', { bubbles: true, relatedTarget: document.body }));
@@ -120,7 +120,7 @@ function Row() {
 test('an open menu: no tip from under it, the old tip gone, an item’s tip beside the menu', async (context) => {
   const root = createRoot(document.getElementById('root'));
   await act(async () => root.render(React.createElement(React.Fragment, undefined, React.createElement(GlobalTooltip), React.createElement(Row))));
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   // A tip on screen before the menu opens.
   await hover(document.querySelector('.trigger-tip'));
   await advance(context, TOOLTIP_DELAY_MS + 100);

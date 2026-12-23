@@ -5,7 +5,7 @@
 // one finding Lighthouse 13 has no audit for: an offscreen image that loads eagerly.
 // Method: run the static pass on small .astro sources, the site pass on launch facts, and the performance boundary on a
 // canned report, each with a passing and a failing case.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { auditFile } from '#dist/shared/page/auditStatic.js';
 import { auditSite } from '#dist/shared/page/auditSite.js';

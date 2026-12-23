@@ -12,7 +12,7 @@
 // cannot follow, the last options and the fallback.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { editVariantRules } from '#dist/electron/properties/variantRuleEdits.js';
 import { readVariantGroups } from '#dist/electron/properties/variantRuleModel.js';
 import type { VariantRuleEdit } from '#dist/shared/properties/variantRules.js';

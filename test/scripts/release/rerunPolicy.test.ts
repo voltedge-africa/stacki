@@ -5,7 +5,7 @@
 // Methodology: decideRerun is pure; the log parsers get `gh run view --log-failed` lines with their
 // job, step and timestamp columns; the entry-by-entry table below must cover the whole list.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { KNOWN_FLAKES } from '../../../scripts/release/knownFlakes.mts';
 import { decideRerun, logLineText, parseAnnotations, parseRunJobs, REAL_FAILURE_NEXT_STEP, splitFailedLog } from '../../../scripts/release/rerunPolicy.mts';
 

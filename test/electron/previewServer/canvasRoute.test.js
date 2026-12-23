@@ -3,7 +3,7 @@
 // component's; every other request passes untouched, and every host writes the route's page.
 // Method: the pure rewrite over known-good and known-bad addresses, the middleware on request objects, the generated
 // page's text, and the support files a host writes beside the preview route's page.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { CANVAS_ROUTE_FILE, canvasRouteMiddleware, canvasRouteRewrite, renderComponentCanvasPage } = require('#dist/electron/previewServer/canvasRoute.js');
 const { previewSupportFiles, renderComponentPreviewPage } = require('#dist/electron/previewServer/componentPreview.js');

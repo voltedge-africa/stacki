@@ -4,7 +4,7 @@
 // a failed tile says why and can be retried.
 // Methodology: bundle the store alone, drive it with a fake producer whose answers the test releases one by
 // one, and a fake persistence; record every state a tile passes through and assert on the whole history.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

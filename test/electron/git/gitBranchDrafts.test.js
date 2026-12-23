@@ -2,7 +2,7 @@
 // Method: switch real temporary repositories using the production stash helpers;
 // verify file content, staging, branch history, failures, and independent drafts.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
@@ -23,7 +23,7 @@ const parking = (projectPath) => ({
 
 async function fixture(context) {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'stacki-branch-drafts-'));
-  context.after(() => fs.rm(directory, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rm(directory, { recursive: true, force: true }));
   await git(directory, ['init', '--initial-branch=main']);
   await git(directory, ['config', 'user.name', 'Test']);
   await git(directory, ['config', 'user.email', 'test@example.com']);

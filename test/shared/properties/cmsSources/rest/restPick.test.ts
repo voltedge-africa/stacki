@@ -6,7 +6,7 @@
 // with deeper data kept as JSON text, type guesses, keys, and the suggested page address field.
 // Method: hand-written replies for each rule, then checks that Object.prototype is untouched after every hostile one.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { REST_SOURCE_LIMITS } from '#dist/shared/properties/cmsSources/rest/restLimits.js';
 import { idOf, itemsAt, jsonDepthOf, parseReply, pickFields, restRows, restSlugOf } from '#dist/shared/properties/cmsSources/rest/restPick.js';
 import { detectFields, detectLists, fieldKeyOf, suggestAddress } from '#dist/shared/properties/cmsSources/rest/restDetect.js';

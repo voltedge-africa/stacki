@@ -3,7 +3,7 @@
 // Method: each known-good shape passes and comes back equal, through the IPC inventory too; each malformed one
 // (canceled, unknown kinds and reasons, relative paths, a list past the queue bound, no record) is refused.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { FOLDER_OPEN_LIMITS, FOLDER_REJECTIONS, parseFolderOpenChoice, parseFolderOpenChoices, parseFolderRejection } from '#dist/shared/ipc/folderOpen.js';
 import { parseIpcPayload } from '#dist/shared/ipc/ipcPayloads.js';
 

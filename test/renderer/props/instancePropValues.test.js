@@ -9,7 +9,7 @@
 // not be resolved, no instance at all, and a schema default. Each row's kind,
 // preview and note are read. The real DataPicker is rendered to static markup to
 // pin how "not set" is drawn: muted, in the value column, beside the prop's icon.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

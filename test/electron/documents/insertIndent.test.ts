@@ -15,7 +15,7 @@
 // files, CRLF, the end of a document, a closing tag sharing its last child's
 // line, and several nodes inserted one after another.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { afterAll, test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -49,7 +49,7 @@ type Harness = ReturnType<typeof fixture>;
 
 // One harness for the whole file: each case writes its own page.
 const harness = fixture();
-test.after(() => harness.dispose());
+afterAll(() => harness.dispose());
 
 let pageCount = 0;
 

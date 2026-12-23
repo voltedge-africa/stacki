@@ -15,7 +15,7 @@
 // The load of a deleted block's stylesheet is called directly, against the file on disk. Astro's compile of a file is
 // stood in for by the module text it produces (one `?astro&type=style&index=N` import per extracted block), handed to
 // avb-style-check's transform as the server environment would.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

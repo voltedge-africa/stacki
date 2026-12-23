@@ -5,7 +5,7 @@
 // attributes holding expressions, and script assignments that look like attributes. Both
 // rewriters run over each source, in the page that moves and in a file that does not.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { parsePageRename } from '#dist/shared/properties/pageRename.js';
 import { renamePageImports, renamePageLinks } from '#dist/electron/project/pageRenameLinks.js';
 import { swapPageLinks } from '#dist/electron/project/pageSwapLinks.js';

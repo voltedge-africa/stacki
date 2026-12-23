@@ -4,7 +4,7 @@
 // are never touched. The real launcher runs it; every started process is recorded so a test can see which steps ran and
 // that a stopped login is really gone. Waits use the mocked clock and the shared limits (ACCOUNT_CODE_WAIT_MS), never a pause.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test, vi, type TestContext } from 'vite-plus/test';
 import { once } from 'node:events';
 import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir, homedir } from 'node:os';
@@ -41,7 +41,7 @@ interface Harness {
   readonly steps: string[];
 }
 
-function harness(context: test.TestContext, options: { readonly version: string; readonly code?: string }): Harness {
+function harness(context: TestContext, options: { readonly version: string; readonly code?: string }): Harness {
   const directory = mkdtempSync(path.join(tmpdir(), 'stacki-gh-'));
   writeFileSync(path.join(directory, 'gh'), STAND_IN);
   chmodSync(path.join(directory, 'gh'), 0o755);
@@ -64,7 +64,7 @@ function harness(context: test.TestContext, options: { readonly version: string;
     },
     () => true,
   );
-  context.after(() => {
+  context.onTestFinished(() => {
     account.request(root, { action: 'cancel', id: first, provider: 'github' });
     account.request(root, { action: 'cancel', id: second, provider: 'github' });
     for (const child of children) {
@@ -98,7 +98,7 @@ async function startAndReadVersion(subject: Harness, id: string): Promise<void> 
   await once(versionProcess, 'close');
 }
 
-test('an old gh shows the update message and never starts the login', { skip: skipped }, async (context) => {
+test('an old gh shows the update message and never starts the login', { skip: Boolean(skipped) }, async (context) => {
   const subject = harness(context, { version: 'gh version 2.39.1 (2023-12-13)\n', code: 'ABCD-1234' });
   await startAndReadVersion(subject, first);
   const state = subject.account.request(root, { action: 'status', id: first, provider: 'github' });
@@ -110,7 +110,7 @@ test('an old gh shows the update message and never starts the login', { skip: sk
 
 // Each unreadable answer is its own test, so each has its own PATH to restore.
 for (const version of ['not a version at all\n', '']) {
-  test(`a gh whose version cannot be read is let through (${JSON.stringify(version)})`, { skip: skipped }, async (context) => {
+  test(`a gh whose version cannot be read is let through (${JSON.stringify(version)})`, { skip: Boolean(skipped) }, async (context) => {
     const subject = harness(context, { version, code: 'ABCD-1234' });
     await startAndReadVersion(subject, first);
     assert.deepEqual(subject.steps, ['version', 'starting']);
@@ -121,27 +121,27 @@ for (const version of ['not a version at all\n', '']) {
   });
 }
 
-test('a gh whose version command fails is let through', { skip: skipped }, async (context) => {
+test('a gh whose version command fails is let through', { skip: Boolean(skipped) }, async (context) => {
   const subject = harness(context, { version: 'gh version 2.10.0\n', code: 'ABCD-1234' });
   writeFileSync(path.join(subject.directory, 'version-exit'), '1');
   await startAndReadVersion(subject, first);
   assert.deepEqual(subject.steps, ['version', 'starting']);
 });
 
-test('a hung version command is stopped and counts as unknown', { skip: skipped }, async (context) => {
+test('a hung version command is stopped and counts as unknown', { skip: Boolean(skipped) }, async (context) => {
   const subject = harness(context, { version: '', code: 'ABCD-1234' });
   writeFileSync(path.join(subject.directory, 'version-hangs'), '');
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   assert.equal(subject.account.request(root, { action: 'start', id: first, provider: 'github' }).kind, 'starting');
   const versionProcess = subject.children[0];
   assert.ok(versionProcess, 'the version process started');
-  context.mock.timers.tick(ACCOUNT_VERSION_WAIT_MS);
+  vi.advanceTimersByTime(ACCOUNT_VERSION_WAIT_MS);
   await once(versionProcess, 'close');
   assert.equal(processGone(versionProcess.pid), true);
   assert.deepEqual(subject.steps, ['version', 'starting']);
 });
 
-test('a current gh signs in as before', { skip: skipped }, async (context) => {
+test('a current gh signs in as before', { skip: Boolean(skipped) }, async (context) => {
   const subject = harness(context, { version: 'gh version 2.97.0 (2026-07-31)\nhttps://github.com/cli/cli/releases/tag/v2.97.0\n', code: 'WXYZ-9876' });
   await startAndReadVersion(subject, first);
   assert.deepEqual(subject.steps, ['version', 'starting']);
@@ -151,14 +151,14 @@ test('a current gh signs in as before', { skip: skipped }, async (context) => {
   assert.deepEqual(subject.account.request(root, { action: 'status', id: first, provider: 'github' }), { kind: 'waiting', code: 'WXYZ-9876' });
 });
 
-test('a login that prints no code is stopped, released and reported', { skip: skipped }, async (context) => {
+test('a login that prints no code is stopped, released and reported', { skip: Boolean(skipped) }, async (context) => {
   const subject = harness(context, { version: 'gh version 2.97.0\n' });
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   await startAndReadVersion(subject, first);
   const login = subject.children[1];
   assert.ok(login, 'the login started');
   assert.equal(subject.account.request(root, { action: 'status', id: first, provider: 'github' }).kind, 'starting');
-  context.mock.timers.tick(ACCOUNT_CODE_WAIT_MS);
+  vi.advanceTimersByTime(ACCOUNT_CODE_WAIT_MS);
   await once(login, 'close');
   const state = subject.account.request(root, { action: 'status', id: first, provider: 'github' });
   assert.equal(state.kind, 'failed');
@@ -168,20 +168,20 @@ test('a login that prints no code is stopped, released and reported', { skip: sk
   assert.equal(subject.account.request(root, { action: 'start', id: second, provider: 'github' }).kind, 'starting');
 });
 
-test('a code that arrives in time keeps the login running past the wait', { skip: skipped }, async (context) => {
+test('a code that arrives in time keeps the login running past the wait', { skip: Boolean(skipped) }, async (context) => {
   const subject = harness(context, { version: 'gh version 2.97.0\n', code: 'ABCD-1234' });
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   await startAndReadVersion(subject, first);
   const login = subject.children[1];
   assert.ok(login, 'the login started');
   await once(login.stderr, 'data');
   assert.equal(subject.account.request(root, { action: 'status', id: first, provider: 'github' }).kind, 'waiting');
-  context.mock.timers.tick(ACCOUNT_CODE_WAIT_MS);
+  vi.advanceTimersByTime(ACCOUNT_CODE_WAIT_MS);
   assert.equal(subject.account.request(root, { action: 'status', id: first, provider: 'github' }).kind, 'waiting');
   assert.equal(processGone(login.pid), false);
 });
 
-test('after the gh is updated, trying again re-checks the version and signs in', { skip: skipped }, async (context) => {
+test('after the gh is updated, trying again re-checks the version and signs in', { skip: Boolean(skipped) }, async (context) => {
   const subject = harness(context, { version: 'gh version 2.30.0\n', code: 'ABCD-1234' });
   await startAndReadVersion(subject, first);
   assert.equal(subject.account.request(root, { action: 'status', id: first, provider: 'github' }).kind, 'failed');
@@ -195,7 +195,7 @@ test('after the gh is updated, trying again re-checks the version and signs in',
   assert.deepEqual(subject.account.request(root, { action: 'status', id: second, provider: 'github' }), { kind: 'waiting', code: 'ABCD-1234' });
 });
 
-test('cancelling during the version check never starts the login', { skip: skipped }, async (context) => {
+test('cancelling during the version check never starts the login', { skip: Boolean(skipped) }, async (context) => {
   const subject = harness(context, { version: 'gh version 2.97.0\n', code: 'ABCD-1234' });
   subject.account.request(root, { action: 'start', id: first, provider: 'github' });
   const versionProcess = subject.children[0];

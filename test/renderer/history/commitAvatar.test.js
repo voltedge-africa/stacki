@@ -3,7 +3,7 @@
 // Methodology: check the pure initials and color helpers, then mount the real timeline in
 // JSDOM with a stubbed IPC boundary, answer the avatar request, and fire image load and
 // error events on the rendered rows.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

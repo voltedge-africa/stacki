@@ -4,7 +4,7 @@
 // value" (undefined) for a source it cannot follow, rather than guessing or throwing.
 // Method: parseLoopHead and loopSourcePath are fed the heads and sources pages write, then
 // heads that are not loops, sources that compute something, and inputs past their bounds.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule');
 const { parseLoopHead, loopSourcePath } = loadRenderer('src/editor/loopSource.ts');

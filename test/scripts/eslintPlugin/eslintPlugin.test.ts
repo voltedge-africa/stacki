@@ -1,47 +1,60 @@
-// Goal: pin the behavior of every rule in the local ESLint plugin
+// Goal: pin the behavior of every rule in the local lint plugin
 // (scripts/eslintPlugin/), which turns AGENTS.md rules into lint errors.
-// Method: typescript-eslint's RuleTester, run under node:test, feeds each rule source
-// snippets parsed as TypeScript. Every rule gets the positive space it must
+// Method: Oxlint's own RuleTester, registering its cases with Vitest, feeds each rule source
+// snippets parsed as TypeScript with JSX. Every rule gets the positive space it must
 // accept — including each documented exemption — and the negative space it
 // must reject, with the message id pinned so a changed diagnosis is a failure.
 // A rule's fixer, where it has one, is pinned by its output.
+import fs from 'node:fs';
 import path from 'node:path';
-import { after, describe, it } from 'node:test';
-import { RuleTester } from '@typescript-eslint/rule-tester';
+import { afterAll, describe, it } from 'vite-plus/test';
+import { RuleTester } from 'vite-plus/lint/plugins-dev';
 import { rules } from '../../../scripts/eslintPlugin/index.mts';
+import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
 
-// RuleTester registers through void-returning functions. node:test's return a promise the
-// runner itself awaits and reports on, so the adapters leave it to the runner.
-const voided =
-  (register: (text: string, callback: () => void) => Promise<void>) =>
-  (text: string, callback: () => void): void => {
-    void register(text, callback);
-  };
-RuleTester.afterAll = after;
-RuleTester.describe = voided(describe);
-RuleTester.describeSkip = voided(describe.skip);
-RuleTester.it = voided(it);
-RuleTester.itOnly = voided(it.only);
-RuleTester.itSkip = voided(it.skip);
+type LintRule = Parameters<RuleTester['run']>[1];
+type Options = NonNullable<RuleTester.ValidTestCase['options']>;
+interface Case {
+  readonly code: string;
+  readonly filename?: string;
+  readonly options?: Readonly<Options>;
+}
+interface RejectedCase extends Case {
+  readonly errors: readonly RuleTester.Error[];
+  readonly output?: string;
+}
 
-// Directives in the test snippets suppress nothing, and the linter's own
-// unused-directive report would count as a second error for the case.
-const tester = new RuleTester({
-  linterOptions: { reportUnusedDisableDirectives: 'off' },
-  languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
-});
+RuleTester.describe = (name, body) => {
+  describe(name, body);
+};
+RuleTester.it = (name, body) => {
+  it(name, body);
+};
 
-const NAMING_OPTIONS: [
-  {
-    readonly words: Readonly<Record<string, string>>;
-    readonly quantityWords: readonly string[];
+const ruleTester = new RuleTester({ languageOptions: { sourceType: 'module', parserOptions: { lang: 'tsx' } } });
+
+// The rules are typed for ESLint, whose plugin API Oxlint loads: Oxlint asks of a rule only that it can be created.
+const isLintRule = (rule: unknown): rule is LintRule => typeof rule === 'object' && rule !== null && 'create' in rule && typeof rule.create === 'function';
+
+const accepted = ({ options, ...rest }: Case): RuleTester.ValidTestCase => ({ ...rest, ...(options === undefined ? {} : { options: [...options] }) });
+
+const tester = {
+  run(name: string, rule: unknown, cases: { readonly valid: readonly (string | Case)[]; readonly invalid: readonly RejectedCase[] }): void {
+    if (!isLintRule(rule)) {
+      throw new Error(`${name} is no lint rule`);
+    }
+    ruleTester.run(name, rule, {
+      valid: cases.valid.map((item) => (typeof item === 'string' ? item : accepted(item))),
+      invalid: cases.invalid.map((item) => ({ ...accepted(item), errors: [...item.errors] })),
+    });
   },
-] = [
-  {
-    words: { el: 'element', src: 'source', e: 'event or error', err: 'error' },
-    quantityWords: ['depth', 'ms'],
-  },
-];
+};
+
+const NAMING = {
+  words: { el: 'element', src: 'source', e: 'event or error', err: 'error' },
+  quantityWords: ['depth', 'ms'],
+};
+const NAMING_OPTIONS: Options = [NAMING];
 
 tester.run('naming', rules.naming, {
   valid: [
@@ -53,7 +66,7 @@ tester.run('naming', rules.naming, {
     // A lone qualifier names nothing to reorder.
     { code: 'const max = 3;', options: NAMING_OPTIONS },
     { code: 'const maxWidth = 3;', options: NAMING_OPTIONS },
-    { code: 'export const err = 1;', options: [{ ...NAMING_OPTIONS[0], allowedNames: ['err'] }] },
+    { code: 'export const err = 1;', options: [{ ...NAMING, allowedNames: ['err'] }] },
     { code: 'import { err } from "./result";', options: NAMING_OPTIONS },
   ],
   invalid: [
@@ -286,8 +299,49 @@ tester.run('no-native-select', rules['no-native-select'], {
   ],
 });
 
-const NO_EXCEPTIONS = [{ exceptions: [] }] as const;
-const ALLOWED_DEPTH = [{ exceptions: [{ kind: 'outside-world', bound: 'PASTE_LIMITS.depthMax', reason: 'The browser parser nests no deeper.' }] }] as const;
+// A bound's name says nothing about where it comes from: the rule follows it to its declaration, in this module or an
+// imported one (boundDeclarations.mts). A platform's own ceiling is no cap; a number chosen here is, under any name.
+const boundsFolder = longTemporaryFolder('stacki-lint-bounds-');
+afterAll(() => fs.rmSync(boundsFolder, { recursive: true, force: true }));
+fs.writeFileSync(
+  path.join(boundsFolder, 'limits.ts'),
+  'export const PLATFORM_LIMITS = { arrayLengthMax: 4294967295 } as const;\nexport const LIMITS = { nodesMax: PLATFORM_LIMITS.arrayLengthMax, rowsMax: 5000 } as const;\n',
+);
+const boundCase = (code: string) => ({
+  code: `import { LIMITS } from './limits';\n${code}`,
+  filename: path.join(boundsFolder, 'sample.ts'),
+  options: [{ exceptions: [] }],
+});
+
+tester.run('no-fixed-user-content-cap (declarations)', rules['no-fixed-user-content-cap'], {
+  valid: [boundCase('assert(nodes.length <= LIMITS.nodesMax, "the platform ends here");')],
+  invalid: [{ ...boundCase('assert(rows.length <= LIMITS.rowsMax, "bounded");'), errors: [{ messageId: 'fixedCap' }] }],
+});
+
+const NO_ASSERTIONS = [
+  { selector: 'TSAsExpression', message: 'Parse it.' },
+  { selector: 'CallExpression[callee.name="printPage"]', message: 'Edit in place.' },
+];
+
+tester.run('no-restricted-syntax', rules['no-restricted-syntax'], {
+  valid: [{ code: 'const page = parsePage(input);', options: NO_ASSERTIONS }, 'const page = input as Page;'],
+  invalid: [
+    { code: 'const page = input as Page;', options: NO_ASSERTIONS, errors: [{ messageId: 'restricted', data: { message: 'Parse it.' } }] },
+    { code: 'printPage(page);', options: NO_ASSERTIONS, errors: [{ messageId: 'restricted', data: { message: 'Edit in place.' } }] },
+    // Two bans on one selector both report.
+    {
+      code: 'const page = input as Page;',
+      options: [
+        { selector: 'TSAsExpression', message: 'One.' },
+        { selector: 'TSAsExpression', message: 'Two.' },
+      ],
+      errors: [{ message: 'One.' }, { message: 'Two.' }],
+    },
+  ],
+});
+
+const NO_EXCEPTIONS: Options = [{ exceptions: [] }];
+const ALLOWED_DEPTH: Options = [{ exceptions: [{ kind: 'outside-world', bound: 'PASTE_LIMITS.depthMax', reason: 'The browser parser nests no deeper.' }] }];
 
 tester.run('no-fixed-user-content-cap', rules['no-fixed-user-content-cap'], {
   valid: [
@@ -310,7 +364,7 @@ tester.run('no-fixed-user-content-cap', rules['no-fixed-user-content-cap'], {
   invalid: [
     { code: 'assert(nodes.length <= LIMITS.nodesMax, "bounded");', options: NO_EXCEPTIONS, errors: [{ messageId: 'fixedCap' }] },
     { code: 'if (entries.length > 5000) { return err("too many"); }', options: NO_EXCEPTIONS, errors: [{ messageId: 'fixedCap' }] },
-    { code: 'if (count >= ROWS_MAX) { break; }', options: NO_EXCEPTIONS, errors: [{ messageId: 'fixedCap' }] },
+    { code: 'for (const row of rows) { if (count >= ROWS_MAX) { break; } }', options: NO_EXCEPTIONS, errors: [{ messageId: 'fixedCap' }] },
     { code: 'if (depth + 1 > PASTE_LIMITS.depthMax) { throw new Error("deep"); }', options: NO_EXCEPTIONS, errors: [{ messageId: 'fixedCap' }] },
     { code: 'assert(!(index >= LIMITS.treeDepthMax * 4), "x");', options: NO_EXCEPTIONS, errors: [{ messageId: 'fixedCap' }] },
     { code: 'if (ok && text.length > TEXT_CHARS_MAX) { return undefined; }', options: NO_EXCEPTIONS, errors: [{ messageId: 'fixedCap' }] },
@@ -354,20 +408,10 @@ tester.run('callback-last', rules['callback-last'], {
   ],
 });
 
-// The layer order and edges are given here as options, as eslint.config.mjs
+// The layer order and edges are given here as options, as lintConfig.mts
 // gives them; each case names the file it lints, since the verdict depends on
 // where the importing module sits. Sample paths name no real file.
-const LAYER_OPTIONS: [
-  {
-    readonly repository: string;
-    readonly root: string;
-    readonly layers: readonly string[];
-    readonly featureLayer: string;
-    readonly featureEdges: Readonly<Record<string, readonly string[]>>;
-    readonly outside: readonly string[];
-    readonly outsideEdges: Readonly<Record<string, readonly string[]>>;
-  },
-] = [
+const LAYER_OPTIONS: Options = [
   {
     repository: process.cwd(),
     root: 'src',
@@ -438,14 +482,7 @@ tester.run('source-layers', rules['source-layers'], {
 });
 
 // The area shape (the main process): each area imports only those listed.
-const AREA_OPTIONS: [
-  {
-    readonly repository: string;
-    readonly root: string;
-    readonly outside: readonly string[];
-    readonly areas: Readonly<Record<string, readonly string[]>>;
-  },
-] = [
+const AREA_OPTIONS: Options = [
   {
     repository: process.cwd(),
     root: 'electron',

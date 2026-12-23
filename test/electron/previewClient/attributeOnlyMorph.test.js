@@ -10,7 +10,7 @@
 // records every node added or removed; the checks require node identity to hold and
 // the scripted children to survive, and that a real change to the children still lands.
 
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadMorphModules = require('../../helpers/morphModules.js');

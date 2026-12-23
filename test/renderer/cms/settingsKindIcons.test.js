@@ -2,7 +2,7 @@
 // shows that icon at the start of each row, the same one the field-type picker's tile and the field list show.
 // Method: bundle the real icon table with esbuild, then check the table against the list of kinds, draw a dropdown's
 // rows for the kinds a group's field may be, and check each row's icon is the kind's own.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { loadTranscript } = require('../../helpers/aiTranscriptDom.js');
 
@@ -30,7 +30,7 @@ test('a kindâ€™s dropdown rows start with its own icon, for every kind a groupâ€
   assert.equal(options.length, view.MEMBER_KINDS.length);
   const container = document.body.appendChild(document.createElement('div'));
   const root = createRoot(container);
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   for (const option of options) {
     assert.ok(option.icon, `${option.value} has an icon in its row`);
     await act(async () => root.render(option.icon));

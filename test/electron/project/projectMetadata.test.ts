@@ -1,7 +1,7 @@
 // Goal: shared metadata survives reopen without overwriting another writer or following links.
 // Method: exercise the real document actors in isolated temporary projects and inspect disk bytes.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -89,7 +89,7 @@ for (const [key, value] of Object.entries(firstSettings)) {
   const kind = metadataKind(key);
   test(`${kind} creates its own file on first Desktop save without guide settings`, (context) => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-first-settings-'));
-    context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
     const directory = path.join(root, '.stacki');
     assert.deepEqual(readProjectMetadata(root, kind), { ok: true, value: {} });
     assert.equal(writeProjectMetadata(root, { kind, source: '{broken' }).ok, false);
@@ -111,7 +111,7 @@ for (const [key, value] of Object.entries(firstSettings)) {
 
 test('metadata creates once, saves against its base and reports external edits', (context) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-metadata-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const source = '{"version":1,"components":{}}\n';
   assert.deepEqual(readProjectMetadata(root, 'components'), { ok: true, value: {} });
   assert.deepEqual(writeProjectMetadata(root, { kind: 'components', source }), {
@@ -137,7 +137,7 @@ test('metadata refuses symlink directories and leaves the destination untouched'
     return;
   }
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-metadata-link-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const outside = path.join(root, 'outside');
   fs.mkdirSync(outside);
   fs.symlinkSync(outside, path.join(root, '.stacki'), 'dir');
@@ -153,7 +153,7 @@ test('metadata refuses symlink directories and leaves the destination untouched'
 
 test('page and folder ordering uses shared metadata and rejects stale writes', (context) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-page-order-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const source = JSON.stringify({
     version: 1,
     entries: ['about/', 'index.astro', 'about/story.astro'],

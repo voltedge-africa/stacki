@@ -9,7 +9,7 @@
 // public URLs, pagination, refusals turned into sentences, and the bounds.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { bucketStore, bucketAddress, objectAddress, xmlValue } from '#dist/electron/content/media/bucketStore.js';
 import { bunnyStore, bunnyStorageHost, parseBunnyListing } from '#dist/electron/content/media/bunnyStore.js';
 import { storeFor } from '#dist/electron/content/media/mediaStore.js';

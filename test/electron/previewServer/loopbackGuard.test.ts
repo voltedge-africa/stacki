@@ -13,7 +13,7 @@
 // is refused, the live-reload WebSocket upgrade included; a wrong key, a key of the wrong length, the key in
 // a POST and a Cookie header past its bound never pass.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import http from 'node:http';
 import net from 'node:net';
 import os from 'node:os';
@@ -192,7 +192,9 @@ test('a real server on every interface: loopback reaches Stacki routes, the netw
     });
   });
   await new Promise<void>((resolve) => server.listen(0, '0.0.0.0', resolve));
-  context.after(() => server.close());
+  context.onTestFinished(() => {
+    server.close();
+  });
   const address = server.address();
   if (address === null || typeof address === 'string') {
     throw new Error('Expected a TCP server');
@@ -212,7 +214,7 @@ test('a real server on every interface: loopback reaches Stacki routes, the netw
   assert.equal(await ask('127.0.0.1', '/__avb/paths', { host: 'rebind.example' }), 403, 'a rebinding Host from loopback');
   const lan = selectLanAddresses(os.networkInterfaces())[0];
   if (lan === undefined) {
-    context.diagnostic('This machine has no network address: the non-loopback half ran on fake sockets only.');
+    console.log('This machine has no network address: the non-loopback half ran on fake sockets only.');
     return;
   }
   assert.equal(await ask(lan.address, '/'), 200, 'the site, from the network');
@@ -238,7 +240,9 @@ test('a real server with a key: the code lets a device in with a cookie, every o
     }
   });
   await new Promise<void>((resolve) => server.listen(0, '0.0.0.0', resolve));
-  context.after(() => server.close());
+  context.onTestFinished(() => {
+    server.close();
+  });
   const address = server.address();
   if (address === null || typeof address === 'string') {
     throw new Error('Expected a TCP server');
@@ -272,7 +276,7 @@ test('a real server with a key: the code lets a device in with a cookie, every o
   assert.match(await upgrade('127.0.0.1', undefined), /101/, 'nor does the canvas’s live reload');
   const lan = selectLanAddresses(os.networkInterfaces())[0];
   if (lan === undefined) {
-    context.diagnostic('This machine has no network address: the key was checked on the pure verdict only.');
+    console.log('This machine has no network address: the key was checked on the pure verdict only.');
     return;
   }
   const typed = await ask(lan.address, '/blog');

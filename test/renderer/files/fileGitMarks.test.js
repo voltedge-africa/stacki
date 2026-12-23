@@ -6,7 +6,7 @@
 // `window.avb` whose replies go through the real boundary parsers. The git answer is changed and then announced the two
 // ways the app announces one: a new `gitSignal` (the Git panel's read) and `files:changed` with no folders (the git
 // directory). Mutations of the tree are watched to prove an unchanged answer draws nothing again.
-const test = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -68,7 +68,7 @@ const { createRoot } = require('react-dom/client');
 const create = React.createElement;
 
 let modules;
-test.before(async () => {
+beforeAll(async () => {
   const outfile = repoPath('node_modules/.stacki-test/files-git-marks.cjs');
   fs.mkdirSync(path.dirname(outfile), { recursive: true });
   await esbuild.build({
@@ -142,7 +142,7 @@ test('marks: letters, strongest folder state, inheritance, deleted and renamed p
 test('the tree shows the marks, never waits for git, redraws nothing for the same answer, and follows a new one', async (context) => {
   const toasts = [];
   const root = createRoot(document.getElementById('root'));
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   // One project at a time, each with its own keeper and panel, as the app mounts them.
   const open = (projectPath, gitSignal) => {
     const host = { projectPath, platform: 'darwin', showToast: (message) => toasts.push(message), recordUndo: () => {}, referenceMove: () => undefined };

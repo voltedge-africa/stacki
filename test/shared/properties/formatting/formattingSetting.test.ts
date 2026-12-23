@@ -2,7 +2,7 @@
 // every other shape with a stable code (never guessing), writes only what differs from the default, and the metadata
 // transport refuses a file the parser refuses.
 // Method: the known-good forms, each known-bad shape, a round trip of every choice, and validateMetadata both ways.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import {
   FORMATTER_CHOICES,

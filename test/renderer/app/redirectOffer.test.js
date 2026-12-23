@@ -4,7 +4,7 @@
 // Redirects screen once and asks Settings to open there.
 // Method: the real modules (src/app/shell/redirectOffer.ts and the draft store it hands to), bundled for Node with
 // esbuild; the toast is caught through the app's own toast subscription and its action run as a click would.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { createRequire } = require('node:module');
 const esbuild = require('esbuild');

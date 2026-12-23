@@ -5,7 +5,7 @@
 // rules, the default name and the shortened location are checked on exact strings, including names that
 // become invalid at the byte limit.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   ASTRO_COPY_LIMITS,
   astroCopyNameProblem,

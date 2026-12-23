@@ -10,7 +10,7 @@
 // Method: a real page parsed by the real parser, replies made by main's real
 // translation and planner (so their inverse hunks are main's), and the page
 // state held in a plain object the sender updates.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const load = require('../../helpers/rendererModule');

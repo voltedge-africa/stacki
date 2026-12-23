@@ -5,7 +5,7 @@
 // Method: the schema editor runs on configs written here and every result is read back; the
 // entry service runs on a temporary project with its content config injected, writing a
 // repeater into a Markdown entry and into a JSON data collection, and reading the files raw.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

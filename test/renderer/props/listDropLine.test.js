@@ -10,7 +10,7 @@
 // and during the drag. The pure `dropEdgeOf` is checked for every gap of a short list, including the bounds it
 // asserts. The stylesheets are read as text for any drop rule left on a row (`.is-before`, `.drop-before` and kin).
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');

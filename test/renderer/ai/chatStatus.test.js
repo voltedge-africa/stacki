@@ -7,7 +7,7 @@
 // of tool calls; and the list move behind a drag or Alt+Arrow (a permutation, bounded).
 // Method: bundle the modules with esbuild and drive them with fixed clock readings and views built
 // by the real reducer, plus a seeded generator for the move.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule.js');
 

@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { RUN_CANCELLED, runCreateCommand } from '#dist/electron/project/starter.js';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
 import { waitFor } from '../../helpers/waitFor.js';
@@ -62,7 +62,7 @@ async function startedTree(idsFile: string): Promise<readonly number[]> {
 
 test('a cancel settles once the command and what it started have ended', async (context) => {
   const folder = longTemporaryFolder('stacki-run-stop-');
-  context.after(() => fs.rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
+  context.onTestFinished(() => fs.rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
   const idsFile = path.join(folder, 'ids.json');
   const controller = new AbortController();
   const running = runCreateCommand(process.execPath, ['-e', HANGING_TREE, idsFile], folder, undefined, { signal: controller.signal });
@@ -75,7 +75,7 @@ test('a cancel settles once the command and what it started have ended', async (
 
 test('a run past its time settles once the command and what it started have ended', async (context) => {
   const folder = longTemporaryFolder('stacki-run-stop-');
-  context.after(() => fs.rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
+  context.onTestFinished(() => fs.rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
   const idsFile = path.join(folder, 'ids.json');
   const running = runCreateCommand(process.execPath, ['-e', HANGING_TREE, idsFile], folder, undefined, { timeoutMs: 1500 });
   const processIds = await startedTree(idsFile);

@@ -13,7 +13,7 @@
 // and `read` for its outcome table, then against main's real handlers in the
 // windowless harness on a temporary project, with outside edits made on disk.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -259,7 +259,7 @@ test('typed code reaches the page as patches: invalid, merged, refused, kept', a
   fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');
   const { mainHarness } = await import('../../helpers/mainHarness.ts');
   const main = mainHarness(path.join(root, 'user'));
-  context.after(() => {
+  context.onTestFinished(() => {
     main.dispose();
     fs.rmSync(root, { recursive: true, force: true });
   });

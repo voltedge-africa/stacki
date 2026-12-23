@@ -4,7 +4,7 @@
 // Method: the real field drawn with React in JSDOM; each keystroke is the DOM change a browser makes and an input
 // event, the parent answers with the page's spelling of the emitted nodes, as the save loop does; the DOM and the
 // caret are read after every step.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

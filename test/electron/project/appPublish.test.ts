@@ -17,7 +17,7 @@
 // answers the REST calls a share makes, stores what is uploaded and serves it
 // back) whose answers each case changes; every request is recorded.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { createHash } from 'node:crypto';
 import { deflateRawSync } from 'node:zlib';
 import * as fs from 'node:fs';

@@ -18,7 +18,7 @@
 // Submit at all: the marketplace follows its repository's releases.
 // Method: the pure model (src/features/apps/publishFlow.ts) over hand-made
 // repositories and installed apps.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 

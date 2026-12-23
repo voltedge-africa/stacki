@@ -6,7 +6,7 @@
 // Method: read the operation tags out of shared/engine/intent.ts and compare with the table.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { INSTANT_EDITS } from '#dist/shared/engine/instantEdits.js';
 
 const ROOT = new URL('../../../', import.meta.url);

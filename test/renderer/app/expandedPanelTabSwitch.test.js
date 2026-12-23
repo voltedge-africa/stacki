@@ -9,7 +9,7 @@
 // cover in the editor while the CMS tab is open. Every check reads what is drawn: which panel is in the left panel
 // and which one covers the editor. A last check pins AppShell.tsx to the same wiring, so the shell under test and the
 // real one cannot drift apart.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

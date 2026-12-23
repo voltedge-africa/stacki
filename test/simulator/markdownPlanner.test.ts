@@ -11,7 +11,7 @@
 // (project.ts); intents authored as the client authors them (oracleIntent.ts
 // anchors); plans applied to the bytes and compared with hand-written output.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { toFilePath, toIntentId } from '#dist/shared/core/brand.js';
 import { toIntent, type Operation } from '#dist/shared/engine/intent.js';
 import { planIntent } from '#dist/shared/engine/planner.js';

@@ -6,10 +6,10 @@
 // shortcut never gets one. `ariaKeyShortcuts` turns the shown glyphs into the names ARIA expects.
 // Method: mount the real components in jsdom; hover is a dispatched mouseover (React derives mouseenter from it), focus is a
 // real focus. The rest is driven, not waited for: once the rows are mounted the test takes over `setTimeout`
-// (node:test's mock timers) and moves the clock past the shared delay, read through the product's own constant, so a
+// (Vitest's fake timers) and moves the clock past the shared delay, read through the product's own constant, so a
 // loaded runner cannot show or hide the tip late.
 const assert = require('node:assert/strict');
-const { test, afterEach } = require('node:test');
+import { afterEach, test, vi } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');
@@ -68,8 +68,8 @@ afterEach(async () => {
 
 const tips = () => [...dom.window.document.body.querySelectorAll('.shortcut-tip[role="tooltip"]')];
 // Takes over the clock once the surface is mounted (mounting and opening keep real timers), then moves it past the rest.
-const driveClock = (context) => context.mock.timers.enable({ apis: ['setTimeout'] });
-const rest = (context) => act(async () => context.mock.timers.tick(RESTED_MS));
+const driveClock = (context) => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+const rest = (context) => act(async () => vi.advanceTimersByTime(RESTED_MS));
 const hover = (element) => act(async () => element.dispatchEvent(new dom.window.MouseEvent('mouseover', { bubbles: true })));
 const leave = (element) => act(async () => element.dispatchEvent(new dom.window.MouseEvent('mouseout', { bubbles: true })));
 const RESTED_MS = TOOLTIP_DELAY_MS + 100;

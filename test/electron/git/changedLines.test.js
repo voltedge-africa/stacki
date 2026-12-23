@@ -1,6 +1,6 @@
 // Counting the uncommitted work's changed lines, for the reminder to commit (electron/git/gitHistory.ts, read by git:info).
 //
-//   node test/electron/git/changedLines.test.js
+//   vp test run test/electron/git/changedLines.test.js
 //
 // Goal: the count is lines added plus lines deleted across every file, tracked or new, and it is bounded in every
 // direction: a binary file counts as zero lines, a huge file or a crowd of new files is read only up to the limits in
@@ -10,7 +10,7 @@
 // huge, before the first commit, in a subfolder, ignored and generated) with the same git runner shape the app uses.
 // No timing is involved.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -36,7 +36,7 @@ const sh = async (directory, ...args) => (await git(directory, args)).stdout.tri
 
 async function repository(context, name) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), `stacki-lines-${name}-`));
-  context.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(directory, { recursive: true, force: true }));
   await sh(directory, 'init', '-q', '-b', 'main', '.');
   await sh(directory, 'config', 'user.email', 'tim@example.com');
   await sh(directory, 'config', 'user.name', 'Tim Ricks');
@@ -125,7 +125,7 @@ test('before the first commit, staged and new files count; a link is not followe
   write(directory, 'src/b.astro', linesOf(6));
   await sh(directory, 'add', 'src/b.astro');
   const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-lines-outside-'));
-  context.after(() => fs.rmSync(outside, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(outside, { recursive: true, force: true }));
   write(outside, 'secret.txt', linesOf(500));
   fs.symlinkSync(path.join(outside, 'secret.txt'), path.join(directory, 'src/link.txt'));
   assert.equal(await readChangedLines(git, directory, { born: false }), 10, 'the staged file and the new one; the link adds nothing');

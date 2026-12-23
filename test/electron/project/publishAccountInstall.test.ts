@@ -6,8 +6,8 @@
 // install planning with fakes that record finish and discard. No packages are downloaded and no account is changed.
 // Timeouts use mocked timers.
 import assert from 'node:assert/strict';
-import test, { type TestContext } from 'node:test';
-import childProcess, { spawn, type ChildProcessWithoutNullStreams, type SpawnOptionsWithoutStdio } from 'node:child_process';
+import { test, vi, type TestContext } from 'vite-plus/test';
+import childProcess, { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
@@ -62,7 +62,7 @@ function fixture(context: TestContext, script: string, verdict: Verdict = 'ok') 
     () => false,
     () => ok(fakeInstall(events, verdict)),
   );
-  context.after(() => {
+  context.onTestFinished(() => {
     account.request(root, { ...request, action: 'cancel' });
     for (const child of children) {
       child.kill('SIGKILL');
@@ -178,7 +178,7 @@ test('missing Node (no npm) asks for Node.js and discards the staging folder', (
 
 test('a missing npm found after launch reports Node.js too', async (context) => {
   const directory = await mkdtemp(path.join(tmpdir(), 'stacki-missing-npm-'));
-  context.after(() => rm(directory, { recursive: true, force: true }));
+  context.onTestFinished(() => rm(directory, { recursive: true, force: true }));
   const child = spawn(path.join(directory, 'missing-npm'), [], { stdio: 'pipe', shell: false });
   const events: string[] = [];
   const account = new PublishingAccount(
@@ -214,11 +214,11 @@ test('cancelling installation skips login, lets the installer finish, and keeps 
 });
 
 test('a cancelled installation is still stopped at its timeout, and its folder discarded', async (context) => {
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const { account, installer, steps, events } = fixture(context, endless);
   await once(installer.stdout, 'data');
   assert.equal(account.request(root, { ...request, action: 'cancel' }).kind, 'cancelled');
-  context.mock.timers.tick(ACCOUNT_INSTALL_TIMEOUT_MS);
+  vi.advanceTimersByTime(ACCOUNT_INSTALL_TIMEOUT_MS);
   await once(installer, 'close');
   assert.deepEqual(steps, ['installing']);
   assert.deepEqual(events, ['discard']);
@@ -226,10 +226,10 @@ test('a cancelled installation is still stopped at its timeout, and its folder d
 });
 
 test('installation timeout stops the process without starting login', async (context) => {
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const { account, installer, steps, events } = fixture(context, endless);
   await once(installer.stdout, 'data');
-  context.mock.timers.tick(ACCOUNT_INSTALL_TIMEOUT_MS);
+  vi.advanceTimersByTime(ACCOUNT_INSTALL_TIMEOUT_MS);
   await once(installer, 'close');
   assert.deepEqual(steps, ['installing']);
   assert.deepEqual(events, ['discard']);
@@ -253,7 +253,7 @@ test('installation discards and bounds output', async (context) => {
 
 test('Wrangler detection supports project and workspace dependencies', async (context) => {
   const directory = await mkdtemp(path.join(tmpdir(), 'stacki-account-install-'));
-  context.after(() => rm(directory, { recursive: true, force: true }));
+  context.onTestFinished(() => rm(directory, { recursive: true, force: true }));
   assert.equal(projectHasWrangler(directory), false);
   const dependency = path.join(directory, 'node_modules/wrangler');
   await mkdir(dependency, { recursive: true });
@@ -264,7 +264,7 @@ test('Wrangler detection supports project and workspace dependencies', async (co
 
 test('Wrangler removed while Stacki runs is detected as missing again', async (context) => {
   const directory = await mkdtemp(path.join(tmpdir(), 'stacki-account-removed-'));
-  context.after(() => rm(directory, { recursive: true, force: true }));
+  context.onTestFinished(() => rm(directory, { recursive: true, force: true }));
   const dependency = path.join(directory, 'node_modules/wrangler');
   await mkdir(dependency, { recursive: true });
   await writeFile(path.join(dependency, 'package.json'), '{"name":"wrangler"}');
@@ -277,7 +277,7 @@ test('Wrangler removed while Stacki runs is detected as missing again', async (c
 test('default launch runs npm in a staging folder under the app tools, never in the site', async (context) => {
   const directory = await mkdtemp(path.join(tmpdir(), 'stacki-account-command-'));
   const tools = await mkdtemp(path.join(tmpdir(), 'stacki-account-tools-'));
-  context.after(async () => {
+  context.onTestFinished(async () => {
     setAppToolsDirectory(undefined);
     await rm(directory, { recursive: true, force: true });
     await rm(tools, { recursive: true, force: true });
@@ -290,7 +290,7 @@ test('default launch runs npm in a staging folder under the app tools, never in 
     shell: false,
   });
   let cwd: unknown;
-  context.mock.method(childProcess, 'spawn', (executable: string, argumentsList: readonly string[], options: SpawnOptionsWithoutStdio) => {
+  vi.spyOn(childProcess, 'spawn').mockImplementation((executable, argumentsList, options) => {
     assert.equal(typeof executable, 'string');
     assert.ok(argumentsList.includes('--ignore-scripts'), 'no package code runs while installing');
     assert.ok(argumentsList.includes('--prefix'), 'npm writes only into the staging folder');

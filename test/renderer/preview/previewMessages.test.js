@@ -1,7 +1,7 @@
 // Goal: project iframes cannot place unbounded or malformed measurements into
 // renderer state. Methodology: parse every message variant, then corrupt
 // numeric, nested, discriminant, and collection fields at the boundary.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 
 // A boundary can receive null — JSON, structured clone and postMessage all carry it —

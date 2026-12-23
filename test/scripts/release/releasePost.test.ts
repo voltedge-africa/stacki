@@ -5,7 +5,7 @@
 // Methodology: classifyRun is pure; publishNpm, deploySite and applyRerunPolicy run against a
 // scripted gh, git and npm with recorded writes, a fixed clock and an instant sleeper.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { recordingReporter } from '../../../scripts/release/actionsReport.mts';
 import type { CommandRequest } from '../../../scripts/release/releaseCommands.mts';
 import { applyRerunPolicy, classifyRun, deploySite, parsePostArguments, publishNpm, renderFinalSummary, type PostDependencies, POST_VERIFY_GROUPS } from '../../../scripts/release/releasePost.mts';

@@ -6,7 +6,7 @@
 // three microphone answers, plus hostile codes (markup, oversize, empty) and Electron and Chrome
 // user agents.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { chooseSpeechEngine, classifyRecognitionError, isElectronUserAgent, type FailureContext } from '#dist/shared/properties/voice/speechEngine.js';
 
 const online: FailureContext = { connection: 'online', microphone: 'allowed' };

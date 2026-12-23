@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import type { TestContext } from 'node:test';
+import type { TestContext } from 'vite-plus/test';
 import { waitFor } from './waitFor.js';
 import { git, setToolPathHome } from '#dist/electron/lib/nodeTools.js';
 import type { DesktopPublisher } from '#dist/electron/project/publisher.js';
@@ -57,7 +57,7 @@ const DEFAULT_SCRIPTS = ['build', 'build:staging', 'before', 'after', 'ship', 'd
 
 export async function publishSite(context: TestContext, options: SiteOptions) {
   const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-custom-publish-')));
-  context.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(directory, { recursive: true, force: true }));
   const root = path.join(directory, 'site');
   const remote = path.join(directory, 'remote.git');
   const userData = path.join(directory, 'user-data');

@@ -13,7 +13,7 @@
 // per-megabyte allowance, which a quadratic blow-up would miss by orders of
 // magnitude.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { applyCodePatch, diffCodePatch } from '#dist/shared/engine/codePatch.js';
 import { diffBytes, DIFF_BUDGET, type CoarseDiff } from '#dist/shared/engine/diff.js';
 import { mapSpanThroughOutcome } from '#dist/shared/engine/mapSpan.js';

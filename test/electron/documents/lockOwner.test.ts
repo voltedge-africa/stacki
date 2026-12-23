@@ -9,12 +9,12 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { LOCK_OWNER_CHARS_MAX, readLockOwner } from '#dist/electron/documents/documentDisk.js';
 
-function lockFile(context: { after: (fn: () => void) => void }, contents: string): string {
+function lockFile(context: { onTestFinished: (fn: () => void) => void }, contents: string): string {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-lock-owner-'));
-  context.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(directory, { recursive: true, force: true }));
   const file = path.join(directory, 'page.lock');
   fs.writeFileSync(file, contents);
   return file;

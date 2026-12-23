@@ -15,7 +15,7 @@
 // edits that change nothing.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import ts from 'typescript';
 import { editVariantDefaultTable, readVariantDefaults } from '#dist/electron/properties/variantDefaults.js';
 import { orderDefaultReads } from '#dist/electron/properties/defaultOrder.js';

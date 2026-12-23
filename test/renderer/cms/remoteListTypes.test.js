@@ -3,7 +3,7 @@
 // several types has one "Add item" button whose menu lists those same names, and a list of one type adds directly.
 // Method: types are read the way the app reads them, from a schema's source and from a document's content, sent through
 // the wire parser, and the real field is drawn in JSDOM, its rows read and its buttons pressed. No project is read.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

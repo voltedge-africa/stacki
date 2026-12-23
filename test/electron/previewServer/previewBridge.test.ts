@@ -17,7 +17,7 @@
 // change on disk. A static inventory closes the loop: the marking module is
 // imported by nothing, and only it calls the marked serializers.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as os from 'node:os';

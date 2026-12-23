@@ -15,7 +15,7 @@
 //     reading only the page it was opened from and with no canvas answer; a first visit draws the chips' structure (the well and
 //     its placeholder) in the same render that switches. No timing thresholds; fixtures only.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -209,7 +209,7 @@ function openPageAgain(panel) {
 
 test('panel: a first visit draws the chip well in the switching render; a second paints its chips with no answer and one read', async (context) => {
   const panel = await mountStylePanel(PANEL_FIXTURE);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   memory.forgetDocuments(); // The test module's copy, not the panel's: the panel keeps its own.
   await panel.settle();
   assert.ok(chipsState(panel.container).chips.includes('.plain'), 'the page element is drawn');

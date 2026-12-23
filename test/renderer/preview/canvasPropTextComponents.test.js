@@ -9,7 +9,7 @@
 // repeated instances, instances in a loop), build the prop edits the way the desktop shell does,
 // and check what each target names, what a save writes, and what is refused. A JSDOM frame then
 // proves the frame finds the rendered words of a component-wrapped prop by position.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');

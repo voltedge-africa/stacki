@@ -1,6 +1,6 @@
 // The variable-connect dot paints above the neighbouring fields and below open menus.
 //
-//   node test/renderer/style/connectDotLayer.test.js
+//   vp test run test/renderer/style/connectDotLayer.test.js
 //
 // Goal: the purple dot sits on the corner of a field and overlaps the field above it
 // (Weight over Size). A closed Select used to sit at --z-modal (1000) while the dot sat
@@ -10,7 +10,7 @@
 // the z-index of a closed select, the dot and an open select to numbers through the
 // tokens (calc included) and asserts the order, and that the dot is not clipped by
 // its own wrapper (no overflow, no stacking context on .embed-editor_varconnect).
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { repoPath } = require('../../helpers/sources.js');

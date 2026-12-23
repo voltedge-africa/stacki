@@ -4,7 +4,7 @@
 // Method: schema text shaped like a real `defineType` file (nested objects, references, image
 // lists, rich text named in another file, a spread plugin field, comments with apostrophes and
 // commas inside strings) is read, then the same files are read from a project folder.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

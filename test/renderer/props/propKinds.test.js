@@ -12,11 +12,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { test, before } = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const { repoPath } = require('../../helpers/sources.js');
 
 let kinds;
-before(async () => {
+beforeAll(async () => {
   const esbuild = require('esbuild');
   const directory = repoPath('node_modules/.stacki-test');
   fs.mkdirSync(directory, { recursive: true });

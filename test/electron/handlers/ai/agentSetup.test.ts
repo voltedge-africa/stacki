@@ -17,7 +17,7 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { mock, test } from 'node:test';
+import { test, vi } from 'vite-plus/test';
 import {
   AgentSetup,
   asksForCode,
@@ -340,7 +340,7 @@ test('a CLI that exits cleanly without signing in, and one that prints no page a
 });
 
 test('a sign-in nobody finishes ends by itself after the bound, kills the process, and keeps what the CLI said', async () => {
-  mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   try {
     const cli = claudeCli(
       (process) => {
@@ -357,7 +357,7 @@ test('a sign-in nobody finishes ends by itself after the bound, kills the proces
     await cli.setup.act('claude', { kind: 'signIn' });
     await settled(() => cli.opened.length === 1);
     assert.equal(SETUP_LIMITS.signInMsMax, 5 * 60 * 1000, 'five minutes');
-    mock.timers.tick(SETUP_LIMITS.signInMsMax);
+    vi.advanceTimersByTime(SETUP_LIMITS.signInMsMax);
     await settled(() => cli.states.at(-1)?.step === 'failed');
     const failed = cli.states.at(-1);
     assert.ok(failed?.step === 'failed');
@@ -366,7 +366,7 @@ test('a sign-in nobody finishes ends by itself after the bound, kills the proces
     assert.doesNotMatch(failed.details, /SECRETSTATE/);
     assert.equal(cli.started.find((process) => process.args[1] === 'login')?.killed, true, 'no login process is left behind');
   } finally {
-    mock.timers.reset();
+    vi.useRealTimers();
   }
 });
 
@@ -538,7 +538,7 @@ test('issue 123: every read the real output can be split into opens the whole pa
 });
 
 test('issue 123: an address that stays unfinished when the CLI goes quiet is never opened; the sign-in fails with what to do', async () => {
-  mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   try {
     const cli = claudeCli(
       (process) => {
@@ -549,9 +549,9 @@ test('issue 123: an address that stays unfinished when the CLI goes quiet is nev
     await cli.setup.act('claude', { kind: 'signIn' });
     await settledSoon(() => cli.states.some((state) => state.step === 'signing-in' && state.output !== ''));
     assert.equal(SETUP_LIMITS.signInLinkQuietMs, 3_000, 'three seconds of quiet');
-    mock.timers.tick(SETUP_LIMITS.signInLinkQuietMs - 1);
+    vi.advanceTimersByTime(SETUP_LIMITS.signInLinkQuietMs - 1);
     assert.equal(cli.states.at(-1)?.step, 'signing-in', 'still waiting for the rest');
-    mock.timers.tick(1);
+    vi.advanceTimersByTime(1);
     await settledSoon(() => cli.states.at(-1)?.step === 'failed');
     const failed = cli.states.at(-1);
     assert.ok(failed?.step === 'failed');
@@ -562,12 +562,12 @@ test('issue 123: an address that stays unfinished when the CLI goes quiet is nev
     assert.deepEqual(cli.opened, [], 'nothing was opened');
     assert.equal(cli.started.find((process) => process.args[1] === 'login')?.killed, true, 'no login process is left behind');
   } finally {
-    mock.timers.reset();
+    vi.useRealTimers();
   }
 });
 
 test('issue 123: an address the CLI prints last, with nothing after it, opens once the CLI goes quiet', async () => {
-  mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   try {
     const cli = claudeCli(
       (process) => {
@@ -578,7 +578,7 @@ test('issue 123: an address the CLI prints last, with nothing after it, opens on
     await cli.setup.act('claude', { kind: 'signIn' });
     await settledSoon(() => cli.states.some((state) => state.step === 'signing-in' && state.output !== ''));
     assert.deepEqual(cli.opened, [], 'more of it may still be coming');
-    mock.timers.tick(SETUP_LIMITS.signInLinkQuietMs);
+    vi.advanceTimersByTime(SETUP_LIMITS.signInLinkQuietMs);
     await settledSoon(() => cli.opened.length === 1);
     assert.deepEqual(cli.opened, [CLAUDE_PAGE]);
     const waiting = cli.states.at(-1);
@@ -586,6 +586,6 @@ test('issue 123: an address the CLI prints last, with nothing after it, opens on
     assert.equal(waiting.url, CLAUDE_PAGE);
     cli.setup.stopAll();
   } finally {
-    mock.timers.reset();
+    vi.useRealTimers();
   }
 });

@@ -1,7 +1,7 @@
 // Goal: file notifications describe real lifecycle changes without reporting saves as creation.
 // Method: mutate an isolated project, settle each burst, and check silence on baseline and close.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -18,7 +18,7 @@ test('Baseline, add, atomic save, directory rename, delete, and close', async (c
   fs.writeFileSync(path.join(directory, 'Existing.astro'), '<p>Existing</p>');
   const changes: AstroFileChange[] = [];
   const monitor = createAstroFileMonitor(root, (events) => changes.push(...events));
-  context.after(() => {
+  context.onTestFinished(() => {
     monitor.close();
     fs.rmSync(root, { recursive: true, force: true });
   });
@@ -74,7 +74,7 @@ test('Desktop watcher reports additions and removals once', async (context) => {
       }
     },
   });
-  context.after(() => {
+  context.onTestFinished(() => {
     watcher.close();
     fs.rmSync(root, { recursive: true, force: true });
   });
@@ -117,7 +117,7 @@ test('Desktop watcher reconciles empty page folders without Astro files', async 
       }
     },
   });
-  context.after(() => {
+  context.onTestFinished(() => {
     watcher.close();
     fs.rmSync(root, { recursive: true, force: true });
   });

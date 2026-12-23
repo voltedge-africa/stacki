@@ -9,7 +9,7 @@
 // applied by the real engine (main's translation, the planner), so a reply's
 // inverse hunks are the ones main sends; outside edits are text changes. The
 // session's handles are made distinct from any parser id before each case.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const load = require('../../helpers/rendererModule');

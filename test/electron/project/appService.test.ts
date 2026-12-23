@@ -14,7 +14,7 @@
 // answers the release API and serves assets through one redirect) whose
 // releases, digests and bytes each case changes; every request is recorded.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as os from 'node:os';

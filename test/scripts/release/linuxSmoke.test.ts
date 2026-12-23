@@ -2,7 +2,7 @@
 // Method: execute its actual generated expression with the real startup parser;
 // simulate terminal output only after startup is accepted, and check cleanup.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { Script } from 'node:vm';
 import {
   linuxSmokeRendererProbe,

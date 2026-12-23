@@ -13,7 +13,7 @@
 // shape no longer renders answer with nothing, and nodes left behind by a
 // patch (blank text beside a removed card) do not keep a removed run alive.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');
 const loadMorphModules = require('../../helpers/morphModules.js');

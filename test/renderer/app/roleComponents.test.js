@@ -6,7 +6,7 @@
 // Method: bundle the real RolesSettings and edit model through esbuild, mount it in jsdom over a fake metadata bridge
 // that records writes, give it a generated list of component files (never a real project), drive it with clicks and
 // typing, and read each write back with the shared parser. A large generated tree checks the window draws few rows.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

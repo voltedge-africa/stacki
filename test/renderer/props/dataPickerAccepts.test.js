@@ -10,7 +10,7 @@
 // Method: the pure module is bundled with esbuild (loadRenderer) and fed small
 // hand-built trees; each row's fit is read back from the map by the row object
 // itself. Assertions are pinned by their messages.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule');
 

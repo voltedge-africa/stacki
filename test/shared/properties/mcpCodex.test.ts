@@ -6,7 +6,7 @@
 // mappable case, then each refusal (an SSE server, a reference inside longer text, a renamed variable)
 // and the quoting helpers on awkward input.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { CODEX_MANAGED_KEYS, codexTablePath, fromCodexFields, tomlKey, tomlString, toCodexFields, type CodexFields } from '#dist/shared/properties/mcpCodex.js';
 import type { McpServerConfig } from '#dist/shared/properties/mcpConfig.js';
 

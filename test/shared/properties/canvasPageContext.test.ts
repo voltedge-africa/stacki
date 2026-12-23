@@ -4,7 +4,7 @@
 // what its page gives its components. The question's component and selection are plain paths, or nothing.
 // Method: parse a known-good context, then each bad shape and each bound just past its limit, and the reply wrapper
 // with the right and the wrong question id. The new parts' own parsers: test/shared/properties/canvasPageAssets.test.ts.
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import {
   CANVAS_CONTEXT_MESSAGE,

@@ -9,7 +9,7 @@
 // own values, first items only, with a `more` marker); the loop item's fields and previews
 // are then read. Unsampled sources build the same tree with no samples. The keying helpers
 // that file samples per page are checked on their own.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule');
 const { LIMITS } = require('#dist/shared/core/limits.js');

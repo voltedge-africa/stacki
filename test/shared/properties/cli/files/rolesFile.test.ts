@@ -3,7 +3,7 @@
 // parser (refusalOfSource); then one known-bad document per failure class (unknown key, wrong type, out of bounds, missing
 // required, ungrantable feature) must be refused by the registry.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { ROLES_FILE } from '#dist/shared/properties/cli/files/rolesFile.js';
 import { refusalOfSource } from '#dist/shared/properties/cli/stackiFiles.js';
 import { checkValue } from '#dist/shared/properties/cli/stackiSchema.js';

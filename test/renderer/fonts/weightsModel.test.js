@@ -2,7 +2,7 @@
 // loads, keeps the last weight, treats a variable range as read-only, and hides italic when the provider has
 // none; an uploaded font's fields come from its files and a new choice leaves out the right ones. Method: bundle the pure model (src/features/fonts/weightsModel.ts) with esbuild and call it over
 // hand-made entries and catalog rows, valid ones and each shape that must be refused or left alone.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

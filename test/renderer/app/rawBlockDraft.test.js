@@ -5,7 +5,7 @@
 // Methodology: the window's draft hook (src/features/code/rawBlockDraft.ts), mounted with React in jsdom with
 // recording stand-ins for the save and the notice. What counts as closing the block is checked against the real
 // parser, so the hook cannot let through text the file would read back differently.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

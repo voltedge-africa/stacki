@@ -12,7 +12,7 @@ import { spawnSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { plainTextPort } from '#dist/electron/project/changeSteps/textFiles.js';
 import { ConfigOptionsService } from '#dist/electron/project/configOptions/configOptionsService.js';
 import { parseConfigChangeRequest } from '#dist/shared/properties/configOptions/configOptionsContract.js';
@@ -42,9 +42,9 @@ function build(project: string): void {
   assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`);
 }
 
-function site(context: { readonly after: (fn: () => void) => void }): string {
+function site(context: { readonly onTestFinished: (fn: () => void) => void }): string {
   const parent = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-config-build-')));
-  context.after(() => fs.rmSync(parent, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(parent, { recursive: true, force: true }));
   const project = path.join(parent, 'site');
   for (const [file, text] of Object.entries(SITE)) {
     fs.mkdirSync(path.dirname(path.join(project, file)), { recursive: true });

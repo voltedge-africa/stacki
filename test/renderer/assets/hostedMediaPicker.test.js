@@ -10,7 +10,7 @@
 // request re-renders the panel in pick mode, and a pick ends it. Clipboard
 // writes, replace calls and toasts are recorded. The pure helpers behind the
 // browser (hostedMediaModel.ts, assetLinks.ts) are checked directly first.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

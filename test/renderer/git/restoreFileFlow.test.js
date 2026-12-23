@@ -5,7 +5,7 @@
 //
 // Method: the real flow and ConfirmHost, bundled with esbuild and mounted in jsdom over a fake `window.avb.gitRestoreFile`
 // whose reply goes through the real boundary parser. The dialog is answered by its own buttons, as a person would.
-const test = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -45,7 +45,7 @@ const React = require('react');
 const { createRoot } = require('react-dom/client');
 
 let modules;
-test.before(async () => {
+beforeAll(async () => {
   const outfile = repoPath('node_modules/.stacki-test/restore-file-flow.cjs');
   fs.mkdirSync(path.dirname(outfile), { recursive: true });
   await esbuild.build({

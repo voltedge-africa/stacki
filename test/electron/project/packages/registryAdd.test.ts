@@ -7,7 +7,7 @@
 // Method: a local HTTPS stand-in for registry.npmjs.org and api.npmjs.org (test/helpers/safeFetchServer.ts), reached
 // through safeFetch with its test seams, answers stored shapes and records every request. Nothing reaches the network.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import type * as http from 'node:http';
 import { plainTextPort } from '#dist/electron/project/changeSteps/textFiles.js';
 import { memoryOnly } from '#dist/electron/project/packages/packagesMemory.js';
@@ -47,7 +47,7 @@ async function registry(context: Parameters<typeof startTestServer>[0], seen: st
   // The slow search's answers, held until the test releases them, so the registry has not answered while the client
   // decides: an "offline" can only be the client's own deadline.
   const slowAnswers: (() => void)[] = [];
-  context.after(() => {
+  context.onTestFinished(() => {
     for (const answer of slowAnswers.splice(0)) {
       answer();
     }

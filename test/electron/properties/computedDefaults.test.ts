@@ -11,7 +11,7 @@
 // each known-bad shape in turn, pinning its message.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { computedDefaultsOf, withComputedDefaults } from '#dist/electron/properties/computedDefaults.js';
 import { parsePropSchema } from '#dist/electron/parse/astroParser.js';
 import { parseField } from '#dist/shared/properties/propSchema.js';

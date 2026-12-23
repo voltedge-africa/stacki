@@ -3,7 +3,7 @@
 // panel is a rail tab of its own: its button opens on ⌥E, sits first in the default order, and a session reopens it.
 // Methodology: walk the pure state machine through every transition (start, a repeated start, end, end while idle)
 // for both roles; then read the rail's shortcut table, its default order and the seeded tab, which are pure too.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule');
 const machine = loadRenderer('src/app/state/elementDragNavigator.ts');

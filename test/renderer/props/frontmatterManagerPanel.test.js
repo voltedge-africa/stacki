@@ -15,7 +15,7 @@
 // catalogs are read as text, so a removed key cannot linger in any language and a new one is in all of them.
 
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');

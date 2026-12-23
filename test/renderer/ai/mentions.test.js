@@ -13,7 +13,7 @@
 // Method: the pure model is loaded through the renderer bundler; the store and the hand-off
 // run bundled against a fake preload (window.avb) that records every call, with a Map-backed
 // localStorage and clipboard.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

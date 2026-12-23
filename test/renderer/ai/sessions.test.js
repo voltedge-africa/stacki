@@ -17,7 +17,7 @@
 // (window.avb) whose "main process" is the REAL list logic of electron/handlers/ai/chatStore.ts, so every move,
 // pin, archive and section change comes back exactly as main would answer it. jsdom has no layout: row and
 // section boxes are stubbed as stacked 30px rows for the pointer drag.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { assertSameElement } = require('../../helpers/domIdentity.js');
 const path = require('node:path');

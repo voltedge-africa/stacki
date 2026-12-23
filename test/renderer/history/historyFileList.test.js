@@ -1,7 +1,7 @@
 // Goal: filters and status sorting retain every relevant commit file without mutation.
 // Method: frozen mixed-status fixtures cover copies, renames, unknown statuses, empty
 // results, deterministic path ordering, and the platform's collection ceiling.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const { selectHistoryFiles } = load('src/features/history/historyFileList.ts');

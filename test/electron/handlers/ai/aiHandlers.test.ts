@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { afterEach, beforeEach, mock, test } from 'node:test';
+import { afterEach, beforeEach, test, vi } from 'vite-plus/test';
 import { mainHarness } from '../../../helpers/mainHarness.ts';
 import {
   parseAiAgentsReply,
@@ -27,9 +27,9 @@ import agentRegistry from '#dist/electron/handlers/ai/agentRegistry.js';
 
 // These handlers exercise the no-agent case even when a contributor has agents installed.
 beforeEach(() => {
-  mock.method(agentRegistry, 'findCli', () => undefined);
+  vi.spyOn(agentRegistry, 'findCli').mockImplementation(() => undefined);
 });
-afterEach(() => mock.restoreAll());
+afterEach(() => vi.restoreAllMocks());
 
 test('a new chat in the open project is stored under userData and listed', async (context) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-ai-handlers-'));
@@ -39,7 +39,7 @@ test('a new chat in the open project is stored under userData and listed', async
   fs.mkdirSync(userData);
   fs.writeFileSync(path.join(project, 'package.json'), '{"dependencies":{"astro":"*"}}');
   const harness = mainHarness(userData);
-  context.after(() => {
+  context.onTestFinished(() => {
     harness.dispose();
     fs.rmSync(root, { recursive: true, force: true });
   });
@@ -80,7 +80,7 @@ test('the list channels: move, sections, pin, archive, unread, fork, diff, menti
   fs.writeFileSync(path.join(project, 'package.json'), '{"dependencies":{"astro":"*"}}');
   fs.writeFileSync(path.join(project, 'AGENTS.md'), '# Notes');
   const harness = mainHarness(userData);
-  context.after(() => {
+  context.onTestFinished(() => {
     harness.dispose();
     fs.rmSync(root, { recursive: true, force: true });
   });
@@ -192,7 +192,7 @@ test('opening an earlier session: one a chat holds is refused, and a failed impo
   fs.mkdirSync(userData);
   fs.writeFileSync(path.join(project, 'package.json'), '{"dependencies":{"astro":"*"}}');
   const harness = mainHarness(userData);
-  context.after(() => {
+  context.onTestFinished(() => {
     harness.dispose();
     fs.rmSync(root, { recursive: true, force: true });
   });

@@ -1,6 +1,6 @@
 // Goal: reject ambiguous or escaping package configuration before filesystem access.
 // Method: parse a valid source and exercise invalid shapes, limits and overlapping roots.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { parseComponentSources, parseComponentOrigin } from '#dist/shared/properties/componentSources.js';
 

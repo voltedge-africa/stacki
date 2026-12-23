@@ -3,7 +3,7 @@
 // malformed input, and the fit arithmetic never enlarges.
 // Method: known-good values, then each part changed alone, then each bad shape alone.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   fitSnapshot,
   hashText,

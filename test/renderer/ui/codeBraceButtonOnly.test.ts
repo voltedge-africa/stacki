@@ -8,7 +8,7 @@
 // scanner runs on known-bad and known-good snippets, including a labelled button with braces beside its words (an
 // action, not the `{}`), a braces icon used as a row's or a chip's mark, and the component's own file.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { scanRepository, scanText } from '../../helpers/codeBraceScan.ts';
 
 // The runner starts every suite at the repository root.

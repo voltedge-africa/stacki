@@ -1,7 +1,7 @@
 // Goal: review publishing preserves the working branch and recovers identical submissions.
 // Method: push real captured Git objects to an isolated bare remote;
 // inject only the GitHub HTTP boundary.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';

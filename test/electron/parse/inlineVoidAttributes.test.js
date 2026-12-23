@@ -5,7 +5,7 @@
 // so the canvas refused to edit the heading's text. Method: parse a heading
 // with a classed `<br>`, write it plainly and marked, and read the tag back;
 // the negative space is a bare `<br>`, which stays `<br />`.
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { parsePage, serializePage, serializePageMarked } = require('#dist/electron/parse/astroParser.js');
 

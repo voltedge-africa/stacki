@@ -2,7 +2,7 @@
 // Worker as deployed, replace D1 with a recorder, and verify unrelated
 // requests cannot change totals while the scheduled cleanup stays bounded.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
 const path = require('node:path');

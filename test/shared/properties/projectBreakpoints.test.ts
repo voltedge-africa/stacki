@@ -9,7 +9,7 @@
 // JSON, oversized); read version 3 files whose stored direction disagrees with the numbers as derived; migrate versions 1, 2 and 3; check
 // the serializer is byte-stable, writes no direction and refuses an invalid configuration; move Desktop (blocked when it would flip a
 // breakpoint); add, remove and rename; run the metadata transport's validator so a bad write never reaches disk.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import {
   BREAKPOINT_DEFAULTS,

@@ -6,7 +6,7 @@
 // differs from their alphabetical one. The ranking is run with the files listed alphabetically
 // (the old order, where the 20px rule is crowned) and in import order; then the browser's answer
 // is applied, including an answer no listed rule explains, and a value that matches only by text.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

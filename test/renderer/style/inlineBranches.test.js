@@ -1,7 +1,7 @@
 // A `style={…}` expression edited branch by branch, from the CSS code editor and from
 // the panel's controls, and an instance's style written to its component file.
 //
-//   node test/renderer/style/inlineBranches.test.js
+//   vp test run test/renderer/style/inlineBranches.test.js
 //
 // Goal: an edit replaces exactly one branch's literal and leaves every other byte of
 // the expression (tests, spacing, quotes, the other branches) as written; `${…}`
@@ -15,7 +15,7 @@
 // composes them (useInlineTarget.ts); interpolationRanges for the tokens; and
 // writeComponentStyle against a stubbed main-process bridge and host, counting writes
 // and undo steps and running the undo.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

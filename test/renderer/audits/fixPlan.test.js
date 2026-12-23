@@ -5,7 +5,7 @@
 // Method: bundle the real planner and view with esbuild and call them on findings written here, valid ones and the
 // edge cases: no fixes, twenty thousand, a fix that adds an attribute, one that renames, a long value, an ignored
 // finding, and a finding without a fix (which the planner refuses, as a programmer error).
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

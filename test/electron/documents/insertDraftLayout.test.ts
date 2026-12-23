@@ -7,7 +7,7 @@
 // parser, so a pasted node carries the written attributes and closing tag a copied
 // one does; the Prettier-wrapped link is the shape found in a user's page.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { buildEditIntent } from '#dist/electron/documents/editRequests.js';
 import { parsePage } from '#dist/electron/parse/astroParser.js';
 import { toFilePath, toIntentId } from '#dist/shared/core/brand.js';

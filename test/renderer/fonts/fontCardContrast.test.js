@@ -4,7 +4,7 @@
 // theme's tokens appear, this test reads them too.
 // Method: read the tokens from src/app/styles.css, composite each translucent fill over the one under it, and
 // compute the contrast ratios with the WCAG formula. No browser is needed: the tokens are the whole input.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { repoPath } = require('../../helpers/sources.js');

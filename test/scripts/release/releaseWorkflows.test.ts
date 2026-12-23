@@ -8,7 +8,7 @@
 // actionlint is the syntax check; this test pins the repository's own rules.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { parse } from 'yaml';
 import {
   CHECK_OPERATING_SYSTEMS,
@@ -86,14 +86,14 @@ test('every script a workflow names exists, and TypeScript scripts run under typ
 
 test('the post chain runs only scripts, and passes inputs through the environment', () => {
   for (const run of runs(workflow('release-post.yml'))) {
-    const allowed = /^node --experimental-strip-types scripts\/release\/\w+\.mts( .*)?$/.test(run) || run === 'npm ci --ignore-scripts';
+    const allowed = /^node --experimental-strip-types scripts\/release\/\w+\.mts( .*)?$/.test(run) || run === 'bun install --frozen-lockfile --ignore-scripts';
     assert.ok(allowed, `release-post.yml: "${run}" is logic in YAML; put it in a script`);
     assert.doesNotMatch(run, /\$\{\{/, 'release-post.yml: interpolate nothing into a shell line; pass it as an env variable');
   }
   assert.equal(
     existsSync('.github/workflows/release-go.yml'),
     false,
-    'the Release button needed settings that never existed; npm run release:ship replaced it',
+    'the Release button needed settings that never existed; bun run release:ship replaced it',
   );
 });
 
@@ -139,13 +139,13 @@ test('candidate.yml: the plan gates every build; nothing is published or reteste
     const job = asNode(candidate[name], name);
     assert.equal(job['if'], "needs.plan.outputs.build == 'true'", `${name} runs only for an unreleased version or a rehearsal`);
     const commands = steps(job).map((step) => String(step['run'] ?? ''));
-    assert.ok(!commands.some((command) => /\bnpm test\b/.test(command)), `${name}: the suite lives in check.yml`);
+    assert.ok(!commands.some((command) => /\bbun run test\b/.test(command)), `${name}: the suite lives in check.yml`);
     assert.ok(!commands.some((command) => /gh release|--publish (always|onTag)/.test(command)), `${name}: a candidate never publishes`);
     assert.ok(Number(job['timeout-minutes']) > 0, `${name} has a time bound`);
   }
   for (const name of ['build-mac', 'build-windows', 'build-linux']) {
     const commands = steps(candidate[name]).map((step) => String(step['run'] ?? ''));
-    assert.ok(commands.includes('npm run build'), `${name} builds what it packages`);
+    assert.ok(commands.includes('bun run build'), `${name} builds what it packages`);
     assert.ok(
       commands.some((command) => /^npx electron-builder --(mac|win|linux) --publish never$/.test(command)),
       `${name} packages without publishing`,
@@ -184,7 +184,7 @@ test('release.yml: proves the candidate first, rebuilds and retests nothing, and
   assert.deepEqual(asNode(on['push'], 'push'), { tags: ['v*'] });
   const publish = steps(asNode(jobs(file)['publish'], 'publish'));
   const commands = publish.map((step) => String(step['run'] ?? ''));
-  assert.ok(!commands.some((command) => /\bnpm (test|ci|run build)\b|electron-builder/.test(command)), 'promotion never rebuilds or retests');
+  assert.ok(!commands.some((command) => /\bbun (run (test|build)|install)\b|\bnpm (test|ci|run build)\b|electron-builder/.test(command)), 'promotion never rebuilds or retests');
   const prove = publish.findIndex((step) => step['id'] === 'prove');
   const firstDownload = publish.findIndex((step) => String(step['uses']).startsWith('actions/download-artifact@'));
   const firstUpload = publish.findIndex((step) => String(step['run'] ?? '').includes('gh release upload'));
@@ -213,12 +213,12 @@ test('publish-create-stacki: the plan switches only the suite; build, pack and p
   const build = steps(file['build']);
   const publish = steps(file['publish']);
   const planIndex = build.findIndex((step) => step['id'] === 'plan');
-  const testIndex = build.findIndex((step) => String(step['run'] ?? '').includes('npm test'));
+  const testIndex = build.findIndex((step) => String(step['run'] ?? '').includes('bun run test'));
   assert.ok(planIndex >= 0);
   assert.ok(planIndex < testIndex);
   assert.equal(build[testIndex]?.['if'], "steps.plan.outputs.run_tests == 'true'");
   for (const step of [
-    build.find((candidate) => candidate['run'] === 'npm run create-stacki:build'),
+    build.find((candidate) => candidate['run'] === 'bun run create-stacki:build'),
     build.find((candidate) => candidate['id'] === 'pack'),
     publish.find((candidate) => String(candidate['run'] ?? '').startsWith('npm publish "./package/${TARBALL}" --access public')),
   ]) {
@@ -238,7 +238,7 @@ test('publish-create-stacki: only jobs that run no dependency code can publish',
     for (const step of steps(job)) {
       assert.doesNotMatch(String(step['uses'] ?? ''), /^actions\/checkout@/, `${name} checks out no code`);
       for (const line of String(step['run'] ?? '').split('\n')) {
-        if (/\bnpm (ci|install|i|exec|run|test)\b|\bnpx\b/.test(line)) {
+        if (/\bnpm (ci|install|i|exec|run|test)\b|\bbun (install|add|run|x)\b|\bnpx\b|\bbunx\b/.test(line)) {
           assert.match(line, /^npm install --global npm@\d+\.\d+\.\d+ --ignore-scripts$/, `${name} installs only an exact npm`);
         }
       }
@@ -274,13 +274,13 @@ test('check.yml is the release gate: the jobs release:ship and promote.mts requi
     assert.ok(!steps(job).some((step) => /--shard=|--checks=studio|--tier=/.test(String(step['run'] ?? ''))), `${name}: the full suite is suite.yml's`);
   }
   assert.ok(steps(check['policy']).some((step) => step['run'] === 'node --experimental-strip-types scripts/release/windowsRiskScan.mts'), 'the Windows risk scan runs on every push');
-  assert.ok(steps(check['static']).some((step) => String(step['run'] ?? '').endsWith('npm test -- --checks=desktop')));
+  assert.ok(steps(check['static']).some((step) => String(step['run'] ?? '').endsWith('bun run test --checks=desktop')));
   const risk = asNode(check['windows-risk'], 'windows-risk');
   assert.equal(risk['name'], WINDOWS_RISK_JOB);
   assert.equal(risk['runs-on'], 'windows-latest');
   const riskSteps = steps(risk);
   const list = riskSteps.findIndex((step) => step['run'] === 'node --experimental-strip-types scripts/release/windowsRiskSuites.mts');
-  const runSuites = riskSteps.findIndex((step) => step['run'] === 'npm test -- $SUITES');
+  const runSuites = riskSteps.findIndex((step) => step['run'] === 'bun run test $SUITES');
   assert.ok(list >= 0);
   assert.ok(list < runSuites, 'the list is made, then run');
   assert.equal(riskSteps[list]?.['id'], 'risk');
@@ -308,10 +308,10 @@ test('suite.yml: the full suite nightly and on demand, the shard matrix and the 
     [...STATIC_CHECK_OPERATING_SYSTEMS],
     'static checks on Linux only',
   );
-  assert.ok(steps(checks).some((step) => String(step['run'] ?? '').endsWith('npm test -- --checks=desktop')));
+  assert.ok(steps(checks).some((step) => String(step['run'] ?? '').endsWith('bun run test --checks=desktop')));
   const studio = asNode(suite['studio'], 'studio');
   assert.equal(String(studio['name']).replace('${{ matrix.os }}', 'windows-latest'), studioJobName('windows-latest'));
-  assert.ok(steps(studio).some((step) => String(step['run'] ?? '').endsWith('npm test -- --checks=studio')));
+  assert.ok(steps(studio).some((step) => String(step['run'] ?? '').endsWith('bun run test --checks=studio')));
   assert.ok(Number(studio['timeout-minutes']) >= 25, 'Studio verify has room above its 25-minute gate limit');
   const aggregate = asNode(suite['test'], 'test');
   assert.deepEqual(aggregate['needs'], ['static', 'studio', 'shard'], 'the aggregate waits for the checks and every shard');
@@ -319,7 +319,7 @@ test('suite.yml: the full suite nightly and on demand, the shard matrix and the 
   assert.equal(aggregate['if'], '${{ !cancelled() }}');
   assert.deepEqual(asNode(asNode(aggregate['strategy'], 'strategy')['matrix'], 'matrix')['os'], [...CHECK_OPERATING_SYSTEMS]);
   const shardRuns = steps(shard).map((step) => String(step['run'] ?? ''));
-  assert.ok(shardRuns.some((run) => run.endsWith('npm test -- --shard=${{ matrix.shard }}/4')));
+  assert.ok(shardRuns.some((run) => run.endsWith('bun run test --shard=${{ matrix.shard }}/4')));
   assert.equal(CHECK_SHARD_COUNT, 4, 'the `/4` in suite.yml and this count change together');
   assert.equal(suite['report'], undefined, 'a red night is triaged after the run completes (suite-triage.yml), never reported from inside it');
   for (const name of ['check.yml', 'candidate.yml', 'release.yml', 'release-post.yml']) {

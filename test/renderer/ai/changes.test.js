@@ -7,7 +7,7 @@
 // colored code.
 // Method: bundle the real components and the store with esbuild, mount them in jsdom against a fake
 // preload (window.avb.aiDiff answers from a table and records every call), click as a person would.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { loadTranscript } = require('../../helpers/aiTranscriptDom.js');
 
@@ -97,7 +97,7 @@ test('the head counts files and lines; each row shows its own counts, status and
     files: files(['/site/src/a.ts', 'modified', 'pending'], ['/site/src/new.ts', 'created', 'pending'], ['/site/notes.md', 'modified', 'kept']),
     onReview: () => undefined,
   });
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   const head = container.querySelector('.ai-changes-card-title').textContent;
   assert.match(head, /3 files changed/);
   // The kept file was never loaded here (settled files are not asked for), so no total is claimed.
@@ -116,13 +116,13 @@ test('the head counts files and lines; each row shows its own counts, status and
 test('with review off (the default) a pending file reads Applied with Undo alone, and bulk offers Undo all only', async (context) => {
   fakeMain();
   view.publishReviewMode('auto');
-  context.after(() => view.publishReviewMode('review'));
+  context.onTestFinished(() => view.publishReviewMode('review'));
   const reviews = [];
   const { container, root } = await mountCard({
     files: files(['/site/src/a.ts', 'modified', 'pending'], ['/site/src/new.ts', 'created', 'pending'], ['/site/notes.md', 'modified', 'undone']),
     onReview: (path, action) => void reviews.push([path, action]),
   });
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   const rows = [...container.querySelectorAll('.ai-file')];
   assert.equal(rows[0].querySelector('.ai-file-done').textContent, 'Applied');
   assert.deepEqual(
@@ -143,9 +143,9 @@ test('with review off (the default) a pending file reads Applied with Undo alone
 test('flipping the setting changes a card on screen at once, in both directions', async (context) => {
   fakeMain();
   view.publishReviewMode('auto');
-  context.after(() => view.publishReviewMode('review'));
+  context.onTestFinished(() => view.publishReviewMode('review'));
   const { container, root } = await mountCard({ files: files(['/site/src/a.ts', 'modified', 'pending']), onReview: () => undefined });
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assert.equal(container.querySelector('.ai-file-done').textContent, 'Applied');
   await act(async () => view.publishReviewMode('review'));
   assert.equal(container.querySelector('.ai-file-done') === null, true);
@@ -163,14 +163,14 @@ test('with every file counted the head totals them', async (context) => {
     files: files(['/site/src/a.ts', 'modified', 'pending'], ['/site/notes.md', 'modified', 'pending']),
     onReview: () => undefined,
   });
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assert.match(container.querySelector('.ai-changes-total').textContent, /\+2\s*−2/);
 });
 
 test('opening a row draws that file’s diff, loaded once however often it is opened', async (context) => {
   const calls = fakeMain();
   const { container, root } = await mountCard({ files: files(['/site/src/a.ts', 'modified', 'pending']), onReview: () => undefined });
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assert.equal(container.querySelector('.ai-diffview') ?? undefined, undefined, 'collapsed until opened');
   const toggle = container.querySelector('.ai-file-toggle');
   await click(toggle);
@@ -188,7 +188,7 @@ test('a settled file’s row says its diff is gone; a file the host cannot diff 
     files: files(['/site/src/a.ts', 'modified', 'pending'], ['/site/notes.md', 'modified', 'undone']),
     onReview: () => undefined,
   });
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   const toggles = [...container.querySelectorAll('.ai-file-toggle')];
   await click(toggles[0]);
   await click(toggles[1]);
@@ -203,7 +203,7 @@ test('Keep and Undo call the existing review flow with the file’s own path', a
     files: files(['/site/src/a.ts', 'modified', 'pending']),
     onReview: (path, action) => void reviews.push([path, action]),
   });
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assert.equal([...container.querySelectorAll('button')].filter((element) => /all$/.test(element.textContent)).length, 0, 'no bulk buttons for one file');
   await click(button(container, 'Keep'));
   await click(button(container, 'Undo'));
@@ -226,7 +226,7 @@ test('Undo all and Keep all settle files one after another, each waiting for the
       });
     },
   });
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   await click(button(container, 'Undo all'));
   assert.deepEqual(order, ['undo /site/src/a.ts'], 'the second file waits for the first');
   assert.ok(button(container, 'Keep all').disabled, 'bulk buttons are held while a review runs');
@@ -249,7 +249,7 @@ test('"Open file" exists only when the shell supplies it, and gets the file’s 
     onReview: () => undefined,
     onOpenFile: (path) => opened.push(path),
   });
-  context.after(() => act(() => second.root.unmount()));
+  context.onTestFinished(() => act(() => second.root.unmount()));
   await click(second.container.querySelector('.ai-file-open-button'));
   assert.deepEqual(opened, ['/site/src/a.ts']);
 });
@@ -257,7 +257,7 @@ test('"Open file" exists only when the shell supplies it, and gets the file’s 
 test('without a source the card still reviews, with no diffs or counts', async (context) => {
   const calls = fakeMain();
   const { container, root } = await mountCard({ files: files(['/site/src/a.ts', 'modified', 'pending']), source: undefined, onReview: () => undefined });
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assert.equal(calls.length, 0);
   assert.equal(container.querySelectorAll('.ai-file-counts').length, 0);
   assert.match(container.textContent, /1 file changed/);
@@ -275,7 +275,7 @@ async function mountDiff(diff, props = {}) {
 
 test('the diff view names the file, counts the change, numbers the lines and signs the rows', async (context) => {
   const { container, root } = await mountDiff({ path: '/site/src/a.ts', ...DIFFS['/site/src/a.ts'] });
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assert.equal(container.querySelector('.ai-diff-path').textContent, 'src/a.ts');
   assert.match(container.querySelector('.ai-diffview-counts').textContent, /\+2\s*−1/);
   const rows = [...container.querySelectorAll('.history-diff-line')].map((row) => [
@@ -295,7 +295,7 @@ test('the diff view names the file, counts the change, numbers the lines and sig
 
 test('the words that changed inside an edited line are marked', async (context) => {
   const { container, root } = await mountDiff({ path: '/site/src/a.ts', ...DIFFS['/site/src/a.ts'] });
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   const marks = [...container.querySelectorAll('.history-diff-word')].map((element) => element.textContent);
   assert.deepEqual(marks, ['2', '3']);
 });
@@ -308,13 +308,13 @@ test('a created file says so; a binary or unchanged file draws a note instead of
   assert.equal(binary.container.querySelectorAll('.history-diff-line').length, 0);
   const same = await mountDiff({ path: '/site/a.txt', oldText: 'a\r\n', newText: 'a\n' });
   assert.match(same.container.textContent, /Only line endings changed/);
-  context.after(() => act(() => Promise.all([created.root.unmount(), binary.root.unmount(), same.root.unmount()])));
+  context.onTestFinished(() => act(() => Promise.all([created.root.unmount(), binary.root.unmount(), same.root.unmount()])));
 });
 
 test('unchanged lines fold behind "Show N lines", which unfolds them; header "none" leaves the path to the caller', async (context) => {
   const long = Array.from({ length: 60 }, (_, index) => `line ${index + 1}`).join('\n');
   const { container, root } = await mountDiff({ path: '/site/a.txt', oldText: long, newText: long.replace('line 30', 'LINE 30') }, { header: 'none' });
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assert.equal(container.querySelectorAll('.ai-diff-path').length, 0);
   const before = container.querySelectorAll('.history-diff-line').length;
   assert.equal(before, 8, 'a change with three lines of context each side');
@@ -329,7 +329,7 @@ test('a huge rewrite draws a page of rows and "Show more rows" brings the next p
   const old = Array.from({ length: 300 }, (_, index) => `old ${index}`).join('\n');
   const next = Array.from({ length: 300 }, (_, index) => `new ${index}`).join('\n');
   const { container, root } = await mountDiff({ path: '/site/big.txt', oldText: old, newText: next });
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assert.equal(container.querySelectorAll('.history-diff-line').length, 400);
   await click(button(container, 'Show more rows'));
   assert.equal(container.querySelectorAll('.history-diff-line').length, 600);

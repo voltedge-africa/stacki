@@ -4,7 +4,7 @@
 // Method: render the real overlays to static markup with a selected instance and a text mark,
 // then count the tags drawn — the mark's tag must stay away when the corners meet and come
 // back when the text sits elsewhere in the instance.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

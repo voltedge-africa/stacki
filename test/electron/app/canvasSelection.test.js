@@ -2,11 +2,12 @@
 // row of test/helpers/canvasSelectionRows.js: what is on the canvas before, where the person clicks, and exactly which outlines and
 // name chips they must see. The report that started it: with a Card's heading selected, clicking the text beside it did
 // not select it.
-//   node test/electron/app/canvasSelection.test.js        (STACKI_SELECTION_ROWS=<id,id> runs only those rows)
+//   vp test run test/electron/app/canvasSelection.test.js        (STACKI_SELECTION_ROWS=<id,id> runs only those rows)
 // Method: the real built app on a real Astro dev server, one window for the whole table, real mouse and keyboard input
 // (test/helpers/canvasSelectionApp.js). A row passes only when each state it names is reached and then holds still; no
 // step waits a fixed time. Runs on macOS, like every real pointer probe, and needs Studio's packages.
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
+const { subtest } = require('../../helpers/subtest.js');
 const assert = require('node:assert/strict');
 const { missingRequirement, openCanvasSelectionApp } = require('../../helpers/canvasSelectionApp.js');
 const { waitFor } = require('../../helpers/waitFor.js');
@@ -81,10 +82,10 @@ async function reset(app) {
 
 const missing = missingRequirement();
 
-test('canvas selection', { skip: missing ?? false, timeout: 240_000 }, async (context) => {
+test('canvas selection', { skip: Boolean(missing ?? false), timeout: 240_000 }, async (context) => {
   const started = performance.now();
   const app = await openCanvasSelectionApp();
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await app.close();
   });
   const wanted = process.env.STACKI_SELECTION_ROWS?.split(',');
@@ -92,7 +93,7 @@ test('canvas selection', { skip: missing ?? false, timeout: 240_000 }, async (co
   assert.ok(rows.length > 0, 'the table has rows to run');
   assert.equal(new Set(ROWS.map((row) => row.id)).size, ROWS.length, 'every row has its own name');
   for (const row of rows) {
-    await context.test(row.id, async () => {
+    await subtest(row.id, async () => {
       await reset(app);
       for (const [index, entry] of row.steps.entries()) {
         try {
@@ -104,5 +105,5 @@ test('canvas selection', { skip: missing ?? false, timeout: 240_000 }, async (co
       }
     });
   }
-  context.diagnostic(`${rows.length} rows in ${((performance.now() - started) / 1000).toFixed(1)} s, app start included`);
+  console.log(`${rows.length} rows in ${((performance.now() - started) / 1000).toFixed(1)} s, app start included`);
 });

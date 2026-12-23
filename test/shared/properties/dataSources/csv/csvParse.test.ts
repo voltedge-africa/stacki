@@ -6,7 +6,7 @@
 // equal the input, and parsing that output must give the same table. Separate tests pin the
 // dialect a file reports (BOM, endings, quoting) and the positions of notices.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { parseCsv } from '#dist/shared/properties/dataSources/csv/csvParse.js';
 import { writeCsv } from '#dist/shared/properties/dataSources/csv/csvWrite.js';
 import { detectCsvDelimiter } from '#dist/shared/properties/dataSources/csv/csvDelimiter.js';

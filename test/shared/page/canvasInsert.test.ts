@@ -5,7 +5,7 @@
 // loops, text neighbours, bounds), the renumbering of every path from the gap on, and the boundary
 // parser against each known-bad shape.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   insertedNodeToken,
   planCanvasClone,

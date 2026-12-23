@@ -3,7 +3,7 @@
 // value past a bound, is refused.
 // Method: the pure parsers over tables of good and bad values.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { DEV_CONFIG_ERROR_CHARS_MAX, parseDevProjectChange, parseDevRestartReply, parseDevRestartRequest } from '#dist/shared/ipc/devServerControl.js';
 
 test('project changes: triggers, installs and activity pass', () => {

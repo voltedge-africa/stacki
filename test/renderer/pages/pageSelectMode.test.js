@@ -4,7 +4,7 @@
 // Method: the real PagesPanel and ConfirmHost bundled as the app bundles them and rendered in jsdom, with a recording
 // host standing in for main. Every case reads the DOM a person would see and the requests the host received. Nothing
 // waits on a timer: each step is awaited through React's act.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -54,7 +54,7 @@ function fixture(context) {
   const { createRoot } = require('react-dom/client');
   const root = createRoot(document.getElementById('root'));
   const components = require(output);
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     dom.window.close();
   });

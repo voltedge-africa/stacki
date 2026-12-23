@@ -6,7 +6,7 @@
 // matcher (computeRuleModel, over a small tree shaped like the Pidgin FAQ) and models
 // (chipsFor, resolveStyle, indexPlacedContexts). The first fixture is that page's CSS.
 // Nothing is hand-matched, so a selector the matcher attributes wrongly fails here.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

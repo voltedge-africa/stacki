@@ -5,7 +5,7 @@
 // also draws the section's label at most once, and no label twice.
 // Method: render the real overlays (PreviewOverlays) to static markup for each combination, parse it with JSDOM, read every outline's classes and
 // tag, and decide fill and label visibility from the stylesheet's own rules, which are checked to say what this test assumes.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

@@ -5,7 +5,7 @@
 // Method: render the real CloseIcon at the size the header uses, then read the
 // header button's CSS and both header sources and pin the centring contract:
 // flex centring both axes, no margin or transform, a square box, no glyph.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { createRequire } = require('node:module');

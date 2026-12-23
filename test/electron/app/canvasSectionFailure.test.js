@@ -4,13 +4,13 @@
 // and saved (the page's own heading beside them); the broken section is a placeholder that names the component, the error and the file, sits where the
 // component would and selects as the component; the app says so in a toast whose "Open file" opens the broken file;
 // and fixing the file replaces the placeholder with the section and takes the toast down.
-//   node test/electron/app/canvasSectionFailure.test.js
+//   vp test run test/electron/app/canvasSectionFailure.test.js
 // Method: the real built app on a real Astro dev server (Playwright from studio/node_modules, mock keychain, temporary
 // user data, hidden window), on a project generated into a temporary folder (never the owner's) that borrows Studio's
 // Astro (canvasSelectionApp.js linkPackages). Input is real mouse and keyboard input. Every wait is for a stated
 // condition (waitFor.js), never a fixed pause. A screenshot of the window with the placeholder selected is written to
 // node_modules/.stacki-test/canvas-section-failure/ and the temporary project is removed at the end.
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -56,7 +56,7 @@ function writeProject(root) {
 
 const missing = missingRequirement();
 
-test('one section that fails to render leaves the rest of the canvas editable', { skip: missing ?? false, timeout: 240_000 }, async (context) => {
+test('one section that fails to render leaves the rest of the canvas editable', { skip: Boolean(missing ?? false), timeout: 240_000 }, async (context) => {
   const { _electron: electron } = require(repoPath('studio/node_modules/playwright'));
   // The native real path, as Desktop opens a project: Windows' short temp name would give Astro page ids Vite never matches.
   const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-section-failure-')));
@@ -75,7 +75,7 @@ test('one section that fails to render leaves the rest of the canvas editable', 
     ],
     env: environment,
   });
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await app.close();
     fs.rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   });

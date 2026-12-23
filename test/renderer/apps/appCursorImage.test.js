@@ -11,7 +11,7 @@
 //   answers `applied: false` and leaves the capture untouched.
 // Method: the pure modules bundled with esbuild, a fake bundle reader and a
 // minimal fake document for the frame's style element.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 

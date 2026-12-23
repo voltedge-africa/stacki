@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   authorizationPage,
   McpSignIn,
@@ -27,7 +27,8 @@ import { checkDesignFence, lowerDesignFence, raiseDesignFence } from '#dist/elec
 import { parseMcpAuthPush, parseMcpAuthReply, parseMcpAuthRequest, type McpAuthEntry, type McpAuthNotice } from '#dist/shared/properties/mcp.js';
 import { waitFor } from '../../../helpers/waitFor.js';
 
-const posix = { skip: process.platform === 'win32' ? 'the fake CLI is a script run by its #! line' : false };
+// Skipped on Windows: the fake CLI is a script run by its #! line.
+const posix = { skip: process.platform === 'win32' };
 
 const FAKE_CLI = `
 const fs = require('node:fs');
@@ -109,9 +110,9 @@ fail('unknown command');
 
 type Told = { readonly entry: McpAuthEntry; readonly notice: McpAuthNotice | undefined };
 
-function world(context: { after: (run: () => void) => void }) {
+function world(context: { onTestFinished: (run: () => void) => void }) {
   const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-mcp-sign-in-')));
-  context.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(home, { recursive: true, force: true }));
   const project = path.join(home, 'project');
   const config = path.join(home, 'config');
   fs.mkdirSync(project);
@@ -147,7 +148,7 @@ function world(context: { after: (run: () => void) => void }) {
       log: (line) => lines.push(line),
       ...(extra.signInMs === undefined ? {} : { signInMs: extra.signInMs }),
     });
-    context.after(() => service.stopAll());
+    context.onTestFinished(() => service.stopAll());
     return service;
   };
   const mode = (flag: string) => fs.writeFileSync(path.join(config, `mode-${flag}`), '');
@@ -351,7 +352,7 @@ test('the readers and boundaries: statuses, pages, help, failures and what the w
 
 test('Design mode refuses the sign-in channel', (context) => {
   const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-mcp-fence-')));
-  context.after(() => fs.rmSync(base, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(base, { recursive: true, force: true }));
   for (const folder of ['sandbox', 'real', 'appdata']) {
     fs.mkdirSync(path.join(base, folder));
   }
@@ -361,6 +362,6 @@ test('Design mode refuses the sign-in channel', (context) => {
     refusal: 'Design mode',
     appDataRoot: path.join(base, 'appdata'),
   });
-  context.after(() => lowerDesignFence());
+  context.onTestFinished(() => lowerDesignFence());
   assert.throws(() => checkDesignFence('ai:mcpAuth', { projectPath: path.join(base, 'sandbox') }), /Design mode/);
 });

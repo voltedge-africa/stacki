@@ -5,7 +5,7 @@
 // while the fakes report what was created and written. Animation frames are
 // drained explicitly: two frames do not reliably complete in a 10ms sleep on Windows.
 
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { repoPath } = require('../../helpers/sources.js');

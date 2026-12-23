@@ -8,7 +8,7 @@
 // driven directly with a glob collection description, since running a real content config
 // needs the project's own installed Astro, which a generated fixture never has.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { afterAll, test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -20,7 +20,7 @@ import { toRecord } from '#dist/shared/core/record.js';
 
 const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-contentshapes-user-'));
 const harness = mainHarness(userData);
-test.after(() => {
+afterAll(() => {
   harness.dispose();
   fs.rmSync(userData, { recursive: true, force: true });
 });
@@ -28,7 +28,7 @@ test.after(() => {
 for (const shape of shapes().filter((candidate) => candidate.area === 'content')) {
   test(`content config answers: ${shape.name}`, async (context) => {
     const built = buildProject(shape.files);
-    context.after(() => removeProject(built.root));
+    context.onTestFinished(() => removeProject(built.root));
     const config = toRecord(await harness.invoke('content:config', { projectPath: built.root, force: true }));
     assert.ok(config !== undefined, 'content:config answers an object');
     const collections = toRecord(await harness.invoke('content:collections', built.root));
@@ -61,7 +61,7 @@ test('entries of every format are listed, nested and oddly named, with their bod
     'src/content/people/y.json': '{"name":"Y"}',
     'src/content/people/z.toml': 'name = "Z"\n',
   });
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   const blog = listEntries(built.root, { name: 'blog', loader: { kind: 'glob', base: 'src/content/blog', pattern: '**/*.{md,mdx}' } });
   const ids = blog.entries.map((entry) => entry.id).sort();
   for (const id of ['a', 'b', 'nested/deep/c', 'my post', '日本', '🎉', '[x]', 'a.b.c', 'crlf', 'bom']) {
@@ -75,7 +75,7 @@ test('entries of every format are listed, nested and oddly named, with their bod
 
 test('a collection whose folder is missing, is a file, or is a folder it may not read lists nothing', (context) => {
   const built = buildProject({ 'package.json': '{}', 'src/content/notfolder': 'x' });
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   for (const base of ['src/content/missing', 'src/content/notfolder']) {
     const result = listEntries(built.root, { name: 'c', loader: { kind: 'glob', base, pattern: '**/*.md' } });
     assert.deepEqual(result.entries, [], base);
@@ -84,7 +84,7 @@ test('a collection whose folder is missing, is a file, or is a folder it may not
 
 test('a collection with a custom loader is read-only with a reason, not an error', (context) => {
   const built = buildProject({ 'package.json': '{}' });
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   const result = listEntries(built.root, { name: 'remote', loader: { kind: 'custom' } });
   assert.equal(result.readOnly, true);
   assert.deepEqual(result.entries, []);

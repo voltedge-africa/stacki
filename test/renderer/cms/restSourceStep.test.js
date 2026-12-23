@@ -10,7 +10,7 @@
 // boundaries (src/ipc/remoteSource.ts, rest/restBridge.ts) and are answered by the real services from dist over a
 // throwaway project whose node_modules link Studio's astro and rolldown (the real config reader runs), and an HTTPS
 // stand-in API on 127.0.0.1 reached through safeFetch's test seams. No network, no installed browser.
-const test = require('node:test');
+import { afterAll, afterEach, beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const https = require('node:https');
 const path = require('node:path');
@@ -33,7 +33,8 @@ const { parseRestRequest } = require('#dist/shared/properties/cmsSources/rest/re
 
 const STUDIO_MODULES = repoPath('studio/node_modules');
 const REAL = ['astro', 'rolldown'].every((name) => fs.existsSync(path.join(STUDIO_MODULES, name, 'package.json')));
-const realOnly = REAL ? {} : { skip: 'studio/node_modules has no astro and rolldown (run npm --prefix studio ci)' };
+// Skipped when it cannot run: studio/node_modules has no astro and rolldown (run npm --prefix studio ci).
+const realOnly = REAL ? {} : { skip: true };
 const KEY = 'sk_step_5e1f_DO_NOT_LEAK';
 const CERTIFICATES = JSON.parse(fs.readFileSync(repoPath('test/fixtures/safeFetch/certificates.json'), 'utf8'));
 const PRODUCTS = [
@@ -110,7 +111,7 @@ subscribeErrorToasts(
 const projects = [];
 let server;
 let port = 0;
-test.before(async () => {
+beforeAll(async () => {
   server = https.createServer({ cert: CERTIFICATES.leafCertificate, key: CERTIFICATES.leafKey }, (request, response) => {
     const ok = request.headers['authorization'] === `Bearer ${KEY}`;
     response.writeHead(ok ? 200 : 401, { 'content-type': 'application/json' });
@@ -119,7 +120,7 @@ test.before(async () => {
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   port = server.address().port;
 });
-test.after(async () => {
+afterAll(async () => {
   stopAllServices();
   server.closeAllConnections();
   await new Promise((resolve) => server.close(resolve));
@@ -235,7 +236,7 @@ async function render(element) {
   await act(async () => root.render(element));
   return container;
 }
-test.afterEach(async () => {
+afterEach(async () => {
   for (const root of roots.splice(0)) {
     await act(async () => root.unmount());
   }

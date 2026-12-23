@@ -6,7 +6,7 @@
 // the real config merge and EmDash's own init, produces a project that starts and serves its page and the EmDash admin.
 // Method: a throwaway Astro project in a temporary folder (never a real project), the install run through the same
 // function the dialog calls, then `astro dev` on a free port and plain HTTP requests.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const net = require('node:net');
@@ -30,7 +30,7 @@ const freePort = () =>
 
 test(
   'a project with EmDash added by the install still serves its own page and the EmDash admin',
-  { skip: !enabled && 'set STACKI_REAL_EMDASH=1 (network, slow)', timeout: 600000 },
+  { skip: Boolean(!enabled && 'set STACKI_REAL_EMDASH=1 (network, slow)'), timeout: 600000 },
   async () => {
     setToolPathHome(os.homedir());
     const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-real-emdash-')));

@@ -6,7 +6,7 @@
 // Method: the pure modules are bundled with esbuild and tested directly; the transcript is mounted in
 // jsdom against a fake preload (as transcript.test.js does) to check that ⌘F opens the find bar,
 // that the bar counts matches in the drawn text, and that Retry sends the prompt again.
-const test = require('node:test');
+import { afterEach, beforeEach, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -268,7 +268,7 @@ async function mount(view) {
 }
 const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
 
-test.beforeEach(async () => {
+beforeEach(async () => {
   installPreload();
   calls.length = 0;
   ui.resetTranscriptUi();
@@ -276,7 +276,7 @@ test.beforeEach(async () => {
   await ui.loadAiProject('/site');
 });
 
-test.afterEach(async () => {
+afterEach(async () => {
   for (const { root, container } of mounted.splice(0)) {
     await act(async () => root.unmount());
     container.remove();

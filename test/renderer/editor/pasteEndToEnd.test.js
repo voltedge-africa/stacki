@@ -11,7 +11,7 @@
 // the windowless harness (page:read, page:importPathFor, page:rebaseImport, page:edit), and the
 // app's real planner, gesture and sender bundled with esbuild, step for step as appContextPaste.ts.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -92,7 +92,7 @@ async function project(context) {
   fs.mkdirSync(path.join(root, 'user'));
   const { mainHarness } = await import('../../helpers/mainHarness.ts');
   const harness = mainHarness(path.join(root, 'user'));
-  context.after(() => {
+  context.onTestFinished(() => {
     harness.dispose();
     fs.rmSync(root, { recursive: true, force: true });
   });

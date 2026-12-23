@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { test, type TestContext } from 'node:test';
+import { test, type TestContext } from 'vite-plus/test';
 import { ChatStore } from '#dist/electron/handlers/ai/chatStore.js';
 import { pruneImages } from '#dist/electron/handlers/ai/chatImageStore.js';
 import { parseChatEvent, toChatImageId, toTurnId } from '#dist/shared/properties/ai/chatModel.js';
@@ -17,7 +17,7 @@ const IMAGE = { mimeType: 'image/png', data: PIXELS } as const;
 
 function world(context: TestContext) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-chat-images-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const project = path.join(root, 'site');
   fs.mkdirSync(project);
   const store = new ChatStore(path.join(root, 'ai'));

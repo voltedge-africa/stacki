@@ -4,7 +4,7 @@
 // bumps, repeats, downgrades, skipped numbers, malformed text, the numeric limit, and tag lists
 // with noise, each pinned by its stable error code rather than its prose.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import type { Result } from '../../../scripts/release/releaseResult.mts';
 import { formatVersion, latestReleasedVersion, nextPatchVersion, parseVersion, validatePatchBump } from '../../../scripts/release/releaseVersion.mts';
 

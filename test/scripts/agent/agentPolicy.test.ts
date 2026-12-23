@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { commandSegments, commandVerdict, pathVerdict, patchPaths, repositoryPath, tokenize, writeUnits } from '../../../scripts/agent/core.mts';
 import { parseHookPayload } from '../../../scripts/agent/payload.mts';
 import { decideStop, parseStopState, reportDigest } from '../../../scripts/agent/stopState.mts';
@@ -35,7 +35,7 @@ test('commands that skip the hooks are refused', () => {
     'git config core.hooksPath /tmp/none',
     'git config --unset core.hooksPath',
     'git add -A && git commit --no-verify -m x',
-    'npm test; git commit -n',
+    'bun run test; git commit -n',
     '(cd src && git commit --no-verify)',
     'cp evil .git/hooks/pre-commit',
   ];
@@ -53,8 +53,8 @@ test('ordinary commands, including ones that mention the flags, are allowed', ()
     'git config --get core.hooksPath',
     'git config core.hooksPath',
     'git push origin main',
-    'npm test',
-    'cat eslint.config.mjs',
+    'bun run test',
+    'cat vite.config.mts',
     'grep -n rule scripts/policy/scan.mts',
   ];
   for (const command of allowed) {
@@ -64,8 +64,8 @@ test('ordinary commands, including ones that mention the flags, are allowed', ()
 
 test('shell writes to gate files ask a human; shell writes elsewhere do not', () => {
   const asked = [
-    'echo x > eslint.config.mjs',
-    "sed -i 's/error/off/' eslint.config.mjs",
+    'echo x > vite.config.mts',
+    "sed -i 's/error/off/' vite.config.mts",
     'rm scripts/policy/scan.mts',
     `python3 - <<'EOF'\nopen('AGENTS.md','w')\nEOF`,
     `tee '${ROOT.replace(/'/g, "'\\''")}'/.claude/settings.json < new.json`,
@@ -75,7 +75,7 @@ test('shell writes to gate files ask a human; shell writes elsewhere do not', ()
     assert.equal(verdictOf(command), 'ask', command);
   }
   assert.equal(verdictOf('echo x > src/notes.txt'), 'allow');
-  assert.equal(verdictOf('node_modules/.bin/eslint eslint.config.mjs 2>&1'), 'allow');
+  assert.equal(verdictOf('node_modules/.bin/vp lint vite.config.mts 2>&1'), 'allow');
 });
 
 test('a command line that writes elsewhere and only reads a gate file is allowed', () => {
@@ -84,7 +84,7 @@ test('a command line that writes elsewhere and only reads a gate file is allowed
     "sed -i '' 's/a/b/' electron/content/astroSchemaEdit.ts && " + 'npx tsc --noEmit -p tsconfig.json 2>&1 | head -30; ls tsconfig*.json',
     `python3 - <<'EOF'\np='electron/project/styleFiles.ts'\n# A site's stylesheets.\n` +
       `open(p,'w').write('x')\nEOF\nnpx tsc --noEmit -p electron/tsconfig.json`,
-    'cp a.ts b.ts; cat eslint.config.mjs',
+    'cp a.ts b.ts; cat vite.config.mts',
     'cd /tmp && rm notes.txt',
   ];
   for (const command of allowed) {
@@ -99,7 +99,7 @@ test('a write stays asked when a pipeline, subshell, cd, or heredoc carries the 
     '(cd scripts && rm agent/core.mts)',
     'cd scripts/agent && sed -i s/a/b/ core.mts',
     `cd '${ROOT.replace(/'/g, "'\\''")}'/scripts && rm policy/scan.mts`,
-    `npm test && python3 - <<'EOF'\nopen('eslint.config.mjs','w')\nEOF`,
+    `bun run test && python3 - <<'EOF'\nopen('vite.config.mts','w')\nEOF`,
     `cat <<-EOF > AGENTS.md\n\tx\n\tEOF`,
   ];
   for (const command of asked) {
@@ -129,7 +129,7 @@ test('a checkout path with shell-special characters still asks for a gate file w
     for (const spelling of quotings(root)) {
       const asked = [
         `tee ${spelling}/.claude/settings.json < new.json`,
-        `echo x > ${spelling}/eslint.config.mjs`,
+        `echo x > ${spelling}/vite.config.mts`,
         `rm ${spelling}/scripts/policy/scan.mts`,
         `cd ${spelling}/scripts && rm policy/scan.mts`,
         `cd ${spelling} && sed -i s/a/b/ AGENTS.md`,
@@ -137,14 +137,14 @@ test('a checkout path with shell-special characters still asks for a gate file w
       for (const command of asked) {
         assert.equal(commandVerdict(command, root).kind, 'ask', `${root} :: ${command}`);
       }
-      const allowed = [`echo x > ${spelling}/src/notes.txt`, `cat ${spelling}/eslint.config.mjs`, `cd ${spelling} && rm notes.txt`];
+      const allowed = [`echo x > ${spelling}/src/notes.txt`, `cat ${spelling}/vite.config.mts`, `cd ${spelling} && rm notes.txt`];
       for (const command of allowed) {
         assert.equal(commandVerdict(command, root).kind, 'allow', `${root} :: ${command}`);
       }
     }
   }
   // A sibling directory that merely starts with the root's name is not the repository.
-  assert.equal(commandVerdict("echo x > /Users/Lilian's Home/stacki-other/eslint.config.mjs", "/Users/Lilian's Home/stacki").kind, 'allow');
+  assert.equal(commandVerdict("echo x > /Users/Lilian's Home/stacki-other/vite.config.mts", "/Users/Lilian's Home/stacki").kind, 'allow');
 });
 
 test('writeUnits keeps heredoc bodies, pipelines, and subshells whole', () => {
@@ -161,7 +161,7 @@ test('edits to the files that define the gates ask a human', () => {
   const gates = [
     'AGENTS.md',
     'CLAUDE.md',
-    'eslint.config.mjs',
+    'vite.config.mts',
     'tsconfig.json',
     'electron/tsconfig.preload.json',
     'scripts/eslintPlugin/naming.mts',
@@ -355,10 +355,10 @@ test('Claude Code: refusals and asks are PreToolUse decisions; allows are silent
     hook_event_name: 'PreToolUse',
     session_id: 's',
     tool_name: 'Edit',
-    tool_input: { file_path: path.join(ROOT, 'eslint.config.mjs') },
+    tool_input: { file_path: path.join(ROOT, 'vite.config.mts') },
   });
   assert.match(asked.stdout, /"permissionDecision":"ask"/);
-  const allowed = runEntry('claude.mts', 'pre-tool', bash('npm test'));
+  const allowed = runEntry('claude.mts', 'pre-tool', bash('bun run test'));
   assert.equal(allowed.status, 0);
   assert.equal(allowed.stdout, '');
 });

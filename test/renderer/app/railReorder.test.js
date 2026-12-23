@@ -13,7 +13,7 @@
 // draws, at a fixed box beside the rail, and drag between the two: a rail button into Settings (on the Settings
 // button, and between rows), a row out onto the rail, rows reordered, and the same by keyboard and menu. Every
 // item stays in exactly one place.
-const test = require('node:test');
+import { beforeEach, test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -174,7 +174,7 @@ const upAndClick = (id, x, y) =>
 const press = (target, key, init = {}) =>
   act(async () => target.dispatchEvent(new window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init })));
 
-test.beforeEach(async () => {
+beforeEach(async () => {
   if (root !== undefined) {
     // A test that failed before it unmounted leaves its rail behind; it must not leak into the next.
     await act(async () => root.unmount());
@@ -218,13 +218,13 @@ test('dragging past the threshold shows a ghost and a line, dims the button, reo
   assert.equal(button('pages').dataset.dragging, 'true', 'the dragged button keeps its place, dimmed');
   assert.deepEqual(ids('top'), DEFAULT_TOP, 'nothing moves until the drop');
   // The product clears its swallow-the-click flag with a zero-delay timer; the mocked clock runs it on demand instead of a guessed pause.
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   await upAndClick('pages', 20, 136);
   assert.deepEqual(ids('top').slice(0, 4), ['elements', 'navigator', 'assets', 'pages']);
   assert.ok(document.querySelector('.rail-ghost') === null);
   assert.deepEqual(selected, [], 'the click that ends a drag does not open the panel');
-  await act(async () => context.mock.timers.tick(0));
-  context.mock.timers.reset();
+  await act(async () => vi.advanceTimersByTime(0));
+  vi.useRealTimers();
   await act(async () => button('pages').click());
   assert.deepEqual(selected, ['pages'], 'a later click does');
   assert.ok(stored().includes('"pages"'));
@@ -548,20 +548,20 @@ test('a rail button dropped on the middle of the Settings button becomes the las
 });
 
 test('a rail button dropped between Settings rows lands there; resting on Settings first opens it', async (context) => {
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   await mountWithSettings();
   await down('assets', 3 * 36 + 26);
   await move('assets', 20, 3 * 36 + 46);
   await move('assets', 20, SETTINGS_MIDDLE_Y);
-  await act(async () => context.mock.timers.tick(500));
+  await act(async () => vi.advanceTimersByTime(500));
   assert.equal(selected.at(-1), 'projectSettings', 'resting on Settings opens the Settings panel');
   await move('assets', 120, 150);
   assert.equal(row('mcp').dataset.dropLine, 'before');
   await up('assets', 120, 150);
   assert.deepEqual(rows(), ['secrets', 'assets', 'mcp', 'instructions', 'agents', 'robots', 'sitemap', 'fonts', 'redirects', 'packages', 'config']);
   assertWhole();
-  await act(async () => context.mock.timers.tick(10));
-  context.mock.timers.reset();
+  await act(async () => vi.advanceTimersByTime(10));
+  vi.useRealTimers();
   await unmount();
 });
 
@@ -697,16 +697,16 @@ test('a rail icon dropped in the empty area under the last row is appended, with
 });
 
 test('after resting on Settings opens it, a rail icon dropped above the first row lands first', async (context) => {
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   await mountWithSettings();
   await dragRailIconTo('components', 20, SETTINGS_MIDDLE_Y);
-  await act(async () => context.mock.timers.tick(500));
+  await act(async () => vi.advanceTimersByTime(500));
   assert.equal(selected.at(-1), 'projectSettings');
   await move('components', 120, 104);
   await up('components', 120, 104);
   assert.deepEqual(rows(), ['components', ...DEFAULT_SETTINGS]);
-  await act(async () => context.mock.timers.tick(10));
-  context.mock.timers.reset();
+  await act(async () => vi.advanceTimersByTime(10));
+  vi.useRealTimers();
   await unmount();
 });
 

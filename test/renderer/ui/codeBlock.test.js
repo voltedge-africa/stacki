@@ -8,7 +8,7 @@
 // in jsdom, each site with the smallest props it needs and its IPC modules stubbed,
 // and each must show `.code-token` spans, or CodeMirror's for the editable fields.
 
-const { test, before, after } = require('node:test');
+import { afterAll, beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -104,7 +104,7 @@ const { act } = React;
 const { createRoot } = require('react-dom/client');
 
 let code;
-before(async () => {
+beforeAll(async () => {
   code = await bundle(
     'code-block',
     `
@@ -138,7 +138,7 @@ async function mount(element) {
   });
   return host;
 }
-after(async () => {
+afterAll(async () => {
   for (const { root, host } of roots) {
     await act(async () => root.unmount());
     host.remove();

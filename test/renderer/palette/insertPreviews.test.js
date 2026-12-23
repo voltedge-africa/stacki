@@ -8,7 +8,7 @@
 // keys a person presses, post the messages a loaded page posts, and read the DOM: rows, cards, pills,
 // frames, the hints. What a pixel looks like is not measured here; the URL each frame asks for is. The
 // pointer gestures a live preview page posts (it came in, it clicked) are posted the same way.
-const test = require('node:test');
+import { test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -794,7 +794,6 @@ test('an empty report says why on hover, and Try with sample data renders the ti
 });
 
 test('a thrown error is named on hover, and a page that loads and never answers is given up on', async () => {
-  const { mock } = require('node:test');
   const view = await setup({ components: mixed() });
   try {
     await view.reveal();
@@ -804,16 +803,16 @@ test('a thrown error is named on hover, and a page that loads and never answers 
       view.cards()[0].querySelector('.insert-surface-note').closest('.tip-anchor').querySelector('.info-hint-text').textContent,
       /The component threw an error: Cannot read properties of undefined/,
     );
-    mock.timers.enable({ apis: ['setTimeout'] });
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     await view.act(() => second.dispatchEvent(new view.dom.window.Event('load')));
-    await view.act(() => mock.timers.tick(10_100));
-    mock.timers.reset();
+    await view.act(() => vi.advanceTimersByTime(10_100));
+    vi.useRealTimers();
     assert.match(
       view.cards()[1].querySelector('.insert-surface-note').closest('.tip-anchor').querySelector('.info-hint-text').textContent,
       /did not render the component/,
     );
   } finally {
-    mock.timers.reset();
+    vi.useRealTimers();
     await view.finish();
   }
 });

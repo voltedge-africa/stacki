@@ -5,7 +5,7 @@
 // issues, on but failed; updates checked at another time; a newer Astro; Node.js too old), passed through the pure
 // functions and read back.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { healthChecks, healthSummary } from '#dist/shared/properties/packages/healthChecks.js';
 import { toDigest } from '#dist/shared/core/brand.js';
 import type { Advisory, PackageRow, PackagesState } from '#dist/shared/properties/packages/packagesContract.js';

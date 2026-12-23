@@ -2,7 +2,7 @@
 // Method: temporary Astro projects cover collisions, boundary inputs, literal links,
 // imports, metadata, stale writes, rollback and excluded generated/binary files.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';

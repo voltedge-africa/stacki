@@ -10,7 +10,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { buildSync } = require('esbuild');
 const { JSDOM } = require('jsdom');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
@@ -140,7 +140,7 @@ test('a refused field path is one toast and an error look, never a note in the f
   document.body.append(host);
   const root = createRoot(host);
   const toasts = installToastLog(modules.subscribeErrorToasts);
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     host.remove();
     toasts.uninstall();

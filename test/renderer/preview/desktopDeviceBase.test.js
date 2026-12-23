@@ -9,7 +9,7 @@
 // Then every pane from 300 to 2000, the exact edge pixel by pixel, custom rem and fractional `down` breakpoints, `up`
 // breakpoints, no `down` at all, the CSS the frame carries, a held panel, and the negative space.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule.js');
 

@@ -6,7 +6,7 @@
 // `'..'` path pieces and `../src/` relative paths (they break when the test
 // moves), a regular expression over a source folder (it stops matching when
 // the folder moves, silently), and a stale `.js` name for a TypeScript file.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { execFileSync } = require('node:child_process');

@@ -10,7 +10,7 @@
 // 900, and a frame's offset size is its inline pixel size, 1600 by 900 when it fills the
 // canvas. Drags are pointer events on the handle and the window, as usePointerDrag listens.
 // A source check pins that AppShell draws the preview through that stage and that state.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

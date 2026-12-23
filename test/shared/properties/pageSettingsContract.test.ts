@@ -3,7 +3,7 @@
 // Method: tables of inputs with the expected answer each, including the negative space (refusals with pinned
 // sentences, malformed replies, out-of-bound lists), so a new rule shows up as a changed row rather than a new test.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   checkNewFolder,
   checkUrlName,

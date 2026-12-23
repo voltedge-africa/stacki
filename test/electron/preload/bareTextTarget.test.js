@@ -8,7 +8,7 @@
 // source: the double click alone reads the run, and Studio's frame never resolves to one.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { JSDOM } = require('jsdom');
 const { buildSync } = require('esbuild');
 const { ROOT, repoPath } = require('../../helpers/sources.js');

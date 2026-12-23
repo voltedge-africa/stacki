@@ -9,7 +9,7 @@
 // answers change. Astro 7 is Studio's install (linked); STACKI_ASTRO_NODE_MODULES names more (Astro 5 and 6 copies
 // from the S0 spike), each run as its own project. Each project keeps Astro's cache in its own folder (cacheDir). No
 // network: every request lands on the local server, which the test checks.
-const test = require('node:test');
+import { afterAll, beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const https = require('node:https');
@@ -29,7 +29,8 @@ const { parseRestSourceSpec } = require('#dist/shared/properties/cmsSources/rest
 
 const STUDIO_MODULES = repoPath('studio/node_modules');
 const REAL = ['astro', 'rolldown'].every((name) => fs.existsSync(path.join(STUDIO_MODULES, name, 'package.json')));
-const realOnly = REAL ? {} : { skip: 'studio/node_modules has no astro and rolldown (run npm --prefix studio ci)' };
+// Skipped when it cannot run: studio/node_modules has no astro and rolldown (run npm --prefix studio ci).
+const realOnly = REAL ? {} : { skip: true };
 const EXTRA = (process.env['STACKI_ASTRO_NODE_MODULES'] ?? '')
   .split(',')
   .map((folder) => folder.trim())
@@ -61,7 +62,7 @@ const caFile = path.join(scratch, 'test-ca.pem');
 const preload = path.join(scratch, 'resolve-test-host.cjs');
 const projects = [];
 
-test.before(async () => {
+beforeAll(async () => {
   fs.writeFileSync(caFile, CERTIFICATES.testCa);
   // The loader resolves the API's name with Node's own lookup: this preload answers that one name, nothing else.
   fs.writeFileSync(
@@ -111,7 +112,7 @@ dns.lookup = function (hostname, options, callback) {
   port = server.address().port;
 });
 
-test.after(async () => {
+afterAll(async () => {
   stopAllServices();
   server.closeAllConnections();
   await new Promise((resolve) => server.close(resolve));

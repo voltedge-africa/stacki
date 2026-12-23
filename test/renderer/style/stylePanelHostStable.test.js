@@ -6,7 +6,7 @@
 // newly built lists, and check the published lists keep their identity; then change a list
 // and check the change is published.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { mountStylePanel } = require('../../helpers/stylePanelHarness.js');
 
@@ -19,7 +19,7 @@ const FIXTURE = {
 
 test('equal lists keep their identity across renders, and a changed one is published', async (context) => {
   const panel = await mountStylePanel(FIXTURE);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   panel.rerender({ projectClasses: ['plain', 'card'] });
   await panel.settle();
   const rendered = panel.host().renderedClasses;

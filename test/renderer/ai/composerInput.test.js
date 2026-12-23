@@ -15,7 +15,7 @@
 // against a fake search; drive the editor with the keyboard events and transactions it receives from
 // the browser. jsdom has no layout, so Range geometry is faked (one box where a caret is); where the
 // picker lands on screen is checked in the Electron render probe, not here.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

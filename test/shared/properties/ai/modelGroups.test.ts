@@ -6,7 +6,7 @@
 // one provider whose names carry no provider half) and Claude Code's real choices from the recorded trace go through
 // the pure grouping; then the edges: no-slash values among grouped ones, an empty model half, a leading slash.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { groupModelsByProvider } from '#dist/shared/properties/ai/modelGroups.js';
 
 const choice = (value: string, name: string) => ({ value, name, description: undefined });

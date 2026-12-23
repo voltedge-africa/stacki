@@ -5,7 +5,7 @@
 // Method: known-good inputs pass; each bad shape fails with its code (CRLF, NUL, spaces, reserved, overlong, empty,
 // PUBLIC_, lower case, non-ASCII); generated names are checked against taken sets.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   keyDescriptor,
   keyEnvNameFor,

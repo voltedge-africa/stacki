@@ -1,7 +1,7 @@
 // Goal: two quick settings saves to `.stacki/audits.json` both land, and a change made elsewhere is still not overwritten.
 // Method: the real settings bridge, bundled with esbuild; the bridge writes to an in-memory file that refuses a stale base,
 // as the app's does. The negative space: a save over bytes someone else changed is refused.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

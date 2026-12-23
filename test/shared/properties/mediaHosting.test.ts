@@ -6,7 +6,7 @@
 // (wrong kind, wrong key type, out-of-bound lengths, path tricks, mismatched
 // listing entries), and the replacement rule over every media kind.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   MEDIA_HOSTING_LIMITS,
   MEDIA_ORDER_FILE,

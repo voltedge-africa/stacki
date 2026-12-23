@@ -7,7 +7,7 @@
 // without file extensions and Node's own type stripping cannot resolve them; its types come from a type-only import.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import type * as UpgradeModule from '../../../src/features/studioSetup/upgradeState.ts';
 import type { UpgradeState } from '../../../src/features/studioSetup/upgradeState.ts';
 

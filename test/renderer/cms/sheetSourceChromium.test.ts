@@ -14,7 +14,7 @@ import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { buildSync } from 'esbuild';
 import { sheetSourceService } from '#dist/electron/content/sources/sheet/sheetSourceService.js';
 import { scratchFolder, sheetFetch, startSheetServer } from '../../helpers/sheetServer.ts';
@@ -187,7 +187,7 @@ function electronBinary(): string | undefined {
 
 const electron = electronBinary();
 
-test('the sheet link step, its review and a stale sheet table, in Chromium', electron === undefined ? { skip: 'needs Electron' } : {}, async (context) => {
+test('the sheet link step, its review and a stale sheet table, in Chromium', { skip: electron === undefined }, async (context) => {
   assert.ok(electron !== undefined);
   const server = await startSheetServer(context, (request, response) => {
     if (String(request.headers.host ?? '') === 'docs.google.com') {
@@ -261,7 +261,7 @@ test('the sheet link step, its review and a stale sheet table, in Chromium', ele
   );
   fs.writeFileSync(path.join(directory, 'probe.js'), PROBE);
   const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-sheet-chromium-'));
-  context.after(() => fs.rmSync(userData, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(userData, { recursive: true, force: true }));
   // The variable must be absent, not empty: an empty value still makes Electron run as plain Node on Windows.
   const environment = { ...process.env };
   delete environment['ELECTRON_RUN_AS_NODE'];
@@ -304,6 +304,6 @@ test('the sheet link step, its review and a stale sheet table, in Chromium', ele
   assert.equal(table['paragraphs'], 0);
   assert.deepEqual(Reflect.get(Object(result), 'menu'), ['Open in Google Sheets', 'Replace link…', 'Remove source…']);
   for (const shot of [Reflect.get(Object(result), 'shots')].flat()) {
-    context.diagnostic(`screenshot ${String(shot)}`);
+    console.log(`screenshot ${String(shot)}`);
   }
 });

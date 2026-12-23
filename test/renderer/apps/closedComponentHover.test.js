@@ -8,7 +8,7 @@
 // - Deep mode (an app's) still reaches inside, unchanged.
 // Method: jsdom markup written as the marker serializer writes it driving the frame modules; the real
 // PreviewOverlays rendered to static markup, counting outline elements and their color classes.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const esbuild = require('esbuild');

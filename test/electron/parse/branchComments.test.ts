@@ -7,7 +7,7 @@
 // stored sources removed and parse that again, apply real gestures through `buildEditIntent` and the planner, and
 // compile the marked page with both Astro compilers.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { transform } from '@astrojs/compiler';
 import { transform as transformModern } from '@astrojs/compiler-rs';
 import { buildEditIntent } from '#dist/electron/documents/editRequests.js';

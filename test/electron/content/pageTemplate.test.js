@@ -7,7 +7,7 @@
 // onto a local HTTPS server because no credentials exist here; .env rules
 // run in throwaway Git repositories; the end-to-end test writes a temporary project with
 // its content config injected, then reads the page through the real parser and data tree.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
@@ -39,7 +39,7 @@ const fields = [
 
 const temporary = (context, name) => {
   const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), `stacki-${name}-`)));
-  context.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(directory, { recursive: true, force: true }));
   return directory;
 };
 
@@ -361,7 +361,7 @@ async function fakeServer(context, answer) {
     answer(request, response);
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  context.after(() => new Promise((resolve) => server.close(resolve)));
+  context.onTestFinished(() => new Promise((resolve) => server.close(resolve)));
   return { requests, base: `http://127.0.0.1:${server.address().port}` };
 }
 

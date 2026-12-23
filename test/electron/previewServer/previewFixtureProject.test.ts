@@ -7,7 +7,7 @@
 // files before and after. A recipe in .stacki/components.json is drawn first; without one the component draws itself
 // from its own defaults, with sample values only for the required props nothing gives.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -40,9 +40,9 @@ const { data } = Astro.props;
 <p>{data.a.b.toUpperCase()}<slot /></p>`,
 };
 
-function project(context: { readonly after: (hook: () => void) => void }): string {
+function project(context: { readonly onTestFinished: (hook: () => void) => void }): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-preview-fixture-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   for (const [file, text] of Object.entries(FILES)) {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
     fs.writeFileSync(path.join(root, file), text);

@@ -6,7 +6,7 @@
 // damaged entry is dropped while the rest stay.
 // Methodology: the pure functions over dictated sentences, then known-bad stored shapes (negative space).
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   VOCABULARY_LIMITS,
   applyVocabulary,

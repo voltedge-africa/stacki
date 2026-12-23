@@ -4,7 +4,7 @@
 // Method: the real PinBar and stores, bundled with esbuild, mounted in jsdom against a fake preload. The pointer is a
 // mouseenter with no matching mouseleave, which is what a browser gives a button that is removed. The tip's wait is the
 // hook's real timer, waited for with a bounded poll.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

@@ -3,7 +3,7 @@
 // of their own, and editing one rewrites only that list. Method: a file shaped like a site's
 // src/consts.ts (`as const`, a type annotation, a record list beside them), read through
 // readCmsSource and written back through writeGeneral; a page keeps its plain lists as collections.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   ASTRO_COPY_ASTRO_RANGE,
   ASTRO_COPY_FILE_LIMITS,

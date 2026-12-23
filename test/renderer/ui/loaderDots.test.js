@@ -6,7 +6,7 @@
 // hidden from assistive technology unless it is given a label); the stylesheet is checked
 // for the reduced-motion rule, because jsdom runs no animation to observe.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');

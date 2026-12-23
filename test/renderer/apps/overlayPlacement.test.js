@@ -4,7 +4,7 @@
 // element not on the canvas, and ask the canvas to measure exactly their anchors.
 // Method: the pure placement functions (src/features/apps/overlayPlacement.ts)
 // over hand-made measurement maps, before and after a simulated scroll.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 

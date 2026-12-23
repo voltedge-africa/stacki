@@ -10,7 +10,7 @@
 // entry, sorted by name, a missing directory as the reader's error and an empty listing to the walk, and under src/
 // only folders that hold media.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import commonFs from 'node:fs';
 import * as os from 'node:os';
@@ -24,9 +24,9 @@ const FOLDERS_COUNT = 200;
 // `commonFs` is the CommonJS module object the build requires; the ESM namespace above cannot be reassigned.
 const BLOCKING_CALLS = ['opendirSync', 'readdirSync', 'statSync', 'lstatSync'] as const;
 
-function temporaryFolder(context: { readonly after: (fn: () => void) => void }): string {
+function temporaryFolder(context: { readonly onTestFinished: (fn: () => void) => void }): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-directory-entries-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   return root;
 }
 

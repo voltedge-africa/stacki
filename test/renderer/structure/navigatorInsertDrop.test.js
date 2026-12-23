@@ -5,7 +5,7 @@
 // Methodology: pure calls only. parseNavigatorDrop reads stub DataTransfer getters holding a good insert payload,
 // a bad one (alone and beside a node id), and none; dropPlacement is asked about an <li> and a <div> inside a <ul>
 // and about drags it knows nothing of; startDropSession and dropActionOf are given a new subject with a choice.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule');
 const { parseNavigatorDrop } = loadRenderer('src/features/structure/navigatorDrop.ts');

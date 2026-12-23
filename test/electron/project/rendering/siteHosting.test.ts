@@ -8,7 +8,7 @@
 // snapshots the whole tree, so "nothing written" is checked over every file. The package manager is a stand-in that
 // records its calls: no network, no npm.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

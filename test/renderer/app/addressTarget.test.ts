@@ -6,7 +6,7 @@
 // hand-picked addresses, pages and injected routes, valid and invalid.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import type * as AddressModule from '../../../src/app/state/addressTarget.ts';
 import type { WireInjectedRoute } from '../../../shared/ipc/ipcResults.ts';
 

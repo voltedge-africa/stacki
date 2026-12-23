@@ -3,7 +3,7 @@
 // caret's block is named, and clearing the typed content gives the file's own tree back untouched.
 // Method: the pure projection (features/structure/navigatorLive.ts) over a small page tree, with JSDOM to parse the
 // editor's HTML. The live value's own rules (one owner clears only what it set) are checked beside it.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');

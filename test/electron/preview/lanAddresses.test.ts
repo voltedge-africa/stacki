@@ -5,7 +5,7 @@
 // Ethernet beside Wi-Fi, no network at all, IPv6 only, link-local only, a VPN alone, Node 18.0's numeric
 // family, and tables past the bounds. The results are compared whole, best first.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { LAN_ADDRESS_LIMITS, selectLanAddresses } from '#dist/electron/preview/lanAddresses.js';
 
 const ipv4 = (address: string, internal = false) => ({ address, family: 'IPv4', internal });

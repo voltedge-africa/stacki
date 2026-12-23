@@ -9,7 +9,7 @@
 // Conversion is checked at its bounds — the assertions crash with pinned
 // messages — and over real values the style panel writes.
 
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import {
   convertPxLengths,

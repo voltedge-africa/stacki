@@ -2,7 +2,7 @@
 // project's content collections are always offered, and + still creates a collection.
 // Methodology: Mount with in-memory inventories, including collections hidden in
 // another Astro file, and exercise the creation and cancel controls.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { assertSameElement } = require('../../helpers/domIdentity.js');
 const fs = require('node:fs');

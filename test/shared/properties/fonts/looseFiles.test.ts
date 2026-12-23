@@ -3,7 +3,7 @@
 // by guessFromName/groupLooseFiles: a family across naming styles, a single file, two families side by side, an
 // unsupported format, hundreds of files and families, and the blocker for each reason a setup is refused.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { groupLooseFiles, guessFromName, setupBlocker } from '#dist/shared/properties/fonts/looseFiles.js';
 import type { OtherSetup } from '#dist/shared/properties/fonts/fontsContract.js';
 

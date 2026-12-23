@@ -2,7 +2,7 @@
 // Method: run a temporary CLI that fails before serving HTTP, then verify fallback readiness,
 // genuine exits after readiness, and the final rejection when every attempt fails.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { once } = require('node:events');
 const fs = require('node:fs/promises');
 const os = require('node:os');
@@ -34,7 +34,7 @@ async function fixture(context, failures) {
   servers.installedBin = async () => bin;
   // One hook, the server first: Node skips the hooks after one that throws, and Windows refuses to remove the folder a
   // live process works in, so a separate removal that failed would leave the server running and the suite waiting.
-  context.after(async () => {
+  context.onTestFinished(async () => {
     const child = servers.current()?.proc;
     try {
       await servers.pause();

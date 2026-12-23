@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { mainHarness } from '../../helpers/mainHarness.ts';
 import type { Edit, NodeRef } from '#dist/shared/engine/editRequest.js';
 import { parsePageDiskRead, parsePageEditResult } from '#dist/shared/ipc/pageSave.js';
@@ -78,7 +78,7 @@ for (const [prefix, suffix] of WRAPPERS) {
       const card = (children: readonly string[]) => `<Card>\r\n  ${children.join('\r\n  ')}\r\n</Card>`;
       const source = `${prefix}${card(CHILDREN)}${suffix}\r\n<!-- untouched -->\r\n`;
       const harness = fixture(source);
-      context.after(harness.dispose);
+      context.onTestFinished(harness.dispose);
       const page = await harness.read();
       const moved = await harness.edit(page.checksum, {
         tag: 'move-node',
@@ -104,7 +104,7 @@ test('move out of a nested container retains outer and inner loop bindings', asy
   const suffix = '))}</section>))}';
   const source = `${prefix}<Card><Box>${icon}</Box>${HEADING}</Card>${suffix}`;
   const harness = fixture(source);
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const page = await harness.read();
   const moved = await harness.edit(page.checksum, {
     tag: 'move-node',
@@ -126,7 +126,7 @@ test('repeated moves and Undo preserve an external change elsewhere', async (con
   const filler = '<p>A paragraph separating the move from other writers and Undo context.</p>';
   const source = `{rechtsgebiete.map((gebiet) => (<Card>${CHILDREN.join('')}</Card>))}` + `${filler}<Footer />`;
   const harness = fixture(source);
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const page = await harness.read();
   harness.write(source.replace('<Footer />', '<Footer title="theirs" />'));
   const moved = await harness.edit(page.checksum, {
@@ -149,7 +149,7 @@ test('repeated moves and Undo preserve an external change elsewhere', async (con
 test('a repeated move refuses an externally modified source node', async (context) => {
   const source = `{rechtsgebiete.map((gebiet) => (<Card>${CHILDREN.join('')}</Card>))}`;
   const harness = fixture(source);
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const page = await harness.read();
   const external = source.replace('gebiet.icon', 'gebiet.otherIcon');
   harness.write(external);
@@ -168,7 +168,7 @@ for (const [prefix, suffix] of WRAPPERS) {
     test(`refuse ${placement} return root: ${prefix}`, async (context) => {
       const source = `${prefix}<Card>${CHILDREN.join('')}</Card>${suffix}`;
       const harness = fixture(source);
-      context.after(harness.dispose);
+      context.onTestFinished(harness.dispose);
       const page = await harness.read();
       const moved = await harness.edit(page.checksum, {
         tag: 'move-node',
@@ -187,7 +187,7 @@ for (const placement of ['before', 'after'] as const) {
   test(`insert ${placement} repeated child`, async (context) => {
     const source = `{rechtsgebiete.map((gebiet) => (<Card>${CHILDREN.join('')}</Card>))}`;
     const harness = fixture(source);
-    context.after(harness.dispose);
+    context.onTestFinished(harness.dispose);
     const page = await harness.read();
     const inserted = await harness.edit(page.checksum, {
       tag: 'insert-node',
@@ -204,7 +204,7 @@ for (const placement of ['before', 'after'] as const) {
 test('taking the only return root out of a loop still refuses the move', async (context) => {
   const source = `{rechtsgebiete.map((gebiet) => (<Card>${HEADING}</Card>))}<Outside />`;
   const harness = fixture(source);
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const page = await harness.read();
   const moved = await harness.edit(page.checksum, {
     tag: 'move-node',
@@ -220,7 +220,7 @@ for (const placement of ['before', 'after', 'first-child', 'last-child'] as cons
   test(`callback return tags distinguish ${placement} placement`, async (context) => {
     const source = '{items.map((item) => { if (item.ok) return <Card><Icon /></Card>; ' + 'return <Other />; })}<Outside />';
     const harness = fixture(source);
-    context.after(harness.dispose);
+    context.onTestFinished(harness.dispose);
     const page = await harness.read();
     const moved = await harness.edit(page.checksum, {
       tag: 'move-node',

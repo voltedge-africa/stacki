@@ -10,7 +10,7 @@
 // answers the folder dialog from a queue, then click through the tab. Failures and refusals are toasts (the bundle is injected with
 // the toast capture), never a paragraph in the tab: the panel renders no role="alert" or notice element, and the reason a host
 // cannot store folders is the (i) beside the heading.
-const test = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -94,7 +94,7 @@ const React = require('react');
 const { act } = React;
 const { createRoot } = require('react-dom/client');
 let component;
-test.before(async () => {
+beforeAll(async () => {
   await bundled;
   component = require(output);
 });

@@ -10,7 +10,7 @@
 // hand-picked selections, valid and invalid; the frontmatter is read back with the same YAML reader main uses.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import * as YAML from 'yaml';
 import type * as CatalogModule from '../../../src/app/settings/agentTools/agentToolCatalog.ts';
 import type * as ToolsModule from '../../../src/app/settings/agentTools/agentToolsModel.ts';

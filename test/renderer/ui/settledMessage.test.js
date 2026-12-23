@@ -4,7 +4,7 @@
 // returns after each step. Negative space: a message that changes before the delay never shows, a cleared message returns
 // undefined with no wait, and a delay that is not a positive whole number is refused by the hook's assertions.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { afterAll, test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const esbuild = require('esbuild');
@@ -73,7 +73,7 @@ test('a message is returned only after it has stood still, and clears at once', 
     return undefined;
   }
   const root = createRoot(document.getElementById('root'));
-  context.after(async () => act(async () => root.unmount()));
+  context.onTestFinished(async () => act(async () => root.unmount()));
   const show = (message, delay = DELAY_MS) => act(async () => root.render(React.createElement(Probe, { message, delay })));
   const latest = () => seen.at(-1);
 
@@ -103,7 +103,7 @@ test('a delay that is not a positive whole number is refused', async () => {
   }
 });
 
-test.after(() => {
+afterAll(() => {
   global.setTimeout = realSetTimeout;
   global.clearTimeout = realClearTimeout;
   dom.window.close();

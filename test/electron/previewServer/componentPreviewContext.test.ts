@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   componentPreviewContextModule,
   componentPreviewDocumentAttributes,
@@ -90,9 +90,9 @@ import GlobalStyles from '@/components/global/GlobalStyles.astro';
 ---
 <Layout><GlobalStyles /></Layout>`;
 
-function project(context: { readonly after: (callback: () => void) => void }): string {
+function project(context: { readonly onTestFinished: (callback: () => void) => void }): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-preview-context-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const files: Readonly<Record<string, string>> = {
     'src/layouts/Layout.astro': layout,
     'src/components/global/GlobalStyles.astro': globalStyles,
@@ -214,7 +214,7 @@ test('the context module carries global CSS and document attributes, not page-on
   assert.doesNotMatch(module.code, /page-only|scoped-only|\.nested/);
   assert.deepEqual(module.watchFiles, [path.join(root, 'src/layouts/Layout.astro'), path.join(root, 'src/components/global/GlobalStyles.astro')]);
   const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-preview-context-empty-'));
-  context.after(() => fs.rmSync(empty, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(empty, { recursive: true, force: true }));
   assert.equal(
     componentPreviewContextModule(empty, readPreviewProjectIndex(empty)).code,
     'export const contextStyles = [];\nexport const htmlAttributes = {};\nexport const bodyAttributes = {};\n',

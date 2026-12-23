@@ -1,7 +1,7 @@
 // Goal: builds use immutable project snapshots without consuming the developer's staged changes.
 // Method: use real temporary Git repositories, edit files after capture, and compare trees/indexes.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
@@ -12,7 +12,7 @@ setToolPathHome(homedir());
 
 test('snapshot excludes ignored files and detects concurrent edits', async (context) => {
   const root = await mkdtemp(path.join(tmpdir(), 'stacki-publish-test-'));
-  context.after(() => rm(root, { recursive: true, force: true }));
+  context.onTestFinished(() => rm(root, { recursive: true, force: true }));
   await mkdir(path.join(root, 'node_modules'));
   await git(root, ['init', '--initial-branch=main']);
   await writeFile(path.join(root, '.gitignore'), 'node_modules/\n.env\n');
@@ -24,7 +24,7 @@ test('snapshot excludes ignored files and detects concurrent edits', async (cont
   const captured = await createPublishSnapshot(root);
   assert.ok(captured.ok);
   const snapshot = captured.value;
-  context.after(() => rm(snapshot.temporary, { recursive: true, force: true }));
+  context.onTestFinished(() => rm(snapshot.temporary, { recursive: true, force: true }));
   assert.equal(await readFile(path.join(snapshot.root, 'page.txt'), 'utf8'), 'built snapshot');
   assert.equal((await git(root, ['show', ':page.txt'])).stdout, staged);
   await assert.rejects(readFile(path.join(snapshot.root, '.env')), { code: 'ENOENT' });

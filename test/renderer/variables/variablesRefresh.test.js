@@ -1,6 +1,6 @@
 // Mount the real variables rail with deferred reads. Watcher bursts must coalesce,
 // and responses from an old project or an unmounted panel must not replace its list.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

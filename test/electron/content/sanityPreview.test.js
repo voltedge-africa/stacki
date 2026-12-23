@@ -3,7 +3,7 @@
 // would have used shown as they are — and a path is never anything but plain field names.
 // Method: projections are built from previews shaped like real ones and compared; rows the
 // query could return are read back into titles, subtitles and pictures.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { previewOf, previewProjection } = require('#dist/electron/content/sanityPreview.js');
 

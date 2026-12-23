@@ -2,7 +2,7 @@
 // CSS as the source spells it: never chip markup, and nothing reformatted around an edit. Its
 // highlighter reads a number with any CSS unit as one token (`100svh` was `100s` and `vh`).
 //
-//   node test/renderer/props/styleFieldChips.test.js
+//   vp test run test/renderer/props/styleFieldChips.test.js
 //
 // Method: the real StyleEditor, with the real chips installed as the shells install them, renders in
 // jsdom over a stub variable list. A chip is checked as drawn, a copy event is replayed across it,
@@ -12,7 +12,7 @@
 // holes. Last, both shells are read to hold that each installs the chips.
 
 const assert = require('node:assert/strict');
-const { before, test } = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { build } = require('esbuild');
@@ -72,7 +72,7 @@ const { createRoot } = require('react-dom/client');
 const { act } = React;
 
 let modules;
-before(async () => {
+beforeAll(async () => {
   const output = repoPath('node_modules/.stacki-test/style-field-chips.cjs');
   fs.mkdirSync(path.dirname(output), { recursive: true });
   await build({
@@ -113,7 +113,7 @@ async function mount(context, value) {
   const render = (next) => root.render(React.createElement(modules.StyleEditor, { value: next, onChange: (text) => changes.push(text) }));
   await act(async () => render(value));
   await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     host.remove();
   });

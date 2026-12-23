@@ -7,7 +7,7 @@
 // bundle (so the supervision bus they read is the one the test publishes to), deliver the frame's own `avb:canvas-ready`
 // and load events by hand, and after every step look for any placeholder markup inside the canvas and check which
 // document is visible.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

@@ -16,7 +16,7 @@
 // and the negative space (raw code reading the item, a nested loop over the item's
 // list, spreads, a position name) are each their own case.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const { parsePage, serializePage } = require('#dist/electron/parse/astroParser.js');

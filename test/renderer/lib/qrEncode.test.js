@@ -10,7 +10,7 @@
 // checked for every version the encoder can choose: the size, the three finders, the timing lines and
 // the dark module. The negative space: text longer than version 10 holds has no code, a mask outside 0
 // to 7 is a programmer error, and the length at the edge of each version moves to the next one.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const { encodeQr, formatBits, versionBits, reedSolomon, qrModuleDark, QR_LIMITS } = load('src/lib/qr/qrEncode.ts');

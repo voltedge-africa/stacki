@@ -4,7 +4,7 @@
 // Method: build temporary Studio folders on disk, run the real scanner and the pure conflict rule over a
 // release built from the same files, and compare. No network and no project of the person's is touched.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';

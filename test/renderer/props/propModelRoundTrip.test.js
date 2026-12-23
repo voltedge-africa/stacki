@@ -14,7 +14,7 @@
 // settings are the generator's to avoid; every generated declaration must be
 // accepted by the writer.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const load = require('../../helpers/rendererModule');
 const declaration = load('src/editor/propDeclaration.ts');
 const documentation = load('src/editor/propDocumentation.ts');

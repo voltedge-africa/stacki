@@ -8,7 +8,7 @@
 // their props, the bridge parses the real file with the Markdown parser, and
 // each request goes through main's own translation (editRequests.ts,
 // markdownEdits.ts) and a real document host. Undo is the ⌘Z the user presses.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -19,7 +19,7 @@ const POST = ['# Title', '', 'Some text.', '', '- one', '- two', ''].join('\n');
 
 test('Markdown gestures write only their bytes; undo restores every byte', async (context) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-markdown-gestures-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   fs.mkdirSync(path.join(root, 'src/layouts'), { recursive: true });
   const file = path.join(root, 'src/pages/post.md');
@@ -33,7 +33,7 @@ test('Markdown gestures write only their bytes; undo restores every byte', async
     pageFolders: [],
   };
   const app = await mountApp(root, { scan }, 'markdown-gestures');
-  context.after(app.unmount);
+  context.onTestFinished(app.unmount);
   const disk = () => fs.readFileSync(file, 'utf8');
 
   // The heading's text, typed: its words only.

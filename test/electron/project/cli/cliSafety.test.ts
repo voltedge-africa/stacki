@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { afterEach, test } from 'node:test';
+import { afterEach, test } from 'vite-plus/test';
 import { applyStaged, DEFAULT_WRITER, type FileWriter } from '#dist/electron/project/cli/cliApply.js';
 import { configEdit, stage } from '#dist/electron/project/cli/cliPlan.js';
 import { runCommand, visibleCommands, type RunRequest } from '#dist/electron/project/cli/cliRun.js';

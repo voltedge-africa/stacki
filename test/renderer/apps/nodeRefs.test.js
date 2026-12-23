@@ -14,7 +14,7 @@
 // Method: the frame modules run over jsdom markup written the way the marker
 // serializer writes it; the editor modules run over hand-made trees, a fake canvas
 // and the real dispatcher with a fake host.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const load = require('../../helpers/rendererModule');

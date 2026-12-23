@@ -6,7 +6,7 @@
 // newer version); malformed manifests (null, arrays, unknown kinds, a name past its bound) fall to safe answers.
 // Astro's id rule and the wire parser for a listing's source are pinned beside them, with their invalid shapes.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { hasSourceMarker, recognizeLoader, sourceKindOf, sourceMarkerLine } from '#dist/shared/properties/cmsSources/loaderRecognition.js';
 import { parseSourceConfig, SOURCE_CONFIG_LIMITS } from '#dist/shared/properties/cmsSources/sourceConfig.js';
 import { astroArrayIds, astroRowId } from '#dist/shared/properties/cmsSources/astroEntryIds.js';

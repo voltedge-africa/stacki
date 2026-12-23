@@ -9,7 +9,7 @@
 // on the <em> and then the app's selection, and its `avb:text-marks` messages are read. (2) The app's parser keeps the prop
 // name and refuses a malformed one. (3) The Settings reveal finds the shown field by its label and tints it. (4) The overlay
 // stylesheet keeps the component's hover fill while words inside it are hovered.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

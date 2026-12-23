@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { registerSeoHandlers } from '#dist/electron/handlers/seoHandlers.js';
 import { createIpcRegistrar } from '#dist/electron/lib/ipcRegistrar.js';
 import { parseSeoChanged, parseSeoResult, parseSeoSourceText, parseSeoState } from '#dist/shared/properties/seo/seoContract.js';
@@ -114,7 +114,9 @@ test('what code makes is asked only of the open project’s own preview, on this
     response.end('User-agent: *\nDisallow: /x\n');
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  context.after(() => server.close());
+  context.onTestFinished(() => {
+    server.close();
+  });
   const address = server.address();
   const port = typeof address === 'object' && address !== null ? address.port : 0;
   let running = { url: `http://127.0.0.1:${port}`, projectPath: root };

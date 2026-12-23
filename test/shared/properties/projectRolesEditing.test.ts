@@ -5,7 +5,7 @@
 // version cannot read switches everything off instead of being dropped.
 // Method: parse real files through the shared parser, ask `can()` for every
 // feature before and after, and walk the invalid shapes.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { EDITOR_PARTS, effectiveEditorOff, parseEditorOff, readOnlyEditor, limitsEditing, limitsStructure } from '#dist/shared/properties/projectRoles.js';
 import {

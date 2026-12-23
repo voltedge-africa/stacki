@@ -2,7 +2,7 @@
 // Method: exercise all eight resize handles, opposite-edge anchoring, tiny viewports
 // and invalid geometry inputs against the shared pure geometry functions.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const load = require('../../helpers/rendererModule');
 const { WINDOW_EDGES, initialWindowRectangle, fitWindowRectangle, resizeWindowRectangle } = load('src/ui/windowGeometry.ts');
 

@@ -5,7 +5,7 @@
 // Method: render a few hundred stateful rows into jsdom with React, then compare two different
 // inputs through the helper and pin its message, its cost in time and memory, and its success path.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { JSDOM } = require('jsdom');
 const { assertSameElement, describeElement, DESCRIPTION_CHARS_MAX } = require('../../helpers/domIdentity.js');
 

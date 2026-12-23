@@ -13,7 +13,7 @@
 // ones projects ship. Each case asks the container for the page and reads what
 // it served: Stacki's stamp present, the competitor's output absent, and
 // everything else (files outside src/, virtual modules) still the competitor's.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

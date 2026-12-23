@@ -9,7 +9,7 @@
 // prop (a heading, not a native title). The runtime half, the tip components blanking an inherited tip, is held by
 // tipTriggerTitle.test.js, and GlobalTooltip's own behaviour by globalTooltip.test.js.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { scanRepository, scanText } from '../../helpers/nativeTitleScan.ts';
 
 // The runner starts every suite at the repository root.

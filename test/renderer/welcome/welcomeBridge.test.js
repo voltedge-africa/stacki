@@ -1,7 +1,7 @@
 // Goal: welcome-screen IPC data is parsed before it controls cards or project creation.
 // Methodology: exercise valid parent-dialog/recent/thumbnail shapes, reject malformed and
 // duplicate records, and verify transport failures remain explicit Result values.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const welcome = require('../../helpers/rendererModule')('src/features/welcome/welcomeBridge.ts');
 

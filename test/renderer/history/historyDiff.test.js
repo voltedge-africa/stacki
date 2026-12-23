@@ -2,7 +2,7 @@
 // Methodology: parse root, deletion, mixed and multi-hunk fixtures, then exercise
 // malformed hunks, boundary limits and the actual IPC bridge with a stub transport.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const load = require('../../helpers/rendererModule');
 const { parseHistoryPatch } = load('src/features/history/historyDiffModel.ts');
 const { readHistoryDiff } = load('src/features/history/historyDiffBridge.ts');

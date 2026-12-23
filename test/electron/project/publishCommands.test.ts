@@ -2,7 +2,7 @@
 // Desktop's publishes stay as they were: the shared command adds no telemetry setting of its own.
 // Method: run real npm subprocesses in temporary projects; no provider or network is contacted.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -12,7 +12,7 @@ import { STUDIO_TELEMETRY_DISABLED } from '#dist/shared/properties/studioTelemet
 
 test('hooks preserve order and stop on failure', async (context) => {
   const root = await mkdtemp(path.join(tmpdir(), 'stacki-publish-hooks-'));
-  context.after(() => rm(root, { recursive: true, force: true }));
+  context.onTestFinished(() => rm(root, { recursive: true, force: true }));
   await writeFile(
     path.join(root, 'package.json'),
     JSON.stringify({
@@ -30,7 +30,7 @@ test("a Desktop publish adds none of Studio's telemetry opt-outs", { skip: proce
   const names = Object.keys(STUDIO_TELEMETRY_DISABLED);
   const previous = Object.fromEntries(names.map((name) => [name, process.env[name]]));
   const root = await mkdtemp(path.join(tmpdir(), 'stacki-publish-telemetry-'));
-  context.after(async () => {
+  context.onTestFinished(async () => {
     for (const [name, value] of Object.entries(previous)) {
       if (value === undefined) {
         delete process.env[name];

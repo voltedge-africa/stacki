@@ -5,7 +5,7 @@
 // Method: the real PreviewFrame and CanvasScrollbar, bundled with esbuild, are mounted in jsdom as every
 // sized frame holds them. What the canvas posts to each iframe is captured; the second page fires `load` with
 // no ready message. The previous page loading again (it navigated itself while held) must be told nothing.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -45,7 +45,7 @@ test('a page that loads while the previous one is still held is told to hide its
   const { createRoot } = require('react-dom/client');
   const { PreviewFrame, CanvasScrollbar } = require(path.join(directory, 'frame.js'));
   const root = createRoot(document.getElementById('root'));
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     dom.window.close();
   });

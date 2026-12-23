@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, sep } from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   APP_FORWARDED_KEYS,
   APP_RESERVED_SHORTCUTS,

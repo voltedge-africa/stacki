@@ -15,7 +15,7 @@
 // cannot synthesize faithfully; their roundtrip is covered by the existing
 // marker/loop/cond test suites.
 
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { parsePageResult, assertTreeInvariants } from '#dist/shared/page/pageNode.js';

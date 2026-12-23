@@ -17,7 +17,7 @@
 // (no marks, an unmarked ancestor, a pass that rendered nothing, a page patched
 // so the pass left the document).
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { JSDOM } = require('jsdom');
 const loadFrameModules = require('../../helpers/frameModules.js');
 

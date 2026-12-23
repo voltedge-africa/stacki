@@ -5,7 +5,7 @@
 // its own typeface (a dropdown row, the "Aa" tile) is not a sample sentence and is not matched.
 // Method: walk the source folders (bounded), read each TypeScript and CSS file and test it against a list of the
 // well-known pangrams and the removed identifiers.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

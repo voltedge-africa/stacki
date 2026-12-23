@@ -3,7 +3,7 @@
 // reference it. A move onto a free name undoes and redoes as it always has.
 // Method: mount the real Assets panel in jsdom over the real asset handlers on a temporary project, drop a file on a folder
 // tile, run the undo step the panel recorded, and read the files on disk.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

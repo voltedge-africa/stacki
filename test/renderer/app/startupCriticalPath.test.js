@@ -5,7 +5,7 @@
 // bundled with esbuild with code splitting and its metafile gives the entry chunk's STATIC import
 // closure, which must not contain the heavy modules; the same closure must still reach the start screen,
 // so the check cannot pass by bundling nothing. The surface color is compared with styles.css and main.ts.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const esbuild = require('esbuild');

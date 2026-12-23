@@ -11,7 +11,7 @@
 // (`--print-config` with a `.oxlintrc.json` holding comments, `deny` and `off`), oxlint-rules.json (`--rules --format
 // json`, every rule, trimmed to the fields Stacki reads). Bad shapes are hand-made. Plans are pure (planRuleOperation).
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { parseOxlintPrintConfig, parseOxlintReport, parseOxlintRules } from '#dist/shared/properties/lintAudits/lintToolOutput.js';

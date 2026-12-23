@@ -7,7 +7,7 @@
 // unicode and a multiline template, one history step per edit, and the page string that comes back after Undo. Negative space:
 // a list that cannot be counted, an item that is not a plain string, items that repeat the same words, a literal prop, a
 // loop head the walk cannot read, no binding reader. Every refusal names why and writes nothing.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');

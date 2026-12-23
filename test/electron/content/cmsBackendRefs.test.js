@@ -2,7 +2,7 @@
 // so the panel can show it in the language on screen; and a reference that arrives broken never fails the value that carried it.
 // Method: call the pure producers (network failure, config edits, slug and field-name checks) and the boundary parsers directly,
 // asserting the English sentence is unchanged and the reference names the key and its parameters; bad shapes fall back to English.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { cmsNetworkProblem } = require('#dist/electron/content/cmsNetworkFailure.js');
 const { cmsFailureProblem } = require('#dist/electron/content/cmsRemoteService.js');

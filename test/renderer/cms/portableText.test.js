@@ -3,7 +3,7 @@
 // HTML cannot show (an image block) are kept rather than lost on save.
 // Method: Portable Text shaped like a real document is turned into HTML and read back in JSDOM
 // with a counting key maker, so keys are predictable; then edited HTML is read on its own.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');

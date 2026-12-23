@@ -7,7 +7,7 @@
 // Methodology: known-good values from the real manifest, then each known-bad shape alone (negative
 // space), against the compiled parsers in dist/shared.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { ENGINE_FAILURES } from '#dist/shared/properties/voice/dictationEngine.js';
 import {
   installOf,

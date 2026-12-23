@@ -2,7 +2,7 @@
 // parsed, and the values that would publish a secret are refused. Method: one known-good
 // value per shape, then each known-bad field and bound, with the messages designers read pinned.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   ADDRESS_LIMITS,
   PAGE_TEMPLATE_LIMITS,

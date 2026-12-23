@@ -13,7 +13,7 @@
 // release CDN) whose refusals each case sets; every request is recorded with
 // its Authorization header. Nothing here reaches the real GitHub or stacki.build.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as os from 'node:os';

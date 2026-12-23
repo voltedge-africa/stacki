@@ -3,7 +3,7 @@
 // Methodology: bundle the width module with esbuild, drive it against a stubbed localStorage, and
 // pin the default, the fit to a narrow window, the stored override, and invalid stored values.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');

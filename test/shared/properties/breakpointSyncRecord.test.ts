@@ -3,7 +3,7 @@
 // Method: parse the known-good file and each bad shape (not JSON, wrong version, extra keys at every level, bad paths including
 // `..`, absolute and backslash, bad locators, bad timestamps, wrong types, lists past the bound); round-trip through the
 // serializer; check sorting, deduplication, and that a record with nothing in it serializes to the bare version.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import {
   EMPTY_SYNC_RECORD,

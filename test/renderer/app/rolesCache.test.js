@@ -8,7 +8,7 @@
 // Method: bundle the real cache and tab with esbuild; drive the cache with fake readers whose answers the test
 // releases by hand, and mount the tab in jsdom against a fake bridge whose replies are held the same way, so
 // "first frame" means the DOM straight after one synchronous render, before any reply has arrived.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

@@ -2,7 +2,7 @@
 // an image arriving does not stand between the paste and its undo, and table edits keep every other cell.
 // Method: JSDOM, with the shared paste entry (richPaste.ts) both editors call, a stand-in for the browser's
 // execCommand that records what it was asked, and the table edits of richTextTables.ts.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');

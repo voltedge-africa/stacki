@@ -2,7 +2,7 @@
 // Method: temporary project logs cover fresh, stale, absent and oversized files; a failing
 // CLI proves failureDetail still returns the diagnostic after the daemon has stopped.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
@@ -11,7 +11,7 @@ const { DevServers } = require('#dist/electron/handlers/devServers.js');
 
 test('failed startup reads the log when the logs CLI is unavailable', async (context) => {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'stacki-startup-log-'));
-  context.after(() => fs.rm(directory, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rm(directory, { recursive: true, force: true }));
   const startedAtMs = Date.now();
   assert.equal(await readDevServerLog(directory, startedAtMs), undefined);
   await fs.mkdir(path.join(directory, '.astro'));

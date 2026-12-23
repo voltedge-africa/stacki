@@ -2,7 +2,7 @@
 // Method: run a realistic document through the registry check and the app parser (refusalOfSource), then known-bad shapes:
 // unknown key, wrong type, over the hidden-path bounds, duplicate paths, missing version.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { INSTRUCTIONS_FILE } from '#dist/shared/properties/cli/files/instructionsFile.js';
 import { refusalOfSource, serializeDocument } from '#dist/shared/properties/cli/stackiFiles.js';
 import { checkValue } from '#dist/shared/properties/cli/stackiSchema.js';

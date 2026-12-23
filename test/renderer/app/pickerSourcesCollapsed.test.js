@@ -4,7 +4,7 @@
 // (the initial state is what a first paint shows) and read the markup: the exports must be absent, the
 // disclosure must report aria-expanded="false", the count must read "5 of 5", and a switched-off file
 // must read "0 of 5". Opening a group needs a click, so the open branch is pinned in the source instead.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { createRequire } = require('node:module');

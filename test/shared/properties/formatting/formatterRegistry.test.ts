@@ -3,7 +3,7 @@
 // it with Prettier as the default, and the file-type rules hold for plugins (Prettier's .astro), unsupported types and
 // files with no extension.
 // Method: walk FORMATTERS and assert each invariant, then the parsers' negative space and formatterSupports' cases.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import {
   CREATE_FORMATTER_DEFAULT,

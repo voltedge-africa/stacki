@@ -17,7 +17,7 @@
 // them: live writes while a value is typed, then the commit of the same CSS;
 // a typed class through `onAddClass`. Each case reads the file back and checks
 // the toasts.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -55,7 +55,7 @@ const refusals = () => [...document.querySelectorAll('.toast.error .toast-messag
 // A project with the page and the Card component, the app open on the page.
 async function openProject(context) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-style-writes-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'src', 'pages'), { recursive: true });
   fs.mkdirSync(path.join(root, 'src', 'components'), { recursive: true });
   fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');
@@ -74,7 +74,7 @@ async function openProject(context) {
     watchProject: async () => ({ ok: true }),
   };
   const app = await mountApp(root, { scan }, 'style-writes', { bridge });
-  context.after(app.unmount);
+  context.onTestFinished(app.unmount);
   return { app, page, card };
 }
 

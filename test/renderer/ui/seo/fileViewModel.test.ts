@@ -7,7 +7,7 @@
 // a closing newline), multi-byte text, and a picked file that disappears.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import type * as ViewModule from '../../../../src/ui/seo/fileViewModel.ts';
 import type { GeneratedResult } from '../../../../shared/properties/seo/seoGenerated.ts';
 

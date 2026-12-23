@@ -19,7 +19,7 @@
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { parseMarkdownPage, printMarkdownItem, printMarkdownNode, serializeMarkdownPage } from '#dist/electron/parse/markdownParser.js';
 import { LIMITS } from '#dist/shared/core/limits.js';
 import { markdownPrefix } from '#dist/shared/engine/markdownLayout.js';

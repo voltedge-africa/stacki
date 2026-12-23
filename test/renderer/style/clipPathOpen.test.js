@@ -7,7 +7,7 @@
 // wrote and what its code field shows; unmounting is the popover closing, and
 // what was written is read only after it. The negative space: a panel with no
 // clip-path opens on none and also writes nothing.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

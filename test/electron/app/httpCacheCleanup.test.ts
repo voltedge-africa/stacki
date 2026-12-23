@@ -4,7 +4,7 @@
 // version's, a failure and a clearing that never settles; the stored flag goes through the real settings parser, with
 // the values a damaged or older file can hold.
 
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { HTTP_CACHE_CLEANUP_VERSION, cleanUpHttpCacheOnce } from '#dist/electron/app/httpCacheCleanup.js';
 import { parseSettings } from '#dist/electron/app/mainValidation.js';

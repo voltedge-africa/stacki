@@ -14,7 +14,7 @@
 // Method: bundle the real modules with esbuild and mount the real AuditsPanel and AuditsSettings in jsdom over a FAKE
 // main: an in-memory lint-audits service that answers the six channels with contract-shaped values and records every
 // call. No tool, browser or project on disk is touched.
-const test = require('node:test');
+import { afterAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -1631,7 +1631,7 @@ test('Settings: remove asks first and says which file changes; your own audit is
   assert.equal(callsOf('apply').length, 1);
 });
 
-test.after(async () => {
+afterAll(async () => {
   if (root !== undefined) {
     await act(async () => root.unmount());
   }

@@ -6,7 +6,7 @@
 // Method: mount the real Menu in jsdom; getBoundingClientRect is mocked because jsdom has no layout;
 // pointer events are dispatched on the mark, and :focus-visible is stubbed for the keyboard case.
 const assert = require('node:assert/strict');
-const { test, afterEach } = require('node:test');
+import { afterEach, test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');

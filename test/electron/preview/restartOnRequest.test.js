@@ -7,7 +7,7 @@
 // Method: the real DevServers over a temporary CLI that serves HTTP (as in previewServerDeath.test.js); its `--port` is
 // read from the arguments, so the address is real. Cleanup stops the server first, then removes its folder.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const net = require('node:net');
 const os = require('node:os');
@@ -35,7 +35,7 @@ function fixture(context) {
   servers.installedBin = async () => bin;
   servers.writeMarkerConfig = () => undefined;
   const blockers = [];
-  context.after(async () => {
+  context.onTestFinished(async () => {
     const child = servers.current()?.proc;
     try {
       await servers.pause();

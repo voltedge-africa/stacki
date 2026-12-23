@@ -11,11 +11,11 @@
 // Environment switch: FAKE_OPENCODE_TRACE=<path> appends every method and its params, one JSON line each.
 import fs from 'node:fs';
 import readline from 'node:readline';
+import { parseAgentMessage, send, update, type McpServer } from './agentMessage.mts';
 
-const send = (message) => process.stdout.write(`${JSON.stringify({ jsonrpc: '2.0', ...message })}\n`);
-const update = (sessionId, body) => send({ method: 'session/update', params: { sessionId, update: body } });
+const DEFAULT_MODEL = 'anthropic/claude-sonnet';
 const MODELS = [
-  { value: 'anthropic/claude-sonnet', name: 'Anthropic / Claude Sonnet' },
+  { value: DEFAULT_MODEL, name: 'Anthropic / Claude Sonnet' },
   { value: 'openai/gpt-5', name: 'OpenAI / GPT-5' },
 ];
 const EFFORTS = ['low', 'high', 'max', 'default'];
@@ -23,44 +23,46 @@ const MODES = [
   { value: 'build', name: 'build', description: 'The default agent. Edits files and runs commands.' },
   { value: 'plan', name: 'plan', description: 'Explores and plans without editing files.' },
 ];
-const sessions = new Map();
+interface Session {
+  readonly servers: readonly McpServer[];
+  model: string;
+  effort: string;
+  mode: string;
+}
+
+const sessions = new Map<string, Session>();
 let counter = 0;
 
-const trace = (method, params) => {
-  const file = process.env.FAKE_OPENCODE_TRACE;
+const trace = (method: string, params: unknown): void => {
+  const file = process.env['FAKE_OPENCODE_TRACE'];
   if (file !== undefined) {
     fs.appendFileSync(file, `${JSON.stringify({ method, params })}\n`);
   }
 };
 
-const configOptions = (session) => [
-  { id: 'model', name: 'Model', category: 'model', type: 'select', currentValue: session.model, options: MODELS },
+const configOptions = (session: Session) => [
+  { id: 'model' as const, name: 'Model', category: 'model', type: 'select', currentValue: session.model, options: MODELS },
   {
-    id: 'effort',
+    id: 'effort' as const,
     name: 'Effort',
     category: 'thought_level',
     type: 'select',
     currentValue: session.effort,
     options: EFFORTS.map((value) => ({ value, name: value.charAt(0).toUpperCase() + value.slice(1) })),
   },
-  { id: 'mode', name: 'Session Mode', category: 'mode', type: 'select', currentValue: session.mode, options: MODES },
+  { id: 'mode' as const, name: 'Session Mode', category: 'mode', type: 'select', currentValue: session.mode, options: MODES },
 ];
 
 const AUTH_REQUIRED = { code: -32000, message: 'Authentication required' };
 
 const lines = readline.createInterface({ input: process.stdin });
 lines.on('line', (line) => {
-  let message;
-  try {
-    message = JSON.parse(line);
-  } catch {
-    return;
-  }
-  const { id, method, params } = message;
-  if (method === undefined) {
+  const message = parseAgentMessage(line);
+  if (message?.kind !== 'call') {
     return; // An answer to a request this agent never makes.
   }
-  trace(method, params);
+  const { id, method, params } = message;
+  trace(method, message.rawParams);
   if (method === 'initialize') {
     send({
       id,
@@ -76,27 +78,27 @@ lines.on('line', (line) => {
   } else if (method === 'session/new') {
     counter += 1;
     const sessionId = `opencode-session-${counter}`;
-    const session = { model: MODELS[0].value, effort: 'default', mode: 'build', servers: params?.mcpServers ?? [] };
+    const session: Session = { model: DEFAULT_MODEL, effort: 'default', mode: 'build', servers: params.mcpServers };
     sessions.set(sessionId, session);
     send({ id, result: { sessionId, configOptions: configOptions(session) } });
   } else if (method === 'session/set_config_option') {
-    const session = sessions.get(params?.sessionId);
-    const option = session === undefined ? undefined : configOptions(session).find((candidate) => candidate.id === params?.configId);
-    if (option === undefined || !option.options.some((choice) => choice.value === params?.value)) {
+    const session = sessions.get(params.sessionId);
+    const option = session === undefined ? undefined : configOptions(session).find((candidate) => candidate.id === params.configId);
+    if (session === undefined || option === undefined || !option.options.some((choice) => choice.value === params.value)) {
       send({ id, error: { code: -32602, message: 'Unknown option or value' } });
       return;
     }
     session[option.id] = params.value;
     send({ id, result: { configOptions: configOptions(session) } });
   } else if (method === 'session/prompt') {
-    const session = sessions.get(params?.sessionId);
-    const text = (params?.prompt ?? []).map((block) => (block.type === 'text' ? block.text : '')).join(' ');
+    const session = sessions.get(params.sessionId);
+    const text = params.prompt.map((block) => block.text).join(' ');
     if (text.includes('sign in')) {
       send({ id, error: AUTH_REQUIRED });
       return;
     }
     const servers = (session?.servers ?? []).map((server) => {
-      const values = [...(server.env ?? []), ...(server.headers ?? [])].map((pair) => `${pair.name}=${pair.value.length}`);
+      const values = server.values.map((pair) => `${pair.name}=${pair.value.length}`);
       const kind = server.type ?? 'stdio';
       return `${server.name}[${kind}]${values.length > 0 ? `(${values.join(',')})` : ''}`;
     });

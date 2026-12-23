@@ -8,7 +8,7 @@
 // outer one's; and the asserted preconditions (finite point, capped candidates), with
 // the offset helper that keeps measured boxes relative to their host.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const loadRenderer = require('../../helpers/rendererModule');
 const { pseudoAt, boxAt, PSEUDO_CANDIDATES_MAX } = loadRenderer('electron/preload/pseudoHit.ts');
 

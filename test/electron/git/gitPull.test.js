@@ -2,7 +2,7 @@
 // Methodology: use a local bare remote and two clones to exercise real fetches,
 // fast-forwards, conflicts, dirty files, missing branches, and branch changes.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
@@ -21,7 +21,7 @@ const git = (cwd, args) =>
 
 async function fixture(context) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'stacki-pull-'));
-  context.after(() => fs.rm(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rm(root, { recursive: true, force: true }));
   const remote = path.join(root, 'remote.git');
   const author = path.join(root, 'author');
   const reader = path.join(root, 'reader');

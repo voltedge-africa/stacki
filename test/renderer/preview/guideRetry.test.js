@@ -5,7 +5,7 @@
 // the retry the app runs every 15 seconds and when the window returns. Waits are
 // for observed states, never for a length of time. The negative space: an
 // unreadable guide file is never written over, and nothing is saved unasked.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule');
 const { waitFor } = require('../../helpers/waitFor');

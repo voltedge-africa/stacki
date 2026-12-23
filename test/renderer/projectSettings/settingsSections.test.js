@@ -5,7 +5,7 @@
 // Settings names a view or an Instructions section, is taken once, and an old session's retired `instructions`
 // panel id reopens Settings with the Instructions view.
 // Method: bundle the real modules with esbuild and call them over in-memory storage and real parsed roles.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

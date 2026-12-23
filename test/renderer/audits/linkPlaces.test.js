@@ -9,7 +9,7 @@
 // written by hand as the dev server writes slot content (paths in `data-avb-p` only, no
 // comment markers), read by the panel's own renderedDom.ts and run through the real runner
 // with fake IO.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

@@ -3,15 +3,15 @@
 // malformed credentials without exposing their contents to callers.
 import type { ExecFileOptions } from 'node:child_process';
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test, vi } from 'vite-plus/test';
 import nodeTools from '#dist/electron/lib/nodeTools.js';
 import { publishingGitEnvironment } from '#dist/electron/project/publishGitHub.js';
 import { DEFAULT_PUBLISH_CONFIG } from '#dist/shared/properties/publishConfig.js';
 
-test('account lookup never changes global credentials', async (context) => {
+test('account lookup never changes global credentials', async () => {
   const previous = process.env['GH_TOKEN'];
   const calls: unknown[] = [];
-  context.mock.method(nodeTools, 'run', async (command: string, argumentsList: readonly string[], root: string, options?: ExecFileOptions) => {
+  vi.spyOn(nodeTools, 'run').mockImplementation(async (command: string, argumentsList: readonly string[], root: string, options?: ExecFileOptions) => {
     calls.push({ command, argumentsList, root });
     assert.equal(options?.env?.['GH_TOKEN'], undefined);
     assert.equal(options?.env?.['GITHUB_TOKEN'], undefined);
@@ -34,8 +34,8 @@ test('account lookup never changes global credentials', async (context) => {
   assert.equal(process.env['GH_TOKEN'], previous);
 });
 
-test('missing and malformed credentials fail before git is launched', async (context) => {
-  context.mock.method(nodeTools, 'run', async () => ({ stdout: 'token\ninjected', stderr: '' }));
+test('missing and malformed credentials fail before git is launched', async () => {
+  vi.spyOn(nodeTools, 'run').mockImplementation(async () => ({ stdout: 'token\ninjected', stderr: '' }));
   await assert.rejects(
     publishingGitEnvironment('/project', {
       ...DEFAULT_PUBLISH_CONFIG,
@@ -43,8 +43,8 @@ test('missing and malformed credentials fail before git is launched', async (con
     }),
     /invalid credential/,
   );
-  context.mock.restoreAll();
-  context.mock.method(nodeTools, 'run', async () => {
+  vi.restoreAllMocks();
+  vi.spyOn(nodeTools, 'run').mockImplementation(async () => {
     throw new Error('secret-value');
   });
   await assert.rejects(

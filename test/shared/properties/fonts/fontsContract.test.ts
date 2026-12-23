@@ -3,7 +3,7 @@
 // sides. Method: one known-good value per parser, then each known-bad shape (wrong type, out of range, too long,
 // path escapes, unknown codes) asserted to throw; the name helpers given typical and hostile names.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { parseFontInspectRequest, parseFontRevertRequest, parseFontSetupRequest } from '#dist/shared/properties/fonts/fontsContract.js';
 import { parseFontInspection, parseFontPlan, parseFontsResult, parseFontsState } from '#dist/shared/properties/fonts/fontsReplies.js';
 import { closestName, cssVariableFor, isBuiltInFamily, isCssVariable, isFamilyName, slugOf } from '#dist/shared/properties/fonts/fontNames.js';

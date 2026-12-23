@@ -11,7 +11,7 @@
 // panel produces on a switch (ScanState.settled false while blanked and while only
 // partly resolved). A MutationObserver records every distinct well state the DOM ever
 // holds, so a state that lasts a single render is caught.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

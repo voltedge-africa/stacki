@@ -14,7 +14,7 @@
 // that takes any name, and an instance checked against the tag its component
 // passes attributes to.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const binding = load('src/editor/attributesBinding.ts');

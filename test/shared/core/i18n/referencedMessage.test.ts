@@ -2,7 +2,7 @@
 // comes back out intact, while text without a valid reference is never mangled.
 // Method: round trip a reference with and without params, then feed each malformed tail (not JSON, wrong shape, bad key, oversized).
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { REFERENCE_SEPARATOR, referenceOfError, splitReferencedMessage, withReferencedMessage } from '#dist/shared/core/i18n/referencedMessage.js';
 
 test('a reference round trips behind the English sentence', () => {

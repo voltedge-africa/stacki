@@ -6,7 +6,7 @@
 // are checked over the whole tree, not over the files a case happens to expect. Paths are built with path.join so the
 // suite reads the same on Windows.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

@@ -5,7 +5,7 @@
 // the reported rule ids are compared exactly. The dependency record gets the
 // same treatment with small inputs.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { dependencyViolations, isExempt, layoutUniquenessViolations, testMirrorViolations, normalizePath, scanFile } from '../../../scripts/policy/scan.mts';
 
 function rules(file: string, text: string): readonly string[] {
@@ -58,7 +58,7 @@ test('test files open with a comment', () => {
 test('fixtures, corpora, and the lockfile are exempt', () => {
   assert.equal(isExempt('test/fixtures/round-trip/a.astro'), true);
   assert.equal(isExempt('test/corpus/a.md'), true);
-  assert.equal(isExempt('package-lock.json'), true);
+  assert.equal(isExempt('bun.lock'), true);
   assert.equal(isExempt('test/a.test.ts'), false);
 });
 
@@ -99,7 +99,7 @@ test('layout names: camelCase folders and modules, PascalCase components', () =>
     'src/features/style/embedEditor.css',
     'src/features/style/components/ClassPicker.css',
     'src/main.tsx',
-    'electron/content/workers/stubAstroContent.mjs',
+    'electron/content/workers/stubAstroContent.mts',
     'electron/terminal/nodePty.d.ts',
     'electron/tsconfig.preload.json',
     'scripts/policy/commitMessage.mts',
@@ -115,7 +115,7 @@ test('layout names: camelCase folders and modules, PascalCase components', () =>
     'src/features/content/contentSchema.types.ts',
     'src/features/props/Props_Panel.tsx',
     'src/features/props/PropsPanel.ts',
-    'electron/content/workers/stub-astro-content.mjs',
+    'electron/content/workers/stub-astro-content.mts',
     'electron/app/main.types.ts',
     'scripts/policy/sample-check.mts',
   ]) {

@@ -6,7 +6,7 @@
 // Method: build wire values as plain objects (what IPC delivers), mutate one
 // field at a time, and pin the error message.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   describeRejection,
   intentPayloadBytes,

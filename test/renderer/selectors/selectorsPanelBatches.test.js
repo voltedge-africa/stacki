@@ -9,7 +9,7 @@
 // below it) and reports the end marker as reached or not, exactly when it says. Nothing is drawn before
 // the marker is reported, and each report adds one batch, never more.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');

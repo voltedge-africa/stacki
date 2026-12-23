@@ -4,7 +4,7 @@
 // was asked: one make per key however often it is requested, at most THUMBNAIL_READS_MAX at once, the
 // newest request first, the queue bounded, a failure answered "direct", and the oldest copy's object
 // URL revoked when the cache passes its entry bound.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const thumbnails = require('../../helpers/rendererModule')('src/ui/assetThumbnails.ts');
 

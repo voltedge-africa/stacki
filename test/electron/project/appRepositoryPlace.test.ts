@@ -12,7 +12,7 @@
 // clock, and a temporary project with one app installed from a file whose lock
 // source is then switched to GitHub or the marketplace.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -163,7 +163,7 @@ function project(): string {
 
 test('an installed app’s place: its repository for GitHub and the marketplace, none for an upload', async (context) => {
   const root = project();
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const world = github({ 'octocat/heat-map': json({ private: true }), 'hubot/heat-map': json({ private: false }) });
   const index = parseMarketplaceIndex({
     version: 1,

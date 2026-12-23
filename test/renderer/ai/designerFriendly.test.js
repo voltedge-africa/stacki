@@ -10,7 +10,7 @@
 // wire path (a SendMessage call's `message` and `to`) through the real wire parser, the host's event
 // builder and the reducer, and the cards are bundled with esbuild and mounted in jsdom with views folded
 // by the real reducer, every card opened, and the whole DOM text read back.
-const test = require('node:test');
+import { afterEach, beforeEach, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -132,7 +132,7 @@ function assertNoJargon(container, label) {
   assert.ok(!HEX_ID.test(shown), `${label}: no id or hash in "${shown}"`);
 }
 
-test.beforeEach(async () => {
+beforeEach(async () => {
   window.avb = {
     aiAgents: async () => ({ trusted: true, agents: [], options: [] }),
     aiChats: async () => ({ chats: [], sections: [] }),
@@ -147,7 +147,7 @@ test.beforeEach(async () => {
   ui.resetAiStore();
   await ui.loadAiProject('/site');
 });
-test.afterEach(async () => {
+afterEach(async () => {
   for (const { root, container } of mounted.splice(0)) {
     await act(async () => root.unmount());
     container.remove();

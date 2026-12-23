@@ -9,7 +9,7 @@
 // handlers delegate to (electron/project/instructionFiles.ts), then drive the
 // watcher with a fake `fs.watch` that replays events.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -57,7 +57,7 @@ test('the listing holds the project Markdown and leaves out what nobody writes',
     'src/pages/index.astro': '---\n---\n',
     'notes.txt': 'not markdown\n',
   });
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.symlinkSync(path.join(root, 'docs'), path.join(root, 'linked-docs'));
   const listing = listInstructions(root);
   assert.deepEqual(
@@ -82,7 +82,7 @@ test('the listing holds the project Markdown and leaves out what nobody writes',
 
 test('an invalid settings file hides nothing rather than hiding the panel', (context) => {
   const root = project({ 'package.json': '{}', 'docs/a.md': '# A\n', '.stacki/instructions.json': '{"version":9}' });
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   assert.deepEqual(
     listInstructions(root).files.map((file) => file.path),
     ['docs/a.md'],
@@ -108,7 +108,7 @@ test('skill frontmatter: good, missing, malformed and incomplete', () => {
 
 test('a save is witnessed by its base: a stale one is refused and the disk is untouched', (context) => {
   const root = project({ 'package.json': '{}', 'AGENTS.md': 'one\r\n' });
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const written = writeInstruction(root, 'AGENTS.md', 'two\r\n', 'one\r\n');
   assert.deepEqual(written, { ok: true, value: { source: 'two\r\n' } });
   assert.equal(fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8'), 'two\r\n');
@@ -124,7 +124,7 @@ test('a save is witnessed by its base: a stale one is refused and the disk is un
 
 test('creating never overwrites; folders are made as needed', (context) => {
   const root = project({ 'package.json': '{}', 'AGENTS.md': 'keep\n' });
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const created = createInstruction(root, '.claude/skills/new-skill/SKILL.md', SKILL);
   assert.deepEqual(created, { ok: true, value: { source: SKILL } });
   const again = createInstruction(root, 'AGENTS.md', 'replaced\n');
@@ -139,7 +139,7 @@ test('creating never overwrites; folders are made as needed', (context) => {
 test('no path leads out of the project or into a folder the panel skips', (context) => {
   const outside = project({ 'secret.md': 'outside\n' });
   const root = project({ 'package.json': '{}', 'docs/a.md': '# A\n' });
-  context.after(() => {
+  context.onTestFinished(() => {
     fs.rmSync(root, { recursive: true, force: true });
     fs.rmSync(outside, { recursive: true, force: true });
   });
@@ -164,7 +164,7 @@ test('no path leads out of the project or into a folder the panel skips', (conte
 
 test('instructions of any size, number and depth are listed and read', (context) => {
   const root = project({ 'package.json': '{}' });
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const text = 'x'.repeat(3 * 1024 * 1024);
   fs.writeFileSync(path.join(root, 'big.md'), text);
   const read = readInstruction(root, 'big.md');

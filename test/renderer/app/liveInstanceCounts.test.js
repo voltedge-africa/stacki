@@ -9,7 +9,7 @@
 // reducer is driven through leave, stale scan and fresh scan; paths are built with both
 // separators to hold the Windows case; an 8,000-node tree pins the cost as linear by counting
 // the node reads (operations, not milliseconds) and holds it within a frame scaled to this machine.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule');
 const { parsePage } = require('#dist/electron/parse/astroParser.js');

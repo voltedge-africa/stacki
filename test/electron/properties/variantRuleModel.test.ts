@@ -12,7 +12,7 @@
 // parses, and each broken shape is refused.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { readVariantGroups } from '#dist/electron/properties/variantRuleModel.js';
 import { parseVariantGroups, parseVariantRuleEdit, variantGroupOf, variantOptionValue } from '#dist/shared/properties/variantRules.js';
 import type { VariantGroup } from '#dist/shared/properties/variantRules.js';

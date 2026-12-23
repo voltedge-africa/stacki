@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { AgentSetup, readClaudeStatus, readCodexStatus, STATUS_RETRY_DELAYS_MS, type SetupDeps } from '#dist/electron/handlers/ai/agentSetup.js';
 import { parseSetupState, type SetupState } from '#dist/shared/ipc/aiChat.js';
 import { waitFor, waitForSteady } from '../../../helpers/waitFor.js';
@@ -21,11 +21,12 @@ type Overrides = {
   readonly [Key in 'statusTimeoutMs' | 'statusRetryDelaysMs' | 'agentEnvironment' | 'signInCompleted' | 'spawnPipe' | 'spawnTerminal']?: SetupDeps[Key];
 };
 
-const posix = { skip: process.platform === 'win32' ? 'the fake CLIs are /bin/sh scripts' : false };
+// Skipped on Windows: the fake CLIs are /bin/sh scripts.
+const posix = { skip: process.platform === 'win32' };
 
-function fakeBin(context: { after: (run: () => void) => void }) {
+function fakeBin(context: { onTestFinished: (run: () => void) => void }) {
   const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-sign-in-status-'));
-  context.after(() => fs.rmSync(bin, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(bin, { recursive: true, force: true }));
   const calls = path.join(bin, 'calls');
   /** `body` is the script's own; every run first notes its arguments, so tries can be counted. */
   const cli = (name: string, body: string) => fs.writeFileSync(path.join(bin, name), `#!/bin/sh\necho "$*" >> '${calls}'\n${body}\n`, { mode: 0o755 });
@@ -42,7 +43,7 @@ function fakeBin(context: { after: (run: () => void) => void }) {
       statusRetryDelaysMs: [],
       ...extra,
     });
-    context.after(() => setup.stopAll());
+    context.onTestFinished(() => setup.stopAll());
     return setup;
   };
   return { bin, cli, runs, states, lines, make };

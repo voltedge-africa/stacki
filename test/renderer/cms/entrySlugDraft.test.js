@@ -3,7 +3,7 @@
 // a copy cannot keep its source's slug, and an existing item commits only a changed, valid slug.
 // Method: the pure decisions behind EntrySlugField and RemotePendingItem are fed templates
 // shaped like the pigeon project's stats collection, filled in and typed over step by step.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule');
 const { committable, copiedSlug, draftName, draftSlugBlock, draftSlugText, draftSlugToSave, FOLLOWS_NAME } = loadRenderer('src/features/cms/entrySlugDraft.ts');

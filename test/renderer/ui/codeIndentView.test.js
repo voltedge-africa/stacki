@@ -7,7 +7,7 @@
 // holding what a parser reads between the tags, compared byte for byte after
 // open, edit and undo. Keys run through CodeMirror's own keymap and commands on a
 // real state, which is what a key press reaches.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

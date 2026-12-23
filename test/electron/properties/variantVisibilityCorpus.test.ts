@@ -24,7 +24,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import ts from 'typescript';
 import { editVariantRules } from '#dist/electron/properties/variantRuleEdits.js';
 import { readVariantGroups } from '#dist/electron/properties/variantRuleModel.js';
@@ -344,7 +344,7 @@ test("Card's theme is written as the smallest edit, and an edit that changes not
   assert.equal(described.includes('/** Color theme of element and its children. */\n  theme?: "inherit"'), false);
 });
 
-test('the corpus: every prop of every union reads per option as TypeScript holds it', (context) => {
+test('the corpus: every prop of every union reads per option as TypeScript holds it', () => {
   const files = corpusFiles();
   assert.ok(files.length > 30, 'the fixtures hold the Lumos starter at least');
   const references = referencePrograms(files);
@@ -357,10 +357,10 @@ test('the corpus: every prop of every union reads per option as TypeScript holds
       mismatches.push(...popoverMismatches(file, constituents), ...instanceMismatches(file, constituents));
     }
   }
-  context.diagnostic(`files ${files.length}, with a resolved Props ${checked}, mismatches ${mismatches.length}`);
+  console.log(`files ${files.length}, with a resolved Props ${checked}, mismatches ${mismatches.length}`);
   assert.ok(references.has(CARD_PATH), "Card's Props resolves in the reference program");
   for (const mismatch of mismatches) {
-    context.diagnostic(
+    console.log(
       `${mismatch.reader} ${mismatch.file} ${mismatch.controller}=${mismatch.option} ${mismatch.prop}: ${mismatch.computed} vs ${mismatch.reference.join(',')}`,
     );
   }

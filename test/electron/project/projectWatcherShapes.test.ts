@@ -8,7 +8,7 @@
 // Method: `watchProject` runs with an injected `watch` that records what it was asked to watch
 // and can throw on creation or emit `error` afterwards, over generated projects in a temporary folder.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { EventEmitter } from 'node:events';
 import * as path from 'node:path';
 import type * as fs from 'node:fs';
@@ -26,7 +26,7 @@ class FakeWatcher extends EventEmitter {
 function watching(root: string, failures: Readonly<Record<string, string>> = {}) {
   const asked: string[] = [];
   const watchers: FakeWatcher[] = [];
-  // eslint-disable-next-line no-restricted-syntax -- the fake watcher stands in for fs.watch's overloaded signature.
+  // eslint-disable-next-line stacki/no-restricted-syntax -- the fake watcher stands in for fs.watch's overloaded signature.
   const watch = ((directory: string) => {
     asked.push(path.relative(root, directory).split(path.sep).join('/'));
     const code = failures[path.relative(root, directory)];
@@ -52,18 +52,18 @@ function watching(root: string, failures: Readonly<Record<string, string>> = {})
 
 test('src, public and the folder settings are watched', (context) => {
   const built = buildProject({ 'package.json': '{}', 'src/pages/index.astro': '', 'public/a.png': '', '.stacki/folders.json': '{}' });
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   const { handle, asked } = watching(built.root);
-  context.after(() => handle.close());
+  context.onTestFinished(() => handle.close());
   assert.deepEqual(asked.filter((entry) => !entry.startsWith('.stacki/apps')).slice(0, 3), ['src', 'public', '.stacki']);
   assert.deepEqual(handle.degraded, []);
 });
 
 test('a folder that cannot be watched is reported and the others are still watched', (context) => {
   const built = buildProject({ 'package.json': '{}', 'src/pages/index.astro': '', 'public/a.png': '' });
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   const { handle, asked } = watching(built.root, { src: 'ENOSPC' });
-  context.after(() => handle.close());
+  context.onTestFinished(() => handle.close());
   assert.ok(asked.includes('public'), 'public is still watched');
   assert.deepEqual(
     handle.degraded.map((entry) => [path.relative(built.root, entry.directory), entry.code]),
@@ -73,9 +73,9 @@ test('a folder that cannot be watched is reported and the others are still watch
 
 test('a watcher that errors while running is closed and the error is absorbed', (context) => {
   const built = buildProject({ 'package.json': '{}', 'src/pages/index.astro': '' });
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   const { handle, watchers } = watching(built.root);
-  context.after(() => handle.close());
+  context.onTestFinished(() => handle.close());
   const first = watchers[0];
   assert.ok(first !== undefined);
   assert.doesNotThrow(() => first.emit('error', Object.assign(new Error('gone'), { code: 'EPERM' })));
@@ -88,9 +88,9 @@ test('a watcher that errors while running is closed and the error is absorbed', 
 
 test('a project with no src folder opens with nothing to watch there', (context) => {
   const built = buildProject({ 'package.json': '{}' });
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   const { handle } = watching(built.root, { src: 'ENOENT' });
-  context.after(() => handle.close());
+  context.onTestFinished(() => handle.close());
   assert.deepEqual(
     handle.degraded.map((entry) => entry.code),
     ['ENOENT'],
@@ -99,9 +99,9 @@ test('a project with no src folder opens with nothing to watch there', (context)
 
 test('a literal srcDir in astro.config is the folder that is watched', (context) => {
   const built = buildProject({ 'package.json': '{}', 'astro.config.mjs': "export default { srcDir: './website' };", 'website/pages/index.astro': '' });
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   const { handle, asked } = watching(built.root);
-  context.after(() => handle.close());
+  context.onTestFinished(() => handle.close());
   assert.equal(asked[0], 'website');
 });
 
@@ -110,7 +110,7 @@ function listening(root: string, selfWrites: ReadonlySet<string> = new Set()) {
   // A folder can be watched twice (`.stacki` for its settings and for its apps): every listener hears the event.
   const listeners = new Map<string, ((event: string, filename: string) => void)[]>();
   const sent: { readonly channel: string; readonly payload: unknown }[] = [];
-  // eslint-disable-next-line no-restricted-syntax -- the fake watcher stands in for fs.watch's overloaded signature.
+  // eslint-disable-next-line stacki/no-restricted-syntax -- the fake watcher stands in for fs.watch's overloaded signature.
   const watch = ((directory: string, _options: unknown, listener: (event: string, filename: string) => void) => {
     const folder = path.relative(root, directory).split(path.sep).join('/');
     listeners.set(folder, [...(listeners.get(folder) ?? []), listener]);
@@ -148,9 +148,9 @@ function listening(root: string, selfWrites: ReadonlySet<string> = new Set()) {
 
 test('a lint config at the root edited outside Stacki is announced by name; other root files are not', async (context) => {
   const built = buildProject({ 'package.json': '{}', 'src/pages/index.astro': '', 'eslint.config.mjs': 'export default [];' });
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   const { handle, fire, sent, announced } = listening(built.root);
-  context.after(() => handle.close());
+  context.onTestFinished(() => handle.close());
   fire('', 'README.md');
   fire('', 'astro.config.mjs');
   fire('', 'eslint.config.mjs');
@@ -161,9 +161,9 @@ test('a lint config at the root edited outside Stacki is announced by name; othe
 
 test('the app\u2019s own write of a lint config is not announced again', async (context) => {
   const built = buildProject({ 'package.json': '{}', 'src/pages/index.astro': '' });
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   const { handle, fire, announced } = listening(built.root, new Set(['stylelint.stacki.json']));
-  context.after(() => handle.close());
+  context.onTestFinished(() => handle.close());
   fire('', 'stylelint.stacki.json');
   fire('', 'package.json');
   assert.deepEqual(await announced(), ['package.json']);
@@ -171,13 +171,13 @@ test('the app\u2019s own write of a lint config is not announced again', async (
 
 test('.stacki/audits.json edited outside Stacki is announced by name; the app\u2019s own save is not', async (context) => {
   const built = buildProject({ 'package.json': '{}', 'src/pages/index.astro': '', '.stacki/audits.json': '{}' });
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   const outside = listening(built.root);
-  context.after(() => outside.handle.close());
+  context.onTestFinished(() => outside.handle.close());
   outside.fire('.stacki', 'audits.json');
   assert.deepEqual(await outside.announced(), ['.stacki/audits.json']);
   const own = listening(built.root, new Set(['.stacki/audits.json']));
-  context.after(() => own.handle.close());
+  context.onTestFinished(() => own.handle.close());
   own.fire('.stacki', 'audits.json');
   own.fire('', 'eslint.config.js');
   assert.deepEqual(await own.announced(), ['eslint.config.js'], 'only the outside edit is announced');

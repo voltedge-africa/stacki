@@ -4,7 +4,7 @@
 // form did not change, byte for byte.
 // Method: the schema editor runs on configs written here, every result is read back through the same reader the
 // panel uses, and the text is compared with what a person would have written by hand.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { editCollectionSchema, readCollectionSchema } = require('#dist/electron/content/astroSchemaEdit.js');
 const { astroSchemaFields } = require('#dist/electron/content/astroRemoteSchema.js');

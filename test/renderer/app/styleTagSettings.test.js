@@ -15,7 +15,7 @@
 // clock the test ticks, and everything else is waited for on the state it produces (waitFor), so a slow runner changes no outcome.
 const fs = require('fs');
 const path = require('path');
-const test = require('node:test');
+import { test, vi } from 'vite-plus/test';
 const { mock } = test;
 const assert = require('node:assert/strict');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
@@ -34,12 +34,12 @@ const drain = async () => {
 // Runs `action` (the person's edits) with the clock mocked, fires the save debounce it started, then lets the write finish. Why a mocked
 // clock: the debounce is a product timer, so the test ticks it instead of sleeping past it, and a "nothing was saved" check needs no guess.
 const editAndSave = async (action) => {
-  mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   try {
     action();
-    mock.timers.tick(SAVE_DELAY_MS);
+    vi.advanceTimersByTime(SAVE_DELAY_MS);
   } finally {
-    mock.timers.reset();
+    vi.useRealTimers();
   }
   await drain();
 };
@@ -177,7 +177,7 @@ const PAGE_TAG = { version: 2, attributes: 'is:global' };
 
 test('a project without the section shows <style is:global> in both scopes, and reading writes nothing', async (context) => {
   const view = await mount({ source: JSON.stringify({ version: 1, keep: ['is-*'] }) });
-  context.after(view.unmount);
+  context.onTestFinished(view.unmount);
   assert.equal(shown(view.container, 'page'), '<style is:global>\n</style>');
   assert.equal(shown(view.container, 'component'), '<style is:global>\n</style>');
   assert.deepEqual(view.writes, []);
@@ -194,7 +194,7 @@ test('a project without the section shows <style is:global> in both scopes, and 
 
 test('the older single template is shown in both scopes, as it was chosen', async (context) => {
   const view = await mount({ source: JSON.stringify({ version: 1, keep: [], newStyleTag: { version: 1, isGlobal: false, content: '@layer a {}' } }) });
-  context.after(view.unmount);
+  context.onTestFinished(view.unmount);
   assert.equal(shown(view.container, 'page'), '<style>\n@layer a {}\n</style>');
   assert.equal(shown(view.container, 'component'), '<style>\n@layer a {}\n</style>');
   assert.deepEqual(view.writes, [], 'migrating on read writes nothing');
@@ -202,7 +202,7 @@ test('the older single template is shown in both scopes, as it was chosen', asyn
 
 test('content typed between the tags saves into its scope only, keeping the rest of the file', async (context) => {
   const view = await mount({ source: JSON.stringify({ version: 1, keep: ['is-*'], lockedStylesheets: ['src/styles/vendor/'] }) });
-  context.after(view.unmount);
+  context.onTestFinished(view.unmount);
   const at = shown(view.container, 'component').indexOf('</style>');
   await editAndSave(() => type(view.container, at, at, '@layer components {\n}\n', 'input.type', 'component'));
   await writesReach(view, 1);
@@ -224,7 +224,7 @@ test('content typed between the tags saves into its scope only, keeping the rest
 
 test('attributes are edited on the opening tag; ones that do not parse turn the block red and are not saved', async (context) => {
   const view = await mount({ source: JSON.stringify({ version: 1, keep: [] }) });
-  context.after(view.unmount);
+  context.onTestFinished(view.unmount);
   const end = shown(view.container).indexOf('>');
   await editAndSave(() => type(view.container, end, end, ' lang=scss'));
   const editor = sectionOf(view.container, 'page').querySelector('.style-tags-editor');
@@ -253,7 +253,7 @@ test('attributes are edited on the opening tag; ones that do not parse turn the 
 
 test('the tag stays a style tag: its delimiters cannot be typed over, deleted or renamed', async (context) => {
   const view = await mount({ source: JSON.stringify({ version: 1, keep: [] }) });
-  context.after(view.unmount);
+  context.onTestFinished(view.unmount);
   const before = shown(view.container);
   const close = before.indexOf('</style>');
   const end = before.indexOf('>');
@@ -280,7 +280,7 @@ test('the tag stays a style tag: its delimiters cannot be typed over, deleted or
 
 test('a whole style tag pasted into the content becomes its content', async (context) => {
   const view = await mount({ source: JSON.stringify({ version: 1, keep: [] }) });
-  context.after(view.unmount);
+  context.onTestFinished(view.unmount);
   const close = shown(view.container).indexOf('</style>');
   await editAndSave(() => type(view.container, close, close, '<style lang="scss">\n@layer base {}\n</style>', 'input.paste'));
   assert.equal(shown(view.container), '<style is:global>\n@layer base {}</style>');
@@ -290,7 +290,7 @@ test('a whole style tag pasted into the content becomes its content', async (con
 
 test('the dropdown lists the style tag first, then the project stylesheets by path, and a pick is saved for its scope', async (context) => {
   const view = await mount({ source: JSON.stringify({ version: 1, keep: [] }) });
-  context.after(view.unmount);
+  context.onTestFinished(view.unmount);
   sectionOf(view.container, 'component').querySelector('.dd-trigger').click();
   await openRows();
   assert.deepEqual(
@@ -317,7 +317,7 @@ test('a chosen stylesheet that is not in the project warns once as a toast, keep
     newStyleLocations: { version: 1, page: { use: 'file', file: 'src/styles/gone.css', tag: PAGE_TAG }, component: { use: 'tag', tag: PAGE_TAG } },
   });
   const view = await mount({ source });
-  context.after(view.unmount);
+  context.onTestFinished(view.unmount);
   assert.match(toastMessages(), /src\/styles\/gone\.css was not found/, 'the warning is a toast');
   assert.equal(globalThis.stackiCapturedToasts.length, 1, 'only the scope with the missing file warns');
   assert.equal(view.container.querySelector('.style-tags-chip') ?? undefined, undefined, 'and no chip is added to the page');
@@ -331,12 +331,12 @@ test('a chosen stylesheet that is not in the project warns once as a toast, keep
 
 test('a role that may not edit sees everything read-only, and a failed write is a toast', async (context) => {
   const readOnly = await mount({ source: JSON.stringify({ version: 1, keep: [] }), editable: false });
-  context.after(readOnly.unmount);
+  context.onTestFinished(readOnly.unmount);
   assert.ok(readOnly.container.querySelector('.style-tags-editor').hasAttribute('data-readonly'));
   assert.ok(sectionOf(readOnly.container, 'page').querySelector('.dd-trigger').disabled);
   readOnly.unmount();
   const failing = await mount({ source: JSON.stringify({ version: 1, keep: [] }), failWrite: true });
-  context.after(failing.unmount);
+  context.onTestFinished(failing.unmount);
   const at = shown(failing.container).indexOf('</style>');
   await editAndSave(() => type(failing.container, at, at, '@layer a {}\n'));
   const said = await waitFor({
@@ -350,7 +350,7 @@ test('a role that may not edit sees everything read-only, and a failed write is 
 
 test('every row and the closed trigger carry an icon; a short list has no search', async (context) => {
   const view = await mount({ source: JSON.stringify({ version: 1, keep: [] }) });
-  context.after(view.unmount);
+  context.onTestFinished(view.unmount);
   const trigger = sectionOf(view.container, 'page').querySelector('.dd-trigger');
   assert.ok(trigger.querySelector('.dd-icon svg'), 'the closed dropdown shows the icon of its value');
   trigger.click();
@@ -374,7 +374,7 @@ test('a long list is searchable: substring, any case, accents ignored, and an em
     'src/styles/Print.css',
   ];
   const view = await mount({ source: JSON.stringify({ version: 1, keep: [] }), stylesheets });
-  context.after(view.unmount);
+  context.onTestFinished(view.unmount);
   sectionOf(view.container, 'page').querySelector('.dd-trigger').click();
   await openRows();
   const search = document.querySelector('.dd-search');

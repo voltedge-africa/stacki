@@ -4,7 +4,7 @@
 // shapes (quotes, CRLF, tabs, aliases, spreads, computed entries, experimental lists) read and appended to,
 // each result compared with the expected text or proved unchanged outside the inserted span.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { readConfigTree } from '#dist/electron/project/astroConfig/configAst.js';
 import { appendFont, readConfigFonts, type FontEntry } from '#dist/electron/project/astroConfig/configFonts.js';
 

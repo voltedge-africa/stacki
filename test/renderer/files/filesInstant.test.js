@@ -7,7 +7,7 @@
 // Method: the real panel and keeper, bundled with esbuild and mounted in jsdom over a fake `window.avb` whose replies
 // go through the real boundary parsers. A first frame is the DOM of the first commit, read in a layout effect, before
 // any passive effect or reply can change it. Node's mock timers stand in for the unanswered read's time limit.
-const test = require('node:test');
+import { beforeAll, test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -71,7 +71,7 @@ const { createRoot } = require('react-dom/client');
 const create = React.createElement;
 
 let modules;
-test.before(async () => {
+beforeAll(async () => {
   const outfile = repoPath('node_modules/.stacki-test/files-instant.cjs');
   fs.mkdirSync(path.dirname(outfile), { recursive: true });
   await esbuild.build({
@@ -212,7 +212,7 @@ test('the tree stays current while the panel is closed, and a folder opened agai
 test('another project starts on its own tree, never the last one', async (context) => {
   reset();
   // The read below is never answered; its time limit must not hold the process.
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const app = mountApp('/projects/three');
   main.answer = 'never';
   const first = app.open();
@@ -244,12 +244,12 @@ test('a rejected listing ends the placeholders with one toast and a Refresh that
 test('a listing that is never answered stops waiting at its time limit', async (context) => {
   reset();
   main.answer = 'never';
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const app = mountApp('/projects/silent');
   app.open();
-  act(() => context.mock.timers.tick(modules.FILES_READ_TIMEOUT_MS - 1));
+  act(() => vi.advanceTimersByTime(modules.FILES_READ_TIMEOUT_MS - 1));
   assert.equal(snapshot(app.host).skeleton, true);
-  act(() => context.mock.timers.tick(1));
+  act(() => vi.advanceTimersByTime(1));
   assert.deepEqual(snapshot(app.host), { rows: [], skeleton: false, retry: true });
   assert.equal(app.toasts.length, 1);
   main.answer = 'ok';

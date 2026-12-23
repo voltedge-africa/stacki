@@ -1,13 +1,13 @@
 // Goal: hovering the text inside a Heading instance draws exactly ONE name tag for the text, the same "text" tag a click draws,
 // never two tags printed over each other ("text" and "heading" garbled into one chip). The Heading's own green tag stays on the
 // instance outline. Moving the pointer Heading root -> its text -> outside leaves no stale tag at any step.
-//   node test/renderer/preview/hoverTagsOnce.test.js
+//   vp test run test/renderer/preview/hoverTagsOnce.test.js
 // Method, two layers. (1) The real overlays are rendered to static markup (react-dom/server) for each pointer state, and the
 // tags are counted with their labels. (2) Under the Electron binary the real PreviewOverlays and styles.css are bundled into a
 // page, each state is rendered in Chromium, and every drawn tag's label and box is read: no two visible tags overlap, the
 // hover state of the text has the same tags as its click state, and the outside state has none. The cause was a text mark's
 // own tag drawn beside the text node outline's tag at the same corner; only the selection's tag had been kept clear of it.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

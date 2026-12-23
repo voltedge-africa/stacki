@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { fileURLToPath } from 'node:url';
 import { COMPILER_EXIT_MESSAGE, containCompilerExits, isCompilerExit } from '#dist/electron/lib/codeIntel/compilerTrap.js';
 

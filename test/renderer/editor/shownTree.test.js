@@ -4,7 +4,7 @@
 // Method: real parses of a page and of the same page with text added before it (every offset moves), compared; then
 // each kind of shown difference (a value, an attribute order, a child, an import) must count as a change. A page of a
 // few thousand nodes is compared too, to show the walk holds any size.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { parsePage } = require('#dist/electron/parse/astroParser.js');
 const load = require('../../helpers/rendererModule');

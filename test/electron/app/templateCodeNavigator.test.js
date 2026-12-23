@@ -4,11 +4,11 @@
 // template calls after a condition is a Code block: its own Code row, then the markup it returns, which a click on
 // the canvas selects (row and Code panel line) without writing anything. Screenshots of the selected rows are kept
 // for review (their absolute paths are printed).
-//   node test/electron/app/templateCodeNavigator.test.js     (STACKI_TEMPLATE_CODE_SHOT=<file.png> names the shot)
+//   vp test run test/electron/app/templateCodeNavigator.test.js     (STACKI_TEMPLATE_CODE_SHOT=<file.png> names the shot)
 // Method: one launch of the built app (Playwright from studio/node_modules, mock keychain, temporary user data, hidden
 // window, stand-in claude and codex commands on PATH) on a temporary copy of test/fixtures/template-code that borrows
 // Studio's Astro, the way canvasSelectionApp.js opens its fixture. Real mouse input; every wait is for a stated state.
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -55,7 +55,7 @@ function writeProject(root) {
 
 const missing = missingRequirement();
 
-test('the Navigator Code row selects a loop’s code in the real app', { skip: missing ?? false, timeout: 240_000 }, async (context) => {
+test('the Navigator Code row selects a loop’s code in the real app', { skip: Boolean(missing ?? false), timeout: 240_000 }, async (context) => {
   const { _electron: electron } = require(repoPath('studio/node_modules/playwright'));
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-template-code-')));
   const { project, bin } = writeProject(root);
@@ -73,7 +73,7 @@ test('the Navigator Code row selects a loop’s code in the real app', { skip: m
     ],
     env: environment,
   });
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await app.close();
     fs.rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   });
@@ -120,7 +120,7 @@ test('the Navigator Code row selects a loop’s code in the real app', { skip: m
 
   const shot = process.env.STACKI_TEMPLATE_CODE_SHOT ?? path.join(os.tmpdir(), 'stacki-template-code-row.png');
   await window.screenshot({ path: shot });
-  context.diagnostic(`screenshot: ${shot}`);
+  console.log(`screenshot: ${shot}`);
 
   // Edit code: the Code panel, on the declarations' lines of the file.
   await panel.locator('button.primary').click();
@@ -131,7 +131,7 @@ test('the Navigator Code row selects a loop’s code in the real app', { skip: m
   assert.equal(await lines.textContent(), `L${first}–${first + 1}`);
   const codeShot = shot.replace(/\.png$/, '-code-panel.png');
   await window.screenshot({ path: codeShot });
-  context.diagnostic(`screenshot: ${codeShot}`);
+  console.log(`screenshot: ${codeShot}`);
 
   // The canvas still selects the loop's markup: a click on the link moves the Code panel to the link's line.
   const linkLine = source.slice(0, source.indexOf('<a class="faq-link"')).split('\n').length;
@@ -153,7 +153,7 @@ test('the Navigator Code row selects a loop’s code in the real app', { skip: m
   });
   const countShot = shot.replace(/\.png$/, '-function-markup.png');
   await window.screenshot({ path: countShot });
-  context.diagnostic(`screenshot: ${countShot}`);
+  console.log(`screenshot: ${countShot}`);
   // Its Code row selects the function's code: the Settings tab shows it, the Code panel its line.
   await functionRow.click();
   await waitFor({ what: 'the function’s Code row is selected', read: () => functionRow.getAttribute('class'), until: (name) => / selected/.test(name ?? '') });
@@ -163,6 +163,6 @@ test('the Navigator Code row selects a loop’s code in the real app', { skip: m
   assert.equal(await panel.locator('.template-code-names code').textContent(), 'count');
   const functionShot = shot.replace(/\.png$/, '-function-code.png');
   await window.screenshot({ path: functionShot });
-  context.diagnostic(`screenshot: ${functionShot}`);
+  console.log(`screenshot: ${functionShot}`);
   assert.equal(fs.readFileSync(path.join(project, 'src/pages/index.astro'), 'utf8'), source, 'selecting writes nothing');
 });

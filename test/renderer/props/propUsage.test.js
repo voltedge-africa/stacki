@@ -8,7 +8,7 @@
 // markup, a property of another value, a comment, and a style block that
 // cannot see frontmatter values.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const { unusedProps } = load('src/editor/propUsage.ts');

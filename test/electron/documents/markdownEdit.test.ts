@@ -16,7 +16,7 @@ import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import type { Edit, NodeRef } from '#dist/shared/engine/editRequest.js';
 import { parsePageNode, type PageModel, type PageNode } from '#dist/shared/page/pageNode.js';
 import { parsePageDiskRead, parsePageEditResult, type PageDiskRead } from '#dist/shared/ipc/pageSave.js';
@@ -139,7 +139,7 @@ function withValue(node: PageNode, value: string): PageNode {
 
 test('typed text and a heading level change their own bytes', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const opened = await open(harness, 'post.md', POST);
   const typed = withValue(nodeAt(opened.page, [1, 0]), 'Some *text* there.\nSecond line.');
   const target = refAt(opened.page, [1, 0]);
@@ -155,7 +155,7 @@ test('typed text and a heading level change their own bytes', async (context) =>
 
 test('a line typed in a quote keeps the quote; an item gets its marker', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const opened = await open(harness, 'post.md', POST);
   const quoted = withValue(nodeAt(opened.page, [3, 0, 0]), 'quote line\nmore\nand more');
   const expected = POST.replace('> more\n', '> more\n> and more\n');
@@ -173,7 +173,7 @@ test('a line typed in a quote keeps the quote; an item gets its marker', async (
 
 test('an image, a fence and a list write their attributes in Markdown', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const set = (target: NodeRef, name: string, value: string): Edit => ({
     tag: 'set-attribute',
     target,
@@ -207,7 +207,7 @@ test('an image, a fence and a list write their attributes in Markdown', async (c
 
 test('blocks and items are added, removed and moved ' + 'as Markdown separates them', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   let opened = await open(harness, 'post.md', POST);
   const intro: Edit = {
     tag: 'insert-node',
@@ -248,7 +248,7 @@ test('blocks and items are added, removed and moved ' + 'as Markdown separates t
 
 test('the YAML frontmatter changes its slot, or is created at the top', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   let opened = await open(harness, 'post.md', POST);
   const model = (read: PageDiskRead, yaml: string): PageModel => {
     assert.ok(read.editable);
@@ -264,7 +264,7 @@ test('the YAML frontmatter changes its slot, or is created at the top', async (c
 
 test('a CRLF page stays CRLF; MDX props are markup; the inverse undoes', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const crlf = POST.replace(/\n/g, '\r\n');
   let opened = await open(harness, 'crlf.md', crlf);
   const typed = withValue(nodeAt(opened.page, [1, 0]), 'Some *text* here.\nSecond line.\nThird.');
@@ -295,7 +295,7 @@ test('a CRLF page stays CRLF; MDX props are markup; the inverse undoes', async (
 
 test('an edit authored before an outside change elsewhere is mapped', async (context) => {
   const harness = fixture();
-  context.after(harness.dispose);
+  context.onTestFinished(harness.dispose);
   const opened = await open(harness, 'post.md', POST);
   const outside = POST.replace('const x = 1;', 'const x = 2;');
   fs.writeFileSync(opened.file, outside);

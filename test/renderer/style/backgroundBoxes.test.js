@@ -7,7 +7,7 @@
 // the recorded writes. The negative space: no box keywords writes no box
 // longhand, a longhand the rule already declares beside the shorthand is left
 // alone, and a variable that is a color stays the color.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const esbuild = require('esbuild');

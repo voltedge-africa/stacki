@@ -8,7 +8,7 @@
 // fixture and compares whole strings or the untouched slices before and after the change; refusal
 // tests also check that a secret placed in the broken file never appears in the problem.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { CODEX_TOML_LIMITS, changeCodexToml, codexServerEntries, scanCodexToml, type CodexChange, type CodexProblem } from '#dist/shared/properties/mcpToml.js';
 import type { McpServerConfig } from '#dist/shared/properties/mcpConfig.js';
 

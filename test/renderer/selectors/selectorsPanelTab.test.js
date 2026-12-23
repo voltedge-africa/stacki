@@ -6,7 +6,7 @@
 // main-process check as selectorsPanel.test.js is, with a real jsdom local storage. A mutation
 // observer records every tab that is selected in any frame, so a flash of another tab is a failure.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');

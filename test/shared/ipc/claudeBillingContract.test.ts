@@ -5,7 +5,7 @@
 // registrar runs), then the replies the renderer reads, including shapes a mismatched build might send. Every key
 // here is made up.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   BILLING_ACKNOWLEDGEMENT,
   CLAUDE_BILLING_FAILURES,

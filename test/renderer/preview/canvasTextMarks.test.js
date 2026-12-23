@@ -3,7 +3,7 @@
 // it or else for its class — the way the app names an element under the pointer.
 // Method: a JSDOM page tagged like a rendered slider and button, boxes stubbed per element,
 // animation frames run at once, and the frame's messages to the app collected and checked.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');

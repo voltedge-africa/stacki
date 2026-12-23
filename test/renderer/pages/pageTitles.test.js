@@ -1,7 +1,7 @@
 // Goal: displayed page names follow titles while Home and route identities remain stable.
 // Methodology: exercise the panel label helper and live-scan updates, including clearing
 // a title, nested index pages, unchanged labels and a page removed during an edit.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const { buildPageTree } = load('src/features/pages/pageTree.ts');

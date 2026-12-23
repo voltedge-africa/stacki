@@ -11,7 +11,7 @@ import type * as http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { createTestSafeFetch, TEST_SEAMS_VARIABLE } from '#dist/electron/lib/safeFetch/safeFetchTesting.js';
 import { createOnlineFonts } from '#dist/electron/project/fonts/fontOnline.js';
 import { inProcessFontReader } from '#dist/electron/project/fonts/fontReader.js';
@@ -36,14 +36,14 @@ const PUBLIC = '93.184.216.34';
 
 type Handler = (request: http.IncomingMessage, response: http.ServerResponse) => void;
 
-async function fontsource(context: { after: (run: () => Promise<void>) => void }, handler: Handler) {
+async function fontsource(context: { onTestFinished: (run: () => Promise<void>) => void }, handler: Handler) {
   const requests: { readonly host: string; readonly url: string; readonly cookie: string | undefined }[] = [];
   const server = https.createServer({ cert: CERTIFICATES.leafCertificate, key: CERTIFICATES.leafKey }, (request, response) => {
     requests.push({ host: request.headers.host ?? '', url: request.url ?? '', cookie: request.headers.cookie });
     handler(request, response);
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  context.after(
+  context.onTestFinished(
     () =>
       new Promise<void>((resolve) => {
         server.closeAllConnections();

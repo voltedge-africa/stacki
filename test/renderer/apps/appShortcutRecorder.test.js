@@ -15,7 +15,7 @@
 // mounted in JSDOM over the real command store and driven with key events,
 // reading the DOM and the stored rebinds after each step. JSDOM's navigator names
 // no Mac, so Mod is Ctrl here; the Mac branch is covered through recorderStep.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

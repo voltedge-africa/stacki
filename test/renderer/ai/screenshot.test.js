@@ -8,7 +8,7 @@
 // enlarge in a lightbox and remove; the region selector cancels on Escape and takes a drag.
 // Method: bundle the real modules with esbuild, run them in jsdom against a fake preload (window.avb) and a
 // fake screenshot source, and drive the region selector with pointer events. No window is opened.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

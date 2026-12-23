@@ -5,7 +5,7 @@
 // Methodology: speedFactorFor is pure and gets each side of the clamp; measureSpeedFactor runs with
 // a fake clock that makes every run take a chosen time; lagMsBound runs once with the override set.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { calibrationWorkload, LAG_LIMITS, lagMsBound, measureSpeedFactor, speedFactorFor } from '../../helpers/scaleFixtures.ts';
 
 test('the factor is the calibration time over the reference, clamped to [1, 4]', () => {

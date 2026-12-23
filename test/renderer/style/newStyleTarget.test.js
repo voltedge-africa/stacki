@@ -5,7 +5,7 @@
 // Method: a table over tags (none, one, several, define:vars, scoped before global), the preferred
 // scope and whether the file can hold a tag; then real postcss regions written through
 // createRuleAtRoot with and without a layer wrapper, comparing the exact bytes.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const target = require('../../helpers/rendererModule')('src/features/style/model/newStyleTarget.ts');
 const css = require('../../helpers/rendererModule')('src/features/style/model/css.ts');

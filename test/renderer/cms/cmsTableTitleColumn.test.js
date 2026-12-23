@@ -6,7 +6,7 @@
 // sources and Astro content collections), localTitleColumn (data files) and shownColumns, which lays the columns
 // out. Each case reads the column keys a person would see, and the negative space: a choice, an image path or
 // formatted text named `name` is not a title, and a collection with no name field still leads with Name.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

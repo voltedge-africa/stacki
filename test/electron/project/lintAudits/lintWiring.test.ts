@@ -3,7 +3,7 @@
 // does not recognize is `manual` and carries no rewritten text. Stylelint's data configs get one `extends` entry.
 // Methodology: config texts in each common shape through codeWiring / stylelintDataWiring, comparing whole outputs.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { codeWiring, stylelintDataWiring } from '#dist/electron/project/lintAudits/lintWiring.js';
 
 test('ESLint flat config: an import after the last import, and the spread last in the exported list', () => {

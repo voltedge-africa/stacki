@@ -4,7 +4,7 @@
 // Method: run the real planner over small servers and compare the rewritten server and the secret list;
 // then crowd the name space and the bounds.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { type McpServerConfig } from '#dist/shared/properties/mcpConfig.js';
 import { moveLiteralsToSecrets, secretNameFor } from '#dist/shared/properties/mcpSecrets.js';
 

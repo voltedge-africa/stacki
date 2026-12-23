@@ -5,7 +5,7 @@
 // richFormat functions the panel uses (span and code; JSDOM has no editing commands, so bold and
 // the other execCommand presses are left to the panel's own use). The selection parser is fed
 // known-good and each known-bad shape.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');

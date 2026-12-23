@@ -8,7 +8,7 @@
 // bridge's own `changedKeepList` (the parser re-checks every bound) and pin
 // the resulting file contents.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const loadRenderer = require('../../helpers/rendererModule.js');
 
 const { unlockOneChange, lockSheetChange, unlockSheetChange } = loadRenderer('src/features/selectors/lockChanges.ts');

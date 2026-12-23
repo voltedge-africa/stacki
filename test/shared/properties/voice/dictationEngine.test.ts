@@ -6,7 +6,7 @@
 // Methodology: drive reduceEngine with every event from every state that matters, plus the pure
 // helpers over boundary values (short windows, zero cores, an isolated and a shared window).
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   ENGINE_NOT_INSTALLED,
   canListen,

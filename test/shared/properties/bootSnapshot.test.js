@@ -4,7 +4,7 @@
 // or count, unknown version, malformed scan, unknown branch) is driven through the parser and must fail; the file
 // bounds, the project cap and the oversize-scan fallback are exercised at their edges. No clock or disk involved.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const {
   BOOT_LIMITS,
   BOOT_SNAPSHOT_VERSION,

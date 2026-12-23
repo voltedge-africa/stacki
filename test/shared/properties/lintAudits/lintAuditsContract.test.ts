@@ -3,7 +3,7 @@
 // Methodology: the request parsers through `parseIpcPayload` (the IPC inventory main uses), the reply parsers directly,
 // with one valid sample per shape and each field corrupted in turn.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { parseIpcPayload } from '#dist/shared/ipc/ipcPayloads.js';
 import {
   parseLintApplied,

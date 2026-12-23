@@ -1,7 +1,7 @@
 // Goal: publishing actions disable independently, explain why, and recover after new edits.
 // Method: render the real split button with destination states and exercise its DOM controls, also as the single
 // Send for review button a role with only `publish:review` gets.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -68,7 +68,7 @@ function fixture(context, config = DEFAULT_PUBLISH_CONFIG) {
   const root = createRoot(document.getElementById('root'));
   const published = [];
   let settingsClosed = 0;
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     dom.window.close();
   });

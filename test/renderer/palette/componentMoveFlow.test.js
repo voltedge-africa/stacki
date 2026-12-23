@@ -4,7 +4,7 @@
 // and one ⌘Z takes the whole move back: the page byte for byte and the new file gone. Methodology: the page's own
 // `<style>` holds the moved rule, so the move needs no stylesheet; the bridge logs its create, scan and journal calls
 // in order, and the assertions read that log, the Navigator's props and the files on disk.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -16,7 +16,7 @@ const COMPONENT = '<div class="portfolio"><p>One</p></div>\n<style is:global>\n 
 
 test('Move styles: the move is whole, the instance is a new selection, and ⌘Z takes the move back', async (context) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-move-flow-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   fs.mkdirSync(path.join(root, 'src/components'), { recursive: true });
   const file = path.join(root, 'src/pages/index.astro');
@@ -55,7 +55,7 @@ test('Move styles: the move is whole, the instance is a new selection, and ⌘Z 
     },
   };
   const app = await mountApp(root, { scan }, 'component-move-flow', { bridge });
-  context.after(app.unmount);
+  context.onTestFinished(app.unmount);
   await select(app, [0, 0]);
   const selectedBefore = __panels.StructurePanel.selectedId;
   const components = [...document.querySelectorAll('.rail-btn')].find((button) => String(button.getAttribute('aria-label')).startsWith('Components'));

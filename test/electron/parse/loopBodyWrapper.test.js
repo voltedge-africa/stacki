@@ -9,7 +9,7 @@
 // shapes that must not change: one element, elements side by side and HTML comments among them stay
 // unwrapped, a `<Fragment>` spelling is kept, a Fragment with attributes stays
 // a node, and the page contract accepts the wrapper and refuses any other.
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { parsePage, serializePage, serializePageMarked } = require('#dist/electron/parse/astroParser.js');
 const { parsePageResult } = require('#dist/shared/page/pageNode.js');

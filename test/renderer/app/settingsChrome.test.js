@@ -4,7 +4,7 @@
 // Method: bundle the pure edge model with esbuild and call it with every
 // position, including invalid input that must fail its assertion, then read the
 // switch's stylesheet for the hover rule that outweighs the base button hover.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

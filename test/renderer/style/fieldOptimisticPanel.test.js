@@ -13,7 +13,7 @@
 // on every DOM mutation and animation frame (recordFrames); the check is on the states recorded
 // from the press onwards. Events are dispatched; nothing is timed.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { mountStylePanel, recordFrames, press, key, fieldRow } = require('../../helpers/stylePanelHarness.js');
 const { latencyStylesheet, TARGET } = require('../../helpers/e2e/fieldLatencyFixture.js');
@@ -98,7 +98,7 @@ async function mountOnHeading() {
 
 test('Enter shows the committed color in the same event, before the save, and settles on the file', async (context) => {
   const panel = await mountOnHeading();
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   const writes = holdWrites(panel);
   const before = colorRow(panel.container);
   assert.equal(before.picked, false, 'the color comes from .heading, not the picked selector');
@@ -125,7 +125,7 @@ test('Enter shows the committed color in the same event, before the save, and se
 
 test('Clear shows the next color in the cascade in the same event, before the save, and settles on the file', async (context) => {
   const panel = await mountOnHeading();
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   let writes = holdWrites(panel);
   commit(panel, COMMITTED);
   await panel.settle();

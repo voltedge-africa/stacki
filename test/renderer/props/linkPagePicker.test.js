@@ -4,7 +4,7 @@
 // Method: check the option helper on root, nested, titled and dynamic pages, then mount the real
 // LinkField and the real PageTreeView on one page list and compare the rows each one draws.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const esbuild = require('esbuild');

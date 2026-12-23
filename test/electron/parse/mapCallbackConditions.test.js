@@ -8,7 +8,7 @@
 // Method: parse each form with the shipping parser (with offsets), check the tree, the spans against the file's own
 // text and the round trip; edit the tag and print again; compile the marked page; send the model through
 // parsePageResult. The Code row's text for each form is read the way the Navigator reads it (templateCodeRow).
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { parsePage, serializePage, serializePageMarked } = require('#dist/electron/parse/astroParser.js');
 const { parsePageResult, parsePageNode } = require('#dist/shared/page/pageNode.js');

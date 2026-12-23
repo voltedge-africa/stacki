@@ -3,7 +3,7 @@
 // Method: run each rule from its built output against accepted values, every
 // refused kind, and malformed text, so a loosened rule fails here first.
 
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { allowsPermission, guardSessionPermissions, isAllowedMedia, isAppPage, isBrowserLink } = require('#dist/electron/app/windowSecurity.js');
 const { keepOnAppPage } = require('#dist/electron/app/appPageNavigation.js');

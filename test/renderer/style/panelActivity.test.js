@@ -3,7 +3,7 @@
 // nothing; a host that never hides the panel (Studio) gets every wake-up at once.
 // Method: the host and the gate built into one bundle (so they share the gate's state), host changes made with
 // setHost, listeners counted.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

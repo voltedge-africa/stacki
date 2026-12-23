@@ -13,7 +13,7 @@
 // places; "Parts you use" is a filtered list that does the same; Add leads a result already in the project to it.
 // Method: the real PackagesScreen bundled for Node as the app bundles it, rendered with React in jsdom over a
 // stand-in host that hands back hand-built states; each step awaits React's act, never a timer.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -186,7 +186,7 @@ async function mount(context, value, project = `project-${Math.random()}`, overr
   );
   await act(async () => undefined);
   mounted.push(root);
-  context.after(async () => {
+  context.onTestFinished(async () => {
     for (const previous of mounted.splice(0)) {
       await act(async () => previous.unmount());
     }

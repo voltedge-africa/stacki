@@ -8,7 +8,7 @@
 // helpers (reduced motion, so closing is immediate). jsdom has no layout, so the graph's box
 // is stubbed; presses are dispatched as the browser would send them (mousedown, mouseup,
 // click), and the control point is dragged with pointer events on the graph.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

@@ -1,7 +1,7 @@
 // Goal: a live Codex question sends the selected option and optional text through the card.
 // Method: mount the real card in jsdom, submit real form controls, and check its closed state.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { loadTranscript } = require('../../helpers/aiTranscriptDom.js');
 
 const {

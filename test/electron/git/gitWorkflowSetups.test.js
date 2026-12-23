@@ -5,7 +5,7 @@
 // environment it sets (LC_ALL=C, no prompts) and the way it words failures are exercised too. Each refusal is checked as well as
 // each success: the negative space (refused names, refused refs, work left where it was) is the point.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
@@ -25,7 +25,7 @@ const plain = async (cwd, args) => (await execute('git', args, { cwd, maxBuffer:
 
 async function repository(context, { commits = true, identity = true } = {}) {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'stacki-setup-'));
-  context.after(() => fs.rm(directory, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rm(directory, { recursive: true, force: true }));
   await plain(directory, ['init', '--initial-branch=main']);
   if (identity) {
     await plain(directory, ['config', 'user.name', 'Test']);
@@ -175,7 +175,7 @@ test('nothing to save, a missing identity and a failing hook each come back as s
   const previous = { global: process.env.GIT_CONFIG_GLOBAL, system: process.env.GIT_CONFIG_NOSYSTEM };
   process.env.GIT_CONFIG_GLOBAL = '/dev/null';
   process.env.GIT_CONFIG_NOSYSTEM = '1';
-  context.after(() => {
+  context.onTestFinished(() => {
     for (const [key, value] of [
       ['GIT_CONFIG_GLOBAL', previous.global],
       ['GIT_CONFIG_NOSYSTEM', previous.system],

@@ -7,7 +7,7 @@
 // no manifest); DependencyInstalls with a fake package-manager run that the test settles, so what starts, what is
 // joined and what is told is seen without a real install; dependencyAwareSend with a recording send; and the wire
 // parsers over good and bad shapes.
-const test = require('node:test');
+import { afterAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -18,7 +18,7 @@ const { dependencyAwareSend } = require('#dist/electron/handlers/dependencyHandl
 const { parseDependencyInstallState, parseDependencyStateNotice, failureDetail } = require('#dist/shared/ipc/dependencyInstall.js');
 
 const folders = [];
-test.after(() => {
+afterAll(() => {
   for (const folder of folders) {
     fs.rmSync(folder, { recursive: true, force: true });
   }

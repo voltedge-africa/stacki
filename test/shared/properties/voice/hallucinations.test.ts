@@ -5,7 +5,7 @@
 // Methodology: the pure filters over real hallucinations reported in dictation ("Thank you. Okay. You
 // This is a test. Thank you."), in English and German, with speech evidence on both sides of the bounds.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   collapseRepeats,
   filterHallucinations,

@@ -1,7 +1,7 @@
 // Goal: ContentView consumes only parsed entry and rename data, of any size.
 // Methodology: exercise each parser with a complete wire reply, corrupt nested
 // fields, then script preload calls to separate I/O from contract bugs.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const bridge = require('../../helpers/rendererModule')('src/features/content/contentViewBridge.ts');
 const { BOUNDARY_LIMITS } = require('#dist/shared/core/boundary.js');

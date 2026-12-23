@@ -13,7 +13,7 @@
 // second removal finds nothing) and that the edit never touches text outside
 // the removed class's own entry.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   CLASS_EXPRESSION_LIMITS,
   classExpressionOccurrences,

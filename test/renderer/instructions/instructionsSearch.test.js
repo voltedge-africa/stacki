@@ -4,7 +4,7 @@
 // Methodology: run the real module (src/features/instructions/instructionsModel.ts) through the
 // app's bundler on hand-made sections: a match by name, by description, by path and by folder, words
 // in any order, accents and case, a query of spaces, and a query nothing matches.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const model = require('../../helpers/rendererModule')('src/features/instructions/instructionsModel.ts');
 

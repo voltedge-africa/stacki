@@ -6,7 +6,7 @@
 // Method: mount useCanvasInteraction in a small harness with a real <iframe>,
 // deliver the frame's messages as the preview clients send them, fire its load
 // event, and read what the hook did: the overlays cleared and the frame's src.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

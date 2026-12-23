@@ -3,7 +3,7 @@
 // it can run or load, and no file of this computer is ever named for reading.
 // Method: the clipboard fixtures in test/fixtures/paste (modelled on what those apps put there) go through the reader
 // and writer in JSDOM, exactly as both editors call them, and the Markdown writer turns the result into a body.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { JSDOM } = require('jsdom');

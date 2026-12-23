@@ -13,7 +13,7 @@
 // settings tags round-trip through readPropDocumentation, the attributes
 // prop's tag and tooltip read back, and the picker's fit and naming rules.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const declaration = load('src/editor/propDeclaration.ts');

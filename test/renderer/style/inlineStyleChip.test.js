@@ -1,7 +1,7 @@
 // The "Inline styles" chip and target: the selected element's `style` attribute as a
 // Style panel edit target.
 //
-//   node test/renderer/style/inlineStyleChip.test.js
+//   vp test run test/renderer/style/inlineStyleChip.test.js
 //
 // Goal: the chip appears exactly when the attribute holds something; a plain string is
 // edited through the panel, code is left to Settings; writes keep every untouched
@@ -16,7 +16,7 @@
 // chip; a small cascade over the real embedEditor.css (as selectorChipColor.test.js
 // does) picking the chip's winning background and color in each state; and the page
 // edit a write becomes (inlineStyleGesture), counted.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

@@ -5,7 +5,7 @@
 // the tree and checks the visited files and the reported problems. The termination bound is
 // the tree's own size: the walk never visits more entries than the tree holds real files and links.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { buildProject, removeProject, permissionsEnforced } from '../../helpers/projectFixtures.ts';
@@ -24,7 +24,7 @@ function walked(root: string): { readonly files: readonly string[]; readonly pro
 
 test('a link back to an ancestor ends the walk and is reported once', (context) => {
   const built = buildProject({ 'a/file.txt': 'x', 'a/b/up': { symlink: '../..' }, 'a/self': { symlink: '.' } });
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   const { files, problems } = walked(built.root);
   assert.deepEqual(files, ['a/file.txt']);
   assert.deepEqual(problems.map((problem) => problem.kind).sort(), ['link-cycle', 'link-cycle']);
@@ -32,7 +32,7 @@ test('a link back to an ancestor ends the walk and is reported once', (context) 
 
 test('two links to one folder list its files once', (context) => {
   const built = buildProject({ 'shared/a.txt': 'x', one: { symlink: 'shared' }, two: { symlink: 'shared' } });
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   const { files } = walked(built.root);
   assert.equal(files.filter((file) => file.endsWith('a.txt')).length, 1);
 });
@@ -40,7 +40,7 @@ test('two links to one folder list its files once', (context) => {
 test('a link to a folder elsewhere is followed; a link to nothing is reported', (context) => {
   const outside = buildProject({ 'docs/guide.md': '# g' });
   const built = buildProject({ linked: { symlink: path.join(outside.root, 'docs') }, gone: { symlink: 'nowhere' }, 'real.txt': 'x' });
-  context.after(() => {
+  context.onTestFinished(() => {
     removeProject(built.root);
     removeProject(outside.root);
   });
@@ -58,7 +58,7 @@ test('a folder that cannot be read is reported and the rest is listed', (context
     return;
   }
   const built = buildProject({ 'ok/a.txt': 'x', 'locked/b.txt': 'x', locked: { directory: true, mode: 0o000 } });
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   const { files, problems } = walked(built.root);
   assert.deepEqual(files, ['ok/a.txt']);
   assert.deepEqual(
@@ -69,7 +69,7 @@ test('a folder that cannot be read is reported and the rest is listed', (context
 
 test('a root that does not exist, or is a file, reports instead of throwing', (context) => {
   const built = buildProject({ 'file.txt': 'x' });
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   assert.deepEqual(
     walkFolder(path.join(built.root, 'missing'), () => undefined).map((problem) => problem.code),
     ['ENOENT'],
@@ -82,7 +82,7 @@ test('a root that does not exist, or is a file, reports instead of throwing', (c
 
 test('a folder deleted while the walk runs is skipped without a crash', (context) => {
   const built = buildProject({ 'a/x.txt': 'x', 'b/y.txt': 'y', 'c/z.txt': 'z' });
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   const files: string[] = [];
   walkFolder(built.root, (entry) => {
     if (entry.kind === 'directory' && entry.name === 'a') {
@@ -101,7 +101,7 @@ test('a folder deleted while the walk runs is skipped without a crash', (context
 
 test('a visitor can skip a folder and it is not opened', (context) => {
   const built = buildProject({ 'node_modules/pkg/index.js': 'x', 'src/a.astro': 'x' });
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   const files: string[] = [];
   walkFolder(built.root, (entry) => {
     if (entry.kind === 'directory' && entry.name === 'node_modules') {
@@ -122,7 +122,7 @@ test('a very deep and a very wide tree are walked in full, with no cap', (contex
     files[`wide/f${index}.txt`] = 'x';
   }
   const built = buildProject(files);
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   const listed = walked(built.root);
   assert.equal(listed.files.length, 1501);
   assert.deepEqual(listed.problems, []);

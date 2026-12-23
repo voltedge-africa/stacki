@@ -22,7 +22,7 @@
 // inner element (with an id the page also has, and with one it does not), leaving back to the
 // page, rapid arrow-key style navigation without waiting for answers, and undo/redo.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { mountStylePanel, recordFrames, settle } = require('../../helpers/stylePanelHarness.js');
 
@@ -171,7 +171,7 @@ const ROUTE = [
 for (const order of ['fifo', 'reverse']) {
   test(`no frame shows another selection's chips (${order})`, async (context) => {
     const panel = await mountStylePanel({ sheets: SHEETS, nodes: PAGE.nodes, markup: PAGE.markup, selectedId: 'p1' });
-    context.after(() => panel.unmount());
+    context.onTestFinished(() => panel.unmount());
     for (const [document, id, label] of ROUTE) {
       const frames = await step(panel, document, id, order);
       assertNoForeignFrame(frames, label);
@@ -187,7 +187,7 @@ for (const order of ['fifo', 'reverse']) {
 
 test('rapid navigation never paints a chip of an element passed over', async (context) => {
   const panel = await mountStylePanel({ sheets: SHEETS, nodes: PAGE.nodes, markup: PAGE.markup, selectedId: 'p0' });
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   panel.bridge.mode = 'held';
   const recorder = recordFrames(panel, projectFor(panel));
   // Arrow keys in the navigator: one selection per key press, faster than the canvas answers.
@@ -204,7 +204,7 @@ test('rapid navigation never paints a chip of an element passed over', async (co
 
 test('undo and redo never paint another selection', async (context) => {
   const panel = await mountStylePanel({ sheets: SHEETS, nodes: PAGE.nodes, markup: PAGE.markup, selectedId: 'p1' });
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await step(panel, COMPONENT, 'p1', 'fifo');
   for (const label of ['undo', 'redo']) {
     panel.bridge.mode = 'held';

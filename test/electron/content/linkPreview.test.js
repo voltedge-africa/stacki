@@ -6,7 +6,7 @@
 // (test/helpers/safeFetchServer.ts): video hosts' names resolve to a public address that is
 // dialled onto a local HTTPS server answering like YouTube and Vimeo do, so no network is
 // used; the parser is fed known-good and known-bad previews.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { fetchLinkPreview, metaDescription } = require('#dist/electron/content/linkPreview.js');
 const { LINK_PREVIEW_LIMITS, parseLinkPreview, parseVideoLinkURL, videoLinkOf } = require('#dist/shared/properties/linkPreview.js');

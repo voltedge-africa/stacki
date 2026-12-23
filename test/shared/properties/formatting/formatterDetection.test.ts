@@ -5,7 +5,7 @@
 // then .editorconfig, then its defaults.
 // Method: build FormatterFacts by hand (no disk), one case per form, then the negative space: malformed config text,
 // a vite.config that does not import vite-plus, a deno.json without `fmt`, and a chosen formatter that is not installed.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import {
   detectFormatter,

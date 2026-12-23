@@ -20,7 +20,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import vm from 'node:vm';
 import {
   componentPreviewPlugin,
@@ -63,9 +63,9 @@ import Section from '../components/Section.astro';
 ---
 <Section>From the page</Section>`;
 
-function project(context: { readonly after: (callback: () => void) => void }, recipes?: string): string {
+function project(context: { readonly onTestFinished: (callback: () => void) => void }, recipes?: string): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-preview-recipe-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const files: Record<string, string> = {
     'src/components/Card.astro': card,
     'src/components/Button.astro': button,

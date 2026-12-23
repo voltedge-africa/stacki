@@ -50,14 +50,14 @@ export interface SheetServer {
 type Handler = (request: http.IncomingMessage, response: http.ServerResponse) => void;
 
 /** The HTTPS server, closed when the test ends. */
-export async function startSheetServer(context: { after: (run: () => void | Promise<void>) => void }, handler: Handler): Promise<SheetServer> {
+export async function startSheetServer(context: { onTestFinished: (run: () => void | Promise<void>) => void }, handler: Handler): Promise<SheetServer> {
   const requests: SheetServer['requests'][number][] = [];
   const server = https.createServer({ cert: SHEET_CERTIFICATES.leafCertificate, key: SHEET_CERTIFICATES.leafKey }, (request, response) => {
     requests.push({ host: String(request.headers.host ?? ''), url: request.url ?? '', headers: request.headers });
     handler(request, response);
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  context.after(
+  context.onTestFinished(
     () =>
       new Promise<void>((resolve) => {
         server.closeAllConnections();
@@ -152,9 +152,9 @@ export function preloadImportFlag(file: string, options: { readonly windows: boo
  * A temporary folder, removed when the test ends. Stacki's content config runners are stopped first, and waited for:
  * a runner works in its project folder, and Windows refuses to remove a folder a live process works in (EBUSY).
  */
-export function scratchFolder(context: { after: (run: () => Promise<void>) => void }, prefix: string): string {
+export function scratchFolder(context: { onTestFinished: (run: () => Promise<void>) => void }, prefix: string): string {
   const folder = longTemporaryFolder(prefix);
-  context.after(async () => {
+  context.onTestFinished(async () => {
     const settled = await stopAllServicesSettled();
     if (settled !== 'exited') {
       throw new Error(`scratchFolder: the content config runners did not exit before ${folder} was removed`);

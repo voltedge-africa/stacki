@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { scratchCopy } from '../../../scripts/agent/scratchCopy.mts';
 
 function git(cwd: string, ...arguments_: readonly string[]): string {

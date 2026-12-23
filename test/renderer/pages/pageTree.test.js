@@ -1,7 +1,7 @@
 // Goal: the pages panel tree and drag boundary stay bounded and structurally typed.
 // Methodology: build nested pages/folders, count them iteratively, then reject
 // malformed JSON, invalid paths and cyclic trees; any depth is accepted.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const model = require('../../helpers/rendererModule')('src/features/pages/pageTree.ts');
 

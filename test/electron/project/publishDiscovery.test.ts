@@ -2,7 +2,7 @@
 // Method: exercise real discovery orchestration and boundary parsers against recorded API shapes,
 // Use temporary linked files and intercepted CLI/HTTP boundaries; never contact a live provider.
 import assert from 'node:assert/strict';
-import test, { type TestContext } from 'node:test';
+import { test, vi, type TestContext } from 'vite-plus/test';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
@@ -13,13 +13,13 @@ import { vercelProjects } from '#dist/electron/project/publishDiscoveryVercel.js
 
 async function fixture(context: TestContext) {
   const root = await mkdtemp(path.join(tmpdir(), 'stacki-discovery-'));
-  context.after(() => rm(root, { recursive: true, force: true }));
+  context.onTestFinished(() => rm(root, { recursive: true, force: true }));
   return root;
 }
 
 test('Cloudflare discovery fills the production branch and output directory', async (context) => {
   const root = await fixture(context);
-  context.mock.method(command, 'discoveryCommand', async (_root: string, executable: string, args: readonly string[]) => {
+  vi.spyOn(command, 'discoveryCommand').mockImplementation(async (_root: string, executable: string, args: readonly string[]) => {
     assert.equal(executable, 'wrangler');
     if (args[0] === 'whoami') {
       return { loggedIn: true, accounts: [{ id: 'account123', name: 'Work' }] };
@@ -27,13 +27,14 @@ test('Cloudflare discovery fills the production branch and output directory', as
     assert.deepEqual(args, ['auth', 'token', '--json']);
     return { type: 'oauth', token: 'private-token' };
   });
-  context.mock.method(globalThis, 'fetch', async (url: string, options: RequestInit) => {
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, options) => {
+    const url = String(input);
     if (url.endsWith('/workers/scripts')) {
       return new Response(JSON.stringify({ success: true, result: [] }));
     }
     assert.equal(url, 'https://api.cloudflare.com/client/v4/accounts/account123/pages/projects' + '?per_page=10&page=1');
-    assert.equal(options.method, 'GET');
-    assert.equal(options.redirect, 'error');
+    assert.equal(options?.method, 'GET');
+    assert.equal(options?.redirect, 'error');
     return new Response(
       JSON.stringify({
         success: true,
@@ -81,7 +82,7 @@ test('Cloudflare discovery fills the production branch and output directory', as
 test('Vercel uses explicit scope and pages without switching the global team', async (context) => {
   const root = await fixture(context);
   const mutableCalls: string[][] = [];
-  context.mock.method(command, 'discoveryCommand', async (_root: string, executable: string, args: readonly string[]) => {
+  vi.spyOn(command, 'discoveryCommand').mockImplementation(async (_root: string, executable: string, args: readonly string[]) => {
     assert.equal(executable, 'vercel');
     mutableCalls.push([...args]);
     return {
@@ -99,7 +100,7 @@ test('linked Vercel project remains selectable without CLI authentication', asyn
   const root = await fixture(context);
   await mkdir(path.join(root, '.vercel'));
   await writeFile(path.join(root, '.vercel/project.json'), JSON.stringify({ orgId: 'team_123', projectId: 'prj_123' }));
-  context.mock.method(command, 'discoveryCommand', async () => {
+  vi.spyOn(command, 'discoveryCommand').mockImplementation(async () => {
     throw new Error('private-token');
   });
   const result = await discoverPublishing(root, { provider: 'vercel', account: '' });
@@ -115,7 +116,7 @@ test('linked Vercel project remains selectable without CLI authentication', asyn
 
 test('GitHub lists healthy accounts and sanitizes provider failures', async (context) => {
   const root = await fixture(context);
-  context.mock.method(command, 'discoveryCommand', async () => ({
+  vi.spyOn(command, 'discoveryCommand').mockImplementation(async () => ({
     hosts: {
       'github.com': [
         { login: 'personal', state: 'success', token: 'masked' },
@@ -132,8 +133,8 @@ test('GitHub lists healthy accounts and sanitizes provider failures', async (con
       { id: 'work', name: 'work' },
     ],
   });
-  context.mock.restoreAll();
-  context.mock.method(command, 'discoveryCommand', async () => {
+  vi.restoreAllMocks();
+  vi.spyOn(command, 'discoveryCommand').mockImplementation(async () => {
     throw new Error('private-token');
   });
   const failed = await discoverPublishing(root, { provider: 'cloudflare', account: '' });
@@ -141,14 +142,12 @@ test('GitHub lists healthy accounts and sanitizes provider failures', async (con
   assert.equal(JSON.stringify(failed).includes('private-token'), false);
 });
 
-test('Cloudflare bounds pagination and Vercel refuses another account', async (context) => {
-  context.mock.method(command, 'discoveryCommand', async () => ({
+test('Cloudflare bounds pagination and Vercel refuses another account', async () => {
+  vi.spyOn(command, 'discoveryCommand').mockImplementation(async () => ({
     type: 'oauth',
     token: 'secret',
   }));
-  context.mock.method(
-    globalThis,
-    'fetch',
+  vi.spyOn(globalThis, 'fetch').mockImplementation(
     async () =>
       new Response(
         JSON.stringify({
@@ -163,8 +162,8 @@ test('Cloudflare bounds pagination and Vercel refuses another account', async (c
       ),
   );
   await assert.rejects(cloudflareProjects('/site', 'account'), /too many projects/);
-  context.mock.restoreAll();
-  context.mock.method(command, 'discoveryCommand', async () => ({
+  vi.restoreAllMocks();
+  vi.spyOn(command, 'discoveryCommand').mockImplementation(async () => ({
     projects: [{ id: 'prj_1', name: 'Wrong', accountId: 'team_other' }],
     pagination: {},
   }));
@@ -174,10 +173,11 @@ test('Cloudflare bounds pagination and Vercel refuses another account', async (c
 test('assets-only Workers match their owning account', async (context) => {
   const root = await fixture(context);
   await writeFile(path.join(root, 'wrangler.jsonc'), '{ // Existing assets-only Worker.\n"name":"website","assets":{"directory":"./dist"}}');
-  context.mock.method(command, 'discoveryCommand', async (_root: string, _tool: string, args: readonly string[]) =>
+  vi.spyOn(command, 'discoveryCommand').mockImplementation(async (_root: string, _tool: string, args: readonly string[]) =>
     args[0] === 'whoami' ? { accounts: [{ id: 'account123', name: 'Work' }] } : { type: 'oauth', token: 'private-token' },
   );
-  context.mock.method(globalThis, 'fetch', async (url: string) => {
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+    const url = String(input);
     assert.ok(url.endsWith('/accounts/account123/workers/scripts'));
     return new Response(JSON.stringify({ success: true, result: [{ id: 'website' }] }));
   });
@@ -195,7 +195,7 @@ test('assets-only Workers match their owning account', async (context) => {
       },
     ],
   });
-  context.mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify({ success: true, result: [{ id: 'other-worker' }] })));
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(JSON.stringify({ success: true, result: [{ id: 'other-worker' }] })));
   const unavailable = await discoverPublishing(root, { provider: 'linked', account: '' });
   assert.equal(unavailable.kind, 'ready');
   if (unavailable.kind === 'ready') {
@@ -209,7 +209,7 @@ test('assets-only Workers match their owning account', async (context) => {
 
 test('Cloudflare combines Pages and Workers across accounts', async (context) => {
   const root = await fixture(context);
-  context.mock.method(command, 'discoveryCommand', async (_root: string, _tool: string, args: readonly string[]) =>
+  vi.spyOn(command, 'discoveryCommand').mockImplementation(async (_root: string, _tool: string, args: readonly string[]) =>
     args[0] === 'whoami'
       ? {
           accounts: [
@@ -219,7 +219,8 @@ test('Cloudflare combines Pages and Workers across accounts', async (context) =>
         }
       : { type: 'oauth', token: 'private-token' },
   );
-  context.mock.method(globalThis, 'fetch', async (url: string) => {
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+    const url = String(input);
     const result = url.includes('/workers/scripts') ? [{ id: 'worker' }] : [{ name: 'pages-site', production_branch: 'main', build_config: {} }];
     return new Response(JSON.stringify({ success: true, result }));
   });
@@ -251,8 +252,8 @@ test('Vercel failures report why: no CLI, signed out, expired or offline', async
     ['network', /Could not reach Vercel/],
   ] as const;
   for (const [reason, message] of cases) {
-    context.mock.restoreAll();
-    context.mock.method(command, 'discoveryCommand', async () => {
+    vi.restoreAllMocks();
+    vi.spyOn(command, 'discoveryCommand').mockImplementation(async () => {
       throw new command.DiscoveryCommandError(reason, 'vercel');
     });
     const result = await discoverPublishing(root, { provider: 'vercel', account: '' });
@@ -268,7 +269,7 @@ test('a linked Vercel project with an expired login still asks to sign in again'
   const root = await fixture(context);
   await mkdir(path.join(root, '.vercel'));
   await writeFile(path.join(root, '.vercel/project.json'), JSON.stringify({ orgId: 'team_123', projectId: 'prj_123' }));
-  context.mock.method(command, 'discoveryCommand', async () => {
+  vi.spyOn(command, 'discoveryCommand').mockImplementation(async () => {
     throw new command.DiscoveryCommandError('expired', 'vercel');
   });
   const result = await discoverPublishing(root, { provider: 'vercel', account: '' });
@@ -293,7 +294,7 @@ test('CLI failures are classified from the exit and the printed text', () => {
 test('the discovery runner reports a missing Vercel CLI as missing-cli', async (context) => {
   const root = await fixture(context);
   const previous = process.env['PATH'];
-  context.after(() => {
+  context.onTestFinished(() => {
     process.env['PATH'] = previous;
   });
   process.env['PATH'] = root;

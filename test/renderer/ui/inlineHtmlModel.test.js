@@ -4,11 +4,11 @@
 // What is written is always inline content (the postcondition is asserted). Keys: Enter does nothing, ⇧Enter breaks
 // the line, ⌘K links, the block shortcuts of the full editor (headings, lists, quote) do nothing, ⌘B, ⌘I and ⌘U are
 // the browser's own. The bubble offers the inline marks only, each one of the full editor's own actions.
-//   node test/renderer/ui/inlineHtmlModel.test.js
+//   vp test run test/renderer/ui/inlineHtmlModel.test.js
 // Method: bundle the pure modules with esbuild and run them against JSDOM's parser: known-good values, each
 // known-bad shape, a round trip, the size bound, and every key the field handles.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');

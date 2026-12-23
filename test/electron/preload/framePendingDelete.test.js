@@ -8,7 +8,7 @@
 // around a rendering Document carrying the stamps of the source it was rendered from. The margin
 // check reads getComputedStyle over a stylesheet holding a margin-trim rule.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');
 const pending = loadRenderer('electron/preload/framePendingDelete.ts');

@@ -2,7 +2,7 @@
 // remove the row and swallow its later click.
 // Method: mount the real switcher, open it, send a primary mouse pointerdown to
 // another page, and verify the selected page and closed menu immediately.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

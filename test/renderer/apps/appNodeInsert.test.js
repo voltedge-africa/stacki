@@ -10,7 +10,7 @@
 // imports in the same step, and predicts the page that results. (4) Desktop's
 // host (desktopAppHost.ts) labels the one step the insert pushed and saves once,
 // and passes a refusal through without saving.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 

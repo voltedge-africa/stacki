@@ -5,7 +5,7 @@
 // Method: build plain rendered trees by hand (the shape renderedDom.ts makes),
 // with and without markers, and pin each check's positive and negative case and
 // the case that turns invalid; run the site checks over fixed facts.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { auditRenderedPage, parseMarker, renderedText, type RenderedElement, type RenderedNode } from '#dist/shared/page/auditRendered.js';
 import { SITE_FILE_ENDPOINTS, auditSite, configMakes } from '#dist/shared/page/auditSite.js';

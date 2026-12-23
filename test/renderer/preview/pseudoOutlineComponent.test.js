@@ -6,7 +6,7 @@
 // Method: render the real overlays to static markup with a hovered pseudo-element for a component host, a host inside a
 // component file (path with `|`) and a plain host, and read the classes drawn. The offer rule is pinned with literal
 // `content` values: none, empty string, whitespace, text, an arrow, attr(), counter(), url(), on a component and a plain host.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

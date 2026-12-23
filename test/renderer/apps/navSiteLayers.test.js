@@ -11,7 +11,7 @@
 // layout's markers, at the document's top level), collected by the frame's own
 // code in jsdom; the files' trees from the editor's own parser, as page.getTree
 // reads them; and nodeRefs.ts turning the frame's layers into what an app hears.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

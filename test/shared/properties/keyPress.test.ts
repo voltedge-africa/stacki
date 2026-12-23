@@ -10,7 +10,7 @@
 // and through a claim parsed from the expected text; all must agree. Then the
 // boundary parser is given one good press and each bad shape.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import vm from 'node:vm';
 import { APP_FORWARDED_KEYS, forwardedShortcutOf, parseShortcut, parseShortcutClaims } from '#dist/shared/properties/appShortcuts.js';
 import { appSdkSource } from '#dist/shared/properties/appSdk.js';

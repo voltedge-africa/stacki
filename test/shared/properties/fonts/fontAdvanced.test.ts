@@ -5,7 +5,7 @@
 // throw; the view parser given each setting kind; the value helpers given typical and hostile text; a group reset's
 // extra settings bounded and each key once.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   ADVANCED_KEYS,
   advancedKeysFor,

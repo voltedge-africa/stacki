@@ -6,7 +6,7 @@
 // Method: the real components are bundled with esbuild and mounted in jsdom. Their calls pass the real renderer
 // boundary (src/ipc/feedSource.ts, remoteSource.ts) and are answered by the real feed source service from dist over a
 // throwaway project, fetching through safeFetch's test seams from a local HTTPS server (no network, no Astro run).
-const test = require('node:test');
+import { afterAll, afterEach, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -102,7 +102,7 @@ subscribeErrorToasts(
   () => undefined,
 );
 const projects = [];
-test.after(() => {
+afterAll(() => {
   for (const directory of projects) {
     fs.rmSync(directory, { recursive: true, force: true });
   }
@@ -189,7 +189,7 @@ async function render(element) {
   await act(async () => root.render(element));
   return container;
 }
-test.afterEach(async () => {
+afterEach(async () => {
   for (const root of roots.splice(0)) {
     await act(async () => root.unmount());
   }

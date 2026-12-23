@@ -6,7 +6,7 @@
 //
 // Method: the real modules, bundled by test/helpers/rendererModule.js, with the sync driven one step at a time as
 // the hook drives it.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../../helpers/rendererModule');
 

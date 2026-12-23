@@ -3,7 +3,7 @@
 // Method: fixed cases for each kind of file, then a seeded random walk (no dependency: a small linear congruential
 // generator) of insertions, deletions and replacements over mixed-break texts, checking the invariants every time.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { normalizeLineBreaks, restoreLineBreaks } from '#dist/shared/core/lineBreaks.js';
 
 test('the text as it opened restores exactly, whatever its breaks', () => {

@@ -5,7 +5,7 @@
 // (a change to it must change this test); the version helpers are fed every boundary version, prerelease tags,
 // unknown versions and garbage; the permission helpers are fed admin, client and a custom role.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   CMS_SOURCE_KINDS,
   GENERATED_SOURCE_KINDS,

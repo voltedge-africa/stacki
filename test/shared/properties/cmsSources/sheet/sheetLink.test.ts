@@ -7,7 +7,7 @@
 // problem each must give, run through the shipped parser from dist. The source descriptor parser is checked to take
 // what the parser makes and refuse what it refuses.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { isGoogleLink, parseSheetLink, SHEET_LINK_LIMITS, sheetTabOf } from '#dist/shared/properties/cmsSources/sheet/sheetLink.js';
 import { parseSourceConfig } from '#dist/shared/properties/cmsSources/sourceConfig.js';
 

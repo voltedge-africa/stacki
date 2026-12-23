@@ -11,7 +11,7 @@
 // submits each request through main's own translation (editRequests.ts), so
 // requests of one gesture rebase through the host's commit log exactly as in
 // the app. Undo is the ⌘Z the user presses.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -39,7 +39,7 @@ const LAYOUT_PAGE = ['---', "import Base from '../layouts/Base.astro';", '---', 
 
 test('each converted gesture writes only its bytes; undo restores every byte', async (context) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-step9-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   fs.mkdirSync(path.join(root, 'src/components'), { recursive: true });
   const file = path.join(root, 'src/pages/index.astro');
@@ -53,7 +53,7 @@ test('each converted gesture writes only its bytes; undo restores every byte', a
     pageFolders: [],
   };
   const app = await mountApp(root, { scan }, 'step9-gestures');
-  context.after(app.unmount);
+  context.onTestFinished(app.unmount);
   const disk = () => fs.readFileSync(file, 'utf8');
   const expectDisk = (lines, what) => assert.equal(disk(), lines.join('\n'), what);
   const body = (rest) => ['---', "import Card from '../components/Card.astro';", '---', ...rest, ''];
@@ -141,7 +141,7 @@ test('each converted gesture writes only its bytes; undo restores every byte', a
 
 test('paste and extract-to-component insert, remove and import as requests', async (context) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-step9-paste-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   fs.mkdirSync(path.join(root, 'src/components'), { recursive: true });
   const file = path.join(root, 'src/pages/index.astro');
@@ -154,7 +154,7 @@ test('paste and extract-to-component insert, remove and import as requests', asy
     pageFolders: [],
   };
   const app = await mountApp(root, { scan }, 'step9-gestures');
-  context.after(app.unmount);
+  context.onTestFinished(app.unmount);
   const disk = () => fs.readFileSync(file, 'utf8');
   // Copy the paragraph, select the div, paste: a new node after the div.
   await gesture(app, async () => {
@@ -201,7 +201,7 @@ test('paste and extract-to-component insert, remove and import as requests', asy
 
 test('a layout renamed, removed and picked again reaches disk as requests', async (context) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-step9-layout-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   fs.mkdirSync(path.join(root, 'src/layouts'), { recursive: true });
   const file = path.join(root, 'src/pages/index.astro');
@@ -220,7 +220,7 @@ test('a layout renamed, removed and picked again reaches disk as requests', asyn
     pageFolders: [],
   };
   const app = await mountApp(root, { scan }, 'step9-gestures');
-  context.after(app.unmount);
+  context.onTestFinished(app.unmount);
   const disk = () => fs.readFileSync(file, 'utf8');
   await gesture(app, async () => {
     await __panels.StructurePanel.onChangeLayout('Other');

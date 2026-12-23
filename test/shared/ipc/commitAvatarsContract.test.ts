@@ -3,7 +3,7 @@
 // Methodology: feed both noreply forms, lookalike and ordinary addresses, then known-good and
 // each known-bad request and reply shape to the shared parsers.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   COMMIT_AVATAR_LIMITS,
   githubNoreplyAvatar,

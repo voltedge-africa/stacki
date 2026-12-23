@@ -5,10 +5,10 @@
 // is why no swap from `title` needed a wrapper.
 // Method: mount the real GlobalTooltip in jsdom and dispatch the pointer and focus events the browser sends on the
 // document. getBoundingClientRect is jsdom's zero box, which is enough: placement is fitTooltip's, tested on its own.
-// The rest is driven, not waited for: once GlobalTooltip is mounted the test takes over `setTimeout` (node:test's mock
+// The rest is driven, not waited for: once GlobalTooltip is mounted the test takes over `setTimeout` (Vitest's fake
 // timers) and moves the clock past the product's own TOOLTIP_DELAY_MS, so a loaded runner cannot show the tip late.
 const assert = require('node:assert/strict');
-const { test, afterEach } = require('node:test');
+import { afterEach, test, vi } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');
@@ -73,8 +73,8 @@ async function mount(markup) {
 
 const tips = () => [...dom.window.document.querySelectorAll('[role="tooltip"]')];
 // Takes over the clock once GlobalTooltip is mounted (mounting keeps real timers), then moves it past the rest.
-const driveClock = (context) => context.mock.timers.enable({ apis: ['setTimeout'] });
-const rest = (context) => act(async () => context.mock.timers.tick(TOOLTIP_DELAY_MS + 50));
+const driveClock = (context) => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+const rest = (context) => act(async () => vi.advanceTimersByTime(TOOLTIP_DELAY_MS + 50));
 // One task boundary, for the MutationObserver that notices a removed control; no clock is involved.
 const nextTask = () => act(async () => new Promise((resolve) => setImmediate(resolve)));
 const over = (element) => act(async () => element.dispatchEvent(new dom.window.MouseEvent('mouseover', { bubbles: true })));

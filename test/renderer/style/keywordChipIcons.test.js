@@ -1,7 +1,7 @@
 // Keyword chip icons: the glyph in front of a CSS keyword in a code editor, and the icon the Style
 // panel's control draws for the same value.
 //
-//   node test/renderer/style/keywordChipIcons.test.js
+//   vp test run test/renderer/style/keywordChipIcons.test.js
 //
 // Goal: a chip reads as its value. Every keyword property's values each draw their own icon, or a
 // documented shared or neutral one; the chip draws exactly the icon the panel's segment or menu row
@@ -15,7 +15,7 @@
 // and their keyboard reach (Tab stop, Enter opens). The negative space: a variable, a wide keyword and
 // a keyword the panel lacks draw no keyword chip; a known keyword without an icon draws the neutral dots.
 
-const { test, before } = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -63,7 +63,7 @@ dom.window.Range.prototype.getBoundingClientRect = () => ({ top: 0, left: 0, bot
 let chips;
 let React;
 let renderToStaticMarkup;
-before(async () => {
+beforeAll(async () => {
   const output = repoPath('node_modules/.stacki-test/keyword-chip-icons.cjs');
   fs.mkdirSync(path.dirname(output), { recursive: true });
   await build({

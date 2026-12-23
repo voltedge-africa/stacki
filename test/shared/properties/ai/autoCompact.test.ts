@@ -3,7 +3,7 @@
 // Methodology: each parser gets valid values at both bounds and invalid ones one past them (and non-integers, strings, NaN);
 // the environment mapping is checked per agent with and without a choice; the color thresholds are checked on both sides.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   AUTO_COMPACT_LIMITS,
   AUTO_COMPACT_PRESETS,

@@ -5,7 +5,7 @@
 // newer requests in a loop capped by rescanChainMax and saveDrainMax.
 // Method: runs are deferred promises the test settles by hand, so every
 // interleaving below is explicit; no timers.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const { createCoalescedRun } = load('src/lib/coalescedRun.ts');

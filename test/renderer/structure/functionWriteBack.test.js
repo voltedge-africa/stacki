@@ -6,7 +6,7 @@
 // Undo restores the page byte for byte after each.
 // Method: mount the real app over a temporary Astro page, run each gesture through the captured panel callback, and
 // compare the bytes on disk with the exact expected text.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -36,13 +36,13 @@ const REFUSED = 'Code returns this markup, so it can’t be removed, moved or co
 
 async function mounted(context, source, build) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-function-markup-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   const file = path.join(root, 'src/pages/index.astro');
   fs.writeFileSync(file, source);
   const scan = { pages: [{ name: 'index.astro', path: file, route: '/' }], components: [], layouts: [], pageFolders: [] };
   const app = await mountApp(root, { scan }, build);
-  context.after(app.unmount);
+  context.onTestFinished(app.unmount);
   return { app, disk: () => fs.readFileSync(file, 'utf8') };
 }
 

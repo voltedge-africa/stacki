@@ -6,7 +6,7 @@
 // scripted command runner, a scripted HTTP fetcher and an instant sleeper, including registry lag
 // that clears on a retry and one that never clears. No test reaches the network.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import type { CommandRunner, HttpFetcher } from '../../../scripts/release/releaseCommands.mts';
 import { fail, ok } from '../../../scripts/release/releaseResult.mts';
 import {

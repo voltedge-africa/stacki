@@ -9,7 +9,7 @@
 // marker, empty, media last, CRLF) comparing the exact text; the default-target decision as a table;
 // and the store with a real host (setHost) holding the project's stylesheets and the open file's kind,
 // so the scope follows the open file. Each case is written twice to show a repeated write changes nothing.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

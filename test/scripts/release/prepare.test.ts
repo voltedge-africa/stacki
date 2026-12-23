@@ -7,7 +7,7 @@
 // the files and the recorded writes; the manifest's text edits are checked against real-shaped
 // package.json and lockfile layouts, including layouts the edit must refuse.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { HEAD_SHA, newWorld, worldFiles, worldRunner, worldWriter, type World } from '../../helpers/releaseWorld.ts';
 import { changedPaths, executePlan, parsePrepareArguments, planRelease, renderPlan, type PrepareOptions } from '../../../scripts/release/prepare.mts';
 import { ok } from '../../../scripts/release/releaseResult.mts';
@@ -66,7 +66,7 @@ test('a dry run is the plan alone: planning writes nothing and runs no write com
   const planned = plan(world);
   assert.ok(planned.ok);
   const text = renderPlan(planned.value);
-  assert.match(text, /package-lock\.json\s+1\.4\.3, 1\.4\.3 -> 1\.4\.4/);
+  assert.match(text, /studio\/package-lock\.json\s+1\.4\.3, 1\.4\.3 -> 1\.4\.4/);
   assert.match(text, /--- docs\/releases\.md entry ---\n## 1\.4\.4/);
   assert.deepEqual(world.files, before);
   assert.deepEqual(world.writes, []);
@@ -130,8 +130,8 @@ test('a commit that holds other paths than planned is reported, not trusted', ()
 });
 
 test('the manifest edit changes only version lines and refuses unknown layouts', () => {
-  const lockFile = VERSION_FILES[1];
-  const lock = newWorld().files.get('package-lock.json') ?? '';
+  const lockFile = VERSION_FILES[3];
+  const lock = newWorld().files.get('studio/package-lock.json') ?? '';
   const written = writeVersion(lockFile, lock, '1.4.4');
   assert.ok(written.ok);
   const changed = written.value.split('\n').filter((line, index) => line !== lock.split('\n')[index]);
@@ -143,10 +143,9 @@ test('the manifest edit changes only version lines and refuses unknown layouts',
   assert.ok(!readVersions(VERSION_FILES[0], 'not json').ok);
 });
 
-test('the manifest names the six version files and the notes, and nothing else', () => {
+test('the manifest names the five version files and the notes, and nothing else', () => {
   assert.deepEqual(RELEASE_BUMP_PATHS, [
     'package.json',
-    'package-lock.json',
     'packages/create-stacki/package.json',
     'studio/package.json',
     'studio/package-lock.json',

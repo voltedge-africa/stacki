@@ -3,7 +3,7 @@
 // a long message folds behind "Show more" and unfolds, short ones never fold, and the failed-reply row
 // keeps Retry first and copies its details.
 // Method: bundle the real components with esbuild, mount them in jsdom with a fake clipboard, click.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { loadTranscript } = require('../../helpers/aiTranscriptDom.js');
 
@@ -47,7 +47,7 @@ function fakeClipboard(context, fail = false) {
       },
     },
   });
-  context.after(() => delete window.navigator.clipboard);
+  context.onTestFinished(() => delete window.navigator.clipboard);
   return written;
 }
 
@@ -62,7 +62,7 @@ test('a user message shows its text, attachments, time and a Copy that writes th
       onResend: undefined,
     }),
   );
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assert.equal(container.querySelector('.ai-user-text').textContent, 'Change line two');
   assert.equal(container.querySelector('.ai-message-attachments').textContent, 'shot.png');
   assert.match(container.querySelector('.ai-msg-time').textContent, /\d/);
@@ -77,7 +77,7 @@ test('the actions row sits outside the bubble, below it, with the time and Copy,
     React.createElement(view.UserMessage, { text: 'Hi', attachments: [], at: Date.UTC(2026, 0, 2, 15, 4), onEdit: undefined, onResend: undefined }),
   );
   const agent = await render(React.createElement(view.AgentMessage, { text: 'Hello', at: Date.UTC(2026, 0, 2, 15, 4) }));
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(() => user.root.unmount());
     await act(() => agent.root.unmount());
   });
@@ -96,7 +96,7 @@ test('the actions row sits outside the bubble, below it, with the time and Copy,
 test('a refused clipboard says so instead of claiming it copied', async (context) => {
   fakeClipboard(context, true);
   const { container, root } = await render(React.createElement(view.AgentMessage, { text: 'Hello', at: undefined }));
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   const original = console.error;
   console.error = () => undefined;
   await click(action(container, 'Copy message'));
@@ -113,7 +113,7 @@ test('Edit and Resend exist only when the caller gives them, and call back witho
   const last = await render(
     React.createElement(view.UserMessage, { text: 'new', attachments: [], at: 1, onEdit: () => calls.push('edit'), onResend: () => calls.push('resend') }),
   );
-  context.after(() => act(() => last.root.unmount()));
+  context.onTestFinished(() => act(() => last.root.unmount()));
   await click(action(last.container, 'Edit message'));
   await click(action(last.container, 'Send message again'));
   assert.deepEqual(calls, ['edit', 'resend']);
@@ -121,7 +121,7 @@ test('Edit and Resend exist only when the caller gives them, and call back witho
 
 test('a message without a time has no time label, and an agent message has no Edit or Resend', async (context) => {
   const { container, root } = await render(React.createElement(view.AgentMessage, { text: '**Hi**', at: undefined }));
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assert.equal(container.querySelector('.ai-msg-time') ?? undefined, undefined);
   assert.equal(container.querySelector('.ai-markdown strong').textContent, 'Hi', 'markdown still renders through ChatText');
   assert.equal(container.querySelectorAll('.ai-msg-toolbar button').length, 1);
@@ -137,7 +137,7 @@ test('a long message folds behind Show more and unfolds; a short one never folds
   assert.equal(long.container.querySelector('.ai-msg-more').textContent, 'Show less');
   await act(() => long.root.unmount());
   const short = await render(React.createElement(view.UserMessage, { text: longText(40), attachments: [], at: 1, onEdit: undefined, onResend: undefined }));
-  context.after(() => act(() => short.root.unmount()));
+  context.onTestFinished(() => act(() => short.root.unmount()));
   assert.equal(short.container.querySelector('.ai-msg-more') ?? undefined, undefined);
 });
 
@@ -149,7 +149,7 @@ test('collapsible "none" never folds, and a controlled fold follows its owner', 
   const controlled = (expanded) =>
     React.createElement(view.AgentMessage, { text: longText(80), at: 1, expanded, onExpandedChange: (value) => changes.push(value) });
   const { container, root } = await render(controlled(false));
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assert.ok(container.querySelector('.ai-msg-folded'));
   await click(container.querySelector('.ai-msg-more'));
   assert.deepEqual(changes, [true]);
@@ -164,7 +164,7 @@ test('the partsView replaces the text in the bubble but Copy still gives the pla
   const { container, root } = await render(
     React.createElement(view.UserMessage, { text: 'See @AGENTS.md', attachments: [], at: 1, partsView: chips, onEdit: undefined, onResend: undefined }),
   );
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   assert.equal(container.querySelector('.ai-user-text').textContent, 'AGENTS.md');
   await click(action(container, 'Copy message'));
   assert.deepEqual(written, ['See @AGENTS.md']);
@@ -174,7 +174,7 @@ test('the failed-reply row keeps Retry first, hides Details until opened, and co
   const written = fakeClipboard(context);
   let retried = 0;
   const { container, root } = await render(React.createElement(view.ErrorRow, { message: 'Codex stopped: ECONNRESET', onRetry: () => (retried += 1) }));
-  context.after(() => act(() => root.unmount()));
+  context.onTestFinished(() => act(() => root.unmount()));
   const row = container.querySelector('.ai-error-row');
   assert.match(row.textContent, /The reply didn’t finish\./);
   assert.equal(row.querySelector('button').textContent, 'Retry');
@@ -188,7 +188,7 @@ test('the failed-reply row keeps Retry first, hides Details until opened, and co
 
 test('the failed-reply row without a message or a retry draws neither Details nor Retry', async (context) => {
   const blank = await render(React.createElement(view.ErrorRow, { message: '   ', onRetry: undefined }));
-  context.after(() => act(() => blank.root.unmount()));
+  context.onTestFinished(() => act(() => blank.root.unmount()));
   assert.equal(blank.container.querySelectorAll('button, details').length, 0);
   assert.match(blank.container.textContent, /The reply didn’t finish\./);
 });

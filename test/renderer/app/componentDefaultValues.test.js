@@ -8,7 +8,7 @@
 // missing files. The negative space: code is never accepted as a literal, a name
 // that imports no media file is not an asset, and a deleted file is never
 // imported.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

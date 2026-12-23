@@ -12,7 +12,7 @@
 // kinds and previews are read. The negative space is covered too: computed exports, re-exports,
 // type-only and markup imports, oversized modules and the module bound. The missing-row label
 // is pinned through dataPickerModel's missingLabel and the rendered DataPicker.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule');
 const { dataTree } = loadRenderer('src/editor/dataSuggest.ts');

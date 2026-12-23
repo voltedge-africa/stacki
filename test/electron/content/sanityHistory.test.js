@@ -2,7 +2,7 @@
 // restoring one makes it the draft with Sanity's own replace-draft action — never a publish.
 // Method: a stubbed fetch plays the history, members and actions endpoints; the restore's
 // request body is checked exactly.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { sanityRestore, sanityRevisions } = require('#dist/electron/content/sanityHistory.js');
 

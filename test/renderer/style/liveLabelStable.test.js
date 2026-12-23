@@ -1,7 +1,7 @@
 // A drag in a layer popover never flips the look of a property label: neither its live writes nor
 // the commit when it is released.
 //
-//   node test/renderer/style/liveLabelStable.test.js
+//   vp test run test/renderer/style/liveLabelStable.test.js
 //
 // Goal: dragging a Drop shadow slider in the Filters popover made the blue labels around it
 // ("2D & 3D transforms", "Filters") flash grey and back. The commit at the release raises the
@@ -21,7 +21,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
 const { waitFor, waitForSteady } = require('../../helpers/waitFor.js');
@@ -324,7 +324,7 @@ async function drag(panel, slider) {
 for (const where of ['node', 'file']) {
   test(`a drag in the filter popover keeps every label as it was (${where === 'node' ? 'page style block' : 'stylesheet'})`, async (context) => {
     const panel = await mountPanel(where);
-    context.after(panel.unmount);
+    context.onTestFinished(panel.unmount);
     const slider = await openFilterLayer(panel.container);
     const before = labelLooks(panel.container);
     const filters = before.find((label) => label.text === 'Filters');
@@ -344,7 +344,7 @@ for (const where of ['node', 'file']) {
 
 test('a busy label is inert: a press on the blue pill while the commit saves opens no menu', async (context) => {
   const panel = await mountPanel('file');
-  context.after(panel.unmount);
+  context.onTestFinished(panel.unmount);
   const slider = await openFilterLayer(panel.container);
   const init = pointerInit;
   // Saves are held from the press, so the commit's save runs behind them and the busy flag has something to wait on.

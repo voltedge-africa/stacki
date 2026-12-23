@@ -12,7 +12,7 @@
 // in every render the count is the other page's share plus the live tree's, so the count can never
 // trail the tree by a render. A stale scan is one held in flight across the edit and released
 // after it; a fresh scan is asked through the file watcher's event.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -24,7 +24,7 @@ const IMPORT = "---\nimport Div from '../components/Div.astro';\n---\n";
 
 function fixture(context) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-live-counts-')));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const write = (relative, text) => {
     const file = path.join(root, ...relative.split('/'));
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -116,7 +116,7 @@ test('the count follows delete, undo, redo, cut and paste in the same render as 
       },
     },
   });
-  context.after(app.unmount);
+  context.onTestFinished(app.unmount);
   const renders = recordPanel();
   await openComponentsTab(app);
   assert.equal(lastCount(renders), 2, 'one Div on this page, one on about');
@@ -191,7 +191,7 @@ test('a scan that read the page before the delete never brings the old count bac
       },
     },
   });
-  context.after(app.unmount);
+  context.onTestFinished(app.unmount);
   const renders = recordPanel();
   await openComponentsTab(app);
   assert.equal(lastCount(renders), 2);

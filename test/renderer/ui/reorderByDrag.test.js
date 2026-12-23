@@ -11,7 +11,7 @@
 // step of the shared grip is checked directly: arrows move a lifted row a place, Home and End to the ends, Space,
 // Enter and Escape put it down, and it asserts its bounds.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');

@@ -1,7 +1,7 @@
 // Goal: project files become the guide's authority after legacy preference migration.
 // Method: run the real controller and IPC parsers against a bounded in-memory disk,
 // then exercise coalesced changes, independent editors, stale saves and reopening.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { setTimeout: delay } = require('node:timers/promises');
 const loadRenderer = require('../../helpers/rendererModule');

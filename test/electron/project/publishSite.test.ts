@@ -5,7 +5,7 @@ import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { configuredWorkerSiteURL } from '#dist/electron/project/publishLinkedProject.js';
-import test, { type TestContext } from 'node:test';
+import { test, vi, type TestContext } from 'vite-plus/test';
 import discovery from '#dist/electron/project/publishDiscovery.js';
 import { DEFAULT_PUBLISH_CONFIG } from '#dist/shared/properties/publishConfig.js';
 import { publishedProjectSiteURL } from '#dist/electron/project/publishSite.js';
@@ -17,13 +17,14 @@ import { parseIpcPayload } from '#dist/shared/ipc/ipcPayloads.js';
 const worker = { provider: 'cloudflare-workers', accountId: 'account', project: 'site' } as const;
 
 function cloudflare(context: TestContext, responses: Readonly<Record<string, unknown>>) {
-  context.mock.method(command, 'discoveryCommand', async () => ({
+  vi.spyOn(command, 'discoveryCommand').mockImplementation(async () => ({
     type: 'oauth',
     token: 'private-token',
   }));
-  context.mock.method(globalThis, 'fetch', async (url: string, options: RequestInit) => {
-    assert.equal(options.method, 'GET');
-    assert.equal(options.redirect, 'error');
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, options) => {
+    const url = String(input);
+    assert.equal(options?.method, 'GET');
+    assert.equal(options?.redirect, 'error');
     const suffix = url.replace('https://api.cloudflare.com/client/v4/accounts/account', '');
     assert.ok(suffix in responses, `Unexpected provider request: ${suffix}`);
     const result = responses[suffix];
@@ -86,8 +87,8 @@ test('Pages prefers custom domains over its project subdomain', async (context) 
   );
 });
 
-test('Vercel follows bounded pages and selects verified production domains', async (context) => {
-  context.mock.method(command, 'discoveryCommand', async (_root: string, executable: string, args: readonly string[]) => {
+test('Vercel follows bounded pages and selects verified production domains', async () => {
+  vi.spyOn(command, 'discoveryCommand').mockImplementation(async (_root: string, executable: string, args: readonly string[]) => {
     assert.equal(executable, 'vercel');
     assert.deepEqual(args.slice(2), ['--method', 'GET', '--raw', '--scope', 'team']);
     if (args[1]?.includes('until=')) {
@@ -144,7 +145,7 @@ test('URL contracts reject malformed and unsafe origins and bound provider input
 });
 
 test('URL discovery uses the same unsaved provider link as the menu', async (context) => {
-  context.mock.method(discovery, 'discoverPublishing', async () => ({
+  vi.spyOn(discovery, 'discoverPublishing').mockImplementation(async () => ({
     kind: 'ready',
     accounts: [],
     projects: [{ name: 'site', hosting: worker }],
@@ -157,9 +158,9 @@ test('URL discovery uses the same unsaved provider link as the menu', async (con
   assert.equal(await publishedProjectSiteURL('/project', JSON.stringify(DEFAULT_PUBLISH_CONFIG)), undefined);
 });
 
-test('ambiguous and failed linked discovery never guess a public URL', async (context) => {
-  for (const result of [
-    { kind: 'failed', message: 'Offline' },
+test('ambiguous and failed linked discovery never guess a public URL', async () => {
+  const results: readonly Awaited<ReturnType<typeof discovery.discoverPublishing>>[] = [
+    { kind: 'failed', reason: 'network', message: 'Offline' },
     { kind: 'ready', accounts: [], projects: [] },
     {
       kind: 'ready',
@@ -169,16 +170,17 @@ test('ambiguous and failed linked discovery never guess a public URL', async (co
         { name: 'other', hosting: { ...worker, project: 'other' } },
       ],
     },
-  ]) {
-    const mocked = context.mock.method(discovery, 'discoverPublishing', async () => result);
+  ];
+  for (const result of results) {
+    const mocked = vi.spyOn(discovery, 'discoverPublishing').mockImplementation(async () => result);
     assert.equal(await publishedProjectSiteURL('/project', undefined), undefined);
-    mocked.mock.restore();
+    mocked.mockRestore();
   }
 });
 
 async function workerConfigFixture(context: TestContext) {
   const root = await mkdtemp(path.join(tmpdir(), 'stacki-site-domain-'));
-  context.after(() => rm(root, { recursive: true, force: true }));
+  context.onTestFinished(() => rm(root, { recursive: true, force: true }));
   return root;
 }
 
@@ -193,12 +195,12 @@ test('unsaved Wrangler custom domain opens without provider credentials', async 
         routes: [{ pattern: 'new.example.com', custom_domain: true }],
       }),
   );
-  const unavailable = context.mock.method(command, 'discoveryCommand', async () => {
+  const unavailable = vi.spyOn(command, 'discoveryCommand').mockImplementation(async () => {
     throw new Error('Authentication error');
   });
   assert.equal(await publishedProjectSiteURL(root, undefined), 'https://new.example.com');
   assert.equal(await publishedSiteURL(root, worker), 'https://new.example.com');
-  assert.equal(unavailable.mock.callCount(), 0);
+  assert.equal(unavailable.mock.calls.length, 0);
 });
 
 test('configured domain requires the matching account and Worker', async (context) => {

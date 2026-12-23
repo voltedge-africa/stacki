@@ -2,7 +2,7 @@
 // forever through malformed live trees. Methodology: exercise conditional
 // projection, raw-tree lookup, ancestor/collapse state, then cross the depth
 // bound and show that width has none below the platform's array ceiling.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const model = require('../../helpers/rendererModule')('src/features/structure/structureModel.ts');
 const { LIMITS, PLATFORM_LIMITS } = require('#dist/shared/core/limits.js');

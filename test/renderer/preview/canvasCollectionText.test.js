@@ -7,7 +7,7 @@
 // and Undo and Redo through the real desktop host over a stubbed bridge. Negative space: collections the host refuses (remote,
 // guessed ids), entries that repeat words, a list that is not read straight from `getCollection`, a computed field, a changed
 // entry. A refusal writes nothing.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');

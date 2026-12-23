@@ -6,7 +6,7 @@
 // only utilities there is no pick here (the caller's older rules apply). Then upgradedDefault
 // itself for the owner's element, `h2.heading.heading--2.u-text-center.u-text-balance`, and a
 // manual pick: the upgrade only runs while a default is pending, which a pick clears.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const model = load('src/features/style/model/defaultSelector.ts');

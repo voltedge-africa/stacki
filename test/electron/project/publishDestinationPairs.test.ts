@@ -5,7 +5,7 @@
 // CLIs record what they were asked to do, and every question only a host can answer is stubbed. Nothing reaches a
 // real host.
 import assert from 'node:assert/strict';
-import test, { type TestContext } from 'node:test';
+import { test, type TestContext } from 'vite-plus/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { readPublishAvailability } from '#dist/electron/project/publishAvailability.js';
@@ -422,7 +422,7 @@ test('each link destination sends only its own link, and a copied link is never 
 
 test('production’s scripts never learn of a destination, even one set on this computer', async (context) => {
   process.env['STACKI_PUBLISH_DESTINATION'] = 'staging';
-  context.after(() => {
+  context.onTestFinished(() => {
     delete process.env['STACKI_PUBLISH_DESTINATION'];
   });
   const project = await site(context, NONE, []);

@@ -11,7 +11,7 @@
 // exactly. Promises and React's scheduler run on the real event loop, flushed
 // with setImmediate.
 const assert = require('node:assert/strict');
-const { test, mock } = require('node:test');
+import { test, vi } from 'vite-plus/test';
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -86,7 +86,7 @@ test('a lock click keeps its row through the change and the collapse', async () 
   global.IS_REACT_ACT_ENVIRONMENT = true;
   const store = { source: undefined, writes: 0 };
   dom.window.avb = bridge(store);
-  mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const React = require('react');
   const { createRoot } = require('react-dom/client');
   const { act } = React;
@@ -102,7 +102,7 @@ test('a lock click keeps its row through the change and the collapse', async () 
       }
     });
   const tick = async (ms) => {
-    await act(async () => mock.timers.tick(ms));
+    await act(async () => vi.advanceTimersByTime(ms));
     await flush();
   };
   // Each row as selector:verdict:phase, the phase read from its slot.
@@ -269,8 +269,8 @@ test('a lock click keeps its row through the change and the collapse', async () 
     await flush();
   } finally {
     await act(async () => reactRoot.unmount());
-    await act(async () => mock.timers.tick(1_000));
-    mock.timers.reset();
+    await act(async () => vi.advanceTimersByTime(1_000));
+    vi.useRealTimers();
     dom.window.close();
   }
 });

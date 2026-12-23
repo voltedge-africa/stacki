@@ -6,7 +6,7 @@
 // Method: constantIdentifier, constantNameProblem and constantStatement run over literal
 // inputs; each parser gets one good value, then one corruption per field.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   constantIdentifier,
   constantNameProblem,

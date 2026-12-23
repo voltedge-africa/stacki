@@ -3,7 +3,7 @@
 // Method: a stand-in for the OS encryption (reversible but never the plain key) and a temporary
 // data folder for the store; for sign-in, a real localhost callback carrying a session id and a
 // stubbed fetch that plays Sanity's auth, projects, datasets, tokens and logout endpoints.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

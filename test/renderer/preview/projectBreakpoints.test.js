@@ -3,7 +3,7 @@
 // adds new ones (wider than `width >= X`, or narrower than `width < X`), removes any, and saves `.stacki/breakpoints.json` through the
 // metadata transport; the bar follows; reading never writes; nothing invalid is ever written.
 //
-//   node test/renderer/preview/projectBreakpoints.test.js
+//   vp test run test/renderer/preview/projectBreakpoints.test.js
 //
 // Method: bundle the real DeviceButtons, BreakpointsSettings, the store, the device model and the icon geometry with esbuild and mount
 // them in jsdom over one in-memory file store (no real project: the file is a string and every write is logged). Steps: defaults show
@@ -17,7 +17,7 @@
 // (data-invalid and aria-invalid), so no paragraph is ever added under a field.
 const assert = require('node:assert/strict');
 const { assertSameElement } = require('../../helpers/domIdentity.js');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');

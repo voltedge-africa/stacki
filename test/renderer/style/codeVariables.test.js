@@ -1,7 +1,7 @@
 // The code editors' variables: `--` offers the project's variables, and a
 // whole value has the purple bind dot.
 //
-//   node test/renderer/style/codeVariables.test.js
+//   vp test run test/renderer/style/codeVariables.test.js
 //
 // Goal: every Style panel editor that edits CSS values as code offers the
 // variables the Custom value box offers. The clip-path code had neither the
@@ -19,7 +19,7 @@
 // its text is, every <textarea> in the panel sits in a VariableConnect, and so
 // does every <input> in the clip-path tool.
 
-const { test, before } = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -65,7 +65,7 @@ async function bundle(name, contents) {
 }
 
 let editorModule;
-before(async () => {
+beforeAll(async () => {
   editorModule = await bundle(
     'code-variables',
     `

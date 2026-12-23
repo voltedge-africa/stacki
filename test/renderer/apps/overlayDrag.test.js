@@ -18,7 +18,7 @@
 // Method: the pure controller driven by a fake frame clock and a fake canvas
 // whose answers the test releases by hand, so every interleaving is explicit;
 // the point query runs against a fake canvas window. No DOM.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 

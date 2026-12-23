@@ -13,7 +13,7 @@
 // (so they share the runtime and the dock slot) over a stubbed `window.avb` whose
 // folder the test rewrites and whose change notices the test sends; the frame's
 // reloads are counted from its `src` writes, and the DOM is read after each settle.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

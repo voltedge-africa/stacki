@@ -7,7 +7,7 @@
 // Method: jsdom for the document; the real tracker (deleteKeyZone.ts) installed on it; the real
 // key handler (appKeys.ts) driven with real KeyboardEvents; removeNode records its calls.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { JSDOM } = require('jsdom');
 const load = require('../../helpers/rendererModule');
 

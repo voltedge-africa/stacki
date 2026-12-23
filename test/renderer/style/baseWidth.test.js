@@ -10,7 +10,7 @@
 // draws an iframe at each width and its matchMedia must report none of the convention's
 // queries matching. That half is skipped, with a note, where no Electron is installed.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -75,7 +75,7 @@ test("at the landed width the browser matches none of the convention's queries",
     return { widthPx: target.widthPx, conditions: queries.map((query) => query.replace(/^@media\s+/, '')) };
   });
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-base-width-'));
-  context.after(() => fs.rmSync(directory, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
+  context.onTestFinished(() => fs.rmSync(directory, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
   const probe = path.join(directory, 'probe.js');
   fs.writeFileSync(
     probe,

@@ -6,7 +6,7 @@
 // driven with values on both sides of each bound and with the negative space (NaN,
 // Infinity, huge numbers, half-typed text); assertion messages are pinned.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const esbuild = require('esbuild');

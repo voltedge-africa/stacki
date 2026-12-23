@@ -6,7 +6,7 @@
 // stay exact; the rows are checked to account for every line of both sides once. A second pair
 // four times shorter gives the time ratio, which a quadratic alignment would blow past.
 
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule.js');
 const { measureOperation, scaleMegabytes } = loadRenderer('test/helpers/scaleFixtures.ts');

@@ -19,7 +19,7 @@
 // be in the shown code at once: text kept from before it is what the pause would save over it.
 // Dispatched events only; fixtures only.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { mountStylePanel, press } = require('../../helpers/stylePanelHarness.js');
@@ -104,7 +104,7 @@ async function mount(context, mode = 'inline') {
   const panel = await mountStylePanel(FIXTURE);
   // The CSS code section opens with the chip, and its editor measures against the window's own constructor.
   globalThis.Window = panel.window.Window;
-  context.after(() => {
+  context.onTestFinished(() => {
     panel.inlineDefault('selector');
     panel.unmount();
   });

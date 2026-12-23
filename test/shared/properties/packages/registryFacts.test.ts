@@ -5,7 +5,7 @@
 // marks stripped, long text cut), and a README of the wrong type or with no prose gives nothing.
 // Method: the pure parsers, given known-good shapes and every bad shape we can name, read back.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { changeNames, parsePackageChange } from '#dist/shared/properties/packages/packagesContract.js';
 import { PACKAGES_LIMITS } from '#dist/shared/properties/packages/packagesLimits.js';
 import { parseJobStatus, parsePackageDetails } from '#dist/shared/properties/packages/packagesReplies.js';

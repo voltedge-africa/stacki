@@ -5,7 +5,7 @@
 // helpers at and beyond their bounds, then mount WelcomeShaderBackground in jsdom against a
 // fake WebGL context and a deterministic animation-frame queue.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { afterAll, test } from 'vite-plus/test';
 const path = require('node:path');
 const { repoPath } = require('../../helpers/sources');
 const { JSDOM } = require('jsdom');
@@ -101,21 +101,21 @@ async function main() {
   const WelcomeShaderBackground = require(path.join(directory, 'WelcomeShaderBackground.js')).default;
   const shader = require(path.join(directory, 'welcomeShader.js'));
 
-  await test('only a drawn frame shows the canvas; otherwise the CSS gradient shows', () => {
+  test('only a drawn frame shows the canvas; otherwise the CSS gradient shows', () => {
     assert.equal(shader.welcomeShaderSurface('drawn'), 'canvas');
     for (const context of ['pending', 'refused', 'lost']) {
       assert.equal(shader.welcomeShaderSurface(context), 'gradient', context);
     }
   });
 
-  await test('motion is still under reduced motion or modest hardware', () => {
+  test('motion is still under reduced motion or modest hardware', () => {
     assert.equal(shader.welcomeShaderMotion({ reducedMotion: false, hardwareAllowed: true }), 'animated');
     assert.equal(shader.welcomeShaderMotion({ reducedMotion: true, hardwareAllowed: true }), 'still');
     assert.equal(shader.welcomeShaderMotion({ reducedMotion: false, hardwareAllowed: false }), 'still');
     assert.equal(shader.welcomeShaderMotion({ reducedMotion: true, hardwareAllowed: false }), 'still');
   });
 
-  await test('shader time runs at the scaled reel pace, clamped at zero and wrapped at its period', () => {
+  test('shader time runs at the scaled reel pace, clamped at zero and wrapped at its period', () => {
     // The reel fed frame / fps; the app runs that clock at timeScale, slower than the reel.
     const scale = shader.SHADER_LIMITS.timeScale;
     assert.ok(scale > 0.25, `still visibly moving: ${scale}`);
@@ -133,7 +133,7 @@ async function main() {
     assert.throws(() => shader.welcomeShaderSeconds(Infinity), /elapsed time must be finite/);
   });
 
-  await test('device pixel ratio is capped and malformed ratios read as one', () => {
+  test('device pixel ratio is capped and malformed ratios read as one', () => {
     assert.equal(shader.welcomeShaderPixelRatio(1), 1);
     assert.equal(shader.welcomeShaderPixelRatio(1.25), 1.25);
     assert.equal(shader.welcomeShaderPixelRatio(2), shader.SHADER_LIMITS.pixelRatioMax);
@@ -147,7 +147,7 @@ async function main() {
   // ends the loop where it began: the sways complete whole cycles, and the
   // noise drifts (circles in noise space) close. A straight drift, or a sway
   // at 0.7 rad/s, did not — the picture jumped once per loop.
-  await test('every motion repeats exactly over one loop, so the wrap is seamless', () => {
+  test('every motion repeats exactly over one loop, so the wrap is seamless', () => {
     const period = shader.SHADER_LIMITS.secondsPeriod;
     for (const reel of [0.7, 1.3]) {
       const frequency = shader.loopFrequency(reel);
@@ -181,7 +181,7 @@ async function main() {
     assert.throws(() => shader.loopDriftRadius([0, 0]), /loopDriftRadius: a drift moves/);
   });
 
-  await test('the fragment shader carries the reel ramp and no beat pulse', () => {
+  test('the fragment shader carries the reel ramp and no beat pulse', () => {
     assert.match(shader.SHADER_FRAGMENT_SOURCE, /float snoise\(vec2 v\)/);
     assert.match(shader.SHADER_FRAGMENT_SOURCE, /vec3\(0\.38, 0\.0, 1\.0\)/);
     assert.doesNotMatch(shader.SHADER_FRAGMENT_SOURCE, /uPulse|u_pulse/);
@@ -199,7 +199,7 @@ async function main() {
     return container.querySelector('canvas').style.visibility === 'visible';
   };
 
-  await test('a refused WebGL context leaves the static gradient', async () => {
+  test('a refused WebGL context leaves the static gradient', async () => {
     motionPreference(false);
     const types = [];
     window.HTMLCanvasElement.prototype.getContext = (type) => {
@@ -214,7 +214,7 @@ async function main() {
     await act(async () => root.unmount());
   });
 
-  await test('reduced motion draws one still frame and schedules no animation', async () => {
+  test('reduced motion draws one still frame and schedules no animation', async () => {
     const listeners = motionPreference(true);
     const { calls, context } = graphics();
     window.HTMLCanvasElement.prototype.getContext = () => context;
@@ -233,7 +233,7 @@ async function main() {
     assert.equal(listeners.size, 0);
   });
 
-  await test('animation caps pixels, advances with time, and stops on unmount', async () => {
+  test('animation caps pixels, advances with time, and stops on unmount', async () => {
     motionPreference(false);
     const { calls, context } = graphics();
     window.HTMLCanvasElement.prototype.getContext = () => context;
@@ -256,7 +256,7 @@ async function main() {
     assert.equal(calls.programsDeleted, 1);
   });
 
-  await test('a lost context hides the canvas over the static gradient and stops drawing', async () => {
+  test('a lost context hides the canvas over the static gradient and stops drawing', async () => {
     motionPreference(false);
     const { calls, context } = graphics();
     window.HTMLCanvasElement.prototype.getContext = () => context;
@@ -274,10 +274,8 @@ async function main() {
     await act(async () => root.unmount());
     assert.equal(calls.programsDeleted, 1);
   });
-  dom.window.close();
+  afterAll(() => dom.window.close());
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+// The tests are registered as the bundle is ready, so the file is not loaded until then.
+await main();

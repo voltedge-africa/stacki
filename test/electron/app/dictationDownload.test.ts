@@ -14,7 +14,7 @@ import { mkdtemp, readFile, rm, stat, writeFile, mkdir } from 'node:fs/promises'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { downloadModel, PART_SUFFIX, VERIFIED_FILE, type DownloadDeps } from '#dist/electron/app/dictationDownload.js';
 import { modelBaseURL, serveModelRequest } from '#dist/electron/app/dictationProtocol.js';
 import { modelDirectory, readInstall, removeModel, removeStrayFiles } from '#dist/electron/app/dictationStore.js';
@@ -147,11 +147,11 @@ function deps(origin: string, progress: number[] = []): DownloadDeps {
   };
 }
 
-async function setup(context: { readonly after: (fn: () => Promise<void>) => void }, weights: Behaviour['weights']) {
+async function setup(context: { readonly onTestFinished: (fn: () => Promise<void>) => void }, weights: Behaviour['weights']) {
   const root = await mkdtemp(path.join(os.tmpdir(), 'stacki-dictation-'));
   const behaviour: Behaviour = { weights, ranges: [] };
   const server = await serve(behaviour);
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await server.close();
     await rm(root, { recursive: true, force: true });
   });
@@ -277,7 +277,7 @@ test('removing the model removes its folder', async (context) => {
 
 test('the model scheme serves nothing that is not an installed manifest file', async (context) => {
   const root = await mkdtemp(path.join(os.tmpdir(), 'stacki-dictation-scheme-'));
-  context.after(() => rm(root, { recursive: true, force: true }));
+  context.onTestFinished(() => rm(root, { recursive: true, force: true }));
   const { WHISPER_MODELS } = await import('#dist/shared/properties/voice/whisperModels.js');
   const real = WHISPER_MODELS.small;
   const base = modelBaseURL(real);

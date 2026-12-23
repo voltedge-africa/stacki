@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { plainTextPort } from '#dist/electron/project/changeSteps/textFiles.js';
 import { RedirectsService } from '#dist/electron/project/redirects/redirectsService.js';
 import type { RedirectEdit, RedirectsState } from '#dist/shared/properties/redirects/redirectsContract.js';
@@ -74,7 +74,7 @@ test('without a host that reads _redirects, the list is astro.config’s, and it
     'netlify.toml': '[[redirects]]\nfrom = "/n"\nto = "/contact"\n',
     'public/.htaccess': 'Redirect 301 /h /about\n',
   });
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const service = new RedirectsService({ port: plainTextPort });
   const state = read(service, root);
   assert.deepEqual(state.target, { kind: 'config', file: 'astro.config.mjs', adapter: 'none' });
@@ -93,7 +93,7 @@ test('without a host that reads _redirects, the list is astro.config’s, and it
 
 test('config edits: add, change (keeping how each entry was written), remove, undo and redo', (context) => {
   const root = project();
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const service = new RedirectsService({ port: plainTextPort });
   const before = snapshot(root);
   const added = edit(service, root, { kind: 'add', rule: { from: '/temp', to: '/contact', status: 302 } });
@@ -123,7 +123,7 @@ test('config edits: add, change (keeping how each entry was written), remove, un
 
 test('a site on Cloudflare keeps the list in public/_redirects, made by the first rule and taken away by its undo', (context) => {
   const root = project({ 'wrangler.toml': 'name = "site"\n' });
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const service = new RedirectsService({ port: plainTextPort });
   const state = read(service, root);
   assert.deepEqual(state.target, { kind: 'file', file: 'public/_redirects', host: 'cloudflare' });
@@ -149,7 +149,7 @@ test('a site on Cloudflare keeps the list in public/_redirects, made by the firs
 test('an existing _redirects keeps every rule it does not understand, byte for byte', (context) => {
   const file = '# Hand written\n/keep   /about   301\n/blog/*  /posts/:splat  302\n/fr/*  /fr/index.html  200  Country=fr\n/x /y 301!\n';
   const root = project({ 'public/_redirects': file });
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const service = new RedirectsService({ port: plainTextPort });
   const state = read(service, root);
   assert.deepEqual(state.target, { kind: 'file', file: 'public/_redirects', host: 'existing' });
@@ -174,7 +174,7 @@ test('an existing _redirects keeps every rule it does not understand, byte for b
 test('permissions: _redirects needs Site settings only; astro.config and the {} view need Code too', (context) => {
   const config = project();
   const hosted = project({ 'wrangler.json': '{}\n' });
-  context.after(() => [config, hosted].forEach((root) => fs.rmSync(root, { recursive: true, force: true })));
+  context.onTestFinished(() => [config, hosted].forEach((root) => fs.rmSync(root, { recursive: true, force: true })));
   const service = new RedirectsService({ port: plainTextPort });
   const designer = { siteSettings: true, code: false };
   const rule: RedirectEdit = { kind: 'add', rule: { from: '/a', to: '/about', status: 301 } };
@@ -189,7 +189,7 @@ test('a stale list is refused, and problems point at the rule they are about', (
     'astro.config.mjs':
       "export default {\n  trailingSlash: 'never',\n  redirects: { '/a': '/b', '/b': '/a', '/about': '/contact', '/Team/': '/nowhere' },\n};\n",
   });
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const service = new RedirectsService({ port: plainTextPort });
   const state = read(service, root);
   assert.deepEqual(
@@ -202,7 +202,7 @@ test('a stale list is refused, and problems point at the rule they are about', (
 
 test('a config whose redirects are code only looks, and its {} view still opens', (context) => {
   const root = project({ 'astro.config.mjs': 'export default { redirects: makeRedirects() };\n' });
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const service = new RedirectsService({ port: plainTextPort });
   const state = read(service, root);
   assert.deepEqual(state.target, { kind: 'none', file: 'astro.config.mjs', block: 'config-code' });
@@ -214,7 +214,7 @@ test('a config whose redirects are code only looks, and its {} view still opens'
 
 test('a pasted list is one step: every rule or none, in either file, and one undo takes them all back', (context) => {
   const root = project({ 'public/_redirects': '/keep /about 301\n' });
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const service = new RedirectsService({ port: plainTextPort });
   const before = snapshot(root);
   const rules = [
@@ -233,7 +233,7 @@ test('a pasted list is one step: every rule or none, in either file, and one und
   });
   assert.deepEqual(snapshot(root), before);
   const config = project();
-  context.after(() => fs.rmSync(config, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(config, { recursive: true, force: true }));
   assert.ok(edit(service, config, { kind: 'add-many', rules }).ok);
   assert.deepEqual(
     read(service, config)
@@ -246,7 +246,7 @@ test('a pasted list is one step: every rule or none, in either file, and one und
 test('in _redirects a rule moves by drag, every line kept; astro.config’s order is not offered', (context) => {
   const file = '# first match wins\n/blog/* /news/:splat 302\n/blog/old /about 301\n';
   const root = project({ 'public/_redirects': file });
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const service = new RedirectsService({ port: plainTextPort });
   const moved = edit(service, root, { kind: 'move', id: 2, before: 1 });
   assert.ok(moved.ok);
@@ -259,7 +259,7 @@ test('in _redirects a rule moves by drag, every line kept; astro.config’s orde
   assert.equal(fs.readFileSync(path.join(root, 'public/_redirects'), 'utf8'), file);
   assert.deepEqual(edit(service, root, { kind: 'move', id: 0, before: undefined }), { ok: false, error: { code: 'not-found' } }, 'a comment is not a rule');
   const config = project();
-  context.after(() => fs.rmSync(config, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(config, { recursive: true, force: true }));
   assert.deepEqual(edit(service, config, { kind: 'move', id: 0, before: undefined }), { ok: false, error: { code: 'not-editable' } });
 });
 
@@ -268,7 +268,7 @@ test('the screen is told the site’s ending slash and its pattern pages', (cont
     'src/pages/blog/[slug].astro': '<h1>Post</h1>\n',
     'astro.config.mjs': CONFIG.replace('  site:', "  trailingSlash: 'always',\n  site:"),
   });
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const service = new RedirectsService({ port: plainTextPort });
   const state = read(service, root);
   assert.equal(state.trailingSlash, 'always');
@@ -281,7 +281,7 @@ test('a 2 MB, 40,000-line _redirects is read whole, searched and edited one line
   const file = `${lines.join('\n')}\n`;
   assert.ok(file.length > 2_000_000, `the file is over 2 MB (${file.length})`);
   const root = project({ 'public/_redirects': file });
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   // Desktop reads a person's list whole (redirectsHandlers.ts); the same port, on plain files.
   const service = new RedirectsService({ port: (projectRoot: string) => plainTextPort(projectRoot, { reads: 'whole' }) });
   const started = performance.now();

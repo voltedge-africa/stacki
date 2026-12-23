@@ -2,7 +2,7 @@
 // These cases pin case-insensitive containment, executable discovery, and shim launching.
 
 const assert = require('node:assert/strict');
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const esbuild = require('esbuild');

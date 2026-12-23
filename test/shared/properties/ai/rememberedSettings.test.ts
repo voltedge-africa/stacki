@@ -5,7 +5,7 @@
 // (wrong types, empty and oversized text, repeats, past the bound, unknown agents), plus the negative space
 // of usableSettings: an unknown option, a retired value, and a list that is no longer offered at all.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { AI_LIMITS } from '#dist/shared/properties/ai/aiLimits.js';
 import type { ChatOption } from '#dist/shared/properties/ai/chatModel.js';
 import {

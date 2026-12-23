@@ -11,10 +11,10 @@
 // the model for a prop declared with that type, so the pinned table of type
 // → kind still holds after the regex reader was retired. Each case also checks
 // the negative space next to it: the nearby shape that must NOT change.
-// Run on its own with `node test/electron/parse/propTypeReading.test.js`.
+// Run on its own with `vp test run test/electron/parse/propTypeReading.test.js`.
 
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { parsePropSchema, parseExtendsTag } = require('#dist/electron/parse/astroParser.js');
 const { shownTypeText } = require('#dist/shared/properties/propModelSchema.js');
 

@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import ts from 'typescript';
 import { SHEET_LOADER_SOURCE } from '#dist/shared/properties/cmsSources/sheet/sheetLoaderSource.js';
 import { CSV_LOADER_SOURCE } from '#dist/shared/properties/dataSources/csv/csvLoaderSource.js';

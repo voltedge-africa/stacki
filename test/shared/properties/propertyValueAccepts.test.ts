@@ -8,7 +8,7 @@
 // is driven through var() chains, fallbacks, a missing variable, a cycle and the
 // depth bound, with a lookup built from a plain object so no stylesheet is read.
 
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import {
   isOfferedFontWeight,

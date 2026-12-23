@@ -5,7 +5,7 @@
 // Method: the panel's three parsers read values written with other units and math
 // functions, and the fields and the written text are compared. The negative space:
 // color functions, hex and named colors are still the color.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadModule = require('../../helpers/rendererModule');
 

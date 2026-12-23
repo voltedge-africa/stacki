@@ -3,7 +3,7 @@
 // Method: the pure helpers over each kind of ending and install state, including the invalid ending Node never
 // reports (neither a code nor a signal), whose assertion is pinned. The real start is in startupFailureReason.test.js.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const path = require('node:path');
 const {
   describeDevServerEnding,

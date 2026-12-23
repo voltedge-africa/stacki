@@ -8,7 +8,7 @@
 // added to it alone; the scanner itself is also driven directly for the bound
 // and the cases that must not be flagged.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { inflateRawSync } from 'node:zlib';
 import { findRemoteCode, readAppBundle, remoteCodeMessage, REMOTE_CODE_LIMITS, writeStoredZip } from '#dist/shared/properties/appBundle.js';
 

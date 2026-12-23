@@ -5,7 +5,7 @@
 // Method: apply the shared edit functions to a file holding one of everything and compare the two orders byte for byte;
 // then drive canvasSettingsStore over an in-memory file whose writes refuse a stale base, as the app's transport does.
 // A first-hand bug: editing a frame's prop removed the component's own canvas root, classes and all.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule');
 const shared = require('#dist/shared/properties/componentCanvas.js');

@@ -2,7 +2,7 @@
 // one's id; every host asks only for what the earlier choice makes possible; and nothing unsafe or unfinished is saved.
 // Method: mount the real settings and the app's confirm host with deferred discovery, drive the controls, and inspect
 // the toasts, the saved files and the deploy link requests.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -83,7 +83,7 @@ function fixture(context, publish, destinations) {
   };
   const { createRoot } = require('react-dom/client');
   const root = createRoot(document.getElementById('root'));
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     unsubscribe();
     dom.window.close();

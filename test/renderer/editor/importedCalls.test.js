@@ -3,7 +3,7 @@
 // the loop item gets the entry's fields with their values, not "not in this entry".
 // Method: find the calls the app would ask the dev server to run, then build the picker's tree
 // with a sampled answer the way the dev server returns it, and read the loop item's fields.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule');
 const { dataTree, importedCallsInScope, sanityFetchesInScope } = loadRenderer('src/editor/dataSuggest.ts');

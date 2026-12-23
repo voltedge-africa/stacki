@@ -9,7 +9,7 @@
 // and roles gate `marketplace:publish` and `apps:share` like the other features.
 // Method: the pure functions over known-good values and one bad field at a time.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   APP_SHARE_VISIBILITIES,
   DEFAULT_APP_SHARE_VISIBILITY,

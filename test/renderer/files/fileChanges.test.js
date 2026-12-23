@@ -7,7 +7,7 @@
 // strings through the editor's own Text, then a seeded random walk edits committed texts and reverts one change at a
 // time until nothing differs: the text that comes back must be the committed one, in at most as many reverts as there
 // were changes.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { Text } = require('@codemirror/state');
 const loadRenderer = require('../../helpers/rendererModule.js');

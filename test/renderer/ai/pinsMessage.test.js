@@ -5,7 +5,7 @@
 // the prompt builder, whose sent part is what the stored user event carries.
 // Method: the transcript bundled with esbuild and mounted in jsdom with a view folded by the real reducer from
 // events shaped as the host writes them (the user event from buildPrompt's sent part, Agent calls per pin).
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

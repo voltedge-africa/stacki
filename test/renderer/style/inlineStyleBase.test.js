@@ -13,7 +13,7 @@
 // recorded frame (DOM mutation and animation frame) is checked for the forbidden pair, the chip
 // pressed beside a query on the trigger. Dispatched events only; fixtures only.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { mountStylePanel, recordFrames, press } = require('../../helpers/stylePanelHarness.js');
 
@@ -111,7 +111,7 @@ function watch(panel) {
 
 test('following on a query, picking the chip goes to Base as picking Base does: the canvas moves, following stays', async (context) => {
   const { panel, canvas, inlineWrites } = await mount('tablet', TABLET_WIDTH_PX);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   assert.match(label(panel), /< 48rem/);
   const check = watch(panel);
   await step(panel, 'pick the chip', () => press(panel, chip(panel)));
@@ -126,7 +126,7 @@ test('following on a query, picking the chip goes to Base as picking Base does: 
 
 test('held on a query, picking the chip goes to Base and leaves the canvas where it is', async (context) => {
   const { panel, canvas, resize } = await mount('tablet', TABLET_WIDTH_PX);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await step(panel, 'hold', () => press(panel, link(panel)));
   await resize('desktop', DESKTOP_WIDTH_PX);
   await pickRow(panel, 'Tablet');
@@ -141,7 +141,7 @@ test('held on a query, picking the chip goes to Base and leaves the canvas where
 
 test('while the attribute is picked, a resize, the 0 key and the link keep Base; leaving it follows the canvas again', async (context) => {
   const { panel, canvas, resize } = await mount('desktop', DESKTOP_WIDTH_PX);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await step(panel, 'pick the chip', () => press(panel, chip(panel)));
   assert.deepEqual(canvas.requests, [], 'already on Base: the canvas is not touched');
   const check = watch(panel);
@@ -168,7 +168,7 @@ test('while the attribute is picked, a resize, the 0 key and the link keep Base;
 for (const start of ['following', 'held']) {
   test(`${start}: a query picked while the attribute is the target leaves it, and nothing is written into the attribute`, async (context) => {
     const { panel, inlineWrites } = await mount('desktop', DESKTOP_WIDTH_PX);
-    context.after(() => panel.unmount());
+    context.onTestFinished(() => panel.unmount());
     if (start === 'held') {
       await step(panel, 'hold', () => press(panel, link(panel)));
     }
@@ -186,7 +186,7 @@ for (const start of ['following', 'held']) {
 
 test('picking Base while the attribute is the target keeps it, with no rule picked beside it', async (context) => {
   const { panel } = await mount('desktop', DESKTOP_WIDTH_PX);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await step(panel, 'pick the chip', () => press(panel, chip(panel)));
   await pickRow(panel, 'Base');
   assert.equal(picked(panel), true);
@@ -195,7 +195,7 @@ test('picking Base while the attribute is the target keeps it, with no rule pick
 
 test('reselecting an element whose attribute was the target lands on Base without moving the canvas', async (context) => {
   const { panel, canvas, resize } = await mount('desktop', DESKTOP_WIDTH_PX);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await step(panel, 'pick the chip', () => press(panel, chip(panel)));
   await step(panel, 'select the other element', () => panel.select('n2'));
   assert.equal(picked(panel), false);
@@ -211,7 +211,7 @@ test('reselecting an element whose attribute was the target lands on Base withou
 
 test('Design mode: each selection starts on the attribute and on Base, on a narrow canvas too', async (context) => {
   const { panel, canvas, inlineWrites } = await mount('tablet', TABLET_WIDTH_PX);
-  context.after(() => {
+  context.onTestFinished(() => {
     panel.inlineDefault('selector');
     panel.unmount();
   });
@@ -236,7 +236,7 @@ test('Design mode: each selection starts on the attribute and on Base, on a narr
 // frame. The chip is left and picked again, as a person does after following to a query.
 test('Design mode: picking the chip on a narrow canvas goes to Base and never moves the canvas', async (context) => {
   const { panel, canvas } = await mount('tablet', TABLET_WIDTH_PX);
-  context.after(() => {
+  context.onTestFinished(() => {
     panel.inlineDefault('selector');
     panel.unmount();
   });
@@ -265,7 +265,7 @@ test('Design mode: picking the chip on a narrow canvas goes to Base and never mo
 
 test('adding a query while the attribute is the target leaves the attribute', async (context) => {
   const { panel, inlineWrites } = await mount('desktop', DESKTOP_WIDTH_PX);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await step(panel, 'pick the chip', () => press(panel, chip(panel)));
   await step(panel, 'open the list', () => press(panel, trigger(panel)));
   const add = options().find((candidate) => /add/i.test(text(candidate)));

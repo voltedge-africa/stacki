@@ -7,7 +7,7 @@
 // own sqlite, then read through the same functions the IPC handlers call. Each valid shape and each broken one:
 // a missing integration, static output, an unignored database, a database that is not SQLite, a config path that
 // climbs out of the project. The database's bytes are hashed before and after every read to prove it is read-only.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const { repoPath } = require('../../helpers/sources.js');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');

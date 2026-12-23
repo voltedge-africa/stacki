@@ -9,7 +9,7 @@
 // against an in-memory disk that refuses a write unless the file holds the expected text, as main's actor does, and
 // which the test edits in between, as a person would. Undo and redo run through stepWithFiles, the history's own path,
 // with the invariants checked after every write.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const { planStyleMove, pageStyleNodes, layeredRules, templateLayerOf, tagIndentedRules } = load('src/editor/componentStyles.ts');

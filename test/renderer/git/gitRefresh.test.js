@@ -1,7 +1,7 @@
 // Goal: saved editor text updates Git status without a reload or a polling delay.
 // Method: render the real Git hook, defer IPC reads, and drive save checksums through
 // typing, failed saves, successful saves and undo while keeping the project mounted.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -60,7 +60,7 @@ function fixture(context) {
     latest = info;
     return undefined;
   }
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     dom.window.close();
   });

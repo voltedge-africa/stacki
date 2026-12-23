@@ -16,7 +16,7 @@
 // disk, planner and projector; filesystem failures injected by wrapping one
 // `fs` function, as test/electron/documents/atomicWrite.test.js does. The deferred drain mode
 // holds submissions in the actor's queue so the bound can be reached.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const fs = require('node:fs');

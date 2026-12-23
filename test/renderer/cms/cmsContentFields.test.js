@@ -2,7 +2,7 @@
 // Method: inspect inferred fields and collection visibility while keeping the
 // original values available for a write after a content edit.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const { blankItem, collectionHasContent, collectionOf, contentFieldsOf, fieldsOf, reassemble } = load('src/features/cms/cmsSchema.ts');

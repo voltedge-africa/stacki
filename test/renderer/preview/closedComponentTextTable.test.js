@@ -10,7 +10,7 @@
 // hover outline of their own (before their instance is selected too), a click pick of the same words, and a double click that edits them; words the component writes itself (hardcoded or computed, no prop reaches
 // them) get no text hover, no text outline and no editor, only the component's own hover (closedComponentReach.ts). An
 // element that breaks either side fails the test, as does any state whose classes differ from the machine's.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

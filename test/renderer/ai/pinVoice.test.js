@@ -5,7 +5,7 @@
 // Method: the real PinOverlay, popover and stores in jsdom. Every source of sound is a fake: a recognizer the test
 // speaks into, or the real Whisper session over a fake engine host and a fake microphone fed a tone. No microphone is
 // opened, no model is loaded, nothing leaves the process.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -188,7 +188,7 @@ async function mount(context, environment) {
     ),
   );
   await settle();
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
   });
   return id;

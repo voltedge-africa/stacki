@@ -4,7 +4,7 @@
 // Method: the real services drive a fake netlify-cli (test/helpers/fakeNetlifyCLI.ts) installed in a temporary site,
 // printing what netlify-cli 27.20.1 prints for each case. No account, network, or real tools folder is touched.
 import assert from 'node:assert/strict';
-import test, { type TestContext } from 'node:test';
+import { test, type TestContext } from 'vite-plus/test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -33,7 +33,7 @@ const config: PublishConfig = { ...DEFAULT_PUBLISH_CONFIG, hosting };
 
 function temporary(context: TestContext, prefix: string): string {
   const folder = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), prefix)));
-  context.after(() => fs.rmSync(folder, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(folder, { recursive: true, force: true }));
   return folder;
 }
 
@@ -46,7 +46,7 @@ function write(root: string, file: string, source: string): void {
 function site(context: TestContext, scenario: FakeNetlifyChanges = {}) {
   const root = temporary(context, 'stacki-netlify-site-');
   setAppToolsDirectory(temporary(context, 'stacki-netlify-tools-'));
-  context.after(() => setAppToolsDirectory(undefined));
+  context.onTestFinished(() => setAppToolsDirectory(undefined));
   write(root, 'package.json', '{"name":"site","dependencies":{"astro":"^5.0.0"}}');
   write(root, 'dist/index.html', '<h1>Built</h1>');
   return { root, cli: installFakeNetlify(root, scenario) };
@@ -57,7 +57,7 @@ function signIn(context: TestContext, root: string): PublishingAccount {
   const account = new PublishingAccount();
   // Long enough for Node to start on a loaded Windows runner: only the hanging check is meant to run out of time.
   account.netlifyTiming = { intervalMs: 5, checkTimeoutMs: 5_000, failuresMax: 3 };
-  context.after(() => {
+  context.onTestFinished(() => {
     account.request(root, { ...request, action: 'cancel' });
   });
   return account;
@@ -76,7 +76,7 @@ test('sign-in asks for a ticket, offers its page, then checks until approved', a
   const { root, cli } = site(context, { checks: ['pending', 'pending', 'authorized'] });
   const previous = process.env['NETLIFY_AUTH_TOKEN'];
   process.env['NETLIFY_AUTH_TOKEN'] = FAKE_SECRET;
-  context.after(() => restore('NETLIFY_AUTH_TOKEN', previous));
+  context.onTestFinished(() => restore('NETLIFY_AUTH_TOKEN', previous));
   const account = signIn(context, root);
   assert.equal(account.request(root, { ...request, action: 'start' }).kind, 'starting');
   const browser = await until(account, root, 'browser');
@@ -163,7 +163,7 @@ test('the Netlify CLI installs pinned, into Stacki’s own folder, and only the 
   };
   assert.deepEqual(finishToolInstall(stage('sha512-other')), { ok: false, error: 'verify' });
   setAppToolsDirectory(tools);
-  context.after(() => setAppToolsDirectory(undefined));
+  context.onTestFinished(() => setAppToolsDirectory(undefined));
   const empty = temporary(context, 'stacki-netlify-empty-');
   assert.equal(netlifyAvailableWithoutPATH(empty), false);
   assert.ok(finishToolInstall(stage(NETLIFY_PIN.integrity)).ok);
@@ -173,7 +173,7 @@ test('the Netlify CLI installs pinned, into Stacki’s own folder, and only the 
 test('a missing CLI makes sign-in install the pinned one first', (context) => {
   const root = temporary(context, 'stacki-netlify-bare-');
   setAppToolsDirectory(temporary(context, 'stacki-netlify-tools-'));
-  context.after(() => setAppToolsDirectory(undefined));
+  context.onTestFinished(() => setAppToolsDirectory(undefined));
   const steps: string[] = [];
   const account = new PublishingAccount((_root, _provider, step) => {
     steps.push(step.kind);

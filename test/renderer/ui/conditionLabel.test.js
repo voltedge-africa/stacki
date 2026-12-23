@@ -8,7 +8,7 @@
 // of real tests (Lumos Button's among them) and
 // the invalid edge: a regular expression, a very long test, blank code.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const labels = load('src/ui/conditionLabel.ts');

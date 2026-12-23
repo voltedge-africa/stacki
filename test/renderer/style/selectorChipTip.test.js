@@ -4,7 +4,7 @@
 // Method: mount the real SelectorPicker in jsdom and drive it with the mouse events the
 // app gets. jsdom has no layout, so each chip is given the widths a cut-off or a fitting
 // chip measures, and the tooltip's rect is set by hand to check where it is placed.
-const test = require('node:test');
+import { afterAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -212,4 +212,4 @@ test('truncation is measured, and a hint follows the chip’s state', () => {
   assert.equal(panel.chipHint(entry, { active: false, dimmed: false }), undefined);
 });
 
-test.after(() => window.close());
+afterAll(() => window.close());

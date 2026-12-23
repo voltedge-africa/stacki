@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import * as fs from 'node:fs';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { fileURLToPath } from 'node:url';
 import { longTemporaryFolder } from '../../../helpers/longTemporaryFolder.ts';
 import { childNetwork, preloadImportFlag, scratchFolder } from '../../../helpers/sheetServer.ts';
@@ -53,7 +53,7 @@ test('a scratch folder is named by its native real path', (context) => {
   const folder = scratchFolder(context, 'stacki-sheet-long-');
   assert.equal(folder, fs.realpathSync.native(folder));
   const own = longTemporaryFolder('stacki-long-temporary-');
-  context.after(() => fs.rmSync(own, { recursive: true, force: true }));
+  context.onTestFinished(() => fs.rmSync(own, { recursive: true, force: true }));
   assert.equal(own, fs.realpathSync.native(own));
   assert.throws(() => longTemporaryFolder(''), /expected a plain name prefix/);
   assert.throws(() => longTemporaryFolder('a/b-'), /expected a plain name prefix/);

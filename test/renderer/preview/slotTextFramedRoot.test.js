@@ -6,7 +6,7 @@
 // for each run of words (the range the frame measures), computed padding read from a `data-pad` attribute, a stubbed
 // `elementFromPoint`, animation frames run at once; the frame's `avb:text-marks` messages are collected and checked, with
 // nothing selected and with the first Button selected. The planner's slot targets reach the frame as the editor sends them.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');

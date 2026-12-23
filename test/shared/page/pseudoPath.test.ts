@@ -3,7 +3,7 @@
 // kind and read it back, then the negative space: a node's own path, other
 // pseudo-elements, and a path already naming a pseudo-element.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { pseudoPath, splitPseudoPath } from '#dist/shared/page/pseudoPath.js';
 
 test('a pseudo path names its node and pseudo-element', () => {

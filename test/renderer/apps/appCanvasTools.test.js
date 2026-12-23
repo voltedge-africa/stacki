@@ -19,7 +19,7 @@
 //   by `panel:pages`.
 // Method: the pure modules bundled with esbuild, driven by fake hosts and hand-made
 // measurements; no frames, no DOM.
-const test = require('node:test');
+import { test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 
@@ -387,7 +387,7 @@ test('a minted key takes each character with equal odds', (context) => {
     [63, 70, 77, 84, 91, 98, 105, 112, 119, 126, 133, 140],
   ];
   let call = 0;
-  context.mock.method(globalThis.crypto, 'getRandomValues', (array) => {
+  vi.spyOn(globalThis.crypto, 'getRandomValues').mockImplementation((array) => {
     array.set(draws[call] ?? []);
     call += 1;
     return array;

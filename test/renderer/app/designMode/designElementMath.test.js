@@ -3,7 +3,7 @@
 //
 // Method: the real module, bundled by test/helpers/rendererModule.js, on plain boxes, with the negative space
 // (units a drag cannot read, a root size of zero, lines out of reach).
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const load = require('../../../helpers/rendererModule');
 

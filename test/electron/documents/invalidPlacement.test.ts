@@ -7,7 +7,7 @@
 // and `page:edit` handlers in the windowless harness (as the renderer sends them); the bytes on
 // disk are read back after each refused edit and compared with the bytes before.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { afterAll, test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -22,7 +22,7 @@ fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
 fs.mkdirSync(path.join(root, 'user'));
 fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');
 const harness = mainHarness(path.join(root, 'user'));
-test.after(() => {
+afterAll(() => {
   harness.dispose();
   fs.rmSync(root, { recursive: true, force: true });
 });

@@ -5,7 +5,7 @@
 // Method: hand-built journals and disk texts through the pure functions, then one known-good and one known-bad case per
 // rule of the parsers, and the four channels' payloads.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { parseIpcPayload } from '#dist/shared/ipc/ipcPayloads.js';
 import {
   parsePendingStyleMove,

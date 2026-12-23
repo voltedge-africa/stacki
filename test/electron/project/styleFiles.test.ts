@@ -2,7 +2,7 @@
 // Both stylesheet and global Astro scans must exclude Studio, while ordinary
 // studio folders and project variables with editor-like names remain available.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';

@@ -6,7 +6,7 @@
 // Method: real child processes. Each records its own pid, and liveness is read with signal 0 (which signals nothing).
 // Every process the test starts is killed in cleanup whatever happened.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -38,7 +38,7 @@ function start(context, { ignoreTerm = false, child = false } = {}) {
     'setInterval(() => {}, 1000);',
   ].join('\n');
   const proc = spawn(process.execPath, ['-e', script], { detached: posix, stdio: 'ignore' });
-  context.after(() => {
+  context.onTestFinished(() => {
     for (const processId of [proc.pid, childPid(directory)]) {
       if (processId !== undefined && alive(processId)) {
         process.kill(processId, 'SIGKILL');
@@ -87,12 +87,16 @@ test('a server of ours that ends when asked stops gracefully', async (context) =
   assert.equal(ownsProcess(proc), false, 'an ended process leaves the registry');
 });
 
-test('one that ignores the request is ended after the grace, with the child it started', { skip: !posix && 'process groups are POSIX' }, async (context) => {
-  const { proc, directory } = start(context, { ignoreTerm: true, child: true });
-  claimOwnedProcess(proc);
-  const child = await waitFor({ what: 'the child started', read: () => childPid(directory), until: (value) => value !== undefined });
-  const startedMs = Date.now();
-  assert.equal(await stopOwnedProcess(proc), 'killed');
-  assert.ok(Date.now() - startedMs >= OWNED_PROCESS_LIMITS.graceMs - 100, 'it was given its grace first');
-  await waitFor({ what: 'the group is gone', read: () => alive(child), until: (value) => value === false });
-});
+test(
+  'one that ignores the request is ended after the grace, with the child it started',
+  { skip: Boolean(!posix && 'process groups are POSIX') },
+  async (context) => {
+    const { proc, directory } = start(context, { ignoreTerm: true, child: true });
+    claimOwnedProcess(proc);
+    const child = await waitFor({ what: 'the child started', read: () => childPid(directory), until: (value) => value !== undefined });
+    const startedMs = Date.now();
+    assert.equal(await stopOwnedProcess(proc), 'killed');
+    assert.ok(Date.now() - startedMs >= OWNED_PROCESS_LIMITS.graceMs - 100, 'it was given its grace first');
+    await waitFor({ what: 'the group is gone', read: () => alive(child), until: (value) => value === false });
+  },
+);

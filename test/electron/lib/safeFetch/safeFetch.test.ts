@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import * as zlib from 'node:zlib';
 import { SAFE_FETCH_LIMITS } from '#dist/electron/lib/safeFetch/safeFetchLimits.js';
 import { createTestSafeFetch, TEST_SEAMS_VARIABLE } from '#dist/electron/lib/safeFetch/safeFetchTesting.js';
@@ -469,7 +469,7 @@ test('loopback: refused unless the fetcher allows it, then reachable over http o
     response.end('{"local":true}');
   });
   await new Promise<void>((resolve) => local.listen(0, '127.0.0.1', resolve));
-  context.after(() => new Promise<void>((resolve) => local.close(() => resolve())));
+  context.onTestFinished(() => new Promise<void>((resolve) => local.close(() => resolve())));
   const address = local.address();
   assert.ok(address !== null && typeof address === 'object');
   const url = `http://127.0.0.1:${address.port}/api`;

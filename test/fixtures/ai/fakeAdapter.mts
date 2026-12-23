@@ -43,22 +43,22 @@
 // FAKE_NEW_FAILS_FILE=<path> fails every new session while that file exists.
 import fs from 'node:fs';
 import readline from 'node:readline';
+import { isObject, parseAgentMessage, send, update, type JsonObject, type PromptBlock } from './agentMessage.mts';
 
 let next = 1000;
-const waiting = new Map();
-const send = (message) => process.stdout.write(`${JSON.stringify({ jsonrpc: '2.0', ...message })}\n`);
-const request = (method, params) =>
+const waiting = new Map<unknown, (result: JsonObject | undefined) => void>();
+/** Asks the host something; resolves to its answer's result, undefined when it refused. */
+const request = (method: string, params: JsonObject): Promise<JsonObject | undefined> =>
   new Promise((resolve) => {
     const id = next++;
     waiting.set(id, resolve);
     send({ id, method, params });
   });
-const update = (sessionId, body) => send({ method: 'session/update', params: { sessionId, update: body } });
-const plain = process.env.FAKE_PLAIN === '1';
-const legacyModes = process.env.FAKE_LEGACY_MODES === '1';
-const loading = process.env.FAKE_LOAD === '1';
+const plain = process.env['FAKE_PLAIN'] === '1';
+const legacyModes = process.env['FAKE_LEGACY_MODES'] === '1';
+const loading = process.env['FAKE_LOAD'] === '1';
 // The sessions this adapter made, listed by `session/list` beside the ones started "outside" (EARLIER).
-const made = new Set();
+const made = new Set<string>();
 // Sessions started outside Stacki, as `session/list` reports them for any folder. Page one holds `ext-1` and the
 // sessions made here; page two holds `ext-2` and `ext-fail`, whose load fails.
 const EARLIER = [
@@ -70,7 +70,7 @@ const EARLIER = [
 // message, and the agent's last words; then a session update that a replay keeps (`available_commands_update`). The
 // agent's messages carry ids as the Claude adapter's do, the same live and replayed.
 const COMMANDS = { sessionUpdate: 'available_commands_update', availableCommands: [{ name: 'review', description: 'Review the change' }] };
-const historyOf = (sessionId) => [
+const historyOf = (sessionId: string): readonly JsonObject[] => [
   { sessionUpdate: 'user_message_chunk', messageId: 'm1', content: { type: 'text', text: 'Fix the' } },
   { sessionUpdate: 'user_message_chunk', messageId: 'm1', content: { type: 'text', text: 'hero' } },
   { sessionUpdate: 'agent_message_chunk', messageId: 'a1', content: { type: 'text', text: `Looking at ${sessionId}.` } },
@@ -84,15 +84,15 @@ const ADDED_OUTSIDE = [
   { sessionUpdate: 'user_message_chunk', messageId: 'm3', content: { type: 'text', text: 'Done in the app?' } },
   { sessionUpdate: 'agent_message_chunk', messageId: 'a3', content: { type: 'text', text: 'Yes, from the app.' } },
 ];
-const outside = () => {
-  const file = process.env.FAKE_OUTSIDE_FILE;
+const outside = (): string | undefined => {
+  const file = process.env['FAKE_OUTSIDE_FILE'];
   return file !== undefined && fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trim() : undefined;
 };
-const withoutIds = (bodies) => bodies.map(({ messageId: _dropped, ...body }) => body);
+const withoutIds = (bodies: readonly JsonObject[]): readonly JsonObject[] => bodies.map(({ messageId: _dropped, ...body }) => body);
 // A compacted session replays from its last compaction on, which the Claude adapter sends first as a completed
 // compaction under the summary message's id.
 const COMPACTED = { sessionUpdate: 'compaction_update', compactionId: 'summary-1', status: 'completed' };
-const replayOf = (sessionId) => {
+const replayOf = (sessionId: string): readonly JsonObject[] => {
   const how = sessionId === 'ext-1' ? outside() : undefined;
   if (how === 'more') {
     return [...historyOf(sessionId), ...ADDED_OUTSIDE, COMMANDS];
@@ -112,7 +112,7 @@ const replayOf = (sessionId) => {
 const listedEarlier = () =>
   outside() === undefined ? EARLIER : EARLIER.map((session) => (session.sessionId === 'ext-1' ? { ...session, updatedAt: '2026-12-02T12:00:00.000Z' } : session));
 // Claude's own mode ids, so Stacki's asking mode (`default`) and its unrestricted one are the real ones.
-const startMode = process.env.FAKE_BYPASS === '1' ? 'bypassPermissions' : 'auto';
+const startMode = process.env['FAKE_BYPASS'] === '1' ? 'bypassPermissions' : 'auto';
 const MODES = [
   { id: 'default', name: 'Manual', description: 'Always ask before making changes' },
   { id: 'auto', name: 'Auto' },
@@ -121,7 +121,7 @@ const MODES = [
 // The model the session reports; a `model` change moves it, and FAKE_REFUSE_MODEL makes the adapter refuse that change.
 let modelValue = 'small';
 let lastMode = startMode;
-const options = (mode) => [
+const options = (mode: string): readonly JsonObject[] => [
   ...(legacyModes
     ? []
     : [
@@ -136,15 +136,15 @@ const options = (mode) => [
       ]),
   { id: 'model', name: 'Model', category: 'model', type: 'select', currentValue: modelValue, options: [{ value: 'small', name: 'Small' }, { value: 'large', name: 'Large' }] },
 ];
-const modesOf = (mode) => (legacyModes ? { modes: { currentModeId: mode, availableModes: MODES } } : {});
-let clientCapabilities;
+const modesOf = (mode: string): JsonObject => (legacyModes ? { modes: { currentModeId: mode, availableModes: MODES } } : {});
+let clientCapabilities: unknown;
 // Sessions whose running turn was told to stop.
-const cancelled = new Set();
+const cancelled = new Set<string>();
 // The prompts "hold" turns left open, by session: answered when a steering message arrives or the turn is cancelled.
-const held = new Map();
-const gate = process.env.FAKE_PIN_GATE;
+const held = new Map<string, { readonly id: unknown; readonly timer: NodeJS.Timeout | undefined }>();
+const gate = process.env['FAKE_PIN_GATE'];
 
-const finishHeld = (sessionId, stopReason) => {
+const finishHeld = (sessionId: string, stopReason: string): void => {
   const turn = held.get(sessionId);
   if (turn !== undefined) {
     held.delete(sessionId);
@@ -153,7 +153,7 @@ const finishHeld = (sessionId, stopReason) => {
   }
 };
 
-const holdTurn = (sessionId, id) => {
+const holdTurn = (sessionId: string, id: unknown): void => {
   // With a gate, the folder's `chat` file ends the reply; without one only a steer or a cancel does.
   const timer =
     gate === undefined
@@ -168,7 +168,7 @@ const holdTurn = (sessionId, id) => {
 };
 
 // Waits until the gate releases pin `number` or its session is told to stop; at once without a gate.
-const released = async (sessionId, number) => {
+const released = async (sessionId: string, number: number): Promise<void> => {
   // A bound, so a forgotten gate ends the fake rather than hanging it: ten minutes of 50 ms looks.
   for (let look = 0; gate !== undefined && look < 12_000; look += 1) {
     if (cancelled.has(sessionId) || fs.existsSync(`${gate}/pins`) || fs.existsSync(`${gate}/pin-${number}`)) {
@@ -178,17 +178,25 @@ const released = async (sessionId, number) => {
   }
 };
 
-readline.createInterface({ input: process.stdin }).on('line', async (line) => {
-  const message = JSON.parse(line);
-  if (message.method === undefined) {
-    waiting.get(message.id)?.(message);
+readline.createInterface({ input: process.stdin }).on('line', (line) => {
+  // A failure is a bug in this stand-in: it ends the process, as a crashed adapter would.
+  void answer(line);
+});
+
+async function answer(line: string): Promise<void> {
+  const message = parseAgentMessage(line);
+  if (message === undefined) {
+    throw new Error(`The host sent a line that is no message: ${line}`);
+  }
+  if (message.kind === 'answer') {
+    waiting.get(message.id)?.(message.result);
     waiting.delete(message.id);
     return;
   }
   const { id, method, params } = message;
   // FAKE_TRACE_FILE: every method the client calls, one per line, so a test can count `session/new` calls.
-  if (process.env.FAKE_TRACE_FILE !== undefined) {
-    fs.appendFileSync(process.env.FAKE_TRACE_FILE, `${method}\n`);
+  if (process.env['FAKE_TRACE_FILE'] !== undefined) {
+    fs.appendFileSync(process.env['FAKE_TRACE_FILE'], `${method}\n`);
   }
   if (method === 'initialize') {
     clientCapabilities = params.clientCapabilities;
@@ -202,12 +210,12 @@ readline.createInterface({ input: process.stdin }).on('line', async (line) => {
           promptCapabilities: { image: true, embeddedContext: true },
           ...(plain
             ? {}
-            : { sessionCapabilities: { fork: {}, ...(process.env.FAKE_CLOSE === '1' ? { close: {}, resume: {} } : {}), ...(loading ? { list: {} } : {}) } }),
+            : { sessionCapabilities: { fork: {}, ...(process.env['FAKE_CLOSE'] === '1' ? { close: {}, resume: {} } : {}), ...(loading ? { list: {} } : {}) } }),
         },
         ...(plain ? {} : { _meta: { steering: { supported: true } } }),
       },
     });
-  } else if (method === 'session/new' && process.env.FAKE_NEW_FAILS_FILE !== undefined && fs.existsSync(process.env.FAKE_NEW_FAILS_FILE)) {
+  } else if (method === 'session/new' && process.env['FAKE_NEW_FAILS_FILE'] !== undefined && fs.existsSync(process.env['FAKE_NEW_FAILS_FILE'])) {
     // FAKE_NEW_FAILS_FILE=<path>: while that file exists, every new session fails (a start-early failure test removes it afterwards).
     send({ id, error: { code: -32603, message: 'Internal error' } });
   } else if (method === 'session/new') {
@@ -217,14 +225,14 @@ readline.createInterface({ input: process.stdin }).on('line', async (line) => {
     made.add(sessionId);
     send({ id, result: { sessionId, configOptions: options(startMode), ...modesOf(startMode) } });
     // FAKE_COMMANDS=1: slash commands arrive just after the session, as a real adapter announces them.
-    if (process.env.FAKE_COMMANDS === '1') {
+    if (process.env['FAKE_COMMANDS'] === '1') {
       update(sessionId, { sessionUpdate: 'available_commands_update', availableCommands: [{ name: 'review', description: 'Review the change' }] });
     }
   } else if (method === 'session/list') {
-    const row = (session) => ({ ...session, cwd: params.cwd });
+    const row = (session: JsonObject): JsonObject => ({ ...session, cwd: params.cwd });
     if (params.cursor === undefined) {
       const ours = [...made].map((sessionId) => row({ sessionId, title: `Made ${sessionId}`, updatedAt: '2026-12-02T10:00:00.000Z' }));
-      send({ id, result: { sessions: [row(listedEarlier()[0]), ...ours], nextCursor: 'page-2' } });
+      send({ id, result: { sessions: [...listedEarlier().slice(0, 1).map(row), ...ours], nextCursor: 'page-2' } });
     } else {
       send({ id, result: { sessions: listedEarlier().slice(1).map(row), nextCursor: null } });
     }
@@ -256,7 +264,7 @@ readline.createInterface({ input: process.stdin }).on('line', async (line) => {
     send({ id, result: { sessionId: `fork-of-${params.sessionId}`, configOptions: options('bypassPermissions'), ...modesOf('bypassPermissions') } });
   } else if (method === 'session/set_config_option') {
     if (params.configId === 'model') {
-      if (process.env.FAKE_REFUSE_MODEL === '1') {
+      if (process.env['FAKE_REFUSE_MODEL'] === '1') {
         send({ id, error: { code: -32602, message: 'Model refused' } });
       } else {
         modelValue = params.value;
@@ -270,7 +278,7 @@ readline.createInterface({ input: process.stdin }).on('line', async (line) => {
     send({ id, result: {} });
     update(params.sessionId, { sessionUpdate: 'current_mode_update', currentModeId: params.modeId });
   } else if (method === '_session/steering') {
-    const text = params.prompt.map((block) => block.text ?? '').join('');
+    const text = params.prompt.map((block) => block.text).join('');
     if (text.includes('refuse')) {
       send({ id, error: { code: -32602, message: 'Steering refused' } });
     } else if (text.includes('garbled')) {
@@ -331,7 +339,7 @@ readline.createInterface({ input: process.stdin }).on('line', async (line) => {
     }
     if (text.includes('ask for a layout')) {
       const rpcId = next;
-      const answer = request('elicitation/create', {
+      const reply = request('elicitation/create', {
         sessionId,
         mode: 'form',
         message: 'Codex needs your input to continue.',
@@ -354,8 +362,8 @@ readline.createInterface({ input: process.stdin }).on('line', async (line) => {
       if (text.includes('withdraw')) {
         send({ method: '$/cancel_request', params: { requestId: rpcId } });
       }
-      const response = await answer;
-      update(sessionId, { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: JSON.stringify(response.result) } });
+      const response = await reply;
+      update(sessionId, { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: JSON.stringify(response) } });
       send({ id, result: { stopReason: cancelled.has(sessionId) ? 'cancelled' : 'end_turn' } });
       return;
     }
@@ -367,7 +375,7 @@ readline.createInterface({ input: process.stdin }).on('line', async (line) => {
     const file = text.match(/edit (\S+)/)?.[1];
     if (file !== undefined) {
       update(sessionId, { sessionUpdate: 'tool_call', toolCallId: 'edit1', title: `Edit ${file}`, kind: 'edit', status: 'pending', locations: [{ path: file }] });
-      const answer = await request('session/request_permission', {
+      const reply = await request('session/request_permission', {
         sessionId,
         toolCall: { toolCallId: 'edit1', title: `Edit ${file}`, kind: 'edit' },
         options: [
@@ -375,8 +383,8 @@ readline.createInterface({ input: process.stdin }).on('line', async (line) => {
           { optionId: 'no', name: 'Reject', kind: 'reject_once' },
         ],
       });
-      const outcome = answer.result?.outcome;
-      if (outcome?.outcome !== 'selected' || outcome.optionId !== 'yes') {
+      const outcome = reply?.['outcome'];
+      if (!isObject(outcome) || outcome['outcome'] !== 'selected' || outcome['optionId'] !== 'yes') {
         send({ id, result: { stopReason: 'cancelled' } });
         return;
       }
@@ -427,16 +435,16 @@ readline.createInterface({ input: process.stdin }).on('line', async (line) => {
   } else {
     send({ id, error: { code: -32601, message: 'Method not found' } });
   }
-});
+}
 
 // `/compact`: the progress the adapter reports, in the shape the client's capabilities ask for.
-function runCompaction(id, sessionId, text) {
+function runCompaction(id: unknown, sessionId: string, text: string): void {
   const failing = text.includes('fail');
-  if (process.env.FAKE_COMPACTION === 'silent') {
+  if (process.env['FAKE_COMPACTION'] === 'silent') {
     send({ id, result: { stopReason: 'end_turn' } });
     return;
   }
-  if (process.env.FAKE_COMPACTION === 'tool') {
+  if (process.env['FAKE_COMPACTION'] === 'tool') {
     const call = { sessionUpdate: 'tool_call', toolCallId: 'compact1', title: 'Compact conversation', kind: 'other', _meta: { claudeCode: { toolName: 'compact' } } };
     update(sessionId, { ...call, status: 'in_progress' });
     update(sessionId, { sessionUpdate: 'tool_call_update', toolCallId: 'compact1', status: failing ? 'failed' : 'completed', _meta: { claudeCode: { toolName: 'compact' } } });
@@ -458,21 +466,24 @@ function runCompaction(id, sessionId, text) {
 // until every subagent has read it (so their reads really overlap), then edits the way Claude Code's
 // edit tool does: an edit of a file that changed since the agent read it is refused, and the agent reads it again
 // and replaces its own passage only. A refused edit is reported as the pin's child call "stale<n>".
-async function runPins(sessionId, prompt) {
+async function runPins(sessionId: string, prompt: readonly PromptBlock[]): Promise<void> {
   const text = prompt.find((block) => block.type === 'text')?.text ?? '';
   const images = prompt.filter((block) => block.type === 'image').length;
-  const notes = prompt.filter((block) => block.type === 'text' && /^Pin \d+, image \d+:/.test(block.text ?? '')).length;
+  const notes = prompt.filter((block) => block.type === 'text' && /^Pin \d+, image \d+:/.test(block.text)).length;
   update(sessionId, { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: `Got ${images} images and ${notes} notes. ` } });
   const briefs = new Map(
-    text.split(/\nPin (?=\d+\n)/).slice(1).map((part) => [
-      Number(/^\d+/.exec(part)[0]),
-      { file: /written in (\S+) at child path/.exec(part)?.[1], model: /\n {2}Model: (\S+)/.exec(part)?.[1] },
-    ]),
+    text
+      .split(/\nPin (?=\d+\n)/)
+      .slice(1)
+      .map((part) => [
+        Number.parseInt(part, 10),
+        { file: /written in (\S+) at child path/.exec(part)?.[1], model: /\n {2}Model: (\S+)/.exec(part)?.[1] },
+      ]),
   );
   const numbers = [...briefs.keys()];
   // A message for one pin whose agent makes the change itself (Codex): its steps are the reply's own, with no subagent.
   if (!text.includes('Start one subagent per pin')) {
-    await runOwnPin(sessionId, numbers[0]);
+    await runOwnPin(sessionId, numbers[0] ?? 1);
     return;
   }
   for (const number of numbers) {
@@ -495,27 +506,29 @@ async function runPins(sessionId, prompt) {
       _meta: { claudeCode: { toolName: 'Read', parentToolUseId: `agent${number}` } },
     });
   }
-  if (process.env.FAKE_PIN_ACTIVITY === '1') {
+  if (process.env['FAKE_PIN_ACTIVITY'] === '1') {
     const steps = [
-      (number) => ({ title: 'Edit Hero.astro', kind: 'edit', locations: [{ path: 'src/components/Hero.astro' }], _meta: { claudeCode: { toolName: 'Edit' } } }),
-      (number) => ({ title: 'npm test', kind: 'execute', rawInput: { command: 'npm test' }, _meta: { claudeCode: { toolName: 'Bash' } } }),
-      (number) => ({ title: 'Read base.css', kind: 'read', locations: [{ path: 'src/styles/base.css' }], _meta: { claudeCode: { toolName: 'Read' } } }),
-      (number) => ({ title: 'grep "button" src', kind: 'search', rawInput: { pattern: 'button' }, _meta: { claudeCode: { toolName: 'Grep' } } }),
+      { toolName: 'Edit', step: { title: 'Edit Hero.astro', kind: 'edit', locations: [{ path: 'src/components/Hero.astro' }] } },
+      { toolName: 'Bash', step: { title: 'npm test', kind: 'execute', rawInput: { command: 'npm test' } } },
+      { toolName: 'Read', step: { title: 'Read base.css', kind: 'read', locations: [{ path: 'src/styles/base.css' }] } },
+      { toolName: 'Grep', step: { title: 'grep "button" src', kind: 'search', rawInput: { pattern: 'button' } } },
     ];
     for (const number of numbers) {
-      const step = steps[(number - 1) % steps.length](number);
+      const activity = steps[(number - 1) % steps.length];
       update(sessionId, {
         sessionUpdate: 'tool_call',
         toolCallId: `step${sessionId}-${number}`,
         status: 'in_progress',
-        ...step,
-        _meta: { claudeCode: { ...step._meta.claudeCode, parentToolUseId: `agent${number}` } },
+        ...activity?.step,
+        _meta: { claudeCode: { toolName: activity?.toolName, parentToolUseId: `agent${number}` } },
       });
     }
   }
   let arrived = 0;
-  let release;
-  const allRead = new Promise((resolve) => (release = resolve));
+  let release = (): void => undefined;
+  const allRead = new Promise<void>((resolve) => {
+    release = resolve;
+  });
   await Promise.all(
     numbers.map(async (number) => {
       const file = briefs.get(number)?.file;
@@ -532,7 +545,7 @@ async function runPins(sessionId, prompt) {
       }
       // Finish out of order, as real subagents do.
       await new Promise((resolve) => setTimeout(resolve, (numbers.length - numbers.indexOf(number)) * 5));
-      if (seen?.includes(`slot ${number}\n`)) {
+      if (file !== undefined && seen?.includes(`slot ${number}\n`)) {
         // The edit is announced before it is made, naming its file, as the real adapter's tool calls are.
         update(sessionId, {
           sessionUpdate: 'tool_call',
@@ -556,7 +569,7 @@ async function runPins(sessionId, prompt) {
           });
           seen = readFile();
         }
-        const now = readFile();
+        const now = readFile() ?? '';
         fs.writeFileSync(file, now.replace(`slot ${number}\n`, `done ${number}\n`));
         update(sessionId, { sessionUpdate: 'tool_call_update', toolCallId: `edit${sessionId}-${number}`, status: 'completed' });
       }
@@ -565,7 +578,7 @@ async function runPins(sessionId, prompt) {
   );
 }
 
-async function runOwnPin(sessionId, number) {
+async function runOwnPin(sessionId: string, number: number): Promise<void> {
   const steps = [
     { title: 'Edit Hero.astro', kind: 'edit', locations: [{ path: 'src/components/Hero.astro' }] },
     { title: 'npm test', kind: 'execute', rawInput: { command: 'npm test' } },
@@ -581,7 +594,7 @@ async function runOwnPin(sessionId, number) {
 // An agent sent to the background: its call returns the launch note at once while it goes on working. The reply is
 // held open until the prompt says how it ends: "ends well" (the agent finishes first, as Claude's adapter holds the
 // turn for it) or "dies" (the process stops with the agent still working).
-async function runBackgroundPin(sessionId, id, dies) {
+async function runBackgroundPin(sessionId: string, id: unknown, dies: boolean): Promise<void> {
   const launched = 'Async agent launched successfully. (This tool result is internal metadata.)\nagentId: abc123def4567';
   update(sessionId, { sessionUpdate: 'tool_call', toolCallId: 'agent1', title: 'Pin 1: Make the change', kind: 'think', status: 'in_progress', rawInput: { description: 'Pin 1: Make the change' }, _meta: { claudeCode: { toolName: 'Agent' } } });
   update(sessionId, { sessionUpdate: 'tool_call_update', toolCallId: 'agent1', content: [{ type: 'content', content: { type: 'text', text: 'You are making one change to an Astro site.' } }] });

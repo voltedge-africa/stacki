@@ -8,7 +8,7 @@
 // Method: bundle the pure model, parser, store and drag geometry with esbuild and call them on exact cases,
 // valid and invalid: hostile JSON, wrong types, oversized lists, empty lists, a missing localStorage, a
 // second window's storage event. Negative space is exercised on every parser branch.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

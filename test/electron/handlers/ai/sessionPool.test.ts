@@ -7,7 +7,7 @@
 // Methodology: the real classes from dist/, plain objects standing in for processes and
 // sessions, the log line checked against a strict pattern and against hostile inputs.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { WarmSlot, StartupTimings, formatStartup, idleTimeoutMs, oldestIdle, type ParkedSession } from '#dist/electron/handlers/ai/sessionPool.js';
 import { AI_LIMITS } from '#dist/shared/properties/ai/aiLimits.js';
 import { PrewarmGate } from '#dist/shared/properties/ai/prewarmGate.js';

@@ -5,7 +5,7 @@
 // DOM a person would see — the badge, the disabled button and its reason, the confirm's lines — and the requests the
 // host received. A refusal is said once as a toast and the field wears the error look; no paragraph is appended to the dialog
 // (owner rule), which the cases below check on the DOM. No timers are waited on: every step is awaited through React's act.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -57,7 +57,7 @@ function fixture(context) {
   const { createRoot } = require('react-dom/client');
   const root = createRoot(document.getElementById('root'));
   const components = require(output);
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     dom.window.close();
   });

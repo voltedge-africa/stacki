@@ -6,7 +6,7 @@
 // Method: bundle the real roles screen and the pure model through esbuild, mount the screen in jsdom over a fake
 // metadata bridge that records writes (never a real project), drive it with clicks, typing and Escape, and read each
 // write back with the shared parser. The model is also called directly with translators that return English.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

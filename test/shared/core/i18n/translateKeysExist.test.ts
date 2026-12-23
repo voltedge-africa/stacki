@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 
 const ROOT = process.cwd();
 const CATALOG_DIRECTORY = path.join(ROOT, 'shared/properties/i18n/messages/en');

@@ -4,7 +4,7 @@
 // render Studio's job stages through Studio's mapping into that same popup and compare the markup;
 // read both hosts' sources to pin them to the shared component. A failure and a host note are toasts (owner rule: nothing is
 // appended into the popup), so those cases read the captured toasts and check the popup holds no alert or note node.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -60,7 +60,7 @@ async function fixture(context, component = 'PublishStatus') {
   global.IS_REACT_ACT_ENVIRONMENT = true;
   const { createRoot } = require('react-dom/client');
   const root = createRoot(document.getElementById('root'));
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     dom.window.close();
   });

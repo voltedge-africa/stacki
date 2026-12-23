@@ -11,7 +11,7 @@
 // the replay has no ids), before the next message, and nothing reloads while the session is unchanged; a session
 // compacted outside after the chat's last turn adds its compaction and the turns after it.
 // Methodology: real modules from dist/ and the stand-in adapter process
-// (test/fixtures/ai/fakeAdapter.mjs), whose scenarios are chosen by what a prompt says
+// (test/fixtures/ai/fakeAdapter.mts), whose scenarios are chosen by what a prompt says
 // and by environment switches; temporary folders for the project and the store. Each
 // test also drives the negative space: steering while idle or unsupported, compacting
 // for an agent that cannot, a fork the agent does not offer, a mention outside the
@@ -21,7 +21,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { spawn } from 'node:child_process';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { AgentHost, CLIENT_CAPABILITIES } from '#dist/electron/handlers/ai/agentHost.js';
 import { forkRecord } from '#dist/electron/handlers/ai/chatStore.js';
 import { ChatStore } from '#dist/electron/handlers/ai/chatStore.js';
@@ -30,7 +30,7 @@ import { applyRemember, NO_REMEMBERED_SETTINGS, serializeRememberedSettings } fr
 import { toChatId, type ChatEvent, type ChatId } from '#dist/shared/properties/ai/chatModel.js';
 import type { AgentId } from '#dist/shared/properties/ai/agentIds.js';
 
-const FAKE_ADAPTER = path.resolve('test/fixtures/ai/fakeAdapter.mjs');
+const FAKE_ADAPTER = path.resolve('test/fixtures/ai/fakeAdapter.mts');
 
 function temporary(name: string): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), `stacki-ai-${name}-`));
@@ -117,7 +117,7 @@ async function runTurn(setup: ReturnType<typeof fakeHost>, chat: ChatId, text: s
 
 test('other agents receive the original capabilities, without Codex form elicitation', async (context) => {
   const setup = fakeHost();
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   await runTurn(setup, setup.chat(), 'tell me the capabilities');
   // The echoed object is followed by the stand-in's usual answer, joined into the same streamed text.
   // The reply streams in chunks and a loaded machine splits it anywhere (the JSON was cut at the first chunk on a gate run), so every chunk is joined.
@@ -140,7 +140,7 @@ test('other agents receive the original capabilities, without Codex form elicita
 
 test('Codex receives form capability and a submitted answer resumes the same turn', async (context) => {
   const setup = fakeHost();
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   const chat = setup.chat('codex');
   await runTurn(setup, chat, 'tell me the capabilities');
   const capabilities = ofKind(setup.events(), 'text')
@@ -173,7 +173,7 @@ test('Codex receives form capability and a submitted answer resumes the same tur
 for (const exit of ['cancel the form', 'stop the turn', 'withdraw the request'] as const) {
   test(`a Codex form closes when asked to ${exit}`, async (context) => {
     const setup = fakeHost();
-    context.after(() => setup.host.stopAll());
+    context.onTestFinished(() => setup.host.stopAll());
     const chat = setup.chat('codex');
     assert.ok((await setup.host.prompt(setup.root, chat, exit === 'withdraw the request' ? 'ask for a layout then withdraw' : 'ask for a layout', [])).ok);
     await until('the form', () => ofKind(setup.events(), 'elicitation').length === 1);
@@ -196,7 +196,7 @@ for (const exit of ['cancel the form', 'stop the turn', 'withdraw the request'] 
 
 test('steering injects into the running turn, a second send stays busy, and an idle steer starts a turn', async (context) => {
   const setup = fakeHost();
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   const chat = setup.chat();
   const started = await setup.host.prompt(setup.root, chat, 'please hold on', []);
   assert.ok(started.ok);
@@ -229,7 +229,7 @@ test('steering injects into the running turn, a second send stays busy, and an i
 
 test('a steer the agent took but answered unreadably is delivered once: shown in the transcript, failure says delivered', async (context) => {
   const setup = fakeHost();
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   const chat = setup.chat();
   assert.ok((await setup.host.prompt(setup.root, chat, 'please hold on', [])).ok);
   await until('the held turn', () => ofKind(setup.events(), 'text').length > 0);
@@ -256,7 +256,7 @@ test('a steer the agent took but answered unreadably is delivered once: shown in
 
 test('steering an agent that does not offer it is unsupported, and nothing is sent', async (context) => {
   const setup = fakeHost({ FAKE_PLAIN: '1' });
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   const chat = setup.chat();
   assert.ok((await setup.host.prompt(setup.root, chat, 'please hold on', [])).ok);
   await until('the held turn', () => ofKind(setup.events(), 'text').length > 0);
@@ -272,7 +272,7 @@ test('steering an agent that does not offer it is unsupported, and nothing is se
 
 test('compaction: one row per status however often it repeats, the turn ends, the context is kept', async (context) => {
   const setup = fakeHost();
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   const chat = setup.chat();
   const before = await setup.host.compact(setup.root, chat);
   assert.ok(!before.ok);
@@ -329,7 +329,7 @@ test('a failed compaction ends failed; the tool-call shape and a silent adapter 
     ],
   ] as const) {
     const setup = fakeHost({ ...switches });
-    context.after(() => setup.host.stopAll());
+    context.onTestFinished(() => setup.host.stopAll());
     const chat = setup.chat();
     await runTurn(setup, chat, 'hello');
     // The stand-in reads the command from the prompt, which Stacki fixes to /compact: drive the variants through the text switch.
@@ -346,7 +346,7 @@ test('a failed compaction ends failed; the tool-call shape and a silent adapter 
 
 test('a compaction the adapter never reports still answers the click with one finished row', async (context) => {
   const setup = fakeHost({ FAKE_COMPACTION: 'silent' });
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   const chat = setup.chat();
   await runTurn(setup, chat, 'hello');
   assert.ok((await setup.host.compact(setup.root, chat)).ok);
@@ -361,7 +361,7 @@ test('a compaction the adapter never reports still answers the click with one fi
 
 test('Codex cannot compact: unsupported, before anything is started', async (context) => {
   const setup = fakeHost();
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   const chat = setup.chat('codex');
   const compacted = await setup.host.compact(setup.root, chat);
   assert.ok(!compacted.ok);
@@ -371,7 +371,7 @@ test('Codex cannot compact: unsupported, before anything is started', async (con
 
 test('usage and the unread mark are kept on the chat record; a late background update reaches the transcript', async (context) => {
   const setup = fakeHost();
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   const chat = setup.chat();
   assert.equal(setup.store.find(setup.root, chat)?.unread, false);
   await runTurn(setup, chat, 'show usage and run in the background');
@@ -392,7 +392,7 @@ test('usage and the unread mark are kept on the chat record; a late background u
 
 test('terminal deltas are not doubled by the result text, and a repeated notice shows once', async (context) => {
   const setup = fakeHost();
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   await runTurn(setup, setup.chat(), 'stream the output and a notice');
   const outputs = ofKind(setup.events(), 'tool')
     .filter((event) => event.call === 'run1')
@@ -404,7 +404,7 @@ test('terminal deltas are not doubled by the result text, and a repeated notice 
 
 test('text carries its time, and a 401 is the sign-in card, not a red error', async (context) => {
   const setup = fakeHost();
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   const chat = setup.chat();
   await runTurn(setup, chat, 'hello');
   assert.deepEqual(
@@ -420,7 +420,7 @@ test('text carries its time, and a 401 is the sign-in card, not a red error', as
 
 test('a fork continues the original session, starts asking again when the original was unrestricted, and falls back with a notice', async (context) => {
   const setup = fakeHost({ FAKE_BYPASS: '1' });
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   const source = setup.chat();
   await runTurn(setup, source, 'hello');
   const sourceSession = created(setup.store.find(setup.root, source)?.sessionId);
@@ -437,7 +437,7 @@ test('a fork continues the original session, starts asking again when the origin
   assert.equal(ofKind(setup.events(), 'notice').length, 0);
 
   const plain = fakeHost({ FAKE_PLAIN: '1' });
-  context.after(() => plain.host.stopAll());
+  context.onTestFinished(() => plain.host.stopAll());
   const origin = plain.chat();
   await runTurn(plain, origin, 'hello');
   const plainFork = toChatId(`c${'e'.repeat(24)}`);
@@ -455,7 +455,7 @@ test('a fork continues the original session, starts asking again when the origin
 
 test('modes offered only as session modes get a mode option, set through session/set_mode', async (context) => {
   const setup = fakeHost({ FAKE_LEGACY_MODES: '1' });
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   const chat = setup.chat();
   await runTurn(setup, chat, 'hello');
   let mode = created(
@@ -489,7 +489,7 @@ test('modes offered only as session modes get a mode option, set through session
 
 test('mentions: the parts reach the transcript, a path outside the project is refused and releases the turn', async (context) => {
   const setup = fakeHost();
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   const chat = setup.chat();
   const started = await setup.host.prompt(setup.root, chat, 'look at @notes.txt', [], {
     parts: [
@@ -511,7 +511,7 @@ test('mentions: the parts reach the transcript, a path outside the project is re
 
 test('the diff reads the live ledger, and is gone once the change is kept', async (context) => {
   const setup = fakeHost();
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   const chat = setup.chat();
   const file = path.join(setup.root, 'notes.txt');
   assert.ok((await setup.host.prompt(setup.root, chat, `please edit ${file}`, [])).ok);
@@ -547,7 +547,7 @@ async function primed(setup: Setup, agent: AgentId = 'claude'): Promise<ChatId> 
 
 test('first run: nothing remembered, so a new chat keeps the agent’s own mode instead of being forced to Manual', async (context) => {
   const setup = fakeHost();
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   assert.deepEqual(setup.host.rememberedSettings(), NO_REMEMBERED_SETTINGS);
   await primed(setup);
   assert.deepEqual(startedWith(setup), { mode: 'auto', model: 'small' }, 'the fake agent starts in auto: that is what the chat gets');
@@ -556,7 +556,7 @@ test('first run: nothing remembered, so a new chat keeps the agent’s own mode 
 
 test('what the person last chose in one chat starts the next new chat: mode, model, everything the menus set', async (context) => {
   const setup = fakeHost();
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   const first = await primed(setup);
   assert.ok((await setup.host.setOption(setup.root, first, 'model', 'large')).ok);
   assert.ok((await setup.host.setOption(setup.root, first, 'mode', 'default')).ok);
@@ -581,7 +581,7 @@ test('what the person last chose in one chat starts the next new chat: mode, mod
 
 test('each agent keeps its own set: Claude’s choices never reach Codex', async (context) => {
   const setup = fakeHost();
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   const claude = await primed(setup);
   await primed(setup, 'codex');
   assert.ok((await setup.host.setOption(setup.root, claude, 'model', 'large')).ok);
@@ -596,13 +596,13 @@ test('each agent keeps its own set: Claude’s choices never reach Codex', async
 
 test('Bypass permissions is restored only when the person chose it; an agent that starts there by itself remembers nothing', async (context) => {
   const byItself = fakeHost({ FAKE_BYPASS: '1' });
-  context.after(() => byItself.host.stopAll());
+  context.onTestFinished(() => byItself.host.stopAll());
   await primed(byItself);
   assert.equal(startedWith(byItself).mode, 'bypassPermissions', 'the person’s own agent default is respected');
   assert.deepEqual(byItself.host.rememberedSettings(), NO_REMEMBERED_SETTINGS, 'a default is not a choice, so nothing is remembered');
 
   const chosen = fakeHost();
-  context.after(() => chosen.host.stopAll());
+  context.onTestFinished(() => chosen.host.stopAll());
   const first = await primed(chosen);
   assert.equal(startedWith(chosen).mode, 'auto');
   assert.ok((await chosen.host.setOption(chosen.root, first, 'mode', 'bypassPermissions')).ok);
@@ -618,7 +618,7 @@ test('Bypass permissions is restored only when the person chose it; an agent tha
 
 test('a choice the agent does not offer is refused when remembered, and dropped when it was stored earlier', async (context) => {
   const setup = fakeHost();
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   await primed(setup);
   const refused = setup.host.remember('claude', { kind: 'set', option: 'model', value: 'retired' });
   assert.ok(!refused.ok && refused.error.code === 'invalid');
@@ -628,7 +628,7 @@ test('a choice the agent does not offer is refused when remembered, and dropped 
 
   // A file written by an older build or edited by hand: values the agent no longer offers are silently dropped.
   const stale = fakeHost();
-  context.after(() => stale.host.stopAll());
+  context.onTestFinished(() => stale.host.stopAll());
   stale.store.writeRememberedSettings(
     serializeRememberedSettings(
       applyRemember(
@@ -650,7 +650,7 @@ test('a choice the agent does not offer is refused when remembered, and dropped 
 test('a corrupt store starts every chat from the defaults and never stops it', async (context) => {
   for (const source of ['{not json', '[]', '{"agents": 12}', '\u0000\u0000']) {
     const setup = fakeHost();
-    context.after(() => setup.host.stopAll());
+    context.onTestFinished(() => setup.host.stopAll());
     setup.store.writeRememberedSettings(source);
     assert.deepEqual(setup.host.rememberedSettings(), NO_REMEMBERED_SETTINGS, source);
     await primed(setup);
@@ -660,7 +660,7 @@ test('a corrupt store starts every chat from the defaults and never stops it', a
 
 test('an option the adapter refuses does not block the chat: the rest applies and one quiet notice says so', async (context) => {
   const setup = fakeHost({ FAKE_REFUSE_MODEL: '1' });
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   setup.store.writeRememberedSettings(
     serializeRememberedSettings(
       applyRemember(applyRemember(NO_REMEMBERED_SETTINGS, 'claude', { kind: 'set', option: 'model', value: 'large' }), 'claude', {
@@ -682,7 +682,7 @@ test('an option the adapter refuses does not block the chat: the rest applies an
 test('earlier sessions: listed in pages without the ones chats hold, opened with their history as turns, continued in place', async (context) => {
   const trace = path.join(temporary('trace'), 'methods.txt');
   const setup = fakeHost({ FAKE_LOAD: '1', FAKE_TRACE_FILE: trace });
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   await primed(setup);
   const first = await setup.host.externalSessions(setup.root, 'claude', undefined);
   assert.ok(first.ok, first.ok ? '' : first.error.message);
@@ -733,7 +733,7 @@ test('earlier sessions: listed in pages without the ones chats hold, opened with
 
 test('earlier sessions: an agent without list or load is unsupported, and a failed load leaves the chat without a session', async (context) => {
   const plainSetup = fakeHost();
-  context.after(() => plainSetup.host.stopAll());
+  context.onTestFinished(() => plainSetup.host.stopAll());
   const listed = await plainSetup.host.externalSessions(plainSetup.root, 'claude', undefined);
   assert.ok(!listed.ok);
   assert.equal(listed.error.code, 'unsupported');
@@ -743,7 +743,7 @@ test('earlier sessions: an agent without list or load is unsupported, and a fail
   assert.equal(refused.error.code, 'unsupported');
 
   const setup = fakeHost({ FAKE_LOAD: '1' });
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   const chat = setup.chat();
   const failed = await setup.host.importSession(setup.root, chat, 'ext-fail');
   assert.ok(!failed.ok);
@@ -753,7 +753,7 @@ test('earlier sessions: an agent without list or load is unsupported, and a fail
 
 test('an earlier session left unrestricted asks again once opened in Stacki', async (context) => {
   const setup = fakeHost({ FAKE_LOAD: '1', FAKE_BYPASS: '1' });
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   const imported = await setup.host.importSession(setup.root, setup.chat(), 'ext-2');
   assert.ok(imported.ok, imported.ok ? '' : imported.error.message);
   assert.equal(
@@ -765,13 +765,13 @@ test('an earlier session left unrestricted asks again once opened in Stacki', as
   await until('the asking mode', () => startedWith(setup).mode === 'default');
 });
 
-/** A host whose `ext-1` can be continued outside Stacki by writing `how` (fakeAdapter.mjs FAKE_OUTSIDE_FILE), and the methods it was called with. */
-function outsideHost(context: { after: (cleanup: () => void) => void }, environment: Record<string, string> = { FAKE_CLOSE: '1' }) {
+/** A host whose `ext-1` can be continued outside Stacki by writing `how` (fakeAdapter.mts FAKE_OUTSIDE_FILE), and the methods it was called with. */
+function outsideHost(context: { onTestFinished: (cleanup: () => void) => void }, environment: Record<string, string> = { FAKE_CLOSE: '1' }) {
   const folder = temporary('outside');
   const trace = path.join(folder, 'methods.txt');
   const outsideFile = path.join(folder, 'outside.txt');
   const setup = fakeHost({ FAKE_LOAD: '1', FAKE_TRACE_FILE: trace, FAKE_OUTSIDE_FILE: outsideFile, ...environment });
-  context.after(() => setup.host.stopAll());
+  context.onTestFinished(() => setup.host.stopAll());
   const methods = (): readonly string[] => (fs.existsSync(trace) ? fs.readFileSync(trace, 'utf8').split('\n') : []);
   const count = (method: string): number => methods().filter((called) => called === method).length;
   return {

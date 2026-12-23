@@ -5,7 +5,7 @@
 // in jsdom, over IPC stubs that run the real main-process git code against two clones of a local bare remote. No
 // network, no GitHub and no project of anyone's; the Git panel is never mounted.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -47,11 +47,11 @@ async function gitRunsSettled() {
 
 async function repositories(context) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-quick-pull-'));
-  // One hook, in a fixed order: node:test runs after-hooks first-registered first and skips the rest when one throws,
-  // so a removal registered here ahead of the window's unmount ran while the window's git was still going (EBUSY on
+  // One hook, in a fixed order: a hook that throws must not keep the others from running, and
+  // a removal registered on its own ahead of the window's unmount ran while the window's git was still going (EBUSY on
   // Windows), and then the window was never unmounted and the suite hung until its time limit.
   const teardown = [];
-  context.after(async () => {
+  context.onTestFinished(async () => {
     try {
       for (const step of teardown) {
         await step();

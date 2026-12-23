@@ -10,7 +10,7 @@
 // short wobble is not a drag, a long travel is, Escape cancels, and nested controls keep
 // their own presses.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');

@@ -6,7 +6,7 @@
 // createRuleInQuery) run on parsed regions, and the whole stylesheet is compared.
 // The negative space is a rule with its own declaration beside a nested one: only
 // its own changes, and no second declaration appears.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadModule = require('../../helpers/rendererModule');
 

@@ -8,7 +8,7 @@
 // cannot run without Electron; the timing table is driven past its bound and with repeats.
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
-const { test } = require('node:test');
+import { test, vi } from 'vite-plus/test';
 const { repoPath } = require('../../helpers/sources.js');
 const { REVEAL_FALLBACK_MS, createFirstFrameSignal, revealOnFirstFrame } = require('#dist/electron/app/windowReveal.js');
 const { STARTUP_MARKS_MAX, describeStartup, markStartup, startupMarks } = require('#dist/electron/app/startupTiming.js');
@@ -25,7 +25,7 @@ function fakeWindow(destroyed = false) {
 }
 
 test('the window is not shown before the first real frame, and is shown once when it arrives', (context) => {
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const window = fakeWindow();
   const frame = createFirstFrameSignal();
   let reported = 0;
@@ -33,17 +33,17 @@ test('the window is not shown before the first real frame, and is shown once whe
     reported += 1;
   });
   assert.equal(window.shownCount(), 0, 'hidden until the frame');
-  context.mock.timers.tick(REVEAL_FALLBACK_MS - 1);
+  vi.advanceTimersByTime(REVEAL_FALLBACK_MS - 1);
   assert.equal(window.shownCount(), 0, 'and a page that has painted nothing real is not shown by its first paint');
   frame.fire();
   assert.equal(window.shownCount(), 1);
-  context.mock.timers.tick(REVEAL_FALLBACK_MS * 2);
+  vi.advanceTimersByTime(REVEAL_FALLBACK_MS * 2);
   assert.equal(window.shownCount(), 1, 'the fallback does not show it a second time');
   assert.equal(reported, 1);
 });
 
 test('a first frame that arrives before the reveal is armed still shows the window', (context) => {
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const window = fakeWindow();
   const frame = createFirstFrameSignal();
   frame.fire();
@@ -52,25 +52,25 @@ test('a first frame that arrives before the reveal is armed still shows the wind
 });
 
 test('a page that never reports a frame still shows the window after the fallback', (context) => {
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const window = fakeWindow();
   const frame = createFirstFrameSignal();
   revealOnFirstFrame(window, frame, () => undefined);
-  context.mock.timers.tick(REVEAL_FALLBACK_MS - 1);
+  vi.advanceTimersByTime(REVEAL_FALLBACK_MS - 1);
   assert.equal(window.shownCount(), 0, 'not before the fallback');
-  context.mock.timers.tick(1);
+  vi.advanceTimersByTime(1);
   assert.equal(window.shownCount(), 1);
   frame.fire();
   assert.equal(window.shownCount(), 1, 'a late first frame does not show it again');
 });
 
 test('a window destroyed before its frame is never shown', (context) => {
-  context.mock.timers.enable({ apis: ['setTimeout'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   let destroyed = false;
   const window = { ...fakeWindow(), isDestroyed: () => destroyed };
   revealOnFirstFrame(window, createFirstFrameSignal(), () => assert.fail('no report for a destroyed window'));
   destroyed = true;
-  context.mock.timers.tick(REVEAL_FALLBACK_MS);
+  vi.advanceTimersByTime(REVEAL_FALLBACK_MS);
   assert.equal(window.shownCount(), 0);
   assert.throws(() => revealOnFirstFrame(fakeWindow(true), createFirstFrameSignal(), () => undefined), /alive when its reveal is armed/);
 });

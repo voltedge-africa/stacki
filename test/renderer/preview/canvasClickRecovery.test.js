@@ -11,7 +11,7 @@
 // renders that arrive in any order, and holds the invariant after each run:
 // every click ends exactly once, a click whose canvas catches up within the
 // window always selects, and no notice is raised for those.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

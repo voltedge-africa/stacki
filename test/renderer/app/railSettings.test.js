@@ -6,7 +6,7 @@
 // (⌥A), Secrets (⌥R), MCP (⌥M) and Instructions (⌥I) routes by role, toggles like the panels, and stays quiet in a field.
 // Method: bundle the real LeftRail with the real role store, mount it in jsdom and read the buttons in
 // document order; hover for the tooltip; switch the role and mount again.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

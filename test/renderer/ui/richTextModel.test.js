@@ -4,7 +4,7 @@
 // Method: the pure model and the key map are bundled and called directly over
 // known-good and known-bad input; paste cleaning runs in a JSDOM
 // document. Text that only looks like a shortcut must stay text.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

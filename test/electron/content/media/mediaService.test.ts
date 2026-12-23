@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { mediaService, uniqueName } from '#dist/electron/content/media/mediaService.js';
 import { applyOrder, orderAfter, parseOrderManifest } from '#dist/electron/content/media/mediaOrder.js';
 import { MediaConnectionStore } from '#dist/electron/content/media/mediaConnectionStore.js';

@@ -8,7 +8,7 @@
 // file must equal the expected bytes exactly (every other byte unchanged, the quote style kept); undo writes the old
 // bytes back. Escaping is a table over every quote style and the awkward characters a person can type. Each refused
 // shape is a row with its reason, its file, its line and the sentence the toast shows, pinned.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const YAML = require('yaml');
 const loadRenderer = require('../../helpers/rendererModule');

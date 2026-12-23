@@ -4,7 +4,7 @@
 // Method: generated trees in a temporary folder, each question asked directly of the
 // module the scan and the open dialog call. Nothing is installed or executed.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import * as path from 'node:path';
 import { ASTRO_BIN_NAME, buildProject, removeProject, volumeIsCaseInsensitive } from '../../helpers/projectFixtures.ts';
 import { hasDependencies, isAstroProject, listAstroFiles, localAstroBin, routeForPage } from '#dist/electron/project/projectFiles.js';
@@ -26,7 +26,7 @@ test('a folder is an Astro project by dependency, by config file, or by a worksp
     'array/package.json': '[1]',
     'empty/readme.txt': 'x',
   });
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   const is = (folder: string) => isAstroProject(path.join(built.root, folder));
   assert.equal(is('dep'), true);
   assert.equal(is('peer'), true);
@@ -49,7 +49,7 @@ test('installed packages are found in the package or in any parent workspace roo
     'pnp/site/package.json': '{}',
     'none/package.json': '{}',
   });
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   const has = (folder: string) => hasDependencies(path.join(built.root, folder));
   assert.equal(has('own'), true);
   assert.equal(has('hoisted/apps/web'), true);
@@ -67,7 +67,7 @@ test('the astro command is the .cmd npm leaves or the .exe Bun leaves on Windows
     'both/node_modules/.bin/astro.exe': 'MZ',
     'empty/package.json': '{}',
   });
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   const bin = (folder: string, platform: NodeJS.Platform) => path.basename(localAstroBin(path.join(built.root, folder), platform));
   assert.equal(bin('bun', 'win32'), 'astro.exe');
   assert.equal(bin('npm', 'win32'), 'astro.cmd');
@@ -99,7 +99,7 @@ test('the package manager comes from the nearest field or lockfile, looking thro
     // A stray lockfile above every project: outside each one's workspace and repository, it never decides.
     'yarn.lock': '',
   });
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   const manager = (folder: string) => detectPackageManager(path.join(built.root, folder));
   assert.equal(manager('field'), 'yarn');
   assert.equal(manager('pnpm'), 'pnpm');
@@ -139,7 +139,7 @@ test('Markdown is a page only inside the pages folder, whatever the project path
     'pages/site/src/pages/_dir/inner.md': '# i',
     'pages/site/src/node_modules/pkg/X.astro': PAGE,
   });
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   const source = path.join(built.root, 'pages/site/src');
   const pagesDirectory = path.join(source, 'pages');
   const listed = listAstroFiles(source, { pagesDirectory }).map((file) => path.relative(source, file).split(path.sep).join('/'));
@@ -152,6 +152,6 @@ test('names that differ only by case are two files on a case-sensitive volume', 
     return;
   }
   const built = buildProject({ 'src/components/Foo.astro': PAGE, 'src/components/foo.astro': PAGE });
-  context.after(() => removeProject(built.root));
+  context.onTestFinished(() => removeProject(built.root));
   assert.equal(listAstroFiles(path.join(built.root, 'src')).length, 2);
 });

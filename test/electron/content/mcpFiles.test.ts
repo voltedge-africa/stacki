@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { digestOf } from '#dist/electron/documents/atomicWrite.js';
 import {
   applyCodexChange,
@@ -345,7 +345,7 @@ test('the handlers read Codex from the given home only, ignore any path in the i
   const handlers = new Map<string, (event: unknown, input: Record<string, unknown>) => unknown>();
   const checked: string[] = [];
   registerMcpHandlers(
-    // eslint-disable-next-line no-restricted-syntax -- a two-member fake of the host; the real type carries Electron's whole IpcMain
+    // eslint-disable-next-line stacki/no-restricted-syntax -- a two-member fake of the host; the real type carries Electron's whole IpcMain
     {
       ipcMain: { handle: (channel: string, handler: (event: unknown, input: Record<string, unknown>) => unknown) => void handlers.set(channel, handler) },
       assertInProject: (file: string) => void checked.push(file),

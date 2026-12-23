@@ -9,7 +9,7 @@
 // Method: run tiny `node -e` commands through the real pool. Each command marks
 // itself running with a file in a shared directory and records how many marks
 // it saw, so the highest count observed is the concurrency actually reached.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const childProcess = require('node:child_process');

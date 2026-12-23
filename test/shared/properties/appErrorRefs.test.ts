@@ -3,7 +3,7 @@
 // Method: pure calls. A broken app-folder row, a failed share outcome and an update outcome are parsed with a good reference, a bad one and none;
 // `appsFailure` is called with a ReferencedError and a plain Error.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { parseAppFolderBroken } from '#dist/shared/properties/appFolders.js';
 import { appsFailure, parseAppUpdateOutcome } from '#dist/shared/properties/apps.js';
 import { parseAppShareOutcome } from '#dist/shared/properties/appPublish.js';

@@ -7,7 +7,7 @@
 // does: an "edit" changes the DOM the way the editor would, passes through the projection HtmlField emits, and the
 // writer's Markdown is compared byte for byte. Every case also checks the negative space: what must not change, and
 // what must be refused.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

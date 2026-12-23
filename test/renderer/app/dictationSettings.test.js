@@ -11,7 +11,7 @@
 // is replaced. Negative space: no tab without the engine, no dictation content in Editor, no old-name lookalike opens the
 // tab, nothing is appended as a paragraph (a failure is a toast), the hash is not in the page while details are folded, a
 // cancelled confirmation changes nothing, and the cards lock while a download runs.
-const test = require('node:test');
+import { afterEach, beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -104,7 +104,7 @@ const React = require('react');
 const { act } = React;
 const { createRoot } = require('react-dom/client');
 let bundle;
-test.before(async () => {
+beforeAll(async () => {
   await bundled;
   bundle = require(output);
 });
@@ -183,7 +183,7 @@ async function unmount() {
   delete window.avb.dictationReveal;
 }
 // A test that failed midway must not leave its Settings dialog open for the next one.
-test.afterEach(async () => {
+afterEach(async () => {
   if (root !== undefined) {
     await unmount();
   }

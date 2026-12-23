@@ -6,7 +6,7 @@
 // overrides round-trip without becoming automatic. Colors go
 // through CSS.supports, which Node lacks, so a stand-in accepts the literal
 // colors a browser would.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 
 globalThis.CSS = {

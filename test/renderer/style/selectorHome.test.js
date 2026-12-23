@@ -7,7 +7,7 @@
 // for a different state or pseudo-element, which is not the selector's. Then the follow
 // decision: a manual pick holds for its own selection, a new selection forgets it, and
 // with no home the target is left alone.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const model = require('../../helpers/rendererModule')('src/features/style/model/selectorHome.ts');
 

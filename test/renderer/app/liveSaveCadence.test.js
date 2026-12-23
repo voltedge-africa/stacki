@@ -8,7 +8,7 @@
 // the pointer rested. The page "sometimes" updated: whenever the hand paused.
 // A live request may no longer postpone a save that is already due.
 // Method: the real useScheduleSave hook, mounted in jsdom with the state it
-// reads stubbed, and node:test's mock timers standing in for the clock. A drag
+// reads stubbed, and Vitest's fake timers standing in for the clock. A drag
 // is replayed as one 'live' request per 16 ms frame for a second, and the
 // autosave calls are counted while it moves: at least one per live delay, and
 // one more for the final value once it stops. The negative space keeps the
@@ -16,7 +16,7 @@
 // the keystrokes, an immediate request still saves on the next tick and is not
 // held back by a pending live one, and a save that ran leaves nothing pending.
 const assert = require('node:assert/strict');
-const { test, mock } = require('node:test');
+import { test, vi } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');
@@ -84,61 +84,61 @@ async function mountScheduleSave() {
 
 test('a steady drag saves while it moves, and once more for its final value', async () => {
   const mounted = await mountScheduleSave();
-  mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'], now: 0 });
   try {
     for (let frame = 0; frame < DRAG_FRAMES; frame += 1) {
       mounted.schedule('live');
-      mock.timers.tick(FRAME_MS);
+      vi.advanceTimersByTime(FRAME_MS);
     }
     const duringDrag = mounted.saves.count;
     const dragMs = DRAG_FRAMES * FRAME_MS;
     assert.ok(duringDrag >= Math.floor(dragMs / LIVE_DELAY_MS) - 1, `the canvas hears the drag while it moves (saved ${duringDrag} times in ${dragMs} ms)`);
     assert.ok(duringDrag <= Math.ceil(dragMs / LIVE_DELAY_MS), `live saves stay throttled to one per ${LIVE_DELAY_MS} ms (saved ${duringDrag} times)`);
-    mock.timers.tick(LIVE_DELAY_MS);
+    vi.advanceTimersByTime(LIVE_DELAY_MS);
     assert.equal(mounted.saves.count, duringDrag + 1, 'the last frame of the drag is saved once the pointer rests');
-    mock.timers.tick(LIVE_DELAY_MS * 4);
+    vi.advanceTimersByTime(LIVE_DELAY_MS * 4);
     assert.equal(mounted.saves.count, duringDrag + 1, 'nothing is left pending after the last save');
   } finally {
-    mock.timers.reset();
+    vi.useRealTimers();
     await mounted.unmount();
   }
 });
 
 test('typing still waits for a pause in the keystrokes', async () => {
   const mounted = await mountScheduleSave();
-  mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'], now: 0 });
   try {
     for (let key = 0; key < 20; key += 1) {
       mounted.schedule(false);
-      mock.timers.tick(50);
+      vi.advanceTimersByTime(50);
     }
     assert.equal(mounted.saves.count, 0, 'keystrokes 50 ms apart are one batch');
-    mock.timers.tick(TYPING_DELAY_MS);
+    vi.advanceTimersByTime(TYPING_DELAY_MS);
     assert.equal(mounted.saves.count, 1, 'the batch saves once the typing stops');
   } finally {
-    mock.timers.reset();
+    vi.useRealTimers();
     await mounted.unmount();
   }
 });
 
 test('an immediate save is not held back by a pending live one', async () => {
   const mounted = await mountScheduleSave();
-  mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'], now: 0 });
   try {
     mounted.schedule('live');
-    mock.timers.tick(FRAME_MS);
+    vi.advanceTimersByTime(FRAME_MS);
     mounted.schedule(true);
-    mock.timers.tick(0);
+    vi.advanceTimersByTime(0);
     assert.equal(mounted.saves.count, 1, 'the commit saves on the next tick');
-    mock.timers.tick(LIVE_DELAY_MS * 2);
+    vi.advanceTimersByTime(LIVE_DELAY_MS * 2);
     assert.equal(mounted.saves.count, 1, 'the commit replaced the live save rather than adding one');
     // A save that has run leaves nothing behind that a live request could
     // mistake for one still pending.
     mounted.schedule('live');
-    mock.timers.tick(LIVE_DELAY_MS);
+    vi.advanceTimersByTime(LIVE_DELAY_MS);
     assert.equal(mounted.saves.count, 2, 'a live request after a save schedules its own');
   } finally {
-    mock.timers.reset();
+    vi.useRealTimers();
     await mounted.unmount();
   }
 });

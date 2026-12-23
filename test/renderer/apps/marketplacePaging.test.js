@@ -8,7 +8,7 @@
 // serving 250 fake apps, and a fake IntersectionObserver so the test decides when
 // the loading row is in view. The observer's root is checked to be the panel's
 // scroll container, not the window. Rows are counted from the DOM after each step.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

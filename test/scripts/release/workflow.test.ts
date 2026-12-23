@@ -3,7 +3,7 @@
 // AppImage launch context, signing policy, and Windows checkout line endings.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { parse } from 'yaml';
 import { list, record, text } from '#dist/shared/core/boundary.js';
 
@@ -25,9 +25,9 @@ function command(step: Readonly<Record<string, unknown>>): string {
 }
 
 function verifySandboxSteps(steps: readonly Record<string, unknown>[]): void {
-  const probe = steps.findIndex((step) => command(step).includes('xvfb-run --auto-servernum npm test'));
+  const probe = steps.findIndex((step) => command(step).includes('xvfb-run --auto-servernum bun run test'));
   assert.ok(probe >= 0, 'Linux tests must run under a virtual display');
-  const install = steps.findIndex((step) => command(step) === 'npm ci');
+  const install = steps.findIndex((step) => command(step) === 'bun install --frozen-lockfile');
   assert.ok(install >= 0, 'Linux installs dependencies before configuring the sandbox');
   const setup = steps.slice(install + 1, probe).filter((step) => {
     if (step['if'] === undefined) {
@@ -106,6 +106,6 @@ test('create-stacki publishing checks npm trusted publishing before the long tes
   const probe = steps.findIndex((step) => command(step).includes('/-/npm/v1/oidc/token/exchange/package/create-stacki'));
   assert.ok(probe >= 0, 'The OIDC exchange probe must exist');
   assert.equal(record(jobs['build'])['needs'], 'preflight', 'The probe must fail before ten minutes of tests');
-  assert.ok(jobSteps(jobs['build']).some((step) => command(step).includes('npm test')));
+  assert.ok(jobSteps(jobs['build']).some((step) => command(step).includes('bun run test')));
   assert.doesNotMatch(command(steps[probe] ?? {}), /cat "\$\{?jwt|echo "\$\{?jwt\}"(?!.*add-mask)/);
 });

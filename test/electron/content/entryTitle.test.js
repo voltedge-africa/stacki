@@ -5,7 +5,7 @@
 // project's stats cards among them) with schema field orders from titleFieldsOf, and on
 // records with nothing usable; listEntries is run on a temporary glob collection to see the
 // name reach the list.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');

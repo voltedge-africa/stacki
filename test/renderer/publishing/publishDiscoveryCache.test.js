@@ -1,6 +1,6 @@
 // Goal: repeated settings opens reuse bounded, sanitized discovery without hiding failures.
 // Method: defer IPC replies and control time to test sharing, refresh, expiry, and eviction races.
-const test = require('node:test');
+import { test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule');
 const request = { provider: 'github', account: '' };
@@ -35,7 +35,7 @@ test('sign-in invalidates an older pending account inventory', async () => {
 test('discovery shares requests and reuses results until refresh or expiry', async (context) => {
   const { read, calls } = fixture();
   let now = 0;
-  context.mock.method(Date, 'now', () => now);
+  vi.spyOn(Date, 'now').mockImplementation(() => now);
   const first = read('/project', request, 'reuse');
   assert.equal(read('/project', request, 'reuse'), first);
   assert.equal(calls.length, 1);

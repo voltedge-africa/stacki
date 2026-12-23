@@ -5,7 +5,7 @@
 // restart would cause the next. An event that changed nothing (same bytes) is not a change.
 // Method: the pure classifiers over tables, and the stamp comparison over each pair of stamp kinds.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { classifyPackagesEntry, classifyProjectEntry, sameStamp } from '#dist/electron/preview/restartTriggers.js';
 
 test('the project folder: configs and lockfiles are triggers, files Astro reloads itself are not', () => {

@@ -1,7 +1,7 @@
 // What the destination publishing tests share: stand-ins for every question only a host can answer, a site with saved
 // destinations, and the invariant each publish is held to. Nothing here reaches a host or signs in anywhere.
 import assert from 'node:assert/strict';
-import type { TestContext } from 'node:test';
+import type { TestContext } from 'vite-plus/test';
 import { git } from '#dist/electron/lib/nodeTools.js';
 import { DesktopPublisher } from '#dist/electron/project/publisher.js';
 import { DESTINATION_SERVICES, type DestinationServices } from '#dist/electron/project/publishDestination.js';

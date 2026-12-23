@@ -13,7 +13,7 @@
 // Method: resolveInstanceProps reads a hand-written instance (as the page's model
 // holds it) into the props sample, and dataTree builds the picker's tree from it
 // and a SectionHero-like frontmatter; rows are read back by path.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule');
 

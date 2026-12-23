@@ -12,7 +12,7 @@
 // refuses to remove the folder a live process works in; as two hooks, the removal failed there, the server was never
 // stopped, and the suite sat until the runner killed it.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -43,7 +43,7 @@ function fixture(context, { stopDelayMs = 0 } = {}) {
   const events = [];
   const servers = new DevServers({ send: (channel, payload) => events.push({ channel, payload }) });
   servers.installedBin = async () => bin;
-  context.after(async () => {
+  context.onTestFinished(async () => {
     const child = servers.current()?.proc;
     try {
       // Waits, with a bound of its own, for the server (or the `dev stop` of a detached one) to end.

@@ -2,7 +2,7 @@
 // shapes pass, and everything else, including an address that is no http server's, is refused.
 // Method: the pure parser, over a table of good and bad values.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { parseDevRestartNotice } from '#dist/shared/ipc/devRestart.js';
 
 test('begun, done with an address and done without one pass', () => {

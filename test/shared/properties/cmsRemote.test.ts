@@ -3,7 +3,7 @@
 // Method: one known-good value per shape, then each known-bad id, field, value and type; then lists
 // and values far past any fixed count.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   parseRemoteDocument,
   parseRemoteDocumentAction,

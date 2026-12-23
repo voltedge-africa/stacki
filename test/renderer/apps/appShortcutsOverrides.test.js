@@ -23,7 +23,7 @@
 // back as message events from the parent window. The undo stack is the app's
 // AppHistory, placed by its own rule (editStepPlacement) and filled by the real
 // gestures (propsGesture) the element's alt writer (altPickWriter) commits.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

@@ -14,7 +14,7 @@
 // markers the marked preview puts around every node, parsed by the panel's own
 // renderedDom.ts, and the real runner driven with fake IO; then the panel's
 // pure helpers on the findings it made.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

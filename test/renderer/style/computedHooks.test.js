@@ -5,7 +5,7 @@
 // hands each request's resolver to the test, mounted in jsdom, and resolved out
 // of order while render counts are recorded.
 
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { ROOT, stubSources } = require('../../helpers/sources.js');

@@ -8,7 +8,7 @@
 // invalid inputs it refuses with pinned assertion messages; then the reminder state built on it, so the panel's line and
 // the rail cannot disagree.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const loadRenderer = require('../../helpers/rendererModule');
 
 const { COMMIT_REMINDER_INTERVAL_MS, COMMIT_REMINDER_LINES, commitReminderDot } = loadRenderer('src/features/git/commitReminderDot.ts');

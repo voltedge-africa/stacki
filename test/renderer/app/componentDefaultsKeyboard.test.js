@@ -6,7 +6,7 @@
 // is fed presses shaped as each platform sends them (macOS Option types "©" and "å", so a wrap chord is named
 // by its physical key) and must answer true for exactly the refused keys.
 const assert = require('node:assert/strict');
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const load = require('../../helpers/rendererModule');
 
 const { isRootStructureKey } = load('src/features/componentDefaults/useDefaultsKeyboard.ts');

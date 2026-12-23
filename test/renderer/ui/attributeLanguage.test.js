@@ -9,7 +9,7 @@
 // attributeTokens, whose joined text must be the input and whose colors are
 // read by token.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const load = require('../../helpers/rendererModule');
 const { attributeLanguage, attributeLanguageOf } = load('src/ui/attributeLanguage.ts');
 const { attributeTokens } = load('src/ui/attributeSyntax.ts');

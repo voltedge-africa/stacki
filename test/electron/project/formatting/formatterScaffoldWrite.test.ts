@@ -10,7 +10,7 @@
 // that is not an object is refused, not rewritten.
 // Method: each template written into a fresh temporary folder (never a real project), writeFormatterScaffold run, the
 // files read back; the pure plan is checked against the same inputs.
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';

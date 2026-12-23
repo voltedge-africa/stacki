@@ -6,7 +6,7 @@
 // CR, LF, BOM, emoji, leading `#` and `=`), written by newCsvText in every combination of
 // delimiter, line ending, BOM, final line break and quoting; plus literal cases for the encoder.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import { parseCsv } from '#dist/shared/properties/dataSources/csv/csvParse.js';
 import { encodeCsvField, newCsvText, writeCsv } from '#dist/shared/properties/dataSources/csv/csvWrite.js';
 import { randomCsvValue, seededRandom } from '../../../../helpers/csvCorpus.ts';

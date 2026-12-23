@@ -3,7 +3,7 @@
 // Methodology: feed known-good and each known-bad request, query and reply shape to the
 // shared parsers, including values just inside and just past each bound.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { GITHUB_USER_SEARCH_LIMITS, githubUserQuery, parseGitHubUserSearchRequest, parseGitHubUserSearchResult } from '#dist/shared/ipc/githubUserSearch.js';
 import { parseGitHubLoginQuery } from '#dist/shared/properties/projectRoles.js';
 

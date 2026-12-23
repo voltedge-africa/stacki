@@ -12,7 +12,7 @@
 // bridge, driven through its controls, and the bytes written are compared
 // with the source: every save must change only the line it was asked to.
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { beforeAll, test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const esbuild = require('esbuild');
@@ -85,7 +85,7 @@ async function bundle() {
 }
 
 let modules;
-test.before(async () => {
+beforeAll(async () => {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { pretendToBeVisual: true });
   require('../../helpers/popupDom').installPopupDOM(dom.window);
   for (const key of ['window', 'document', 'navigator', 'HTMLElement', 'Element', 'Node', 'MutationObserver', 'Window', 'DOMRect']) {

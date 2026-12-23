@@ -1,4 +1,4 @@
-// Goal: the gate builds and checks exactly what its run asks for. `npm test`
+// Goal: the gate builds and checks exactly what its run asks for. `bun run test`
 // with no suite named is the full gate CI runs and must never lose a stage or
 // a check; naming suites skips the clean and the whole-tree checks, and builds
 // the renderer bundle only for a suite that reads it.
@@ -6,7 +6,7 @@
 // shape) and pin each stage list, the notice a targeted run prints, and the
 // errors for the states that must not happen.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { gatePlanFor, targetedNotice } from '#dist/scripts/gate/gatePlan.js';
 import type { Suite } from '#dist/scripts/gate/testDiscovery.js';
 
@@ -36,7 +36,7 @@ test('a named suite builds over the tree, without the scripts build or the bundl
   assert.equal(plan.kind, 'targeted');
   assert.deepEqual(plan.chain, ['build:contracts', 'build:electron', 'build:morph', 'build:preload', 'stage:runtime']);
   assert.deepEqual(plan.beside, []);
-  assert.match(targetedNotice(plan), /skipping the clean, tsc, ESLint, Prettier/);
+  assert.match(targetedNotice(plan), /skipping the clean, tsc, lint, format/);
   assert.match(targetedNotice(plan), /the renderer bundle\./);
 });
 

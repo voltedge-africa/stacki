@@ -9,7 +9,7 @@
 // `@media (width >= 30rem)` on `.grid`), driven by dispatched events; writes are read from the
 // harness's write log and the undo count from the panel's record-undo callback. Fixtures only.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { mountStylePanel, press, key } = require('../../helpers/stylePanelHarness.js');
 
@@ -38,7 +38,7 @@ async function openForm(panel) {
 
 test('opens on the project convention with the breakpoints, their conditions and what exists', async (context) => {
   const panel = await mountStylePanel(FIXTURE);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await openForm(panel);
   assert.deepEqual(
     rows(panel).map(rowText),
@@ -52,7 +52,7 @@ test('opens on the project convention with the breakpoints, their conditions and
 
 test('Desktop first writes width < X over the same boundaries', async (context) => {
   const panel = await mountStylePanel(FIXTURE);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await openForm(panel);
   const desktop = [...form(panel).querySelectorAll('.embed-editor_add-query-direction [role="radio"], .embed-editor_add-query-direction button')].find(
     (button) => text(button).includes('Desktop first'),
@@ -66,7 +66,7 @@ test('hovering, arrowing and typing write nothing and record nothing', async (co
   const panel = await mountStylePanel(FIXTURE);
   const undos = [];
   panel.rerender({ onRecordUndo: (command) => undos.push(command) });
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await openForm(panel);
   const list = form(panel).querySelector('[role="listbox"]');
   for (const row of rows(panel)) {
@@ -90,7 +90,7 @@ test('Enter adds the highlighted suggestion: one at-rule, the existing CSS intac
   const panel = await mountStylePanel(FIXTURE);
   const undos = [];
   panel.rerender({ onRecordUndo: (command) => undos.push(command) });
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await openForm(panel);
   const list = form(panel).querySelector('[role="listbox"]');
   await panel.user('arrow to Tablet', () => key(panel, list, 'ArrowDown'));
@@ -107,7 +107,7 @@ test('Enter adds the highlighted suggestion: one at-rule, the existing CSS intac
 
 test('an existing condition is only switched to, never added twice', async (context) => {
   const panel = await mountStylePanel(FIXTURE);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await openForm(panel);
   await panel.user('click Phone (already added)', () => press(panel, rows(panel)[2]));
   assert.equal(form(panel), undefined, 'the form closed');
@@ -117,7 +117,7 @@ test('an existing condition is only switched to, never added twice', async (cont
 
 test('a custom width types, previews and adds with Enter; garbage is refused with a reason', async (context) => {
   const panel = await mountStylePanel(FIXTURE);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await openForm(panel);
   const input = form(panel).querySelector('.embed-editor_aq-input');
   const type = (value) =>
@@ -149,7 +149,7 @@ test('a custom width types, previews and adds with Enter; garbage is refused wit
 
 test('Escape closes the form without writing', async (context) => {
   const panel = await mountStylePanel(FIXTURE);
-  context.after(() => panel.unmount());
+  context.onTestFinished(() => panel.unmount());
   await openForm(panel);
   await panel.user('Escape', () => key(panel, form(panel).querySelector('[role="listbox"]'), 'Escape'));
   assert.equal(form(panel), undefined);

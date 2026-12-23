@@ -18,7 +18,7 @@
 // finish after an edit, so its marks are awaited, bounded (test/helpers/waitFor.js).
 
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');

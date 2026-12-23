@@ -7,7 +7,7 @@
 // overlaps once. Fallbacks reorder within bounds and the picker offers generic and system fonts not yet listed.
 // Method: bundle the real modules with esbuild and call them over hand-made families, valid values and each shape
 // that must be refused or left alone.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

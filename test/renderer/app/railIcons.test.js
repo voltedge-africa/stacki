@@ -1,6 +1,6 @@
 // Render the real rail icon components on the server to verify the shared mapping
 // and the outline weights used in compact controls and on the rail.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { createRequire } = require('node:module');
 const { createElement } = require('react');

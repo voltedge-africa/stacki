@@ -5,7 +5,7 @@
 // on every system (codeIntel/paths.ts: absolute, forward slashes), so the folders are joined with `path.posix`; the
 // platform's own `path.join` would write backslashes on Windows, which no caller ever hands this function.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import path from 'node:path';
 import { exportedSpecifier } from '#dist/electron/lib/codeIntel/packageSpecifier.js';
 

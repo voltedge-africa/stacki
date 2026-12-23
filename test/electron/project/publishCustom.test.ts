@@ -4,7 +4,7 @@
 // record their runs, a stand-in for the computer's encryption, and an injected transport instead of the network
 // (so the https rule is never weakened). One test serves the transport from a real local server to see the bytes.
 import assert from 'node:assert/strict';
-import test, { type TestContext } from 'node:test';
+import { test, vi, type TestContext } from 'vite-plus/test';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -193,7 +193,7 @@ test('a link saved under another spelling of the project folder is still the one
   const spelled = path.join(site.directory, 'SITE~1');
   fs.symlinkSync(site.root, spelled, 'junction');
   const keepsSpelling = Object.assign((target: fs.PathLike) => String(target), { native: fs.realpathSync.native });
-  context.mock.method(fs, 'realpathSync', keepsSpelling);
+  vi.spyOn(fs, 'realpathSync').mockImplementation(keepsSpelling);
   const store = fakeLinkStore(site.userData);
   assert.equal((await store.save(spelled, LINK)).ok, true);
   assert.equal((await store.state(site.root)).kind, 'saved', 'Both spellings are one project');
@@ -291,7 +291,7 @@ test('a same-origin redirect that keeps the method is followed, and a loop of th
 test('a host that never answers times out, and says the deploy may have started', async (context) => {
   // The deadline's timer does not keep a bare test process alive on its own, as the app's own loop does.
   const alive = setInterval(() => undefined, 1_000);
-  context.after(() => clearInterval(alive));
+  context.onTestFinished(() => clearInterval(alive));
   const silent: DeployTransport = (_address, options) =>
     new Promise((_resolve, reject) => options.signal.addEventListener('abort', () => reject(new Error(LINK)), { once: true }));
   const sent = await sendDeployRequest(LINK, silent, 50);
@@ -311,7 +311,7 @@ test('what reaches the host is an empty POST, and a large answer is not read', a
     });
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  context.after(() => {
+  context.onTestFinished(() => {
     server.closeAllConnections();
     server.close();
   });
@@ -325,7 +325,7 @@ test('what reaches the host is an empty POST, and a large answer is not read', a
 test('the link never reaches a tracked file, Git history, the settings, a log, a message or a script', async (context) => {
   const logged: string[] = [];
   for (const method of ['log', 'warn', 'error', 'info', 'debug'] as const) {
-    context.mock.method(console, method, (...values: readonly unknown[]) => logged.push(values.map(String).join(' ')));
+    vi.spyOn(console, method).mockImplementation((...values: readonly unknown[]) => logged.push(values.map(String).join(' ')));
   }
   const site = await publishSite(context, { publish: custom({ deploy: 'link' }) });
   const store = fakeLinkStore(site.userData);

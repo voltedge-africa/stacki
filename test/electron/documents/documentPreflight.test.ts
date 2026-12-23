@@ -5,7 +5,7 @@
 // Method: the real gate over snapshots built from generated text; the disk check is injected.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { test } from 'node:test';
+import { test } from 'vite-plus/test';
 import { DOCUMENT_PREFLIGHT_LIMITS, createDocumentPreflight } from '#dist/electron/documents/documentPreflight.js';
 import { toDigest, toFilePath } from '#dist/shared/core/brand.js';
 import { toByteSpan, toByteString } from '#dist/shared/core/span.js';

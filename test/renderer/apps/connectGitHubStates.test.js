@@ -10,7 +10,7 @@
 // Method: the real RepositoryChooser rendered with react-dom/server into jsdom,
 // once per list state, with "someone/thing" typed; and the real bridge
 // (src/ipc/appsBridge.ts) over hand-made replies and a stubbed window.avb.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

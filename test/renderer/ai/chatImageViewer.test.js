@@ -5,7 +5,7 @@
 // stored form through JSON and the chat parser. The image loader is a fake that records what it was asked for;
 // load events are dispatched by hand, since jsdom decodes nothing, and jsdom's click stands for Enter and Space,
 // which a real <button> turns into one.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { loadTranscript } = require('../../helpers/aiTranscriptDom.js');
 const { waitFor } = require('../../helpers/waitFor.js');
@@ -35,7 +35,7 @@ async function mount(context, element) {
   const container = document.body.appendChild(document.createElement('div'));
   const root = createRoot(container);
   await act(async () => root.render(element));
-  context.after(async () => {
+  context.onTestFinished(async () => {
     await act(async () => root.unmount());
     container.remove();
   });

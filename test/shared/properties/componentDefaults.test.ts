@@ -4,7 +4,7 @@
 // caps (256 nodes, 32 children, 12 levels, 256 KiB), a diamond that would expand exponentially without memoisation,
 // and cycles, which are reported by name. Timings are generous bounds that only catch exponential or quadratic work.
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vite-plus/test';
 import {
   parseComponentDefaults,
   parseDefaultsSource,

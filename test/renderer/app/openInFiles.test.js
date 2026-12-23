@@ -6,7 +6,7 @@
 // that records what it returns, switch roles through setActualRole, call it with a project-relative path and read
 // back the left tab it asked for and the Files view it left (tree opened down to the file, the file selected, the
 // editor on the file as a new opening, so the editor starts at its first line).
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

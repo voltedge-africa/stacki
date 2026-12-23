@@ -8,7 +8,7 @@
 // scope's node reader) are driven directly with fixture trees and import lists, valid and invalid,
 // including bounds: an over-long expression, too many steps, and more imports than the row cap.
 
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule');
 const { revealPathOf, treePaths } = loadRenderer('src/features/props/dataPickerReveal.ts');

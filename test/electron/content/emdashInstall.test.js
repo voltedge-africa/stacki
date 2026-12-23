@@ -9,7 +9,7 @@
 // Method: a copy of test/fixtures/emdash/site with the EmDash pieces removed, in a temporary folder (never a real
 // project), and an injected fake runner, commit and git state in place of processes, so every call's program, arguments,
 // working folder and options can be asserted.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

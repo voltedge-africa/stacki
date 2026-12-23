@@ -8,7 +8,7 @@
 // app.js run in a Node vm context standing in for the sandboxed frame, whose
 // postMessage to its parent reaches the real dispatcher (appRpcHost.ts) with a
 // fake host, and whose answers and events come back as message events.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

@@ -8,7 +8,7 @@
 // resolved; translucent fills are composited over the well's black. Text on fill must reach
 // 4.5:1 at rest, hover, active and dimmed for each family. The dimmed rules must not set a
 // color or leave opacity below 1. The purple chips are pinned in purpleChipContrast.test.js.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { repoPath } = require('../../helpers/sources.js');

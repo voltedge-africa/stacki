@@ -5,7 +5,7 @@
 //
 // Method: bundle the real CmsView and ContentView, mount them in jsdom behind a scripted preload bridge whose writes
 // stay pending until the test answers them, press the button and read what the host was asked to open, and when.
-const test = require('node:test');
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

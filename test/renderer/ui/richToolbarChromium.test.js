@@ -124,6 +124,11 @@ window.steps = {
     const element = document.activeElement;
     return { role: element?.getAttribute('role'), label: element?.querySelector?.('.menu-label')?.textContent ?? element?.getAttribute('aria-label') };
   },
+  // The focus once it has left the row called \`label\`, or where it still is at the bound.
+  async focusedPast(label) {
+    await window.until(() => window.steps.focused().label !== label);
+    return window.steps.focused();
+  },
   select(word) {
     const content = document.querySelector('.html-content');
     content.focus();
@@ -242,7 +247,7 @@ app.whenReady().then(async () => {
     key('Enter');
     output.firstRow = await host('window.steps.menuRows().then(() => window.steps.focused())');
     key('Down');
-    output.secondRow = await host('window.steps.focused()');
+    output.secondRow = await host('window.steps.focusedPast(' + JSON.stringify(output.firstRow.label) + ')');
     key('Escape');
     await host('window.steps.closed()');
     output.afterEscape = await host('window.steps.focused()');

@@ -88,7 +88,7 @@ async function orchestrate() {
 
 async function runInElectron({ window, project, options }) {
   const { createDriver } = require('../../helpers/e2e/soakDriver.js');
-  const { pollUntil, waitForSteady } = require('../../helpers/waitFor.js');
+  const { FRAMES_DRAWN_EXPRESSION, pollUntil, waitForSteady } = require('../../helpers/waitFor.js');
   const { installRecorder } = require('../../helpers/e2e/panelRecorder.js');
   const driver = createDriver(window, project);
   const report = { checked: 0, failures: [], notes: [] };
@@ -120,13 +120,13 @@ async function runInElectron({ window, project, options }) {
     }
     await driver.pointerPress(point, { label });
   };
-  // Waits until the editor's scroll position and band stop moving: the reveal scrolls twice (the second two frames
-  // after the first), so a read before that lands sees the first scroll's position. Only the geometry is compared,
+  // Waits until the editor's scroll position and band stop moving, over frames really drawn. Only the geometry is compared,
   // not the fill, which the fade animates on every poll.
   const steadyEditor = (what) =>
     waitForSteady({
       what,
       read: async () => {
+        await driver.evaluate(FRAMES_DRAWN_EXPRESSION);
         const state = await editorState();
         return state === undefined
           ? undefined
@@ -136,8 +136,7 @@ async function runInElectron({ window, project, options }) {
     });
   const row = (spec) => `[...document.querySelectorAll('.fm-row')].find((r) => r.textContent.includes(${JSON.stringify(spec)}))?.querySelector('.fm-row-main')`;
   // What the editor shows now: the banded lines' text, where they sit in the scroller, and the first line in view.
-  const editorState = () =>
-    driver.evaluate(`(() => {
+  const EDITOR_STATE = `(() => {
       const scroller = [...document.querySelectorAll('.files-editor-body .cm-scroller')].find((each) => each.getClientRects().length > 0);
       if (!scroller) return undefined;
       const body = scroller.closest('.files-editor-body');
@@ -162,7 +161,44 @@ async function runInElectron({ window, project, options }) {
         viewHeight: Math.round(box.height),
         fill: banded[0] ? getComputedStyle(banded[0]).backgroundColor : undefined,
       };
+    })()`;
+  const editorState = () => driver.evaluate(EDITOR_STATE);
+  // The band shows for 1.6 seconds and the reveal scrolls twice in it, the second time two frames after the first. A loaded machine
+  // can spend most of that on a handful of frames, so what is banded and where it ends up are read apart: the page keeps its own
+  // record of the band, each frame it is up, and the place is read from the lines themselves once the editor is still.
+  const watchBand = () =>
+    driver.evaluate(`(() => {
+      const watch = { last: undefined };
+      window.__bandWatch = watch;
+      const look = () => {
+        if (window.__bandWatch !== watch) return;
+        const state = ${EDITOR_STATE};
+        if (state && state.banded.length > 0) watch.last = state;
+        requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+      return true;
     })()`);
+  const bandCleared = (what) =>
+    until(what, async () => {
+      const state = await editorState();
+      return state && state.banded.length === 0 ? state : undefined;
+    });
+  const bandSeen = async (what) => {
+    const seen = await driver.evaluate('window.__bandWatch.last');
+    await steadyEditor(what);
+    const place = await driver.evaluate(`(() => {
+      const banded = ${JSON.stringify(seen.banded)};
+      const scroller = [...document.querySelectorAll('.files-editor-body .cm-scroller')].find((each) => each.getClientRects().length > 0);
+      const lines = [...scroller.querySelectorAll('.cm-content .cm-line')];
+      const at = lines.findIndex((line, index) => banded.every((text, offset) => index + offset >= lines.length || lines[index + offset].textContent === text));
+      const top = scroller.getBoundingClientRect().top;
+      const last = lines[Math.min(at + banded.length, lines.length) - 1];
+      return at < 0 ? {} : { bandTop: Math.round(lines[at].getBoundingClientRect().top - top), bandBottom: Math.round(last.getBoundingClientRect().bottom - top) };
+    })()`);
+    const settled = await editorState();
+    return { ...settled, banded: seen.banded, fill: seen.fill, bandTop: place.bandTop, bandBottom: place.bandBottom };
+  };
   const pagePath = path.join(project, 'src', 'pages', 'index.astro');
   try {
     fs.mkdirSync(path.join(project, 'src', 'utils'), { recursive: true });
@@ -182,14 +218,12 @@ async function runInElectron({ window, project, options }) {
     await shot('0-frontmatter-panel');
 
     // 1. A short documented function deep in its file: centred, doc comment included.
+    await watchBand();
     await press(row('@/utils/revealShort.ts'), 'the getServices row');
     const short = await until('the band on getServices', async () => {
       const state = await editorState();
       return state && state.banded.length > 0 && /revealShort/.test(state.path) ? state : undefined;
     });
-    // Read once the reveal's second scroll (two frames after the first) has landed.
-    await steadyEditor('the getServices reveal stops scrolling');
-    const shortNow = await editorState();
     await shot('1-short-band');
     // The fade holds the full fill for its first 40% (codeRevealFlash.ts), so the screenshot waits for every banded
     // line's own animation to pass halfway rather than guessing how long that takes. A still band (reduced motion)
@@ -200,6 +234,8 @@ async function runInElectron({ window, project, options }) {
       ),
     );
     await shot('1b-short-fading');
+    const faded = await bandCleared('the band clears');
+    const shortNow = await bandSeen('the getServices reveal stops scrolling');
     if (short !== undefined && shortNow !== undefined) {
       report.notes.push(`short: ${JSON.stringify(shortNow)}`);
       check('the band starts on the doc comment', shortNow.banded[0] === '/**', JSON.stringify(shortNow.banded));
@@ -210,10 +246,6 @@ async function runInElectron({ window, project, options }) {
       check('the file scrolled', shortNow.scrollTop > 0, String(shortNow.scrollTop));
       check('nothing around the editor scrolled', shortNow.ancestorsScrolled === 0, String(shortNow.ancestorsScrolled));
     }
-    const faded = await until('the band clears', async () => {
-      const state = await editorState();
-      return state && state.banded.length === 0 ? state : undefined;
-    });
     check('the band clears on its own', faded !== undefined);
     await driver.settle();
     await shot('2-short-after-fade');
@@ -225,20 +257,18 @@ async function runInElectron({ window, project, options }) {
       return state && state.banded.length > 0 ? state : undefined;
     });
     check('asking again for the open file reveals again', again !== undefined);
-    await until('the band clears again', async () => {
-      const state = await editorState();
-      return state && state.banded.length === 0 ? state : undefined;
-    });
+    await bandCleared('the band clears again');
 
     // 3. A long function: its start at the top of the view, banded through its end.
+    await watchBand();
     await press(row('@/utils/revealLong.ts'), 'the buildCatalog row');
     const long = await until('the band on buildCatalog', async () => {
       const state = await editorState();
       return state && state.banded.length > 0 && /revealLong/.test(state.path) ? state : undefined;
     });
-    await steadyEditor('the buildCatalog reveal stops scrolling');
-    const longNow = await editorState();
     await shot('3-long-band');
+    await bandCleared('the long band clears');
+    const longNow = await bandSeen('the buildCatalog reveal stops scrolling');
     if (long !== undefined && longNow !== undefined) {
       report.notes.push(`long: ${JSON.stringify({ ...longNow, banded: longNow.banded.length })}`);
       check('the long band starts on its comment', longNow.banded[0] === '// The whole catalog, grouped.', longNow.banded[0]);

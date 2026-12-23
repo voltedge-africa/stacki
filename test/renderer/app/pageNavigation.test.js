@@ -11,7 +11,7 @@
 // source text parsed by the real parser; `page:edit` applies requests with
 // main's own translation and planner against the text the fake disk holds.
 // Which read a page shows is told by its tag's `data-label`.
-import { afterAll, test } from 'vite-plus/test';
+import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -57,13 +57,6 @@ function applyEdit(file, text, edit) {
   const written = Buffer.from(applySplices(snapshot.bytes, planned.value.splices)).toString('utf8');
   return { text: written, inverse: inverseEdits(planned.value.splices) };
 }
-
-// A failed assertion skips the unmount at the end, leaving the App's timers alive, and
-// the process would never exit (it hung GitHub's release jobs). Once the tests are
-// done, exit within two seconds; unref'd, so a clean run still exits at once.
-afterAll(() => {
-  setTimeout(() => process.exit(), 2000).unref();
-});
 
 test('out-of-order page reads and external reads cannot replace the current edit', async () => {
   const directory = repoPath('node_modules/.stacki-test/page-navigation');
@@ -140,6 +133,9 @@ test('out-of-order page reads and external reads cannot replace the current edit
         scans.push(request);
         return request.promise;
       },
+      // The site audit reads every page a moment after a change, on a timer of its own. It waits for its settings first, and here
+      // they never come, so the reads counted below are the editor's alone.
+      projectMetadata: ({ kind }) => (kind === 'audits' ? new Promise(() => {}) : undefined),
       startDevServer: async () => ({ url: 'http://localhost:4321' }),
       listProjectClasses: async () => [],
       readPage: (file) => {
@@ -227,6 +223,12 @@ test('out-of-order page reads and external reads cannot replace the current edit
     await tick();
   });
   assert.equal(shown(), 'first');
+  // A project opens on the Style tab, and the panel behind a tab is not drawn again until it is shown: what this test
+  // reads is the Settings panel's, so it is opened, as a person would.
+  await act(async () => {
+    [...document.querySelectorAll('button')].find((button) => button.textContent === 'Settings').click();
+    await tick();
+  });
   const firstId = __panels.PropsPanel.node.id;
   await act(async () => {
     __panels.StructurePanel.onHoverNode(firstId);

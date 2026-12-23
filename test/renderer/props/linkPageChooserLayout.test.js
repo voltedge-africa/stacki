@@ -55,13 +55,13 @@ createRoot(document.getElementById('root')).render(
 );
 `;
 
-const PROBE = `const { app, BrowserWindow } = require('electron');
+const PROBE = `const { app, BrowserWindow, Menu } = require('electron');
 const { capturePageRetrying } = require(${JSON.stringify(repoPath('test/helpers/capturePage.js'))});
 const fs = require('fs');
 const path = require('path');
 app.disableHardwareAcceleration();
 app.on('window-all-closed', () => app.quit());
-const { MOTION_SETTLED_EXPRESSION, pollUntil, waitFor } = require(${JSON.stringify(repoPath('test/helpers/waitFor.js'))});
+const { FRAMES_DRAWN_EXPRESSION, MOTION_SETTLED_EXPRESSION, waitFor } = require(${JSON.stringify(repoPath('test/helpers/waitFor.js'))});
 process.on('unhandledRejection', (error) => {
   console.error('probe failed: ' + String((error && error.stack) || error));
   app.exit(1);
@@ -112,17 +112,22 @@ const MEASURE = \`((popupSelector) => {
   };
 })\`;
 app.whenReady().then(async () => {
-  const win = new BrowserWindow({ show: false, width: 640, height: 520, backgroundColor: '#191919' });
+  // No menu bar: on Linux Electron adds one a moment after the window opens, and the resize closes an open menu.
+  Menu.setApplicationMenu(null);
+  const win = new BrowserWindow({ show: false, width: 640, height: 520, backgroundColor: '#191919', webPreferences: { backgroundThrottling: false } });
   await win.loadURL('file://' + path.join(__dirname, 'index.html'));
   await waitFor({ what: 'the triggers drawn', read: () => win.webContents.executeJavaScript("document.querySelectorAll('.dd-trigger').length"), until: (count) => count === 2 });
   const out = {};
+  // Read after drawn frames: a menu scales open, and before its first frame nothing is moving yet.
+  const settled = (what) =>
+    waitFor({ what, read: () => win.webContents.executeJavaScript(FRAMES_DRAWN_EXPRESSION + '.then(() => ' + MOTION_SETTLED_EXPRESSION + ')'), until: (still) => still });
   await win.webContents.executeJavaScript("document.querySelector('.chooser .dd-trigger').click()");
   await waitFor({
     what: 'the page menu drawn with its CMS rows',
     read: () => win.webContents.executeJavaScript("document.querySelectorAll('.dd-popup.dd-stacked .dd-option').length"),
     until: (count) => count === 5,
   });
-  await pollUntil({ what: 'the page menu settled', read: () => win.webContents.executeJavaScript(MOTION_SETTLED_EXPRESSION), until: (settled) => settled });
+  await settled('the page menu settled');
   out.chooser = await win.webContents.executeJavaScript(MEASURE + "('.dd-popup.dd-stacked')");
   if (process.env.STACKI_LAYOUT_SHOT) {
     const image = await capturePageRetrying(win.webContents);
@@ -132,7 +137,7 @@ app.whenReady().then(async () => {
   await waitFor({ what: 'the page menu closed', read: () => win.webContents.executeJavaScript("document.querySelector('.dd-popup') === null"), until: (gone) => gone });
   await win.webContents.executeJavaScript("document.querySelector('.plain .dd-trigger').click()");
   await waitFor({ what: 'the plain menu drawn', read: () => win.webContents.executeJavaScript("document.querySelectorAll('.plain-menu .dd-option').length"), until: (count) => count === 2 });
-  await pollUntil({ what: 'the plain menu settled', read: () => win.webContents.executeJavaScript(MOTION_SETTLED_EXPRESSION), until: (settled) => settled });
+  await settled('the plain menu settled');
   out.plain = await win.webContents.executeJavaScript(MEASURE + "('.plain-menu')");
   console.log(JSON.stringify(out));
   app.quit();

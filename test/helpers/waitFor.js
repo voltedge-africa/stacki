@@ -29,6 +29,11 @@ const WAIT_LIMITS = Object.freeze({
 const MOTION_SETTLED_EXPRESSION = `(document.querySelector('[data-popup-phase="opening"]') === null &&
   document.getAnimations().every((animation) => animation.playState !== 'running' || animation.effect === null || animation.effect.getTiming().iterations === Infinity))`;
 
+// A page expression for Electron probes: resolves once the page has drawn two more frames, so a read after it sees what the
+// last commit laid out. A window can go hundreds of milliseconds without a frame on a loaded machine, and every poll in
+// that gap reads the same half-finished layout: equal values then prove only that nothing was drawn, not that it settled.
+const FRAMES_DRAWN_EXPRESSION = 'new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))';
+
 const pause = (durationMs) => new Promise((resolve) => setTimeout(resolve, durationMs));
 
 const describeObserved = (value) => {
@@ -168,4 +173,4 @@ async function waitForSteady(options) {
   );
 }
 
-module.exports = { MOTION_SETTLED_EXPRESSION, WAIT_LIMITS, describeObserved, pollUntil, waitFor, waitForSteady };
+module.exports = { FRAMES_DRAWN_EXPRESSION, MOTION_SETTLED_EXPRESSION, WAIT_LIMITS, describeObserved, pollUntil, waitFor, waitForSteady };

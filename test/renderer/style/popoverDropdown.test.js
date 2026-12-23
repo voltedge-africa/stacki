@@ -112,16 +112,18 @@ const check = (what, condition, detail) => {
   const scriptPath = path.join(buildDirectory, 'probe.js');
   fs.writeFileSync(
     scriptPath,
-    `const { app, BrowserWindow } = require('electron');
+    `const { app, BrowserWindow, Menu } = require('electron');
      const path = require('path');
      app.on('window-all-closed', () => app.quit());
      app.whenReady().then(async () => {
-       const win = new BrowserWindow({ show: false, width: 900, height: 700 });
+       // No menu bar: on Linux Electron adds one a moment after the window opens, and the resize closes an open menu.
+       Menu.setApplicationMenu(null);
+       const win = new BrowserWindow({ show: false, width: 900, height: 700, webPreferences: { backgroundThrottling: false } });
        await win.loadFile(${JSON.stringify(path.join(buildDirectory, 'index.html'))});
        const js = (code) => win.webContents.executeJavaScript(code);
        // Bounded waits on what the next step reads (test/helpers/waitFor.js), not fixed sleeps.
-       const { MOTION_SETTLED_EXPRESSION, pollUntil } = require(${JSON.stringify(repoPath('test/helpers/waitFor.js'))});
-       const settled = (what) => pollUntil({ what, read: () => js(MOTION_SETTLED_EXPRESSION), until: (still) => still });
+       const { FRAMES_DRAWN_EXPRESSION, MOTION_SETTLED_EXPRESSION, pollUntil } = require(${JSON.stringify(repoPath('test/helpers/waitFor.js'))});
+       const settled = (what) => pollUntil({ what, read: () => js(FRAMES_DRAWN_EXPRESSION + '.then(() => ' + MOTION_SETTLED_EXPRESSION + ')'), until: (still) => still });
        // A real press, from the browser's own input pipeline — a dispatched event
        // would be delivered to the element it is dispatched ON, which is exactly
        // the question being asked here.

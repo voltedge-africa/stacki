@@ -114,7 +114,7 @@ async function orchestrate() {
 async function runInElectron({ window, project, options }) {
   const { createDriver } = require('../../helpers/e2e/soakDriver.js');
   const { installRecorder } = require('../../helpers/e2e/panelRecorder.js');
-  const { pollUntil, waitForSteady } = require('../../helpers/waitFor.js');
+  const { FRAMES_DRAWN_EXPRESSION, pollUntil, waitForSteady } = require('../../helpers/waitFor.js');
   const driver = createDriver(window, project);
   const report = { checked: 0, failures: [], notes: [] };
   const check = (what, condition, detail) => {
@@ -166,6 +166,10 @@ async function runInElectron({ window, project, options }) {
   const popupOpen = async () => (await driver.evaluate(`!!document.querySelector('.canvas-image-popup')`)) === true;
   // The second press carries clickCount 2, so no pause between the presses is needed to make the double click.
   const doubleClick = async (selector, label) => {
+    // Finding the point can scroll the canvas to it, and a scroll of the canvas closes the popup. Its event comes with the next frame
+    // drawn, so that is waited for: a press before it would open a popup the late event then takes away.
+    await driver.canvasPoint(selector);
+    await driver.canvasEvaluate(FRAMES_DRAWN_EXPRESSION).catch(() => undefined);
     const point = await driver.canvasPoint(selector);
     await driver.pointerPress(point, { label: `${label} (click)` });
     await driver.pointerPress(point, { label: `${label} (second click)`, clickCount: 2 });
@@ -192,6 +196,18 @@ async function runInElectron({ window, project, options }) {
     report.failures.push(`never happened: ${label}`);
     return false;
   };
+  // The canvas frame that draws the page with this alt text, its scroll at rest: a new frame takes the last one's place after it loads.
+  const canvasShowsAlt = (alt) =>
+    waitForSteady({
+      what: `the canvas with the alt text "${alt}"`,
+      read: () =>
+        driver
+          .canvasEvaluate(`({ alt: document.querySelector('#card-one .card_visual img')?.alt, scrollTop: Math.round(document.scrollingElement.scrollTop) })`)
+          .catch(() => undefined),
+      until: (state) => state?.alt === alt,
+      pollIntervalMs: 100,
+      pollCountMax: WAIT_MS_MAX / 100,
+    });
   const popupClosed = async () => (await popupOpen()) === false;
   // Escape, then the popup is gone: the next step starts from a closed popup.
   const escapeAndClose = async (what) => {
@@ -283,26 +299,45 @@ async function runInElectron({ window, project, options }) {
       await becomes('the alt text written to the page', () => read().includes('imageAlt="A tidy alt"'));
       await driver.settle();
       const edited = read();
+      // The canvas draws the edit too, before it is undone: only then can it be told from the page the undo brings back.
+      await canvasShowsAlt('A tidy alt');
       check('the alt prop literal changed', edited === original.replace('imageAlt="First picture"', 'imageAlt="A tidy alt"'), edited.slice(0, 400));
       check('the popup stays open while typing', await popupOpen());
       await shot('2-alt-edited');
       // One undo restores the bytes.
       await driver.pointerPress(await driver.canvasPoint('#native'), { label: 'select the native image' });
-      await driver.settle();
-      check('selecting another element closes the popup', !(await popupOpen()));
+      check('selecting another element closes the popup', (await becomes('the popup closed by the selection', popupClosed)).kind === 'reached');
       // A failed Undo leaves the same bytes whether the key never reached the app, a field took it, or the app declined
       // and said why in a toast. The failure reports which, from where the key landed.
+      // The key goes to whichever frame holds the focus, so the press must have given it to the canvas.
+      await becomes('the canvas focused', () => driver.canvasEvaluate('document.hasFocus()').catch(() => false));
       await driver.evaluate(UNDO_KEY_RECORDER);
       const focusAtUndo = await driver.evaluate(FOCUSED_ELEMENT);
-      await driver.key('z', { modifiers: ['meta'] });
-      await becomes('the undo written to the page', () => read() === original);
+      // The menu's Undo: ⌘Z on a Mac, Ctrl+Z elsewhere. A synthetic key that no menu item took leaves no trace, so it is pressed again
+      // when nothing was written, a bounded number of times. The edit above is the only one there is, so a second press can undo no more.
+      for (let attempt = 1; attempt <= REOPEN_ATTEMPTS_MAX && read() !== original; attempt += 1) {
+        if (attempt > 1) {
+          report.notes.push(`the undo key was pressed again (attempt ${attempt})`);
+        }
+        await driver.key('z', { modifiers: [process.platform === 'darwin' ? 'meta' : 'control'] });
+        await pollUntil({
+          what: `the undo written to the page (attempt ${attempt})`,
+          read: () => read() === original,
+          until: Boolean,
+          pollIntervalMs: 100,
+          pollCountMax: REOPEN_WAIT_MS / 100,
+        });
+      }
       const card = read()
         .split('\n')
         .filter((line) => line.includes('card-one'))
         .join(' | ');
       check('one undo restores the bytes', read() === original, `${card}; focus at the key: ${focusAtUndo}; ${await driver.evaluate(UNDO_KEY_REPORT)}`);
     }
-    // 3. The picture: choose another image from the project's own assets. The undo rewrote the page, so the frame may be reloading.
+    // 3. The picture: choose another image from the project's own assets. The undo rewrote the page, and the canvas draws it in a new
+    // frame that then scrolls back to where the last one was, which closes a popup opened before it: so the undone page is waited for.
+    await canvasShowsAlt('First picture');
+    await driver.settle();
     await reopen('#card-one .card_visual img', 'the popup reopens');
     const chooseButton = `[...document.querySelectorAll('.canvas-image-popup button')].find((b) => /Choose|Replace/i.test(b.textContent || '')) || undefined`;
     if (await click(chooseButton, 'Choose Image')) {
@@ -369,8 +404,7 @@ async function runInElectron({ window, project, options }) {
     await shot('5-refused');
     check('a refusal writes nothing', read() === beforeBound);
     await driver.pointerPress(await driver.canvasPoint('#native'), { label: 'select the native image' });
-    await driver.settle();
-    check('selecting another element closes the refusal', !(await popupOpen()));
+    check('selecting another element closes the refusal', (await becomes('the refusal closed by the selection', popupClosed)).kind === 'reached');
     // 6. A plain <img> on the page edits its own attributes.
     await doubleClick('#native', 'double click the native image');
     await until('the native image popup', popupOpen);

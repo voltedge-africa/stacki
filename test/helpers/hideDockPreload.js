@@ -65,11 +65,26 @@ function isolateProfile() {
   });
 }
 
+// A probe's window has no menu bar. Off the Mac, Electron gives an app that sets no menu a default one, and the bar is laid
+// into the window a moment after it opens: the page shrinks by its height, and the app closes an open menu on a resize, so a
+// probe that had just opened one found it gone. It failed four suites in one gate run and about half the runs of two others.
+// The real app builds its own menu later, which replaces this.
+function removeDefaultMenu() {
+  const electron = require('electron');
+  if (typeof electron !== 'object' || electron.Menu === undefined) {
+    throw new Error('hideDockPreload: the electron built-in is not installed one turn after startup');
+  }
+  // eslint-disable-next-line stacki/no-null -- Electron spells "no menu" as null.
+  electron.Menu.setApplicationMenu(null);
+}
+
 // Only Electron's main process on macOS has a Dock tile; every other process stops here.
 if (process.versions.electron !== undefined && process.type === 'browser') {
   setImmediate(isolateProfile);
   if (process.platform === 'darwin') {
     setImmediate(hideDock);
+  } else {
+    setImmediate(removeDefaultMenu);
   }
   setImmediate(hideWindows);
 }

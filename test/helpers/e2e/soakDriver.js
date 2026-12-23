@@ -252,6 +252,24 @@ function createDriver(window, project) {
     contents.sendInputEvent({ type: 'keyUp', keyCode, modifiers });
   }
 
+  // An item of the app's menu, by its accelerator, picked as the menu itself picks it. A test window is never activated
+  // (hideWindows.js), and off the Mac a menu's key only works in an active one, so there the key cannot stand for the item.
+  async function menuItem(accelerator) {
+    const { Menu } = require('electron');
+    const pending = [...(Menu.getApplicationMenu()?.items ?? [])];
+    // Each item is looked at once, so the menu's own size bounds the walk.
+    for (let index = 0; index < pending.length; index += 1) {
+      const item = pending[index];
+      if (item.accelerator === accelerator) {
+        await note({ kind: 'action', action: `menu ${accelerator}` });
+        item.click(undefined, window, contents);
+        return;
+      }
+      pending.push(...(item.submenu?.items ?? []));
+    }
+    throw new Error(`soakDriver: the app menu has no ${accelerator}`);
+  }
+
   async function typeText(text) {
     await note({ kind: 'action', action: `type ${text}` });
     for (const character of text) {
@@ -408,6 +426,7 @@ function createDriver(window, project) {
     hover,
     drag,
     key,
+    menuItem,
     typeText,
     wheel,
     settle,

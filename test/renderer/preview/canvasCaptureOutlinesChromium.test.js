@@ -57,7 +57,7 @@ const DIRECTORY = ${JSON.stringify(directory)};
 const STAGE = ${JSON.stringify(STAGE)};
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html' };
 app.on('window-all-closed', () => {});
-const { pollUntil } = require(${JSON.stringify(repoPath('test/helpers/waitFor.js'))});
+const { FRAMES_DRAWN_EXPRESSION, pollUntil } = require(${JSON.stringify(repoPath('test/helpers/waitFor.js'))});
 // Pixels of an image within one channel step of the color, counted over the whole bitmap (BGRA).
 function count(image, [red, green, blue]) {
   const bitmap = image.toBitmap();
@@ -93,9 +93,9 @@ app.whenReady().then(async () => {
     for (const scenario of ['element', 'component', 'hover', 'none']) {
       await win.loadURL('http://127.0.0.1:' + server.address().port + '/?scenario=' + scenario);
       // The page is drawn when it has loaded and, for a scenario that draws an outline, the outline is in it; 'none' draws none,
-      // so it waits for the load and one page task.
+      // so it waits for the load. Then two frames: the capture takes what was last drawn, not what the page holds.
       await pollUntil({ what: 'the ' + scenario + ' scenario drawn', read: () => win.webContents.executeJavaScript('document.readyState === "complete" && (' + JSON.stringify(scenario === 'none') + ' || document.querySelector(".node-outline") !== null)'), until: Boolean, pollCountMax: 200 });
-      await win.webContents.executeJavaScript('new Promise((resolve) => setTimeout(resolve, 0))');
+      await win.webContents.executeJavaScript(FRAMES_DRAWN_EXPRESSION);
       const colors = await win.webContents.executeJavaScript(\`(() => {
         const rgb = (text) => (text.match(/\\\\d+/g) || []).slice(0, 3).map(Number);
         const outline = document.querySelector('.node-outline');

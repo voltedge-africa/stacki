@@ -114,7 +114,7 @@ async function orchestrate() {
 async function runInElectron({ window, project, options }) {
   const { createDriver } = require('../../helpers/e2e/soakDriver.js');
   const { installRecorder } = require('../../helpers/e2e/panelRecorder.js');
-  const { FRAMES_DRAWN_EXPRESSION, pollUntil, waitForSteady } = require('../../helpers/waitFor.js');
+  const { FRAMES_DRAWN_EXPRESSION, MOTION_SETTLED_EXPRESSION, pollUntil, waitForSteady } = require('../../helpers/waitFor.js');
   const driver = createDriver(window, project);
   const report = { checked: 0, failures: [], notes: [] };
   const check = (what, condition, detail) => {
@@ -244,6 +244,8 @@ async function runInElectron({ window, project, options }) {
       driver.evaluate(
         `(() => { const r = document.querySelector('.canvas-image-popup').getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width }; })()`,
       );
+    // The popup scales open: where it rests is read once that is over.
+    await becomes('the popup at rest', () => driver.evaluate(MOTION_SETTLED_EXPRESSION));
     const header = await driver.panelPoint(`document.querySelector('.canvas-image-head strong') || undefined`, { scroll: false });
     const home = await rect();
     if (header === undefined) {
@@ -313,21 +315,13 @@ async function runInElectron({ window, project, options }) {
       await becomes('the canvas focused', () => driver.canvasEvaluate('document.hasFocus()').catch(() => false));
       await driver.evaluate(UNDO_KEY_RECORDER);
       const focusAtUndo = await driver.evaluate(FOCUSED_ELEMENT);
-      // The menu's Undo: ⌘Z on a Mac, Ctrl+Z elsewhere. A synthetic key that no menu item took leaves no trace, so it is pressed again
-      // when nothing was written, a bounded number of times. The edit above is the only one there is, so a second press can undo no more.
-      for (let attempt = 1; attempt <= REOPEN_ATTEMPTS_MAX && read() !== original; attempt += 1) {
-        if (attempt > 1) {
-          report.notes.push(`the undo key was pressed again (attempt ${attempt})`);
-        }
-        await driver.key('z', { modifiers: [process.platform === 'darwin' ? 'meta' : 'control'] });
-        await pollUntil({
-          what: `the undo written to the page (attempt ${attempt})`,
-          read: () => read() === original,
-          until: Boolean,
-          pollIntervalMs: 100,
-          pollCountMax: REOPEN_WAIT_MS / 100,
-        });
+      // The menu's Undo, as the person's own key reaches it with the canvas focused.
+      if (process.platform === 'darwin') {
+        await driver.key('z', { modifiers: ['meta'] });
+      } else {
+        await driver.menuItem('CmdOrCtrl+Z');
       }
+      await becomes('the undo written to the page', () => read() === original);
       const card = read()
         .split('\n')
         .filter((line) => line.includes('card-one'))

@@ -36,7 +36,7 @@ No test files from the canvas drag, page settings or assets work were in the tre
 | `electron/preload/fragmentOutline.test.js`, `apps/appUiKitElements.test.js` | Poll intervals inside bounded waits | Kept: the pause is the poll interval, not the sync |
 | `electron/documents/pageEdit.test.ts` | A bounded quiet-wait; one observation window | Kept |
 | `studio/test/vendorSync.test.ts`, `styleRecompile.test.js` | Latency injected into fakes | Kept: awaited, never raced |
-| `renderer/preview/{desktopDevice,resizeHandles,previewDeviceKeys}Chromium.test.js` | 20 settle pauses after a condition is reached, and between real input events | **Open**, allowlisted until 2026-12-19: wait on the drawn frame, the readout and the stage instead |
+| `renderer/preview/{desktopDevice,resizeHandles,previewDeviceKeys}Chromium.test.js` | 20 settle pauses after a condition is reached, and between real input events | **Fixed** 2026-12-23: waits on the drawn frames, each key's own `keyup`, the hover, the frame's drawn width and the readout; no entry left |
 | `test/integration/*.js` | 20 pauses | Kept: manual scripts, not gate suites |
 
 Counted: **29 hazards fixed** (23 fixed pauses, 4 absolute-ms bounds, 2 timer-dependent counts or ratios), 2 blind retries made

@@ -116,6 +116,7 @@ const SITE =
 const PROBE = (directory) => `
 const { app, BrowserWindow } = require('electron');
 const { capturePageRetrying } = require(${JSON.stringify(repoPath('test/helpers/capturePage.js'))});
+const { waitFor, waitForSteady } = require(${JSON.stringify(repoPath('test/helpers/waitFor.js'))});
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
@@ -123,7 +124,21 @@ const DIRECTORY = ${JSON.stringify(directory)};
 const EXPECTED = ${JSON.stringify(EXPECTED)};
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html' };
 app.on('window-all-closed', () => {});
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const LOADED = \`(() => {
+  const page = document.querySelector('.preview-mode-stage iframe')?.contentDocument;
+  return page?.readyState === 'complete' && page.getElementById('size') !== null;
+})()\`;
+// Counts the real input each document has handled, so the probe knows a key or a click arrived even when
+// nothing is meant to come of it. keyup is a key's last event: its character is typed by then. A key the
+// harness replays on the host is not trusted, and is not counted.
+const WITNESS = \`(() => {
+  window.witness = { keys: 0, clicks: 0 };
+  for (const target of [window, document.querySelector('.preview-mode-stage iframe').contentWindow]) {
+    target.addEventListener('keyup', (event) => { window.witness.keys += event.isTrusted ? 1 : 0; }, true);
+    target.addEventListener('click', (event) => { window.witness.clicks += event.isTrusted ? 1 : 0; }, true);
+  }
+  return true;
+})()\`;
 const READ = \`(() => {
   const site = document.querySelector('.preview-mode-stage iframe');
   const siteWindow = site === null ? undefined : site.contentWindow;
@@ -136,6 +151,7 @@ const READ = \`(() => {
     siteWidth: siteWindow === undefined ? undefined : siteWindow.innerWidth,
     siteQuery: sizeText,
     forwarded: window.harness.forwarded,
+    keys: window.witness.keys,
     hostFocus: document.activeElement === null ? '' : document.activeElement.tagName,
   };
 })()\`;
@@ -155,29 +171,32 @@ app.whenReady().then(async () => {
     win.webContents.sendInputEvent({ type: 'mouseDown', x: Math.round(x), y: Math.round(y), button: 'left', clickCount: 1 });
     win.webContents.sendInputEvent({ type: 'mouseUp', x: Math.round(x), y: Math.round(y), button: 'left', clickCount: 1 });
   };
-  const press = async (key, modifiers) => {
+  // Presses a key and returns what was read once the page had handled it, \`reached\` held and nothing changed any more.
+  const press = async (key, modifiers, reached = () => true) => {
+    const keys = await host('window.witness.keys');
     win.webContents.sendInputEvent({ type: 'keyDown', keyCode: key, modifiers });
     win.webContents.sendInputEvent({ type: 'char', keyCode: key, modifiers });
     win.webContents.sendInputEvent({ type: 'keyUp', keyCode: key, modifiers });
-    await sleep(250);
+    return waitForSteady({ what: 'key ' + key + ' handled', read: () => host(READ), until: (read) => read.keys > keys && reached(read) });
   };
   // A click on an element of the site, by its box in the host's coordinates.
   const clickInSite = async (selector) => {
     const box = await host('(() => { const frame = document.querySelector(".preview-mode-stage iframe"); const outer = frame.getBoundingClientRect(); const scale = outer.width / frame.offsetWidth; const inner = frame.contentDocument.querySelector(' + JSON.stringify(selector) + ').getBoundingClientRect(); return { x: outer.left + (inner.left + inner.width / 2) * scale, y: outer.top + (inner.top + Math.min(inner.height / 2, 12)) * scale }; })()');
+    const clicks = await host('window.witness.clicks');
     click(box.x, box.y);
-    await sleep(200);
+    await waitFor({ what: 'the click on ' + selector, read: () => host('({ clicks: window.witness.clicks, focus: document.activeElement?.tagName })'), until: (read) => read.clicks > clicks && read.focus === 'IFRAME' });
   };
   const output = { fromSite: [], fromHost: [], fields: [], modified: undefined, extra: undefined, design: undefined, error: undefined };
   try {
     win.webContents.focus();
     await win.loadURL('http://127.0.0.1:' + server.address().port + '/');
-    for (let spin = 0; spin < 200 && !(await host('document.querySelector(".preview-mode-stage iframe") !== null && document.querySelector(".preview-mode-stage iframe").contentDocument.readyState === "complete"')); spin += 1) { await sleep(20); }
-    await sleep(500);
+    await waitFor({ what: 'the site loaded', read: () => host(LOADED), until: Boolean });
+    await host(WITNESS);
+    await waitForSteady({ what: 'the opening layout', read: () => host(READ), until: (read) => read.siteWidth > 0 });
     // Focus in the site: a click on its heading.
     await clickInSite('h1');
     for (const expected of EXPECTED) {
-      await press(expected.key, []);
-      const read = await host(READ);
+      const read = await press(expected.key, [], (state) => state.device === expected.device && state.siteWidth === Math.round(state.previewWidth));
       output.fromSite.push({ key: expected.key, ...read });
       if (expected.device === 'tablet') {
         const image = await capturePageRetrying(win.webContents);
@@ -185,35 +204,27 @@ app.whenReady().then(async () => {
       }
     }
     // Past the bar's six positions: no device.
-    await press('2', []);
-    const beforeExtra = await host(READ);
+    const beforeExtra = await press('2', [], (state) => state.device === 'desktop');
     await press('7', []);
-    await press('9', []);
-    output.extra = { before: beforeExtra, after: await host(READ) };
+    output.extra = { before: beforeExtra, after: await press('9', []) };
     // A modified digit is not a device key.
-    await press('4', [${JSON.stringify(MODIFIER)}]);
-    output.modified = await host(READ);
+    output.modified = await press('4', [${JSON.stringify(MODIFIER)}]);
     // Digits typed in the site's fields stay there.
     for (const selector of ['#field', '#area', '#editable']) {
       await clickInSite(selector);
       const before = await host(READ);
-      await press('4', []);
-      const after = await host(READ);
+      const after = await press('4', []);
       const text = await site('(() => { const element = document.querySelector(' + JSON.stringify(selector) + '); return element.value === undefined ? element.textContent : element.value; })()');
       output.fields.push({ selector, before, after, text });
     }
     // Focus in the editor (as after a click on the play button): the canvas listener reads the key itself.
     await host('document.activeElement && document.activeElement.blur && document.activeElement.blur(), document.body.focus(), true');
-    await sleep(100);
-    const forwardedBefore = (await host(READ)).forwarded;
-    await press('4', []);
-    output.fromHost.push({ key: '4', forwardedBefore, ...(await host(READ)) });
+    const { forwarded: forwardedBefore } = await waitForSteady({ what: 'focus in the editor', read: () => host(READ), until: (read) => read.hostFocus === 'BODY' });
+    output.fromHost.push({ key: '4', forwardedBefore, ...(await press('4', [], (state) => state.device === 'tablet')) });
     // Leave the preview: the canvas keeps the device, and its own keys still work there.
     await host('window.harness.setMode("design"), true');
-    await sleep(300);
-    const kept = await host(READ);
-    await press('3', []);
-    output.design = { kept, afterKey: await host(READ) };
+    const kept = await waitForSteady({ what: 'the canvas without the preview', read: () => host(READ), until: (read) => read.stageWidth === undefined });
+    output.design = { kept, afterKey: await press('3', [], (state) => state.device === 'laptop') };
   } catch (error) { output.error = String((error && error.stack) || error); }
   console.log(JSON.stringify(output));
   win.destroy(); server.close(); app.quit();

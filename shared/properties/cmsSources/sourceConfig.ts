@@ -1,6 +1,6 @@
 // The plain `source` descriptor a Stacki-written loader carries, so Stacki's scan can tell its own loaders and their
 // options apart from anyone else's without running them. The content config reader copies it out of the loader as
-// bounded JSON (electron/content/workers/introspect.mjs); this parser is the only way back in.
+// bounded JSON (electron/content/workers/introspect.mts); this parser is the only way back in.
 //
 // The contract later stages generate against:
 //   tableParser(options)  → a function with `source = { stacki: 1, kind: 'csv-file', delimiter, idColumn, header }`

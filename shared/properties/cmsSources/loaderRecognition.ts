@@ -1,4 +1,4 @@
-// Which source kind a content collection is, from what the config reader saw of its loader (introspect.mjs) and the
+// Which source kind a content collection is, from what the config reader saw of its loader (introspect.mts) and the
 // marker line at the top of Stacki's loader files. A Stacki kind needs both halves:
 //   - shape: a valid `source` descriptor (sourceConfig.ts), and for a custom loader the name that kind's loader has;
 //   - marker: the loader file Stacki writes for that kind starts with `// stacki:source <kind>`.
@@ -47,7 +47,7 @@ export type RecognizedSource =
   | { readonly kind: 'unlisted' };
 
 /**
- * What the loader is, from the manifest record introspect.mjs wrote (`{ kind, file, parser, parserSource, name,
+ * What the loader is, from the manifest record introspect.mts wrote (`{ kind, file, parser, parserSource, name,
  * source }`) and a check of a loader file's marker. `markerIn` answers for a project-relative path; it is the only
  * file access recognition needs.
  */

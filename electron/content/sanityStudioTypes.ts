@@ -1,6 +1,6 @@
 // What the site's own Studio calls each of its types, and the icon it gives it, for Desktop's CMS panel. A schema
 // built in code (`blocks.map((b) => defineType({ title: b.title, … }))`) says neither in its source, so the schema
-// files are run, with the project's Vite, in a process of their own (workers/sanityStudioTypes.mjs), as the content
+// files are run, with the project's Vite, in a process of their own (workers/sanityStudioTypes.mts), as the content
 // config is run to read Astro collections (contentConfig.ts). The process gets no environment of ours and the
 // Studio's packages are stand-ins, so nothing signs in or calls Sanity.
 //

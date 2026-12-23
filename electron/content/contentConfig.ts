@@ -56,7 +56,7 @@ function configPathOf(projectPath: string): { abs: string; rel: string } | undef
 // The bundler comes with the project's Vite, which comes with Astro, so any project that can build can do this.
 // Resolving it from the project (rather than shipping our own) keeps us on the version the project already runs:
 // Vite 7 and older bring esbuild, Vite 8 (Astro 7) brings rolldown. The bundle runs in a process of its own
-// (workers/bundleConfig.mjs), never in main: Node remembers every package.json it looked for, missing ones too,
+// (workers/bundleConfig.mts), never in main: Node remembers every package.json it looked for, missing ones too,
 // so a read made mid-install would leave the bundler missing to main until the app quit.
 const BUNDLE_TIMEOUT_MS = 60_000;
 const BUNDLE_SENTINEL = '<<<stacki:content-bundle>>>';

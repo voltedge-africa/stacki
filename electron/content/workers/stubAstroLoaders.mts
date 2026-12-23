@@ -9,7 +9,7 @@
 // next sync.
 export const LOADER = Symbol.for('stacki.astro.loader');
 
-const asPath = (value) => {
+const asPath = (value: unknown): string | undefined => {
   if (!value) {
     return undefined;
   }
@@ -24,7 +24,7 @@ const asPath = (value) => {
   }
 };
 
-export function glob(options = {}) {
+export function glob(options: { readonly pattern?: unknown; readonly base?: unknown; readonly generateId?: unknown } = {}): object {
   return {
     name: 'glob',
     load: () => {},
@@ -39,7 +39,7 @@ export function glob(options = {}) {
   };
 }
 
-export function file(fileName, options = {}) {
+export function file(fileName: unknown, options: { readonly parser?: unknown } = {}): object {
   const parser = typeof options?.parser === 'function' ? options.parser : undefined;
   return {
     name: 'file',
@@ -55,7 +55,7 @@ export function file(fileName, options = {}) {
       // copied as bounded JSON; the app decides whether to believe it.
       parserSource: parser === undefined ? undefined : plainDescriptor(Object.getOwnPropertyDescriptor(parser, 'source')?.value),
     },
-    // Kept out of the manifest: introspect.mjs runs it once, over the file, to
+    // Kept out of the manifest: introspect.mts runs it once, over the file, to
     // learn whether it throws and which ids it makes (contentEntries.ts).
     [PARSER]: parser,
   };
@@ -63,6 +63,10 @@ export function file(fileName, options = {}) {
 
 // Where a file() loader's parser waits for the app's one question about it.
 export const PARSER = Symbol.for('stacki.astro.parser');
+
+type Scalar = string | number | boolean;
+type FlatDescriptor = Readonly<Record<string, Scalar>>;
+type Descriptor = Readonly<Record<string, Scalar | readonly FlatDescriptor[]>>;
 
 const DESCRIPTOR_KEYS_MAX = 16;
 const DESCRIPTOR_ITEMS_MAX = 8;
@@ -73,18 +77,18 @@ const DESCRIPTOR_TEXT_MAX = 2048;
 // else (a function, a class, a getter that throws) is dropped, never called
 // through, so a descriptor cannot make the config reader run code. Two fixed
 // levels, written out rather than recursive, so the depth is plain to see.
-export function plainDescriptor(value) {
+export function plainDescriptor(value: unknown): Descriptor | undefined {
   const top = plainObject(value);
   if (!top) {
     return undefined;
   }
-  const out = {};
+  const out: Record<string, Descriptor[string]> = {};
   for (const [key, item] of ownValues(top)) {
     if (Array.isArray(item)) {
       out[key] = item
         .slice(0, DESCRIPTOR_ITEMS_MAX)
-        .map((entry) => flatDescriptor(entry))
-        .filter(Boolean);
+        .map((entry: unknown) => flatDescriptor(entry))
+        .filter((entry) => entry !== undefined);
     } else if (isScalar(item)) {
       out[key] = scalar(item);
     }
@@ -92,12 +96,12 @@ export function plainDescriptor(value) {
   return out;
 }
 
-function flatDescriptor(value) {
+function flatDescriptor(value: unknown): FlatDescriptor | undefined {
   const object = plainObject(value);
   if (!object) {
     return undefined;
   }
-  const out = {};
+  const out: Record<string, Scalar> = {};
   for (const [key, item] of ownValues(object)) {
     if (isScalar(item)) {
       out[key] = scalar(item);
@@ -106,17 +110,17 @@ function flatDescriptor(value) {
   return out;
 }
 
-function plainObject(value) {
+function plainObject(value: unknown): object | undefined {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     return undefined;
   }
-  const proto = Object.getPrototypeOf(value);
+  const proto: unknown = Object.getPrototypeOf(value);
   return proto === Object.prototype || proto === null ? value : undefined;
 }
 
 // An object's own data values, at most DESCRIPTOR_KEYS_MAX of them; getters are skipped, not run.
-function ownValues(object) {
-  const pairs = [];
+function ownValues(object: object): readonly (readonly [string, unknown])[] {
+  const pairs: (readonly [string, unknown])[] = [];
   for (const key of Object.keys(object).slice(0, DESCRIPTOR_KEYS_MAX)) {
     const descriptor = Object.getOwnPropertyDescriptor(object, key);
     if (descriptor && 'value' in descriptor) {
@@ -126,5 +130,5 @@ function ownValues(object) {
   return pairs;
 }
 
-const isScalar = (item) => typeof item === 'string' || typeof item === 'number' || typeof item === 'boolean';
-const scalar = (item) => (typeof item === 'string' ? item.slice(0, DESCRIPTOR_TEXT_MAX) : item);
+const isScalar = (item: unknown): item is Scalar => typeof item === 'string' || typeof item === 'number' || typeof item === 'boolean';
+const scalar = (item: Scalar): Scalar => (typeof item === 'string' ? item.slice(0, DESCRIPTOR_TEXT_MAX) : item);

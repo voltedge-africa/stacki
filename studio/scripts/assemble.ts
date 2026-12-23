@@ -1,6 +1,7 @@
 import { access, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
 import { planCatalogs } from './catalogBundle';
 import { record, string } from '../src/shared/primitiveValidation';
 import { moduleRedirects, redirectModuleSpecifiers, relativeModule, type ModuleRedirects } from './moduleRedirects';
@@ -34,6 +35,22 @@ const vendor = path.join(studio, 'vendor/stacki');
 
 // Sources whose imports are rewritten. Anything else (CSS, JSON, the license) is copied byte for byte.
 const SCRIPT_SOURCE = /\.(?:tsx?|mts)$/;
+
+// The content reader's workers run as they are inside the user's project, by whatever Node it has, so vendor/stacki
+// holds them as Desktop ships them (scripts/build/stageRuntime.ts): ES modules without types.
+const CONTENT_WORKER = /^(electron\/content\/workers\/\w+)\.mts$/;
+
+function runnableWorker(file: string, source: string): string {
+  return ts.transpileModule(source, {
+    fileName: file,
+    compilerOptions: {
+      target: ts.ScriptTarget.ES2022,
+      module: ts.ModuleKind.ESNext,
+      rewriteRelativeImportExtensions: true,
+      verbatimModuleSyntax: true,
+    },
+  }).outputText;
+}
 
 // The bytes one inventory entry becomes in vendor/stacki. An entry the `modules` map replaces is
 // never written (moduleRedirects.ts); imports of it are rewritten here instead.
@@ -85,7 +102,12 @@ if (record(parent)['name'] === 'stacki' && development) {
   const catalogs = await planCatalogs(root, files);
   for (const file of catalogs.files) {
     if (modules[file] === undefined) {
-      contents.set(file, await assembledContent(file, adapters, redirects));
+      const worker = CONTENT_WORKER.exec(file)?.[1];
+      if (worker === undefined) {
+        contents.set(file, await assembledContent(file, adapters, redirects));
+      } else {
+        contents.set(`${worker}.mjs`, runnableWorker(file, await readFile(path.join(root, file), 'utf8')));
+      }
     }
   }
   for (const [file, text] of catalogs.bundles) {

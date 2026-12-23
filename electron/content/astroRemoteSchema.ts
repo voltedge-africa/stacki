@@ -1,6 +1,6 @@
 // An Astro collection's schema as the CMS panel's field editors read it: the
 // JSON Schema zod renders the project's content config into (contentConfig.ts,
-// workers/introspect.mjs), mapped onto the remote field types the Sanity views
+// workers/introspect.mts), mapped onto the remote field types the Sanity views
 // already draw (cmsRemoteSchema.ts). Only what can be edited faithfully is
 // mapped:
 //

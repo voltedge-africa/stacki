@@ -17,34 +17,82 @@ export const SENTINEL = '<<<stacki:content-bundle>>>';
 
 // Where each bundler sits in a project, in the order they are tried: esbuild first, because a project that has it
 // has always been read with it. Vite 7 and older bring esbuild; Vite 8 (Astro 7) brings rolldown and no esbuild.
-export const BUNDLER_SPECS = [
+const BUNDLER_SPECS = [
   { kind: 'esbuild', spec: 'esbuild' },
   { kind: 'esbuild', spec: 'vite/node_modules/esbuild' },
   { kind: 'rolldown', spec: 'rolldown' },
   { kind: 'rolldown', spec: 'vite/node_modules/rolldown' },
-];
+] as const;
+
+type Build = (options: Readonly<Record<string, unknown>>) => Promise<unknown>;
+
+interface Bundler {
+  readonly kind: 'esbuild' | 'rolldown';
+  readonly build: Build;
+}
+
+/** What contentConfig.ts asks for. */
+interface BundleJob {
+  readonly projectPath: string;
+  readonly entry: string;
+  readonly outfile: string;
+  readonly tsconfig: string | undefined;
+  readonly alias: Readonly<Record<string, string>>;
+  readonly importMetaEnv: string;
+  readonly banner: string;
+}
+
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
+
+function parseJob(text: string | undefined): BundleJob {
+  const job: unknown = JSON.parse(text ?? '{}');
+  if (!isObject(job)) {
+    throw new Error('Bundle job: expected an object');
+  }
+  const textOf = (key: string): string => {
+    const value = job[key];
+    if (typeof value !== 'string') {
+      throw new Error(`Bundle job ${key}: expected a string`);
+    }
+    return value;
+  };
+  const alias = job['alias'];
+  if (!isObject(alias)) {
+    throw new Error('Bundle job alias: expected an object');
+  }
+  return {
+    projectPath: textOf('projectPath'),
+    entry: textOf('entry'),
+    outfile: textOf('outfile'),
+    tsconfig: job['tsconfig'] === undefined ? undefined : textOf('tsconfig'),
+    alias: Object.fromEntries(Object.entries(alias).map(([name, target]) => [name, String(target)])),
+    importMetaEnv: textOf('importMetaEnv'),
+    banner: textOf('banner'),
+  };
+}
 
 /** The project's bundler, `{ kind, build }`, or undefined when it has neither installed. */
-export function findBundler(projectPath) {
+export function findBundler(projectPath: string): Bundler | undefined {
   const projectRequire = createRequire(path.join(projectPath, 'package.json'));
   for (const { kind, spec } of BUNDLER_SPECS) {
-    let mod;
+    let bundler: unknown;
     try {
       // Rolldown is an ES module; Node 22.12 and later require one directly.
-      mod = projectRequire(spec);
+      bundler = projectRequire(spec);
     } catch {
       continue;
     }
-    if (mod !== null && typeof mod === 'object' && typeof mod.build === 'function') {
-      return { kind, build: (options) => Promise.resolve(mod.build(options)) };
+    const build = isObject(bundler) ? bundler['build'] : undefined;
+    if (typeof build === 'function') {
+      return { kind, build: (options) => Promise.resolve(Reflect.apply(build, bundler, [options])) };
     }
   }
   return undefined;
 }
 
-const toPosix = (file) => file.split(path.sep).join('/');
+const toPosix = (file: string): string => file.split(path.sep).join('/');
 
-async function bundleWithEsbuild(build, job) {
+async function bundleWithEsbuild(build: Build, job: BundleJob): Promise<readonly string[]> {
   const result = await build({
     entryPoints: [job.entry],
     outfile: job.outfile,
@@ -65,13 +113,15 @@ async function bundleWithEsbuild(build, job) {
     metafile: true,
     sourcemap: false,
   });
-  return Object.keys(result?.metafile?.inputs ?? {});
+  const metafile = isObject(result) ? result['metafile'] : undefined;
+  const inputs = isObject(metafile) ? metafile['inputs'] : undefined;
+  return Object.keys(isObject(inputs) ? inputs : {});
 }
 
 // The same bundle through rolldown. An alias is resolved before the external check in esbuild but after it in
 // rolldown, so the stubbed `astro:` modules are kept out of the external test by hand.
-async function bundleWithRolldown(build, job) {
-  const external = (id) => {
+async function bundleWithRolldown(build: Build, job: BundleJob): Promise<readonly string[]> {
+  const external = (id: string): boolean => {
     if (id in job.alias) {
       return false;
     }
@@ -90,20 +140,22 @@ async function bundleWithRolldown(build, job) {
     // One file, as esbuild writes: a dynamic import in the config is inlined, not split off.
     output: { file: job.outfile, format: 'esm', banner: job.banner, sourcemap: false, codeSplitting: false },
   });
-  const chunks = Array.isArray(result?.output) ? result.output : [];
+  const output = isObject(result) ? result['output'] : undefined;
+  const chunks: readonly unknown[] = Array.isArray(output) ? output : [];
   if (chunks.length === 0) {
     throw new Error('rolldown wrote no chunk');
   }
   // Rolldown names its own runtime with a leading NUL; that is no file.
   return chunks
-    .flatMap((chunk) => (Array.isArray(chunk?.moduleIds) ? chunk.moduleIds : []))
-    .filter((id) => typeof id === 'string' && !id.startsWith('\0'))
+    .flatMap((chunk): readonly unknown[] => (isObject(chunk) && Array.isArray(chunk['moduleIds']) ? chunk['moduleIds'] : []))
+    .filter((id) => typeof id === 'string')
+    .filter((id) => !id.startsWith('\0'))
     .map((id) => toPosix(path.relative(job.projectPath, id)));
 }
 
-async function main() {
-  const send = (value) => process.stdout.write(SENTINEL + JSON.stringify(value) + '\n');
-  const job = JSON.parse(process.argv[2] ?? '{}');
+async function main(): Promise<void> {
+  const send = (value: unknown): boolean => process.stdout.write(SENTINEL + JSON.stringify(value) + '\n');
+  const job = parseJob(process.argv[2]);
   const bundler = findBundler(job.projectPath);
   if (bundler === undefined) {
     send({ kind: 'none' });
@@ -112,8 +164,8 @@ async function main() {
   try {
     const inputs = bundler.kind === 'esbuild' ? await bundleWithEsbuild(bundler.build, job) : await bundleWithRolldown(bundler.build, job);
     send({ kind: bundler.kind, inputs });
-  } catch (error) {
-    send({ kind: 'failed', message: String((error && error.message) || error) });
+  } catch (error: unknown) {
+    send({ kind: 'failed', message: error instanceof Error ? error.message : String(error) });
   }
 }
 
@@ -121,8 +173,8 @@ async function main() {
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().then(
     () => process.exit(0),
-    (error) => {
-      process.stderr.write(String((error && error.stack) || error));
+    (error: unknown) => {
+      process.stderr.write(String(error instanceof Error ? (error.stack ?? error) : error));
       process.exit(1);
     },
   );

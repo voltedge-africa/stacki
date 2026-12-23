@@ -211,7 +211,7 @@ Remaining:
 
 ## Measuring again
 
-Build once (`npm run build:runtime`), then from the repository root:
+Build once (`bun run build:runtime`), then from the repository root:
 
 ```bash
 env -u ELECTRON_RUN_AS_NODE node test/integration/editLatency.js --size large --cpu 4 --runs 6

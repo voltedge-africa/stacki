@@ -21,14 +21,14 @@ changed. The command never accepts a client secret: it prints the `wrangler secr
 | Key reference of every `.stacki` file (what is settable) | `shared/properties/cli/files/*File.ts`, assembled in `shared/properties/cli/stackiFiles.ts` |
 | Pure rules: schema DSL, config path, key-level edit, command table, arguments, output envelope, role features | `shared/properties/cli/*.ts` |
 | Headless runner: project IO, plan, atomic apply, lock, undo, handlers, MCP, app extensions | `electron/project/cli/*.ts`; the component commands and the executable entry in `electron/handlers/` (`cliComponentCommands.ts`, `stackiCli.ts`), because they use the component planner and the layers let `handlers` reach `project`, not the reverse |
-| Executable | `node dist/electron/handlers/stackiCli.js` (`npm run stacki -- <command>`), or the bundle `npm run build:cli` -> `dist/cli/stacki.cjs` (the `stacki` bin in `package.json`) |
+| Executable | `node dist/electron/handlers/stackiCli.js` (`bun run stacki <command>`), or the bundle `bun run build:cli` -> `dist/cli/stacki.cjs` (the `stacki` bin in `package.json`) |
 
 **Placement decision: a new `stacki` bin, not a command of `astro-studio`.** The CLI writes through the main process's
 document actors (`electron/documents`, `electron/project/projectMetadata.ts`), which Studio's vendored source does not ship, so
 extending `astro-studio` would mean moving them into the Studio package: a release-pipeline change of its own. The bundle is built with
 esbuild from the same sources (`scripts/build/bundleStackiCli.ts`), the way the repository bundles its other CLIs. `astro-studio
 check-project` keeps working; `stacki doctor` runs the same parsers (`validateMetadata`) plus the key reference. Nothing here is published: `stacki`
-runs from a checkout (`npm run build:cli`, then `node dist/cli/stacki.cjs` or `npm link`).
+runs from a checkout (`bun run build:cli`, then `node dist/cli/stacki.cjs` or `npm link`).
 
 **Rules live in one place.** A command never re-implements a rule: breakpoints use `withBreakpointAdded`/`checkedConfig`, folders use
 `addFolder`, role component rules use `setComponentState`, roles use `parseProjectRoles`/`serializeProjectRoles`, every file is finally judged

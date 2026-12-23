@@ -18,7 +18,7 @@ both values at depth 1000 with getters on. A node React rendered carries enumera
 | The Properties panel test | over 4.6 GB within 5 s (killed) |
 
 `--max-old-space-size` does not stop it: the memory goes to huge strings outside the old space. With a message
-argument, or under `node:test`, it is no better, because the reporter inspects `actual` and `expected` too. The
+argument, or under a test runner, it is no better, because the reporter inspects `actual` and `expected` too. The
 "hang on mousedown" seen earlier was this diff being built, not a render loop in the panel.
 
 ## What holds it now
@@ -26,9 +26,10 @@ argument, or under `node:test`, it is no better, because the reporter inspects `
 - `test/helpers/domIdentity.js`: `assertSameElement(actual, expected, message)` compares by identity and fails
   with one-line descriptions. Every `assert.equal(document.activeElement, …)` in `test/` uses it.
   `test/renderer/lib/domIdentity.test.js` pins it against 300 rendered rows.
-- The gate's test pool (`scripts/gate/testPool.ts`) samples each command's process group once a second with one
-  `ps` and kills a group past its bound: 4 GB for a suite, 6 GB for an Electron suite, 10 GB for the compilers,
-  ESLint and Studio verify. The output says why. Windows is not sampled; the time limit still holds there.
+- Every Vitest run samples its workers' resident memory once a second with one `ps` and kills a worker past 4 GB
+  (`scripts/gate/testMemory.mts`), whether the gate or a person started it. A suite that is a program, and the
+  gate's own commands, are watched by process group (`scripts/gate/testPool.ts`): 4 GB for a suite, 6 GB for an
+  Electron suite, 10 GB for the compilers, lint and Studio verify. The output says why. Windows is not sampled; the time limit still holds there.
 - `test/renderer/componentProperties/propertyPanelGrowth.test.js`: 300 keys typed into a prop's settings on a
   120-prop component keep a flat heap and a flat per-key cost.
 
@@ -65,7 +66,7 @@ Run one heavy thing at a time. Wrap it in a watcher that sums the process tree's
 because `--max-old-space-size` bounds only the JavaScript heap:
 
 ```sh
-NODE_OPTIONS=--max-old-space-size=2048 node test/renderer/componentProperties/componentPropertiesPanel.test.js &
+NODE_OPTIONS=--max-old-space-size=2048 node node_modules/vite-plus/bin/vp test run test/renderer/componentProperties/componentPropertiesPanel.test.js &
 pid=$!
 while kill -0 $pid 2>/dev/null; do
   rss=$(ps -o rss= -p $pid $(pgrep -P $pid) | awk '{s+=$1} END {print int(s/1024)}')

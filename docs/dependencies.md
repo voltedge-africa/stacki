@@ -89,14 +89,14 @@ inference through its `onnxruntime-web` dependency (MIT). Pinned exactly (4.3.2,
 Speech API needs Google's online service, which Electron lacks (docs/voice-engine.md). **Cost:** a
 599 kB lazy chunk plus the 26.9 MB ONNX Runtime WebAssembly (6.7 MB gzipped), both fetched only when
 a dictation session starts; a one-time model download to the app data folder (568.5 MB for the default Best tier, 338.4 MB Balanced, 100.0 MB Fast); about one core
-for 2.5 s per decode. `npm install` also fetches `onnxruntime-node` (about 300 MB unpacked), which
+for 2.5 s per decode. `bun install` also fetches `onnxruntime-node` (about 300 MB unpacked), which
 Stacki never loads or packages.
 
 ### `onnxruntime-web`
 
 **Does:** runs Silero VAD, the neural voice detector that decides which audio Whisper may hear
 (`src/features/ai/voice/vadWorker.ts`), so dictation never writes words for silence, a fan or a
-keyboard. Pinned to the exact build `@huggingface/transformers` depends on (MIT), so npm installs
+keyboard. Pinned to the exact build `@huggingface/transformers` depends on (MIT), so Bun installs
 one copy and the worker reuses the WebAssembly file Whisper already ships. **Why not the platform:**
 no browser API runs an ONNX model; Transformers.js does not expose its runtime's sessions and has no
 Silero pipeline. **Cost:** nothing new shipped beyond a small worker chunk; the 2.2 MB model is
@@ -151,19 +151,12 @@ not the platform:** as for `@astrojs/compiler`. **Cost:** native binary; tests o
 **Does:** type declarations for Node and React. **Why not the platform:** neither ships its own
 types. **Cost:** none at runtime.
 
-### `@typescript-eslint/eslint-plugin`, `@typescript-eslint/parser`, `@typescript-eslint/utils`
+### `@typescript-eslint/utils`
 
-**Does:** type-aware lint rules and the TypeScript parser for ESLint; `scripts/eslintPlugin/`
-builds on the AST and rule types from `utils` (type-only imports, same release line as the
-parser, so the node shapes the rules see are the ones they were written against). **Why not the platform:** `tsc` has no policy rules (no-unsafe-*,
-exhaustiveness). **Cost:** lint time; about 80 s for a full run.
-
-### `@typescript-eslint/rule-tester`
-
-**Does:** runs the local plugin's rule tests (`test/scripts/eslintPlugin/eslintPlugin.test.ts`) under
-`node:test`. **Why not the platform:** ESLint's own `RuleTester` is typed for ESLint's rule shape,
-not typescript-eslint's, so the tests would need type assertions (AGENTS.md non-negotiable 2).
-**Cost:** tests only; same release line as the parser.
+**Does:** the AST and rule types `scripts/eslintPlugin/` is written against. Type-only imports: nothing
+loads it. The local rules keep ESLint's rule shape because Oxlint accepts it and Studio's ESLint loads
+three of the same files. **Why not the platform:** Oxlint's own rule types would not type-check in Studio.
+**Cost:** install only; it brings `eslint` in as a peer, which nothing here runs.
 
 ### `@vitejs/plugin-react`
 
@@ -173,7 +166,7 @@ JSX. **Cost:** build-time only.
 ### `concurrently`, `wait-on`
 
 **Does:** the `dev` script: runs Vite and Electron together, and waits for the dev server port.
-**Why not the platform:** npm scripts have no cross-platform process orchestration. **Cost:**
+**Why not the platform:** package scripts have no cross-platform process orchestration. **Cost:**
 dev-only; candidates to fold into one TypeScript script, as the dev server URL already was
 (`scripts/build/devElectron.ts`).
 
@@ -208,16 +201,6 @@ platform:** `tsc` emits one file per module and does not bundle. **Cost:** none 
 copy Vite already installs, pinned to that exact version because a bundler upgrade changes what
 ships, which must be a deliberate commit.
 
-### `eslint`
-
-**Does:** the linter (AGENTS.md §17: one linter). **Why not the platform:** `tsc` checks types, not
-policy. **Cost:** lint time.
-
-### `eslint-plugin-react-hooks`
-
-**Does:** enforces the rules of hooks and effect dependencies. **Why not the platform:** these are
-React invariants the compiler cannot see. **Cost:** small.
-
 ### `jsdom`
 
 **Does:** a DOM for renderer tests under Node. **Why not the platform:** Node has no DOM. **Cost:**
@@ -225,14 +208,20 @@ large tree; tests only.
 
 ### `prettier`
 
-**Does:** the formatter (AGENTS.md §17: one formatter; `printWidth: 160`). **Why not the
-platform:** no formatter ships with Node or TypeScript. **Cost:** dependency-free; pinned to an
-exact version because a formatter upgrade reformats code, and that must be a deliberate commit.
+**Does:** stands in for a project's own Prettier in the tests of the features that run it
+(`electron/lib/codeFormat/`, `electron/project/formatting/`), and reads the JSX two renderer suites
+print. It does not format this repository: Oxfmt does. **Why not the platform:** the features are tested
+against the real program. **Cost:** tests only; dependency-free and pinned to an exact version.
 
-### `vite`
+### `vite`, `vite-plus`
 
-**Does:** the renderer dev server and production bundler. **Why not the platform:** browsers load
-modules but do not bundle, transform TSX, or hot-reload. **Cost:** build-time only.
+**Does:** the toolchain, behind one command (`vp`): Vite 8 for the renderer dev server and production
+bundle, Vitest for the suites, Oxlint for lint and Oxfmt for formatting (AGENTS.md §17: one tool per job).
+`vite` is an alias to Vite+'s own build of Vite, so a plugin that imports `vite` gets the copy `vp` runs.
+**Why not the platform:** browsers load modules but do not bundle, transform TSX, or hot-reload; `tsc`
+checks types, not policy; Node ships no formatter. **Cost:** build-time only; native binaries per
+platform. Both are pinned to exact versions, because a formatter or linter upgrade changes what the gate
+accepts, and that must be a deliberate commit.
 
 ### `sharp`
 
@@ -251,7 +240,7 @@ are retained; Mac packages exclude architecture-specific sharp binaries.
 
 ## Vendored paths, no package
 
-Copied source with no entry in `package.json`, so nothing is installed or updated by npm.
+Copied source with no entry in `package.json`, so nothing is installed or updated by Bun.
 
 **Central Icon System v1.35** by Iconists supplies rounded outline glyphs. Stacki includes only
 the drawings it renders, as local SVG geometry, so the editor can use its own theme colors and

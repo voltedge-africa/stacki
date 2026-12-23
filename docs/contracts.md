@@ -475,9 +475,9 @@ BOM/CRLF/astral text, conditionals, a malformed page; since step 10 Markdown
 lists, fences under BOM and CRLF, MDX JSX blocks and a tight block gap), each with a
 hand-written `*.expected.*` output; `test/simulator/oracles.ts` holds the
 hand-derived splices. `test/fixtures/large/manifest.json` pins the generated
-large fixtures (`npm run fixtures:large` writes the files).
+large fixtures (`bun run fixtures:large` writes the files).
 
-The simulator (`test/simulator/`, `npm test -- simulator/`) drives the real
+The simulator (`test/simulator/`, `bun run test simulator/`) drives the real
 parser, the planner and a step-wise actor over a fake disk with a seeded PRNG,
 and checks the nine invariants after every event. The actor plans every
 operation with `shared/engine/planner.ts` (mapped through the diff when stale); each
@@ -489,9 +489,9 @@ wrong-site plan fails the run. Its
 `diff`, `map-span` and `planner` suites hold the step-2 modules to their
 brute-force references and to hand-derived byte ranges.
 `STACKI_SIMULATOR_SEEDS=<n>` raises the seed count for a long run;
-`npm run spike:editor-core` prints the step-3 spike report (not in the gate).
+`bun run spike:editor-core` prints the step-3 spike report (not in the gate).
 
-Lint fences (`eslint.config.mjs`): an existing file changes only by splices,
+Lint fences (`scripts/policy/lintConfig.mts`): an existing file changes only by splices,
 so the printers are fenced. `serializePage` and `serializeNodes` may be
 imported or called only in `electron/parse/astroParser.ts` (which re-exports
 `serializeNodes` from `astroSerialize.ts`, where it is defined), `componentFile.ts` (new
@@ -1253,18 +1253,18 @@ Settings > Packages (⌥H) on Desktop, behind `panel:packages` (not in the clien
 
 ## Required gate
 
-Run `env -u ELECTRON_RUN_AS_NODE npm test` before merging. The gate cleans and
+Run `env -u ELECTRON_RUN_AS_NODE bun run test` before merging. The gate cleans and
 rebuilds `dist/`, compiles Electron and shared contracts, type-checks and
 bundles the preload and the morph client, builds the
-renderer, runs strict `tsc --noEmit`, ESLint, Prettier, the policy scan and the
+renderer, runs strict `tsc --noEmit`, lint, formatting, the policy scan and the
 adapter-surface ratchet, and then every test suite: each `*.test.js` and
 `*.test.ts` under `test/`, found by name (`scripts/gate/testDiscovery.ts`).
 Generated JavaScript belongs only in `dist/`; source folders must contain
 TypeScript and source assets.
 
 The builds run in order; the static checks then run side by side, and the
-suites run in a bounded pool (`scripts/gate/testPool.ts`, default one fewer
-than the CPUs, `npm test -- --jobs=<n>` to change it, `--jobs=1` for a serial
+suites run under Vitest in a bounded pool (`scripts/gate/testConfig.mts`, default one fewer
+than the CPUs, `bun run test --jobs=<n>` to change it, `--jobs=1` for a serial
 run). A passing suite prints one line; a failing one prints its full output.
 The suites that measure timing, depend on read ordering, or drive a real
 window run last and alone, as `scripts/gate/testSuites.ts` says, which also
@@ -1433,7 +1433,7 @@ manager and `installArguments`, one install per project, which the preview's sta
 `deps:output` answers at most 64,000 characters of its output and whether it runs. `deps:state` (main to renderer) carries
 `{ projectPath, state }` as it moves on. When packages change (an install of Stacki's, or one the restart watcher sees),
 and on every `watch:start`, the content config reader is stopped and `cms:changed` sent, so no reader keeps what it read
-before. The content config is bundled in a child process (`electron/content/workers/bundleConfig.mjs`), never in main:
+before. The content config is bundled in a child process (`electron/content/workers/bundleConfig.mts`), never in main:
 Node keeps a package.json it once missed for the life of the process.
 
 ## Start from GitHub (`shared/ipc/githubStart.ts`)

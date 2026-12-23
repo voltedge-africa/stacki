@@ -8,10 +8,10 @@ picks a language in Settings, **all** text changes: Desktop, Studio, menus and d
 ```sh
 node scripts/i18n/scanRawStrings.mts <your folders>            # counts per folder; target 0
 node scripts/i18n/scanRawStrings.mts --list <your folders>     # every remaining hit: file:line kind text
-npx prettier --write <files> && npx eslint <files>             # naming lint: the function is `translate`, never `t`
+vp fmt <files> && vp lint <files>                              # naming lint: the function is `translate`, never `t`
 npx tsc -p tsconfig.json --noEmit                              # also: -p electron/tsconfig.json, -p shared/tsconfig.json
-env -u ELECTRON_RUN_AS_NODE npm test -- catalogParity <your suites>
-npm run check:changed
+env -u ELECTRON_RUN_AS_NODE bun run test catalogParity <your suites>
+bun run check:changed
 ```
 
 The scan is a **floor, not a proof**: it sees JSX text, text props, label/title/message properties, `return 'sentence'`, plural ternaries and
@@ -246,7 +246,7 @@ void showMessageBox(window, { title: translateMain('dialog.privacy.notSaved.titl
 - Hook-less code under test uses `ENGLISH_TRANSLATE`; a bundled test can `export { ENGLISH } from './src/lib/i18n/localeContext.ts'`.
 - Every new boundary parser (a `messageRef` field, a settings value) needs a good and a bad-shape test (`parseMessageRef`, `catalogParity`).
 - Add one test per non-trivial helper (a plural conversion that branches before `translate`, a key table).
-- Run: `env -u ELECTRON_RUN_AS_NODE npm test -- catalogParity i18n <your suites>`; finish with `npm run check:changed`. Report failures outside your files separately.
+- Run: `env -u ELECTRON_RUN_AS_NODE bun run test catalogParity i18n <your suites>`; finish with `bun run check:changed`. Report failures outside your files separately.
 - Do not launch Electron, do not touch `~/Desktop/my-site`. Studio: `npm --prefix studio run assemble` then `npm --prefix studio run check`, one at a time.
 
 ## 11. Definition of done for an area
@@ -255,4 +255,4 @@ void showMessageBox(window, { title: translateMain('dialog.privacy.notSaved.titl
 2. All five locales have your keys; `catalogParity` green; no `// same` on text that should differ; German fits the UI.
 3. Plurals use messages, numbers/dates use `useFormat`, sentences with code/links use rich text.
 4. Shared/main strings use refs/`translateMain`; no English stored where a key could be.
-5. `tsc` (root, electron, shared), ESLint, Prettier, your suites, `check:changed` pass; Studio assembled and checked if you touched bundled files.
+5. `tsc` (root, electron, shared), lint, format, your suites, `check:changed` pass; Studio assembled and checked if you touched bundled files.

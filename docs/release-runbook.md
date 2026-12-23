@@ -1,9 +1,9 @@
 # Release runbook
 
 ```sh
-npm run release:preflight            # on a clean, up-to-date main: the full gate here (or its marker) and the Windows risk scan
-npm run release:ship                 # where the release stands, and the next step; writes nothing
-npm run release:ship -- --confirm    # every next step until live, or a stop with the reason
+bun run release:preflight            # on a clean, up-to-date main: the full gate here (or its marker) and the Windows risk scan
+bun run release:ship                 # where the release stands, and the next step; writes nothing
+bun run release:ship --confirm    # every next step until live, or a stop with the reason
 ```
 
 That is the whole process. `release:ship` reads and writes GitHub only, plus this clone's local
@@ -15,7 +15,7 @@ History: [releases.md](./releases.md). npm detail: [create-stacki.md](./create-s
 
 | Where | What | Time |
 |---|---|---|
-| This machine | The full gate (`npm test`), from the pre-push hook or `release:preflight`; `release:ship` refuses a commit whose tree has no marker | about 7 min, 0 if the push already ran it |
+| This machine | The full gate (`bun run test`), from the pre-push hook or `release:preflight`; `release:ship` refuses a commit whose tree has no marker | about 7 min, 0 if the push already ran it |
 | `Check` on the exact SHA | Format, policy scan, Windows risk scan, type checks, desktop static checks; the Windows risk set (11 suites that failed on Windows only in 1.4.24) | 8 to 10 min |
 | `Candidate` on the exact SHA | Build, sign, notarize; start the real app on macOS, Windows (installed) and Linux (deb, AppImage) | 15 to 20 min (the macOS build) |
 
@@ -49,7 +49,7 @@ for any run: `node --experimental-strip-types scripts/release/runDigest.mts --ru
 
 | It says | Do |
 |---|---|
-| `nothing is bumped: the full gate has not passed on ...` or `not tagged: ...` | `npm run release:preflight` on an up-to-date clone of `main`, then run the command again. |
+| `nothing is bumped: the full gate has not passed on ...` or `not tagged: ...` | `bun run release:preflight` on an up-to-date clone of `main`, then run the command again. |
 | `STOPPED: Check: ...` with `test windows risk` | A Windows-only failure. Give an agent the digest; it fixes all of it on `main` with a regression test. The version stays; run the command again. |
 | `STOPPED: Check: ...` with `policy` or `test static` | Format, lint, types or the policy or Windows risk scan; the digest names the file. |
 | `STOPPED: Candidate: ...` | The app did not build, sign, notarize or start. Real failure; same as above. |

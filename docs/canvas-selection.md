@@ -5,10 +5,10 @@
 input, and compare every outline and name chip on the canvas:
 
 ```
-env -u ELECTRON_RUN_AS_NODE npm test -- electron/app/canvasSelection
+env -u ELECTRON_RUN_AS_NODE bun run test electron/app/canvasSelection
 ```
 
-`STACKI_SELECTION_ROWS=<id,id>` with `node test/electron/app/canvasSelection.test.js` runs single rows (build first).
+`STACKI_SELECTION_ROWS=<id,id>` with `vp test run test/electron/app/canvasSelection.test.js` runs single rows (build first).
 The table needs macOS and Studio's packages (`npm --prefix studio ci`); elsewhere it reports itself skipped.
 
 ## Behaviours that must hold

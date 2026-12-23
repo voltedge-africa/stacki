@@ -1,6 +1,6 @@
 # Releasing Desktop, Studio, and create-stacki
 
-> Releasing is `npm run release:preflight`, then `npm run release:ship -- --confirm`;
+> Releasing is `bun run release:preflight`, then `bun run release:ship --confirm`;
 > [release-runbook.md](./release-runbook.md) has the stages and what to do when one stops,
 > [release-speed.md](./release-speed.md) the design and its measurements. This file is the history
 > and rules reference.
@@ -21,7 +21,7 @@ full suite on GitHub after a green local gate):
 
 | Where | What | Blocks the tag |
 |---|---|---|
-| Local (pre-push hook, `npm run release:preflight`) | The full gate, `npm test`; the Windows risk scan | Yes: `release:ship` refuses a commit whose tree has no local gate marker |
+| Local (pre-push hook, `bun run release:preflight`) | The full gate, `bun run test`; the Windows risk scan | Yes: `release:ship` refuses a commit whose tree has no local gate marker |
 | GitHub `Check` (`check.yml`) | Format, policy scan, Windows risk scan, type checks, desktop static checks, the Windows risk set (11 suites, `windowsRiskSuites.mts`) | Yes, green on the exact SHA |
 | GitHub `Candidate` (`candidate.yml`) | Build, sign, notarize, packaged-app smoke on macOS, Windows, Linux; update feeds | Yes, green on the exact SHA |
 | GitHub `Full suite` (`suite.yml`) and `Nightly` | The full suite on three platforms, the nightly tier | No: nightly and on demand; a red night opens an issue |
@@ -30,7 +30,7 @@ Run the fast checks and complete regression suite locally before pushing (the pr
 Also run Studio's `npm run verify` and `npm run test:browser` against a disposable fixture workspace
 before tagging: the Desktop regression gate does not run that separate Studio browser scenario.
 
-**Current release flow:** `npm run release:ship` (`docs/release-runbook.md`) makes the bump as a
+**Current release flow:** `bun run release:ship` (`docs/release-runbook.md`) makes the bump as a
 GitHub commit and creates the tag only once Check and Candidate are green on that commit and the
 local gate passed on its code, so no local push happens. The next paragraph describes the older
 local path (`releaseGo.mts`, `prepare.mts`), which still works.
@@ -39,14 +39,14 @@ Pushing a version tag runs the Linux preflight automatically: the `pre-push` hoo
 full gate has rebuilt `dist/`, and a failure stops the tag reaching GitHub, so no release build
 starts. The release scripts push the bump commit and the tag in one atomic push, so after a failure
 neither reached GitHub and the tag exists only locally: fix the finding, delete the local tag, and
-run again; never move a pushed tag. Run `npm run check:linux` by hand (about 30 seconds) to find problems before
+run again; never move a pushed tag. Run `bun run check:linux` by hand (about 30 seconds) to find problems before
 tagging. It checks, on a Mac, the ways the Linux release job has failed:
 
 - relative imports and package or workflow paths match their files' case exactly (macOS ignores
   case, Linux does not), and no two tracked paths differ only in case;
 - files run directly are executable in git, and every `#!` line works under Linux's `env`;
 - no test names a git-ignored file that a clean checkout lacks (the 1.0.4 failure);
-- both lockfiles hold every platform's dependencies (`npm ci` refused them in 0.1.52);
+- Studio's lockfile holds every platform's dependencies (`npm ci` refused it in 0.1.52);
 - electron-builder's Linux settings, icon and targets are valid, and the deb's maintainer script
   renders from the builder template and parses as shell;
 - every suite that opens an Electron window passes with animation frames delayed 200 ms and CSS

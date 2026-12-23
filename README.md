@@ -22,24 +22,24 @@ MIT licensed — fork it, build on it, ship your own version.
 ## Running in development
 
 ```bash
-npm ci
+bun install
 npm --prefix studio ci
-npm run dev
+bun run dev
 ```
 
-`npm run dev` starts Vite (renderer hot reload) and launches Electron against it.
+`bun run dev` starts Vite (renderer hot reload) and launches Electron against it.
 
 To run against a production build of the UI:
 
 ```bash
-npm start
+bun start
 ```
 
 ## Shared Studio source
 
 The root `src`, `shared`, and `electron` directories are the canonical editor.
 `studio/` contains collaboration, Cloudflare hosting, and browser transport adapters.
-`npm run studio:build` assembles the shared editor into `studio/vendor/stacki` before
+`bun run studio:build` assembles the shared editor into `studio/vendor/stacki` before
 building; never maintain that generated copy by hand. Native filesystem writes stay
 in Electron. Hosted writes go through the authenticated Cloudflare Container draft.
 
@@ -50,12 +50,12 @@ website, deployment configuration, secrets, and drafts. See
 [Studio releases and updates](studio/docs/releases.md).
 
 ```sh
-npm run studio:install
+bun run studio:install
 npm --prefix studio/test/fixtures/site ci --ignore-scripts
-npm run studio:dev
-npm test                   # both packages' strict checks and test suites
-npm run check:changed      # routes changed files to their package checks
-npm run studio:release     # versioned source bundle
+bun run studio:dev
+bun run test                   # both packages' strict checks and test suites
+bun run check:changed      # routes changed files to their package checks
+bun run studio:release     # versioned source bundle
 ```
 
 Studio uses its own dependency lockfile so native modules never enter its cloud
@@ -67,9 +67,9 @@ If you're building for yourself or from a fork, use the unsigned build — it
 needs no Apple Developer account and no certificates:
 
 ```bash
-npm run dist:mac:unsigned   # .dmg + .zip, no signing (build on macOS)
-npm run dist:win            # NSIS installer (build on Windows)
-npm run dist:linux          # x64 .AppImage + .deb (build on Linux)
+bun run dist:mac:unsigned   # .dmg + .zip, no signing (build on macOS)
+bun run dist:win            # NSIS installer (build on Windows)
+bun run dist:linux          # x64 .AppImage + .deb (build on Linux)
 ```
 
 Output lands in `release/`. macOS will warn the first time you open an
@@ -78,7 +78,7 @@ unsigned build; right-click the app and choose Open to get past Gatekeeper.
 The signed variants are for maintainers with the release certificates:
 
 ```bash
-npm run dist:mac   # requires a Developer ID cert + notarization credentials
+bun run dist:mac   # requires a Developer ID cert + notarization credentials
 ```
 
 ## Releases
@@ -148,7 +148,7 @@ don't collide with the official update feed.
 
 Issues and pull requests are welcome. A few notes:
 
-- `npm run dev` is all you need for day-to-day work — no credentials required.
+- `bun run dev` is all you need for day-to-day work — no credentials required.
 - Please don't add workflows that use `pull_request_target`, or any workflow
   that exposes secrets to code from a fork.
 - Report security issues privately to the maintainer rather than opening a
@@ -182,12 +182,12 @@ rules that hold it are in `docs/codebase.md` ("Directory map").
 
 ## Build output
 
-`npm run build` starts from a clean `dist/` directory and writes the Electron
+`bun run build` starts from a clean `dist/` directory and writes the Electron
 CommonJS runtime to `dist/electron/`, shared contracts to `dist/shared/`, and
 the Vite renderer to `dist/renderer/`. Content workers and runtime icons are
-copied under `dist/` too. `npm run dev` rebuilds the runtime and serves the
+copied under `dist/` too. `bun run dev` rebuilds the runtime and serves the
 renderer through Vite. Only `dist/` needs ignoring for compiler output;
 JavaScript files elsewhere in the repository are authored source.
 
-Use `npm run build:clean` to remove generated output. Build before running an
-individual runtime test; `npm test` performs the clean build automatically.
+Use `bun run build:clean` to remove generated output. Build before running an
+individual runtime test; `bun run test` performs the clean build automatically.

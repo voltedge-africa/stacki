@@ -136,9 +136,9 @@ AI setting **Ask before allowing agents in a new project** is on.
 | Windows | `setAsDefaultProtocolClient` on a packaged launch (registry, current user). The NSIS installer does not write protocols | an argument of a new launch, handed to the running app by the single-instance lock (`second-instance`) |
 | Linux | `MimeType=x-scheme-handler/stacki` in the desktop file (electron-builder, `build.protocols`), plus `setAsDefaultProtocolClient` for an AppImage | an argument, as on Windows |
 
-If the app is closed, the link launches it straight to the dialog. A development run (`npm run dev`) never registers
+If the app is closed, the link launches it straight to the dialog. A development run (`bun run dev`) never registers
 itself, so it never takes the scheme from an installed Stacki. To try links against a development run, start it with
-`STACKI_DEV_PROTOCOL=1 npm run dev`: it registers Electron with the app's folder as the handler and takes the
+`STACKI_DEV_PROTOCOL=1 bun run dev`: it registers Electron with the app's folder as the handler and takes the
 single-instance lock. Remove the registration afterwards by launching the installed Stacki once (it registers itself
 again) or, on Linux, `xdg-mime default stacki.desktop x-scheme-handler/stacki`.
 
@@ -148,7 +148,7 @@ Code: `electron/project/deepLink/` (`deepLinkInstall.ts` registration and arriva
 
 ## Testing
 
-Automated (`env -u ELECTRON_RUN_AS_NODE npm test -- <suite>`):
+Automated (`env -u ELECTRON_RUN_AS_NODE bun run test <suite>`):
 
 - `shared/ipc/deepLink` — every known-good and known-bad link, the builder round trip, a project's remote read
   without its token.

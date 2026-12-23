@@ -12,7 +12,7 @@ Keep `packages/create-stacki/package.json` at the same version as root `package.
 After installing root and Studio dependencies:
 
 ```sh
-npm run create-stacki:build
+bun run create-stacki:build
 npm pack ./packages/create-stacki --pack-destination /tmp
 ```
 

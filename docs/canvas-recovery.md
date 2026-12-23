@@ -97,7 +97,7 @@ Guard tests: `test/renderer/preview/previewSupervisor.test.js`, `previewFramesAl
 `test/electron/preview/previewServerDeath.test.js`, `stopProcessTree.test.js`, `networkPreview.test.js`,
 `contentConfigRestart.test.js`.
 
-## Measured (generated fixture, real Astro dev server, `npm run integration:recovery`)
+## Measured (generated fixture, real Astro dev server, `bun run integration:recovery`)
 
 | Fix | Healthy canvas after the fix |
 |---|---|
@@ -113,5 +113,5 @@ Guard tests: `test/renderer/preview/previewSupervisor.test.js`, `previewFramesAl
 - `test/shared/ipc/previewHealth.test.ts`: a marked page is not "truncated".
 - `test/electron/previewServer/styleRecompile.test.js`: the update and the load for a deleted block.
 - `test/electron/previewClient/devStyleMorph.test.js`: the patch removes the deleted block's stylesheet.
-- `test/integration/styleDelete.js` (`npm run integration:style-delete`): real dev server and preload;
+- `test/integration/styleDelete.js` (`bun run integration:style-delete`): real dev server and preload;
   deletes, undoes, and the overlay's recovery.

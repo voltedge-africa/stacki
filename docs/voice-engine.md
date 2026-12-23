@@ -28,7 +28,7 @@ works the same on macOS, Windows and Linux, in development and packaged builds.
   the renderer bundle and fetched only by the worker when a dictation session starts. The initial
   bundle does not change: the worker is created on the first press and imports Transformers.js lazily.
 - **Cost, install:** it is a devDependency (Vite bundles it, like React and CodeMirror), so
-  electron-builder does not package its Node dependencies. `npm install` does fetch `onnxruntime-node`
+  electron-builder does not package its Node dependencies. `bun install` does fetch `onnxruntime-node`
   (about 300 MB unpacked, its native binaries) because Transformers.js lists it; Stacki never loads it.
 - **Cost, download:** the model, once, into the app data folder: 97.8 MB (standard, `whisper-base`) or
   43.6 MB (small, `whisper-tiny`), 8-bit weights.

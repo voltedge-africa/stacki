@@ -78,16 +78,16 @@ structure (§16, and `docs/engineering-plan.md` for the boundary work).
 }
 ```
 
-## ESLint (required rules)
+## Lint (required rules)
 
-`eslint.config.mjs` is the source of truth; a copy here would drift from it.
+Oxlint runs through `vp lint`. `scripts/policy/lintConfig.mts` is the source of truth; a copy here would drift from it.
 It holds, at minimum: `no-explicit-any`, the `no-unsafe-*` family, a ban on
 type-assertion syntax outside validated constructors, `prefer-readonly`,
 `switch-exhaustiveness-check`, and `curly: all`.
-The rules below that stock ESLint cannot express live in the local plugin,
-`scripts/eslintPlugin/`.
+The rules below that Oxlint does not ship live in the local plugin,
+`scripts/eslintPlugin/`. Suppressions keep the `eslint-disable` spelling, which Oxlint reads.
 
-Formatting: Prettier with `printWidth: 160`. Prettier wraps what it can; a line it
+Formatting: Oxfmt (`vp fmt`, `scripts/policy/formatConfig.mts`) with `printWidth: 160`. It wraps what it can; a line it
 cannot wrap (a long string, URL or comment) may run past 160 columns. No check
 holds line width, function length or file length.
 
@@ -100,9 +100,9 @@ the rules that remain for review.
 
 - Agent hooks format and check each file you edit, and check every changed
   file before you finish. Fix what they report; do not work around them.
-- `npm run check:changed` runs the finish check by hand. Run it before you
+- `bun run check:changed` runs the finish check by hand. Run it before you
   say you are done.
-- `npm run check:local` runs fast repository-wide checks before `npm run dev`.
+- `bun run check:local` runs fast repository-wide checks before `bun run dev`.
   All Desktop compiler targets and test source paths also run at agent finish,
   because config changes and deleted files can break unchanged callers.
 - Git hooks check staged files, commit messages, and pushes. Never skip them
@@ -110,9 +110,9 @@ the rules that remain for review.
 - Pushes run the full clean-build and regression gate locally; it is the only
   place the full suite blocks anything. CI runs the static checks and the
   Windows risk set on every push, and the full suite nightly (`suite.yml`).
-  `npm run release:ship` refuses to bump or tag code whose tree has no local
-  gate marker (`npm run release:preflight` makes one).
-- The files that define the gates (this file, lint and compiler configs,
+  `bun run release:ship` refuses to bump or tag code whose tree has no local
+  gate marker (`bun run release:preflight` makes one).
+- The files that define the gates (this file, `vite.config.mts`, compiler configs,
   `scripts/{eslintPlugin,policy,agent}/`, hook configs, `shared/core/limits.ts`)
   change only with a human's approval.
 
@@ -535,7 +535,7 @@ storage is three modules.
 
 What holds this today, and what does not yet:
 
-- `stacki/source-layers` (`eslint.config.mjs`) holds Desktop's renderer layers
+- `stacki/source-layers` (`scripts/policy/lintConfig.mts`) holds Desktop's renderer layers
   (`lib → ipc → editor → ui → features → app`), feature-to-feature imports
   (only along the listed `featureEdges`), and the Electron and `shared/` areas.
 - Not yet held: `src/app` may import any file inside any feature, a feature's
@@ -555,8 +555,9 @@ installs; their cost is amplified through everything built on them.
 - **Hand-rolled parsers are canonical** (§2). A schema library (zod/valibot/
   arktype) is justified only when shapes are genuinely large enough that
   hand-rolling is the bigger risk.
-- **One tool per job**: one formatter (Prettier), one linter (ESLint), one test
-  runner. A small standardized toolbox beats an array of specialized
+- **One tool per job**: one formatter (Oxfmt), one linter (Oxlint), one test
+  runner (Vitest), all behind Vite+ (`vp`), and one package manager (Bun). Studio
+  is a package of its own that ships to users, and keeps npm, ESLint and Prettier. A small standardized toolbox beats an array of specialized
   instruments, each with a dedicated manual.
 - **Scripts are TypeScript, not shell.** `scripts/*.ts` run with
   `node --experimental-strip-types` or `tsx` — cross-platform, type-checked,
@@ -605,13 +606,13 @@ installs; their cost is amplified through everything built on them.
 channels, or renderer bridge modules. Values from IPC, disk, browser messages,
 drag data, and `JSON.parse` stay `unknown` until the matching shared or feature
 boundary parser accepts them. Generated or edited code must pass
-`env -u ELECTRON_RUN_AS_NODE npm test`, which includes strict TypeScript,
-ESLint, production builds, contract tests, and the complete regression suite.
+`env -u ELECTRON_RUN_AS_NODE bun run test`, which includes strict TypeScript,
+lint, production builds, contract tests, and the complete regression suite.
 
 - Type-level behavior is tested too, in a `.ts` suite that the compiler checks:
   a line that must not compile carries `// @ts-expect-error` with its reason
   (brand separation, exhaustiveness helpers, readonly contracts). The repository
-  has no vitest or tsd; Desktop suites run under `node:test`.
+  has no tsd; Desktop suites run under Vitest (`vite-plus/test`), with `node:assert`.
 - One parse-test per contract: known-good passes; each known-bad shape fails.
 - **Test the negative space exhaustively** — not only valid data but invalid
   data, and valid data as it becomes invalid. Bugs live on that boundary (§9).
@@ -633,11 +634,11 @@ ESLint, production builds, contract tests, and the complete regression suite.
   to hold a rule (no native `<select>`, a stable scrollbar gutter), make it a lint
   rule or one named scanner with an allowlist, not a regex in a feature's suite.
 - **Pick the tests that prove your change.** While working, run the suites for
-  the folders you touched: `env -u ELECTRON_RUN_AS_NODE npm test -- <folder>/`.
+  the folders you touched: `env -u ELECTRON_RUN_AS_NODE bun run test <folder>/`.
   Endurance suites prove the app survives a long session, not your change:
   they carry `tier: 'nightly'` in `scripts/gate/testSuites.ts`, leave the full
   gate, the shards and the push, and run every night and on every release
-  candidate (`npm test -- --tier=nightly`). A new soak goes in that tier;
+  candidate (`bun run test --tier=nightly`). A new soak goes in that tier;
   `test/scripts/gate/testTiers.test.ts` proves every suite still runs somewhere.
 - When a GitHub release or publishing workflow fails, reproduce the cause locally and add or
   improve a regression test whenever possible before pushing again. This prevents the same
@@ -650,7 +651,7 @@ ESLint, production builds, contract tests, and the complete regression suite.
       comment justifying the exception
 - [ ] Every new boundary input has a parser and a test, including bound checks
 - [ ] New state modeled as a discriminated union, not flags
-- [ ] Switches over unions are exhaustive (`never` check / ESLint rule)
+- [ ] Switches over unions are exhaustive (`never` check / lint rule)
 - [ ] Public API signatures are honest (failure and absence in the type)
 - [ ] Expected failures return `Result`; programmer errors assert and crash —
       the channels are never mixed
@@ -666,7 +667,7 @@ ESLint, production builds, contract tests, and the complete regression suite.
 - [ ] Comments are sentences that say why; test files open with goal and
       methodology
 - [ ] New dependencies carry a written justification
-- [ ] `npm run check:changed` passes (`tsc`, ESLint, Prettier, policy scan)
+- [ ] `bun run check:changed` passes (`tsc`, lint, format, policy scan)
 
 ## Never copy the whole checkout
 

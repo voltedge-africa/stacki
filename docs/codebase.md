@@ -172,7 +172,7 @@ gesture → edit requests (page:edit) → main: intent → document actor
   panel write is one run of `src/lib/coalescedRun.ts` (one in flight, one
   waiting), so a burst costs at most two.
 - Printing a whole file is fenced by lint to new files (`componentFile.ts`)
-  and the parsers' own round-trip oracles (`eslint.config.mjs`); no write
+  and the parsers' own round-trip oracles (`scripts/policy/lintConfig.mts`); no write
   replaces a file whole — a program's write is the diff it makes
   (`rewrite-text`, step 10).
 
@@ -212,7 +212,7 @@ wrapper over `window.avb` — the renderer never calls raw `ipcRenderer`.
 ## Tests
 
 Suites under `test/`, found by name and run by `scripts/gate/runTests.ts`
-(`npm test`; suites run in a bounded parallel pool, `--jobs=<n>` to change
+(`bun run test`; suites run in a bounded parallel pool, `--jobs=<n>` to change
 it — see `docs/contracts.md`, Required gate). They mirror the source:
 `test/renderer/<layer or feature>/`, `test/electron/<area>/`,
 `test/shared/<area>/` and `test/scripts/<area>/` hold the suites for that
@@ -230,8 +230,8 @@ folder, with the simulator in `test/simulator/` and the harnesses in
 
 A failing renderer suite fails the run while the others finish (a hung
 window cannot hold the gate hostage). The gate is: the builds, then side by
-side `tsc --noEmit` (app and scripts), ESLint with `--max-warnings 0`,
-Prettier, the policy scan, and the adapter-surface ratchet, then every test
+side `tsc --noEmit` (app and scripts), lint with `--deny-warnings`,
+formatting, the policy scan, and the adapter-surface ratchet, then every test
 suite; it exits non-zero if any non-quarantined suite fails.
 `docs/enforcement.md` maps each AGENTS.md rule to the check that holds it.
 
@@ -366,7 +366,7 @@ the page model, and the IPC contract may name any of them; `shared/`
 imports nothing outside itself.
 
 The main process's folders are areas, each importing only the areas listed
-for it in `eslint.config.mjs` (`ELECTRON_AREAS`): `lib` is the floor, the
+for it in `scripts/policy/lintConfig.mts` (`ELECTRON_AREAS`): `lib` is the floor, the
 parsers sit on it, the write path on the parsers, and content, project,
 git and properties on the write path. The handler modules reach what
 main.ts reaches, so a channel moves out of main.ts unchanged; they take
@@ -377,7 +377,7 @@ the preload nothing of main's.
 The renderer's folders are layers, lowest first: `lib` → `ipc` → `editor` →
 `ui` → `features` → `app`. A module imports only the layers below its own,
 and a feature imports another feature only along the edges listed in
-`eslint.config.mjs` (`SOURCE_LAYERS`): the variables panel edits values with
+`scripts/policy/lintConfig.mts` (`SOURCE_LAYERS`): the variables panel edits values with
 the style panel's editors, component properties use the props panel's
 fields, and history draws with git's widgets. The lint rule
 `stacki/source-layers` holds the order; the policy scan holds the names —

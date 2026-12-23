@@ -52,6 +52,25 @@ async function mainWindow() {
   throw new Error('electronEntry: the main window never opened');
 }
 
+// What went wrong in the app's own page, for the message of a run that failed: an app that never drew reads as an empty window
+// otherwise, whatever the reason. The first few say it; a page in trouble can repeat itself without end.
+const TROUBLE_LINES_MAX = 20;
+const trouble = [];
+const noteTrouble = (line) => {
+  if (trouble.length < TROUBLE_LINES_MAX) {
+    trouble.push(line);
+  }
+};
+app.on('web-contents-created', (_event, contents) => {
+  contents.on('console-message', (event) => {
+    if (event.level === 'error') {
+      noteTrouble(`console: ${event.message} (${event.sourceId}:${event.lineNumber})`);
+    }
+  });
+  contents.on('did-fail-load', (_failure, code, description, url) => noteTrouble(`load failed: ${description} (${code}) ${url}`));
+  contents.on('render-process-gone', (_gone, details) => noteTrouble(`the page's process ended: ${details.reason}`));
+});
+
 require(repoPath('dist/electron/main.js'));
 
 app.whenReady().then(async () => {
@@ -65,6 +84,9 @@ app.whenReady().then(async () => {
     code = await scenario.runInElectron({ window, project, options });
   } catch (error) {
     console.error('[soak] the run failed:', error);
+    for (const line of trouble) {
+      console.error(`[soak]   ${line}`);
+    }
     code = 1;
   }
   app.exit(code);

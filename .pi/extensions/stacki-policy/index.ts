@@ -81,7 +81,7 @@ export default function stackiPolicy(pi: PiApi): void {
     refusals += 1;
     if (refusals > POLICY_LIMITS.stopContinuationsMax) {
       refusals = 0;
-      context.ui.notify('stacki: stopped with failing checks; run `npm run check:changed`.', 'warning');
+      context.ui.notify('stacki: stopped with failing checks; run `bun run check:changed`.', 'warning');
       return undefined;
     }
     const existing: unknown = Reflect.get(asObject(event), 'entries');

@@ -31,7 +31,7 @@ export interface TestCommand {
   readonly timeoutMs?: number;
   /**
    * This command's own bound on its process group's resident memory, for the static checks that
-   * legitimately run large (type-aware ESLint has a 6 GB heap). Absent means the default for its kind.
+   * legitimately run large (type-aware lint holds the whole program). Absent means the default for its kind.
    */
   readonly rssBytesMax?: number;
 }
@@ -85,7 +85,7 @@ export const POOL_LIMITS = {
   commandRssBytesMax: 4 * 1024 * 1024 * 1024,
   /** The same for `kind: 'electron'` commands: main, GPU, renderers and a dev server together. */
   electronRssBytesMax: 6 * 1024 * 1024 * 1024,
-  /** The static checks (ESLint's 6 GB heap, Studio verify's batches): large, still bounded. */
+  /** The static checks (type-aware lint, Studio verify's batches): large, still bounded. */
   staticCheckRssBytesMax: 10 * 1024 * 1024 * 1024,
   /** How often the memory sampler reads the running groups; one `ps` serves every command. */
   memorySampleMs: 1000,

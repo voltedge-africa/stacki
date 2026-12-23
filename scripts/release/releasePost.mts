@@ -278,7 +278,7 @@ export function renderFinalSummary(version: string, results: ReadonlyMap<string,
     `- npm: https://www.npmjs.com/package/create-stacki/v/${version}`,
     '- Site: https://stacki.build (its /stacki-release.txt names the version it was built from)',
     '',
-    allGreen ? 'Next: restart a running `npm run dev` only if you ran the full gate locally.' : 'Next: open the first red stage above; docs/release-runbook.md "If it fails" has its single next step.',
+    allGreen ? 'Next: restart a running `bun run dev` only if you ran the full gate locally.' : 'Next: open the first red stage above; docs/release-runbook.md "If it fails" has its single next step.',
   ].join('\n');
 }
 

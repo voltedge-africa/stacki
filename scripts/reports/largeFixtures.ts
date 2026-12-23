@@ -15,7 +15,7 @@
 // fixed word cycle. The same corpus and limits give the same bytes, which the
 // committed manifest (sha256, bytes, nodes) pins; the contract suite rebuilds
 // every fixture in memory and compares. The files themselves are not committed
-// (17.5 MB of generated text); `npm run fixtures:large` writes them.
+// (17.5 MB of generated text); `bun run fixtures:large` writes them.
 //
 // The node counter is injected so this module stays pure: the CLI below and
 // the contract suite both pass the real parser.

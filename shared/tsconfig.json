@@ -3,7 +3,8 @@
   "compilerOptions": {
     "target": "ES2022",
     "module": "CommonJS",
-    "moduleResolution": "Node",
+    // No moduleResolution: for a CommonJS emit each compiler defaults to the one it supports. TypeScript 5 takes
+    // node10; Oxlint's type-aware rules run on TypeScript 7, which removed node10 and rejects a config that names it.
     "lib": ["ES2022"],
 
     "strict": true,

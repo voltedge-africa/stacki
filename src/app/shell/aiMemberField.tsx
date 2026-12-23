@@ -1,6 +1,6 @@
 // The Properties panel's own prop field, lent to the AI composer's component-chip popover
 // (src/features/ai/mentions/ComponentMembersPopover.tsx). The AI feature may not import the props
-// feature (eslint.config.mjs, source layers), so the shell, which may import both, registers the
+// feature (scripts/policy/lintConfig.mts, source layers), so the shell, which may import both, registers the
 // adapter once at load: a chip's value in as the attribute the field edits, the field's new attribute
 // out as the value the chip names. Nothing is written to a file: the value only becomes `prop:name=value`.
 //

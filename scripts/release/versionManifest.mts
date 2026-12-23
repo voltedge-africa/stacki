@@ -1,7 +1,7 @@
 // Every file a release bump rewrites, in one typed list, with the code that reads and writes the
 // version in each. The list is derived from the 1.4.2 and 1.4.3 bump commits
-// (`git show --stat 8f8eaa0f ad828169`): the same six version files plus the release notes, every
-// time. releaseStatus.mts builds its "only version files changed" rule from this list too, so the
+// (`git show --stat 8f8eaa0f ad828169`): the same version files plus the release notes, every time (the root lockfile, bun.lock,
+// does not repeat the version). releaseStatus.mts builds its "only version files changed" rule from this list too, so the
 // files a bump may touch and the files a bump does touch cannot drift apart.
 //
 // Writes are textual, not JSON.stringify: each file keeps its exact formatting and key order, and
@@ -23,7 +23,6 @@ export interface VersionFile {
 
 export const VERSION_FILES = [
   { path: 'package.json', kind: 'package-json' },
-  { path: 'package-lock.json', kind: 'package-lock' },
   { path: 'packages/create-stacki/package.json', kind: 'package-json' },
   { path: 'studio/package.json', kind: 'package-json' },
   { path: 'studio/package-lock.json', kind: 'package-lock' },
@@ -40,7 +39,7 @@ export const MANIFEST_LIMITS = {
   fileCharsMax: 16 * 1024 * 1024,
 } as const satisfies Record<string, number>;
 
-// The top-level "version" of a JSON file Prettier or npm wrote: exactly two spaces of indent.
+// The top-level "version" of a JSON file the formatter or npm wrote: exactly two spaces of indent.
 const TOP_LEVEL_VERSION = /^( {2}"version": ")([^"\n]*)(",?)$/m;
 // A lockfile's root package is written by npm as `"packages": { "": {` at these indents.
 const LOCK_ROOT_PACKAGE = '\n  "packages": {\n    "": {\n';

@@ -1,12 +1,12 @@
-// Deterministic sharding for CI: `npm test -- --shard=k/n` runs the full gate's builds and only
+// Deterministic sharding for CI: `bun run test --shard=k/n` runs the full gate's builds and only
 // the suites in shard k of n. A suite's shard is a stable hash of its repository path, so the same
 // suite lands in the same shard on every platform and every run, and a new suite moves no other.
 // Every suite is in exactly one shard: the union of the n shards is the full suite, and no two
 // shards share one (test/scripts/gate/testShard.test.ts proves both as properties).
 //
-// The whole-tree static checks (tsc, ESLint, Prettier, the policy scan, the adapter ratchet,
-// Studio's checks) run in none of the shards but in their own run (`npm test -- --checks=all`, which CI splits into `--checks=desktop` and `--checks=studio`),
-// so no shard carries them and the checks plus the n shards are exactly `npm test`.
+// The whole-tree static checks (tsc, lint, format, the policy scan, the adapter ratchet,
+// Studio's checks) run in none of the shards but in their own run (`bun run test --checks=all`, which CI splits into `--checks=desktop` and `--checks=studio`),
+// so no shard carries them and the checks plus the n shards are exactly `bun run test`.
 
 import type { Suite } from './testDiscovery';
 

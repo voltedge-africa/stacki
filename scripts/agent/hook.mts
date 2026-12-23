@@ -123,7 +123,7 @@ function stop(root: string, payload: HookPayload): number {
     case 'release': {
       // Out of attempts for these findings: let the session end, and say so.
       const message =
-        `stacki: stopped with failing checks after ${limit} attempts. Run ` + '`npm run check:changed` to see them; CI will fail until they are fixed.';
+        `stacki: stopped with failing checks after ${limit} attempts. Run ` + '`bun run check:changed` to see them; CI will fail until they are fixed.';
       process.stdout.write(`${JSON.stringify({ systemMessage: message })}\n`);
       return 0;
     }

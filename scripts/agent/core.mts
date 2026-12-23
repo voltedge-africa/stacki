@@ -33,9 +33,8 @@ const SEGMENTS_MAX = 1_000;
 const POLICY_PATTERNS: readonly RegExp[] = [
   /^AGENTS\.md$/,
   /^CLAUDE\.md$/,
-  /^eslint\.config\.mjs$/,
-  /^\.prettierrc\.json$/,
-  /^\.prettierignore$/,
+  // Wires the lint, format and test policy (scripts/policy/) into Vite+.
+  /^vite\.config\.mts$/,
   /(?:^|\/)tsconfig[^/]*\.json$/,
   /^scripts\/(?:eslintPlugin|policy|agent)\//,
   /^\.githooks\//,

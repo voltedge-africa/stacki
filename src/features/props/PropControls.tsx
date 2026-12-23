@@ -641,7 +641,7 @@ export function CodeControl({ state }: { readonly state: PropControlState }) {
 }
 // A color held as text: a swatch that opens the system color picker, and the
 // text beside it, typed freely. The style panel's own picker sits in another
-// feature this one may not import (eslint.config.mjs featureEdges), so the
+// feature this one may not import (scripts/policy/lintConfig.mts featureEdges), so the
 // swatch is the platform's. Unset, both show the component's default, dimmed,
 // and nothing is written until a color is picked or typed.
 export function ColorControl({ state }: { readonly state: PropControlState }) {

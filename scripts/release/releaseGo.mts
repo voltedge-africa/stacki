@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Superseded by releaseShip.mts (`npm run release:ship`), which builds once and promotes; the
+// Superseded by releaseShip.mts (`bun run release:ship`), which builds once and promotes; the
 // workflow half (.github/workflows/release-go.yml) was removed because it needed an environment
 // and a secret that never existed. The local half below still works as a manual fallback.
 //

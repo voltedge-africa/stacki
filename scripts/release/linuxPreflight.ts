@@ -1,16 +1,16 @@
-// `npm run check:linux`: the ways the Linux release job has failed, checked on
+// `bun run check:linux`: the ways the Linux release job has failed, checked on
 // a Mac before a tag spends a release build finding them. Run it before
 // tagging (docs/releases.md); it prints one line per check, and each failure
 // says how to fix it.
 //
-//   npm run check:linux                  every check, probes under slow motion
-//   npm run check:linux -- --static      the file checks only (seconds)
-//   npm run check:linux -- --repeat=3    the probes three times
-//   npm run check:linux -- --only=style/ the probes whose name contains style/
-//   npm run check:linux -- --jobs=1      the probes one at a time
+//   bun run check:linux                  every check, probes under slow motion
+//   bun run check:linux --static      the file checks only (seconds)
+//   bun run check:linux --repeat=3    the probes three times
+//   bun run check:linux --only=style/ the probes whose name contains style/
+//   bun run check:linux --jobs=1      the probes one at a time
 //
 // The probes are the suites that open an Electron window. They run as the gate
-// runs them, from the existing build (run `npm test` first), with
+// runs them, from the existing build (run `bun run test` first), with
 // linuxSlowMotion.js preloaded into Electron so animation frames and
 // transitions are as late as on the Linux runner. What stays remote is listed
 // in docs/releases.md.
@@ -59,7 +59,9 @@ export const PREFLIGHT_RUN_LIMITS = {
 
 const SOURCE_EXTENSIONS = /\.(?:[cm]?[jt]sx?|css|astro)$/;
 const CONFIG_FILES = ['package.json', 'studio/package.json', 'packages/create-stacki/package.json'] as const;
-const LOCKFILES = ['package-lock.json', 'studio/package-lock.json'] as const;
+// npm's lockfiles only. bun.lock holds every platform's packages by construction, and
+// test/scripts/install/cleanInstall.test.ts holds it to package.json.
+const LOCKFILES = ['studio/package-lock.json'] as const;
 
 type CheckResult =
   | { readonly kind: 'pass'; readonly summary: string }
@@ -236,10 +238,10 @@ function checkLockfiles(root: string): CheckResult {
     return lockfileMissingDependencies(input).map((edge) => ({
       file,
       line: 0,
-      message: `${edge} is missing; \`npm ci\` on Linux refuses the lockfile. Run \`npm install\` and commit the lockfile.`,
+      message: `${edge} is missing; \`npm ci\` on Linux refuses the lockfile. Run \`npm --prefix studio install\` and commit the lockfile.`,
     }));
   });
-  return verdict(findings, `${LOCKFILES.length} lockfiles hold every platform's dependencies`, 'missing lockfile edge(s)');
+  return verdict(findings, `${LOCKFILES.length} npm lockfile(s) hold every platform's dependencies`, 'missing lockfile edge(s)');
 }
 
 function checkLinuxBuild(root: string, tree: TrackedTree): CheckResult {
@@ -289,7 +291,7 @@ async function checkProbes(root: string, probes: readonly Suite[], options: Opti
     return { kind: 'fail', summary: `no probe suite matches --only=${only ?? ''}`, findings: [] };
   }
   if (!fs.existsSync(path.join(root, 'dist', 'electron'))) {
-    return { kind: 'fail', summary: 'no build to run the probes from', findings: [{ file: 'dist/', line: 0, message: 'Run `npm test` (or `npm run build`) first.' }] };
+    return { kind: 'fail', summary: 'no build to run the probes from', findings: [{ file: 'dist/', line: 0, message: 'Run `bun run test` (or `bun run build`) first.' }] };
   }
   const logDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-check-linux-'));
   try {
@@ -327,7 +329,7 @@ async function probePass(root: string, suites: readonly Suite[], jobs: number, l
   const electronInput: unknown = require('electron');
   assert.ok(typeof electronInput === 'string', 'checkProbes: the electron package exports its binary path under Node');
   const hook = path.join(root, 'dist', 'scripts', 'release', 'linuxSlowMotion.js');
-  assert.ok(fs.existsSync(hook), 'checkProbes: npm run check:linux builds the scripts first');
+  assert.ok(fs.existsSync(hook), 'checkProbes: bun run check:linux builds the scripts first');
   // The pool has no per-command timeout; a hung probe stops the whole pass.
   const deadline = setTimeout(stopTestPool, PREFLIGHT_RUN_LIMITS.probePassMsMax);
   try {

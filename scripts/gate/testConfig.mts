@@ -1,0 +1,103 @@
+// How Vitest runs the suites: the `test` block of vite.config.mts, which `vp test` and the gate
+// (runTests.ts) both read, so a suite named by hand runs exactly as the gate runs it.
+//
+// Only the test file itself passes through Vite, which is what lets a CommonJS suite `import` Vitest.
+// Everything it loads is loaded by Node as written, because most suites test the compiled CommonJS in
+// dist/ and the modules Node runs with its own type stripping: the same files the app runs.
+//
+// Three projects, run one after another, hold the limits the machine needs (testPool.ts says why):
+// `pool`, everything that opens no window; `electron`, the suites that start real Electron processes,
+// a few at a time; and `alone`, the suites that measure timing, with nothing beside them.
+
+import { createRequire } from 'node:module';
+import os from 'node:os';
+import path from 'node:path';
+import type { Plugin } from 'vite';
+import type { TestProjectInlineConfiguration, ViteUserConfig } from 'vite-plus/test/config';
+
+type TestOptions = NonNullable<ViteUserConfig['test']>;
+
+const ROOT = path.resolve(import.meta.dirname, '..', '..');
+const PROGRAM_RUNNER = path.join(ROOT, 'scripts', 'gate', 'programSuite.mts');
+const SUITE_FILE = /[\\/]test[\\/].*\.test\.(?:js|ts)$/;
+const VITEST_SUITE = /^import .* from 'vite-plus\/test';$/m;
+
+/** Whether a suite's source is a program (programSuite.mts) rather than Vitest tests. */
+export function isProgramSuite(source: string): boolean {
+  return !VITEST_SUITE.test(source);
+}
+
+// A program's module is replaced by one test that runs the program.
+const programSuites: Plugin = {
+  name: 'stacki-program-suites',
+  enforce: 'pre',
+  transform(source, id) {
+    const file = id.split('?', 1)[0] ?? id;
+    if (!SUITE_FILE.test(file) || !isProgramSuite(source)) {
+      return undefined;
+    }
+    const suite = path.relative(ROOT, file).split(path.sep).join('/');
+    const code = [
+      `import { test } from 'vite-plus/test';`,
+      `import { runProgramSuite } from ${JSON.stringify(PROGRAM_RUNNER)};`,
+      `test(${JSON.stringify(`${path.basename(suite)} exits cleanly`)}, () => runProgramSuite(${JSON.stringify(suite)}));`,
+    ].join('\n');
+    return { code, map: { mappings: '' } };
+  },
+};
+
+/** Read from dist/, so the scripts are built first: every install and every gate run does it. */
+export function testConfig(environment: NodeJS.ProcessEnv): TestOptions {
+  const requireBuilt = createRequire(path.join(ROOT, 'package.json'));
+  /* eslint-disable typescript/no-unsafe-assignment -- These are this repository's own modules, compiled from the sources their types name. */
+  const discovery: typeof import('#dist/scripts/gate/testDiscovery.js') = requireBuilt('./dist/scripts/gate/testDiscovery.js');
+  const pool: typeof import('#dist/scripts/gate/testPool.js') = requireBuilt('./dist/scripts/gate/testPool.js');
+  const testRun: typeof import('#dist/scripts/gate/testRun.js') = requireBuilt('./dist/scripts/gate/testRun.js');
+  /* eslint-enable typescript/no-unsafe-assignment */
+  // The gate names its suites in a file and reads the outcomes from one beside it (testRun.ts).
+  const runFolder = environment[testRun.TEST_RUN_FOLDER];
+  const selection = testRun.readSelection(runFolder);
+  const selected = selection === undefined ? undefined : new Set(selection);
+  const suites = discovery.suitesFor(discovery.discoverTestFiles(ROOT)).filter((suite) => selected?.has(suite.file) ?? true);
+  const jobs = pool.parseJobs(environment['STACKI_TEST_JOBS'], os.availableParallelism());
+  const electronJobs = pool.parseElectronJobs(environment['STACKI_TEST_ELECTRON_JOBS'], jobs);
+  const alone = suites.filter((suite) => suite.options.phase === 'alone');
+  const pooled = suites.filter((suite) => suite.options.phase !== 'alone');
+  const electron = pooled.filter((suite) => discovery.startsElectron(ROOT, suite));
+  const plain = pooled.filter((suite) => !electron.includes(suite));
+  // Vitest starts every suite of a project with the same flags; the few a suite asks for are harmless to the rest.
+  const nodeArguments = [...new Set(['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON', ...suites.flatMap((suite) => suite.options.nodeArguments ?? [])])];
+  const project = (name: string, files: readonly { readonly file: string }[], maxWorkers: number, groupOrder: number): TestProjectInlineConfiguration => ({
+    root: ROOT,
+    plugins: [programSuites],
+    test: {
+      name,
+      include: files.map((suite) => suite.file),
+      environment: 'node',
+      // A process per suite, as the suites were written for: they set globals, spies on Node's own modules and
+      // the working directory, and leave all of it behind.
+      pool: 'forks',
+      isolate: true,
+      execArgv: nodeArguments,
+      maxWorkers,
+      sequence: { groupOrder },
+      setupFiles: [path.join(ROOT, 'test', 'helpers', 'vitestSetup.mts')],
+      // One bound for a whole suite, as each had as a process of its own; a test that needs less says so.
+      testTimeout: pool.POOL_LIMITS.commandMsMax,
+      hookTimeout: pool.POOL_LIMITS.commandMsMax,
+      server: { deps: { external: [/^(?!.*\.test\.(?:js|ts)(?:\?|$))/] } },
+      env: {
+        // Every Electron process a suite starts stays out of the Dock and off the screen (hideDockPreload.js).
+        NODE_OPTIONS: pool.withDockPreload(environment['NODE_OPTIONS'], path.join(ROOT, 'test', 'helpers', 'hideDockPreload.js')),
+        PATH: `${path.join(ROOT, 'node_modules', '.bin')}${path.delimiter}${environment['PATH'] ?? ''}`,
+      },
+    },
+  });
+  return {
+    globalSetup: [path.join(ROOT, 'scripts', 'gate', 'testMemory.mts')],
+    ...(runFolder === undefined ? {} : { reporters: [[path.join(ROOT, 'scripts', 'gate', 'gateReporter.mts'), { folder: runFolder }]] }),
+    // What a passing suite prints is noise; a failing one's output is its evidence.
+    silent: 'passed-only',
+    projects: [project('pool', plain, jobs, 0), project('electron', electron, electronJobs, 1), project('alone', alone, 1, 2)],
+  };
+}

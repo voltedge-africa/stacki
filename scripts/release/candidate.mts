@@ -45,7 +45,7 @@ export function decideCandidate(input: { readonly version: string; readonly tagE
     return { kind: 'build', version: input.version, mode: 'rehearsal' };
   }
   if (input.tagExists) {
-    return { kind: 'skip', version: input.version, reason: `v${input.version} is already released; bump the version (npm run release:ship) to start a candidate.` };
+    return { kind: 'skip', version: input.version, reason: `v${input.version} is already released; bump the version (bun run release:ship) to start a candidate.` };
   }
   return { kind: 'build', version: input.version, mode: 'candidate' };
 }

@@ -1,12 +1,15 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vite';
+import { defineConfig, lazyPlugins, type Plugin } from 'vite-plus';
 import react from '@vitejs/plugin-react';
 import { withContentSecurityPolicy } from './scripts/build/rendererCsp.mts';
+import { testConfig } from './scripts/gate/testConfig.mts';
+import { formatConfig } from './scripts/policy/formatConfig.mts';
+import { lintConfig } from './scripts/policy/lintConfig.mts';
 
 // The main window's Content Security Policy, in the built page only (scripts/build/rendererCsp.mts says what it allows
-// and why): `npm run dev` serves Vite's own inline scripts, which it would refuse.
-const rendererContentSecurityPolicy = {
+// and why): `vp dev` serves Vite's own inline scripts, which it would refuse.
+const rendererContentSecurityPolicy: Plugin = {
   name: 'stacki-renderer-csp',
   apply: 'build',
   transformIndexHtml: { order: 'post', handler: (html) => withContentSecurityPolicy(html) },
@@ -21,7 +24,13 @@ const agentFolder = fileURLToPath(new URL('./.claude', import.meta.url))
   .replace(/[\\()[\]{}*?!]/g, '\\$&');
 
 export default defineConfig({
-  plugins: [react(), rendererContentSecurityPolicy],
+  // The gates' settings live with the other gate files (docs/enforcement.md).
+  fmt: formatConfig,
+  lint: lintConfig,
+  // Only for a test run (Vitest sets VITEST before it reads this file): it lists every suite, from the built scripts.
+  ...(process.env['VITEST'] === undefined ? {} : { test: testConfig(process.env) }),
+  // Lazy, so the Vite+ commands that only read settings from this file (`vp run`, `vp install`) load no plugin.
+  plugins: lazyPlugins(() => [react(), rendererContentSecurityPolicy]),
   base: './',
   server: {
     port: 5173,
@@ -42,13 +51,10 @@ export default defineConfig({
   build: {
     outDir: 'dist/renderer',
     emptyOutDir: true,
-    // The renderer only ever runs in this app's own Electron, so nothing needs lowering for older browsers. Vite's
-    // default target is older than ES2021, so esbuild rewrote `||=`, and rewriting it while minifying dropped a
-    // variable declaration inside xterm: the first program to ask which terminal modes exist (Codex 0.171) crashed
-    // the parser and its terminal never drew again. terminalBuiltQueries.test.js builds with this file and asks.
+    // The renderer only ever runs in this app's own Electron, so nothing needs lowering for older browsers. Vite 6's
+    // default target was older than ES2021, so it rewrote `||=`, and rewriting it while minifying dropped a variable
+    // declaration inside xterm: the first program to ask which terminal modes exist (Codex 0.171) crashed the parser
+    // and its terminal never drew again. terminalBuiltQueries.test.js builds with this file and asks.
     target: 'es2022',
-    commonjsOptions: {
-      include: [/node_modules/, /dist[\\/]shared/],
-    },
   },
 });

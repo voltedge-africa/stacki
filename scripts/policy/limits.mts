@@ -16,7 +16,7 @@ export const POLICY_LIMITS = {
   childOutputBytesMax: 8_000_000,
   /** Files handed to one per-edit check. An edit touches a handful. */
   filesPerCheckMax: 200,
-  /** Wall-clock budget for one child process (ESLint, tsc, Prettier). */
+  /** Wall-clock budget for one child process (lint, tsc, format). */
   childTimeoutMsMax: 300_000,
   /**
    * Wall-clock budget for one batch of Studio's own test files: a runaway guard, not a budget. A batch took about 80 s on

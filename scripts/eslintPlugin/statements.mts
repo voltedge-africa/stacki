@@ -28,7 +28,8 @@ export const catchUnknown: RuleModule<'untyped'> = {
         if (parameter.type !== 'Identifier') {
           return;
         }
-        if (parameter.typeAnnotation !== undefined) {
+        // Absent is `undefined` in typescript-eslint's tree and `null` in Oxlint's.
+        if ((parameter.typeAnnotation ?? undefined) !== undefined) {
           return;
         }
         context.report({

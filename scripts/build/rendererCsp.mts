@@ -1,4 +1,4 @@
-// The Content Security Policy of Stacki's main window, written into the built index.html (vite.config.mjs).
+// The Content Security Policy of Stacki's main window, written into the built index.html (vite.config.mts).
 //
 // The window holds window.avb, which reads and writes the person's files, so a script that was not shipped with
 // Stacki must never run in it. The policy says exactly that: scripts come from the app's own files, plus the inline
@@ -11,7 +11,7 @@
 // frames, which inherit this policy, and draw the person's own site with its stylesheets, fonts and remote images.
 // Every other frame (the canvas, component previews, Apps) is a document of its own and keeps its own policy.
 //
-// Only the build adds it. In `npm run dev` Vite serves its own inline scripts and opens a socket for hot reload, which
+// Only the build adds it. In `bun run dev` Vite serves its own inline scripts and opens a socket for hot reload, which
 // a policy written for the built files would refuse.
 
 import { createHash } from 'node:crypto';

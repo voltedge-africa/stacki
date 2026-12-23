@@ -3,7 +3,7 @@
 // preview is the engine's own plan applied to bytes the renderer supplies — the
 // bytes its gestures were stated against — so the text under review is exactly
 // what the edits would have written: splices of the origin, never a reprint of
-// the file (the no-whole-file-regeneration rule, eslint.config.mjs). Kept, that
+// the file (the no-whole-file-regeneration rule, scripts/policy/lintConfig.mts). Kept, that
 // text is saved as a code patch of whatever the disk holds now (plan §3.6).
 //
 // Pure: no actor, no disk. The bytes stand for the file at `authoredChecksum`,

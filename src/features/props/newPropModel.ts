@@ -69,7 +69,7 @@ export interface NewPropHost {
 /**
  * Editing an existing prop from a picker row. The form is drawn by the host
  * rather than named here: it is the Properties panel's, and the props feature
- * may not import that one (eslint.config.mjs featureEdges). Only the app sees both.
+ * may not import that one (scripts/policy/lintConfig.mts featureEdges). Only the app sees both.
  */
 export interface PropSettingsOffer {
   /** The prop a row reads, by the row's path, or undefined for anything else. */

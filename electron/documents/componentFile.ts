@@ -1,7 +1,7 @@
 // Making new files from a model: a component out of a piece of a page, and a
 // new page. Printing a whole file happens only here, for a file that does not
 // exist yet; an existing file changes only by splices (plan §11.9, the
-// no-whole-file-regeneration fence in eslint.config.mjs).
+// no-whole-file-regeneration fence in scripts/policy/lintConfig.mts).
 //
 // A component made out of a piece of a page:
 //

@@ -25,6 +25,6 @@
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true
   },
-  "include": ["src/**/*", "electron/**/*", "test/**/*", "shared/**/*", "vite.config.mjs"],
+  "include": ["src/**/*", "electron/**/*", "test/**/*", "shared/**/*"],
   "exclude": ["dist"]
 }

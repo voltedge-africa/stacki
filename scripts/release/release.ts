@@ -88,7 +88,7 @@ async function main(): Promise<void> {
   }
   const version = nextVersion(current, answer.trim());
 
-  run('npm', ['version', version, '--no-git-tag-version']);
+  run('bun', ['pm', 'version', version, '--no-git-tag-version']);
   stdout.write(`Bumped to ${version}\n`);
   run('git', ['add', '--all']);
   run('git', ['commit', '--message', `v${version}`]);

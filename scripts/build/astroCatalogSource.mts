@@ -376,7 +376,7 @@ export function schemaAccepts(node: Node, type: OptionType, depth = 0): boolean 
   return all.some((member) => memberAccepts(member, type));
 }
 
-// The generated folder is outside Prettier and ESLint (`**/generated/`), so JSON is the module's own notation:
+// The generated folder is outside the formatter and the linter (`**/generated/`), so JSON is the module's own notation:
 // it writes every string, quote and escape exactly.
 function literalCode(value: ConfigLiteral): string {
   return JSON.stringify(value);

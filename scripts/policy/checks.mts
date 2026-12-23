@@ -3,9 +3,9 @@
 // to the same rules by the same code (docs/enforcement.md).
 //
 // Three scopes, from fastest to fullest:
-// - checkFiles: files an edit just touched. Prettier, the policy scan, ESLint.
+// - checkFiles: files an edit just touched. Format, the policy scan, lint.
 // - checkChanged: everything that differs from HEAD, plus the type checker.
-// - The full gate, `npm test`, is not here: it builds and runs every test.
+// - The full gate, `bun run test`, is not here: it builds and runs every test.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,7 +17,7 @@ import { formatViolations, isExempt, normalizePath, scanPaths } from './scan.mts
 
 export type CheckOutcome = { readonly kind: 'pass' } | { readonly kind: 'fail'; readonly report: string };
 
-// How Prettier treats the files: rewrite them in place (an agent's own edit,
+// How the formatter treats the files: rewrite them in place (an agent's own edit,
 // where formatting is deterministic and a round trip is waste), or only check
 // them (a commit, where the author decides what is staged).
 export type FormatMode = 'write' | 'check';
@@ -72,9 +72,9 @@ function checkBatch(root: string, files: readonly string[], format: FormatMode):
   assert(files.length > 0, 'checkBatch: a batch has files');
   assert(files.length <= POLICY_LIMITS.filesPerCheckMax, 'checkBatch: batch exceeds the limit');
   const sections: string[] = [];
-  const formatted = runPrettier(root, files, format);
+  const formatted = runFormat(root, files, format);
   if (formatted.status !== 0) {
-    sections.push(section('Prettier', formatted.stdout + formatted.stderr));
+    sections.push(section('Format', formatted.stdout + formatted.stderr));
   }
   const violations = scanPaths(root, files);
   if (violations.length > 0) {
@@ -82,9 +82,9 @@ function checkBatch(root: string, files: readonly string[], format: FormatMode):
   }
   const linted = files.filter((file) => LINTED_EXTENSIONS.has(path.extname(file)));
   if (linted.length > 0) {
-    const lint = runEslint(root, linted);
+    const lint = runLint(root, linted);
     if (lint.status !== 0) {
-      sections.push(section('ESLint', lint.stdout + lint.stderr));
+      sections.push(section('Lint', lint.stdout + lint.stderr));
     }
   }
   return sections;
@@ -137,26 +137,32 @@ export function runTypeCheck(root: string): ChildResult {
 }
 
 export function runSourcePathCheck(root: string): ChildResult {
-  return runChild(process.execPath, ['test/scripts/gate/sourcePaths.test.js'], { cwd: root });
+  // The suites' configuration reads the built scripts (scripts/gate/testConfig.mts), which a clean removes.
+  if (!fs.existsSync(path.join(root, 'dist', 'scripts', 'gate', 'testDiscovery.js'))) {
+    const compiler = path.join(root, 'node_modules', 'typescript', 'bin', 'tsc');
+    const built = runChild(process.execPath, [compiler, '-p', path.join('scripts', 'tsconfig.build.json')], { cwd: root });
+    if (built.status !== 0) {
+      return built;
+    }
+  }
+  return runVitePlus(root, ['test', 'run', 'test/scripts/gate/sourcePaths.test.js']);
 }
 
-export function runEslint(root: string, files: readonly string[]): ChildResult {
-  assert(files.length <= POLICY_LIMITS.filesPerCheckMax, 'runEslint: file limit exceeded');
-  const eslint = path.join(root, 'node_modules', 'eslint', 'bin', 'eslint.js');
-  // No --cache: ESLint keys a cached result on the linted file and the config only, but the type-aware rules also read the types of every file it
-  // imports. A changed dependency therefore left a stale "unsafe argument" verdict that no re-run could clear.
-  // The heap is the full gate's (the eslint check in scripts/gate/runTests.ts): type-aware lint of the whole tree, as check:local runs it,
-  // passes Node's default heap of about 4 GB and is aborted. The two stay equal; the gate compiles to CommonJS and cannot import this module.
-  const argumentsList = ['--max-old-space-size=6144', eslint, '--no-cache', '--max-warnings', '0', '--no-warn-ignored', ...files];
-  return runChild(process.execPath, argumentsList, { cwd: root });
+/** `vp lint` over the named files, or over everything with `['.']`. The rules are in lintConfig.mts. */
+export function runLint(root: string, files: readonly string[]): ChildResult {
+  assert(files.length <= POLICY_LIMITS.filesPerCheckMax, 'runLint: file limit exceeded');
+  // A changed file may be one the policy leaves out (a fixture, Studio's own code), which is not an error.
+  return runVitePlus(root, ['lint', '--deny-warnings', '--no-error-on-unmatched-pattern', ...files]);
 }
 
-function runPrettier(root: string, files: readonly string[], mode: FormatMode): ChildResult {
-  assert(files.length <= POLICY_LIMITS.filesPerCheckMax, 'runPrettier: file limit exceeded');
-  const prettier = path.join(root, 'node_modules', 'prettier', 'bin', 'prettier.cjs');
-  const action = mode === 'write' ? '--write' : '--check';
-  const argumentsList = [prettier, action, '--ignore-unknown', '--log-level', 'warn', ...files];
-  return runChild(process.execPath, argumentsList, { cwd: root });
+/** `vp fmt` over the named files. The options, and what is left unformatted, are in formatConfig.mts. */
+export function runFormat(root: string, files: readonly string[], mode: FormatMode): ChildResult {
+  assert(files.length <= POLICY_LIMITS.filesPerCheckMax, 'runFormat: file limit exceeded');
+  return runVitePlus(root, ['fmt', mode === 'write' ? '--write' : '--check', '--no-error-on-unmatched-pattern', ...files]);
+}
+
+function runVitePlus(root: string, argumentsList: readonly string[]): ChildResult {
+  return runChild(process.execPath, [path.join(root, 'node_modules', 'vite-plus', 'bin', 'vp'), ...argumentsList], { cwd: root });
 }
 
 // Normalized, existing, and not exempt. Bounded by the scan's file limit: a

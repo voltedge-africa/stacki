@@ -1,4 +1,4 @@
-// The pure checks behind `npm run check:linux` (linuxPreflight.ts). Each takes
+// The pure checks behind `bun run check:linux` (linuxPreflight.ts). Each takes
 // values the caller read from git or disk and returns findings; none touches
 // the filesystem, so the suite can feed them hostile inputs directly.
 //

@@ -34,7 +34,7 @@ export const WINDOWS_RISK_CLASSES = ['short-temp-path', 'cmd-shim', 'file-lock',
 export type WindowsRiskClass = (typeof WINDOWS_RISK_CLASSES)[number];
 
 export interface WindowsRiskSuite {
-  // The suite's path under test/, without the extension: what `npm test -- <name>` selects.
+  // The suite's path under test/, without the extension: what `bun run test <name>` selects.
   readonly name: string;
   readonly riskClass: WindowsRiskClass;
   // Seconds on the Windows runner in run 47094947943 (green), for the job's budget.

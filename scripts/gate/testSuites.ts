@@ -20,7 +20,7 @@ export interface SuiteOptions {
   readonly build?: 'renderer';
   // `nightly`: an endurance suite that proves the app survives a long session,
   // not that one change is right. It leaves the full gate, the CI shards and
-  // the pre-push gate, and runs in its own tier (`npm test -- --tier=nightly`):
+  // the pre-push gate, and runs in its own tier (`bun run test --tier=nightly`):
   // every night on all three platforms (nightly.yml) and on every release
   // candidate, whose final job needs it, so a release cannot ship past a red
   // one (candidate.yml). Every suite is in exactly one tier (testTiers.test.ts).

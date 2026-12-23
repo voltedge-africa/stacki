@@ -7,7 +7,7 @@
 // value). A slot is a checkbox row too. Keys: Up and Down move between the rows' checkboxes, Space toggles,
 // Enter goes to the row's value field, Escape closes.
 //
-// The controls are the props panel's: this feature may not import that one (eslint.config.mjs, source
+// The controls are the props panel's: this feature may not import that one (scripts/policy/lintConfig.mts, source
 // layers), so the shell registers the panel's field through `registerMemberField` (src/app/shell/
 // aiMemberField.tsx) and this file draws it through that adapter: a value in, a value out. Without one
 // (a test of this file alone) a plain text field stands in.

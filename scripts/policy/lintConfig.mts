@@ -1,24 +1,27 @@
-// ESLint flat config — AGENTS.md rule set.
+// The lint policy: the `lint` block of vite.config.mts, which `vp lint` (Oxlint) reads.
 //
-// Hand-rolled rather than via the typescript-eslint meta-package: the parser
-// and plugin are declared directly (docs/dependencies.md), and the meta package
-// would add a third name for the same code. Same rules, same shape.
+// docs/enforcement.md maps every AGENTS.md rule to the check that holds it; the rules AGENTS.md
+// states that Oxlint does not ship live in the local plugin, scripts/eslintPlugin/, which Oxlint
+// loads through its ESLint-compatible plugin API without a build step.
 //
-// docs/enforcement.md maps every AGENTS.md rule to the check that holds it;
-// the rules AGENTS.md states that stock ESLint cannot express live in the
-// local plugin, scripts/eslintPlugin/, loaded here without a build step.
+// Every rule is an error, and every run uses --max-warnings 0: a finding either blocks the change
+// or carries a stated reason in an eslint-disable comment. Oxlint's own categories are off, so
+// what is checked is exactly what is written here and an Oxlint update adds nothing by itself.
 //
-// Every rule is an error, and every run uses --max-warnings 0: a finding either
-// blocks the change or carries a stated reason in an eslint-disable comment.
-import tsParser from '@typescript-eslint/parser';
-import tsPlugin from '@typescript-eslint/eslint-plugin';
-import reactHooks from 'eslint-plugin-react-hooks';
-import stacki from './scripts/eslintPlugin/index.mts';
-import { eslintIgnoresFor, localExcludedPaths } from './scripts/policy/gitExcludes.mts';
+// The type-aware rules (`typescript/no-unsafe-*` and the others marked below) run in Oxlint's
+// TypeScript engine, not in the plugin: a JavaScript plugin sees syntax only.
 import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import type { UserConfig } from 'vite-plus';
+import { lintIgnoresFor, localExcludedPaths } from './gitExcludes.mts';
+
+type LintConfig = NonNullable<UserConfig['lint']>;
+type Rules = NonNullable<LintConfig['rules']>;
+
+const ROOT = path.resolve(import.meta.dirname, '..', '..');
 
 // AGENTS.md rule 11: the fixed bounds the outside world imposes on user content, each with its reason.
-const USER_CONTENT_CAP_ALLOWLIST = JSON.parse(readFileSync(new URL('./test/helpers/userContentCapAllowlist.json', import.meta.url), 'utf8'));
+const USER_CONTENT_CAP_ALLOWLIST: unknown = JSON.parse(readFileSync(path.join(ROOT, 'test/helpers/userContentCapAllowlist.json'), 'utf8'));
 
 // AGENTS.md §12: no abbreviations. Word → what to write instead. Checked word
 // by word on every declared name (scripts/eslintPlugin/naming.mts). Loop
@@ -115,7 +118,7 @@ const NAMING = { words: ABBREVIATIONS, quantityWords: QUANTITY_WORDS };
 
 // Rules that read syntax only, so they hold for JavaScript and TypeScript
 // alike. Type-aware and TypeScript-syntax rules join in the TS block.
-const STACKI_SYNTAX_RULES = {
+const STACKI_SYNTAX_RULES: Rules = {
   'stacki/bounded-recursion': 'error',
   'stacki/comment-sentence': 'error',
   'stacki/division-intent': 'error',
@@ -125,7 +128,7 @@ const STACKI_SYNTAX_RULES = {
   'stacki/no-unbounded-loop': 'error',
   'stacki/require-disable-reason': 'error',
 };
-const STACKI_TYPESCRIPT_RULES = {
+const STACKI_TYPESCRIPT_RULES: Rules = {
   ...STACKI_SYNTAX_RULES,
   'stacki/callback-last': 'error',
   'stacki/catch-unknown': 'error',
@@ -210,7 +213,7 @@ const NO_ASYNC = [
     message: 'Deterministic code has no promises (plan §10).',
   },
 ];
-const DETERMINISM_RULES = {
+const DETERMINISM_RULES: Rules = {
   'no-restricted-globals': [
     'error',
     ...[
@@ -289,7 +292,7 @@ const ENGINE_CONTRACTS = [
 // feature only along an edge listed here, by file, never through a barrel —
 // a barrel would pull eager stylesheets and lazy panels into its importers.
 const SOURCE_LAYERS = {
-  repository: import.meta.dirname,
+  repository: ROOT,
   root: 'src',
   layers: ['lib', 'ipc', 'editor', 'ui', 'features', 'app'],
   featureLayer: 'features',
@@ -338,7 +341,7 @@ const SOURCE_LAYERS = {
 // the preview server only the parser (it is unpacked from the asar, and its
 // closure stays small), the preview client and the preload nothing at all.
 const ELECTRON_AREAS = {
-  repository: import.meta.dirname,
+  repository: ROOT,
   root: 'electron',
   outside: ['shared'],
   areas: {
@@ -367,7 +370,7 @@ const ELECTRON_AREAS = {
 // on the page model, and the IPC contract may name any of them. shared/
 // reaches nothing outside itself: main and the renderer both depend on it.
 const SHARED_AREAS = {
-  repository: import.meta.dirname,
+  repository: ROOT,
   root: 'shared',
   outside: [],
   areas: {
@@ -379,197 +382,206 @@ const SHARED_AREAS = {
   },
 };
 
-export default [
-  {
-    // Plus what this clone's own exclude lists hide from git (a local notes folder): ESLint reads
-    // no ignore file, so it would lint them and fail for a contributor (issue #78).
-    ignores: [
-      'studio/**',
-      'node_modules/**',
-      'dist/**',
-      'release/**',
-      'coverage/**',
-      '**/generated/**',
-      ...eslintIgnoresFor(localExcludedPaths(import.meta.dirname)),
-    ],
+// The rule set typescript-eslint publishes as `recommended`, which this policy was built on: named one
+// by one, since Oxlint has no preset of that name.
+const TYPESCRIPT_RECOMMENDED = {
+  'typescript/no-array-constructor': 'error',
+  'typescript/no-duplicate-enum-values': 'error',
+  'typescript/no-empty-object-type': 'error',
+  'typescript/no-extra-non-null-assertion': 'error',
+  'typescript/no-misused-new': 'error',
+  'typescript/no-namespace': 'error',
+  'typescript/no-non-null-asserted-optional-chain': 'error',
+  'typescript/no-require-imports': 'error',
+  'typescript/no-this-alias': 'error',
+  'typescript/no-unnecessary-type-constraint': 'error',
+  'typescript/no-unsafe-declaration-merging': 'error',
+  'typescript/no-unsafe-function-type': 'error',
+  'typescript/no-unused-expressions': 'error',
+  'typescript/no-wrapper-object-types': 'error',
+  'typescript/prefer-as-const': 'error',
+  'typescript/prefer-namespace-keyword': 'error',
+  'typescript/triple-slash-reference': 'error',
+} as const;
+
+// Oxlint reads every pattern below from the folder of vite.config.mts, the repository root.
+const TYPESCRIPT_FILES = ['**/*.{ts,tsx,mts}'];
+
+export const lintConfig: LintConfig = {
+  plugins: ['typescript', 'react'],
+  jsPlugins: [{ name: 'stacki', specifier: path.join(ROOT, 'scripts/eslintPlugin/index.mts') }],
+  categories: { correctness: 'off' },
+  options: {
+    // The rules that need types. `typeCheck` stays off: tsc checks every build target under its own
+    // config (scripts/policy/checks.mts), which one program over the tree cannot stand in for.
+    typeAware: true,
+    reportUnusedDisableDirectives: 'error',
   },
-  {
-    // The JavaScript left in the tree: ESM configs and content-tool modules,
-    // and the CommonJS test harnesses (top-level return is legal in the CJS
-    // module wrapper). No types, so only the syntax rules apply.
-    files: ['*.mjs', 'electron/**/*.mjs'],
-    languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },
-    plugins: { stacki },
-    rules: { curly: ['error', 'all'], ...STACKI_SYNTAX_RULES },
-  },
-  {
-    files: ['electron/**/*.js', 'scripts/**/*.js', 'test/**/*.js'],
-    languageOptions: { ecmaVersion: 'latest', sourceType: 'commonjs' },
-    plugins: { stacki },
-    rules: { curly: ['error', 'all'], ...STACKI_SYNTAX_RULES },
-  },
-  {
-    files: ['**/*.{ts,tsx,mts}'],
-    linterOptions: { reportUnusedDisableDirectives: 'error' },
-    languageOptions: {
-      parser: tsParser,
-      parserOptions: {
-        projectService: true,
-        tsconfigRootDir: import.meta.dirname,
+  // Plus what this clone's own exclude lists hide from git (a local notes folder), which would be
+  // linted and fail for a contributor (issue #78).
+  ignorePatterns: [
+    'studio/**',
+    'node_modules/**',
+    'dist/**',
+    'release/**',
+    'coverage/**',
+    '**/generated/**',
+    // Byte-exact inputs, not code this repository runs.
+    'test/fixtures/**',
+    'test/corpus/**',
+    ...lintIgnoresFor(localExcludedPaths(ROOT)),
+  ],
+  overrides: [
+    {
+      // The JavaScript left in the tree: a build hook or two and the test
+      // harnesses. No types, so only the syntax rules apply.
+      files: ['scripts/**/*.js', 'test/**/*.js'],
+      rules: { curly: ['error', 'all'], ...STACKI_SYNTAX_RULES },
+    },
+    {
+      files: TYPESCRIPT_FILES,
+      rules: {
+        ...TYPESCRIPT_RECOMMENDED,
+        ...STACKI_TYPESCRIPT_RULES,
+        // AGENTS.md non-negotiables.
+        // The migration ratchet is zero, so unchecked files cannot re-enter the
+        // tree; a type test's expected error must say what it proves.
+        'typescript/ban-ts-comment': ['error', { 'ts-nocheck': true, 'ts-expect-error': 'allow-with-description' }],
+        'typescript/no-explicit-any': 'error',
+        // Reached zero in the alignment pass; AGENTS.md forbids `x!` outright.
+        'typescript/no-non-null-assertion': 'error',
+        'stacki/no-restricted-syntax': ['error', ...NO_ASSERTIONS, ...NO_WHOLE_FILE_REGENERATION],
+        'typescript/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+        curly: ['error', 'all'],
+        // Effect dependencies are correctness: a stale closure is a real bug.
+        'react/exhaustive-deps': 'error',
+        'react/rules-of-hooks': 'error',
+        // Type-aware safety. Error — the compiler-adjacent bug class.
+        'typescript/no-unsafe-argument': 'error',
+        'typescript/no-unsafe-assignment': 'error',
+        'typescript/no-unsafe-member-access': 'error',
+        'typescript/no-unsafe-call': 'error',
+        'typescript/no-unsafe-return': 'error',
+        'typescript/switch-exhaustiveness-check': 'error',
+        'typescript/prefer-readonly': 'error',
+        // §3: all errors are handled. A promise nobody awaits drops its
+        // rejection; `void` is the explicit, reviewable way to say "detached".
+        'typescript/no-floating-promises': 'error',
+        'typescript/no-misused-promises': 'error',
+        'typescript/only-throw-error': 'error',
+        'typescript/use-unknown-in-catch-callback-variable': 'error',
+        eqeqeq: ['error', 'always'],
+        // §7: construct and return, never mutate a parameter. DOM elements,
+        // React refs, canvas 2D contexts, and style declarations are mutable by
+        // platform design; a function that takes one exists to change it. The
+        // names are narrow on purpose: any other in-place write states its reason
+        // in a disable, so a rename cannot opt out of the rule.
+        'no-param-reassign': [
+          'error',
+          {
+            props: true,
+            ignorePropertyModificationsForRegex: ['[eE]lement$', '[rR]ef$', '^(?:canvas|drawing)?[cC]ontext$', '^style$'],
+          },
+        ],
       },
     },
-    plugins: { '@typescript-eslint': tsPlugin, 'react-hooks': reactHooks, stacki },
-    rules: {
-      ...tsPlugin.configs['eslint-recommended'].rules,
-      ...tsPlugin.configs.recommended.rules,
-      ...STACKI_TYPESCRIPT_RULES,
-      // AGENTS.md non-negotiables.
-      // The migration ratchet is zero, so unchecked files cannot re-enter the
-      // tree; a type test's expected error must say what it proves.
-      '@typescript-eslint/ban-ts-comment': ['error', { 'ts-nocheck': true, 'ts-expect-error': 'allow-with-description' }],
-      '@typescript-eslint/no-explicit-any': 'error',
-      // Reached zero in the alignment pass; AGENTS.md forbids `x!` outright.
-      '@typescript-eslint/no-non-null-assertion': 'error',
-      '@typescript-eslint/consistent-type-assertions': 'off',
-      'no-restricted-syntax': ['error', ...NO_ASSERTIONS, ...NO_WHOLE_FILE_REGENERATION],
-      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
-      curly: ['error', 'all'],
-      // Effect dependencies are correctness: a stale closure is a real bug.
-      'react-hooks/exhaustive-deps': 'error',
-      'react-hooks/rules-of-hooks': 'error',
-      // Type-aware safety. Error — the compiler-adjacent bug class.
-      '@typescript-eslint/no-unsafe-argument': 'error',
-      '@typescript-eslint/no-unsafe-assignment': 'error',
-      '@typescript-eslint/no-unsafe-member-access': 'error',
-      '@typescript-eslint/no-unsafe-call': 'error',
-      '@typescript-eslint/no-unsafe-return': 'error',
-      '@typescript-eslint/switch-exhaustiveness-check': 'error',
-      '@typescript-eslint/prefer-readonly': 'error',
-      // §3: all errors are handled. A promise nobody awaits drops its
-      // rejection; `void` is the explicit, reviewable way to say "detached".
-      // node:test's registration calls are the exception: the runner owns
-      // and awaits the promise each returns.
-      '@typescript-eslint/no-floating-promises': [
-        'error',
-        {
-          allowForKnownSafeCalls: [{ from: 'package', package: 'node:test', name: ['describe', 'it', 'suite', 'test'] }],
-        },
+    {
+      // The Result constructor pair is the canonical `ok`/`err` of AGENTS.md §3;
+      // `err` means exactly that and nothing else anywhere in the tree.
+      files: ['shared/core/result.ts'],
+      rules: { 'stacki/naming': ['error', { ...NAMING, allowedNames: ['err'] }] },
+    },
+    {
+      // shared/ is the validated-constructor layer (AGENTS.md §2): assertions
+      // are permitted here immediately after validation. Everywhere else the
+      // rule stands at error.
+      files: ['shared/**/*.{ts,tsx}'],
+      rules: {
+        'stacki/no-restricted-syntax': ['error', ...NO_WHOLE_FILE_REGENERATION],
+      },
+    },
+    {
+      // AGENTS.md "Dropdowns": the renderer chooses from lists with src/ui/Dropdown.tsx,
+      // never a native <select>. Studio's config (studio/eslint.config.ts) holds
+      // studio/src and the demo to the same rule.
+      files: ['src/**/*.{ts,tsx}'],
+      rules: { 'stacki/source-layers': ['error', SOURCE_LAYERS], 'stacki/no-native-select': 'error', 'stacki/no-native-title': 'error' },
+    },
+    {
+      files: ['electron/**/*.ts'],
+      rules: { 'stacki/source-layers': ['error', ELECTRON_AREAS] },
+    },
+    {
+      // AGENTS.md rule 11: no fixed cap on user content in the folders that read, walk and write it. The allowlist
+      // names each outside-world limit that stays, with its reason (docs/enforcement.md).
+      files: [
+        'shared/page/**/*.{ts,tsx}',
+        'shared/properties/**/*.{ts,tsx}',
+        'electron/parse/**/*.ts',
+        'electron/properties/**/*.ts',
+        'electron/previewServer/**/*.ts',
+        'src/**/*.{ts,tsx}',
       ],
-      '@typescript-eslint/no-misused-promises': 'error',
-      '@typescript-eslint/only-throw-error': 'error',
-      '@typescript-eslint/use-unknown-in-catch-callback-variable': 'error',
-      eqeqeq: ['error', 'always'],
-      // §7: construct and return, never mutate a parameter. DOM elements,
-      // React refs, canvas 2D contexts, and style declarations are mutable by
-      // platform design; a function that takes one exists to change it. The
-      // names are narrow on purpose: any other in-place write states its reason
-      // in a disable, so a rename cannot opt out of the rule.
-      'no-param-reassign': [
-        'error',
-        {
-          props: true,
-          ignorePropertyModificationsForRegex: ['[eE]lement$', '[rR]ef$', '^(?:canvas|drawing)?[cC]ontext$', '^style$'],
-        },
+      rules: { 'stacki/no-fixed-user-content-cap': ['error', USER_CONTENT_CAP_ALLOWLIST] },
+    },
+    {
+      files: ['shared/**/*.ts'],
+      rules: { 'stacki/source-layers': ['error', SHARED_AREAS] },
+    },
+    {
+      // These adapters validate values from PostCSS, DOM storage, and the host
+      // bridge before constructing trusted application values. AGENTS.md §2
+      // permits assertions inside validated constructors and type guards.
+      files: [
+        'src/features/style/model/css.ts',
+        'src/features/style/model/cssRegions.ts',
+        'src/features/style/model/host.ts',
+        'src/features/style/model/webflow.ts',
       ],
+      rules: {
+        'stacki/no-restricted-syntax': ['error', ...NO_WHOLE_FILE_REGENERATION],
+      },
     },
-  },
-  {
-    // The Result constructor pair is the canonical `ok`/`err` of AGENTS.md §3;
-    // `err` means exactly that and nothing else anywhere in the tree.
-    files: ['shared/core/result.ts'],
-    rules: { 'stacki/naming': ['error', { ...NAMING, allowedNames: ['err'] }] },
-  },
-  {
-    // shared/ is the validated-constructor layer (AGENTS.md §2): assertions
-    // are permitted here immediately after validation. Everywhere else the
-    // rule stands at error.
-    files: ['shared/**/*.{ts,tsx}'],
-    rules: {
-      '@typescript-eslint/consistent-type-assertions': 'off',
-      'no-restricted-syntax': ['error', ...NO_WHOLE_FILE_REGENERATION],
+    {
+      // These entrypoints compile to CommonJS because Electron Builder loads its
+      // afterPack hook with require. Import assignments also keep direct Node
+      // execution in CommonJS so __dirname and require.main have one meaning.
+      files: ['scripts/**/*.{ts,tsx}'],
+      rules: {
+        'typescript/no-require-imports': 'off',
+      },
     },
-  },
-  {
-    // AGENTS.md "Dropdowns": the renderer chooses from lists with src/ui/Dropdown.tsx,
-    // never a native <select>. Studio's config (studio/eslint.config.ts) holds
-    // studio/src and the demo to the same rule.
-    files: ['src/**/*.{ts,tsx}'],
-    rules: { 'stacki/source-layers': ['error', SOURCE_LAYERS], 'stacki/no-native-select': 'error', 'stacki/no-native-title': 'error' },
-  },
-  {
-    files: ['electron/**/*.ts'],
-    rules: { 'stacki/source-layers': ['error', ELECTRON_AREAS] },
-  },
-  {
-    // AGENTS.md rule 11: no fixed cap on user content in the folders that read, walk and write it. The allowlist
-    // names each outside-world limit that stays, with its reason (docs/enforcement.md).
-    files: [
-      'shared/page/**/*.{ts,tsx}',
-      'shared/properties/**/*.{ts,tsx}',
-      'electron/parse/**/*.ts',
-      'electron/properties/**/*.ts',
-      'electron/previewServer/**/*.ts',
-      'src/**/*.{ts,tsx}',
-    ],
-    rules: { 'stacki/no-fixed-user-content-cap': ['error', USER_CONTENT_CAP_ALLOWLIST] },
-  },
-  {
-    files: ['shared/**/*.ts'],
-    rules: { 'stacki/source-layers': ['error', SHARED_AREAS] },
-  },
-  {
-    // These adapters validate values from PostCSS, DOM storage, and the host
-    // bridge before constructing trusted application values. AGENTS.md §2
-    // permits assertions inside validated constructors and type guards.
-    files: [
-      'src/features/style/model/css.ts',
-      'src/features/style/model/cssRegions.ts',
-      'src/features/style/model/host.ts',
-      'src/features/style/model/webflow.ts',
-    ],
-    rules: {
-      'no-restricted-syntax': ['error', ...NO_WHOLE_FILE_REGENERATION],
+    {
+      files: ASTRO_PRINTER_BOUNDARY,
+      rules: {
+        'stacki/no-restricted-syntax': ['error', ...NO_ASSERTIONS, ...NO_MARKDOWN_PRINTING],
+      },
     },
-  },
-  {
-    // These entrypoints compile to CommonJS because Electron Builder loads its
-    // afterPack hook with require. Import assignments also keep direct Node
-    // execution in CommonJS so __dirname and require.main have one meaning.
-    files: ['scripts/**/*.{ts,tsx}'],
-    rules: {
-      '@typescript-eslint/no-require-imports': 'off',
+    {
+      // Both printers, and the tests that pin their round trips.
+      files: [...PRINTER_BOUNDARY, 'test/**/*.ts'],
+      rules: {
+        'stacki/no-restricted-syntax': ['error', ...NO_ASSERTIONS],
+      },
     },
-  },
-  {
-    files: ASTRO_PRINTER_BOUNDARY,
-    rules: {
-      'no-restricted-syntax': ['error', ...NO_ASSERTIONS, ...NO_MARKDOWN_PRINTING],
+    {
+      files: ENGINE_CONTRACTS,
+      rules: {
+        ...DETERMINISM_RULES,
+        'stacki/no-restricted-syntax': ['error', ...NO_WHOLE_FILE_REGENERATION, ...NO_ASYNC],
+      },
     },
-  },
-  {
-    // Both printers, and the tests that pin their round trips.
-    files: [...PRINTER_BOUNDARY, 'test/**/*.ts'],
-    rules: {
-      'no-restricted-syntax': ['error', ...NO_ASSERTIONS],
+    {
+      // The simulator core. Its entry points — the *.test.ts suites and the
+      // *.bench.ts spike measurement — and the *.entry.ts modules only they import
+      // load fixtures from disk, read the environment and (the bench) the clock,
+      // then hand plain values in.
+      files: ['test/simulator/**/*.ts'],
+      excludeFiles: ['test/simulator/**/*.test.ts', 'test/simulator/**/*.bench.ts', 'test/simulator/**/*.entry.ts'],
+      rules: {
+        ...DETERMINISM_RULES,
+        'stacki/no-restricted-syntax': ['error', ...NO_ASSERTIONS, ...NO_WHOLE_FILE_REGENERATION, ...NO_ASYNC],
+      },
     },
-  },
-  {
-    files: ENGINE_CONTRACTS,
-    rules: {
-      ...DETERMINISM_RULES,
-      'no-restricted-syntax': ['error', ...NO_WHOLE_FILE_REGENERATION, ...NO_ASYNC],
-    },
-  },
-  {
-    // The simulator core. Its entry points — the *.test.ts suites and the
-    // *.bench.ts spike measurement — and the *.entry.ts modules only they import
-    // load fixtures from disk, read the environment and (the bench) the clock,
-    // then hand plain values in.
-    files: ['test/simulator/**/*.ts'],
-    ignores: ['test/simulator/**/*.test.ts', 'test/simulator/**/*.bench.ts', 'test/simulator/**/*.entry.ts'],
-    rules: {
-      ...DETERMINISM_RULES,
-      'no-restricted-syntax': ['error', ...NO_ASSERTIONS, ...NO_WHOLE_FILE_REGENERATION, ...NO_ASYNC],
-    },
-  },
-];
+  ],
+};

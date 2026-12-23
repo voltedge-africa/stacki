@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Usage:
 //
-//   npm run release:preflight
+//   bun run release:preflight
 //
 // What release:ship needs from this machine before it bumps or tags: proof that origin/main's code
 // passed the full gate here. Since 1.4.25 the full suite no longer runs on GitHub for every push
@@ -12,7 +12,7 @@
 //      untracked files (the gate builds the working tree, and its marker names that tree);
 //   2. runs the Windows risk scan (windowsRiskScan.mts), the static check for the Windows-only
 //      patterns that failed 1.4.24 on GitHub after a green local gate;
-//   3. runs the full gate (`npm test`), unless this tree already has a marker from an earlier pass
+//   3. runs the full gate (`bun run test`), unless this tree already has a marker from an earlier pass
 //      (the pre-push gate writes one), and checks the marker is there afterwards;
 //   4. ends with one line: `PREFLIGHT GREEN` and the next command, or `PREFLIGHT RED` and why.
 //
@@ -82,24 +82,21 @@ function red(reason: string): number {
 }
 
 /**
- * How to start npm without a shell on every platform. `npm run` sets npm_execpath to npm's own
- * script, which Node runs directly; a bare `npm` would need `npm.cmd` and a shell on Windows
- * (the bare-package-manager-spawn class windowsRiskScan.mts holds).
+ * How to start Bun without a shell on every platform: `bun run` sets npm_execpath to its own
+ * binary. A bare `bun` could be a `.cmd` shim on Windows, which needs a shell (the
+ * bare-package-manager-spawn class windowsRiskScan.mts holds).
  */
-export function npmInvocation(environment: NodeJS.ProcessEnv, nodePath: string): { readonly command: string; readonly prefix: readonly string[] } | undefined {
-  const script = environment['npm_execpath'];
-  if (script === undefined || !/\.c?js$/.test(script)) {
-    return undefined;
-  }
-  return { command: nodePath, prefix: [script] };
+export function bunBinary(environment: NodeJS.ProcessEnv): string | undefined {
+  const binary = environment['npm_execpath'];
+  return binary !== undefined && /(?:^|[\\/])bun(?:\.exe)?$/.test(binary) ? binary : undefined;
 }
 
 function main(): number {
-  const invocation = npmInvocation(process.env, process.execPath);
-  if (invocation === undefined) {
-    return red('run this as `npm run release:preflight`, so it can start npm without a shell.');
+  const bun = bunBinary(process.env);
+  if (bun === undefined) {
+    return red('run this as `bun run release:preflight`, so it can start Bun without a shell.');
   }
-  const npmRun = (argumentsList: readonly string[], timeoutMs: number): number => run(invocation.command, [...invocation.prefix, ...argumentsList], timeoutMs);
+  const bunRun = (script: string, timeoutMs: number): number => run(bun, ['run', '--silent', script], timeoutMs);
   if (run('git', ['fetch', '--quiet', 'origin', 'main'], PREFLIGHT_LIMITS.fetchTimeoutMs) !== 0) {
     return red('git fetch origin main failed.');
   }
@@ -118,16 +115,16 @@ function main(): number {
     return red('the Windows risk scan found a pattern that failed on Windows in 1.4.24 (listed above). Fix it with the named helper.');
   }
   // The marker check runs the compiled gate (dist/), which a fresh clone has not built yet.
-  if (npmRun(['run', '--silent', 'build:scripts'], PREFLIGHT_LIMITS.buildTimeoutMs) !== 0) {
-    return red('npm run build:scripts failed.');
+  if (bunRun('build:scripts', PREFLIGHT_LIMITS.buildTimeoutMs) !== 0) {
+    return red('bun run build:scripts failed.');
   }
   const probe = systemLocalGateProbe(process.cwd(), systemCommandRunner(process.env));
   const before = proveLocalGate(originSha, probe);
   if (before.kind === 'proven') {
     console.log(`preflight: the full gate already passed on this tree (${before.detail}); not running it again.`);
   } else {
-    console.log(`preflight: running the full gate (npm test) on ${originSha.slice(0, 8)}; about 7 minutes.`);
-    if (npmRun(['test'], PREFLIGHT_LIMITS.gateTimeoutMs) !== 0) {
+    console.log(`preflight: running the full gate (bun run test) on ${originSha.slice(0, 8)}; about 7 minutes.`);
+    if (bunRun('test', PREFLIGHT_LIMITS.gateTimeoutMs) !== 0) {
       return red('the full gate failed (above). Fix it on main with a regression test, push (the push runs the gate), and run this again.');
     }
   }
@@ -136,7 +133,7 @@ function main(): number {
     return red(`the gate passed but left no marker for this tree (${after.reason}); was a file changed while it ran?`);
   }
   console.log(`preflight: Check runs the Windows risk set on GitHub (${WINDOWS_RISK_SUITES.length} suites); the Candidate builds, signs, notarizes and starts the app on macOS, Windows and Linux.`);
-  console.log(`PREFLIGHT GREEN: ${after.detail}. Next: npm run release:ship -- --confirm`);
+  console.log(`PREFLIGHT GREEN: ${after.detail}. Next: bun run release:ship --confirm`);
   return 0;
 }
 

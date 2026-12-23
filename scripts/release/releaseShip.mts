@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 // The one release command:
 //
-//   npm run release:ship                 says where the release stands and the next step; writes nothing
-//   npm run release:ship -- --confirm    takes every next step until the version is live, or stops with why
+//   bun run release:ship                 says where the release stands and the next step; writes nothing
+//   bun run release:ship --confirm    takes every next step until the version is live, or stops with why
 //
 // It is a state machine over facts read from GitHub (never from this working tree), so it can be
 // stopped and started again at any point and always picks up where the release is:
 //
 //   no local full gate for origin/main  -> stop: the full suite runs locally, not on GitHub (localGate.mts);
-//                                           `npm run release:preflight` runs it, then this resumes.
+//                                           `bun run release:preflight` runs it, then this resumes.
 //   version on origin/main is released  -> bump: a GitHub commit `chore(release): version X.Y.Z` on
 //                                           top of origin/main (releaseBump.mts). The push starts
 //                                           check.yml and candidate.yml on that commit, in parallel.
@@ -87,7 +87,7 @@ export type ShipStep =
 
 const REAL_FAILURE =
   'Fix it on main as an ordinary commit with a regression test (AGENTS.md). The version stays the same, because no tag exists: ' +
-  'the candidate runs again on the new HEAD, and `npm run release:ship -- --confirm` picks up from there.';
+  'the candidate runs again on the new HEAD, and `bun run release:ship --confirm` picks up from there.';
 
 /** The single next step for these facts. Pure: every read happened before. */
 export function decideShip(facts: ShipFacts): ShipStep {
@@ -495,7 +495,7 @@ export async function ship(mode: ShipMode, dependencies: ShipDependencies): Prom
         }
         dependencies.print(`${stamp} next: bump ${step.previous} -> ${step.version} on ${step.baseSha.slice(0, 8)} (${plan.value.changes.map((change) => change.path).join(', ')})`);
         if (mode === 'look') {
-          dependencies.print('Nothing written. Run `npm run release:ship -- --confirm` to release.');
+          dependencies.print('Nothing written. Run `bun run release:ship --confirm` to release.');
           return 0;
         }
         const commit = writeRemoteBump(plan.value, dependencies.runner, dependencies.writer);
@@ -523,7 +523,7 @@ export async function ship(mode: ShipMode, dependencies: ShipDependencies): Prom
       case 'tag': {
         dependencies.print(`${stamp} next: tag v${step.version} on ${step.sha.slice(0, 8)} (Check and Candidate are green on this exact SHA)`);
         if (mode === 'look') {
-          dependencies.print('Nothing written. Run `npm run release:ship -- --confirm` to release.');
+          dependencies.print('Nothing written. Run `bun run release:ship --confirm` to release.');
           return 0;
         }
         const tagged = writeRemoteTag(step.version, step.sha, dependencies.writer);
@@ -580,7 +580,7 @@ export function parseShipArguments(argumentsList: readonly string[]): Result<Shi
   if (argumentsList.length === 1 && argumentsList[0] === '--confirm') {
     return ok('confirm');
   }
-  return fail('usage', 'usage: npm run release:ship [-- --confirm]');
+  return fail('usage', 'usage: bun run release:ship [--confirm]');
 }
 
 async function main(argumentsList: readonly string[]): Promise<number> {

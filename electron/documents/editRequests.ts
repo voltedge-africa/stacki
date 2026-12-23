@@ -10,7 +10,7 @@
 // markdownEdits.ts (step 10); its markup, and the operations the planner
 // places alike in both — removals, moves, copies — are drafted here.
 //
-// On the .astro printer boundary (eslint.config.mjs) because it prints new
+// On the .astro printer boundary (scripts/policy/lintConfig.mts) because it prints new
 // nodes, frontmatter, and the before/after witnesses used to place fallback
 // hunks on existing bytes. It
 // outlived the compat adapter at step 9 (tracker, Step 9): the renderer names
@@ -348,7 +348,7 @@ function contentDraft(
     return undefined;
   }
   // The content as the printer writes it, read between bare tags so no attribute can be mistaken for the end of one.
-  const bare = print({ ...next, props: {}, attrOrder: [] } as PageNode); // eslint-disable-line no-restricted-syntax -- the same node without its attributes: every field was validated when `next` was parsed.
+  const bare = print({ ...next, props: {}, attrOrder: [] } as PageNode); // eslint-disable-line stacki/no-restricted-syntax -- the same node without its attributes: every field was validated when `next` was parsed.
   const opening = `<${next.name}>`;
   const closing = bare.lastIndexOf(`</${next.name}>`);
   if (!bare.startsWith(opening) || closing < opening.length) {

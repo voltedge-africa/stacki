@@ -1,5 +1,5 @@
 // Writes the app UI kit's generated module (shared/properties/generated/appUiKitBundle.ts)
-// from the editor's components and CSS. `npm run build` runs it before the compiler. The kit is served to apps by both hosts, which cannot
+// from the editor's components and CSS. `bun run build` runs it before the compiler. The kit is served to apps by both hosts, which cannot
 // read the editor's stylesheets at run time (a packaged Desktop has no source
 // files; Studio's server has only the vendored shared code), so its CSS is
 // built here and imported. test/renderer/apps/appUiKit.test.js fails when the

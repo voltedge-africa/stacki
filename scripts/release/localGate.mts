@@ -25,7 +25,7 @@ export const LOCAL_GATE_LIMITS = {
 export type LocalGate = { readonly kind: 'proven'; readonly detail: string } | { readonly kind: 'missing'; readonly reason: string };
 
 export const PREFLIGHT_NEXT_STEP =
-  'Run `npm run release:preflight` on an up-to-date clone of main: it runs the full gate on exactly this tree (or finds its marker) and the Windows risk scan. Then run release:ship again.';
+  'Run `bun run release:preflight` on an up-to-date clone of main: it runs the full gate on exactly this tree (or finds its marker) and the Windows risk scan. Then run release:ship again.';
 
 export interface LocalGateProbe {
   // The marker line when this commit's tree passed the full gate here; undefined when it did not.
@@ -82,7 +82,7 @@ export function systemLocalGateProbe(root: string, runner: CommandRunner): Local
   };
   return {
     marker: (commit) => {
-      // dist/ is built by `npm test` and by release:preflight; without it there is no marker to read.
+      // dist/ is built by `bun run test` and by release:preflight; without it there is no marker to read.
       const result = spawnSync(process.execPath, [path.join(root, 'dist/scripts/gate/gateMarker.js'), 'check', commit], {
         cwd: root,
         encoding: 'utf8',

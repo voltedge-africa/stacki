@@ -1,12 +1,12 @@
 // What one gate run builds and checks, decided before anything runs.
 //
-// `npm test` with no suite named is the full gate CI runs: a clean output
+// `bun run test` with no suite named is the full gate CI runs: a clean output
 // tree, every build, every static check, every suite. Naming suites
-// (`npm test -- panelField`) asks a narrower question — do these suites pass
+// (`bun run test panelField`) asks a narrower question — do these suites pass
 // against the current sources? — so the run builds what the suites load and
-// nothing else. The static checks (tsc, ESLint, Prettier, the policy scan, the
+// nothing else. The static checks (tsc, lint, format, the policy scan, the
 // adapter ratchet) answer for the whole tree, not for a suite: the stop hook
-// and `npm run check:changed` run them on changed files, and the full gate and
+// and `bun run check:changed` run them on changed files, and the full gate and
 // CI run them on everything. Before this split, naming one suite still cost
 // every check over the whole repository (about three minutes) before the
 // suite started.
@@ -37,7 +37,7 @@ export interface GatePlan {
 
 const CHAIN_FULL: readonly BuildStage[] = ['build:contracts', 'build:electron', 'build:scripts', 'build:morph', 'build:preload', 'stage:runtime'];
 
-// `npm test` builds the scripts before the runner starts (package.json), and a
+// `bun run test` builds the scripts before the runner starts (package.json), and a
 // targeted run keeps the tree, so the scripts are already current.
 const CHAIN_TARGETED: readonly BuildStage[] = CHAIN_FULL.filter((stage) => stage !== 'build:scripts');
 
@@ -95,7 +95,7 @@ export function targetedNotice(plan: GatePlan): string {
   }
   const renderer = plan.beside.includes('build:web') ? '' : ', the renderer bundle';
   return (
-    `[gate] Named suites only: skipping the clean, tsc, ESLint, Prettier, the policy ` +
-    `scan, adapter-surface, test-timing${renderer}. \`npm test\` with no suite runs the full gate.`
+    `[gate] Named suites only: skipping the clean, tsc, lint, format, the policy ` +
+    `scan, adapter-surface, test-timing${renderer}. \`bun run test\` with no suite runs the full gate.`
   );
 }

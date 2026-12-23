@@ -1,7 +1,7 @@
 // Exiting the gate without losing its last words.
 //
 // `process.exit` ends the process at once, and when standard output is a pipe (every CI runner,
-// and `npm test | tee`), writes still queued in it are dropped. That is how Studio verify's real
+// and `bun run test | tee`), writes still queued in it are dropped. That is how Studio verify's real
 // error vanished from a Check log: the gate printed the check's output, then exited, and the log
 // ended before the output did. Every exit after a failure goes through here: it queues an empty
 // write behind everything already written to each stream and exits only when both have drained.

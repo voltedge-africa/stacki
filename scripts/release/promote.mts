@@ -203,7 +203,7 @@ export function runPromote(input: PromoteInput, runner: CommandRunner, reporter:
         '',
         proof.error.message,
         '',
-        'Nothing was uploaded and nothing is public. Fix the cause on main, let the candidate go green on the new HEAD, and run `npm run release:ship` again: it moves no tag and re-runs this on the same version when the tag already points at a green candidate.',
+        'Nothing was uploaded and nothing is public. Fix the cause on main, let the candidate go green on the new HEAD, and run `bun run release:ship` again: it moves no tag and re-runs this on the same version when the tag already points at a green candidate.',
       ].join('\n'),
     );
     return 1;

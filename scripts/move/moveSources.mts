@@ -20,7 +20,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { assert } from '../policy/assert.mts';
+import { runFormat } from '../policy/checks.mts';
 import { runChild } from '../policy/child.mts';
+import { batchFiles } from '../policy/formatTree.mts';
 import { POLICY_LIMITS } from '../policy/limits.mts';
 import {
   collectSpecifiers,
@@ -59,7 +61,7 @@ const HISTORICAL = new Set([
   '.ripwire_notes',
   'docs/editor-core-tracker.md',
   'docs/stacki-editor-core-plan.md',
-  'package-lock.json',
+  'bun.lock',
   MANIFEST,
 ]);
 // Files that hold repository paths as data — the tool, its test, and the
@@ -268,14 +270,15 @@ function applyMoves(root: string, moves: ReadonlyMap<string, string>): void {
   }
 }
 
-// Longer specifiers can push a line past 100 columns; Prettier rewraps it.
+// Longer specifiers can push a line past the print width; the formatter rewraps it.
 function formatFiles(root: string, files: readonly string[]): void {
   if (files.length === 0) {
     return;
   }
-  const prettier = path.join(root, 'node_modules', '.bin', 'prettier');
-  const formatted = runChild(prettier, ['--write', '--ignore-unknown', ...files], { cwd: root });
-  assert(formatted.status === 0, `prettier failed: ${formatted.stderr}`);
+  for (const batch of batchFiles(files)) {
+    const formatted = runFormat(root, batch, 'write');
+    assert(formatted.status === 0, `vp fmt failed: ${formatted.stderr}`);
+  }
 }
 
 function isClean(root: string): boolean {

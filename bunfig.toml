@@ -1,0 +1,4 @@
+# Hoisted, the flat layout npm wrote: electron-builder collects the packaged node_modules from it, and the build
+# config names packages by their top-level path (node_modules/node-pty, node_modules/typescript).
+[install]
+linker = "hoisted"

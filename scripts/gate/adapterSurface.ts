@@ -125,7 +125,7 @@ function receiverCounts(line: string, pattern: RegExp): number {
     const last = receiver.split(/\??\./).pop()?.replace(/\[.*$/, '') ?? '';
     // A receiver named for a DOM element (`inputElement.value = …`) is the
     // platform's node, not the page tree's: the same naming rule the lint
-    // exemption for in-place DOM writes uses (eslint.config.mjs).
+    // exemption for in-place DOM writes uses (scripts/policy/lintConfig.mts).
     if (DOM_ELEMENT_NAME.test(last)) {
       continue;
     }

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Human-readable view of the round-trip gate. This reports parser coverage;
-// `npm test` remains the pass/fail gate.
+// `bun run test` remains the pass/fail gate.
 
 import fs = require('node:fs');
 import path = require('node:path');

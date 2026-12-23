@@ -1,7 +1,7 @@
 // Fast feedback before launching development: use the same tools as CI,
 // including structural tests that do not need a build or an Electron window.
 import path from 'node:path';
-import { repositoryRoot, runEslint, runSourcePathCheck, runTypeCheck } from './checks.mts';
+import { repositoryRoot, runLint, runSourcePathCheck, runTypeCheck } from './checks.mts';
 import { runChild, type ChildResult } from './child.mts';
 import { checkStudio } from './studioChecks.mts';
 
@@ -15,9 +15,9 @@ const checks: readonly {
   ...(typesOnly
     ? []
     : [
-        { name: 'ESLint', run: () => runEslint(root, ['.']) },
+        { name: 'Lint', run: () => runLint(root, ['.']) },
         {
-          name: 'Prettier',
+          name: 'Format',
           run: () => runChild(process.execPath, [path.join(root, 'scripts/policy/formatTree.mts'), '--check'], { cwd: root }),
         },
         {

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The repository policy scan: the AGENTS.md rules that are properties of files
-// and of the repository rather than of syntax, so ESLint cannot hold them.
+// and of the repository rather than of syntax, so the linter cannot hold them.
 //
 //   node scripts/policy/scan.mts                 every tracked and new file
 //   node scripts/policy/scan.mts --files a b     just these files (hooks)
@@ -32,10 +32,10 @@ const SHELL_EXTENSIONS = new Set(['.bash', '.bat', '.cmd', '.fish', '.ps1', '.sh
 const SHELL_SHEBANG = /^#!.*\b(?:ba|z|fi|k|da)?sh\b/;
 // Byte-exact inputs: round-trip fixtures and corpora are tested as written.
 const EXEMPT_PREFIXES = ['test/fixtures/', 'test/corpus/', 'node_modules/', 'dist/', 'release/', 'studio/'];
-const EXEMPT_FILES = new Set(['package-lock.json']);
+const EXEMPT_FILES = new Set(['bun.lock']);
 const LOCKFILES = ['package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'bun.lock', 'bun.lockb'];
 // A suppression with no rule list switches every rule off, including the one
-// that asks for a reason, so ESLint cannot see it; the scan can. Spelled with
+// that asks for a reason, so the linter cannot see it; the scan can. Spelled with
 // a character class so this file does not match itself.
 const BLANKET_DISABLE = /(?:\/\/|\/\*)\s*eslint-disabl[e](?:-next-line|-line)?\s*(?:\*\/|--|$)/;
 // Spelled in two pieces so this file does not match itself.
@@ -279,7 +279,7 @@ export function repositoryViolations(root: string, files: readonly string[]): re
   const lockfiles = LOCKFILES.filter((name) => present.has(name));
   if (lockfiles.length !== 1) {
     const listed = lockfiles.join(', ');
-    const message = `Expected exactly one lockfile (package-lock.json); found: ${listed}.`;
+    const message = `Expected exactly one lockfile (bun.lock); found: ${listed}.`;
     found.push({ file: 'package.json', line: 1, rule: 'one-lockfile', message });
   }
   const packageText = fs.readFileSync(path.join(root, 'package.json'), 'utf8');

@@ -1,7 +1,7 @@
 // The OS-facing write primitives under the document actor's disk
 // (electron/documents/documentDisk.ts, plan §5.2 steps 7–8). Nothing else may import the
 // writing functions here: the actor is the only writer of a page, chunk or
-// stylesheet (plan §3.3), and eslint.config.mjs fences the names.
+// stylesheet (plan §3.3), and scripts/policy/lintConfig.mts fences the names.
 //
 // Why atomic: a plain writeFileSync truncates the target first, so a crash, a
 // full disk or a concurrent reader can observe a half-written page. Here the

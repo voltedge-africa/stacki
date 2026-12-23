@@ -17,7 +17,9 @@
 //
 // This file imports types only, so Studio's ESLint config can load the
 // vendored copy (studio/scripts/shared-source.json) without the rest of the
-// plugin.
+// plugin. There the type checker says what a constant is set from; Oxlint
+// gives a plugin no types, so the plugin's index hands the rule a reader of
+// the declarations instead (boundDeclarations.mts).
 
 import type { TSESLint, TSESTree } from '@typescript-eslint/utils';
 import type ts from 'typescript';
@@ -77,78 +79,88 @@ const MESSAGE =
   'characters it was given) and make large inputs fast. A limit the outside world imposes (a platform maximum, a ' +
   'third-party service, untrusted input) goes in test/helpers/userContentCapAllowlist.json with its reason.';
 
-export const noFixedUserContentCap: TSESLint.RuleModule<'fixedCap', [UserContentCapOptions]> = {
-  meta: {
-    type: 'problem',
-    docs: { description: 'No fixed count or size cap on user content (AGENTS.md rule 11).' },
-    messages: { fixedCap: MESSAGE },
-    schema: [
-      {
-        type: 'object',
-        properties: {
-          exceptions: {
-            type: 'array',
-            items: {
-              type: 'object',
-              properties: {
-                kind: { type: 'string', enum: ['outside-world', 'pending'] },
-                bound: { type: 'string' },
-                files: { type: 'array', items: { type: 'string' } },
-                reason: { type: 'string' },
+/** The source text of each expression a bound is set from, nearest first (boundDeclarations.mts). */
+export type BoundInitializers = (file: string, source: string, bound: string) => readonly string[];
+
+export const noFixedUserContentCap = fixedUserContentCapRule(() => []);
+
+export function fixedUserContentCapRule(initializersOf: BoundInitializers): TSESLint.RuleModule<'fixedCap', [UserContentCapOptions]> {
+  return {
+    meta: {
+      type: 'problem',
+      docs: { description: 'No fixed count or size cap on user content (AGENTS.md rule 11).' },
+      messages: { fixedCap: MESSAGE },
+      schema: [
+        {
+          type: 'object',
+          properties: {
+            exceptions: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  kind: { type: 'string', enum: ['outside-world', 'pending'] },
+                  bound: { type: 'string' },
+                  files: { type: 'array', items: { type: 'string' } },
+                  reason: { type: 'string' },
+                },
+                required: ['kind', 'bound', 'reason'],
+                additionalProperties: false,
               },
-              required: ['kind', 'bound', 'reason'],
-              additionalProperties: false,
             },
           },
+          required: ['exceptions'],
+          additionalProperties: false,
         },
-        required: ['exceptions'],
-        additionalProperties: false,
-      },
-    ],
-  },
-  defaultOptions: [{ exceptions: [] }],
-  create(context) {
-    const options = context.options[0];
-    const exceptions = options === undefined ? [] : options.exceptions;
-    const file = relativeFile(context.filename, context.cwd);
-    const services = context.sourceCode.parserServices;
+      ],
+    },
+    defaultOptions: [{ exceptions: [] }],
+    create(context) {
+      const options = context.options[0];
+      const exceptions = options === undefined ? [] : options.exceptions;
+      const file = relativeFile(context.filename, context.cwd);
+      const services = context.sourceCode.parserServices;
 
-    function check(condition: TSESTree.Expression): void {
-      for (const comparison of comparisonsIn(condition)) {
-        const bound = capBound(comparison);
-        if (bound === undefined) {
-          continue;
-        }
-        const text = context.sourceCode.getText(bound);
-        // `LIMITS.x + 1` is at a ceiling when `LIMITS.x` is.
-        const term = bound.type === 'BinaryExpression' && bound.left.type !== 'PrivateIdentifier' ? bound.left : bound;
-        if (isPlatformCeiling(term, context.sourceCode.getText(term), services)) {
-          continue;
-        }
-        if (allowed(exceptions, text, file)) {
-          continue;
-        }
-        context.report({ node: bound, messageId: 'fixedCap', data: { bound: text } });
-      }
-    }
-
-    return {
-      CallExpression(node) {
-        if (node.callee.type === 'Identifier' && node.callee.name === 'assert') {
-          const condition = node.arguments[0];
-          if (condition !== undefined && condition.type !== 'SpreadElement') {
-            check(condition);
+      function check(condition: TSESTree.Expression): void {
+        for (const comparison of comparisonsIn(condition)) {
+          const bound = capBound(comparison);
+          if (bound === undefined) {
+            continue;
           }
+          const text = context.sourceCode.getText(bound);
+          // `LIMITS.x + 1` is at a ceiling when `LIMITS.x` is.
+          const term = bound.type === 'BinaryExpression' && bound.left.type !== 'PrivateIdentifier' ? bound.left : bound;
+          if (isPlatformCeiling(term, context.sourceCode.getText(term), services)) {
+            continue;
+          }
+          if (allowed(exceptions, text, file)) {
+            continue;
+          }
+          if (initializersOf(context.filename, context.sourceCode.text, context.sourceCode.getText(term)).some(isCeilingText)) {
+            continue;
+          }
+          context.report({ node: bound, messageId: 'fixedCap', data: { bound: text } });
         }
-      },
-      IfStatement(node) {
-        if (exits(node.consequent)) {
-          check(node.test);
-        }
-      },
-    };
-  },
-};
+      }
+
+      return {
+        CallExpression(node) {
+          if (node.callee.type === 'Identifier' && node.callee.name === 'assert') {
+            const condition = node.arguments[0];
+            if (condition !== undefined && condition.type !== 'SpreadElement') {
+              check(condition);
+            }
+          }
+        },
+        IfStatement(node) {
+          if (exits(node.consequent)) {
+            check(node.test);
+          }
+        },
+      };
+    },
+  };
+}
 
 // The comparisons a guard's condition makes, through `!`, `&&`, `||` and parentheses.
 function comparisonsIn(condition: TSESTree.Expression): readonly TSESTree.BinaryExpression[] {

@@ -397,6 +397,7 @@ export class SelectorBuilder {
         return;
       }
       case 'tag': {
+        // eslint-disable-next-line typescript/no-unsafe-assignment, typescript/no-unsafe-call, typescript/no-unsafe-member-access -- `Tag.value` is a string to tsc; Oxlint's TypeScript 7 engine loses the default of its generic base (Namespace<Value = string>).
         this.current.tag = node.value.toLowerCase();
         this.typeCount += 1;
         break;

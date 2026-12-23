@@ -3,7 +3,7 @@
 
 import { spawn, type ChildProcess } from 'node:child_process';
 const RELAUNCH_CODE = 42;
-// Where `npm run dev:vite` serves the renderer (vite.config.mjs server.port);
+// Where `bun run dev:vite` serves the renderer (vite.config.mts server.port);
 // electron/main.ts loads from it whenever the variable is set.
 const DEV_SERVER_URL = 'http://localhost:5173';
 const argumentsList = process.argv.slice(2);

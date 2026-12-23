@@ -45,7 +45,7 @@ export const SOURCE_REPOSITORY = 'flowtricks/stacki';
 // per-platform verdict; test/scripts/release/releaseWorkflows.test.ts pins them against the file.
 export const CHECK_OPERATING_SYSTEMS = ['ubuntu-latest', 'macos-latest', 'windows-latest'] as const;
 
-// suite.yml splits each platform's suites into this many shards (`npm test -- --shard=k/n`), and
+// suite.yml splits each platform's suites into this many shards (`bun run test --shard=k/n`), and
 // one `test (<os>)` job per platform aggregates its shards (checkShards.mts).
 export const CHECK_SHARD_COUNT = 4;
 
@@ -53,7 +53,7 @@ export function shardJobName(os: string, shard: number): string {
   return `test shard (${os}, ${shard}/${CHECK_SHARD_COUNT})`;
 }
 
-// The desktop static checks (tsc, ESLint, Prettier, the policy scan, the adapter ratchet) run on
+// The desktop static checks (tsc, lint, format, the policy scan, the adapter ratchet) run on
 // Linux only: their verdict does not depend on the platform.
 export const STATIC_CHECK_OPERATING_SYSTEMS = ['ubuntu-latest'] as const;
 
@@ -66,7 +66,7 @@ export function staticJobsFor(os: string): readonly string[] {
   return STATIC_CHECK_OPERATING_SYSTEMS.some((candidate) => candidate === os) ? [staticJobName(os)] : [];
 }
 
-// Studio's verify runs as its own job per platform (`npm test -- --checks=studio`).
+// Studio's verify runs as its own job per platform (`bun run test --checks=studio`).
 export function studioJobName(os: string): string {
   return `test studio (${os})`;
 }

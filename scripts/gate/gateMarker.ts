@@ -1,7 +1,7 @@
 // The proof that a tree already passed the full gate, so the pre-push hook need not run the same
 // gate on the same tree again.
 //
-// After a full, unsharded `npm test` passes, runTests writes `.git/stacki-gate/<tree>.json`, where
+// After a full, unsharded `bun run test` passes, runTests writes `.git/stacki-gate/<tree>.json`, where
 // <tree> is the git tree hash of the working tree the gate built (tracked files plus untracked
 // files git does not ignore, exactly what the gate read). The hash is taken before the gate starts
 // and again after it ends, and the marker is written only when both agree: a file edited during

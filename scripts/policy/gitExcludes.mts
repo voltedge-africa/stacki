@@ -1,12 +1,12 @@
 // Files a contributor keeps in the checkout and tells git to ignore for this clone
 // only: `.git/info/exclude` (a local notes folder, say) and the global excludes file.
 // The policy scan and `check:changed` already list files through git, so they never see
-// these. ESLint and Prettier walk the folder instead, and neither reads these lists, so
+// these. Oxlint and Oxfmt walk the folder instead, and neither reads these lists, so
 // a notes folder with a stray `.ts` or `.json` failed the gate for a person who had done
 // nothing wrong (issue #78). This module is the one place that names those files, for
-// the ESLint config and for the Prettier runner (formatTree.mts).
+// the lint policy (lintConfig.mts).
 //
-// Only these two sources count, not `.gitignore`: ESLint and Prettier already treat the
+// Only these two sources count, not `.gitignore`: Oxlint and Oxfmt already treat the
 // repository's own ignore rules as they always did, so a clean checkout is checked
 // exactly as before.
 
@@ -38,10 +38,10 @@ export function localExcludedPaths(root: string): readonly string[] {
 }
 
 /**
- * ESLint `ignores` globs for those paths. ESLint resolves them against the config's folder,
+ * Oxlint `ignorePatterns` for those paths. Oxlint resolves them against the config's folder,
  * which is the repository root, so a path means what git meant by it.
  */
-export function eslintIgnoresFor(excluded: readonly string[]): readonly string[] {
+export function lintIgnoresFor(excluded: readonly string[]): readonly string[] {
   return excluded.map((entry) => {
     const escaped = entry.replace(/[\\*?[\]{}()!+@]/g, (character) => `\\${character}`);
     return escaped.endsWith('/') ? `${escaped}**` : escaped;

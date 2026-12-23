@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 // The gate: builds, static checks, then every test suite under test/.
 //
-//   npm test                         everything: the full gate CI runs
-//   npm test -- hoverCost electron/  suites by name, or every suite under a folder
-//   npm test -- --list               the suites, without running them
-//   npm test -- --jobs=4             at most four suites at once
-//   npm test -- --electron-jobs=2    at most two suites that open Electron windows at once
-//   npm test -- --shard=2/4          the full gate's builds and only shard 2 of 4's suites, no static
+//   bun run test                         everything: the full gate CI runs
+//   bun run test hoverCost electron/  suites by name, or every suite under a folder
+//   bun run test --list               the suites, without running them
+//   bun run test --jobs=4             at most four suites at once
+//   bun run test --electron-jobs=2    at most two suites that open Electron windows at once
+//   bun run test --shard=2/4          the full gate's builds and only shard 2 of 4's suites, no static
 //                                    checks (testShard.ts), for CI's matrix
-//   npm test -- --checks=all         the full gate's builds and static checks, no suites; CI runs
+//   bun run test --checks=all         the full gate's builds and static checks, no suites; CI runs
 //                --checks=desktop    every check but Studio's verify, and --checks=studio that alone:
 //                --checks=studio     with the shards, exactly the full gate
-//   npm test -- --tier=nightly       the full gate's builds and only the nightly tier's suites (the
+//   bun run test --tier=nightly       the full gate's builds and only the nightly tier's suites (the
 //                                    endurance soaks, testSuites.ts), no static checks: nightly.yml and
 //                                    every release candidate run it. The full gate and the shards leave
 //                                    those suites out; naming one still runs it.
@@ -21,30 +21,22 @@
 //
 // Naming suites builds what they load over the existing tree and skips the
 // clean and the whole-tree static checks (gatePlan.ts says why); the stop hook
-// and `npm run check:changed` check changed files.
+// and `bun run check:changed` check changed files.
 //
 // Suites are found by name (testDiscovery.ts); the few that need a different
 // runner, Node flags, the renderer bundle or to run alone say so in
-// testSuites.ts. Each runs as a direct spawn with an argument list, never a
-// shell line.
+// testSuites.ts. Vitest runs them (testConfig.mts): each in a process of its
+// own, whether it is Vitest tests or a program that exits with a code.
 
+import { spawn } from 'node:child_process';
 import fs = require('node:fs');
 import os = require('node:os');
 import path = require('node:path');
 import { gatePlanFor, targetedNotice, type BuildStage, type ChecksPart } from './gatePlan';
-import {
-  parseElectronJobs,
-  parseJobs,
-  POOL_LIMITS,
-  runTestCommand,
-  runTestPool,
-  stopTestPool,
-  withDockPreload,
-  type TestCommand,
-  type TestOutcome,
-} from './testPool';
+import { parseElectronJobs, parseJobs, POOL_LIMITS, runTestCommand, runTestPool, stopTestPool, type TestCommand, type TestOutcome } from './testPool';
 import { repositoryRoot } from '../lib/repoRoot';
-import { discoverTestFiles, selectSuites, startsElectron, suitesFor, suitesInTier, type Suite } from './testDiscovery';
+import { discoverTestFiles, selectSuites, suitesFor, suitesInTier } from './testDiscovery';
+import { outcomesFor, readOutcomes, TEST_RUN_FOLDER, writeSelection, type SuiteOutcome } from './testRun';
 import { flushAndExit } from './flushExit';
 import { judgeQuarantine } from './quarantine';
 import { gateVersion, markerFolder, workingTreeHash, writeMarker } from './gateMarker';
@@ -111,7 +103,7 @@ const matched = queries.length > 0 ? selectSuites(allSuites, queries) : { select
 const unmatched = matched.unmatched;
 const selected = shard === undefined ? matched.selected : suitesInShard(matched.selected, shard);
 if (selected.length === 0 || unmatched.length > 0) {
-  console.error(`No test suite matches: ${unmatched.join(', ')} (npm test -- --list)`);
+  console.error(`No test suite matches: ${unmatched.join(', ')} (bun run test --list)`);
   process.exit(1);
 }
 if (flags.includes('--list')) {
@@ -142,12 +134,7 @@ const environment = {
   PATH: `${path.join(root, 'node_modules', '.bin')}${path.delimiter}${pathValue}`,
 };
 const node = process.execPath;
-// Test commands, and the Electron probes they start, run without a Dock icon (hideDockPreload.js
-// says how). The static checks and builds keep the plain environment: nothing there opens a window.
-const testEnvironment = {
-  ...environment,
-  NODE_OPTIONS: withDockPreload(process.env['NODE_OPTIONS'], path.join(root, 'test', 'helpers', 'hideDockPreload.js')),
-};
+const vitePlus = path.join(root, 'node_modules', 'vite-plus', 'bin', 'vp');
 const typeScript = path.join(root, 'node_modules', 'typescript', 'bin', 'tsc');
 const plan = gatePlanFor(
   shard !== undefined
@@ -174,7 +161,7 @@ const buildArguments: Readonly<Record<BuildStage, readonly string[]>> = {
   'build:morph': [typeScript, '-p', path.join('electron', 'tsconfig.morph.json'), '--noEmit'],
   'build:preload': [typeScript, '-p', path.join('electron', 'tsconfig.preload.json'), '--noEmit'],
   'stage:runtime': [path.join(root, 'dist/scripts/build/stageRuntime.js')],
-  'build:web': [path.join(root, 'node_modules', 'vite', 'bin', 'vite.js'), 'build'],
+  'build:web': [vitePlus, 'build'],
 };
 // A targeted run keeps the tree, so its TypeScript emits are incremental. The
 // build info lives inside dist/, beside the outputs it describes: anything
@@ -213,10 +200,6 @@ const buildCommand = (stage: BuildStage): TestCommand => {
 // shares check:changed's file (scripts/policy/checks.mts): one program, one
 // cache, so each warms the other.
 const typeCheckCache = path.join(root, 'node_modules', '.cache', 'tsc');
-// Prettier formats each file alone, so a file whose content and options are
-// unchanged keeps its verdict. Only the content strategy is safe here: a
-// checkout rewrites modification times without changing a byte.
-const prettierCache = path.join(root, 'node_modules', '.cache', 'prettier', 'gate.json');
 // The checks only read what the builds produced, so they run side by side.
 const staticChecks: readonly TestCommand[] = [
   {
@@ -248,11 +231,9 @@ const staticChecks: readonly TestCommand[] = [
     rssBytesMax: POOL_LIMITS.staticCheckRssBytesMax,
   },
   {
-    name: 'eslint',
+    name: 'lint',
     command: node,
-    // Type-aware lint of the whole tree passed Node's default heap (about 2 GB) on
-    // GitHub's macOS runner in 1.1.0; 6 GB leaves room on every runner, which has 7 GB or more.
-    argumentsList: ['--max-old-space-size=6144', path.join(root, 'node_modules', 'eslint', 'bin', 'eslint.js'), '--max-warnings', '0', '.'],
+    argumentsList: [vitePlus, 'lint', '--deny-warnings'],
     rssBytesMax: POOL_LIMITS.staticCheckRssBytesMax,
   },
   {
@@ -263,20 +244,10 @@ const staticChecks: readonly TestCommand[] = [
     argumentsList: [path.join(root, 'scripts/policy/scan.mts')],
   },
   {
-    name: 'prettier',
+    name: 'format',
     command: node,
     // formatTree.mts names the files through git, so a local exclude list is honoured (issue #78).
-    argumentsList: [
-      path.join(root, 'scripts', 'policy', 'formatTree.mts'),
-      '--check',
-      '--cache',
-      '--cache-strategy',
-      'content',
-      '--cache-location',
-      prettierCache,
-      '--log-level',
-      'warn',
-    ],
+    argumentsList: [path.join(root, 'scripts', 'policy', 'formatTree.mts'), '--check'],
   },
   {
     name: 'adapter-surface',
@@ -311,41 +282,13 @@ function checksFor(part: ChecksPart | undefined): readonly TestCommand[] {
   }
 }
 
-// Two phases: the shared pool, then the suites that run alone (they measure
-// timing or drive a real window) one at a time with nothing else running.
-// The Electron binary's path is what the electron package exports.
-const electronInput: unknown = require('electron');
-const electronBinary = typeof electronInput === 'string' ? electronInput : 'electron';
-const toCommand = (suite: Suite): TestCommand => {
-  const kind = startsElectron(root, suite) ? 'electron' : undefined;
-  if (suite.options.runner === 'electron') {
-    return { name: suite.name, command: electronBinary, argumentsList: [suite.file], kind: 'electron' };
-  }
-  const nodeArguments = suite.options.nodeArguments ?? [];
-  const command = { name: suite.name, command: node, argumentsList: [...nodeArguments, suite.file] };
-  return kind === undefined ? command : { ...command, kind };
-};
-const phases: readonly (readonly TestCommand[])[] = [
-  selected.filter((suite) => suite.options.phase !== 'alone').map(toCommand),
-  selected.filter((suite) => suite.options.phase === 'alone').map(toCommand),
-];
 const names = selected.map((suite) => suite.name);
 process.on('SIGINT', () => {
+  // Vitest is in this process's group, so the terminal has already told it to stop.
   stopTestPool();
   process.exit(130);
 });
 let testsStartedMs = Date.now();
-let finished = 0;
-const report = (outcome: TestOutcome): void => {
-  finished += 1;
-  const seconds = (outcome.durationMs / 1000).toFixed(1);
-  const verdict = outcome.passed ? 'ok  ' : 'FAIL';
-  console.log(`[${finished}/${names.length}] ${verdict} ${outcome.name} (${seconds}s)`);
-  if (!outcome.passed) {
-    failed.push(outcome.name);
-    console.log(outcome.output);
-  }
-};
 // Every check's output is shown (lint warnings included); any failure stops the
 // gate before the tests, as a failed build does.
 async function runStaticChecks(): Promise<void> {
@@ -412,7 +355,7 @@ async function runBuilds(): Promise<void> {
   }
 }
 
-async function runPhases(): Promise<readonly TestOutcome[]> {
+async function runGate(): Promise<readonly SuiteOutcome[]> {
   const buildsStartedMs = Date.now();
   await runBuilds();
   console.log(`\n[gate] builds done in ${((Date.now() - buildsStartedMs) / 1000).toFixed(1)}s`);
@@ -428,19 +371,45 @@ async function runPhases(): Promise<readonly TestOutcome[]> {
   testsStartedMs = Date.now();
   if (queries.length === 0 && !nightly) {
     const left = allSuites.length - tierSuites.length;
-    console.log(`\n[gate] ${left} nightly suites run in their own tier (npm test -- --tier=nightly): nightly and on every release candidate.`);
+    console.log(`\n[gate] ${left} nightly suites run in their own tier (bun run test --tier=nightly): nightly and on every release candidate.`);
   }
   console.log(`\n[gate] ${names.length} test suites, ${jobs} at a time, ${electronJobs} of them with Electron windows`);
-  const outcomes: TestOutcome[] = [];
-  for (const [index, phase] of phases.entries()) {
-    const phaseJobs = index === 0 ? jobs : 1;
-    const options = { cwd: root, environment: testEnvironment, jobs: phaseJobs, electronJobs: Math.min(electronJobs, phaseJobs) };
-    outcomes.push(...(await runTestPool(phase, options, report)));
-  }
+  const outcomes = await runSuites();
+  failed.push(...outcomes.filter((outcome) => !outcome.passed).map((outcome) => outcome.name));
   return outcomes;
 }
 
-function summarize(outcomes: readonly TestOutcome[]): void {
+// The suites run in one Vitest run, which holds the machine's limits: the shared pool, then the suites
+// that open windows, then the ones that must run alone (testConfig.mts). It prints each suite's line as
+// it finishes (gateReporter.mts), and says how each ended in a file (testRun.ts).
+async function runSuites(): Promise<readonly SuiteOutcome[]> {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-test-run-'));
+  try {
+    writeSelection(
+      folder,
+      selected.map((suite) => suite.file),
+    );
+    const vitest = spawn(node, [vitePlus, 'test', 'run'], {
+      cwd: root,
+      env: { ...environment, [TEST_RUN_FOLDER]: folder, STACKI_TEST_JOBS: String(jobs), STACKI_TEST_ELECTRON_JOBS: String(electronJobs) },
+      stdio: ['ignore', 'inherit', 'inherit'],
+    });
+    const code = await new Promise<number | string>((resolve, reject) => {
+      vitest.once('error', reject);
+      vitest.once('close', (exitCode, signal) => resolve(exitCode ?? signal ?? 'unknown'));
+    });
+    const outcomes = outcomesFor(names, readOutcomes(folder));
+    // Vitest can fail for a reason no suite carries (its config, a global setup): that is a failed run too.
+    if (code !== 0 && outcomes.every((outcome) => outcome.passed)) {
+      throw new Error(`Vitest ended with code ${code}, though every suite passed; its message is above.`);
+    }
+    return outcomes;
+  } finally {
+    fs.rmSync(folder, { recursive: true, force: true });
+  }
+}
+
+function summarize(outcomes: readonly SuiteOutcome[]): void {
   if (checksOnly) {
     // A failed check already exited non-zero (runStaticChecks); there are no suites to count.
     process.exitCode = 0;
@@ -487,7 +456,7 @@ function recordPass(): void {
   console.log(`\n[gate] Marker written for tree ${treeHashAtStart.slice(0, 12)}: pushing this exact tree skips the pre-push gate.`);
 }
 
-runPhases().then(summarize, async (error: unknown) => {
+runGate().then(summarize, async (error: unknown) => {
   console.error(error);
   await flushAndExit(1);
 });

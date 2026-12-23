@@ -57,6 +57,9 @@ const DIRECTORY = ${JSON.stringify(directory)};
 const STAGE = ${JSON.stringify(STAGE)};
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html' };
 app.on('window-all-closed', () => {});
+// Colors are captured as the page wrote them. A capture is otherwise converted to the display's own profile: on one desktop monitor
+// the outline's 0,153,255 came back as 63,153,255, and no pixel matched.
+app.commandLine.appendSwitch('force-color-profile', 'srgb');
 const { FRAMES_DRAWN_EXPRESSION, pollUntil } = require(${JSON.stringify(repoPath('test/helpers/waitFor.js'))});
 // Pixels of an image within one channel step of the color, counted over the whole bitmap (BGRA).
 function count(image, [red, green, blue]) {
@@ -102,14 +105,7 @@ app.whenReady().then(async () => {
         const tag = document.querySelector('.node-outline-tag');
         return { outline: outline ? rgb(getComputedStyle(outline).outlineColor) : undefined, tag: tag ? rgb(getComputedStyle(tag).backgroundColor) : undefined };
       })()\`);
-      // A capture takes the last frame the compositor holds, and on a loaded machine that can still be one from before the outline:
-      // taken again, a bounded number of times, until what the page holds is in it. An outline that never comes is counted as none.
-      const { value: stage } = await pollUntil({
-        what: 'the ' + scenario + ' scenario in the capture',
-        read: () => capturePageRetrying(win.webContents, STAGE),
-        until: (image) => (!colors.outline || count(image, colors.outline) > 0) && (!colors.tag || count(image, colors.tag) > 0),
-        pollCountMax: 40,
-      });
+      const stage = await capturePageRetrying(win.webContents, STAGE);
       const whole = await capturePageRetrying(win.webContents);
       const size = stage.getSize();
       const result = { size, colors, magentaInStage: countMagenta(stage), magentaInWindow: countMagenta(whole) };

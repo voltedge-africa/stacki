@@ -1,6 +1,6 @@
 name: Release
 
-# Promotion only. A vX.Y.Z tag is created (by `npm run release:ship`) only when
+# Promotion only. A vX.Y.Z tag is created (by `bun run release:ship`) only when
 # check.yml and candidate.yml are both green on its exact commit; this
 # workflow then publishes the files candidate.yml already built, signed,
 # notarized and smoke-tested for that commit. Check is the release gate (static

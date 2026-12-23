@@ -1,6 +1,6 @@
 name: Full suite
 
-# The whole gate (`npm test`) on every platform the app ships on. Since 1.4.25 it no longer runs on
+# The whole gate (`bun run test`) on every platform the app ships on. Since 1.4.25 it no longer runs on
 # every push and it never blocks a release: the same gate runs locally in the pre-push hook
 # (scripts/gate/gateMarker.ts), release:ship refuses a commit whose tree has no local gate marker,
 # and check.yml keeps the fast release gate (static checks and the Windows risk set). Why: in the
@@ -35,19 +35,19 @@ env:
 jobs:
   # The full gate on every platform the app ships on, split so no job carries
   # more than about a quarter of it. One Linux job runs the builds and the
-  # desktop static checks (`--checks=desktop`: tsc, ESLint, Prettier, the
+  # desktop static checks (`--checks=desktop`: tsc, lint, format, the
   # policy scan, the adapter ratchet; platform-independent verdicts). Per
   # platform, one job runs Studio's verify alone (`--checks=studio`, the long
   # one), and four shards run the builds and their share of the suites (a
   # stable hash of each suite's path, scripts/gate/testShard.ts). Together they
-  # run exactly `npm test` on Linux and every build and suite everywhere.
+  # run exactly `bun run test` on Linux and every build and suite everywhere.
   # Linux has no display, so the Electron probes run under a virtual one.
   static:
     name: test static (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
-        # Linux only: tsc, ESLint, Prettier and the policy scan give the same verdict on every
+        # Linux only: tsc, lint, format and the policy scan give the same verdict on every
         # platform, and the shards below still build and test on all three
         # (scripts/release/releaseStatus.mts, STATIC_CHECK_OPERATING_SYSTEMS).
         os: [ubuntu-latest]
@@ -58,16 +58,20 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+          cache-dependency-path: studio/package-lock.json
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
       - run: npm --prefix studio ci
       - if: runner.os == 'Linux'
         run: |
           sudo chown root:root node_modules/electron/dist/chrome-sandbox
           sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
       - if: runner.os == 'Linux'
-        run: xvfb-run --auto-servernum npm test -- --checks=desktop
+        run: xvfb-run --auto-servernum bun run test --checks=desktop
       - if: runner.os != 'Linux'
-        run: npm test -- --checks=desktop
+        run: bun run test --checks=desktop
 
   studio:
     name: test studio (${{ matrix.os }})
@@ -84,7 +88,11 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+          cache-dependency-path: studio/package-lock.json
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
       - run: npm --prefix studio ci
       # The fixture site the bake tests build, installed here and not inside a test batch: the
       # verify runs its suites in batches of 20 under a 300 s child limit, and on Windows a batch
@@ -95,9 +103,9 @@ jobs:
           sudo chown root:root node_modules/electron/dist/chrome-sandbox
           sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
       - if: runner.os == 'Linux'
-        run: xvfb-run --auto-servernum npm test -- --checks=studio
+        run: xvfb-run --auto-servernum bun run test --checks=studio
       - if: runner.os != 'Linux'
-        run: npm test -- --checks=studio
+        run: bun run test --checks=studio
 
   shard:
     name: test shard (${{ matrix.os }}, ${{ matrix.shard }}/4)
@@ -113,18 +121,22 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+          cache-dependency-path: studio/package-lock.json
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
       - run: npm --prefix studio ci
       # Electron's Linux browser probes require Chromium's setuid sandbox
-      # helper to be owned by root; npm installs it with ordinary file modes.
+      # helper to be owned by root; the install writes it with ordinary file modes.
       - if: runner.os == 'Linux'
         run: |
           sudo chown root:root node_modules/electron/dist/chrome-sandbox
           sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
       - if: runner.os == 'Linux'
-        run: xvfb-run --auto-servernum npm test -- --shard=${{ matrix.shard }}/4
+        run: xvfb-run --auto-servernum bun run test --shard=${{ matrix.shard }}/4
       - if: runner.os != 'Linux'
-        run: npm test -- --shard=${{ matrix.shard }}/4
+        run: bun run test --shard=${{ matrix.shard }}/4
 
   # One job per platform (`test (<os>)`). It passes only when its
   # platform's two checks jobs and all four shards passed in this run

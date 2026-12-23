@@ -91,7 +91,10 @@ jobs:
         with:
           node-version-file: .nvmrc
       # verifyRelease parses YAML with the `yaml` package; the install scripts build the app, which this needs not.
-      - run: npm ci --ignore-scripts
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile --ignore-scripts
       - run: node --experimental-strip-types scripts/release/verifyRelease.mts "$VERSION" --only=npm --wait-minutes=30
         env:
           GH_TOKEN: ${{ github.token }}
@@ -131,7 +134,10 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version-file: .nvmrc
-      - run: npm ci --ignore-scripts
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile --ignore-scripts
       - run: node --experimental-strip-types scripts/release/verifyRelease.mts "$VERSION" --only="$GROUPS" --wait-minutes=10
         env:
           GH_TOKEN: ${{ github.token }}

@@ -6,10 +6,8 @@
 /AGENTS.md @flowtricks
 /CLAUDE.md @flowtricks
 /docs/enforcement.md @flowtricks
-/eslint.config.mjs @flowtricks
+/vite.config.mts @flowtricks
 /studio/eslint.config.ts @flowtricks
-/.prettierrc.json @flowtricks
-/.prettierignore @flowtricks
 tsconfig*.json @flowtricks
 /shared/**/limits.ts @flowtricks
 /package.json @flowtricks

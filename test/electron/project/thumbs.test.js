@@ -170,7 +170,12 @@ app.whenReady().then(async () => {
   check('installing a package does not', thumbs.isStale(userData, projectDirectory) === false);
 
   // --- a project that cannot be rendered -----------------------------------
-  const dead = await thumbs.capture(userData, projectDirectory, 'http://127.0.0.1:45999/');
+  // A port just let go: a fixed one can be in use, since the system hands them out to whatever else is running.
+  const closed = http.createServer();
+  await new Promise((resolve) => closed.listen(0, '127.0.0.1', resolve));
+  const deadPort = closed.address().port;
+  await new Promise((resolve) => closed.close(resolve));
+  const dead = await thumbs.capture(userData, projectDirectory, `http://127.0.0.1:${deadPort}/`);
   check('an unreachable site fails quietly', dead.ok === false && typeof dead.error === 'string');
   check('and keeps the picture it had', fs.existsSync(file));
 

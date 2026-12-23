@@ -119,7 +119,8 @@ function openCodeHost(options: { readonly installed?: boolean } = {}) {
     },
     snapshots: { snapshot: async () => undefined, changes: async () => [], blob: async () => undefined },
     environment: () => ({
-      PATH: `${bin}${path.delimiter}${process.env['PATH'] ?? ''}`,
+      // Only the test's own CLIs: a machine with the real ones installed would find those too.
+      PATH: bin,
       HOME: os.homedir(),
       ELECTRON_RUN_AS_NODE: '1',
       TOOL_TOKEN: 'secret-value',

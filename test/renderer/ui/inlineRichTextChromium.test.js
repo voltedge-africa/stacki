@@ -19,6 +19,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { buildSync } = require('esbuild');
+const { LAYOUT_FONT_READY_EXPRESSION, layoutFontRules } = require('../../helpers/layoutFont.js');
 const { repoPath } = require('../../helpers/sources.js');
 
 const BUBBLE_TOOLS = ['Bold', 'Italic', 'Link', 'Underline', 'Strikethrough', 'Inline code', 'Superscript', 'Subscript', 'Clear formatting'];
@@ -206,7 +207,8 @@ window.steps = {
 `;
 
 const HOST =
-  '<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/harness.css"><style>html,body{margin:0;background:#191919}</style></head>' +
+  '<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/harness.css"><style>html,body{margin:0;background:#191919}' +
+  `${layoutFontRules()}</style></head>` +
   '<body><div id="host"></div><script src="/harness.js"></script><script src="/steps.js"></script></body></html>';
 
 const PROBE = (directory) => `
@@ -246,6 +248,7 @@ app.whenReady().then(async () => {
     };
     const shot = async (name, rect) => fs.writeFileSync(path.join(DIRECTORY, name), (await capturePageRetrying(win.webContents, rect)).toPNG());
     await host('window.mount()');
+    await host(${JSON.stringify(LAYOUT_FONT_READY_EXPRESSION)});
     await host('window.until(() => document.querySelector("#field-title .inline-html-content")?.textContent.length > 0)');
     await settle();
     output.inline = await host('window.steps.inline()');

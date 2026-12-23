@@ -10,6 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 const { buildSync } = require('esbuild');
+const { LAYOUT_FONT_READY_EXPRESSION, layoutFontRules } = require('../../helpers/layoutFont.js');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
 
 const failures = [];
@@ -93,6 +94,7 @@ app.whenReady().then(async () => {
   const win = new BrowserWindow({ show: false, width: 1100, height: 1000 });
   await win.loadFile(path.join(__dirname, 'index.html'));
   const js = (code) => win.webContents.executeJavaScript(code);
+  await js(${JSON.stringify(LAYOUT_FONT_READY_EXPRESSION)});
   await waitFor({ what: 'the usage lines drawn', read: () => js("document.querySelectorAll('.breakpoints-usage-toggle').length >= 4"), until: (drawn) => drawn });
   await pollUntil({ what: 'the opening motion over', read: () => js(MOTION_SETTLED_EXPRESSION), until: (settled) => settled });
   const results = {};
@@ -241,7 +243,7 @@ app.whenReady().then(async () => {
   fs.writeFileSync(path.join(directory, 'app.css'), SHEETS.map((file) => fs.readFileSync(path.join(ROOT, file), 'utf8')).join('\n'));
   fs.writeFileSync(
     path.join(directory, 'index.html'),
-    '<!doctype html><meta charset=utf-8><link rel="stylesheet" href="app.css"><style>body{margin:0;background:#0d0d0d}*,*::before,*::after{transition:none!important}.app-settings{margin:auto}</style><script defer src="entry.js"></script>',
+    `<!doctype html><meta charset=utf-8><link rel="stylesheet" href="app.css"><style>body{margin:0;background:#0d0d0d}*,*::before,*::after{transition:none!important}${layoutFontRules()}.app-settings{margin:auto}</style><script defer src="entry.js"></script>`,
   );
   fs.writeFileSync(path.join(directory, 'probe.js'), PROBE);
   const { spawnSync } = require('child_process');

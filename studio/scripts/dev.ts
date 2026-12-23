@@ -6,10 +6,13 @@ import { promisify } from 'node:util';
 import path from 'node:path';
 import { writeStudioConfig, exists } from './workspace';
 import { copyProject } from './copyProject';
+import { parseLocalAccess } from '../src/server/localAccess';
 import { prepareStudioLocal } from '../vendor/stacki/electron/previewServer/studioLocalMove';
 import { withStudioTelemetryDisabled } from '../vendor/stacki/shared/properties/studioTelemetry';
 
 export async function startDraft(packageRoot: string, source: string, port: number) {
+  // Read first: a wrong setting stops here, before a draft is made.
+  const access = parseLocalAccess(process.env);
   const requested = path.resolve(process.env['STUDIO_WORKSPACE'] ?? '.studio/workspace');
   await mkdir(requested, { recursive: true });
   const workspace = await realpath(requested);
@@ -47,8 +50,9 @@ export async function startDraft(packageRoot: string, source: string, port: numb
   }
   await restoreCmsDeletions(workspace);
   await restoreAssetState(workspace);
-  await writeStudioConfig(workspace, packageRoot, port);
-  console.log(`Draft workspace: ${workspace}\nStudio: http://localhost:${port}/studio`);
+  await writeStudioConfig(workspace, packageRoot, port, access.origins);
+  const addresses = [`http://localhost:${port}`, ...access.origins].map((origin) => `Studio: ${origin}/studio`);
+  console.log([`Draft workspace: ${workspace}`, ...addresses].join('\n'));
   await run(
     process.execPath,
     [
@@ -59,7 +63,7 @@ export async function startDraft(packageRoot: string, source: string, port: numb
       '--port',
       String(port),
       '--host',
-      '127.0.0.1',
+      access.host,
       // Keep terminal-owned previews in the foreground even in an agent environment.
       ...(process.argv.includes('--background') ? ['--background'] : ['--ignore-lock']),
     ],

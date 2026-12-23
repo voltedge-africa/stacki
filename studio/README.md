@@ -68,6 +68,22 @@ To open another existing Astro project after building:
 STUDIO_WORKSPACE=.studio/my-site node dist/cli.mjs dev /absolute/path/to/site
 ```
 
+To reach a local Studio from your other devices over [Tailscale](https://tailscale.com),
+name the addresses you will open it by, then let Tailscale serve it over HTTPS:
+
+```sh
+STUDIO_HOST=0.0.0.0 \
+STUDIO_ALLOWED_ORIGINS=https://machine.example.ts.net,http://machine.example.ts.net:4350 \
+  node dist/cli.mjs dev /absolute/path/to/site
+tailscale serve --bg --https=443 http://127.0.0.1:4350
+```
+
+`STUDIO_HOST` is `127.0.0.1` (the default) or `0.0.0.0`; HTTPS through Tailscale works with
+either. A local Studio has no sign-in, and its editors can change code that this machine runs.
+It therefore drops every connection that is not from this machine or your tailnet, and answers
+only at the addresses you name. Everyone your tailnet lets reach the machine can edit; limit
+them with Tailscale's access controls. Do not publish it with `tailscale funnel`.
+
 The runner supports `astro.config.ts`, `.mts`, `.cts`, `.js`, `.mjs`, or `.cjs`, and projects without a config. The project should use npm and have a lockfile; the runner reuses installed dependencies when available. Tested with Astro 7.3.8. Other major versions and package managers are not yet certified.
 
 ## Available in this implementation

@@ -81,6 +81,7 @@ if (command === 'check-project') {
     '  astro-studio update <project> <exact-version-or-release.json> --replace-customizations',
     '',
     'PORT overrides 4350. STUDIO_WORKSPACE selects the draft workspace.',
+    'STUDIO_HOST=0.0.0.0 and STUDIO_ALLOWED_ORIGINS open Studio to your tailnet (see README.md).',
   ].join('\n');
   if (command === undefined || command === 'help' || command === '--help' || command === '-h') {
     console.log(help);

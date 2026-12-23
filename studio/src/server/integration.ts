@@ -31,6 +31,7 @@ import { prepareStudioLocal } from '../../vendor/stacki/electron/previewServer/s
 import { STUDIO_STATE_DIRECTORY } from '../../vendor/stacki/shared/properties/studioLocal';
 import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { Socket } from 'node:net';
 import { markSourceFile, sectionGuardPlugin } from '../../vendor/stacki/electron/previewServer/previewMarkers';
 import { componentPreviewPlugin, previewSupportFiles, renderComponentPreviewPage } from '../../vendor/stacki/electron/previewServer/componentPreview';
 import { CANVAS_ROUTE_FILE, CANVAS_ROUTE_PATTERN } from '../../vendor/stacki/electron/previewServer/canvasRoute';
@@ -48,6 +49,7 @@ import { fileStamps, parseFileStampRequest } from '../features/apps/pageFileStam
 import { saveAsset } from '../features/storage/assetStorage';
 import { interceptBrowserReloads } from '../features/preview/browserReloads';
 import { slashRedirect } from './pageNavigation';
+import { localRequestAllowed, requestOrigin, trustedPeer } from './localAccess';
 import { assertRouteAllowed, connectionRole, requestRole, RoleRefusal, routeRule } from '../features/roles/serverAccess';
 import type { RoleView } from '../../vendor/stacki/shared/properties/projectRoles';
 import { assertEditorRequest, routeReadsBody } from '../features/roles/editorRoutes';
@@ -58,6 +60,8 @@ interface Options {
   readonly root: string;
   readonly assets: string;
   readonly port: number;
+  /** Addresses besides localhost that a Studio on this machine answers at (localAccess.ts). */
+  readonly origins?: readonly string[];
   readonly editing?: 'source' | 'draft';
 }
 interface PreviewOptions extends Options {
@@ -225,13 +229,7 @@ function authorized(request: IncomingMessage, options: Options) {
   if (token) {
     return request.headers['x-studio-token'] === token;
   }
-  const host = request.headers.host;
-  const allowed = [`localhost:${options.port}`, `127.0.0.1:${options.port}`, `[::1]:${options.port}`];
-  if (!host || !allowed.includes(host)) {
-    return false;
-  }
-  const origin = request.headers.origin;
-  return !origin || origin === `http://${host}`;
+  return localRequestAllowed(request, options.port, options.origins ?? []);
 }
 async function handleRequest(
   request: IncomingMessage,
@@ -284,7 +282,7 @@ async function handleRequestInWorkspace(
     return;
   }
   if (url.pathname === '/studio/api/preview-url' && request.method === 'GET') {
-    sendPreviewURL(request, response, url);
+    sendPreviewURL(request, response, url, options);
     return;
   }
   if (url.pathname === '/studio/api/assets' && request.method === 'POST') {
@@ -444,6 +442,7 @@ function configureStudioServer(
   features: ReturnType<typeof featureRoutes>,
   rooms: ReturnType<typeof createRooms>,
 ) {
+  refuseStrangers(server);
   const render = configureRenderPush(server, options.port, options.root);
   // Vite owns source invalidation. Rendering immediately after a room write
   // races its watcher and renders the same edit again when HMR finishes.
@@ -477,6 +476,19 @@ function configureStudioServer(
       .catch(() => socket.destroy());
   });
   configureProjectWatching(server, options.root, rooms);
+}
+
+// Refused at the connection, not per route: the site's own pages, Vite's file routes and its live-reload socket are
+// served beside Studio, and none of them asks who is calling.
+function refuseStrangers(server: ViteDevServer) {
+  if (process.env['STUDIO_CONTAINER_TOKEN']) {
+    return;
+  }
+  server.httpServer?.prependListener('connection', (socket: Socket) => {
+    if (!trustedPeer(socket.remoteAddress)) {
+      socket.destroy();
+    }
+  });
 }
 
 // Who a hosted collaboration connection is, for the other editors' presence. A GitHub person keeps their GitHub id (the
@@ -611,13 +623,15 @@ async function uploadAsset(request: IncomingMessage, response: ServerResponse, o
   return;
 }
 
-function sendPreviewURL(request: IncomingMessage, response: ServerResponse, url: URL) {
+function sendPreviewURL(request: IncomingMessage, response: ServerResponse, url: URL, options: Options) {
   const page = url.searchParams.get('page') ?? '/';
   if (!page.startsWith('/') || page.startsWith('//') || page.includes('\\')) {
     throw new Error('Invalid preview path');
   }
   const hash = url.searchParams.get('mode') === 'interactive' ? '#avb-preview' : '#avb-design';
-  json(response, 200, { url: page + hash, origin: `http://${request.headers.host}` });
+  // A page opened over https cannot frame an http preview, so the preview keeps the address the editor was opened at.
+  const origin = requestOrigin(request, options.port, options.origins ?? []) ?? `http://${request.headers.host}`;
+  json(response, 200, { url: page + hash, origin });
 }
 
 async function sendAsset(response: ServerResponse, root: string, url: URL) {

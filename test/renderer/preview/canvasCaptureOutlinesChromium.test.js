@@ -102,7 +102,14 @@ app.whenReady().then(async () => {
         const tag = document.querySelector('.node-outline-tag');
         return { outline: outline ? rgb(getComputedStyle(outline).outlineColor) : undefined, tag: tag ? rgb(getComputedStyle(tag).backgroundColor) : undefined };
       })()\`);
-      const stage = await capturePageRetrying(win.webContents, STAGE);
+      // A capture takes the last frame the compositor holds, and on a loaded machine that can still be one from before the outline:
+      // taken again, a bounded number of times, until what the page holds is in it. An outline that never comes is counted as none.
+      const { value: stage } = await pollUntil({
+        what: 'the ' + scenario + ' scenario in the capture',
+        read: () => capturePageRetrying(win.webContents, STAGE),
+        until: (image) => (!colors.outline || count(image, colors.outline) > 0) && (!colors.tag || count(image, colors.tag) > 0),
+        pollCountMax: 40,
+      });
       const whole = await capturePageRetrying(win.webContents);
       const size = stage.getSize();
       const result = { size, colors, magentaInStage: countMagenta(stage), magentaInWindow: countMagenta(whole) };

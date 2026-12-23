@@ -153,6 +153,7 @@ const HOST =
 const PROBE = (directory) => `
 const { app, BrowserWindow } = require('electron');
 const { capturePageRetrying } = require(${JSON.stringify(repoPath('test/helpers/capturePage.js'))});
+const { FRAMES_DRAWN_EXPRESSION, waitForSteady } = require(${JSON.stringify(repoPath('test/helpers/waitFor.js'))});
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
@@ -175,8 +176,12 @@ app.whenReady().then(async () => {
     await win.loadURL('http://127.0.0.1:' + server.address().port + '/');
     const host = (code) => win.webContents.executeJavaScript(code);
     const press = async (selector) => {
-      const point = await host('window.center(' + JSON.stringify(selector) + ')');
-      if (!point) { throw new Error('nothing to press at ' + selector); }
+      // Where it is once the layout is still: the toolbar measures itself after its first paint, and its tools move with it.
+      const point = await waitForSteady({
+        what: 'a place to press at ' + selector,
+        read: () => host(FRAMES_DRAWN_EXPRESSION + '.then(() => window.center(' + JSON.stringify(selector) + '))'),
+        until: Boolean,
+      });
       win.webContents.sendInputEvent({ type: 'mouseDown', x: point.x, y: point.y, button: 'left', clickCount: 1 });
       win.webContents.sendInputEvent({ type: 'mouseUp', x: point.x, y: point.y, button: 'left', clickCount: 1 });
     };

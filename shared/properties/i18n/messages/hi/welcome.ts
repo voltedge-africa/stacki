@@ -57,8 +57,7 @@ export const messages = {
   'welcome.github.keepHistory': 'Git इतिहास रखें',
   'welcome.github.keepHistoryHint': 'बंद: साइट अपना खुद का इतिहास शुरू करती है, इसलिए पब्लिश करने पर कभी इस रिपॉज़िटरी में push नहीं होता।',
   'welcome.github.location': 'जगह',
-  'welcome.github.notConnected':
-    'पब्लिक रिपॉज़िटरी जैसी हैं वैसी ही काम करती हैं। प्राइवेट रिपॉज़िटरी से शुरू करने के लिए पहले अपना GitHub अकाउंट कनेक्ट करें।',
+  'welcome.github.notConnected': 'पब्लिक रिपॉज़िटरी जैसी हैं वैसी ही काम करती हैं। प्राइवेट रिपॉज़िटरी से शुरू करने के लिए पहले अपना GitHub अकाउंट कनेक्ट करें।',
   'welcome.github.note': '{repository} को एक नए फ़ोल्डर में कॉपी करता है, इंस्टॉल करता है, फिर खोलता है।',
   'welcome.github.private': 'प्राइवेट',
   'welcome.github.repository': 'रिपॉज़िटरी',
@@ -101,8 +100,7 @@ export const messages = {
   'welcome.recent.remove': 'हाल के प्रोजेक्ट से हटाएँ',
   'welcome.siteCreated': 'साइट बन गई',
   'welcome.siteName': 'साइट का नाम',
-  'welcome.starter.note':
-    '{command} चलाता है, फिर अपना अलग git इतिहास शुरू करता है, इसलिए बाद में पब्लिश करने पर आपकी साइट पब्लिश होती है, स्टार्टर का फ़ोर्क नहीं।',
+  'welcome.starter.note': '{command} चलाता है, फिर अपना अलग git इतिहास शुरू करता है, इसलिए बाद में पब्लिश करने पर आपकी साइट पब्लिश होती है, स्टार्टर का फ़ोर्क नहीं।',
   'welcome.starter.noteWithManager':
     '{command} चलाता है, उसे {manager} से इंस्टॉल करता है, फिर अपना अलग git इतिहास शुरू करता है, इसलिए बाद में पब्लिश करने पर आपकी साइट पब्लिश होती है, स्टार्टर का फ़ोर्क नहीं।',
   'welcome.starter.submit': 'साइट बनाएँ',

@@ -753,8 +753,7 @@ export const messages = {
   'props.shared.duplicateType': 'يعلن {type} عن {name} بالفعل.',
   'props.shared.duplicateUser': 'يعلن {file} عن خاصية باسم {name} بالفعل.',
   'props.shared.noDefault': 'يمرّر هذا المكوّن {name} إلى مستخدمي {type} الآخرين دون تفكيكه، لذا ليست له قيمة افتراضية خاصة به.',
-  'props.shared.noDefaultElsewhere':
-    'يمرّر هذا المكوّن {name} إلى مستخدمي {type} الآخرين دون تفكيكه، لذا ليست له قيمة افتراضية خاصة به. توجد واحدة في {where}.',
+  'props.shared.noDefaultElsewhere': 'يمرّر هذا المكوّن {name} إلى مستخدمي {type} الآخرين دون تفكيكه، لذا ليست له قيمة افتراضية خاصة به. توجد واحدة في {where}.',
   'props.shared.sourceLimit': 'يتجاوز المشروع حد مصدر الخصائص المشتركة.',
   'props.sources.code': 'الشيفرة',
   'props.sources.comment': 'تعليق',

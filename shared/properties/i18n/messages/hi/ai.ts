@@ -72,8 +72,7 @@ export const messages = {
   'ai.apiBilling.error.unavailable': 'यह कंप्यूटर गोपनीय जानकारी को सुरक्षित रूप से नहीं रख सकता, इसलिए Stacki यहाँ API कुंजी सेव नहीं कर सकता।',
   'ai.apiBilling.info':
     'सदस्यता आपके Claude प्लान का उपयोग करती है। API कुंजी इसके बजाय हर संदेश का शुल्क आपके अपने Anthropic API खाते से लेती है, और इसका उपयोग तभी होता है जब आप इसे यहाँ चालू करते हैं।',
-  'ai.apiBilling.key.body':
-    'अपने Anthropic Console से कुंजी पेस्ट करें। यह इस कंप्यूटर पर सिस्टम द्वारा सुरक्षित रहती है और कभी किसी प्रोजेक्ट में नहीं जोड़ी जाती।',
+  'ai.apiBilling.key.body': 'अपने Anthropic Console से कुंजी पेस्ट करें। यह इस कंप्यूटर पर सिस्टम द्वारा सुरक्षित रहती है और कभी किसी प्रोजेक्ट में नहीं जोड़ी जाती।',
   'ai.apiBilling.key.label': 'Anthropic API कुंजी',
   'ai.apiBilling.key.placeholder': 'sk-ant-…', // same
   'ai.apiBilling.key.title': 'अपनी API कुंजी दर्ज करें',
@@ -248,8 +247,7 @@ export const messages = {
   'ai.dictation.openSettings': 'सिस्टम सेटिंग खोलें',
   'ai.dictation.restricted': 'इस Mac पर माइक्रोफ़ोन की अनुमति प्रतिबंधित है, इसलिए आवाज़ से इनपुट शुरू नहीं हो सकता।',
   'ai.dictation.restrictedHint': 'कोई प्रोफ़ाइल या स्क्रीन टाइम नियम इसे रोकता है; इसे केवल एडमिनिस्ट्रेटर बदल सकता है।',
-  'ai.dictation.serviceMissing':
-    'Stacki के इस बिल्ड में बोलकर लिखना उपलब्ध नहीं है: इसमें आपकी आवाज़ को टेक्स्ट में बदलने वाली स्पीच सेवा नहीं है। इसके बजाय अपना संदेश टाइप करें।',
+  'ai.dictation.serviceMissing': 'Stacki के इस बिल्ड में बोलकर लिखना उपलब्ध नहीं है: इसमें आपकी आवाज़ को टेक्स्ट में बदलने वाली स्पीच सेवा नहीं है। इसके बजाय अपना संदेश टाइप करें।',
   'ai.dictation.silence': 'थोड़ी देर चुप रहने पर सुनना बंद हो गया। फिर शुरू करने के लिए माइक्रोफ़ोन दबाएँ।',
   'ai.dictation.startFailed': 'माइक्रोफ़ोन शुरू नहीं हो सका। फिर कोशिश करें।',
   'ai.dictation.unavailable': 'आवाज़ से इनपुट यहाँ उपलब्ध नहीं है।',
@@ -728,14 +726,11 @@ export const messages = {
   'ai.setup.install.title': '{agent} इंस्टॉल करें',
   'ai.setup.installing.text': 'इसमें एक मिनट लग सकता है। इस बीच आप काम जारी रख सकते हैं।',
   'ai.setup.installing.title': '{agent} इंस्टॉल हो रहा है…',
-  'ai.setupError.helperNotExecutable':
-    'साइन-इन शुरू नहीं हो सका: टर्मिनल हेल्पर चलने योग्य नहीं है। “npm run fix:pty” चलाएँ, Stacki रीस्टार्ट करें, फिर कोशिश करें।',
+  'ai.setupError.helperNotExecutable': 'साइन-इन शुरू नहीं हो सका: टर्मिनल हेल्पर चलने योग्य नहीं है। “npm run fix:pty” चलाएँ, Stacki रीस्टार्ट करें, फिर कोशिश करें।',
   'ai.setupError.installFailed': '{agent} इंस्टॉल नहीं हो सका। अपना कनेक्शन जाँचें और फिर कोशिश करें।',
-  'ai.setupError.installerStart':
-    'Stacki इस कंप्यूटर पर {agent} इंस्टॉलर शुरू नहीं कर सका। विवरण खोलें, या टर्मिनल में खुद इंस्टॉल करें: npm install --global @openai/codex',
+  'ai.setupError.installerStart': 'Stacki इस कंप्यूटर पर {agent} इंस्टॉलर शुरू नहीं कर सका। विवरण खोलें, या टर्मिनल में खुद इंस्टॉल करें: npm install --global @openai/codex',
   'ai.setupError.needsNode': '{agent} इंस्टॉल करने के लिए Node.js चाहिए। nodejs.org से Node.js इंस्टॉल करें, फिर कोशिश करें।',
-  'ai.setupError.needsPermission':
-    '{agent} इंस्टॉल करने के लिए ऐसी अनुमति चाहिए जो Stacki नहीं माँगता। “विवरण कॉपी करें” का उपयोग करें और उसे Terminal में चलाएँ।',
+  'ai.setupError.needsPermission': '{agent} इंस्टॉल करने के लिए ऐसी अनुमति चाहिए जो Stacki नहीं माँगता। “विवरण कॉपी करें” का उपयोग करें और उसे Terminal में चलाएँ।',
   'ai.setupError.notFoundYet': '{agent} इंस्टॉल हो गया, लेकिन Stacki उसे अभी नहीं ढूँढ पा रहा। Stacki रीस्टार्ट करें, फिर कोशिश करें।',
   'ai.setupError.signInStart': 'साइन-इन शुरू नहीं हो सका।',
   'ai.setupError.signInStartDetail': 'साइन-इन शुरू नहीं हो सका। {detail}',
@@ -753,16 +748,14 @@ export const messages = {
   'ai.signIn.codeLabel': 'ब्राउज़र से मिला कोड',
   'ai.signIn.codePlaceholder': 'अपने ब्राउज़र से मिला कोड पेस्ट करें',
   'ai.signIn.copyLink': 'साइन-इन लिंक कॉपी करें',
-  'ai.signIn.copyLink.hint':
-    'इसे उस ब्राउज़र में पेस्ट करें जिसमें आप साइन इन हैं। ईमेल से मिला साइन-इन लिंक सिर्फ़ उसी ब्राउज़र में काम करता है जिसमें साइन-इन पेज खुला था।',
+  'ai.signIn.copyLink.hint': 'इसे उस ब्राउज़र में पेस्ट करें जिसमें आप साइन इन हैं। ईमेल से मिला साइन-इन लिंक सिर्फ़ उसी ब्राउज़र में काम करता है जिसमें साइन-इन पेज खुला था।',
   'ai.signIn.done': 'साइन इन हो गया',
   'ai.signIn.expired': 'आपके सत्र की अवधि समाप्त हो गई। चैट जारी रखने के लिए फिर साइन इन करें।',
   'ai.signIn.reopen': 'नहीं खुला? पेज फिर खोलें',
   'ai.signIn.retryMessage': 'संदेश फिर आज़माएँ',
   'ai.signIn.terminal.check': 'फिर से जाँचें',
   'ai.signIn.terminal.open': 'टर्मिनल में साइन इन करें',
-  'ai.signIn.terminal.text':
-    '{agent} पूछता है कि किस मॉडल प्रदाता का उपयोग करना है, इसलिए आप टर्मिनल से साइन इन करते हैं। वहाँ दिए चरणों का पालन करें, फिर दोबारा जाँचें।',
+  'ai.signIn.terminal.text': '{agent} पूछता है कि किस मॉडल प्रदाता का उपयोग करना है, इसलिए आप टर्मिनल से साइन इन करते हैं। वहाँ दिए चरणों का पालन करें, फिर दोबारा जाँचें।',
   'ai.signIn.title': '{agent} में साइन इन करें',
   'ai.signIn.toStart': 'चैट शुरू करने के लिए साइन इन करें।',
   'ai.signIn.needsSubscription': 'Stacki को Claude सदस्यता से साइन इन चाहिए।',

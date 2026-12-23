@@ -25,7 +25,8 @@ import { useConnectedServers } from './agentTools/useConnectedServers';
 import { CLAUDE_MODEL_CHOICES, draftProblems, fieldProblemKey, fieldsOfDraft, type AgentDraft } from './agentsSettingsModel';
 
 export type AgentFormState =
-  { readonly mode: 'create'; readonly draft: AgentDraft } | { readonly mode: 'update'; readonly draft: AgentDraft; readonly pair: PairedAgent };
+  | { readonly mode: 'create'; readonly draft: AgentDraft }
+  | { readonly mode: 'update'; readonly draft: AgentDraft; readonly pair: PairedAgent };
 
 type TextKey = 'name' | 'description' | 'instructions' | 'claudeModel' | 'codexModel';
 

@@ -23,7 +23,8 @@ import { POLICY_LIMITS } from '../policy/limits.mts';
 const NODE_MODULES_FOLDERS = ['node_modules', 'studio/node_modules'] as const;
 
 export type ScratchCopy =
-  { readonly ok: true; readonly target: string; readonly files: number; readonly linked: readonly string[] } | { readonly ok: false; readonly error: string };
+  | { readonly ok: true; readonly target: string; readonly files: number; readonly linked: readonly string[] }
+  | { readonly ok: false; readonly error: string };
 
 export function scratchCopy(root: string, target: string): ScratchCopy {
   assert(path.isAbsolute(root), 'scratchCopy: the root is absolute');

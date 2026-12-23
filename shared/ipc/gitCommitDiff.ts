@@ -7,7 +7,8 @@ import { parseOptionalMessageRef, type MessageRef } from '../core/i18n/messageRe
  * sentence so the renderer shows it in the person's language, and is absent for git's raw text.
  */
 export type CommitDiffResult =
-  { readonly ok: true; readonly value: string } | { readonly ok: false; readonly error: string; readonly errorRef?: MessageRef | undefined };
+  | { readonly ok: true; readonly value: string }
+  | { readonly ok: false; readonly error: string; readonly errorRef?: MessageRef | undefined };
 
 export interface CommitDiffRequest {
   readonly projectPath: string;

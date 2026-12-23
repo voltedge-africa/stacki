@@ -23,7 +23,10 @@ const WarningIcon = centralIcon(centralWarning, 12);
 
 /** What the registry says about the package, asked once when the window opens and the person allowed it. */
 export type RegistryFacts =
-  { readonly kind: 'off' } | { readonly kind: 'loading' } | { readonly kind: 'failed' } | { readonly kind: 'ready'; readonly details: PackageDetails };
+  | { readonly kind: 'off' }
+  | { readonly kind: 'loading' }
+  | { readonly kind: 'failed' }
+  | { readonly kind: 'ready'; readonly details: PackageDetails };
 
 /** Where a repository lists what changed in each version: its releases page, for a GitHub repository only. */
 export function changesPage(repository: string | undefined): string | undefined {

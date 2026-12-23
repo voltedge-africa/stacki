@@ -131,7 +131,9 @@ export function homeSwapRefusalText(refusal: HomeSwapRefusal): Described {
 }
 
 export type UrlNameCheck =
-  { readonly kind: 'unchanged' } | { readonly kind: 'valid'; readonly change: PageRename } | { readonly kind: 'invalid'; readonly problem: Described };
+  | { readonly kind: 'unchanged' }
+  | { readonly kind: 'valid'; readonly change: PageRename }
+  | { readonly kind: 'invalid'; readonly problem: Described };
 
 /**
  * What a typed URL name, in a chosen folder, means for `page`: unchanged, a valid rename or move, or why not. The

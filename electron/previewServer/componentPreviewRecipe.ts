@@ -55,7 +55,9 @@ export type PreviewRecipeNode =
     };
 
 export type PreviewRecipeContent<Children> =
-  { readonly kind: 'empty' } | { readonly kind: 'text'; readonly text: string } | { readonly kind: 'children'; readonly children: Children };
+  | { readonly kind: 'empty' }
+  | { readonly kind: 'text'; readonly text: string }
+  | { readonly kind: 'children'; readonly children: Children };
 
 export interface PreviewRecipeSlot {
   readonly name: string;

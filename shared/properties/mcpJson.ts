@@ -116,7 +116,8 @@ export type McpFileEntry =
 export type McpJsonChangeError = 'invalid-name' | 'too-many-servers' | 'not-found' | 'too-large' | 'unreadable';
 
 export type McpJsonChange =
-  { readonly kind: 'upsert'; readonly name: string; readonly config: McpServerConfig } | { readonly kind: 'remove'; readonly name: string };
+  | { readonly kind: 'upsert'; readonly name: string; readonly config: McpServerConfig }
+  | { readonly kind: 'remove'; readonly name: string };
 
 /** Scans `text`; a failure is the first problem found, with its position. */
 export function scanMcpJson(text: string): Result<McpJsonDocument, McpJsonIssue> {

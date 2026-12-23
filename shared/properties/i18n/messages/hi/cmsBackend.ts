@@ -19,8 +19,7 @@ export const messages = {
   'cmsBackend.data.unreadableFormat': 'Stacki अभी {extension} डेटा फ़ाइलें नहीं पढ़ सकता।',
   'cmsBackend.entries.customLoader':
     '{collection} इस प्रोजेक्ट के एक लोडर से बनता है, फ़ाइल में संग्रहीत नहीं है। इसकी एंट्री हर सिंक पर शुरू से दोबारा बनती हैं, इसलिए यहाँ लिखा कुछ भी मिट जाएगा।',
-  'cmsBackend.entries.idsGenerated':
-    '{collection} अपनी id लोडर में एंट्री के अपने फ़ील्ड से बनाता है। दिखाई गई id फ़ाइल पाथ हैं, जिन्हें दूसरे कलेक्शन संदर्भित नहीं करते।',
+  'cmsBackend.entries.idsGenerated': '{collection} अपनी id लोडर में एंट्री के अपने फ़ील्ड से बनाता है। दिखाई गई id फ़ाइल पाथ हैं, जिन्हें दूसरे कलेक्शन संदर्भित नहीं करते।',
   'cmsBackend.entries.parserNote':
     '{collection} को Astro के देखने से पहले कंटेंट कॉन्फ़िग का एक फ़ंक्शन पार्स करता है। जो फ़ील्ड फ़ाइल में नहीं हैं, वे उसी पार्सर ने बनाए हैं: वे दिखाए गए हैं, पर यहाँ उन्हें संपादित करने का कोई असर नहीं होगा।',
   'cmsBackend.entry.generated': '{collection} अपनी id अपने लोडर में बनाता है, इसलिए फ़ाइल का नाम बदलने से उसकी id नहीं बदली जा सकती।',
@@ -33,8 +32,7 @@ export const messages = {
   'cmsBackend.media.bodyTooLarge': 'होस्ट ने {size} MB से अधिक भेजा।',
   'cmsBackend.media.bunnyNoZone': 'इस Bunny खाते में {name} नाम का कोई स्टोरेज ज़ोन नहीं है।',
   'cmsBackend.media.bunnyNotList': 'Bunny Storage ने ऐसी लिस्टिंग भेजी जो सूची नहीं है।',
-  'cmsBackend.media.bunnyRefusedKey':
-    'Bunny ने इस API कुंजी को अस्वीकार कर दिया। खाते की API कुंजी (Account settings → API key) उपयोग करें, स्टोरेज ज़ोन का पासवर्ड नहीं।',
+  'cmsBackend.media.bunnyRefusedKey': 'Bunny ने इस API कुंजी को अस्वीकार कर दिया। खाते की API कुंजी (Account settings → API key) उपयोग करें, स्टोरेज ज़ोन का पासवर्ड नहीं।',
   'cmsBackend.media.bunnyUnreadable': 'Bunny Storage ने ऐसी लिस्टिंग भेजी जो पढ़ी नहीं जा सकती।',
   'cmsBackend.media.cloudflareInactive': 'यह Cloudflare टोकन सक्रिय नहीं है। नया बनाएँ और फिर से चिपकाएँ।',
   'cmsBackend.media.cloudflareNoToken': 'Cloudflare ने नहीं बताया कि यह कौन-सा टोकन है।',
@@ -51,8 +49,7 @@ export const messages = {
   'cmsBackend.media.status.refusedKeys': 'होस्ट ने कुंजियाँ अस्वीकार कर दीं। उन्हें जाँचें, और यह भी कि वे इस बकेट को पढ़ और लिख सकती हैं।{detail}',
   'cmsBackend.media.status.server': 'होस्ट में समस्या आई ({status})। थोड़ी देर में फिर कोशिश करें।{detail}',
   'cmsBackend.media.streamUnreadable': 'Bunny Stream ने ऐसा जवाब भेजा जिसे पढ़ा नहीं जा सका।',
-  'cmsBackend.media.streamUnsupported':
-    'Bunny Stream लाइब्रेरी वीडियो को ID से रखती है: फ़ोल्डर, नाम बदलना और क्रम Bunny के अपने डैशबोर्ड में संभाले जाते हैं।',
+  'cmsBackend.media.streamUnsupported': 'Bunny Stream लाइब्रेरी वीडियो को ID से रखती है: फ़ोल्डर, नाम बदलना और क्रम Bunny के अपने डैशबोर्ड में संभाले जाते हैं।',
   'cmsBackend.media.tooManyFiles': 'इस फ़ोल्डर में {count} से अधिक फ़ाइलें हैं; इसे होस्ट के अपने डैशबोर्ड में बदलें।',
   'cmsBackend.media.tooManyFilesBunny': 'इस फ़ोल्डर में {count} से अधिक फ़ाइलें हैं; इसे Bunny के अपने डैशबोर्ड में बदलें।',
   'cmsBackend.media.unreachable': '{host} तक नहीं पहुँचा जा सका: {reason}',

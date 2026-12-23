@@ -32,7 +32,9 @@ export interface SignInPlace {
 
 /** What the disk and the environment say. `session`: nothing local can tell; the agent's own answer decides. */
 export type LocalSignInReading =
-  { readonly kind: 'signed-in'; readonly account: SetupAccount } | { readonly kind: 'signed-out' } | { readonly kind: 'session' };
+  | { readonly kind: 'signed-in'; readonly account: SetupAccount }
+  | { readonly kind: 'signed-out' }
+  | { readonly kind: 'session' };
 
 export const LOCAL_SIGN_IN_LIMITS = {
   /** Far above Gemini's account file (one email and a short list); a larger file is not read. */

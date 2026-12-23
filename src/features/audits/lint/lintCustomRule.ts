@@ -52,7 +52,8 @@ export const EMPTY_CUSTOM_RULE_FORM: Omit<CustomRuleForm, 'kind'> = { target: ''
 
 /** Which field the form refuses, and why, in a key the dialog translates. */
 export type CustomRuleProblem =
-  { readonly field: 'target'; readonly reason: 'empty' | 'spaces' } | { readonly field: 'detail'; readonly reason: 'empty' | 'score' | 'json' | 'not-list' };
+  | { readonly field: 'target'; readonly reason: 'empty' | 'spaces' }
+  | { readonly field: 'detail'; readonly reason: 'empty' | 'score' | 'json' | 'not-list' };
 
 /** The rule a kind writes; for `rule` and `score` it depends on the form. */
 export function customRuleId(tool: LintTool, form: Pick<CustomRuleForm, 'kind' | 'target' | 'category'>): string {

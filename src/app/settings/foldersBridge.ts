@@ -17,7 +17,9 @@ export interface FoldersFile {
 }
 
 export type FolderPick =
-  { readonly kind: 'canceled' } | { readonly kind: 'picked'; readonly path: string } | { readonly kind: 'outside'; readonly message: string };
+  | { readonly kind: 'canceled' }
+  | { readonly kind: 'picked'; readonly path: string }
+  | { readonly kind: 'outside'; readonly message: string };
 
 /** What the host answered: the file, or that it predates folder settings and cannot store them. */
 export type FoldersLoad = { readonly kind: 'file'; readonly file: FoldersFile } | { readonly kind: 'unsupported' };

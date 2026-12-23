@@ -64,9 +64,15 @@ interface Props {
 }
 
 type Listing =
-  { readonly kind: 'loading' } | { readonly kind: 'error'; readonly message: string } | { readonly kind: 'ready'; readonly listing: InstructionListing };
+  | { readonly kind: 'loading' }
+  | { readonly kind: 'error'; readonly message: string }
+  | { readonly kind: 'ready'; readonly listing: InstructionListing };
 type Creating =
-  { readonly kind: 'none' } | { readonly kind: 'skill' } | { readonly kind: 'rule' } | { readonly kind: 'rule-folder' } | { readonly kind: 'doc' };
+  | { readonly kind: 'none' }
+  | { readonly kind: 'skill' }
+  | { readonly kind: 'rule' }
+  | { readonly kind: 'rule-folder' }
+  | { readonly kind: 'doc' };
 
 export default function InstructionsSections({ projectPath, context, showToast }: Props) {
   const translate = useTranslate();

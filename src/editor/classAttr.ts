@@ -34,7 +34,9 @@ const LIST = 'class:list';
  * (which is also the chips' order) matches what the person saw while typing.
  */
 export type ClassPlacement =
-  { readonly kind: 'end' } | { readonly kind: 'before'; readonly className: string } | { readonly kind: 'after'; readonly className: string };
+  | { readonly kind: 'end' }
+  | { readonly kind: 'before'; readonly className: string }
+  | { readonly kind: 'after'; readonly className: string };
 
 export const PLACEMENT_END: ClassPlacement = { kind: 'end' };
 

@@ -26,7 +26,8 @@ export interface CliAppRecord {
 }
 
 export type CliSettingsReading =
-  { readonly kind: 'ready'; readonly apps: ReadonlyMap<string, CliAppRecord> } | { readonly kind: 'invalid'; readonly reason: string };
+  | { readonly kind: 'ready'; readonly apps: ReadonlyMap<string, CliAppRecord> }
+  | { readonly kind: 'invalid'; readonly reason: string };
 
 /** The file's text read into app records; throws the reason when the file is not a valid `cli.json`. */
 export function parseCliSettingsSource(source: string): ReadonlyMap<string, CliAppRecord> {

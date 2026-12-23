@@ -77,7 +77,9 @@ export interface VariantOption {
  * string options, and attaching a prop to it creates the group (rules empty).
  */
 export type VariantGroupEditing =
-  { readonly kind: 'editable' } | { readonly kind: 'readonly'; readonly reason: VariantGroupReason } | { readonly kind: 'candidate' };
+  | { readonly kind: 'editable' }
+  | { readonly kind: 'readonly'; readonly reason: VariantGroupReason }
+  | { readonly kind: 'candidate' };
 
 export interface VariantGroup {
   /** The prop whose value picks the option. */

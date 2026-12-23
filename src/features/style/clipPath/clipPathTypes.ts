@@ -161,7 +161,9 @@ export type ShapeContainModel = {
 };
 export type ShapeCssPoint = { x: string; y: string };
 export type ShapeCssCommand =
-  { kind: 'line'; to: ShapeCssPoint } | { kind: 'curve'; to: ShapeCssPoint; control1: ShapeCssPoint; control2?: ShapeCssPoint } | { kind: 'close' };
+  | { kind: 'line'; to: ShapeCssPoint }
+  | { kind: 'curve'; to: ShapeCssPoint; control1: ShapeCssPoint; control2?: ShapeCssPoint }
+  | { kind: 'close' };
 export type ShapeCssSubpath = { start: ShapeCssPoint; commands: ShapeCssCommand[] };
 export type ClipPathStyleOrigin = 'none' | 'current' | 'inherited';
 export type SelectionReadOptions = {

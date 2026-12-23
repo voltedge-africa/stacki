@@ -48,7 +48,15 @@ export interface SiteFile {
 }
 
 export type SkipReason =
-  'installed-packages' | 'version-control' | 'build-output' | 'hidden' | 'system-file' | 'link-outside' | 'link-to-folder' | 'unreadable' | 'too-deep';
+  | 'installed-packages'
+  | 'version-control'
+  | 'build-output'
+  | 'hidden'
+  | 'system-file'
+  | 'link-outside'
+  | 'link-to-folder'
+  | 'unreadable'
+  | 'too-deep';
 
 export interface SkippedEntry {
   readonly relative: string;

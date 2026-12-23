@@ -13,7 +13,8 @@ import { assert } from '../../../../shared/core/assert';
 import { SCREENSHOT_NOTE_CHARS_MAX } from '../../../../shared/ipc/aiChat';
 
 export type ScreenshotFacts =
-  { readonly kind: 'region'; readonly number: number; readonly breakpointPx: number } | { readonly kind: 'panel'; readonly number: number };
+  | { readonly kind: 'region'; readonly number: number; readonly breakpointPx: number }
+  | { readonly kind: 'panel'; readonly number: number };
 
 /** A frame of a recording: where in the recording it was taken, in milliseconds of capture time. */
 export interface RecordingMoment {

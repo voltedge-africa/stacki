@@ -81,7 +81,8 @@ export interface RunningApp {
 
 /** What a running app's folder read as once it settled: its new summary, or the reason it is broken. */
 export type RunningAppFolder =
-  { readonly kind: 'valid'; readonly app: AppSummary } | { readonly kind: 'broken'; readonly message: string; readonly messageRef?: MessageRef | undefined };
+  | { readonly kind: 'valid'; readonly app: AppSummary }
+  | { readonly kind: 'broken'; readonly message: string; readonly messageRef?: MessageRef | undefined };
 
 /** A custom frame an app opened (`ui.openFrame`), drawn by AppWindows.tsx. */
 export interface CustomFrame extends AppOpenFrame {

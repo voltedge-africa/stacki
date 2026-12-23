@@ -22,7 +22,8 @@ export type CellFinish = { readonly kind: 'save'; readonly text: string; readonl
 
 /** How a field editor in a panel ended: its draft saved (or nothing changed), or dropped. */
 export type DraftFinish =
-  { readonly kind: 'save'; readonly value: unknown; readonly then: 'down' | 'next' | 'previous' | 'stay' } | { readonly kind: 'cancel' };
+  | { readonly kind: 'save'; readonly value: unknown; readonly then: 'down' | 'next' | 'previous' | 'stay' }
+  | { readonly kind: 'cancel' };
 
 export interface GridInput {
   readonly adapter: TableAdapter;

@@ -22,7 +22,8 @@ import { checkPublishIncoming, commitPublishSource, requirePublishMessage, type 
 import { translateMain } from '../lib/mainLocale';
 
 type PublishPlan =
-  { readonly kind: 'github'; readonly repository: PublishRepository } | { readonly kind: 'hosting'; readonly repository: PublishRepository | undefined };
+  | { readonly kind: 'github'; readonly repository: PublishRepository }
+  | { readonly kind: 'hosting'; readonly repository: PublishRepository | undefined };
 
 interface PublishJob {
   readonly root: string;

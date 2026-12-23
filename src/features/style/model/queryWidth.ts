@@ -68,7 +68,8 @@ export function canvasWidthForQuery(atContext: string, rootFontSizePx: number): 
 
 /** Which sides of the width a query's conditions limit, read by the same parser as canvasWidthForQuery. */
 export type QueryWidthSides =
-  { readonly kind: 'sides'; readonly lower: boolean; readonly upper: boolean } | { readonly kind: 'none'; readonly reason: QueryWidthSkip };
+  | { readonly kind: 'sides'; readonly lower: boolean; readonly upper: boolean }
+  | { readonly kind: 'none'; readonly reason: QueryWidthSkip };
 
 /**
  * Whether a context's query is a lower bound (`width >= X`, `min-width`), an upper bound

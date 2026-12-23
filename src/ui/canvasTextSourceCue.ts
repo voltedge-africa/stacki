@@ -41,5 +41,15 @@ export interface CanvasSourceBlocked {
   readonly expression: string;
   readonly file: string;
   readonly reason:
-    'call' | 'computed' | 'concatenation' | 'template' | 'mutable' | 'prop' | 'missing' | 'ambiguous' | 'unsupported' | 'unreadable' | 'not-text';
+    | 'call'
+    | 'computed'
+    | 'concatenation'
+    | 'template'
+    | 'mutable'
+    | 'prop'
+    | 'missing'
+    | 'ambiguous'
+    | 'unsupported'
+    | 'unreadable'
+    | 'not-text';
 }

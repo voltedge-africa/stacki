@@ -86,7 +86,9 @@ export interface NestedSite {
  * could do before is lost: open it as it is, copy it as a plain website, or nothing.
  */
 export type NestedSitesInstead =
-  { readonly kind: 'openFolder' } | { readonly kind: 'plainWebsite'; readonly offer: AstroCopyOffer } | { readonly kind: 'nothing' };
+  | { readonly kind: 'openFolder' }
+  | { readonly kind: 'plainWebsite'; readonly offer: AstroCopyOffer }
+  | { readonly kind: 'nothing' };
 
 /** The picked folder is not a website's own folder, but Astro sites sit inside it. The person chooses; nothing opens unasked. */
 export interface NestedSitesChoice {

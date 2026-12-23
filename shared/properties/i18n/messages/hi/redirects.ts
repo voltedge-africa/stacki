@@ -6,8 +6,7 @@ export const messages = {
   'redirects.add': 'रीडायरेक्ट जोड़ें',
   'redirects.astroOptions': 'Astro रीडायरेक्ट विकल्प',
   'redirects.block.configCode': 'कोड से तय रीडायरेक्ट',
-  'redirects.block.configCodeHelp':
-    'आपका astro.config अपने रीडायरेक्ट कोड से बनाता है, इसलिए Stacki उन्हें सुरक्षित रूप से नहीं बदल सकता। {file} को कोड के रूप में एडिट करें।',
+  'redirects.block.configCodeHelp': 'आपका astro.config अपने रीडायरेक्ट कोड से बनाता है, इसलिए Stacki उन्हें सुरक्षित रूप से नहीं बदल सकता। {file} को कोड के रूप में एडिट करें।',
   'redirects.block.configMissing': 'astro.config नहीं है',
   'redirects.block.configMissingHelp': 'इस प्रोजेक्ट में न astro.config फ़ाइल है और न _redirects फ़ाइल, इसलिए रीडायरेक्ट सेव करने की अभी कोई जगह नहीं है।',
   'redirects.block.configUnreadable': 'astro.config पढ़ा नहीं जा सकता',
@@ -33,8 +32,7 @@ export const messages = {
     'स्थायी सर्च इंजन को बताता है कि पेज हमेशा के लिए चला गया, इसलिए नया पेज उसकी रैंकिंग ले लेता है। अस्थायी पुराने पते को सूची में बनाए रखता है, उस पेज के लिए जो वापस आएगा।',
   'redirects.dialog.temporary': 'अस्थायी',
   'redirects.dialog.to': 'नया पता',
-  'redirects.dialog.toHelp':
-    'विज़िटर कहाँ पहुँचें: इस साइट का कोई पेज चुनें, या कोई भी पता लिखें, /news/:splat जैसा पाथ या किसी दूसरी साइट का पूरा https:// लिंक।',
+  'redirects.dialog.toHelp': 'विज़िटर कहाँ पहुँचें: इस साइट का कोई पेज चुनें, या कोई भी पता लिखें, /news/:splat जैसा पाथ या किसी दूसरी साइट का पूरा https:// लिंक।',
   'redirects.dialog.toOther': 'पता',
   'redirects.dialog.toPage': 'पेज',
   'redirects.drag': 'क्रम बदलने के लिए खींचें',
@@ -132,16 +130,14 @@ export const messages = {
   'redirects.other.vercel': '{file} में भी',
   'redirects.other.vercelHelp': 'जब Vercel साइट होस्ट करता है, तब वह इन्हें लागू करता है। इन्हें कोड के रूप में बदलें।',
   'redirects.problem.case': 'बड़े अक्षर',
-  'redirects.problem.caseHelp':
-    'ज़्यादातर होस्ट पतों में बड़े-छोटे अक्षरों में फ़र्क करते हैं, इसलिए जो विज़िटर {detail} टाइप करेंगे, उनके लिए यह मेल नहीं खाएगा।',
+  'redirects.problem.caseHelp': 'ज़्यादातर होस्ट पतों में बड़े-छोटे अक्षरों में फ़र्क करते हैं, इसलिए जो विज़िटर {detail} टाइप करेंगे, उनके लिए यह मेल नहीं खाएगा।',
   'redirects.problem.chain': 'कड़ी में जुड़ा',
   'redirects.problem.chainHelp':
     'यह एक दूसरे रीडायरेक्ट पर पहुँचता है, यानी एक कड़ी। हर अतिरिक्त कदम विज़िट को धीमा करता है और सर्च रैंकिंग घटा सकता है, इसलिए इसे सीधे {detail} पर भेजें।',
   'redirects.problem.duplicate': 'दोहराया हुआ',
   'redirects.problem.duplicateHelp': '{detail} दो बार रीडायरेक्ट है, और सिर्फ़ एक ही लागू हो सकता है।',
   'redirects.problem.loop': 'लूप',
-  'redirects.problem.loopHelp':
-    'इसके पीछे चलने पर आप वहीं लौट आते हैं जहाँ से शुरू किया था, यानी एक लूप, इसलिए ब्राउज़र हार मान लेता है और पेज कभी नहीं खुलता।',
+  'redirects.problem.loopHelp': 'इसके पीछे चलने पर आप वहीं लौट आते हैं जहाँ से शुरू किया था, यानी एक लूप, इसलिए ब्राउज़र हार मान लेता है और पेज कभी नहीं खुलता।',
   'redirects.problem.noPage': 'वहाँ कोई पेज नहीं',
   'redirects.problem.noPageHelp': 'आपकी साइट पर {detail} पते वाला कोई पेज नहीं है, इसलिए विज़िटर “पेज नहीं मिला” पर पहुँचेंगे।',
   'redirects.problem.pageHidden': 'एक पेज को छिपाता है',

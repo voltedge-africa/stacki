@@ -177,8 +177,7 @@ export const messages = {
   'ui.richCode.language': 'कोड भाषा',
   'ui.richCode.plain': 'सादा टेक्स्ट',
   'ui.richCode.search': 'भाषाएँ खोजें',
-  'ui.richFormat.refusedComment':
-    'इस एंट्री का फ़ॉर्मैट HTML कमेंट नहीं रख सकता, इसलिए कुछ भी पेस्ट नहीं किया गया। MDX में इसके बजाय ब्रेसेस में JavaScript कमेंट लिखें।',
+  'ui.richFormat.refusedComment': 'इस एंट्री का फ़ॉर्मैट HTML कमेंट नहीं रख सकता, इसलिए कुछ भी पेस्ट नहीं किया गया। MDX में इसके बजाय ब्रेसेस में JavaScript कमेंट लिखें।',
   'ui.richFormat.refusedComponent': 'केवल MDX एंट्री ही कंपोनेंट रख सकती है, इसलिए कुछ भी पेस्ट नहीं किया गया।',
   'ui.richFormat.refusedEsm': 'केवल MDX एंट्री ही import और export लाइनें रख सकती है, इसलिए कुछ भी पेस्ट नहीं किया गया।',
   'ui.richFormat.refusedExpression': 'Markdoc एंट्री MDX एक्सप्रेशन नहीं रख सकती, इसलिए कुछ भी पेस्ट नहीं किया गया।',

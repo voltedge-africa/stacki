@@ -84,7 +84,8 @@ export interface ParserPageModel extends FrontmatterModel {
   readonly bodyStart?: number;
 }
 export type ParsedPage =
-  { readonly editable: true; readonly model: ParserPageModel } | { readonly editable: false; readonly reason: string; readonly bail: ParseBail | undefined };
+  | { readonly editable: true; readonly model: ParserPageModel }
+  | { readonly editable: false; readonly reason: string; readonly bail: ParseBail | undefined };
 
 export interface NumberRules {
   min?: number;

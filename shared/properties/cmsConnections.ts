@@ -97,7 +97,8 @@ export interface CmsConnectionList {
 }
 
 export type CmsSaveResult =
-  { readonly ok: true; readonly list: CmsConnectionList } | { readonly ok: false; readonly message: string; readonly messageRef?: MessageRef | undefined };
+  | { readonly ok: true; readonly list: CmsConnectionList }
+  | { readonly ok: false; readonly message: string; readonly messageRef?: MessageRef | undefined };
 
 /** A collection a Payload server offers this account, as detection found it. */
 export interface PayloadCollectionSummary {
@@ -122,10 +123,12 @@ export interface PayloadSummary {
 }
 
 export type CmsCheckRequest =
-  { readonly action: 'test'; readonly id: string } | { readonly action: 'detect'; readonly draft: Extract<CmsConnectionDraft, { readonly kind: 'payload' }> };
+  | { readonly action: 'test'; readonly id: string }
+  | { readonly action: 'detect'; readonly draft: Extract<CmsConnectionDraft, { readonly kind: 'payload' }> };
 
 export type CmsCheckResult =
-  { readonly ok: true; readonly summary: PayloadSummary } | { readonly ok: false; readonly message: string; readonly messageRef?: MessageRef | undefined };
+  | { readonly ok: true; readonly summary: PayloadSummary }
+  | { readonly ok: false; readonly message: string; readonly messageRef?: MessageRef | undefined };
 
 export interface SanityProjectChoice {
   readonly id: string;

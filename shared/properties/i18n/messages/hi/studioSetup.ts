@@ -51,8 +51,7 @@ export const messages = {
   'studioSetup.auth.steps.access':
     'कोई सीक्रेट नहीं। Cloudflare Zero Trust में, आपकी साइट के होस्टनाम और पाथ /studio* को कवर करने वाला Access एप्लिकेशन बनाएँ, जिसकी नीति आपकी टीम को अनुमति दे, फिर उसका AUD टैग ऊपर चिपकाएँ। लोगों को Access में अनुमत और Roles पैनल में सूचीबद्ध होना चाहिए।',
   'studioSetup.auth.steps.github': 'क्लाउड चरण में बनाए गए GitHub App का उपयोग करता है। चुनने के लिए और कुछ नहीं।',
-  'studioSetup.auth.steps.google':
-    'Google Cloud कंसोल में एक OAuth क्लाइंट (Web application) बनाएँ, नीचे का रीडायरेक्ट URI पंजीकृत करें, फिर उसका सीक्रेट खुद जोड़ें।',
+  'studioSetup.auth.steps.google': 'Google Cloud कंसोल में एक OAuth क्लाइंट (Web application) बनाएँ, नीचे का रीडायरेक्ट URI पंजीकृत करें, फिर उसका सीक्रेट खुद जोड़ें।',
   'studioSetup.auth.steps.oidc':
     'अपने पहचान प्रदाता पर एक एप्लिकेशन बनाएँ, नीचे का रीडायरेक्ट URI पंजीकृत करें, फिर उसका क्लाइंट सीक्रेट खुद जोड़ें (सार्वजनिक PKCE क्लाइंट में यह नहीं होता)।',
   'studioSetup.auth.steps.passkey':

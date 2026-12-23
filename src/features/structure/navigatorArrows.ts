@@ -13,7 +13,8 @@ export type NavigatorPseudo = 'before' | 'after';
 
 /** A row the Navigator can select: an element, or one of its pseudo-elements. */
 export type NavigatorRow =
-  { readonly kind: 'node'; readonly node: NavigatorNode } | { readonly kind: 'pseudo'; readonly nodeId: string; readonly pseudo: NavigatorPseudo };
+  | { readonly kind: 'node'; readonly node: NavigatorNode }
+  | { readonly kind: 'pseudo'; readonly nodeId: string; readonly pseudo: NavigatorPseudo };
 
 export interface NavigatorTree {
   /** The child rows a node lists (none when its children are not shown as rows). */

@@ -9,8 +9,7 @@ export const messages = {
   'formatting.astro.copy': 'पंक्तियाँ कॉपी करें',
   'formatting.astro.failed': 'Stacki Prettier में Astro सपोर्ट नहीं जोड़ सका।',
   'formatting.astro.failedDetail': 'Stacki Prettier में Astro सपोर्ट नहीं जोड़ सका: {detail}',
-  'formatting.astro.manualBody':
-    'यह Prettier कॉन्फ़िग कोड के रूप में लिखा है, इसलिए Stacki इसे आप पर छोड़ता है। इसमें ये पंक्तियाँ जोड़ें, फिर दोबारा फ़ॉर्मैट करें।',
+  'formatting.astro.manualBody': 'यह Prettier कॉन्फ़िग कोड के रूप में लिखा है, इसलिए Stacki इसे आप पर छोड़ता है। इसमें ये पंक्तियाँ जोड़ें, फिर दोबारा फ़ॉर्मैट करें।',
   'formatting.astro.manualTitle': 'ये पंक्तियाँ {file} में जोड़ें',
   'formatting.choice.none': 'कोई फ़ॉर्मैटर नहीं',
   'formatting.choice.notInstalled': 'इस प्रोजेक्ट में इंस्टॉल नहीं है',

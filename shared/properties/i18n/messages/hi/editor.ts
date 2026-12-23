@@ -271,17 +271,14 @@ export const messages = {
   'editor.rename.partial': 'इस पेज का कुछ हिस्सा अभी पढ़ने लायक नहीं है, इसलिए नाम सुरक्षित रूप से नहीं बदला जा सकता। सहेजे जाने के बाद फिर कोशिश करें।',
   'editor.rename.reservedWord': '“{name}” JavaScript में आरक्षित शब्द है। कोई और नाम चुनें।',
   'editor.rename.tooLarge': 'यह फ़ाइल नाम बदलने के लिए बहुत बड़ी है।',
-  'editor.rename.undeclaredInHead':
-    '“{name}” इस फ़ाइल में घोषित नहीं है, इसलिए पेज क्रैश हो जाएगा। उसे frontmatter में घोषित करें, या सोर्स मेनू में कोई सूची चुनें।',
+  'editor.rename.undeclaredInHead': '“{name}” इस फ़ाइल में घोषित नहीं है, इसलिए पेज क्रैश हो जाएगा। उसे frontmatter में घोषित करें, या सोर्स मेनू में कोई सूची चुनें।',
   'editor.rename.unreadableCode': 'यह कोड पढ़ा नहीं जा सकता, इसलिए नाम सुरक्षित रूप से नहीं बदला जा सकता: {excerpt} इसका नाम कोड में बदलें।',
   'editor.rename.usedAsTag': '“{name}” टैग <{name}> के रूप में उपयोग में है, इसलिए उसका नाम यहाँ नहीं बदला जा सकता। इसका नाम कोड में बदलें।',
   'editor.selectorRemoval.bound': '{name}, {code} से बाइंड है, इसलिए Stacki इसे आपके लिए कोड में बदलने को छोड़ देता है।',
   'editor.selectorRemoval.computed': '“{name}” {attribute} में {code} से आ सकता है, जिसे Stacki सुरक्षित रूप से दोबारा नहीं लिख सकता। इसे कोड में बदलें।',
   'editor.selectorRemoval.notOneThing': '{name} एट्रिब्यूट में एक से ज़्यादा चीज़ें हैं, इसलिए उसे एक चिप के रूप में हटाया नहीं जा सकता।',
   'editor.selectorRemoval.notWritten': '“{name}” इस एलिमेंट पर लिखा नहीं है, इसलिए यहाँ हटाने के लिए कुछ नहीं है।',
-  'editor.selectorRemoval.notWrittenSpread':
-    '“{name}” इस एलिमेंट पर लिखा नहीं है; यह स्प्रेड या कंपोनेंट प्रॉप से आ सकता है, इसलिए यहाँ हटाने के लिए कुछ नहीं है।',
+  'editor.selectorRemoval.notWrittenSpread': '“{name}” इस एलिमेंट पर लिखा नहीं है; यह स्प्रेड या कंपोनेंट प्रॉप से आ सकता है, इसलिए यहाँ हटाने के लिए कुछ नहीं है।',
   'editor.selectorRemoval.showInCode': 'कोड में दिखाएँ',
-  'editor.selectorRemoval.unreadable':
-    'Stacki {code} को सुरक्षित रूप से पढ़ नहीं सका, इसलिए उसने “{name}” को जैसा लिखा है वैसा ही छोड़ दिया। इसे कोड में बदलें।',
+  'editor.selectorRemoval.unreadable': 'Stacki {code} को सुरक्षित रूप से पढ़ नहीं सका, इसलिए उसने “{name}” को जैसा लिखा है वैसा ही छोड़ दिया। इसे कोड में बदलें।',
 } as const satisfies CatalogOf<MessageKey>;

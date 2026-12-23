@@ -6,8 +6,7 @@ export const messages = {
   'configExperimental.chromeDevtools': 'Chrome DevTools वर्कस्पेस',
   'configExperimental.chromeDevtoolsHelp': 'प्रीव्यू के दौरान Chrome के डेवलपर टूल को बदलाव सीधे आपकी प्रोजेक्ट फ़ाइलों में सेव करने देता है।',
   'configExperimental.clientPrerender': 'लिंक किए पेज पहले से रेंडर करें',
-  'configExperimental.clientPrerenderHelp':
-    'समर्थित ब्राउज़र प्रीफ़ेच किए पेज पहले से पूरी तरह लोड कर लेते हैं, इसलिए वे तुरंत खुलते हैं। प्रीफ़ेच के साथ काम करता है।',
+  'configExperimental.clientPrerenderHelp': 'समर्थित ब्राउज़र प्रीफ़ेच किए पेज पहले से पूरी तरह लोड कर लेते हैं, इसलिए वे तुरंत खुलते हैं। प्रीफ़ेच के साथ काम करता है।',
   'configExperimental.collectionStorage': 'कंटेंट स्टोर की फ़ाइलें',
   'configExperimental.collectionStorage.chunked': 'हिस्सों में बँटा',
   'configExperimental.collectionStorage.single': 'एक फ़ाइल',

@@ -145,8 +145,7 @@ export const messages = {
   'publish.destination.error.productionAddress': 'تستخدم {label} عنوان موقع الإنتاج. امنحها عنوانًا خاصًا بها.',
   'publish.destination.error.productionLink': 'لا يمكن أن يتشارك الإنتاج ووجهة أخرى رابط نشر. استخدم رابطًا ينشر تلك الوجهة فقط.',
   'publish.destination.error.productionProject': 'تستخدم {label} مشروع الإنتاج. اختر مشروعًا آخر، أو «مثل الإنتاج».',
-  'publish.destination.error.productionRoute':
-    'ستستولي {label} على {host} الذي يخدمه الإنتاج. في إعداد Wrangler، امنحها مسارات خاصة بها أو قائمة مسارات فارغة.',
+  'publish.destination.error.productionRoute': 'ستستولي {label} على {host} الذي يخدمه الإنتاج. في إعداد Wrangler، امنحها مسارات خاصة بها أو قائمة مسارات فارغة.',
   'publish.destination.error.productionScript': 'تشغّل {label} سكربتًا ينشر الإنتاج. أزل ذلك السكربت منها.',
   'publish.destination.error.providerChanged': 'تغيّرت استضافة الإنتاج منذ إعداد {label}. أعد إعدادها في إعدادات النشر.',
   'publish.destination.error.review': 'يُنشر هذا المشروع عبر مراجعة pull request، لذا لا ينشر Stacki على وجهات أخرى مباشرةً.',
@@ -162,10 +161,8 @@ export const messages = {
   'publish.destination.error.vercelFirstDeploy': '{label}: يجعل Vercel أول نشر للمشروع هو الإنتاج. انشر على الإنتاج مرة واحدة أولًا.',
   'publish.destination.error.vercelUnconfirmed': 'تعذّر على Stacki تأكيد وجود نشر إنتاج في Vercel، لذا لم ينشر على {label}.',
   'publish.destination.hint.cloudflareEnvironment': 'يبني على هذا الكمبيوتر ثم ينشر بيئة Wrangler هذه. لا يُمسّ GitHub ولا الإنتاج.',
-  'publish.destination.hint.cloudflareWorker':
-    'ينشر Worker ثانيًا بلا مسارات الإنتاج أو جداوله. يحتفظ بالارتباطات نفسها، لذا يستخدم البيانات نفسها. لا يُمسّ GitHub.',
-  'publish.destination.hint.githubBranch':
-    'يدفع ملفاتك الحالية إلى هذا الفرع فقط، دون فرض أبدًا. يجب أن تبني استضافتك الفرع بنفسها. لا يُمسّ فرعك ولا الإنتاج.',
+  'publish.destination.hint.cloudflareWorker': 'ينشر Worker ثانيًا بلا مسارات الإنتاج أو جداوله. يحتفظ بالارتباطات نفسها، لذا يستخدم البيانات نفسها. لا يُمسّ GitHub.',
+  'publish.destination.hint.githubBranch': 'يدفع ملفاتك الحالية إلى هذا الفرع فقط، دون فرض أبدًا. يجب أن تبني استضافتك الفرع بنفسها. لا يُمسّ فرعك ولا الإنتاج.',
   'publish.destination.hint.link':
     'يدفع ملفاتك الحالية إلى هذا الفرع فقط، ثم يرسل رابط نشر هذه الوجهة. استخدم رابطًا ينشر هذا الفرع. لا يستطيع Stacki التحقق مما يشغّله الرابط.',
   'publish.destination.hint.netlify': 'ينشئ نشر مسودة في Netlify بهذا الاسم المستعار. لا يُمسّ موقعك المباشر ولا GitHub.',

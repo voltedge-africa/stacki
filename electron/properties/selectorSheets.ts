@@ -109,7 +109,8 @@ export function parseCss(text: string): ParsedCss {
 }
 
 type CssRepair =
-  { readonly kind: 'insert'; readonly offset: number; readonly text: ';' | '}' } | { readonly kind: 'drop'; readonly start: number; readonly end: number };
+  | { readonly kind: 'insert'; readonly offset: number; readonly text: ';' | '}' }
+  | { readonly kind: 'drop'; readonly start: number; readonly end: number };
 
 function repairFor(text: string, error: unknown): CssRepair | undefined {
   if (!(error instanceof postcss.CssSyntaxError)) {

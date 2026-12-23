@@ -5,7 +5,9 @@ import Dropdown from './Dropdown';
 import { useTranslate } from '../lib/i18n/useTranslate';
 
 type RepositoryState =
-  { readonly kind: 'loading' } | { readonly kind: 'ready'; readonly repositories: readonly string[] } | { readonly kind: 'error'; readonly message: string };
+  | { readonly kind: 'loading' }
+  | { readonly kind: 'ready'; readonly repositories: readonly string[] }
+  | { readonly kind: 'error'; readonly message: string };
 
 // A manual owner/name also reaches repositories beyond the bounded recent list.
 export default function RepositoryPicker(props: { readonly value: string; readonly onChange: (value: string) => void; readonly disabled: boolean }) {

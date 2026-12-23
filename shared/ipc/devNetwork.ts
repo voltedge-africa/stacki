@@ -67,7 +67,8 @@ export const NETWORK_ACCESS_OPEN: NetworkAccess = { kind: 'open' };
 
 /** Off: the server answers on 127.0.0.1 only. On: it answers on every interface, at `port`, to whom `access` lets in. */
 export type DevNetworkState =
-  { readonly kind: 'off' } | { readonly kind: 'on'; readonly port: number; readonly addresses: readonly LanAddress[]; readonly access: NetworkAccess };
+  | { readonly kind: 'off' }
+  | { readonly kind: 'on'; readonly port: number; readonly addresses: readonly LanAddress[]; readonly access: NetworkAccess };
 
 /** Why turning it on or off did not happen. Each code is a toast in the renderer. */
 export const DEV_NETWORK_FAILURES = ['no-address', 'no-server', 'external', 'busy', 'restart-failed'] as const;
@@ -77,7 +78,8 @@ export type DevNetworkReply = Result<DevNetworkState, DevNetworkFailure>;
 
 /** Back to this computer only, or open on the network to whom `access` names. */
 export type DevNetworkRequest =
-  { readonly projectPath: string; readonly mode: 'local' } | { readonly projectPath: string; readonly mode: 'network'; readonly access: DevNetworkAccess };
+  | { readonly projectPath: string; readonly mode: 'local' }
+  | { readonly projectPath: string; readonly mode: 'network'; readonly access: DevNetworkAccess };
 
 export const DEV_NETWORK_OFF: DevNetworkState = { kind: 'off' };
 

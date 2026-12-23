@@ -55,8 +55,7 @@ export const messages = {
   'site.field.i18nDefaultLocale': 'اللغة الافتراضية',
   'site.field.i18nDefaultLocaleHelp': 'اللغة التي يحصل عليها الزائر عندما لا يذكر العنوان لغة.',
   'site.field.i18nLocales': 'اللغات',
-  'site.field.i18nLocalesHelp':
-    'رموز لغات مثل en أو fr أو pt-br، تفصل بينها فواصل. لا تُنشأ الصفحات ولا تُنقل ولا تُترجم: أضف بنفسك مجلدًا لكل لغة في src/pages.',
+  'site.field.i18nLocalesHelp': 'رموز لغات مثل en أو fr أو pt-br، تفصل بينها فواصل. لا تُنشأ الصفحات ولا تُنقل ولا تُترجم: أضف بنفسك مجلدًا لكل لغة في src/pages.',
   'site.field.i18nPrefixDefault': 'إظهار اللغة الافتراضية في العناوين',
   'site.field.i18nPrefixDefaultHelp': 'مفعّل: /en/about. متوقف: /about للغة الافتراضية و/fr/about لغيرها.',
   'site.field.imageDomains': 'نطاقات الصور',

@@ -9,7 +9,8 @@ import { messageRef } from '../../shared/properties/i18n/messageRef';
 const RESTART = 'Stacki needs to be restarted before this can be used.';
 /** A refused edit: the English `error` plus, when the producer named the sentence, the reference the panel translates (`translateDescribed({ message: error, messageRef: errorRef })`). */
 export type VariableEditResult =
-  { readonly ok: false; readonly error: string; readonly errorRef?: MessageRef | undefined } | { readonly ok: true; readonly css?: string };
+  | { readonly ok: false; readonly error: string; readonly errorRef?: MessageRef | undefined }
+  | { readonly ok: true; readonly css?: string };
 
 // Preparing calls validates payloads outside the I/O catch. A bad program request
 // must remain loud; missing handlers and disk failures are expected operating errors.

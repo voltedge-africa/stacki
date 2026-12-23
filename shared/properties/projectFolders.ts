@@ -145,7 +145,9 @@ export interface ProjectFolderChoices {
 
 /** What reading the file found. An invalid file is reported, and every panel keeps its defaults meanwhile. */
 export type ProjectFoldersRead =
-  { readonly kind: 'absent' } | { readonly kind: 'ready'; readonly config: ProjectFolders } | { readonly kind: 'invalid'; readonly message: string };
+  | { readonly kind: 'absent' }
+  | { readonly kind: 'ready'; readonly config: ProjectFolders }
+  | { readonly kind: 'invalid'; readonly message: string };
 
 export const EMPTY_PROJECT_FOLDERS: ProjectFolders = { version: 1, folders: {} };
 

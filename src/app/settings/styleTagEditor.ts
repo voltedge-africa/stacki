@@ -88,7 +88,9 @@ function openingEnd(text: string, from: number, limit: number): number | undefin
 
 /** What a person's edit does to the block: goes through, goes through reduced, or is refused. */
 export type StyleTagEdit =
-  { readonly kind: 'keep' } | { readonly kind: 'refuse' } | { readonly kind: 'reduce'; readonly from: number; readonly to: number; readonly insert: string };
+  | { readonly kind: 'keep' }
+  | { readonly kind: 'refuse' }
+  | { readonly kind: 'reduce'; readonly from: number; readonly to: number; readonly insert: string };
 
 /**
  * Whether one change of `before` (replace `from`..`to` with `insert`) keeps the block one style

@@ -149,7 +149,8 @@ function withoutSpacing(html: string): string {
  * instance's content.
  */
 export type RichTextPlace =
-  { readonly kind: 'rich'; readonly block: Element; readonly richRoot: string } | { readonly kind: 'line'; readonly container: HTMLElement };
+  | { readonly kind: 'rich'; readonly block: Element; readonly richRoot: string }
+  | { readonly kind: 'line'; readonly container: HTMLElement };
 
 /** Elements a line of words may hold: inline markup the content field also writes. Anything else is not edited here. */
 const INLINE_ELEMENTS: ReadonlySet<string> = new Set(['BR', 'STRONG', 'EM', 'B', 'I', 'A', 'SPAN', 'SUP', 'SUB', 'CODE', 'SMALL', 'MARK', 'U', 'S']);

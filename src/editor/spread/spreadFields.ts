@@ -58,7 +58,8 @@ export const NO_SPREADS: SpreadReading = { spreads: false, field: () => NONE };
 
 // One write of the tag, in file order.
 type Write =
-  { readonly kind: 'written'; readonly name: string; readonly attr: Attr } | { readonly kind: 'spread'; readonly key: string; readonly value: Value };
+  | { readonly kind: 'written'; readonly name: string; readonly attr: Attr }
+  | { readonly kind: 'spread'; readonly key: string; readonly value: Value };
 
 type Winner =
   | { readonly from: 'none' }

@@ -18,7 +18,9 @@ export type Block = (typeof BLOCKS)[number];
 
 /** What a line's typed prefix turns its block into. */
 export type BlockShortcut =
-  { readonly kind: 'block'; readonly block: Block } | { readonly kind: 'list'; readonly list: 'ul' | 'ol' } | { readonly kind: 'rule' };
+  | { readonly kind: 'block'; readonly block: Block }
+  | { readonly kind: 'list'; readonly list: 'ul' | 'ol' }
+  | { readonly kind: 'rule' };
 
 /** An inline run typed in Markdown and the tag it becomes. */
 export interface InlineShortcut {

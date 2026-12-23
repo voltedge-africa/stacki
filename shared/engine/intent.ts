@@ -14,7 +14,9 @@ import { isNodeKind, parseAnchorRef, type AnchorKind, type AnchorRef } from '../
 import { parseByteSpan, spanContains, spansAscending, utf8ByteLength, type ByteSpan } from '../core/span';
 
 export type AttributeValue =
-  { readonly type: 'string'; readonly value: string } | { readonly type: 'expr'; readonly value: string } | { readonly type: 'bare' };
+  | { readonly type: 'string'; readonly value: string }
+  | { readonly type: 'expr'; readonly value: string }
+  | { readonly type: 'bare' };
 
 /** Where a written attribute must stand to take effect: before or after one of
  * the tag's spreads (`{...props}`, named as the page model keys it, `...props`).

@@ -45,8 +45,7 @@ export const messages = {
   'componentProps.defaults.saved': 'डिफ़ॉल्ट इस प्रोजेक्ट में सहेजे गए।',
   'componentProps.defaults.tableReset': 'कंपोनेंट यह डिफ़ॉल्ट अपनी ही तालिका से निकालता है: हर विकल्प का डिफ़ॉल्ट शर्तों में बदलें, या सोर्स में तालिका बदलें।',
   'componentProps.defaults.unsupportedChild': '{child} डिफ़ॉल्ट का हिस्सा नहीं हो सकता। इसे हटाकर फिर से सेव करें, या अपने बदलाव हटाएँ।',
-  'componentProps.defaults.unsupportedValue':
-    '{tag} पर “{prop}” डिफ़ॉल्ट नहीं हो सकता, क्योंकि यह पेज का कोड पढ़ता है। कोई तय मान, सूची या फ़ाइल चुनें, या अपने बदलाव हटाएँ।',
+  'componentProps.defaults.unsupportedValue': '{tag} पर “{prop}” डिफ़ॉल्ट नहीं हो सकता, क्योंकि यह पेज का कोड पढ़ता है। कोई तय मान, सूची या फ़ाइल चुनें, या अपने बदलाव हटाएँ।',
   'componentProps.dialog.close': 'प्रॉपर्टी सेटिंग बंद करें',
   'componentProps.dialog.loading': 'प्रॉपर्टी लोड हो रही है…',
   'componentProps.dialog.title': 'प्रॉपर्टी सेटिंग',

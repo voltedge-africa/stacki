@@ -19,7 +19,9 @@ export interface FrontmatterField {
 }
 
 export type FrontmatterView =
-  { readonly kind: 'none' } | { readonly kind: 'fields'; readonly fields: readonly FrontmatterField[] } | { readonly kind: 'text'; readonly yaml: string };
+  | { readonly kind: 'none' }
+  | { readonly kind: 'fields'; readonly fields: readonly FrontmatterField[] }
+  | { readonly kind: 'text'; readonly yaml: string };
 
 const FIELD = /^([A-Za-z_][\w-]*):(?:[ \t]+(.*?))?[ \t]*$/;
 

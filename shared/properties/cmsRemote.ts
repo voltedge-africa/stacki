@@ -162,7 +162,8 @@ export interface RemoteDocument {
 }
 
 export type RemoteResult<T> =
-  { readonly ok: true; readonly value: T } | { readonly ok: false; readonly message: string; readonly messageRef?: MessageRef | undefined };
+  | { readonly ok: true; readonly value: T }
+  | { readonly ok: false; readonly message: string; readonly messageRef?: MessageRef | undefined };
 
 /** One top-level field's new value; `undefined` removes the field. */
 export interface RemoteWrite {

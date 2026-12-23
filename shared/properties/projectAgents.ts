@@ -185,7 +185,8 @@ export function agentFileStem(path: string): string {
 
 /** The frontmatter of a Claude definition, located without touching a byte: its YAML, or the problem that stops it being read. */
 export type ClaudeFrontmatter =
-  { readonly kind: 'yaml'; readonly yaml: string; readonly body: string } | { readonly kind: 'problem'; readonly problem: AgentProblem };
+  | { readonly kind: 'yaml'; readonly yaml: string; readonly body: string }
+  | { readonly kind: 'problem'; readonly problem: AgentProblem };
 
 const BOM = '﻿';
 const FENCE_OPEN = /^---[ \t]*\r?\n/;

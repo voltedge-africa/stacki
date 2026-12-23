@@ -55,7 +55,11 @@ export const SERVER_STATUS_KEYS: Readonly<Record<ServerStatus, MessageKey>> = {
 
 /** The Codex chip on a card: what it says, and whether a click does anything. */
 export type CodexChip =
-  { readonly kind: 'on' } | { readonly kind: 'off' } | { readonly kind: 'missing' } | { readonly kind: 'unreadable' } | { readonly kind: 'unsupported' };
+  | { readonly kind: 'on' }
+  | { readonly kind: 'off' }
+  | { readonly kind: 'missing' }
+  | { readonly kind: 'unreadable' }
+  | { readonly kind: 'unsupported' };
 
 export function codexChipOf(state: McpCodexState | undefined, name: string): CodexChip {
   if (state === undefined || state.state === 'missing') {

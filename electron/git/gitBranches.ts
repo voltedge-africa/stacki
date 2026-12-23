@@ -405,7 +405,8 @@ async function mergeBranch(git: Git, { projectPath, branch }: { readonly project
 }
 
 export type DeleteOutcome =
-  { readonly ok: true } | { readonly ok: false; readonly unmerged: true; readonly message: string; readonly messageRef?: MessageRef | undefined };
+  | { readonly ok: true }
+  | { readonly ok: false; readonly unmerged: true; readonly message: string; readonly messageRef?: MessageRef | undefined };
 
 /**
  * Delete `branch`.

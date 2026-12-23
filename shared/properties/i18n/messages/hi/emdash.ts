@@ -26,8 +26,7 @@ export const messages = {
   'emdash.guide.login': 'ग्राहक की EmDash साइट में साइन इन करें:',
   'emdash.guide.safe': 'लोकल डेटाबेस और अपलोड इसी कंप्यूटर पर रहते हैं और कभी डिप्लॉय नहीं होते। अपनी सामग्री केवल ग्राहक ही अपने EmDash एडमिन में बदलता है।',
   'emdash.guide.title': 'ग्राहक की असली सामग्री के साथ प्रीव्यू करें',
-  'emdash.hint.definedInEmDash':
-    'सामग्री के प्रकार और फ़ील्ड केवल EmDash में तय होते हैं। उन्हें उसके एडमिन में बदलें; Stacki उन्हें पढ़ता है, कभी संपादित नहीं करता।',
+  'emdash.hint.definedInEmDash': 'सामग्री के प्रकार और फ़ील्ड केवल EmDash में तय होते हैं। उन्हें उसके एडमिन में बदलें; Stacki उन्हें पढ़ता है, कभी संपादित नहीं करता।',
   'emdash.install.changed': 'बदली हुई फ़ाइलें ({count})',
   'emdash.install.changedNone': 'कोई फ़ाइल नहीं बदली।',
   'emdash.install.check.config': 'Astro कॉन्फ़िग अपडेट हो गया',

@@ -19,7 +19,9 @@ interface Span {
 }
 
 export type JsParameter =
-  { readonly kind: 'name'; readonly name: string } | { readonly kind: 'object'; readonly names: readonly string[] } | { readonly kind: 'other' };
+  | { readonly kind: 'name'; readonly name: string }
+  | { readonly kind: 'object'; readonly names: readonly string[] }
+  | { readonly kind: 'other' };
 
 export type Js = Span &
   (

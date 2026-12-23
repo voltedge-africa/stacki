@@ -11,7 +11,8 @@ export interface ComponentUsageFile {
 }
 
 export type ComponentUsageResult =
-  { readonly kind: 'error'; readonly message: string } | { readonly kind: 'ready'; readonly files: readonly ComponentUsageFile[] };
+  | { readonly kind: 'error'; readonly message: string }
+  | { readonly kind: 'ready'; readonly files: readonly ComponentUsageFile[] };
 
 export interface ComponentPreviewMessage {
   readonly status: 'empty' | 'ready';

@@ -24,7 +24,9 @@ export const BILLING_ACKNOWLEDGEMENT = 'billed-per-token';
  * - `unavailable`: this computer cannot seal secrets, so no key can be kept and only the subscription is offered.
  */
 export type ClaudeBillingState =
-  { readonly kind: 'subscription'; readonly key: 'none' | 'saved' } | { readonly kind: 'api-key' } | { readonly kind: 'unavailable' };
+  | { readonly kind: 'subscription'; readonly key: 'none' | 'saved' }
+  | { readonly kind: 'api-key' }
+  | { readonly kind: 'unavailable' };
 
 /**
  * What the person asks for.

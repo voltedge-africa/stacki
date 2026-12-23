@@ -41,7 +41,8 @@ import type { ToolRuleSetting } from './lintToolOutput';
 
 /** The project's config for one tool, as main read it. */
 export type LintConfigFile =
-  { readonly form: 'data'; readonly file: string; readonly format: LintDataFormat; readonly data: unknown } | { readonly form: 'code'; readonly file: string };
+  | { readonly form: 'data'; readonly file: string; readonly format: LintDataFormat; readonly data: unknown }
+  | { readonly form: 'code'; readonly file: string };
 
 /** Stacki's include file for one tool: its path, what it holds now, and whether the project's config reads it. */
 export interface LintManagedFile {
@@ -71,7 +72,8 @@ export interface LintConfigModel {
 
 /** One key edit of a data config: set a value, or take the key out. */
 export type LintDataEdit =
-  { readonly path: readonly (string | number)[]; readonly value: Data } | { readonly path: readonly (string | number)[]; readonly remove: true };
+  | { readonly path: readonly (string | number)[]; readonly value: Data }
+  | { readonly path: readonly (string | number)[]; readonly remove: true };
 
 /** One file a plan writes. */
 export type LintFilePlan =

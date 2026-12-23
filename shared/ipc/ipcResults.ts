@@ -208,7 +208,9 @@ export interface IpcResults extends AiResults, AgentResults, FileExplorerResults
   readonly 'project:writeMetadata': Result<MetadataFile>;
   /** A folder chosen in the system dialog, project-relative; `outside` when it is not in the project. */
   readonly 'project:pickFolder':
-    { readonly kind: 'canceled' } | { readonly kind: 'picked'; readonly path: string } | { readonly kind: 'outside'; readonly message: string };
+    | { readonly kind: 'canceled' }
+    | { readonly kind: 'picked'; readonly path: string }
+    | { readonly kind: 'outside'; readonly message: string };
   /** The signed-in GitHub user roles resolve for; undefined when nobody is signed in (the local user is then admin). */
   readonly 'roles:identity': { readonly login: undefined | string };
   readonly 'github:searchUsers': GitHubUserSearchResult;

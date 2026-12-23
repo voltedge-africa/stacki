@@ -70,7 +70,9 @@ export type LoopOperator =
 
 /** A value a field is compared with: text, a number, or a document a reference points at, by id. */
 export type LoopLiteral =
-  { readonly kind: 'text'; readonly text: string } | { readonly kind: 'number'; readonly number: number } | { readonly kind: 'reference'; readonly id: string };
+  | { readonly kind: 'text'; readonly text: string }
+  | { readonly kind: 'number'; readonly number: number }
+  | { readonly kind: 'reference'; readonly id: string };
 
 /**
  * One condition an item must meet. The value exists only for operators that

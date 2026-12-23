@@ -19,7 +19,12 @@ export type BoxShadow = {
 // One control's edit. Each member names the fields that control owns — an
 // explicit update surface rather than `Partial<T>` (AGENTS.md §4).
 export type BoxShadowPatch =
-  Pick<BoxShadow, 'inset'> | Pick<BoxShadow, 'x'> | Pick<BoxShadow, 'y'> | Pick<BoxShadow, 'blur'> | Pick<BoxShadow, 'spread'> | Pick<BoxShadow, 'color'>;
+  | Pick<BoxShadow, 'inset'>
+  | Pick<BoxShadow, 'x'>
+  | Pick<BoxShadow, 'y'>
+  | Pick<BoxShadow, 'blur'>
+  | Pick<BoxShadow, 'spread'>
+  | Pick<BoxShadow, 'color'>;
 
 /** Parse a `box-shadow` value into an ordered shadow list (`none`/'' → empty). */
 export function parseBoxShadows(value: string): BoxShadow[] {

@@ -9,7 +9,9 @@ import { PLATFORM_LIMITS } from '../../core/limits';
 
 /** One part of a pattern: written as is, one part of the address, or the rest of it. */
 type PatternPart =
-  { readonly kind: 'literal'; readonly text: string } | { readonly kind: 'one'; readonly name: string } | { readonly kind: 'rest'; readonly name: string };
+  | { readonly kind: 'literal'; readonly text: string }
+  | { readonly kind: 'one'; readonly name: string }
+  | { readonly kind: 'rest'; readonly name: string };
 
 export interface MatchedRule {
   readonly from: string;

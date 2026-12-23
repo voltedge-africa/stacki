@@ -107,7 +107,8 @@ export interface CodexServerEntry {
 }
 
 export type CodexChange =
-  { readonly kind: 'put'; readonly name: string; readonly config: McpServerConfig } | { readonly kind: 'remove'; readonly name: string };
+  | { readonly kind: 'put'; readonly name: string; readonly config: McpServerConfig }
+  | { readonly kind: 'remove'; readonly name: string };
 
 // Scanning: the lexer and the checks that decide whether the file is safe to edit.
 

@@ -23,7 +23,9 @@ export interface MdxTag {
 
 /** A prop's new value, as a prop's editor gives it. */
 export type MdxPropWrite =
-  { readonly kind: 'string'; readonly value: string } | { readonly kind: 'expression'; readonly code: string } | { readonly kind: 'remove' };
+  | { readonly kind: 'string'; readonly value: string }
+  | { readonly kind: 'expression'; readonly code: string }
+  | { readonly kind: 'remove' };
 
 const NAME = /[A-Za-z_$][\w$.:-]*/y;
 

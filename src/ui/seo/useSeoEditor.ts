@@ -24,7 +24,9 @@ function remember(key: string, state: SeoState): void {
 }
 
 export type SeoLoad<State> =
-  { readonly kind: 'loading' } | { readonly kind: 'failed'; readonly reason: string | undefined } | { readonly kind: 'ready'; readonly state: State };
+  | { readonly kind: 'loading' }
+  | { readonly kind: 'failed'; readonly reason: string | undefined }
+  | { readonly kind: 'ready'; readonly state: State };
 
 export interface SeoEditor<State extends SeoState> {
   readonly load: SeoLoad<State>;

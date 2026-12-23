@@ -33,9 +33,12 @@ type Snapshot =
 /** What the next write puts on disk: the panel's items, reassembled into the
  * file's shape, or a whole value an undo restores. */
 type QueuedWrite =
-  { readonly kind: 'items'; readonly items: readonly unknown[] } | { readonly kind: 'data'; readonly data: unknown; readonly expected: unknown };
+  | { readonly kind: 'items'; readonly items: readonly unknown[] }
+  | { readonly kind: 'data'; readonly data: unknown; readonly expected: unknown };
 type WriteState =
-  { readonly kind: 'idle' } | { readonly kind: 'queued'; readonly write: QueuedWrite } | { readonly kind: 'writing'; pending: QueuedWrite | undefined };
+  | { readonly kind: 'idle' }
+  | { readonly kind: 'queued'; readonly write: QueuedWrite }
+  | { readonly kind: 'writing'; pending: QueuedWrite | undefined };
 const SAVE_DELAY_MS = 400;
 
 export function createCmsWriter(options: WriterOptions) {

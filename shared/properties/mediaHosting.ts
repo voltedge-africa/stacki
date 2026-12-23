@@ -97,7 +97,8 @@ type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K>
 
 /** The keys an S3-style API signs with, or the single key Bunny Storage takes. */
 export type MediaSecret =
-  { readonly kind: 'keyPair'; readonly accessKeyId: string; readonly secretAccessKey: string } | { readonly kind: 'accessKey'; readonly accessKey: string };
+  | { readonly kind: 'keyPair'; readonly accessKeyId: string; readonly secretAccessKey: string }
+  | { readonly kind: 'accessKey'; readonly accessKey: string };
 
 /** A connection as it is saved: its public fields, without an id yet, and its keys. */
 export type MediaConnectionDraft = DistributiveOmit<MediaConnection, 'id'> & { readonly secret: MediaSecret };
@@ -109,7 +110,8 @@ export interface MediaConnectionList {
 }
 
 export type MediaSaveResult =
-  { readonly ok: true; readonly list: MediaConnectionList } | { readonly ok: false; readonly message: string; readonly messageRef?: MessageRef | undefined };
+  | { readonly ok: true; readonly list: MediaConnectionList }
+  | { readonly ok: false; readonly message: string; readonly messageRef?: MessageRef | undefined };
 
 /** What a file previews as in the panel. */
 export type MediaFileKind = 'image' | 'video' | 'audio' | 'file';
@@ -144,7 +146,8 @@ export interface MediaListing {
 
 /** An expected failure — offline, a revoked key, a missing bucket — is an answer, not a crash. */
 export type MediaResult<T> =
-  { readonly ok: true; readonly value: T } | { readonly ok: false; readonly message: string; readonly messageRef?: MessageRef | undefined };
+  | { readonly ok: true; readonly value: T }
+  | { readonly ok: false; readonly message: string; readonly messageRef?: MessageRef | undefined };
 
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 

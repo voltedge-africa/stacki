@@ -22,7 +22,9 @@ export type StructuredFormat = 'yaml' | 'json';
 
 /** Why code is not written: it does not parse, it does not fit the schema (at `path`), or a rule refuses it. */
 export type StructuredRefusal =
-  { readonly kind: 'syntax' } | { readonly kind: 'shape'; readonly path: string } | { readonly kind: 'rule'; readonly message: string };
+  | { readonly kind: 'syntax' }
+  | { readonly kind: 'shape'; readonly path: string }
+  | { readonly kind: 'rule'; readonly message: string };
 
 const YAML_OPTIONS = { uniqueKeys: true, version: '1.2', prettyErrors: false } as const;
 

@@ -364,7 +364,9 @@ function parseRecipeChildren(input: unknown, depth: number): readonly RecipeChil
 
 /** What a resolved recipe or element places inside itself: nothing, text, or children. */
 type Content =
-  { readonly kind: 'empty' } | { readonly kind: 'text'; readonly text: string } | { readonly kind: 'children'; readonly children: readonly ResolvedNode[] };
+  | { readonly kind: 'empty' }
+  | { readonly kind: 'text'; readonly text: string }
+  | { readonly kind: 'children'; readonly children: readonly ResolvedNode[] };
 
 export interface ResolvedContent extends HeldDefaults {
   readonly props: Readonly<Record<string, DefaultValue>>;

@@ -39,8 +39,7 @@ export const messages = {
   'error.componentRename.restoreFailed': 'नाम बदलना विफल रहा और {files} वापस नहीं रखी जा सकीं: {detail}',
   'error.componentRename.restored': 'नाम बदलना विफल रहा और हर फ़ाइल वापस रख दी गई: {detail}',
   'error.componentRename.same': 'कोई दूसरा नाम या फ़ोल्डर चुनें।',
-  'error.componentRename.unreadable':
-    '{file} में इस कंपोनेंट का उल्लेख है पर उसे सुरक्षित रूप से पढ़ा नहीं जा सकता, इसलिए कुछ नहीं बदला गया। पहले वह फ़ाइल ठीक करें।',
+  'error.componentRename.unreadable': '{file} में इस कंपोनेंट का उल्लेख है पर उसे सुरक्षित रूप से पढ़ा नहीं जा सकता, इसलिए कुछ नहीं बदला गया। पहले वह फ़ाइल ठीक करें।',
   'error.documents.changedWhileSaving': 'सहेजते समय {name} किसी दूसरे प्रोग्राम में बदल गई, इसलिए आपका बदलाव नहीं लिखा गया।',
   'error.documents.createFailed': '{file} बनाई नहीं जा सकी',
   'error.documents.createRaced': 'बनाते समय {file} बदल गई',

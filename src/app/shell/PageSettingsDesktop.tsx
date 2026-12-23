@@ -225,7 +225,9 @@ function LayoutProps({ app, page, close }: { readonly app: ShellView; readonly p
 }
 
 type TemplateState =
-  { readonly kind: 'reading' } | { readonly kind: 'read'; readonly reading: TemplateReading } | { readonly kind: 'failed'; readonly message: string };
+  | { readonly kind: 'reading' }
+  | { readonly kind: 'read'; readonly reading: TemplateReading }
+  | { readonly kind: 'failed'; readonly message: string };
 
 function TemplateSettings({ app, page, projectPath }: { readonly app: ShellView; readonly page: ScanPage; readonly projectPath: string }) {
   const [state, setState] = useState<TemplateState>({ kind: 'reading' });

@@ -26,7 +26,8 @@ export type DevProjectChange =
   | { readonly kind: 'activity' };
 
 export type DevRestartRequest =
-  { readonly projectPath: string; readonly reason: 'auto'; readonly changedAtMs: number } | { readonly projectPath: string; readonly reason: 'asked' };
+  | { readonly projectPath: string; readonly reason: 'auto'; readonly changedAtMs: number }
+  | { readonly projectPath: string; readonly reason: 'asked' };
 
 /** `restarted`: the server answers again at `url`. `current`: it started after the change, so nothing was done. */
 export type DevRestartDone = { readonly kind: 'restarted'; readonly url: string } | { readonly kind: 'current' };

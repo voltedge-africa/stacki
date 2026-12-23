@@ -16,8 +16,7 @@ export const messages = {
   'cmsConnections.form.customKey': 'कुंजी (हेडर का मान)',
   'cmsConnections.form.dataset': 'डेटासेट',
   'cmsConnections.form.draftEndpoint': 'ड्राफ़्ट एंडपॉइंट',
-  'cmsConnections.form.hint.custom':
-    'Stacki कैनवास का हर बदलाव JSON {{document, field, value, draft: true}} के रूप में ऊपर दिए हेडर के साथ इस पते पर भेजता है।',
+  'cmsConnections.form.hint.custom': 'Stacki कैनवास का हर बदलाव JSON {{document, field, value, draft: true}} के रूप में ऊपर दिए हेडर के साथ इस पते पर भेजता है।',
   'cmsConnections.form.hint.sanity': 'sanity.io/manage → आपका प्रोजेक्ट → API → Tokens में Editor भूमिका के साथ एक बनाएँ। यह ड्राफ़्ट पढ़ती और लिखती है।',
   'cmsConnections.form.keyHeader': 'कुंजी हेडर',
   'cmsConnections.form.projectId': 'प्रोजेक्ट आईडी',
@@ -58,8 +57,7 @@ export const messages = {
   'cmsConnections.signIn.starting': 'शुरू हो रहा है…',
   'cmsConnections.signIn.tryAgain': 'फिर कोशिश करें',
   'cmsConnections.site.connect': 'कंटेंट देखने के लिए कनेक्ट करें',
-  'cmsConnections.site.connectHint':
-    'कलेक्शन और फ़ील्ड इस साइट की स्कीमा फ़ाइलों से आते हैं। कंटेंट खुद Sanity में है: उसे पढ़ने और बदलने के लिए एक बार लॉग इन करें।',
+  'cmsConnections.site.connectHint': 'कलेक्शन और फ़ील्ड इस साइट की स्कीमा फ़ाइलों से आते हैं। कंटेंट खुद Sanity में है: उसे पढ़ने और बदलने के लिए एक बार लॉग इन करें।',
   'cmsConnections.site.empty': 'इस साइट की स्कीमा फ़ाइलों में कोई डॉक्यूमेंट टाइप नहीं मिला। इसके कलेक्शन देखने के लिए Sanity कनेक्ट करें।',
   'cmsConnections.site.fieldCount': {
     one: '{count} फ़ील्ड',

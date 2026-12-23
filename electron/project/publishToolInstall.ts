@@ -102,7 +102,10 @@ export function wranglerToolRoot(tools: string): string {
 }
 
 export type ToolCheck =
-  { readonly kind: 'ready' } | { readonly kind: 'missing' } | { readonly kind: 'mismatch'; readonly version: string } | { readonly kind: 'corrupt' };
+  | { readonly kind: 'ready' }
+  | { readonly kind: 'missing' }
+  | { readonly kind: 'mismatch'; readonly version: string }
+  | { readonly kind: 'corrupt' };
 
 export function checkAppWrangler(tools: string): ToolCheck {
   return checkPinnedTool(tools, WRANGLER_PIN);

@@ -47,7 +47,8 @@ export type OfferTarget =
   | { readonly kind: 'open'; readonly projectPath: string; readonly page: DeepLinkPage | undefined };
 
 export type DeepLinkPlan =
-  { readonly kind: 'offer'; readonly offer: DeepLinkOffer; readonly target: OfferTarget } | { readonly kind: 'notice'; readonly notice: DeepLinkNotice };
+  | { readonly kind: 'offer'; readonly offer: DeepLinkOffer; readonly target: OfferTarget }
+  | { readonly kind: 'notice'; readonly notice: DeepLinkNotice };
 
 export async function planDeepLink(link: StackiLink, system: DeepLinkPlanSystem): Promise<DeepLinkPlan> {
   switch (link.kind) {

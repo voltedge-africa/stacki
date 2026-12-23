@@ -102,8 +102,7 @@ export const messages = {
   'cms.fileFields.preview': 'फ़ाइल में लिखा जाएगा',
   'cms.fileFields.refusal.changed': 'इस बीच फ़ाइल बदल गई। फिर से कोशिश करें।',
   'cms.fileFields.refusal.compound': '{name} दूसरे वेरिएबल के साथ घोषित है। इसे कोड में बदलें।',
-  'cms.fileFields.refusal.dependency':
-    'इस क्रम में कोई फ़ील्ड उस पंक्ति से पहले इस्तेमाल होगा जो उसे घोषित करती है। हर फ़ील्ड को उन फ़ील्ड के नीचे रखें जिनका वह उपयोग करता है।',
+  'cms.fileFields.refusal.dependency': 'इस क्रम में कोई फ़ील्ड उस पंक्ति से पहले इस्तेमाल होगा जो उसे घोषित करती है। हर फ़ील्ड को उन फ़ील्ड के नीचे रखें जिनका वह उपयोग करता है।',
   'cms.fileFields.refusal.duplicateName': '{name} इस फ़ाइल में पहले से मौजूद है।',
   'cms.fileFields.refusal.fence': 'इस पेज का फ़्रंटमैटर पढ़ा नहीं जा सकता। इसे कोड में ठीक करें, फिर फिर से कोशिश करें।',
   'cms.fileFields.refusal.inUse': '{name} इस फ़ाइल में अब भी इस्तेमाल हो रहा है। पहले वे उपयोग हटाएँ।',

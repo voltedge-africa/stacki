@@ -29,7 +29,8 @@ export interface FeedFetchNetwork {
 }
 
 export type FetchedFeed =
-  { readonly kind: 'feed'; readonly url: string; readonly feed: ParsedFeed } | { readonly kind: 'page'; readonly feeds: readonly FoundFeed[] };
+  | { readonly kind: 'feed'; readonly url: string; readonly feed: ParsedFeed }
+  | { readonly kind: 'page'; readonly feeds: readonly FoundFeed[] };
 
 /** A feed by its link, or the feeds a web page at that link names. Every refusal is one plain sentence. */
 export async function fetchFeedOrPage(network: FeedFetchNetwork, url: string, idFrom: FeedIdSource): Promise<Result<FetchedFeed, Described>> {

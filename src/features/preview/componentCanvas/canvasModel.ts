@@ -57,7 +57,10 @@ export interface CanvasLayout {
 
 /** How the panel edits a prop's preview value. Props only code can set (objects, lists, actions) are not offered. */
 export type FieldControl =
-  { readonly kind: 'choice'; readonly options: readonly string[] } | { readonly kind: 'switch' } | { readonly kind: 'number' } | { readonly kind: 'text' };
+  | { readonly kind: 'choice'; readonly options: readonly string[] }
+  | { readonly kind: 'switch' }
+  | { readonly kind: 'number' }
+  | { readonly kind: 'text' };
 
 export function buildCanvasLayout(component: CanvasComponent, settings: ComponentCanvas | undefined): CanvasLayout {
   const candidates = splitCandidates(component.schema);

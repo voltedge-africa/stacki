@@ -40,7 +40,8 @@ export interface PendingReveal {
 }
 
 export type PendingCode =
-  ({ readonly tag: 'block' } & StyleBlockCode) | { readonly tag: 'frontmatter'; readonly line: number; readonly lineLast?: number; readonly column?: number };
+  | ({ readonly tag: 'block' } & StyleBlockCode)
+  | { readonly tag: 'frontmatter'; readonly line: number; readonly lineLast?: number; readonly column?: number };
 
 /** A `<style>` or `<script>` block, by its path in the file, and an offset into its text (through `end` for a range). */
 export interface StyleBlockCode {

@@ -59,7 +59,8 @@ export type NewStyleScope = (typeof NEW_STYLE_SCOPES)[number];
 
 /** Where a scope's new styles go. `tag` always holds the default a `<style>` tag starts with. */
 export type NewStyleLocation =
-  { readonly kind: 'tag'; readonly tag: NewStyleTagSettings } | { readonly kind: 'file'; readonly path: string; readonly tag: NewStyleTagSettings };
+  | { readonly kind: 'tag'; readonly tag: NewStyleTagSettings }
+  | { readonly kind: 'file'; readonly path: string; readonly tag: NewStyleTagSettings };
 
 export interface NewStyleLocations {
   readonly page: NewStyleLocation;

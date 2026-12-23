@@ -13,7 +13,9 @@ export type StudioStatus =
 /** The result of changing an installed Studio's sign-in type: the file now says `signIn`. */
 export type StudioAuthResult = { readonly kind: 'saved'; readonly signIn: StudioSignIn } | { readonly kind: 'error'; readonly message: string };
 export type StudioInstallResult =
-  { readonly kind: 'installed'; readonly version: string } | { readonly kind: 'canceled' } | { readonly kind: 'error'; readonly message: string };
+  | { readonly kind: 'installed'; readonly version: string }
+  | { readonly kind: 'canceled' }
+  | { readonly kind: 'error'; readonly message: string };
 
 export function parseStudioSource(input: unknown): 'published' | 'file' {
   if (input === 'published' || input === 'file') {

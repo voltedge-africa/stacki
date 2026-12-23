@@ -25,7 +25,9 @@ export type OxlintLiteralKind = 'jsonc' | 'vite-lint';
  * Stacki would edit is not plain values.
  */
 export type OxlintLiteralReading =
-  { readonly kind: 'data'; readonly value: DataRecord } | { readonly kind: 'no-lint'; readonly editable: boolean } | { readonly kind: 'code' };
+  | { readonly kind: 'data'; readonly value: DataRecord }
+  | { readonly kind: 'no-lint'; readonly editable: boolean }
+  | { readonly kind: 'code' };
 
 /** Why an edit was refused: the path it changes is not plain values (the file was read as code). */
 export interface OxlintLiteralRefusal {

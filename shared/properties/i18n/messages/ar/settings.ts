@@ -338,8 +338,7 @@ export const messages = {
   'settings.editor.ai.askBeforeTrust.label': 'اسألني قبل السماح للوكلاء في مشروع جديد',
   'settings.editor.ai.reviewChanges.info': 'إيقاف: تُطبَّق تعديلات AI فورًا وتُظهر “تم التطبيق” مع تراجع. تشغيل: ينتظر كل ملف معدّل «إبقاء» أو «تراجع».',
   'settings.editor.ai.reviewChanges.label': 'اسألني قبل إبقاء تغييرات AI',
-  'settings.editor.ai.trackChanges.info':
-    'يحفظ لقطة مخفية قبل كل دور لـ AI وبعده لإظهار التغييرات. لا يضيف commits إلى سجلك. الإيقاف أسرع في المشاريع الكبيرة.',
+  'settings.editor.ai.trackChanges.info': 'يحفظ لقطة مخفية قبل كل دور لـ AI وبعده لإظهار التغييرات. لا يضيف commits إلى سجلك. الإيقاف أسرع في المشاريع الكبيرة.',
   'settings.editor.ai.trackChanges.label': 'لقطة قبل كل تغيير من AI وبعده',
   'settings.editor.code.chips.info': 'تظهر المتغيرات ومنحنيات التسارع والظلال والتدرجات وclip-path في كود CSS كشارات تفتح محرراتها. عند الإيقاف: CSS عادي.',
   'settings.editor.code.chips.label': 'عرض شارات CSS في الكود',
@@ -350,8 +349,7 @@ export const messages = {
   'settings.editor.preferences': 'تفضيلات التطبيق',
   'settings.editor.privacy.hideDetails.info': 'ترى التطبيقات معرّفًا خاصًا بالمشروع فقط، وليس اسمك في Git أو بريدك أو حساب GitHub.',
   'settings.editor.privacy.hideDetails.label': 'إخفاء بياناتي عن التطبيقات',
-  'settings.editor.privacy.usageCounts.info':
-    'عدّة واحدة في الأيام التي تفتح فيها مشروعًا. بلا أسماء أو محتوى ملفات أو معرّف جهاز أو سجل. تُحفظ حتى 366 يومًا.',
+  'settings.editor.privacy.usageCounts.info': 'عدّة واحدة في الأيام التي تفتح فيها مشروعًا. بلا أسماء أو محتوى ملفات أو معرّف جهاز أو سجل. تُحفظ حتى 366 يومًا.',
   'settings.editor.privacy.usageCounts.label': 'عدّ الاستخدام المجهول',
   'settings.editor.saveFailed': 'تم التطبيق لهذه الجلسة، لكن تعذّر الحفظ. تحقق من مساحة القرص وحاول مرة أخرى.',
   'settings.editor.section.ai': 'AI', // same

@@ -4,8 +4,7 @@ import type { MessageKey } from '../en/siteHosting';
 
 export const messages = {
   'siteHosting.adapter.fromHost': 'जहाँ आप पब्लिश करते हैं',
-  'siteHosting.adapterOther':
-    'यह एडाप्टर उन एडाप्टर में से नहीं है जिन्हें Stacki इंस्टॉल करता है, इसलिए इसे जैसा लिखा है वैसा ही रखा गया है। इसे कोड में बदलें।',
+  'siteHosting.adapterOther': 'यह एडाप्टर उन एडाप्टर में से नहीं है जिन्हें Stacki इंस्टॉल करता है, इसलिए इसे जैसा लिखा है वैसा ही रखा गया है। इसे कोड में बदलें।',
   'siteHosting.done.adapter': 'होस्टिंग एडाप्टर {adapter} पर सेट किया गया।',
   'siteHosting.done.adapterServer': '{adapter} जोड़ा गया। अब पेज हर विज़िट पर बनाए जाते हैं, जब तक वे कुछ और न कहें।',
   'siteHosting.done.mode': 'होस्टिंग मोड {mode} पर सेट किया गया।',

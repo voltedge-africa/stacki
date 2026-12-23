@@ -15,7 +15,10 @@ import { FONT_ERROR_KEYS, serviceNameKey } from './fontsText';
 import { hasOnlineConsent, rememberOnlineConsent } from './fontsMemory';
 
 export type CatalogLoad =
-  { readonly kind: 'off' } | { readonly kind: 'loading' } | { readonly kind: 'ready'; readonly catalog: FontCatalog } | { readonly kind: 'failed' };
+  | { readonly kind: 'off' }
+  | { readonly kind: 'loading' }
+  | { readonly kind: 'ready'; readonly catalog: FontCatalog }
+  | { readonly kind: 'failed' };
 
 /** Catalogs kept for the session, by request; Adobe projects a person tries are few. */
 const KEPT_MAX = 12;

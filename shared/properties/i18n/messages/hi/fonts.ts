@@ -51,8 +51,7 @@ export const messages = {
   'fonts.advanced.fallbackSearch': 'फ़ॉन्ट खोजें',
   'fonts.advanced.fallbackSystem': 'सिस्टम फ़ॉन्ट',
   'fonts.advanced.fallbacks': 'बैकअप फ़ॉन्ट',
-  'fonts.advanced.fallbacksHelp':
-    'वे फ़ॉन्ट जिन्हें ब्राउज़र इस फ़ॉन्ट के लोड होने के दौरान, या लोड न हो पाने पर, क्रम से इस्तेमाल करता है। अंत में sans-serif जैसी जेनेरिक फ़ैमिली रखें।',
+  'fonts.advanced.fallbacksHelp': 'वे फ़ॉन्ट जिन्हें ब्राउज़र इस फ़ॉन्ट के लोड होने के दौरान, या लोड न हो पाने पर, क्रम से इस्तेमाल करता है। अंत में sans-serif जैसी जेनेरिक फ़ैमिली रखें।',
   'fonts.advanced.featureGroup.alternates': 'विकल्प',
   'fonts.advanced.featureGroup.capitals': 'कैपिटल',
   'fonts.advanced.featureGroup.ligatures': 'लिगेचर',
@@ -135,20 +134,17 @@ export const messages = {
   'fonts.advanced.unicodePreset.vietnamese': 'वियतनामी',
   'fonts.advanced.unicodePresets': 'आम रेंज',
   'fonts.advanced.unicodeRange': 'Unicode रेंज',
-  'fonts.advanced.unicodeRangeHelp':
-    'वे अक्षर जिनके लिए यह फ़ॉन्ट इस्तेमाल होता है। ब्राउज़र इसे सिर्फ़ उन पेजों के लिए डाउनलोड करता है जो इनमें से कोई अक्षर दिखाते हैं।',
+  'fonts.advanced.unicodeRangeHelp': 'वे अक्षर जिनके लिए यह फ़ॉन्ट इस्तेमाल होता है। ब्राउज़र इसे सिर्फ़ उन पेजों के लिए डाउनलोड करता है जो इनमें से कोई अक्षर दिखाते हैं।',
   'fonts.advanced.value': '{tag} का मान',
   'fonts.advanced.variableAxis': 'वेरिएबल एक्सिस',
-  'fonts.advanced.variableAxisHelp':
-    'वेरिएबल फ़ॉन्ट के लिए: Google जो हर एक्सिस भेजता है उसकी रेंज, जैसे ऑप्टिकल साइज़ (opsz) 9 से 144 तक। छोटी रेंज का मतलब छोटी फ़ाइलें।',
+  'fonts.advanced.variableAxisHelp': 'वेरिएबल फ़ॉन्ट के लिए: Google जो हर एक्सिस भेजता है उसकी रेंज, जैसे ऑप्टिकल साइज़ (opsz) 9 से 144 तक। छोटी रेंज का मतलब छोटी फ़ाइलें।',
   'fonts.advanced.variationSettings': 'वेरिएशन सेटिंग',
   'fonts.advanced.variationSettingsHelp': 'वेरिएबल फ़ॉन्ट के एक्सिस के लिए तय मान, जैसे 650 का वज़न (wght)।',
   'fonts.astroVersionHelp': 'यह प्रोजेक्ट Astro {version} पर चलता है। फ़ॉन्ट सेटअप इसी पर निर्भर करता है।',
   'fonts.attention': 'ध्यान देना ज़रूरी',
   'fonts.back': 'वापस',
   'fonts.block.configCode': 'कोड से सेट किए गए फ़ॉन्ट',
-  'fonts.block.configCodeHelp':
-    'आपका astro.config फ़ॉन्ट सूची कोड से बनाता है, इसलिए Stacki उसमें सुरक्षित रूप से कुछ नहीं जोड़ सकता। उसे कोड के रूप में संपादित करें।',
+  'fonts.block.configCodeHelp': 'आपका astro.config फ़ॉन्ट सूची कोड से बनाता है, इसलिए Stacki उसमें सुरक्षित रूप से कुछ नहीं जोड़ सकता। उसे कोड के रूप में संपादित करें।',
   'fonts.block.configMissing': 'astro.config नहीं है',
   'fonts.block.configMissingHelp': 'इस प्रोजेक्ट में astro.config फ़ाइल नहीं है, इसलिए फ़ॉन्ट यहाँ सिर्फ़ सूची में दिखाए जा सकते हैं।',
   'fonts.block.configUnreadable': 'astro.config पढ़ा नहीं जा सकता',
@@ -248,8 +244,7 @@ export const messages = {
   'fonts.help.label': 'यह क्या है?',
   'fonts.help.name': 'फ़ॉन्ट परिवार का नाम, जैसा स्टाइल और प्रोवाइडर उसे जानते हैं।',
   'fonts.help.styles': 'सामान्य सीधा टेक्स्ट है। इटैलिक झुका हुआ स्टाइल है जो ज़ोर देने के लिए इस्तेमाल होता है; हर स्टाइल से डाउनलोड बढ़ता है।',
-  'fonts.help.variable':
-    'वह CSS वैरिएबल जिससे आपके स्टाइल यह फ़ॉन्ट चुनते हैं, var(--name) के रूप में। नाम बदलने पर इसे इस्तेमाल करने वाले हर स्टाइल में बदलाव हो जाता है।',
+  'fonts.help.variable': 'वह CSS वैरिएबल जिससे आपके स्टाइल यह फ़ॉन्ट चुनते हैं, var(--name) के रूप में। नाम बदलने पर इसे इस्तेमाल करने वाले हर स्टाइल में बदलाव हो जाता है।',
   'fonts.help.weights': 'अक्षर कितने मोटे हैं, थिन (100) से ब्लैक (900) तक। साइट जो भी वज़न लोड करती है, उससे विज़िटर के लिए डाउनलोड बढ़ता है।',
   'fonts.loadFailed': 'इस प्रोजेक्ट के फ़ॉन्ट पढ़े नहीं जा सके',
   'fonts.lookOnly': 'सिर्फ़ देखें',
@@ -322,14 +317,12 @@ export const messages = {
   'fonts.problem.nameNotLoadedHelp':
     'आपकी स्टाइल {subject} का नाम लेती हैं, लेकिन साइट में कुछ भी उसे लोड नहीं करता। वह सिर्फ़ वहीं दिखता है जहाँ इंस्टॉल है। उसे हर जगह लोड करने के लिए फ़ॉन्ट के रूप में जोड़ें।',
   'fonts.problem.noTag': '{subject} किसी भी पेज पर लोड नहीं होता',
-  'fonts.problem.noTagHelp':
-    'फ़ॉन्ट सेट है, लेकिन कोई <Font> टैग उसे लोड नहीं करता, इसलिए पेज बैकअप फ़ॉन्ट दिखाते हैं। टैग वहाँ जोड़ें जहाँ आपके पेज अपना head बनाते हैं।',
+  'fonts.problem.noTagHelp': 'फ़ॉन्ट सेट है, लेकिन कोई <Font> टैग उसे लोड नहीं करता, इसलिए पेज बैकअप फ़ॉन्ट दिखाते हैं। टैग वहाँ जोड़ें जहाँ आपके पेज अपना head बनाते हैं।',
   'fonts.problem.suggestion': 'क्या आपका मतलब {name} था?',
   'fonts.problem.tagComputed': 'एक <Font> टैग जिसे Stacki जाँच नहीं सकता',
   'fonts.problem.tagComputedHelp': 'इसका वेरिएबल कोड से बनता है, इसलिए Stacki नहीं बता सकता कि यह कौन-सा फ़ॉन्ट माँग रहा है।',
   'fonts.problem.tagNotConfigured': 'एक पेज {subject} माँगता है, जो सेट नहीं है',
-  'fonts.problem.tagNotConfiguredHelp':
-    'यह <Font> टैग ऐसे फ़ॉन्ट का नाम लेता है जो astro.config में नहीं है, इसलिए पेज बन नहीं पाता। उसे सेट करें, या टैग बदलें।',
+  'fonts.problem.tagNotConfiguredHelp': 'यह <Font> टैग ऐसे फ़ॉन्ट का नाम लेता है जो astro.config में नहीं है, इसलिए पेज बन नहीं पाता। उसे सेट करें, या टैग बदलें।',
   'fonts.problem.variableUndefined': '{subject} का कोई फ़ॉन्ट नहीं है',
   'fonts.problem.variableUndefinedHelp':
     'आपकी स्टाइल फ़ॉन्ट के लिए {subject} इस्तेमाल करती हैं, लेकिन उसे कहीं परिभाषित नहीं किया गया, इसलिए ब्राउज़र का डिफ़ॉल्ट फ़ॉन्ट दिखता है।',
@@ -394,8 +387,7 @@ export const messages = {
   'fonts.setup.noTag': 'अभी लोड न करें',
   'fonts.setup.noTagHelp': 'फ़ॉन्ट को <Font> टैग के बिना सेट करें; टैग जोड़े जाने तक पेज उसे इस्तेमाल नहीं करेंगे।',
   'fonts.setup.preload': 'पहले लोड करें',
-  'fonts.setup.preloadHelp':
-    'उस टेक्स्ट के फ़ॉन्ट के लिए जिसे लोग सबसे पहले देखते हैं। सिर्फ़ उसकी सामान्य स्टाइल पहले लोड होती है; बहुत सारे फ़ॉन्ट पहले लोड करने से पेज धीमा होता है।',
+  'fonts.setup.preloadHelp': 'उस टेक्स्ट के फ़ॉन्ट के लिए जिसे लोग सबसे पहले देखते हैं। सिर्फ़ उसकी सामान्य स्टाइल पहले लोड होती है; बहुत सारे फ़ॉन्ट पहले लोड करने से पेज धीमा होता है।',
   'fonts.setup.sans': 'सैन्स सेरिफ़',
   'fonts.setup.serif': 'सेरिफ़',
   'fonts.setup.variable': 'CSS वेरिएबल',

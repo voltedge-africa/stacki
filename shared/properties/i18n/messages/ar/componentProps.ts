@@ -57,8 +57,7 @@ export const messages = {
   'componentProps.defaults.return': 'العودة إلى القيم الافتراضية',
   'componentProps.defaults.saveFailed': 'تعذّر حفظ القيم الافتراضية للمكوّن.',
   'componentProps.defaults.saved': 'حُفظت القيم الافتراضية في هذا المشروع.',
-  'componentProps.defaults.tableReset':
-    'يحسب المكوّن هذه القيمة الافتراضية من جدوله الخاص: غيّر القيمة الافتراضية لكل خيار في الشروط، أو غيّر الجدول في المصدر.',
+  'componentProps.defaults.tableReset': 'يحسب المكوّن هذه القيمة الافتراضية من جدوله الخاص: غيّر القيمة الافتراضية لكل خيار في الشروط، أو غيّر الجدول في المصدر.',
   'componentProps.defaults.unsupportedChild': 'لا يمكن أن يكون {child} جزءًا من القيم الافتراضية. أزِله واحفظ مرة أخرى، أو تجاهل تغييراتك.',
   'componentProps.defaults.unsupportedValue':
     'لا يمكن أن تكون “{prop}” في {tag} قيمة افتراضية لأنها تقرأ من كود الصفحة. اختر قيمة ثابتة أو قائمة أو ملفًا، أو تجاهل تغييراتك.',

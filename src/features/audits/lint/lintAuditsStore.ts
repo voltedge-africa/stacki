@@ -15,7 +15,9 @@ import {
 
 /** What main last said about the project's tools. */
 export type LintStatusState =
-  { readonly kind: 'loading' } | { readonly kind: 'error'; readonly error: LintError } | { readonly kind: 'ready'; readonly status: LintAuditsStatus };
+  | { readonly kind: 'loading' }
+  | { readonly kind: 'error'; readonly error: LintError }
+  | { readonly kind: 'ready'; readonly status: LintAuditsStatus };
 
 /** One tool's newest run: its findings stay in view while the next one runs, and after one that failed. */
 export interface LintToolRunState {

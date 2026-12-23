@@ -218,8 +218,7 @@ export const messages = {
   'props.dataHome.showCode': '{name} का कोड दिखाएँ',
   'props.dataHome.tip.cms': 'CMS पैनल में {system} के अंदर {collection} टाइप खोलता है। क्वेरी {file} में है।',
   'props.dataHome.tip.code': 'Stacki कोड से यह नहीं पहचान सकता कि {name} कहाँ रखा है, इसलिए यह {file} में कोड खोलता है।',
-  'props.dataHome.tip.collection':
-    'CMS पैनल में {collection} कलेक्शन खोलता है, जहाँ आप उसकी एंट्री जोड़, हटा और संपादित कर सकते हैं। इसे {file} में पढ़ा जाता है।',
+  'props.dataHome.tip.collection': 'CMS पैनल में {collection} कलेक्शन खोलता है, जहाँ आप उसकी एंट्री जोड़, हटा और संपादित कर सकते हैं। इसे {file} में पढ़ा जाता है।',
   'props.dataHome.tip.dataFile': 'CMS पैनल में {file} खोलता है।',
   'props.dataHome.tip.frontmatter': '{file} की Frontmatter सेटिंग में {name} खोलता है।',
   'props.dataHome.tip.remote':
@@ -279,8 +278,7 @@ export const messages = {
   'props.dynamic.addConfirm': 'फ़ील्ड जोड़ें',
   'props.dynamic.addTitle': 'इस एंट्री में {name} जोड़ें?',
   'props.dynamic.notData': '{name} यहाँ कोड है। डेटा फ़ाइल में टेक्स्ट, संख्याएँ और सूचियाँ रहती हैं, इसलिए इसे वहाँ सहेजा नहीं जा सकता।',
-  'props.dynamic.readOnly':
-    'इस सेक्शन के मान किसी ऐसी डेटा फ़ाइल में नहीं हैं जिसमें Stacki सहेज सके, जैसे Markdown एंट्री या पेज में लिखी सूची। उन्हें वहीं बदलें जहाँ वे लिखे हैं।',
+  'props.dynamic.readOnly': 'इस सेक्शन के मान किसी ऐसी डेटा फ़ाइल में नहीं हैं जिसमें Stacki सहेज सके, जैसे Markdown एंट्री या पेज में लिखी सूची। उन्हें वहीं बदलें जहाँ वे लिखे हैं।',
   'props.dynamic.undoAdd': '{name} जोड़ना',
   'props.dynamic.writeFailed': '{name} को {file} में सहेजा नहीं जा सका: {reason}',
   'props.edit.badPath': 'इस प्रोजेक्ट के src फ़ोल्डर के अंदर कोई Astro कंपोनेंट चुनें।',
@@ -313,11 +311,9 @@ export const messages = {
   'props.edit.uncertain': '{file} शायद सहेजी नहीं गई। {detail}',
   'props.edit.uncertainBare': '{file} शायद सहेजी नहीं गई।',
   'props.editing.lineBreaks': 'लाइन ब्रेक की अनुमति दें',
-  'props.editing.lineBreaksTip':
-    'Enter इस कंपोनेंट के टेक्स्ट में, पेज पर और सामग्री में, लाइन ब्रेक डालता है। पेज पर संपादन पूरा करने के लिए ⌘ या Ctrl Enter दबाएँ।',
+  'props.editing.lineBreaksTip': 'Enter इस कंपोनेंट के टेक्स्ट में, पेज पर और सामग्री में, लाइन ब्रेक डालता है। पेज पर संपादन पूरा करने के लिए ⌘ या Ctrl Enter दबाएँ।',
   'props.editing.richText': 'रिच टेक्स्ट संपादन की अनुमति दें',
-  'props.editing.richTextTip':
-    'Enter इस कंपोनेंट की सामग्री में नया अनुच्छेद शुरू करता है, और + किसी ब्लॉक को शीर्षक, उद्धरण, सूची, इमेज या वीडियो में बदलता है।',
+  'props.editing.richTextTip': 'Enter इस कंपोनेंट की सामग्री में नया अनुच्छेद शुरू करता है, और + किसी ब्लॉक को शीर्षक, उद्धरण, सूची, इमेज या वीडियो में बदलता है।',
   'props.element.content': 'सामग्री',
   'props.element.fallback': 'फ़ॉलबैक',
   'props.element.fallbackNote': 'केवल तब दिखता है जब इस कंपोनेंट का उपयोग करने वाला स्लॉट के लिए कुछ पास नहीं करता।',
@@ -357,8 +353,7 @@ export const messages = {
   'props.link.chooseSection': 'सेक्शन चुनें…',
   'props.link.exampleEmail': 'जैसे bob@gmail.com',
   'props.link.examplePhone': 'जैसे +14155551212',
-  'props.link.noSections':
-    'इस पेज के किसी भी एलिमेंट में अभी <code>id</code> नहीं है — उस पर एंकर-लिंक करने के लिए किसी एलिमेंट के एट्रिब्यूट में एक सेट करें।',
+  'props.link.noSections': 'इस पेज के किसी भी एलिमेंट में अभी <code>id</code> नहीं है — उस पर एंकर-लिंक करने के लिए किसी एलिमेंट के एट्रिब्यूट में एक सेट करें।',
   'props.link.searchPages': 'पेज खोजें…',
   'props.link.subject': 'विषय (वैकल्पिक)',
   'props.link.templateUnresolved': 'एंट्री उपलब्ध नहीं',
@@ -537,10 +532,8 @@ export const messages = {
   'props.loop.source.title': 'स्रोत',
   'props.loop.source.typeItems': 'आइटम लिखें',
   'props.loop.source.via': '{name} के ज़रिए',
-  'props.loop.note.kept':
-    'इस सूची में पहले से ऐसा कोड है जिसे नियंत्रण नहीं दिखा सकते। वह जैसा लिखा है वैसा रहता है; आप यहाँ जो सेट करते हैं वह उसके बाद लागू होता है।',
-  'props.loop.note.unknownShape':
-    'Stacki नहीं देख सकता कि इस सूची में क्या है। फ़िल्टर और सॉर्ट के लिए फ़ील्ड के नाम लिखें; सूची खुद जैसी लिखी है वैसी रहती है।',
+  'props.loop.note.kept': 'इस सूची में पहले से ऐसा कोड है जिसे नियंत्रण नहीं दिखा सकते। वह जैसा लिखा है वैसा रहता है; आप यहाँ जो सेट करते हैं वह उसके बाद लागू होता है।',
+  'props.loop.note.unknownShape': 'Stacki नहीं देख सकता कि इस सूची में क्या है। फ़िल्टर और सॉर्ट के लिए फ़ील्ड के नाम लिखें; सूची खुद जैसी लिखी है वैसी रहती है।',
   'props.loop.typed.boolean': 'चालू या बंद',
   'props.loop.typed.date': 'तारीख़',
   'props.loop.typed.invalid': 'title या author.name जैसा फ़ील्ड नाम उपयोग करें।',
@@ -561,8 +554,7 @@ export const messages = {
   'props.map.tail.tip': 'लूप के बाद का कोड जो उसके रेंडर किए गए आइटम पर चलता है। Stacki इसे बिल्कुल वैसा ही रखता है; इसे कोड में बदलें।',
   'props.map.then': 'फिर',
   'props.map.tooLong': 'यह कोड बहुत लंबा है।',
-  'props.map.why.nestedPattern':
-    'यह लूप अपने आइटम को नेस्टेड या डिफ़ॉल्ट मान वाले पैटर्न में खोलता है, जिसे नियंत्रण नहीं समझ सकते। इसे कोड के रूप में संपादित करें।',
+  'props.map.why.nestedPattern': 'यह लूप अपने आइटम को नेस्टेड या डिफ़ॉल्ट मान वाले पैटर्न में खोलता है, जिसे नियंत्रण नहीं समझ सकते। इसे कोड के रूप में संपादित करें।',
   'props.map.why.shape': 'यह लूप list.map((item) => ( के रूप में नहीं लिखा है, इसलिए सूची के नियंत्रण बंद हैं। इसे कोड के रूप में संपादित करें।',
   'props.map.why.statements': 'इस लूप के मार्कअप से पहले स्टेटमेंट हैं, इसलिए सूची के नियंत्रण बंद हैं। इसे कोड के रूप में संपादित करें।',
   'props.newProp.form.attributeName': 'एट्रिब्यूट का नाम',
@@ -636,13 +628,10 @@ export const messages = {
   'props.rename.aliased': 'Astro.props आगे भेजा गया है या उसका उपनाम बना है। इस प्रॉपर्टी को संपादित करने से पहले वह कोड स्पष्ट रूप से अपडेट करें।',
   'props.rename.computed': 'Astro.props में गणना की गई कुंजी है। इस प्रॉपर्टी को संपादित करने से पहले वह एक्सेस स्पष्ट बनाएँ।',
   'props.rename.consumerDynamicImport': '{file} इसे डायनेमिक रूप से import करती है। प्रॉप का नाम बदलने से पहले उस उपयोगकर्ता को स्पष्ट रूप से अपडेट करें।',
-  'props.rename.consumerLayout':
-    '{file} लेआउट प्रॉप Markdown frontmatter से पास करती है। प्रॉप का नाम बदलने से पहले उस उपयोगकर्ता को स्पष्ट रूप से अपडेट करें।',
-  'props.rename.consumerOutsideAstro':
-    '{file} इस कंपोनेंट को Astro या MDX के बाहर उपयोग करती है। प्रॉप का नाम बदलने से पहले उस उपयोगकर्ता को स्पष्ट रूप से अपडेट करें।',
+  'props.rename.consumerLayout': '{file} लेआउट प्रॉप Markdown frontmatter से पास करती है। प्रॉप का नाम बदलने से पहले उस उपयोगकर्ता को स्पष्ट रूप से अपडेट करें।',
+  'props.rename.consumerOutsideAstro': '{file} इस कंपोनेंट को Astro या MDX के बाहर उपयोग करती है। प्रॉप का नाम बदलने से पहले उस उपयोगकर्ता को स्पष्ट रूप से अपडेट करें।',
   'props.rename.consumerReExport': '{file} इस कंपोनेंट को री-एक्सपोर्ट करती है। प्रॉप का नाम बदलने से पहले उस उपयोगकर्ता को स्पष्ट रूप से अपडेट करें।',
-  'props.rename.consumerUsesInCode':
-    '{file} इस कंपोनेंट को frontmatter या JavaScript में उपयोग करती है। प्रॉप का नाम बदलने से पहले उस उपयोगकर्ता को स्पष्ट रूप से अपडेट करें।',
+  'props.rename.consumerUsesInCode': '{file} इस कंपोनेंट को frontmatter या JavaScript में उपयोग करती है। प्रॉप का नाम बदलने से पहले उस उपयोगकर्ता को स्पष्ट रूप से अपडेट करें।',
   'props.rename.defaultOrder': 'प्रॉप का पठन उसके डिफ़ॉल्ट से पहले आता है। सोर्स में Astro.props बाइंडिंग को उस पठन से पहले ले जाएँ।',
   'props.rename.dynamicSpreadEdit': 'एक इंस्टेंस डायनेमिक प्रॉप स्प्रेड उपयोग करता है। इस प्रॉपर्टी को संपादित करने से पहले उसके प्रॉप स्पष्ट बनाएँ।',
   'props.rename.dynamicSpreadOption': 'एक इंस्टेंस डायनेमिक प्रॉप स्प्रेड उपयोग करता है। इस विकल्प का नाम बदलने से पहले उसके प्रॉप स्पष्ट बनाएँ।',
@@ -716,8 +705,7 @@ export const messages = {
   'props.sources.expression': 'एक्सप्रेशन',
   'props.sources.binding': 'डेटा',
   'props.sources.frontmatter': 'Frontmatter', // same
-  'props.sources.frontmatterNote':
-    'इस पेज के लिए import, स्थिरांक और डेटा। एक फ़्लोटिंग एडिटर में खुलता है जिसे कैनवास पर काम करते हुए ले जाया और बड़ा-छोटा किया जा सकता है।',
+  'props.sources.frontmatterNote': 'इस पेज के लिए import, स्थिरांक और डेटा। एक फ़्लोटिंग एडिटर में खुलता है जिसे कैनवास पर काम करते हुए ले जाया और बड़ा-छोटा किया जा सकता है।',
   'props.sources.line': 'पंक्ति',
   'props.sources.lineNote': 'शब्दशः लिखी जाती है, ठीक वैसे जैसे टाइप की गई।',
   'props.sources.loop': 'लूप',

@@ -14,7 +14,10 @@ import { setCodeTabWidth } from './codeTabWidth';
 export const CodeFormatProject = createContext<string | undefined>(undefined);
 
 export type ProjectFormatting =
-  { readonly kind: 'no-project' } | { readonly kind: 'reading' } | { readonly kind: 'failed' } | { readonly kind: 'ready'; readonly info: FormatInfo };
+  | { readonly kind: 'no-project' }
+  | { readonly kind: 'reading' }
+  | { readonly kind: 'failed' }
+  | { readonly kind: 'ready'; readonly info: FormatInfo };
 
 // One object per state, so the store's snapshot is the same value until something changes (useSyncExternalStore).
 const NO_PROJECT: ProjectFormatting = { kind: 'no-project' };

@@ -25,7 +25,8 @@ import type { OverlayInfo } from '../../src/features/preview/PreviewOverlays';
 interface Sample {
   readonly frame: number;
   readonly line:
-    { readonly orientation: string; readonly x: number; readonly y: number; readonly w: number; readonly h: number; readonly refused: boolean } | undefined;
+    | { readonly orientation: string; readonly x: number; readonly y: number; readonly w: number; readonly h: number; readonly refused: boolean }
+    | undefined;
   readonly empty: boolean;
   readonly gap: { readonly parent: string; readonly index: number } | undefined;
   readonly into: string | undefined;

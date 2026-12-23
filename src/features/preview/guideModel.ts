@@ -16,7 +16,9 @@ import { GUIDE_LIMITS } from '../../../shared/properties/guideLimits';
 
 /** Automatic project defaults remain distinct from deliberate menu overrides. */
 export type GuideColumnSetting =
-  { readonly kind: 'automatic' } | { readonly kind: 'count'; readonly count: number } | { readonly kind: 'variable'; readonly name: string };
+  | { readonly kind: 'automatic' }
+  | { readonly kind: 'count'; readonly count: number }
+  | { readonly kind: 'variable'; readonly name: string };
 
 /** The initial count and the fallback when a connected variable cannot supply one. */
 export const GUIDE_COLUMN_COUNT_DEFAULT = 12;

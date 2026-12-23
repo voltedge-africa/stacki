@@ -213,17 +213,13 @@ export const messages = {
   'style.displayControl.display': 'डिस्प्ले',
   'style.displayControl.moreOptions': 'डिस्प्ले के और विकल्प',
   'style.displayControl.tooltipBlock': '<strong>Block</strong> एलिमेंट नई लाइन से शुरू होते हैं और उपलब्ध पूरी चौड़ाई लेते हैं।',
-  'style.displayControl.tooltipContents':
-    '<strong>Contents</strong> एलिमेंट का अपना बॉक्स हटा देता है। उसके चाइल्ड रहते हैं, और ऐसे बिछते हैं जैसे वे उसके पैरेंट के चाइल्ड हों।',
+  'style.displayControl.tooltipContents': '<strong>Contents</strong> एलिमेंट का अपना बॉक्स हटा देता है। उसके चाइल्ड रहते हैं, और ऐसे बिछते हैं जैसे वे उसके पैरेंट के चाइल्ड हों।',
   'style.displayControl.tooltipFlex': '<strong>Flex</strong> अपने चाइल्ड एलिमेंट को क्षैतिज या लंबवत अक्ष पर बिछाता है।',
   'style.displayControl.tooltipGrid': '<strong>Grid</strong> आपको आइटम को पंक्तियों और कॉलम में रखने देता है।',
-  'style.displayControl.tooltipInline':
-    '<strong>Inline</strong> टेक्स्ट कंटेंट के लिए डिफ़ॉल्ट है। टेक्स्ट का फ़ॉन्ट आकार और लाइन की ऊँचाई उसका आकार तय करते हैं।',
+  'style.displayControl.tooltipInline': '<strong>Inline</strong> टेक्स्ट कंटेंट के लिए डिफ़ॉल्ट है। टेक्स्ट का फ़ॉन्ट आकार और लाइन की ऊँचाई उसका आकार तय करते हैं।',
   'style.displayControl.tooltipInlineBlock': '<strong>Inline-block</strong> इनलाइन की तरह व्यवहार करता है, पर चौड़ाई और ऊँचाई प्रॉपर्टी स्वीकार करता है।',
-  'style.displayControl.tooltipInlineFlex':
-    '<strong>Inline-flex</strong> इनलाइन एलिमेंट की तरह व्यवहार करता है। यह अपना कंटेंट क्षैतिज या लंबवत स्टैक करता है।',
-  'style.displayControl.tooltipInlineGrid':
-    '<strong>Inline-grid</strong> इनलाइन एलिमेंट की तरह व्यवहार करता है। यह अपना कंटेंट पंक्तियों और कॉलम में स्टैक करता है।',
+  'style.displayControl.tooltipInlineFlex': '<strong>Inline-flex</strong> इनलाइन एलिमेंट की तरह व्यवहार करता है। यह अपना कंटेंट क्षैतिज या लंबवत स्टैक करता है।',
+  'style.displayControl.tooltipInlineGrid': '<strong>Inline-grid</strong> इनलाइन एलिमेंट की तरह व्यवहार करता है। यह अपना कंटेंट पंक्तियों और कॉलम में स्टैक करता है।',
   'style.displayControl.tooltipNone': '<strong>None</strong> एलिमेंट को छिपा देता है।',
   'style.displayControl.value': 'मान',
   'style.easingEditor.custom': 'कस्टम',
@@ -638,8 +634,7 @@ export const messages = {
   'style.transformSettings.backfaceVisibility': 'बैकफ़ेस की दृश्यता',
   'style.transformSettings.childrenPerspective': 'चाइल्ड का परिप्रेक्ष्य',
   'style.transformSettings.childrenPerspectiveDistance': 'चाइल्ड के परिप्रेक्ष्य की दूरी',
-  'style.transformSettings.childrenPerspectiveNote':
-    'इस एलिमेंट के चाइल्ड के लिए गहराई, ताकि वे एक ही दृष्टिकोण साझा करें। इसका एलिमेंट पर खुद कोई असर नहीं होता।',
+  'style.transformSettings.childrenPerspectiveNote': 'इस एलिमेंट के चाइल्ड के लिए गहराई, ताकि वे एक ही दृष्टिकोण साझा करें। इसका एलिमेंट पर खुद कोई असर नहीं होता।',
   'style.transformSettings.clear': 'साफ़ करें',
   'style.transformSettings.connect': '{name} को वेरिएबल से जोड़ें',
   'style.transformSettings.distance': 'दूरी',
@@ -649,8 +644,7 @@ export const messages = {
   'style.transformSettings.perspectiveOrigin': 'परिप्रेक्ष्य का मूल बिंदु',
   'style.transformSettings.selfPerspective': 'स्वयं का परिप्रेक्ष्य',
   'style.transformSettings.selfPerspectiveDistance': 'स्वयं के परिप्रेक्ष्य की दूरी',
-  'style.transformSettings.selfPerspectiveNote':
-    'इस एलिमेंट के अपने ट्रांसफ़ॉर्म के लिए गहराई — ट्रांसफ़ॉर्म सूची के आगे perspective() के रूप में लिखी जाती है।',
+  'style.transformSettings.selfPerspectiveNote': 'इस एलिमेंट के अपने ट्रांसफ़ॉर्म के लिए गहराई — ट्रांसफ़ॉर्म सूची के आगे perspective() के रूप में लिखी जाती है।',
   'style.transformSettings.top': 'ऊपर',
   'style.transformSettings.transformOrigin': 'ट्रांसफ़ॉर्म का मूल बिंदु',
   'style.transformSettings.transformSettings': 'ट्रांसफ़ॉर्म सेटिंग',

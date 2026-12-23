@@ -94,7 +94,9 @@ export function isBomb(decodedBytes: number, encodedBytes: number): boolean {
 }
 
 type Decoder =
-  { readonly kind: 'none' } | { readonly kind: 'stream'; readonly stream: zlib.Gunzip | zlib.Inflate | zlib.BrotliDecompress } | { readonly kind: 'unknown' };
+  | { readonly kind: 'none' }
+  | { readonly kind: 'stream'; readonly stream: zlib.Gunzip | zlib.Inflate | zlib.BrotliDecompress }
+  | { readonly kind: 'unknown' };
 
 // One encoding at most: a stacked list ("gzip, br") is not something safeFetch asked for, so it is refused.
 function decoderOf(header: string | undefined): Decoder {

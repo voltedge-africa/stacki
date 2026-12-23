@@ -41,7 +41,9 @@ export type OptionView =
   | { readonly id: string; readonly state: 'unsupported'; readonly code: string };
 
 export type PluginList =
-  { readonly kind: 'none' } | { readonly kind: 'code'; readonly code: string } | { readonly kind: 'list'; readonly names: readonly string[] };
+  | { readonly kind: 'none' }
+  | { readonly kind: 'code'; readonly code: string }
+  | { readonly kind: 'list'; readonly names: readonly string[] };
 
 export interface ConfigOptionsState {
   readonly revision: Digest;

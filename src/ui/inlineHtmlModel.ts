@@ -143,7 +143,8 @@ function inlineNodes(root: ParentNode, document: Document): { readonly html: str
   let reshaped = false;
   let count = 0;
   type Step =
-    { readonly kind: 'node'; readonly node: Node; readonly parent: Element; readonly depth: number } | { readonly kind: 'break'; readonly parent: Element };
+    | { readonly kind: 'node'; readonly node: Node; readonly parent: Element; readonly depth: number }
+    | { readonly kind: 'break'; readonly parent: Element };
   const stack: Step[] = Array.from(root.childNodes)
     .reverse()
     .map((node) => ({ kind: 'node', node, parent: target, depth: 0 }));

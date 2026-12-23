@@ -146,8 +146,7 @@ export const messages = {
   'redirects.problem.case': 'أحرف كبيرة',
   'redirects.problem.caseHelp': 'تفرّق معظم الاستضافات بين الأحرف الكبيرة والصغيرة في العناوين، لذلك لن تتطابق عند من يكتب {detail}.',
   'redirects.problem.chain': 'متسلسلة',
-  'redirects.problem.chainHelp':
-    'هذه تصل إلى إعادة توجيه أخرى، أي سلسلة. كل قفزة إضافية تبطئ الزيارة وقد تُفقد ترتيبًا في البحث، لذا وجّهها مباشرة إلى {detail}.',
+  'redirects.problem.chainHelp': 'هذه تصل إلى إعادة توجيه أخرى، أي سلسلة. كل قفزة إضافية تبطئ الزيارة وقد تُفقد ترتيبًا في البحث، لذا وجّهها مباشرة إلى {detail}.',
   'redirects.problem.duplicate': 'مكرَّرة',
   'redirects.problem.duplicateHelp': '{detail} موجّه مرتين، ولا يمكن أن تنطبق إلا واحدة.',
   'redirects.problem.loop': 'حلقة',

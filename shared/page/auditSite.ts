@@ -37,7 +37,7 @@ export interface SitePage {
   readonly title: string | undefined;
   readonly description: string | undefined;
   /** Whether the rendered page writes application/ld+json; undefined when it was not rendered. */
-  readonly structuredData?: boolean; /** Whether the rendered page links an icon, and runs analytics; undefined when it was not rendered. */
+  readonly structuredData?: boolean /** Whether the rendered page links an icon, and runs analytics; undefined when it was not rendered. */;
   readonly icon?: boolean;
   readonly analytics?: boolean;
   /** The social image it names, with the finding to report should it not load. */

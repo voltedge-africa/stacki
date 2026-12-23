@@ -43,7 +43,8 @@ export type CommitScope = string & { readonly [commitScopeBrand]: 'CommitScope' 
 
 /** What the person chose: nothing, or a type with an optional scope and a breaking mark. */
 export type CommitConvention =
-  { readonly kind: 'none' } | { readonly kind: 'typed'; readonly type: CommitTypeName; readonly scope: CommitScope | undefined; readonly breaking: boolean };
+  | { readonly kind: 'none' }
+  | { readonly kind: 'typed'; readonly type: CommitTypeName; readonly scope: CommitScope | undefined; readonly breaking: boolean };
 
 export const COMMIT_CONVENTION_NONE: CommitConvention = { kind: 'none' };
 

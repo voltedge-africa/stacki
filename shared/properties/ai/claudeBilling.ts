@@ -13,7 +13,8 @@ import { toRecord } from '../../core/record';
 const TEXT_CHARS_MAX = 512;
 
 export type ClaudeBillingSignal =
-  { readonly kind: 'key-source'; readonly source: string } | { readonly kind: 'usage'; readonly extra: boolean; readonly resetsAtSeconds: number | undefined };
+  | { readonly kind: 'key-source'; readonly source: string }
+  | { readonly kind: 'usage'; readonly extra: boolean; readonly resetsAtSeconds: number | undefined };
 
 export interface ClaudeSessionSignal {
   readonly sessionId: string;

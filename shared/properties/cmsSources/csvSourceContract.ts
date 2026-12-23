@@ -63,7 +63,9 @@ export interface CsvSourceSpec {
 
 /** How the project's content config can take a new source. `code`: it is written in a way Stacki will not change. */
 export type ContentConfigState =
-  { readonly kind: 'missing'; readonly path: string } | { readonly kind: 'ready'; readonly path: string } | { readonly kind: 'code'; readonly path: string };
+  | { readonly kind: 'missing'; readonly path: string }
+  | { readonly kind: 'ready'; readonly path: string }
+  | { readonly kind: 'code'; readonly path: string };
 
 /** What the dialog opens with: whether sources work here, the config, and the spreadsheet files there are. */
 export interface SourceStart {
@@ -132,7 +134,8 @@ export type SourcePlanRequest = CsvPlanRequest | SheetPlanRequest | RestPlanRequ
 export type CsvPlanRequest = { readonly kind: 'add-csv'; readonly spec: CsvSourceSpec } | { readonly kind: 'remove'; readonly collection: string };
 /** Add a feed source, or replace its link (a feed is removed as any source is, by `remove`). */
 export type FeedPlanRequest =
-  { readonly kind: 'add-feed'; readonly spec: FeedSourceSpec } | { readonly kind: 'replace-feed'; readonly collection: string; readonly url: string };
+  | { readonly kind: 'add-feed'; readonly spec: FeedSourceSpec }
+  | { readonly kind: 'replace-feed'; readonly collection: string; readonly url: string };
 
 /** One file as the change leaves it. `keep`: it stays as it is (an edited loader file the person owns). */
 export interface PlannedFile {

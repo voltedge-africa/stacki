@@ -121,8 +121,7 @@ export const messages = {
   'cmsSources.refresh.stale': 'अपडेट नहीं हो सका। {time} का डेटा दिख रहा है।',
   'cmsSources.refresh.tooSoon': 'यह सोर्स अभी-अभी रीफ़्रेश हुआ है। {seconds} सेकंड बाद दोबारा कोशिश करें।',
   'cmsSources.refresh.updated': 'अंतिम बार प्राप्त किया गया {time}',
-  'cmsSources.refusal.addressProblems':
-    '{subject} की कुछ पंक्तियों में पेज का पता नहीं है, या वे एक ही पता साझा करती हैं। उन्हें ठीक करें, फिर दोबारा कोशिश करें।',
+  'cmsSources.refusal.addressProblems': '{subject} की कुछ पंक्तियों में पेज का पता नहीं है, या वे एक ही पता साझा करती हैं। उन्हें ठीक करें, फिर दोबारा कोशिश करें।',
   'cmsSources.refusal.alreadyAdded': 'यह फ़ाइल आपके CMS में पहले से {subject} के रूप में है।',
   'cmsSources.refusal.changed': 'यह खुला होने के दौरान आपकी साइट बदल गई। बदलाव दोबारा देखें।',
   'cmsSources.refusal.columnsChanged': '{subject} के कॉलम बदल गए हैं। फ़ाइल दोबारा चुनें।',

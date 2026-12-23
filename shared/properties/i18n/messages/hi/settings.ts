@@ -23,8 +23,7 @@ export const messages = {
   'settings.agents.form.codexModel': 'Codex मॉडल',
   'settings.agents.form.create': 'एजेंट बनाएँ',
   'settings.agents.form.description': 'कब इस्तेमाल करें',
-  'settings.agents.form.descriptionHint':
-    'Claude इसी से तय करता है कि एजेंट को कब बुलाना है, और Codex भी। काम के बारे में एक लाइन लिखें, जैसे “बदले हुए कोड में बग खोजता है”।',
+  'settings.agents.form.descriptionHint': 'Claude इसी से तय करता है कि एजेंट को कब बुलाना है, और Codex भी। काम के बारे में एक लाइन लिखें, जैसे “बदले हुए कोड में बग खोजता है”।',
   'settings.agents.form.descriptionPlaceholder': 'बदले हुए कोड में बग खोजता है',
   'settings.agents.form.discard.body': 'इस एजेंट में आपने जो बदलाव किए, वे सहेजे नहीं गए हैं।',
   'settings.agents.form.discard.confirm': 'बदलाव छोड़ें',
@@ -56,8 +55,7 @@ export const messages = {
   'settings.agents.paired.editFields': 'फ़ील्ड संपादित करें',
   'settings.agents.paired.edited': '{provider}: संपादित',
   'settings.agents.paired.inSync': '{provider}: सिंक में',
-  'settings.agents.paired.info':
-    'Stacki द्वारा दोनों CLI के लिए बनाए गए एजेंट। हाथ से संपादित फ़ाइल अपने फ़ील्ड से मेल नहीं खाती; री-सिंक उसे फ़ील्ड से दोबारा लिखता है।',
+  'settings.agents.paired.info': 'Stacki द्वारा दोनों CLI के लिए बनाए गए एजेंट। हाथ से संपादित फ़ाइल अपने फ़ील्ड से मेल नहीं खाती; री-सिंक उसे फ़ील्ड से दोबारा लिखता है।',
   'settings.agents.paired.missing': '{provider}: गायब',
   'settings.agents.paired.title': 'Claude और Codex के लिए बनाए गए',
   'settings.agents.pairedTag': 'दोनों CLI',
@@ -114,11 +112,9 @@ export const messages = {
   'settings.agents.tools.notebookEditTip': 'Jupyter नोटबुक के सेल बदलता है। सावधान: यह आपका प्रोजेक्ट बदलता है।',
   'settings.agents.tools.placeholder': 'डिफ़ॉल्ट टूल',
   'settings.agents.tools.preset.commands': 'कमांड चला सकता है',
-  'settings.agents.tools.preset.commandsTip':
-    'वह सब जो “फ़ाइलें एडिट कर सकता है” में है, साथ में टर्मिनल कमांड चलाने के लिए Bash। ये टूल हटाने के लिए फिर से दबाएँ।',
+  'settings.agents.tools.preset.commandsTip': 'वह सब जो “फ़ाइलें एडिट कर सकता है” में है, साथ में टर्मिनल कमांड चलाने के लिए Bash। ये टूल हटाने के लिए फिर से दबाएँ।',
   'settings.agents.tools.preset.edit': 'फ़ाइलें एडिट कर सकता है',
-  'settings.agents.tools.preset.editTip':
-    'वह सब जो “सिर्फ़ पढ़ने के लिए” में है, साथ में फ़ाइलें बदलने के लिए Edit और Write। ये टूल हटाने के लिए फिर से दबाएँ।',
+  'settings.agents.tools.preset.editTip': 'वह सब जो “सिर्फ़ पढ़ने के लिए” में है, साथ में फ़ाइलें बदलने के लिए Edit और Write। ये टूल हटाने के लिए फिर से दबाएँ।',
   'settings.agents.tools.preset.readOnly': 'सिर्फ़ पढ़ने के लिए',
   'settings.agents.tools.preset.readOnlyTip': 'फ़ाइलें देख सकता है, पर उन्हें कभी बदलता नहीं: Read, Grep और Glob। ये टूल हटाने के लिए फिर से दबाएँ।',
   'settings.agents.tools.read': 'फ़ाइलें पढ़ें',
@@ -142,8 +138,7 @@ export const messages = {
   'settings.breakpoints.defaultName.up1': 'अतिरिक्त बड़ा',
   'settings.breakpoints.defaultName.up2': 'अल्ट्रा',
   'settings.breakpoints.desktop': 'डेस्कटॉप',
-  'settings.breakpoints.desktopNote':
-    'जब आप बहुत संकरी विंडो में डेस्कटॉप चुनते हैं, तब यह चौड़ाई फ़िट होने के लिए छोटी करके दिखाई जाती है। मीडिया क्वेरी में कभी उपयोग नहीं होती।',
+  'settings.breakpoints.desktopNote': 'जब आप बहुत संकरी विंडो में डेस्कटॉप चुनते हैं, तब यह चौड़ाई फ़िट होने के लिए छोटी करके दिखाई जाती है। मीडिया क्वेरी में कभी उपयोग नहीं होती।',
   'settings.breakpoints.error.desktopFlips': '{name} ({limit}) डेस्कटॉप के दूसरी ओर चला जाएगा।',
   'settings.breakpoints.error.file': 'ब्रेकपॉइंट फ़ाइल उपयोग नहीं की जा सकी, इसलिए डिफ़ॉल्ट दिखाए गए हैं और फ़ाइल जैसी है वैसी छोड़ी गई है। {message}',
   'settings.breakpoints.error.name': 'नाम खाली नहीं हो सकता, और हर नाम अलग होना चाहिए।',
@@ -229,8 +224,7 @@ export const messages = {
   'settings.cms.payload.email': 'ईमेल',
   'settings.cms.payload.error.badAddress':
     '{address} पर कोई Payload API नहीं है। CMS सर्वर का अपना पता (वेबसाइट या /admin नहीं) और खाते वाला कलेक्शन (आमतौर पर “users”) उपयोग करें।',
-  'settings.cms.payload.error.certificate':
-    '{address} ऐसे प्रमाणपत्र का उपयोग करता है जिस पर यह कंप्यूटर भरोसा नहीं करता ({code})। भरोसेमंद https पते का उपयोग करें।',
+  'settings.cms.payload.error.certificate': '{address} ऐसे प्रमाणपत्र का उपयोग करता है जिस पर यह कंप्यूटर भरोसा नहीं करता ({code})। भरोसेमंद https पते का उपयोग करें।',
   'settings.cms.payload.error.cutOff': '{address} से कनेक्शन टूट गया। फिर कोशिश करें।',
   'settings.cms.payload.error.forbidden': 'इस Payload खाते को यह करने की अनुमति नहीं है। इसके एक्सेस नियम जाँचें।',
   'settings.cms.payload.error.invalid': 'Payload ने इसे अस्वीकार किया: {detail}',
@@ -277,14 +271,12 @@ export const messages = {
   'settings.editor.ai.askBeforeTrust.info':
     'बंद: किसी प्रोजेक्ट में AI चैट खोलने पर आपके AI एजेंट वहाँ काम कर सकते हैं, यह याद रखा जाता है। एजेंट प्रोजेक्ट के हुक और .mcp.json सर्वर भी चलाते हैं।',
   'settings.editor.ai.askBeforeTrust.label': 'नए प्रोजेक्ट में एजेंट की अनुमति देने से पहले पूछें',
-  'settings.editor.ai.reviewChanges.info':
-    'बंद: AI के संपादन तुरंत लागू होते हैं और “लागू” दिखाते हैं, पूर्ववत के साथ। चालू: हर बदली फ़ाइल रखें या पूर्ववत की प्रतीक्षा करती है।',
+  'settings.editor.ai.reviewChanges.info': 'बंद: AI के संपादन तुरंत लागू होते हैं और “लागू” दिखाते हैं, पूर्ववत के साथ। चालू: हर बदली फ़ाइल रखें या पूर्ववत की प्रतीक्षा करती है।',
   'settings.editor.ai.reviewChanges.label': 'AI के बदलाव रखने से पहले मुझसे पूछें',
   'settings.editor.ai.trackChanges.info':
     'बदलाव दिखाने के लिए हर AI टर्न से पहले और बाद एक छिपा स्नैपशॉट सहेजता है। आपके इतिहास में कमिट नहीं जोड़ता। बंद रखने पर बड़े प्रोजेक्ट में तेज़ चलता है।',
   'settings.editor.ai.trackChanges.label': 'हर AI बदलाव से पहले और बाद स्नैपशॉट लें',
-  'settings.editor.code.chips.info':
-    'CSS कोड में वेरिएबल, ईज़िंग, शैडो, ग्रेडिएंट और क्लिप-पाथ चिप के रूप में दिखते हैं जो उनके एडिटर खोलते हैं। बंद होने पर: सादा CSS।',
+  'settings.editor.code.chips.info': 'CSS कोड में वेरिएबल, ईज़िंग, शैडो, ग्रेडिएंट और क्लिप-पाथ चिप के रूप में दिखते हैं जो उनके एडिटर खोलते हैं। बंद होने पर: सादा CSS।',
   'settings.editor.code.chips.label': 'कोड में CSS चिप दिखाएँ',
   'settings.editor.code.formatOnSave.info':
     'जब आप किसी कोड एडिटर से फ़ाइल सेव करते हैं, तो प्रोजेक्ट का अपना Prettier पहले उसे प्रोजेक्ट की सेटिंग के अनुसार फ़ॉर्मैट करता है। जिन प्रोजेक्ट में Prettier नहीं है, उनमें टेक्स्ट जैसा लिखा है वैसा ही सेव होता है। कैनवस पर किए गए बदलाव कभी दोबारा फ़ॉर्मैट नहीं होते।',
@@ -451,8 +443,7 @@ export const messages = {
   'settings.secrets.schema.secret': 'सीक्रेट',
   'settings.secrets.schema.server': 'सर्वर',
   'settings.secrets.schema.string': 'टेक्स्ट',
-  'settings.secrets.schema.tagHelp':
-    'astro.config का env.schema इस वेरिएबल के बारे में क्या कहता है: यह कहाँ इस्तेमाल होता है, सार्वजनिक है या सीक्रेट, और इसका प्रकार।',
+  'settings.secrets.schema.tagHelp': 'astro.config का env.schema इस वेरिएबल के बारे में क्या कहता है: यह कहाँ इस्तेमाल होता है, सार्वजनिक है या सीक्रेट, और इसका प्रकार।',
   'settings.secrets.unavailable': 'सीक्रेट उपयोग करने के लिए Stacki रीस्टार्ट करें।',
   'settings.secrets.add': 'सीक्रेट जोड़ें',
   'settings.secrets.cancel': 'रद्द करें',
@@ -508,8 +499,7 @@ export const messages = {
   'settings.section.instructions': 'Instructions', // same
   'settings.section.secrets': 'सीक्रेट',
   'settings.sections': 'सेटिंग अनुभाग',
-  'settings.studio.info':
-    'इस प्रोजेक्ट के लिए ब्राउज़र में संपादन और सहयोग। सेटअप Studio को लोकल इंस्टॉल करता है, फिर क्लाउड डिप्लॉयमेंट में मार्गदर्शन देता है।',
+  'settings.studio.info': 'इस प्रोजेक्ट के लिए ब्राउज़र में संपादन और सहयोग। सेटअप Studio को लोकल इंस्टॉल करता है, फिर क्लाउड डिप्लॉयमेंट में मार्गदर्शन देता है।',
   'settings.styleTags.error.save': 'style टैग की सेटिंग सहेजी नहीं जा सकीं। {message}',
   'settings.styleTags.invalid': 'अमान्य',
   'settings.tab.audits': 'ऑडिट',
@@ -719,8 +709,7 @@ export const messages = {
   'settings.mcp.unavailable': 'MCP सर्वर उपयोग करने के लिए Stacki रीस्टार्ट करें।',
   'settings.mcp.value.hide': '{name} छिपाएँ',
   'settings.mcp.value.show': '{name} दिखाएँ',
-  'settings.hosted.mcp.info':
-    'MCP सर्वर प्रोजेक्ट की .mcp.json में रहते हैं, जिसे आपके कंप्यूटर के एजेंट पढ़ते हैं। होस्टेड Studio अभी उन्हें दिखा या संपादित नहीं कर सकता।',
+  'settings.hosted.mcp.info': 'MCP सर्वर प्रोजेक्ट की .mcp.json में रहते हैं, जिसे आपके कंप्यूटर के एजेंट पढ़ते हैं। होस्टेड Studio अभी उन्हें दिखा या संपादित नहीं कर सकता।',
   'settings.hosted.mcp.line': 'होस्टेड Studio में अभी उपलब्ध नहीं। Stacki Desktop का उपयोग करें।',
   'settings.hosted.packages.info':
     'पैकेज उस कंप्यूटर पर इंस्टॉल होते हैं जो आपकी साइट बनाता है। उन्हें Stacki Desktop में जोड़ें, अपडेट करें या हटाएँ, प्रकाशित करें, फिर Studio को दोबारा डिप्लॉय करें।',
@@ -802,8 +791,7 @@ export const messages = {
   'settings.audits.summary': '{total} में से {on} चालू',
   'settings.audits.all': 'सभी',
   'settings.audits.allLabel': 'सभी {title}',
-  'settings.audits.movedToTools':
-    'जो जाँचें कोई कोड टूल चला सकता है, जैसे ऑल्ट टेक्स्ट, प्लेसहोल्डर कॉपी, कच्चे साइज़ और स्पीड, वे ESLint, Stylelint और Lighthouse टैब में हैं।',
+  'settings.audits.movedToTools': 'जो जाँचें कोई कोड टूल चला सकता है, जैसे ऑल्ट टेक्स्ट, प्लेसहोल्डर कॉपी, कच्चे साइज़ और स्पीड, वे ESLint, Stylelint और Lighthouse टैब में हैं।',
   'settings.element.lockedAria': 'एलिमेंट संपादन की स्थिति',
   'settings.element.currentlyEditing': 'अभी संपादित हो रहा है',
   'settings.element.beingEdited': 'यह एलिमेंट संपादित हो रहा है',

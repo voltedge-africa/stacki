@@ -62,7 +62,19 @@ export const KEPT_CLASS = 'stacki-markdown-kept';
 export const HTML_BLOCK_CLASS = 'stacki-markdown-html';
 
 export type MarkdownBlockKind =
-  'paragraph' | 'heading' | 'code' | 'rule' | 'quote' | 'list' | 'table' | 'html' | 'figure' | 'note' | 'component' | 'imports' | 'kept';
+  | 'paragraph'
+  | 'heading'
+  | 'code'
+  | 'rule'
+  | 'quote'
+  | 'list'
+  | 'table'
+  | 'html'
+  | 'figure'
+  | 'note'
+  | 'component'
+  | 'imports'
+  | 'kept';
 
 /** What the reader understands beyond CommonMark: `gfm` adds tables, task list items, footnotes and bare links. */
 export interface MarkdownReadOptions {
@@ -248,7 +260,20 @@ function splitLines(markdown: string): readonly Line[] {
 }
 
 type ScanKind =
-  'paragraph' | 'setext' | 'heading' | 'fence' | 'indented' | 'rule' | 'quote' | 'list' | 'table' | 'html' | 'definition' | 'note' | 'figure' | 'esm';
+  | 'paragraph'
+  | 'setext'
+  | 'heading'
+  | 'fence'
+  | 'indented'
+  | 'rule'
+  | 'quote'
+  | 'list'
+  | 'table'
+  | 'html'
+  | 'definition'
+  | 'note'
+  | 'figure'
+  | 'esm';
 
 /** A block's lines, `first` up to (not including) `end`. */
 interface Scan {

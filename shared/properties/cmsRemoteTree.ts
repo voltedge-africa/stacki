@@ -13,7 +13,8 @@ export type RemoteNode =
   | { readonly kind: 'record'; readonly entries: readonly (readonly [string, unknown])[] };
 
 type Step =
-  { readonly kind: 'read'; readonly input: unknown; readonly attach: (value: RemoteValue) => void } | { readonly kind: 'leave'; readonly input: unknown };
+  | { readonly kind: 'read'; readonly input: unknown; readonly attach: (value: RemoteValue) => void }
+  | { readonly kind: 'leave'; readonly input: unknown };
 
 /** The value `read` makes of `input`, node by node, in the input's own order. A node that reads as nothing is left out. */
 export function rebuildRemoteValue(input: unknown, read: (node: unknown) => RemoteNode): RemoteValue | undefined {

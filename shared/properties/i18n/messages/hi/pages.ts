@@ -69,8 +69,7 @@ export const messages = {
   'pages.rendering.label': 'रेंडरिंग',
   'pages.rendering.needsPathsTip': 'यह पेज कई पते बनाता है। इसे एक बार बनाने के लिए, पहले उसके कोड में उनकी सूची होनी चाहिए।',
   'pages.rendering.server': 'हर विज़िट पर बनाएँ (SSR)',
-  'pages.rendering.server.tip':
-    'जब भी कोई खोलता है, सर्वर इसे नए सिरे से बनाता है। उस कंटेंट के लिए अच्छा है जो अक्सर बदलता है या हर विज़िटर के लिए अलग होता है।',
+  'pages.rendering.server.tip': 'जब भी कोई खोलता है, सर्वर इसे नए सिरे से बनाता है। उस कंटेंट के लिए अच्छा है जो अक्सर बदलता है या हर विज़िटर के लिए अलग होता है।',
   'pages.rendering.serverRow': 'हर विज़िट पर बनता है',
   'pages.rendering.static': 'एक बार बनाएँ (SSG)',
   'pages.rendering.static.tip': 'साइट पब्लिश होने पर एक बार बनता है, फिर सबको तुरंत दिखता है। ज़्यादातर पेजों के लिए सबसे अच्छा।',
@@ -232,8 +231,7 @@ export const messages = {
   'pages.template.done': 'हो गया',
   'pages.template.edit': 'संपादित करें',
   'pages.template.entryId': 'एंट्री id',
-  'pages.template.env.copyKey':
-    'यह डेटासेट निजी है। कनेक्शन की Editor कुंजी को .env में {name} के रूप में कॉपी करें, जो Git से बाहर रहती है, ताकि साइट बन सके।',
+  'pages.template.env.copyKey': 'यह डेटासेट निजी है। कनेक्शन की Editor कुंजी को .env में {name} के रूप में कॉपी करें, जो Git से बाहर रहती है, ताकि साइट बन सके।',
   'pages.template.env.unset': '.env में अभी सेट करना बाकी: {names}। जब तक ऐसा नहीं होता, पेज एरर दिखाता है।',
   'pages.template.fieldsTitle': 'टेम्पलेट के फ़ील्ड',
   'pages.template.header.bearer': 'कुंजी से पहले “Bearer” लगाएँ',

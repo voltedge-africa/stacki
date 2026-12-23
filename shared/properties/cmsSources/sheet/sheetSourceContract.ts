@@ -100,7 +100,8 @@ export type SheetEdit =
 
 /** The plans a sheet source adds to `sourcePlan` (csvSourceContract.ts SourcePlanRequest). */
 export type SheetPlanRequest =
-  { readonly kind: 'add-sheet'; readonly spec: SheetSourceSpec } | { readonly kind: 'replace-sheet-link'; readonly collection: string; readonly link: string };
+  | { readonly kind: 'add-sheet'; readonly spec: SheetSourceSpec }
+  | { readonly kind: 'replace-sheet-link'; readonly collection: string; readonly link: string };
 
 // --- requests, parsed by the host ------------------------------------------------------------
 

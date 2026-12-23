@@ -26,7 +26,9 @@ export const INSERT_DRAG_EXTRA_TAGS = ['svg', 'Fragment', 'Content', 'slot'] as 
 
 /** One new node a drag or a click inserts. The shape is the insert palette's (src/features/palette/insertItem.ts), narrowed. */
 export type InsertDragChoice =
-  { readonly type: 'element'; readonly tag: string } | { readonly type: 'astroAsset'; readonly name: InsertDragAsset } | { readonly type: InsertDragConstruct };
+  | { readonly type: 'element'; readonly tag: string }
+  | { readonly type: 'astroAsset'; readonly name: InsertDragAsset }
+  | { readonly type: InsertDragConstruct };
 
 // The longest payload text read: the longest choice is a short JSON object, far under this.
 // A drop can come from outside the app; a component’s name is never longer than its path.

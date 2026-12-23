@@ -11,7 +11,10 @@ import { SETTING_TRACE_LIMITS } from '../../../shared/properties/settingTrace/se
 
 /** One read of a project file, as a trace sees it. */
 export type SourceRead =
-  { readonly kind: 'text'; readonly text: string } | { readonly kind: 'missing' } | { readonly kind: 'too-large' } | { readonly kind: 'unreadable' };
+  | { readonly kind: 'text'; readonly text: string }
+  | { readonly kind: 'missing' }
+  | { readonly kind: 'too-large' }
+  | { readonly kind: 'unreadable' };
 
 /** The host's way to a project's files, project-relative; bounded and confined to the project by the host. */
 export interface TraceFiles {

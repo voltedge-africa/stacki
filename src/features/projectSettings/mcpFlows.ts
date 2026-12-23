@@ -19,7 +19,8 @@ export interface SecretToStore {
 }
 
 export type FlowResult =
-  { readonly ok: true; readonly listing: McpListing } | { readonly ok: false; readonly messageKey: MessageKey; readonly secretsSaved: boolean };
+  | { readonly ok: true; readonly listing: McpListing }
+  | { readonly ok: false; readonly messageKey: MessageKey; readonly secretsSaved: boolean };
 
 /** The names in `.env`, or `undefined` when they cannot be read (a card then claims nothing about secrets). */
 export async function envNamesOf(projectPath: string): Promise<ReadonlySet<string> | undefined> {

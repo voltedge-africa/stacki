@@ -68,7 +68,8 @@ export function projectTraceFiles(root: string): TraceFiles {
 }
 
 type ConfigRead =
-  { readonly kind: 'read'; readonly module: TraceModule; readonly tree: ConfigTree } | { readonly kind: 'failed'; readonly code: 'not-found' | 'unreadable' };
+  | { readonly kind: 'read'; readonly module: TraceModule; readonly tree: ConfigTree }
+  | { readonly kind: 'failed'; readonly code: 'not-found' | 'unreadable' };
 
 function readConfig(files: TraceFiles): ConfigRead | { readonly kind: 'unparsed'; readonly file: string } {
   for (const file of ASTRO_CONFIG_FILES) {

@@ -18,7 +18,8 @@ const SNAPSHOT_HEARD_MS_MAX = 3_000;
 const SNAPSHOT_WAIT_MS_MAX = 25_000;
 
 export type SnapshotResult =
-  { readonly ok: true; readonly snapshot: DesignSnapshot } | { readonly ok: false; readonly failure: DesignSnapshotFailure | 'no-canvas' | 'timed-out' };
+  | { readonly ok: true; readonly snapshot: DesignSnapshot }
+  | { readonly ok: false; readonly failure: DesignSnapshotFailure | 'no-canvas' | 'timed-out' };
 
 // The selector names iframes only, so the element needs no check of its kind against the window's globals.
 const SHOWN_PREVIEW = '.preview-frame-wrap iframe[aria-hidden="false"]';
@@ -115,7 +116,8 @@ export function requestSnapshot(walking: DesignWalking): Promise<SnapshotResult>
 const PAGE_HTML_WAIT_MS_MAX = 20_000;
 
 export type PageHtmlResult =
-  { readonly ok: true; readonly html: string } | { readonly ok: false; readonly failure: DesignPageHtmlFailure | 'no-canvas' | 'timed-out' };
+  | { readonly ok: true; readonly html: string }
+  | { readonly ok: false; readonly failure: DesignPageHtmlFailure | 'no-canvas' | 'timed-out' };
 
 /** The page the live canvas shows, as the dev server renders it now (its text, markers and all). */
 export function requestPageHtml(): Promise<PageHtmlResult> {

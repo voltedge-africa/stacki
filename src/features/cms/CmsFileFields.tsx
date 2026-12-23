@@ -406,7 +406,9 @@ const EMPTY_DRAFT: Draft = { name: '', type: 'string', text: '', flag: true, des
 
 /** The draft as a field to write, or what is wrong with it (shown under the form). */
 type DraftCheck =
-  { readonly kind: 'field'; readonly field: ConstantField } | { readonly kind: 'problem'; readonly message: string } | { readonly kind: 'empty' };
+  | { readonly kind: 'field'; readonly field: ConstantField }
+  | { readonly kind: 'problem'; readonly message: string }
+  | { readonly kind: 'empty' };
 
 // The new-field editor, as a collection's opens below its fields: a head with
 // what is being added and its actions, then the inputs and the line to be written.

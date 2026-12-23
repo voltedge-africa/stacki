@@ -88,7 +88,8 @@ export interface DesignSandbox {
 }
 
 export type SandboxResult =
-  { readonly ok: true; readonly sandbox: DesignSandbox } | { readonly ok: false; readonly reason: DesignEnterRefusal; readonly folder?: string | undefined };
+  | { readonly ok: true; readonly sandbox: DesignSandbox }
+  | { readonly ok: false; readonly reason: DesignEnterRefusal; readonly folder?: string | undefined };
 
 /** Lets the person stop a copy under way. */
 export interface DesignCancel {

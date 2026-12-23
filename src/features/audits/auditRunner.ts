@@ -96,7 +96,9 @@ function fingerprint(text: string): string {
 
 /** What the rendered pass managed. */
 export type RenderedStatus =
-  { readonly tag: 'done'; readonly pages: number } | { readonly tag: 'offline' } | { readonly tag: 'failed'; readonly message: string };
+  | { readonly tag: 'done'; readonly pages: number }
+  | { readonly tag: 'offline' }
+  | { readonly tag: 'failed'; readonly message: string };
 
 export interface AuditReport {
   readonly scope: AuditScope;

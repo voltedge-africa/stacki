@@ -13,7 +13,9 @@ import type { RemoteCmsSelection } from './remoteCmsShared';
 import { columnFields, type RemoteColumn } from './remoteColumns';
 
 type Fields =
-  { readonly kind: 'loading' } | { readonly kind: 'ready'; readonly fields: readonly RemoteColumn[] } | { readonly kind: 'failed'; readonly message: string };
+  | { readonly kind: 'loading' }
+  | { readonly kind: 'ready'; readonly fields: readonly RemoteColumn[] }
+  | { readonly kind: 'failed'; readonly message: string };
 
 export function RemoteColumnPicker(props: {
   readonly projectPath: string;

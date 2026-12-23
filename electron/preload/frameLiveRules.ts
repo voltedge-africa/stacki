@@ -592,7 +592,8 @@ function sheetPathOf(sheet: CSSStyleSheet): string | undefined {
 // sheet. Rules added later through the CSSOM (insertRule) are not seen until the sheet is
 // replaced; the save then shows them at the old speed.
 type SheetIndex =
-  { readonly kind: 'indexed'; readonly scoped: boolean; readonly rules: ReadonlyMap<string, readonly CSSStyleRule[]> } | { readonly kind: 'over-cap' };
+  | { readonly kind: 'indexed'; readonly scoped: boolean; readonly rules: ReadonlyMap<string, readonly CSSStyleRule[]> }
+  | { readonly kind: 'over-cap' };
 
 const indexes = new WeakMap<CSSStyleSheet, SheetIndex>();
 

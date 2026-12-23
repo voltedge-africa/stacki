@@ -34,8 +34,7 @@ export const messages = {
   'publish.account.setup.offline': '{provider} सेट अप करने के लिए इंटरनेट से कनेक्ट नहीं हो सका। अपना कनेक्शन जाँचें, फिर कोशिश करें।',
   'publish.account.setup.stillRunning': '{provider} अभी सेट अप हो रहा है। थोड़ी देर में फिर कोशिश करें।',
   'publish.account.setup.timedOut': '{provider} सेट अप करने में बहुत देर लगी। अपना कनेक्शन जाँचें, फिर कोशिश करें।',
-  'publish.account.setup.verifyFailed':
-    '{provider} का डाउनलोड उससे मेल नहीं खाया जिसकी Stacki को उम्मीद थी, इसलिए उसका उपयोग नहीं किया गया। कृपया फिर कोशिश करें।',
+  'publish.account.setup.verifyFailed': '{provider} का डाउनलोड उससे मेल नहीं खाया जिसकी Stacki को उम्मीद थी, इसलिए उसका उपयोग नहीं किया गया। कृपया फिर कोशिश करें।',
   'publish.account.signInTitle': '{provider} में साइन इन करें',
   'publish.account.starting': '{provider} साइन-इन शुरू हो रहा है…',
   'publish.account.step.setup': 'सब कुछ तैयार किया जा रहा है…',
@@ -90,8 +89,7 @@ export const messages = {
   'publish.custom.link.keep': 'सेव किया गया लिंक रखें',
   'publish.custom.link.missing': 'इस कंप्यूटर पर कोई डिप्लॉय लिंक सेव नहीं है। इसे प्रकाशन सेटिंग में जोड़ें।',
   'publish.custom.link.otherRepository': 'सेव किया गया डिप्लॉय लिंक किसी दूसरी रिपॉज़िटरी के लिए जोड़ा गया था। इसे प्रकाशन सेटिंग में फिर से जोड़ें।',
-  'publish.custom.link.privacy':
-    'Stacki यह लिंक एन्क्रिप्ट करके सिर्फ़ इसी कंप्यूटर पर रखता है, प्रोजेक्ट में कभी नहीं। प्रकाशित करने वाला हर दूसरा व्यक्ति अपना लिंक जोड़ता है।',
+  'publish.custom.link.privacy': 'Stacki यह लिंक एन्क्रिप्ट करके सिर्फ़ इसी कंप्यूटर पर रखता है, प्रोजेक्ट में कभी नहीं। प्रकाशित करने वाला हर दूसरा व्यक्ति अपना लिंक जोड़ता है।',
   'publish.custom.link.remove': 'हटाएँ',
   'publish.custom.link.replace': 'बदलें',
   'publish.custom.link.saveFailed': 'इस कंप्यूटर पर डिप्लॉय लिंक अपडेट नहीं हो सका।',
@@ -137,10 +135,8 @@ export const messages = {
     '{label}: बिल्ड का लक्ष्य env.{environment} नहीं था, इसलिए Stacki ने उसे डिप्लॉय नहीं किया। Cloudflare अडैप्टर CLOUDFLARE_ENV से एनवायरनमेंट चुनता है।',
   'publish.destination.error.changed': 'प्रकाशन के दौरान {label} की सेटिंग बदल गईं, इसलिए आगे कुछ नहीं भेजा गया। फिर से प्रकाशित करें।',
   'publish.destination.error.currentBranch': 'आप {branch} ब्रांच पर हैं। {label} के लिए कोई अलग ब्रांच चुनें।',
-  'publish.destination.error.defaultUnknown':
-    'Stacki पता नहीं कर सका कि GitHub पर डिफ़ॉल्ट ब्रांच कौन-सी है। एक बार GitHub पर पुश करें, फिर {label} पर प्रकाशित करें।',
-  'publish.destination.error.diverged':
-    'GitHub की {branch} ब्रांच में ऐसे कमिट हैं जिन्हें Stacki ने प्रकाशित नहीं किया। उन्हें मर्ज करें या हटाएँ, या दूसरी ब्रांच चुनें।',
+  'publish.destination.error.defaultUnknown': 'Stacki पता नहीं कर सका कि GitHub पर डिफ़ॉल्ट ब्रांच कौन-सी है। एक बार GitHub पर पुश करें, फिर {label} पर प्रकाशित करें।',
+  'publish.destination.error.diverged': 'GitHub की {branch} ब्रांच में ऐसे कमिट हैं जिन्हें Stacki ने प्रकाशित नहीं किया। उन्हें मर्ज करें या हटाएँ, या दूसरी ब्रांच चुनें।',
   'publish.destination.error.hostUnconfirmed': 'Stacki {label} की उसके होस्ट से जाँच नहीं कर सका, इसलिए उसने प्रकाशित नहीं किया।',
   'publish.destination.error.linkedProject':
     '{label}: यह फ़ोल्डर उस प्रोजेक्ट से लिंक है, इसलिए “प्रकाशित करें” उसे प्रोडक्शन मानता है। कोई दूसरा चुनें, या पहले प्रोडक्शन की होस्टिंग सेव करें।',
@@ -148,11 +144,9 @@ export const messages = {
   'publish.destination.error.notSetUp': 'वह डेस्टिनेशन सेट अप नहीं है। उसे प्रकाशन सेटिंग में जोड़ें।',
   'publish.destination.error.pagesUnconfirmed': 'Stacki Pages की प्रोडक्शन ब्रांच की पुष्टि नहीं कर सका, इसलिए उसने {label} पर प्रकाशित नहीं किया।',
   'publish.destination.error.productionAddress': '{label} में प्रोडक्शन की साइट का पता है। इसे इसका अपना पता दें।',
-  'publish.destination.error.productionLink':
-    'प्रोडक्शन और कोई दूसरा डेस्टिनेशन एक ही डिप्लॉय लिंक साझा नहीं कर सकते। ऐसा लिंक इस्तेमाल करें जो सिर्फ़ वही डेस्टिनेशन डिप्लॉय करे।',
+  'publish.destination.error.productionLink': 'प्रोडक्शन और कोई दूसरा डेस्टिनेशन एक ही डिप्लॉय लिंक साझा नहीं कर सकते। ऐसा लिंक इस्तेमाल करें जो सिर्फ़ वही डेस्टिनेशन डिप्लॉय करे।',
   'publish.destination.error.productionProject': '{label} प्रोडक्शन का प्रोजेक्ट इस्तेमाल करता है। कोई दूसरा प्रोजेक्ट चुनें, या “प्रोडक्शन जैसा ही” चुनें।',
-  'publish.destination.error.productionRoute':
-    '{label} {host} पर कब्ज़ा कर लेगा, जिसे प्रोडक्शन सर्व करता है। Wrangler कॉन्फ़िग में इसे इसके अपने रूट या खाली रूट सूची दें।',
+  'publish.destination.error.productionRoute': '{label} {host} पर कब्ज़ा कर लेगा, जिसे प्रोडक्शन सर्व करता है। Wrangler कॉन्फ़िग में इसे इसके अपने रूट या खाली रूट सूची दें।',
   'publish.destination.error.productionScript': '{label} ऐसी स्क्रिप्ट चलाता है जो प्रोडक्शन डिप्लॉय करती है। उस स्क्रिप्ट को इससे हटाएँ।',
   'publish.destination.error.providerChanged': '{label} सेट अप होने के बाद प्रोडक्शन का होस्ट बदल गया। प्रकाशन सेटिंग में इसे फिर से सेट अप करें।',
   'publish.destination.error.review': 'यह प्रोजेक्ट पुल रिक्वेस्ट रिव्यू के ज़रिए प्रकाशित होता है, इसलिए Stacki दूसरे डेस्टिनेशन पर सीधे प्रकाशित नहीं करता।',
@@ -163,17 +157,14 @@ export const messages = {
     '{label} ऐसा प्रोजेक्ट इस्तेमाल करता है जो इसी रिपॉज़िटरी से बिल्ड होता है, इसलिए वह आपकी लाइव साइट हो सकती है। कोई दूसरा प्रोजेक्ट चुनें।',
   'publish.destination.error.separateShared':
     '{label}: यह साइट ऐसे वर्कफ़्लो या कंटेनर घोषित करती है जिन्हें दूसरा Worker अपने कब्ज़े में ले सकता है। इसकी जगह Wrangler एनवायरनमेंट इस्तेमाल करें।',
-  'publish.destination.error.servesAddress':
-    '{label} {host} के ऊपर प्रकाशित कर देगा, जिसे प्रोडक्शन या कोई दूसरा डेस्टिनेशन इस्तेमाल करता है। कोई दूसरा प्रोजेक्ट चुनें।',
+  'publish.destination.error.servesAddress': '{label} {host} के ऊपर प्रकाशित कर देगा, जिसे प्रोडक्शन या कोई दूसरा डेस्टिनेशन इस्तेमाल करता है। कोई दूसरा प्रोजेक्ट चुनें।',
   'publish.destination.error.shared': '{label} और {other} एक ही जगह प्रकाशित करेंगे। इनमें से किसी एक को अलग लक्ष्य दें।',
   'publish.destination.error.sharedLink': 'दो डेस्टिनेशन एक ही डिप्लॉय लिंक साझा नहीं कर सकते। हर एक को उसका अपना लिंक दें।',
   'publish.destination.error.sharedResource': '{label} ऐसा वर्कफ़्लो, क्यू कंज़्यूमर या कंटेनर घोषित करता है जिसे प्रोडक्शन इस्तेमाल करता है। उसे अलग नाम दें।',
   'publish.destination.error.sharedRoute': '{label} {host} पर कब्ज़ा कर लेगा, जिसे {other} इस्तेमाल करता है। इसे इसका अपना रूट दें।',
   'publish.destination.error.vercelFirstDeploy': '{label}: Vercel प्रोजेक्ट के पहले डिप्लॉयमेंट को प्रोडक्शन बनाता है। पहले एक बार प्रोडक्शन पर प्रकाशित करें।',
-  'publish.destination.error.vercelUnconfirmed':
-    'Stacki पुष्टि नहीं कर सका कि Vercel पर पहले से प्रोडक्शन डिप्लॉयमेंट है, इसलिए उसने {label} पर प्रकाशित नहीं किया।',
-  'publish.destination.hint.cloudflareEnvironment':
-    'इस कंप्यूटर पर बिल्ड करता है, फिर यह Wrangler एनवायरनमेंट डिप्लॉय करता है। GitHub और प्रोडक्शन को नहीं छेड़ा जाता।',
+  'publish.destination.error.vercelUnconfirmed': 'Stacki पुष्टि नहीं कर सका कि Vercel पर पहले से प्रोडक्शन डिप्लॉयमेंट है, इसलिए उसने {label} पर प्रकाशित नहीं किया।',
+  'publish.destination.hint.cloudflareEnvironment': 'इस कंप्यूटर पर बिल्ड करता है, फिर यह Wrangler एनवायरनमेंट डिप्लॉय करता है। GitHub और प्रोडक्शन को नहीं छेड़ा जाता।',
   'publish.destination.hint.cloudflareWorker':
     'प्रोडक्शन के रूट या शेड्यूल के बिना दूसरा Worker डिप्लॉय करता है। उसकी बाइंडिंग वही रहती हैं, इसलिए डेटा भी वही इस्तेमाल होता है। GitHub को नहीं छेड़ा जाता।',
   'publish.destination.hint.githubBranch':
@@ -188,8 +179,7 @@ export const messages = {
   'publish.destination.hint.pages': 'आपके Pages प्रोजेक्ट की प्रीव्यू ब्रांच डिप्लॉय करता है। GitHub और प्रोडक्शन को नहीं छेड़ा जाता।',
   'publish.destination.hint.script':
     'आपकी साइट की साफ़ कॉपी बिल्ड करता है, फिर यह स्क्रिप्ट चलाता है। Stacki जाँच नहीं सकता कि स्क्रिप्ट क्या करती है, इसलिए पक्का करें कि वह सिर्फ़ यही डेस्टिनेशन डिप्लॉय करे।',
-  'publish.destination.hint.vercel':
-    'Vercel प्रीव्यू बनाता है, जिसे Vercel बिल्ड करता है। प्रोजेक्ट को पहले एक प्रोडक्शन डिप्लॉयमेंट चाहिए। GitHub को नहीं छेड़ा जाता।',
+  'publish.destination.hint.vercel': 'Vercel प्रीव्यू बनाता है, जिसे Vercel बिल्ड करता है। प्रोजेक्ट को पहले एक प्रोडक्शन डिप्लॉयमेंट चाहिए। GitHub को नहीं छेड़ा जाता।',
   'publish.destination.hooksHint': 'प्रोडक्शन की और दूसरे डेस्टिनेशन की स्क्रिप्ट यहाँ कभी नहीं चलतीं। कॉमा से अलग किए गए npm स्क्रिप्ट नाम इस्तेमाल करें।',
   'publish.destination.host': 'होस्टिंग',
   'publish.destination.host.same': 'प्रोडक्शन जैसा ही',
@@ -483,8 +473,7 @@ export const messages = {
   'publish.worker.setup.installFailed': 'Stacki इस साइट में Cloudflare का प्रकाशन टूल नहीं जोड़ सका। अपना इंटरनेट कनेक्शन जाँचें और फिर से कोशिश करें।',
   'publish.worker.setup.needed': 'यह साइट अभी Cloudflare Workers के लिए सेट अप नहीं है।',
   'publish.worker.setup.notSite': 'यह फ़ोल्डर कोई वेबसाइट प्रोजेक्ट नहीं है, इसलिए Stacki इसे Cloudflare के लिए सेट अप नहीं कर सकता।',
-  'publish.worker.setup.onDemand':
-    'यह साइट माँग पर पेज बनाती है, जिसके लिए Cloudflare का Astro ऐड-ऑन चाहिए। किसी डेवलपर से इसे जोड़ने को कहें, फिर दोबारा कोशिश करें।',
+  'publish.worker.setup.onDemand': 'यह साइट माँग पर पेज बनाती है, जिसके लिए Cloudflare का Astro ऐड-ऑन चाहिए। किसी डेवलपर से इसे जोड़ने को कहें, फिर दोबारा कोशिश करें।',
   'publish.worker.setup.otherHost': 'यह साइट किसी दूसरे होस्ट पर चलने के लिए बनी है, इसलिए इसे Cloudflare Workers पर प्रकाशित नहीं किया जा सकता।',
   'publish.worker.setup.outputFolder': 'Stacki यह नहीं बता सकता कि यह साइट किस फ़ोल्डर में बनती है, इसलिए वह Cloudflare सेट अप नहीं कर सकता।',
   'publish.worker.setup.running': 'Cloudflare सेट अप हो रहा है…',

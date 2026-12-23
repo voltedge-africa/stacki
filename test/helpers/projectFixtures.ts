@@ -17,7 +17,11 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 
 export type FixtureNode =
-  string | Uint8Array | { readonly text: string; readonly mode?: number } | { readonly symlink: string } | { readonly directory: true; readonly mode?: number };
+  | string
+  | Uint8Array
+  | { readonly text: string; readonly mode?: number }
+  | { readonly symlink: string }
+  | { readonly directory: true; readonly mode?: number };
 
 export type FixtureFiles = Readonly<Record<string, FixtureNode>>;
 

@@ -308,7 +308,8 @@ SOFTWARE.
  * admin of the repository; `policy`: the organization forbids public repositories.
  */
 export type AppVisibilityOutcome =
-  { readonly kind: 'public' } | { readonly kind: 'forbidden'; readonly reason: 'scope' | 'admin' | 'policy'; readonly settingsURL: string };
+  | { readonly kind: 'public' }
+  | { readonly kind: 'forbidden'; readonly reason: 'scope' | 'admin' | 'policy'; readonly settingsURL: string };
 
 /** The repository's settings page on GitHub, where its visibility and collaborators are changed. */
 export function repositorySettingsURL(owner: string, repository: string): string {

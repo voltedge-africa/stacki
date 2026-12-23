@@ -46,7 +46,9 @@ export type LoopSetting = (typeof LOOP_SETTINGS)[number];
  * at all yet (`none`).
  */
 export type SettingHome =
-  { readonly kind: 'inline' } | { readonly kind: 'prop'; readonly key: string; readonly local: string; readonly literal: Span } | { readonly kind: 'none' };
+  | { readonly kind: 'inline' }
+  | { readonly kind: 'prop'; readonly key: string; readonly local: string; readonly literal: Span }
+  | { readonly kind: 'none' };
 
 /** Where an options query lives in the frontmatter, so an edit rewrites just that. */
 export interface OptionsHome {

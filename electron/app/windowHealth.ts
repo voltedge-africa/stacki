@@ -28,7 +28,8 @@ export type HealthEvent =
 
 /** What failed, without the loop guard around it. */
 export type RecoveryCause =
-  { readonly kind: 'load-failed'; readonly code: number; readonly description: string } | { readonly kind: 'renderer-gone'; readonly reason: string };
+  | { readonly kind: 'load-failed'; readonly code: number; readonly description: string }
+  | { readonly kind: 'renderer-gone'; readonly reason: string };
 
 export type RecoveryReason = RecoveryCause | { readonly kind: 'loop-guard'; readonly reloads: number; readonly cause: RecoveryCause };
 

@@ -49,7 +49,8 @@ import {
  * node component, and the component files among them, which the route loads before it renders.
  */
 export type ComponentPreviewSlot =
-  PreviewSlot | { readonly kind: 'recipe'; readonly node: Extract<PreviewRecipeNode, { readonly component: string }>; readonly files: readonly string[] };
+  | PreviewSlot
+  | { readonly kind: 'recipe'; readonly node: Extract<PreviewRecipeNode, { readonly component: string }>; readonly files: readonly string[] };
 
 export interface ComponentPreviewInputs {
   readonly props: Readonly<Record<string, PreviewSampleValue>>;

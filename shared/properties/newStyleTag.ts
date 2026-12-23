@@ -169,7 +169,8 @@ export interface TemplateFrame {
 export type TemplateErrorCode = 'unbalanced' | 'repeated-placeholder' | 'placeholder-in-rule';
 
 export type TemplateResult =
-  { readonly ok: true; readonly frame: TemplateFrame } | { readonly ok: false; readonly error: { readonly code: TemplateErrorCode; readonly message: string } };
+  | { readonly ok: true; readonly frame: TemplateFrame }
+  | { readonly ok: false; readonly error: { readonly code: TemplateErrorCode; readonly message: string } };
 
 const MESSAGES: Record<TemplateErrorCode, string> = {
   unbalanced: 'The template has an unclosed brace, comment or string.',

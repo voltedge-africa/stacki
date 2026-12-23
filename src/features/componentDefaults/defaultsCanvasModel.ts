@@ -215,7 +215,8 @@ function namedChild(node: CanvasNode): string {
 }
 
 type ChildKind =
-  { readonly kind: 'component'; readonly file: string } | { readonly kind: 'element'; readonly element: { readonly element: string } & WrittenTag };
+  | { readonly kind: 'component'; readonly file: string }
+  | { readonly kind: 'element'; readonly element: { readonly element: string } & WrittenTag };
 
 // What a child on the canvas is stored as. A Fragment and an Astro built-in have no component file: they are elements
 // with the tag they are written as (componentDefaultValues.ts), and a child that is neither is refused by name.

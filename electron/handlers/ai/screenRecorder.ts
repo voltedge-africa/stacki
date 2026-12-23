@@ -146,7 +146,9 @@ export interface Timer {
 }
 
 type RecorderState =
-  { readonly kind: 'recording'; readonly paused: boolean } | { readonly kind: 'stopped'; readonly reason: RecordStopReason } | { readonly kind: 'discarded' };
+  | { readonly kind: 'recording'; readonly paused: boolean }
+  | { readonly kind: 'stopped'; readonly reason: RecordStopReason }
+  | { readonly kind: 'discarded' };
 
 /** One recording: its capture loop while it runs, its frames once it stopped. */
 export class Recording {

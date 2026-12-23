@@ -50,7 +50,8 @@ export type DropLocation = {
 };
 
 export type DropTarget =
-  { readonly kind: 'gap'; readonly parentId: string | undefined; readonly index: number } | { readonly kind: 'into'; readonly intoId: string };
+  | { readonly kind: 'gap'; readonly parentId: string | undefined; readonly index: number }
+  | { readonly kind: 'into'; readonly intoId: string };
 
 export interface FoundNavigatorNode {
   readonly node: NavigatorNode;

@@ -44,7 +44,8 @@ export function componentNameOf(path: string): string | undefined {
  * element (its first class as `.class`, else its tag, with the tag for its icon).
  */
 export type DeepHoverNode =
-  { readonly kind: 'component'; readonly label: string; readonly tag: undefined } | { readonly kind: 'element'; readonly label: string; readonly tag: string };
+  | { readonly kind: 'component'; readonly label: string; readonly tag: undefined }
+  | { readonly kind: 'element'; readonly label: string; readonly tag: string };
 
 /** Classes the build adds, which no author wrote: never an element's name. */
 const BUILD_CLASS = /^astro-/;

@@ -19,7 +19,9 @@ import { optionAttr } from './propKinds';
  * Undo notice; `blocked` is a required prop with no valid empty value to write.
  */
 export type NormalFieldDecision =
-  { readonly kind: 'literal'; readonly value: Attr } | { readonly kind: 'replace'; readonly value: Attr | undefined } | { readonly kind: 'blocked' };
+  | { readonly kind: 'literal'; readonly value: Attr }
+  | { readonly kind: 'replace'; readonly value: Attr | undefined }
+  | { readonly kind: 'blocked' };
 
 export interface NormalFieldInput {
   readonly field: FieldDefinition;

@@ -20,7 +20,9 @@ const SUBSCRIPTION_UNKNOWN: ClaudeBillingState = { kind: 'subscription', key: 'n
 
 /** How a request ended: it changed the choice, the main process refused it (a toast words why), or it never got there (already a toast). */
 export type BillingOutcome =
-  { readonly kind: 'changed' } | { readonly kind: 'refused'; readonly failure: ClaudeBillingFailure } | { readonly kind: 'unreachable' };
+  | { readonly kind: 'changed' }
+  | { readonly kind: 'refused'; readonly failure: ClaudeBillingFailure }
+  | { readonly kind: 'unreachable' };
 
 let current: ClaudeBillingState | undefined;
 let requested = false;

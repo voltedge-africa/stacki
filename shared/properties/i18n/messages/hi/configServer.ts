@@ -4,8 +4,7 @@ import type { MessageKey } from '../en/configServer';
 
 export const messages = {
   'configServer.actionBodySize': 'सबसे बड़ा फ़ॉर्म या एक्शन अनुरोध',
-  'configServer.actionBodySizeHelp':
-    'माँगे जाने पर बनने वाले पेज को कोई फ़ॉर्म या एक्शन ज़्यादा से ज़्यादा कितना डेटा, बाइट में, भेज सकता है। डिफ़ॉल्ट 1 MB है।',
+  'configServer.actionBodySizeHelp': 'माँगे जाने पर बनने वाले पेज को कोई फ़ॉर्म या एक्शन ज़्यादा से ज़्यादा कितना डेटा, बाइट में, भेज सकता है। डिफ़ॉल्ट 1 MB है।',
   'configServer.allowedDomains': 'अनुमत फ़ॉरवर्डिंग होस्ट',
   'configServer.allowedDomainsHelp': 'वे होस्ट जिनका नाम आपकी साइट के आगे लगा प्रॉक्सी अनुरोध फ़ॉरवर्ड करते समय ले सकता है। कोड के रूप में लिखे जाते हैं।',
   'configServer.allowedHosts': 'अनुमत प्रीव्यू पते',

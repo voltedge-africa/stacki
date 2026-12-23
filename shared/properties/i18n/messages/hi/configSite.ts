@@ -31,8 +31,7 @@ export const messages = {
   'configSite.scopedStyleStrategy.attribute': 'डेटा एट्रिब्यूट',
   'configSite.scopedStyleStrategy.class': 'क्लास के नाम',
   'configSite.scopedStyleStrategy.where': 'कम प्राथमिकता वाले सिलेक्टर',
-  'configSite.scopedStyleStrategyHelp':
-    'Astro किसी कॉम्पोनेंट की स्टाइल को उसी कॉम्पोनेंट तक कैसे सीमित रखता है। इसे तभी बदलें जब स्टाइल अनपेक्षित रूप से एक-दूसरे को ओवरराइड करें।',
+  'configSite.scopedStyleStrategyHelp': 'Astro किसी कॉम्पोनेंट की स्टाइल को उसी कॉम्पोनेंट तक कैसे सीमित रखता है। इसे तभी बदलें जब स्टाइल अनपेक्षित रूप से एक-दूसरे को ओवरराइड करें।',
   'configSite.srcDir': 'सोर्स फ़ोल्डर',
   'configSite.srcDirHelp': 'वह जगह जहाँ आपके पेज, कॉम्पोनेंट और लेआउट रहते हैं, जैसे ./src।',
 } as const satisfies CatalogOf<MessageKey>;

@@ -54,8 +54,7 @@ export const messages = {
   'styleModel.clipPath.handle.insetRadiusAdjust': 'इनसेट {corner} कोने की त्रिज्या। समायोजित करने के लिए खींचें या ऐरो कुंजियाँ उपयोग करें।',
   'styleModel.clipPath.handle.moveShape': 'आकृति ले जाएँ',
   'styleModel.clipPath.handle.pointMove': 'बिंदु {number}। ले जाने के लिए खींचें या ऐरो कुंजियाँ उपयोग करें।',
-  'styleModel.clipPath.handle.pointRemove':
-    'बिंदु {number}। ले जाने के लिए खींचें, हटाने के लिए डबल-क्लिक करें। चुने होने पर ले जाने के लिए ऐरो कुंजियाँ उपयोग करें।',
+  'styleModel.clipPath.handle.pointRemove': 'बिंदु {number}। ले जाने के लिए खींचें, हटाने के लिए डबल-क्लिक करें। चुने होने पर ले जाने के लिए ऐरो कुंजियाँ उपयोग करें।',
   'styleModel.clipPath.handle.resizeShape': '{corner} कोने से आकृति का आकार बदलें',
   'styleModel.clipPath.label': 'क्लिप पाथ',
   'styleModel.clipPath.preset.circle': 'वृत्त',
@@ -164,10 +163,8 @@ export const messages = {
   'styleModel.embed.card.pinNamed': '{location} पिन करें',
   'styleModel.embed.card.pinRowTip': 'पिन करें: दूसरे एलिमेंट चुनते समय भी स्टाइल यहीं लिखते रहें (Shift+Enter)',
   'styleModel.embed.card.pinnedTip': 'स्टाइल {location} पर पिन हैं। अनपिन करने के लिए क्लिक करें',
-  'styleModel.embed.card.pinQueryElsewhereTip':
-    '{location} पर पिन है, लेकिन यह क्वेरी {current} में लिखी है, इसलिए स्टाइल वहीं जाते हैं। अनपिन करने के लिए क्लिक करें',
-  'styleModel.embed.card.pinUnreachableTip':
-    '{location} पर पिन है, जिसमें इस चयन के स्टाइल नहीं रखे जा सकते, इसलिए स्टाइल {current} में जाते हैं। अनपिन करने के लिए क्लिक करें',
+  'styleModel.embed.card.pinQueryElsewhereTip': '{location} पर पिन है, लेकिन यह क्वेरी {current} में लिखी है, इसलिए स्टाइल वहीं जाते हैं। अनपिन करने के लिए क्लिक करें',
+  'styleModel.embed.card.pinUnreachableTip': '{location} पर पिन है, जिसमें इस चयन के स्टाइल नहीं रखे जा सकते, इसलिए स्टाइल {current} में जाते हैं। अनपिन करने के लिए क्लिक करें',
   'styleModel.embed.card.unpinNamed': '{location} अनपिन करें',
   'styleModel.embed.card.unpinRowTip': 'पिन है: स्टाइल यहीं जाते हैं। अनपिन करने के लिए क्लिक करें (Shift+Enter)',
   'styleModel.embed.card.context': 'स्टाइल संदर्भ',
@@ -308,8 +305,7 @@ export const messages = {
   'styleModel.inline.label': 'इनलाइन स्टाइल',
   'styleModel.inline.reason.componentUnreadable': 'इस स्टाइल को लिखने वाला कंपोनेंट पढ़ा नहीं जा सका।',
   'styleModel.inline.reason.componentDrops': '{file} अपने एलिमेंट तक स्टाइल नहीं पहुँचाता, इसलिए यहाँ इनलाइन स्टाइल अनदेखी हो जाएगी।',
-  'styleModel.inline.reason.componentWrites':
-    '{file} इस एलिमेंट की स्टाइल खुद लिखता है, इसलिए सिर्फ़ इस इंस्टेंस की स्टाइल खो जाएगी या कंपोनेंट की स्टाइल की जगह ले लेगी।',
+  'styleModel.inline.reason.componentWrites': '{file} इस एलिमेंट की स्टाइल खुद लिखता है, इसलिए सिर्फ़ इस इंस्टेंस की स्टाइल खो जाएगी या कंपोनेंट की स्टाइल की जगह ले लेगी।',
   'styleModel.inline.reason.fromProp': 'एक शाखा टेक्स्ट की जगह प्रॉप से मान देती है, इसलिए उसे सेटिंग में संपादित किया जाता है।',
   'styleModel.inline.reason.onlyChain': 'यहाँ केवल शर्तों की वह श्रृंखला संपादित की जा सकती है जिसकी हर शर्त टेक्स्ट या टेम्पलेट देती हो।',
   'styleModel.inline.reason.rendersNothing': 'यह style एट्रिब्यूट कुछ भी रेंडर नहीं करता।',

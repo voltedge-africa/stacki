@@ -43,8 +43,7 @@ export const messages = {
   'deepLink.notice.remote': 'لا يستطيع Stacki التنزيل من العنوان الوارد في هذا الرابط. يمكن للروابط استخدام عناوين https أو ssh فقط.',
   'deepLink.notice.replaced': 'حلّ رابط أحدث محل الرابط الذي كان ينتظر.',
   'deepLink.notice.tooLong': 'هذا الرابط أطول من أن يفتحه Stacki.',
-  'deepLink.notice.unknownHost':
-    'لا يفتح Stacki مشاريع من {host}. يمكن للروابط فتح مشاريع من GitHub وGitLab وBitbucket والأماكن التي تأتي منها مشاريعك بالفعل.',
+  'deepLink.notice.unknownHost': 'لا يفتح Stacki مشاريع من {host}. يمكن للروابط فتح مشاريع من GitHub وGitLab وBitbucket والأماكن التي تأتي منها مشاريعك بالفعل.',
   'deepLink.notice.unknownPart': 'يطلب هذا الرابط شيئًا لا يعرفه هذا الإصدار من Stacki، لذا لم يُفتح.',
   'deepLink.page.missing': 'الصفحة الواردة في الرابط غير موجودة في هذا المشروع، لذا فتح Stacki الصفحة الرئيسية.',
 } as const satisfies CatalogOf<MessageKey>;

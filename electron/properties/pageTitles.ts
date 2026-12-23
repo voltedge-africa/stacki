@@ -9,7 +9,8 @@ import { resolveSpec, type Alias } from '../content/cmsRefs';
 import path from 'node:path';
 
 export type PageTitleSource = { readonly specifier: string | undefined } & (
-  { readonly kind: 'inherit' } | { readonly kind: 'override'; readonly title: string | undefined }
+  | { readonly kind: 'inherit' }
+  | { readonly kind: 'override'; readonly title: string | undefined }
 );
 
 export function scanPageTitles(

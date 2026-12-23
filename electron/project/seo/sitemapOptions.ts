@@ -41,7 +41,10 @@ export interface SitemapOptions {
   /** `none`: no filter is written. `managed`: Stacki's settings file decides. `custom`: the site's code does. */
   readonly filter: 'none' | 'managed' | 'custom';
   readonly customPages:
-    { readonly kind: 'unset' } | { readonly kind: 'managed' } | { readonly kind: 'literal'; readonly urls: readonly string[] } | { readonly kind: 'code' };
+    | { readonly kind: 'unset' }
+    | { readonly kind: 'managed' }
+    | { readonly kind: 'literal'; readonly urls: readonly string[] }
+    | { readonly kind: 'code' };
   readonly changefreq: OptionValue<ChangeFrequency>;
   readonly priority: OptionValue<number>;
   readonly filenameBase: string;

@@ -32,7 +32,8 @@ export interface FixDeps {
   readonly projectPath: string;
   /** The open file, when it is editable: edits to it go on its own queue. */
   readonly open:
-    { readonly path: string; readonly model: EditorModel; readonly commit: (gesture: EditGesture, files: StepWork | undefined) => boolean } | undefined;
+    | { readonly path: string; readonly model: EditorModel; readonly commit: (gesture: EditGesture, files: StepWork | undefined) => boolean }
+    | undefined;
   readonly readPage: (path: string) => Promise<PageDiskRead>;
   readonly send: (request: EditRequest) => Promise<Result<PageEdited, PageEditError>>;
   readonly sendBatch: (request: EditBatchRequest) => Promise<Result<PageEdited, PageEditError>>;

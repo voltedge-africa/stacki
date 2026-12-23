@@ -45,8 +45,7 @@ export const messages = {
   'workspace.files.editor.format.failed': 'Prettier {name} को फ़ॉर्मैट नहीं कर सका: {message}',
   'workspace.files.editor.format.hint': 'प्रोजेक्ट के Prettier से फ़ॉर्मैट करें',
   'workspace.files.editor.format.ignored': '.prettierignore {name} को अनदेखा करता है',
-  'workspace.files.editor.format.noPrettier':
-    'इस प्रोजेक्ट में कोई फ़ॉर्मैटर नहीं है। यहाँ और सेव करते समय कोड फ़ॉर्मैट करने के लिए Prettier को इसकी डेवलपमेंट डिपेंडेंसी में जोड़ें।',
+  'workspace.files.editor.format.noPrettier': 'इस प्रोजेक्ट में कोई फ़ॉर्मैटर नहीं है। यहाँ और सेव करते समय कोड फ़ॉर्मैट करने के लिए Prettier को इसकी डेवलपमेंट डिपेंडेंसी में जोड़ें।',
   'workspace.files.editor.format.savedAsWritten': 'जैसा लिखा था वैसा ही सेव किया गया। {reason}',
   'workspace.files.editor.format.syntax': 'Prettier {name} को पढ़ नहीं सका, पंक्ति {line}',
   'workspace.files.editor.format.syntaxNoLine': 'Prettier {name} को पढ़ नहीं सका',

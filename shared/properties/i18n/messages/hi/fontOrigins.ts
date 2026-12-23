@@ -22,8 +22,7 @@ export const messages = {
   'fontOrigins.package.none': 'इस प्रोजेक्ट में अभी कोई फ़ॉन्ट पैकेज नहीं है।',
   'fontOrigins.package.notInstalled': 'package.json में है, अभी इंस्टॉल नहीं हुआ',
   'fontOrigins.package.package': 'पैकेज',
-  'fontOrigins.package.packageHelp':
-    'फ़ॉन्ट पैकेज जो आपका प्रोजेक्ट package.json में सूचीबद्ध करता है। साइट बनते समय Astro फ़ॉन्ट की फ़ाइलें पैकेज से पढ़ता है।',
+  'fontOrigins.package.packageHelp': 'फ़ॉन्ट पैकेज जो आपका प्रोजेक्ट package.json में सूचीबद्ध करता है। साइट बनते समय Astro फ़ॉन्ट की फ़ाइलें पैकेज से पढ़ता है।',
   'fontOrigins.provider.googleicons': 'Google Icons', // same
   'fontOrigins.support.mayNot': 'शायद समर्थित न हो',
   'fontOrigins.support.missing': '{name} इस फ़ॉन्ट में नहीं है, इसलिए इसका कोई असर नहीं होता।',

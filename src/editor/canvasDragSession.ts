@@ -37,7 +37,9 @@ export type CanvasDropVerdict =
 
 /** Why a drop is refused: the placement rule's own message, or one of the canvas's. */
 export type CanvasDropReason =
-  { readonly kind: 'placement'; readonly message: PlacementMessage } | { readonly kind: 'self' } | { readonly kind: 'no-slot'; readonly name: string };
+  | { readonly kind: 'placement'; readonly message: PlacementMessage }
+  | { readonly kind: 'self' }
+  | { readonly kind: 'no-slot'; readonly name: string };
 
 /** Whether a verdict refuses the node over itself or over something inside it: the Navigator stays silent about it. */
 export function selfRefusal(verdict: CanvasDropVerdict): boolean {
@@ -52,7 +54,8 @@ export function selfRefusal(verdict: CanvasDropVerdict): boolean {
 
 /** Where the drop lands, as the Navigator draws it: a gap between rows, or the row of an empty container. */
 export type NavigatorDropMark =
-  { readonly kind: 'gap'; readonly parentId: string | undefined; readonly index: number } | { readonly kind: 'into'; readonly intoId: string };
+  | { readonly kind: 'gap'; readonly parentId: string | undefined; readonly index: number }
+  | { readonly kind: 'into'; readonly intoId: string };
 
 export interface CanvasDragView {
   readonly subject: CanvasDragSubject;

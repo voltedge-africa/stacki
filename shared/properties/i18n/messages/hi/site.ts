@@ -9,8 +9,7 @@ export const messages = {
   'site.block.astroUntestedHelp':
     'यह प्रोजेक्ट Astro {version} इस्तेमाल करता है। Stacki ने ये सेटिंग Astro 7 के साथ जाँची हैं, इसलिए वह इन्हें यहाँ नहीं बदलेगा। इन्हें कोड के रूप में एडिट करें।',
   'site.block.configCode': 'कोड से बनी सेटिंग',
-  'site.block.configCodeHelp':
-    'आपका astro.config अपनी सेटिंग कोड से बनाता है, इसलिए Stacki उन्हें सुरक्षित रूप से नहीं बदल सकता। इसे कोड के रूप में एडिट करें।',
+  'site.block.configCodeHelp': 'आपका astro.config अपनी सेटिंग कोड से बनाता है, इसलिए Stacki उन्हें सुरक्षित रूप से नहीं बदल सकता। इसे कोड के रूप में एडिट करें।',
   'site.block.configMissing': 'astro.config नहीं है',
   'site.block.configMissingHelp': 'इस प्रोजेक्ट में astro.config फ़ाइल नहीं है, इसलिए Astro के डिफ़ॉल्ट लागू होते हैं और यहाँ कुछ नहीं बदला जा सकता।',
   'site.block.configUnreadable': 'astro.config पढ़ा नहीं जा सकता',
@@ -51,15 +50,13 @@ export const messages = {
   'site.field.buildFormat': 'पेज के पते',
   'site.field.buildFormatHelp': 'साइट पब्लिश होने के बाद आपके पेज के पते कैसे खत्म होते हैं।',
   'site.field.checkOrigin': 'फ़ॉर्म कहाँ से आए, यह जाँचें',
-  'site.field.checkOriginHelp':
-    'माँगने पर बनने वाले पेजों पर दूसरी वेबसाइटों से आए फ़ॉर्म सबमिशन ठुकरा देता है। इसे चालू रखें, जब तक आपके होस्ट को कुछ और न चाहिए।',
+  'site.field.checkOriginHelp': 'माँगने पर बनने वाले पेजों पर दूसरी वेबसाइटों से आए फ़ॉर्म सबमिशन ठुकरा देता है। इसे चालू रखें, जब तक आपके होस्ट को कुछ और न चाहिए।',
   'site.field.devToolbar': 'प्रीव्यू में Astro टूलबार',
   'site.field.devToolbarHelp': 'प्रीव्यू के नीचे Astro का अपना टूलबार। विज़िटर इसे कभी नहीं देखते।',
   'site.field.i18nDefaultLocale': 'डिफ़ॉल्ट भाषा',
   'site.field.i18nDefaultLocaleHelp': 'जब पते में कोई भाषा न हो, तब विज़िटर को यही भाषा मिलती है।',
   'site.field.i18nLocales': 'भाषाएँ',
-  'site.field.i18nLocalesHelp':
-    'en, fr या pt-br जैसे भाषा कोड, कॉमा से अलग किए हुए। पेज बनाए, हटाए या अनुवाद नहीं किए जाते: src/pages में हर भाषा के लिए फ़ोल्डर खुद जोड़ें।',
+  'site.field.i18nLocalesHelp': 'en, fr या pt-br जैसे भाषा कोड, कॉमा से अलग किए हुए। पेज बनाए, हटाए या अनुवाद नहीं किए जाते: src/pages में हर भाषा के लिए फ़ोल्डर खुद जोड़ें।',
   'site.field.i18nPrefixDefault': 'पतों में डिफ़ॉल्ट भाषा दिखाएँ',
   'site.field.i18nPrefixDefaultHelp': 'चालू: /en/about। बंद: डिफ़ॉल्ट भाषा के लिए /about, बाकी के लिए /fr/about।',
   'site.field.imageDomains': 'इमेज डोमेन',

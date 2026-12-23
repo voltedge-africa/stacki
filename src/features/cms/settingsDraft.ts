@@ -34,7 +34,9 @@ export type DraftResult = { readonly ok: true; readonly value: CollectionSetting
  * message; `ready` holds the changes, none when an open field is unchanged.
  */
 export type FieldFormState =
-  { readonly kind: 'blank' } | ({ readonly kind: 'invalid' } & Described) | { readonly kind: 'ready'; readonly changes: readonly SettingsChange[] };
+  | { readonly kind: 'blank' }
+  | ({ readonly kind: 'invalid' } & Described)
+  | { readonly kind: 'ready'; readonly changes: readonly SettingsChange[] };
 
 /** The form of a field being added, with `draft.name` as typed. */
 export function newFieldFormState(

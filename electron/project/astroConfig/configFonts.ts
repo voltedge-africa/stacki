@@ -301,7 +301,8 @@ export function fontEntryCode(entry: FontEntry, providers: string, layout: { rea
 }
 
 export type AppendFont =
-  { readonly kind: 'written'; readonly text: string; readonly added: string } | { readonly kind: 'refused'; readonly reason: 'unusual' | 'taken' };
+  | { readonly kind: 'written'; readonly text: string; readonly added: string }
+  | { readonly kind: 'refused'; readonly reason: 'unusual' | 'taken' };
 
 // The import of `fontProviders`: the name already imported, or an edit adding it to `astro/config`'s import.
 export function providersImport(tree: ConfigTree, text: string, style: TextStyle): { readonly name: string; readonly edit: TextEdit | undefined } | undefined {

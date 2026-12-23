@@ -357,7 +357,8 @@ export type AppInsertOutcome = { readonly applied: true; readonly nodeId: string
 
 /** What `canvas.snapshot` answers: a PNG of the element as the canvas draws it, or why not. */
 export type AppSnapshotOutcome =
-  { readonly applied: true; readonly url: string; readonly width: number; readonly height: number } | { readonly applied: false; readonly reason: string };
+  | { readonly applied: true; readonly url: string; readonly width: number; readonly height: number }
+  | { readonly applied: false; readonly reason: string };
 
 /**
  * Who is using the editor (`person.get`, docs/apps.md "The person"). The id is

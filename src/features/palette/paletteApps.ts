@@ -51,7 +51,9 @@ export interface PaletteAppAuthor {
 
 /** The host's apps: still loading, failed to load, or listed. */
 export type PaletteAppList =
-  { readonly kind: 'loading' } | { readonly kind: 'failed'; readonly message: string } | { readonly kind: 'ready'; readonly apps: readonly PaletteApp[] };
+  | { readonly kind: 'loading' }
+  | { readonly kind: 'failed'; readonly message: string }
+  | { readonly kind: 'ready'; readonly apps: readonly PaletteApp[] };
 
 export interface PaletteAppsSource {
   readonly list: PaletteAppList;

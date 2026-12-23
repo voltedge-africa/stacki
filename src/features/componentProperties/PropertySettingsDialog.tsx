@@ -19,7 +19,9 @@ import { loadProperty, saveProperty, type LoadedProperty, type PropertySaver } f
 import './componentProperties.css';
 
 type DialogState =
-  { readonly kind: 'loading' } | { readonly kind: 'failed'; readonly message: string } | { readonly kind: 'ready'; readonly loaded: LoadedProperty };
+  | { readonly kind: 'loading' }
+  | { readonly kind: 'failed'; readonly message: string }
+  | { readonly kind: 'ready'; readonly loaded: LoadedProperty };
 
 export default function PropertySettingsDialog(props: { readonly propertyKey: string; readonly saver: PropertySaver; readonly onClose: () => void }) {
   const { propertyKey, saver, onClose } = props;

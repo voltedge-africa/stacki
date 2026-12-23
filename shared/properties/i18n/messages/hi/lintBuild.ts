@@ -24,8 +24,7 @@ export const messages = {
   'lintBuild.onDirect': 'build स्क्रिप्ट {tool} खुद चलाती है।',
   'lintBuild.onPrebuild': 'npm हर बिल्ड से पहले prebuild स्क्रिप्ट से {tool} चलाता है। इसे package.json में बदलें।',
   'lintBuild.openAudits': 'ऑडिट खोलें',
-  'lintBuild.partly.preScript':
-    'सिर्फ़ prebuild स्क्रिप्ट {tool} चलाती है, और {manager} pre स्क्रिप्ट छोड़ देता है। इसे बिल्ड में ही चलाने के लिए यह चालू करें।',
+  'lintBuild.partly.preScript': 'सिर्फ़ prebuild स्क्रिप्ट {tool} चलाती है, और {manager} pre स्क्रिप्ट छोड़ देता है। इसे बिल्ड में ही चलाने के लिए यह चालू करें।',
   'lintBuild.partly.scriptMissing': 'बिल्ड {script} स्क्रिप्ट चलाता है, पर package.json में ऐसी कोई स्क्रिप्ट नहीं है। उसे जोड़ने के लिए यह चालू करें।',
   'lintBuild.plan.kept.changed': '{script} स्क्रिप्ट रहती है: Stacki के जोड़ने के बाद उसे बदला गया था।',
   'lintBuild.plan.kept.used': '{script} स्क्रिप्ट रहती है: कोई और स्क्रिप्ट अब भी उसे चलाती है।',

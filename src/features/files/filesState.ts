@@ -39,14 +39,16 @@ export interface FilesView {
   readonly anchor: ExplorerPath | undefined;
   /** The file the editor shows, whether its text differs from the disk, and the lines it was last asked to reveal. */
   readonly editor:
-    { readonly path: ExplorerPath; readonly dirty: boolean; readonly opening: number; readonly reveal?: FileEditorReveal | undefined } | undefined;
+    | { readonly path: ExplorerPath; readonly dirty: boolean; readonly opening: number; readonly reveal?: FileEditorReveal | undefined }
+    | undefined;
   readonly clipboard: FilesClipboard | undefined;
   /** Git's last answer, as text to tell a new one from the same one again, and the marks it makes. */
   readonly git: FilesGit;
 }
 
 export type FilesGit =
-  { readonly kind: 'unread' | 'none'; readonly answer: string } | { readonly kind: 'marked'; readonly answer: string; readonly marks: FileGitMarks };
+  | { readonly kind: 'unread' | 'none'; readonly answer: string }
+  | { readonly kind: 'marked'; readonly answer: string; readonly marks: FileGitMarks };
 
 const views = new Map<string, FilesView>();
 const listeners = new Set<() => void>();

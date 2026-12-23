@@ -14,7 +14,16 @@
 
 /** The grammars a value can take. `declarations` is the `style` attribute's: see StyleEditor.tsx. */
 export type AttributeLanguage =
-  'declarations' | 'javascript' | 'json' | 'keyValues' | 'mediaQuery' | 'pathData' | 'regex' | 'sourceSet' | 'svgNumbers' | 'tokens';
+  | 'declarations'
+  | 'javascript'
+  | 'json'
+  | 'keyValues'
+  | 'mediaQuery'
+  | 'pathData'
+  | 'regex'
+  | 'sourceSet'
+  | 'svgNumbers'
+  | 'tokens';
 
 /** A name with no grammar of its own is plain: undefined, never a guess. */
 const BY_NAME: Readonly<Record<string, AttributeLanguage>> = {

@@ -88,8 +88,7 @@ export const messages = {
   'apps.connections.notConnected': 'जुड़ा नहीं है',
   'apps.connections.ownClientAdvanced':
     'ऐप सेटिंग में अपना क्लाइंट id (और सीक्रेट, जहाँ प्रोवाइडर को चाहिए) भरें, और Stacki अपने क्लाइंट की जगह आपके क्लाइंट से साइन इन करेगा। इस कंप्यूटर का लूपबैक पता रीडायरेक्ट के रूप में रजिस्टर करें; Stacki के कनेक्शन पर लौटने के लिए क्लाइंट id खाली करें।',
-  'apps.connections.ownClientCustom':
-    'आपके अपने OAuth क्लाइंट से साइन इन करता है: ऐप सेटिंग में उसका क्लाइंट id भरें, और इस ऐप का रीडायरेक्ट पता उसके साथ रजिस्टर करें।',
+  'apps.connections.ownClientCustom': 'आपके अपने OAuth क्लाइंट से साइन इन करता है: ऐप सेटिंग में उसका क्लाइंट id भरें, और इस ऐप का रीडायरेक्ट पता उसके साथ रजिस्टर करें।',
   'apps.connections.title': 'कनेक्शन',
   'apps.connections.waiting': 'प्रतीक्षा हो रही है…',
   'apps.danger.uninstall': 'ऐप अनइंस्टॉल करें',
@@ -136,8 +135,7 @@ export const messages = {
   'apps.error.gitHubAnsweredReleases': '{repository} की रिलीज़ के लिए GitHub ने {status} लौटाया।',
   'apps.error.gitHubAnsweredRepository': '{repository} के लिए GitHub ने {status} लौटाया।',
   'apps.error.gitHubNoRelease': '{repository} में ऐसी कोई रिलीज़ नहीं है, या यह खाता उसे पढ़ नहीं सकता।',
-  'apps.error.gitHubRateLimited':
-    'GitHub इस नेटवर्क से आने वाले अनुरोधों को सीमित कर रहा है, इसलिए उसने {repository} के लिए जवाब नहीं दिया। बाद में फिर कोशिश करें।',
+  'apps.error.gitHubRateLimited': 'GitHub इस नेटवर्क से आने वाले अनुरोधों को सीमित कर रहा है, इसलिए उसने {repository} के लिए जवाब नहीं दिया। बाद में फिर कोशिश करें।',
   'apps.error.gitHubRateLimitedUntil':
     'GitHub इस नेटवर्क से आने वाले अनुरोधों को सीमित कर रहा है, इसलिए उसने {repository} के लिए जवाब नहीं दिया। {time} के बाद फिर कोशिश करें।',
   'apps.error.gitHubWrite.addTopic': 'टॉपिक जोड़ने पर GitHub ने {status} लौटाया{detail}।',
@@ -163,8 +161,7 @@ export const messages = {
   'apps.error.marketplaceIndexStatus': 'मार्केटप्लेस इंडेक्स ने HTTP {status} लौटाया।',
   'apps.error.marketplaceNoLongerApproves': 'मार्केटप्लेस अब इस वर्शन को स्वीकृत नहीं करता; कुछ इंस्टॉल नहीं हुआ।',
   'apps.error.marketplaceUnreachable': 'मार्केटप्लेस तक नहीं पहुँचा जा सका: {detail}',
-  'apps.error.needsDesktop':
-    'GitHub पर साझा करने, रिपॉज़िटरी बदलने और मार्केटप्लेस में जमा करने के लिए Stacki Desktop चाहिए, जिसमें आपका GitHub साइन-इन रहता है।',
+  'apps.error.needsDesktop': 'GitHub पर साझा करने, रिपॉज़िटरी बदलने और मार्केटप्लेस में जमा करने के लिए Stacki Desktop चाहिए, जिसमें आपका GitHub साइन-इन रहता है।',
   'apps.error.noApp': '{role} भूमिका यह ऐप इस्तेमाल नहीं कर सकती।',
   'apps.error.noApps': 'आपकी भूमिका ऐप इस्तेमाल नहीं कर सकती।',
   'apps.error.noCodeEdit': 'आपकी भूमिका कोड संपादित नहीं कर सकती, इसलिए ऐप उसके लिए प्रोजेक्ट फ़ाइलें नहीं बदल सकते।',
@@ -184,8 +181,7 @@ export const messages = {
   'apps.error.notConnected': '{provider} से जुड़ा नहीं है; इसे ऐप के विवरण में या stacki.auth.connect से जोड़ें।',
   'apps.error.notInstalled': 'ऐप "{id}" इंस्टॉल नहीं है।',
   'apps.error.notReadyForMarketplace': '{repository} मार्केटप्लेस के लिए तैयार नहीं है: {failing}।',
-  'apps.error.onlyUploadedShared':
-    'यहाँ से केवल फ़ाइल से अपलोड किया गया या प्रोजेक्ट फ़ोल्डर में जोड़ा गया ऐप साझा होता है; यह ऐप पहले से GitHub या मार्केटप्लेस से आता है।',
+  'apps.error.onlyUploadedShared': 'यहाँ से केवल फ़ाइल से अपलोड किया गया या प्रोजेक्ट फ़ोल्डर में जोड़ा गया ऐप साझा होता है; यह ऐप पहले से GitHub या मार्केटप्लेस से आता है।',
   'apps.error.onlyUploadedSwitch': 'केवल फ़ाइल से अपलोड किया गया या प्रोजेक्ट फ़ोल्डर में जोड़ा गया ऐप GitHub रिलीज़ पर स्विच होता है।',
   'apps.error.privateUnknown': 'GitHub ने नहीं बताया कि {repository} निजी है या नहीं।',
   'apps.error.releaseChanged': 'जाँच के बाद रिलीज़ बदल गई; कुछ इंस्टॉल नहीं हुआ।',
@@ -202,8 +198,7 @@ export const messages = {
   'apps.error.responseTooLarge': 'रिस्पॉन्स {max} बाइट से बड़ा है।',
   'apps.error.restartForApps': 'ऐप इस्तेमाल करने के लिए Stacki रीस्टार्ट करें।',
   'apps.error.scanFailedNotAsked': 'सीक्रेट स्कैन पास नहीं हुआ, इसलिए मार्केटप्लेस से पूछा नहीं गया। हर कुंजी को ऐप सेटिंग में ले जाएँ, फिर दोबारा स्कैन करें।',
-  'apps.error.scanFailedNothingCreated':
-    'सीक्रेट स्कैन पास नहीं हुआ, इसलिए GitHub पर कुछ नहीं बनाया गया। हर कुंजी को ऐप सेटिंग में ले जाएँ, फिर दोबारा स्कैन करें।',
+  'apps.error.scanFailedNothingCreated': 'सीक्रेट स्कैन पास नहीं हुआ, इसलिए GitHub पर कुछ नहीं बनाया गया। हर कुंजी को ऐप सेटिंग में ले जाएँ, फिर दोबारा स्कैन करें।',
   'apps.error.scanFailedPrivate': 'सीक्रेट स्कैन पास नहीं हुआ, इसलिए {repository} निजी ही रहती है। हर कुंजी को ऐप सेटिंग में ले जाएँ, फिर दोबारा स्कैन करें।',
   'apps.error.signInCancelled': 'साइन-इन रद्द कर दिया गया।',
   'apps.error.signInExpired': '{provider} साइन-इन की अवधि समाप्त हो गई; दोबारा जोड़ें।',
@@ -360,8 +355,7 @@ export const messages = {
   'apps.refusal.scope.detail': 'repo स्कोप के साथ GitHub में दोबारा साइन इन करें, या रिपॉज़िटरी की सेटिंग में दृश्यता बदलें।',
   'apps.refusal.scope.title': 'आपका GitHub साइन-इन रिपॉज़िटरी नहीं बदल सकता',
   'apps.scan.again': 'फिर स्कैन करें',
-  'apps.scan.allowlist':
-    'जो पंक्ति केवल कुंजी जैसी दिखती है, जैसे टेस्ट फ़िक्स्चर, उसे मैनिफ़ेस्ट के {field} में उसकी फ़ाइल और {hash} से सूचीबद्ध किया जा सकता है, जहाँ समीक्षक उसे देखते हैं।',
+  'apps.scan.allowlist': 'जो पंक्ति केवल कुंजी जैसी दिखती है, जैसे टेस्ट फ़िक्स्चर, उसे मैनिफ़ेस्ट के {field} में उसकी फ़ाइल और {hash} से सूचीबद्ध किया जा सकता है, जहाँ समीक्षक उसे देखते हैं।',
   'apps.scan.allowlistTooLong': 'secretsAllowlist में {max} से ज़्यादा एंट्री हैं',
   'apps.scan.cannotFinish': '{reason}। जो स्कैन पूरा नहीं हो सकता वह पास नहीं होता।',
   'apps.scan.couldNotRun': 'सीक्रेट स्कैन चल नहीं सका',
@@ -437,8 +431,7 @@ export const messages = {
   'apps.share.invite': 'लोगों को आमंत्रित करें',
   'apps.share.nameLabel': 'रिपॉज़िटरी का नाम',
   'apps.share.needsDesktop': 'साझा करने के लिए Stacki Desktop चाहिए',
-  'apps.share.noneDetail':
-    'फ़ाइल से इंस्टॉल किए गए या प्रोजेक्ट फ़ोल्डर में जोड़े गए ऐप GitHub पर साझा किए जा सकते हैं। GitHub या मार्केटप्लेस से लोड किए गए ऐप वहीं पहले से हैं।',
+  'apps.share.noneDetail': 'फ़ाइल से इंस्टॉल किए गए या प्रोजेक्ट फ़ोल्डर में जोड़े गए ऐप GitHub पर साझा किए जा सकते हैं। GitHub या मार्केटप्लेस से लोड किए गए ऐप वहीं पहले से हैं।',
   'apps.share.noneTitle': 'साझा करने के लिए कोई ऐप नहीं',
   'apps.share.nothingCreated': 'GitHub पर कुछ नहीं बनाया गया।',
   'apps.share.organization': 'संगठन',

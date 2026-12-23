@@ -67,7 +67,8 @@ export interface InlineChip {
 
 /** What the CSS code section shows for the picked chip, in place of the rules. */
 export type InlineCodeView =
-  { readonly kind: 'branches'; readonly view: InlineBranchView } | { readonly kind: 'readonly'; readonly code: string; readonly reason: string };
+  | { readonly kind: 'branches'; readonly view: InlineBranchView }
+  | { readonly kind: 'readonly'; readonly code: string; readonly reason: string };
 
 /** The last word on one node's target: its chip was picked, or left for the rules. */
 export interface InlinePick {

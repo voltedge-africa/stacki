@@ -39,7 +39,8 @@ const SCRIPT_MODULE = /\.(m|c)?[jt]sx?$/i;
 
 const GROUP_ORDER: readonly ImportGroup[] = ['code', 'data', 'content', 'style', 'package', 'astro'];
 type Picking =
-  { readonly kind: 'switch'; readonly entry: ManagedImport; readonly anchor: HTMLElement } | { readonly kind: 'add'; readonly anchor: HTMLElement };
+  | { readonly kind: 'switch'; readonly entry: ManagedImport; readonly anchor: HTMLElement }
+  | { readonly kind: 'add'; readonly anchor: HTMLElement };
 
 export default function OtherFilesSection(props: {
   readonly host: FrontmatterManagerHost;

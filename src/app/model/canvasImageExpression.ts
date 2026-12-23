@@ -134,7 +134,8 @@ function isAstroProps(head: string, rest: readonly string[], scope: ComponentSco
 
 /** One entry of an object literal: `key`, `key: value`, `"key": value` or `...spread`. */
 export type ObjectEntry =
-  { readonly kind: 'member'; readonly name: string; readonly expression: string } | { readonly kind: 'spread'; readonly expression: string };
+  | { readonly kind: 'member'; readonly name: string; readonly expression: string }
+  | { readonly kind: 'spread'; readonly expression: string };
 
 /** The entries of `{ … }` written as an object literal, or undefined when the text is not one. */
 export function objectLiteral(text: string): readonly ObjectEntry[] | undefined {

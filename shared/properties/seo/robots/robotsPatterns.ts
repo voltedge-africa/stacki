@@ -13,7 +13,9 @@ export type RulePattern = (typeof RULE_PATTERNS)[number];
 
 /** How a rule's path reads: one of the patterns with the words it holds, the whole site, or a path said as itself. */
 export type RuleShape =
-  { readonly kind: 'pattern'; readonly pattern: RulePattern; readonly text: string } | { readonly kind: 'site' } | { readonly kind: 'custom' };
+  | { readonly kind: 'pattern'; readonly pattern: RulePattern; readonly text: string }
+  | { readonly kind: 'site' }
+  | { readonly kind: 'custom' };
 
 /** Why typed words make no path: nothing typed, a mark the pattern writes itself, or past the length bound. */
 export type PatternRefusal = 'empty' | 'marks' | 'long' | 'space';

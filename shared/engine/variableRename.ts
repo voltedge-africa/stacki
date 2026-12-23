@@ -70,7 +70,9 @@ export type RenamePlan = { readonly ok: true; readonly text: string; readonly hu
 
 /** What a new loop head is: an ordinary edit, a rename of a file's variable, or refused. */
 export type HeadCheck =
-  { readonly kind: 'edit' } | { readonly kind: 'rename'; readonly rename: VariableRename } | ({ readonly kind: 'problem' } & RenameRefusal);
+  | { readonly kind: 'edit' }
+  | { readonly kind: 'rename'; readonly rename: VariableRename }
+  | ({ readonly kind: 'problem' } & RenameRefusal);
 
 export type StatementRename = { readonly kind: 'same' } | { readonly kind: 'rename'; readonly to: string } | { readonly kind: 'mixed' };
 

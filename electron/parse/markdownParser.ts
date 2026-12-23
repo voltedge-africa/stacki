@@ -251,7 +251,8 @@ export interface MarkdownModel {
 }
 
 export type MarkdownParse =
-  { readonly editable: true; readonly model: MarkdownModel } | { readonly editable: false; readonly reason: string; readonly bail: undefined };
+  | { readonly editable: true; readonly model: MarkdownModel }
+  | { readonly editable: false; readonly reason: string; readonly bail: undefined };
 
 /** Parse a Markdown or MDX page. Every node has its source range; a page whose
  * tree exceeds the wire model's bounds is not editable (the code panel still

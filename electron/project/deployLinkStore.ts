@@ -36,7 +36,10 @@ const STORE_FILE = 'deploy-links.json';
 
 type Sealed = Readonly<Record<string, string>>;
 type Opened =
-  { readonly kind: 'none' } | { readonly kind: 'unavailable' } | { readonly kind: 'other-repository' } | { readonly kind: 'saved'; readonly link: string };
+  | { readonly kind: 'none' }
+  | { readonly kind: 'unavailable' }
+  | { readonly kind: 'other-repository' }
+  | { readonly kind: 'saved'; readonly link: string };
 
 interface Binding {
   readonly project: string;

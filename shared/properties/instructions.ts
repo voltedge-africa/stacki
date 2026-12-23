@@ -66,7 +66,8 @@ export type InstructionSection = (typeof INSTRUCTION_SECTIONS)[number];
 
 /** What a skill's frontmatter says, or why it says nothing usable. */
 export type SkillMeta =
-  { readonly kind: 'valid'; readonly name: string; readonly description: string } | { readonly kind: 'invalid'; readonly message: string };
+  | { readonly kind: 'valid'; readonly name: string; readonly description: string }
+  | { readonly kind: 'invalid'; readonly message: string };
 
 export interface InstructionEntry {
   /** Project-relative, `/`-separated. */

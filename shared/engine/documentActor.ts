@@ -131,7 +131,9 @@ export interface InFlight {
 }
 
 export type ActorPhase =
-  { readonly tag: 'idle' } | ({ readonly tag: 'planned' } & InFlight) | ({ readonly tag: 'written'; readonly lock: DiskLock } & InFlight);
+  | { readonly tag: 'idle' }
+  | ({ readonly tag: 'planned' } & InFlight)
+  | ({ readonly tag: 'written'; readonly lock: DiskLock } & InFlight);
 
 /** The watcher is a hint (plan §2): it only says "read again before trusting". */
 export type WatcherHint = 'clean' | 'dirty';

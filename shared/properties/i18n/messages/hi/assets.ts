@@ -21,8 +21,7 @@ export const messages = {
   'assets.batch.progress': '{total} में से {index} · {name}',
   'assets.compress.action': 'संपीड़ित करें',
   'assets.compress.close': 'संपीड़न डायलॉग बंद करें',
-  'assets.compress.description':
-    '95% पर आकार बदलें और 95% गुणवत्ता पर बदलें। साइट के संदर्भ अपने आप अपडेट होते हैं, और सफल होने पर मूल फ़ाइलें ट्रैश में चली जाती हैं।',
+  'assets.compress.description': '95% पर आकार बदलें और 95% गुणवत्ता पर बदलें। साइट के संदर्भ अपने आप अपडेट होते हैं, और सफल होने पर मूल फ़ाइलें ट्रैश में चली जाती हैं।',
   'assets.compress.format': 'फ़ाइल फ़ॉर्मैट चुनें',
   'assets.compress.skipped': '{count} पहले से इसी फ़ॉर्मैट में हैं, उन्हें छोड़ दिया जाएगा।',
   'assets.compress.title': {
@@ -145,8 +144,7 @@ export const messages = {
   'assets.header.selectTitle': 'एक साथ संपीड़ित करने या हटाने के लिए एसेट चुनें',
   'assets.header.upload': 'एसेट अपलोड करें',
   'assets.header.uploadTo': '{folder} में अपलोड करें',
-  'assets.hosted.deleteFileBody':
-    'फ़ाइल होस्ट से हटा दी जाती है, और उससे जुड़ी हर चीज़ उसे नहीं ढूँढ पाएगी। होस्ट बिन नहीं रखते, इसलिए इसे पूर्ववत नहीं किया जा सकता।',
+  'assets.hosted.deleteFileBody': 'फ़ाइल होस्ट से हटा दी जाती है, और उससे जुड़ी हर चीज़ उसे नहीं ढूँढ पाएगी। होस्ट बिन नहीं रखते, इसलिए इसे पूर्ववत नहीं किया जा सकता।',
   'assets.hosted.deleteFolderBody': 'फ़ोल्डर और उसकी सारी सामग्री होस्ट से हटा दी जाती है। होस्ट बिन नहीं रखते, इसलिए इसे पूर्ववत नहीं किया जा सकता।',
   'assets.hosted.edit': 'कनेक्शन संपादित करें…',
   'assets.hosted.loading': 'लोड हो रहा है…',

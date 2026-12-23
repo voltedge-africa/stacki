@@ -54,7 +54,10 @@ export interface StepPlan {
 export type ExtensionPolicy = 'keep' | 'strip';
 
 export type SpecifierForm =
-  { readonly kind: 'exact' } | { readonly kind: 'alias'; readonly extension: string } | { readonly kind: 'bare' } | { readonly kind: 'directory' };
+  | { readonly kind: 'exact' }
+  | { readonly kind: 'alias'; readonly extension: string }
+  | { readonly kind: 'bare' }
+  | { readonly kind: 'directory' };
 
 export interface Resolution {
   readonly target: string;

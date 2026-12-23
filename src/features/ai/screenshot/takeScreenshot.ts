@@ -10,7 +10,9 @@ import type { DraftAttachment } from '../aiStore';
 import { screenshotNote, type ScreenshotFacts } from './screenshotNote';
 
 export type ScreenshotOutcome =
-  { readonly kind: 'captured'; readonly attachment: DraftAttachment } | { readonly kind: 'cancelled' } | { readonly kind: 'failed'; readonly message: string };
+  | { readonly kind: 'captured'; readonly attachment: DraftAttachment }
+  | { readonly kind: 'cancelled' }
+  | { readonly kind: 'failed'; readonly message: string };
 
 export interface ScreenshotRequest {
   readonly projectPath: string;

@@ -9,7 +9,20 @@ import { useShortcutTip } from '../../ui/shortcutTip';
 import { wrapShortcutLabel } from '../../editor/wrapShortcuts';
 
 export type ContextAction =
-  'defaults' | 'open' | 'canvas' | 'add-to-chat' | 'unlink' | 'cut' | 'copy' | 'paste' | 'duplicate' | 'delete' | 'div' | 'a' | 'convert-div' | 'convert-span';
+  | 'defaults'
+  | 'open'
+  | 'canvas'
+  | 'add-to-chat'
+  | 'unlink'
+  | 'cut'
+  | 'copy'
+  | 'paste'
+  | 'duplicate'
+  | 'delete'
+  | 'div'
+  | 'a'
+  | 'convert-div'
+  | 'convert-span';
 export interface ContextPosition {
   readonly left: number;
   readonly top: number;

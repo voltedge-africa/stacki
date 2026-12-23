@@ -116,7 +116,9 @@ export interface AppCliSection {
 }
 
 export type AppCliParse =
-  { readonly kind: 'none' } | { readonly kind: 'ready'; readonly section: AppCliSection } | { readonly kind: 'refused'; readonly reason: string };
+  | { readonly kind: 'none' }
+  | { readonly kind: 'ready'; readonly section: AppCliSection }
+  | { readonly kind: 'refused'; readonly reason: string };
 
 class SectionRefusal extends Error {}
 

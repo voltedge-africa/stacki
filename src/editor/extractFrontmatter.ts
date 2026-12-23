@@ -140,7 +140,17 @@ export interface ExtractionFacts {
 
 // A reason is a whole sentence per parent ("on this page", "in the parent component"): the place is part of it, and its words change with the language.
 type ReasonId =
-  'needs' | 'changed' | 'exported' | 'otherCode' | 'astroWhole' | 'astroMember' | 'importMeta' | 'usesCaptured' | 'untraceable' | 'usedTwice' | 'copyStays';
+  | 'needs'
+  | 'changed'
+  | 'exported'
+  | 'otherCode'
+  | 'astroWhole'
+  | 'astroMember'
+  | 'importMeta'
+  | 'usesCaptured'
+  | 'untraceable'
+  | 'usedTwice'
+  | 'copyStays';
 
 const REASON_KEYS: Readonly<Record<ReasonId, Readonly<Record<ExtractionParent, MessageKey>>>> = {
   needs: { page: 'editor.extract.needs.page', component: 'editor.extract.needs.component' },

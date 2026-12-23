@@ -14,7 +14,9 @@ import { assert } from '../../shared/core/assert';
 export type RemoteMediaHint = 'image' | 'video' | 'audio' | 'asset';
 
 export type RemoteMedia =
-  { readonly kind: 'image'; readonly source: string } | { readonly kind: 'video'; readonly source: string } | { readonly kind: 'unknown' };
+  | { readonly kind: 'image'; readonly source: string }
+  | { readonly kind: 'video'; readonly source: string }
+  | { readonly kind: 'unknown' };
 
 export const REMOTE_MEDIA_LIMITS = {
   // A field value longer than this is not previewed. Inline data: images are

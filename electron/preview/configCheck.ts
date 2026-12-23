@@ -31,7 +31,9 @@ export const CONFIG_CHECK_LIMITS = {
 } as const satisfies Record<string, number>;
 
 export type ConfigCheck =
-  { readonly kind: 'loads' } | { readonly kind: 'fails'; readonly message: string } | { readonly kind: 'unchecked'; readonly why: string };
+  | { readonly kind: 'loads' }
+  | { readonly kind: 'fails'; readonly message: string }
+  | { readonly kind: 'unchecked'; readonly why: string };
 
 /** Where Astro 7 keeps `resolveConfig`, inside its package. */
 const RESOLVE_CONFIG_MODULE = ['dist', 'core', 'config', 'index.js'] as const;

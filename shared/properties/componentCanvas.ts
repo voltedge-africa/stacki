@@ -1435,7 +1435,8 @@ export const PROJECT_ROOT = { kind: 'project' } as const;
 export type RootTarget = typeof PROJECT_ROOT | { readonly kind: 'component'; readonly file: string };
 
 export type RootEdit =
-  { readonly kind: 'background'; readonly value: string | undefined } | { readonly kind: 'classes'; readonly value: readonly string[] | undefined };
+  | { readonly kind: 'background'; readonly value: string | undefined }
+  | { readonly kind: 'classes'; readonly value: readonly string[] | undefined };
 
 /** The file with one canvas root setting set at `target`, or cleared with `undefined` (the wider one shows again). */
 export function withRootEdit(file: ComponentCanvasFile, target: RootTarget, edit: RootEdit): ComponentCanvasFile {
@@ -1496,7 +1497,10 @@ export function canvasRoot(
 
 /** Where a frame's background comes from: a frame or scope entry (its key), the project, or nowhere (the app's grey). */
 export type BackgroundSource =
-  { readonly kind: 'entry'; readonly key: string } | { readonly kind: 'root' } | { readonly kind: 'project' } | { readonly kind: 'none' };
+  | { readonly kind: 'entry'; readonly key: string }
+  | { readonly kind: 'root' }
+  | { readonly kind: 'project' }
+  | { readonly kind: 'none' };
 
 /** The background a frame shows and where it comes from: the frame, then its scopes and component, then the project. */
 export function frameBackground(

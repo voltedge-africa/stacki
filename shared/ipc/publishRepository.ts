@@ -34,7 +34,8 @@ export interface PublishingRepositories {
 }
 export type OrganizationAccess = 'available' | 'needsScope' | 'failed';
 export type RepositoryResult =
-  { readonly ok: true; readonly value: PublishingRepositories } | { readonly ok: false; readonly error: string; readonly errorRef?: MessageRef | undefined };
+  | { readonly ok: true; readonly value: PublishingRepositories }
+  | { readonly ok: false; readonly error: string; readonly errorRef?: MessageRef | undefined };
 export const REPOSITORIES_MAX = 500;
 /** Most organizations one list carries. GitHub's own memberships page holds 100; three pages cover nearly every account. */
 export const ORGANIZATIONS_MAX = 300;

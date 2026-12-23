@@ -110,7 +110,8 @@ export function classifyTrackCount(value: string): TrackCount {
 export type TrackExpressionProblem = 'empty' | 'malformed';
 
 export type TrackExpressionCheck =
-  { readonly kind: 'ok'; readonly value: string; readonly important: boolean } | { readonly kind: 'invalid'; readonly problem: TrackExpressionProblem };
+  | { readonly kind: 'ok'; readonly value: string; readonly important: boolean }
+  | { readonly kind: 'invalid'; readonly problem: TrackExpressionProblem };
 
 /**
  * Check a typed track list before it is written: not empty, parentheses and
@@ -208,7 +209,11 @@ export type GridArea = {
 // One control's edit. Each member names the fields that control owns — an
 // explicit update surface rather than `Partial<T>` (AGENTS.md §4).
 export type GridAreaPatch =
-  Pick<GridArea, 'name'> | Pick<GridArea, 'colStart'> | Pick<GridArea, 'colEnd'> | Pick<GridArea, 'rowStart'> | Pick<GridArea, 'rowEnd'>;
+  | Pick<GridArea, 'name'>
+  | Pick<GridArea, 'colStart'>
+  | Pick<GridArea, 'colEnd'>
+  | Pick<GridArea, 'rowStart'>
+  | Pick<GridArea, 'rowEnd'>;
 
 /** Parse a `grid-template-areas` value into its named areas (in first-appearance
  *  order), each as the bounding box of the cells its name occupies. `.` = empty. */

@@ -53,7 +53,8 @@ export interface AppSignInFlow {
 }
 
 export type FlowOutcome =
-  { readonly ok: true; readonly value: AppAuthStatus } | { readonly ok: false; readonly message: string; readonly messageRef?: TypedMessageRef | undefined };
+  | { readonly ok: true; readonly value: AppAuthStatus }
+  | { readonly ok: false; readonly message: string; readonly messageRef?: TypedMessageRef | undefined };
 
 /** What a callback request carried, as the host's route read it. */
 export interface SignInCallback {

@@ -24,7 +24,9 @@ import {
 } from '../../features/instructions/instructionsBridge';
 
 type State =
-  { readonly kind: 'loading' } | { readonly kind: 'error'; readonly message: string } | { readonly kind: 'ready'; readonly stored: StoredInstructionSettings };
+  | { readonly kind: 'loading' }
+  | { readonly kind: 'error'; readonly message: string }
+  | { readonly kind: 'ready'; readonly stored: StoredInstructionSettings };
 
 /** Common cases offered in the empty state. node_modules and build output are always hidden already (shared/properties/instructions.ts), so they are not offered. */
 const SUGGESTIONS = ['docs/archive', '**/CHANGELOG.md', 'docs/drafts'] as const;

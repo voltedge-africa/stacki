@@ -9,7 +9,8 @@ import { entryReadOf } from '../../../editor/entryQuery';
 import type { Translator } from '../../../lib/i18n/localeContext';
 
 export type MarkedQuery =
-  { readonly kind: 'entry'; readonly collection: string; readonly id: string } | { readonly kind: 'collection'; readonly collection: string };
+  | { readonly kind: 'entry'; readonly collection: string; readonly id: string }
+  | { readonly kind: 'collection'; readonly collection: string };
 
 // `await getCollection('clinics')`, either quote, nothing else in the value.
 const COLLECTION_CALL = /^(?:await\s+)?getCollection\s*\(\s*(['"])([A-Za-z0-9_$-]+)\1\s*\)\s*;?$/;

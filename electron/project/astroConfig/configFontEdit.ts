@@ -25,7 +25,8 @@ export type EntryEdit =
   | { readonly kind: 'entry-code'; readonly code: string };
 
 export type EntryEditResult =
-  { readonly kind: 'written'; readonly text: string; readonly added: string; readonly removed: string } | { readonly kind: 'refused' };
+  | { readonly kind: 'written'; readonly text: string; readonly added: string; readonly removed: string }
+  | { readonly kind: 'refused' };
 
 interface Located {
   readonly tree: ConfigTree;

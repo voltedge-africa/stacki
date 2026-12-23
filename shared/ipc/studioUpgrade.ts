@@ -61,7 +61,8 @@ export type StudioUpgradeCheck =
   | { readonly kind: 'ready'; readonly installed: string; readonly latest: string; readonly previous: StudioUpgradeNote | undefined };
 
 export type StudioUpgradeResult =
-  { readonly kind: 'upgraded'; readonly version: string; readonly note: StudioUpgradeNote } | { readonly kind: 'error'; readonly message: string };
+  | { readonly kind: 'upgraded'; readonly version: string; readonly note: StudioUpgradeNote }
+  | { readonly kind: 'error'; readonly message: string };
 export type StudioRestoreResult = { readonly kind: 'restored'; readonly version: string } | { readonly kind: 'error'; readonly message: string };
 
 /** The file `STUDIO_UPGRADE_MANIFEST` holds: which backup folder the note belongs to. */

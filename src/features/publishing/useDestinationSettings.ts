@@ -20,7 +20,8 @@ import { DESTINATION_SUPPORT } from '../../ipc/publishCustomBridge';
 import type { CustomHostInfo } from './useCustomHostInfo';
 
 export type StoredDestinations =
-  { readonly kind: 'read'; readonly base: string | undefined; readonly destinations: PublishDestinations } | { readonly kind: 'unreadable' };
+  | { readonly kind: 'read'; readonly base: string | undefined; readonly destinations: PublishDestinations }
+  | { readonly kind: 'unreadable' };
 
 /** An unreadable destinations file never blocks production's settings; the destinations then say why they cannot be edited. */
 export async function readStoredDestinations(projectPath: string): Promise<StoredDestinations> {

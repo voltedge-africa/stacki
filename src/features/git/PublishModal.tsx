@@ -13,7 +13,8 @@ import { CheckIcon, ExternalIcon } from '../../ui/Icons';
 import { repoSlug, useGitHubStatus } from './gitPublish';
 
 export type PublishRequest = (
-  { readonly kind: 'new'; readonly repoName: string; readonly isPrivate: boolean } | { readonly kind: 'existing'; readonly repository: string }
+  | { readonly kind: 'new'; readonly repoName: string; readonly isPrivate: boolean }
+  | { readonly kind: 'existing'; readonly repository: string }
 ) & { readonly onStep: (step: string) => void };
 interface Props {
   readonly projectPath: string;

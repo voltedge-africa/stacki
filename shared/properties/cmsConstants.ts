@@ -98,7 +98,8 @@ export type ConstantEdit =
   | { readonly kind: 'restore'; readonly text: string; readonly expected: string };
 
 export type ConstantEditReply =
-  { readonly ok: true; readonly before: string; readonly after: string } | { readonly ok: false; readonly refusal: ConstantRefusal };
+  | { readonly ok: true; readonly before: string; readonly after: string }
+  | { readonly ok: false; readonly refusal: ConstantRefusal };
 
 // Words JavaScript reserves, in strict mode and modules (where `await` and `yield`
 // are reserved too), plus the globals a declaration would shadow confusingly.

@@ -233,6 +233,7 @@ export const messages = {
   'publish.destination.worker.replaces':
     'Публикация сюда заменяет то, что отдаёт этот Worker, поэтому выберите тот, что используется только для этого назначения.',
   'publish.destination.workerName': 'Worker', // same
+  'publish.error.unexpected': 'Публикация неожиданно прервалась: {detail}', // review
   'publish.git.error.badFilename': 'Имя файла Git не в кодировке UTF-8.',
   'publish.git.error.badTreeEntry': 'Неподдерживаемая или повреждённая запись дерева Git.',
   'publish.git.error.chunkLimit': 'Список Git превысил ограничение на число фрагментов.',

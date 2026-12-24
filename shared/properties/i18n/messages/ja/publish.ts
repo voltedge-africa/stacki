@@ -231,6 +231,7 @@ export const messages = {
   'publish.destination.worker.new': '新規。ここに初めて公開するときに作成されます',
   'publish.destination.worker.replaces': 'ここに公開すると、このWorkerが配信する内容が置き換わります。この公開先専用のものを選んでください。',
   'publish.destination.workerName': 'Worker', // same
+  'publish.error.unexpected': '公開が予期せず停止しました: {detail}', // review
   'publish.git.error.badFilename': 'Gitのファイル名が有効なUTF-8ではありません。',
   'publish.git.error.badTreeEntry': 'Gitのツリーエントリーが未対応か、不正な形式です。',
   'publish.git.error.chunkLimit': 'Gitの一覧がチャンクの上限を超えました。',

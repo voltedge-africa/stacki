@@ -231,6 +231,7 @@ export const messages = {
   'publish.destination.worker.new': 'Novo. É criado na primeira publicação aqui',
   'publish.destination.worker.replaces': 'Publicar aqui substitui o que este Worker serve, então escolha um usado só para este destino.',
   'publish.destination.workerName': 'Worker', // same
+  'publish.error.unexpected': 'A publicação parou inesperadamente: {detail}', // review
   'publish.git.error.badFilename': 'Um nome de arquivo do Git não é UTF-8 válido.',
   'publish.git.error.badTreeEntry': 'Entrada da árvore do Git sem suporte ou malformada.',
   'publish.git.error.chunkLimit': 'A listagem do Git excedeu o limite de trechos.',

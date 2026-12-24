@@ -249,6 +249,7 @@ export const messages = {
   'publish.destination.worker.replaces':
     'Das Veröffentlichen hierher ersetzt, was dieser Worker ausliefert. Wähle einen, der nur für dieses Ziel genutzt wird.',
   'publish.destination.workerName': 'Worker', // same
+  'publish.error.unexpected': 'Die Veröffentlichung wurde unerwartet abgebrochen: {detail}', // review
   'publish.git.error.badFilename': 'Ein Git-Dateiname ist kein gültiges UTF-8.',
   'publish.git.error.badTreeEntry': 'Nicht unterstützter oder fehlerhafter Git-Baumeintrag.',
   'publish.git.error.chunkLimit': 'Die Git-Liste hat ihr Blocklimit überschritten.',

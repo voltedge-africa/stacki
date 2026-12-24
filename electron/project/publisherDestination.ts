@@ -41,7 +41,7 @@ import type { DeployLinkStore } from './deployLinkStore';
 import { sendDeployRequest, type DeployTransport } from './deployRequest';
 
 type Problem = Pick<AppError, 'message' | 'messageRef'>;
-type Part = 'github' | 'hosting';
+export type Part = 'github' | 'hosting';
 /** Told as each external step is confirmed, so a later failure still says what already happened. */
 type Reached = (part: Part) => void;
 
@@ -49,6 +49,8 @@ export interface DestinationPublish {
   readonly root: string;
   readonly id: DestinationId;
   readonly show: (state: DesktopPublishState) => void;
+  /** Filled as parts are confirmed. The caller owns it, so it can still report them if this job throws. */
+  readonly parts: Set<Part>;
   readonly temporary: PublishTemporarySeams;
   readonly services: DestinationServices;
   readonly deployLinks: DeployLinkStore | undefined;
@@ -68,7 +70,7 @@ interface Job extends Settings {
 }
 
 export async function publishDestinationJob(publish: DestinationPublish): Promise<void> {
-  const parts = new Set<Part>();
+  const { parts } = publish;
   const settings = readSettings(publish);
   const named: { readonly destination?: PublishedDestination } = settings.ok ? { destination: published(settings.value.destination) } : {};
   // Every state of this publish says which destination it is about.

@@ -3,13 +3,14 @@ import { submitPublishReview } from './publishReview';
 import { assert } from '../../shared/core/assert';
 import { err, ok, type AppError, type Result } from '../../shared/core/result';
 import { described, type Described } from '../../shared/properties/i18n/messageRef';
+import { DescribedError, problemOf } from '../../shared/properties/describedError';
 import { readPublishConfig } from './publishConfig';
 import { ensureToolPath } from '../lib/nodeTools';
 import { deploysFromStacki, parsePublishCommitMessage, type CustomDeploy, type PublishConfig, type PublishTarget } from '../../shared/properties/publishConfig';
 import type { DeployLinkStore } from './deployLinkStore';
 import { findDestination, requestedDestination, type DestinationId, type PublishRequestTarget } from '../../shared/properties/publishDestinations';
 import { DESTINATION_SERVICES, readPublishDestinations, type DestinationServices } from './publishDestination';
-import { publishDestinationJob, published } from './publisherDestination';
+import { publishDestinationJob, published, type Part } from './publisherDestination';
 import { DEPLOY_TRANSPORT, sendDeployRequest, type DeployTransport } from './deployRequest';
 import { parseDesktopPublishProgress, type DesktopPublishState, type PublishedDestination } from '../../shared/properties/publishState';
 import { checkHostingReady, deployHosting, runPublishScripts } from './publishCommands';
@@ -46,6 +47,8 @@ export class DesktopPublisher {
   private readonly destinationServices: DestinationServices;
   /** The running job's custom host, if it has one, so every outcome says what was only handed over. */
   private custom: CustomDeploy | undefined;
+  /** Counts started runs, so a late throw from a finished one cannot end the run that replaced it. */
+  private runs = 0;
 
   // The seams let a test make directory removal fail the way Windows does, without a real lock, and stand in
   // for the network a deploy link is sent over.
@@ -77,15 +80,41 @@ export class DesktopPublisher {
     this.current = { kind: 'running', step: preparing.message, stepRef: preparing.messageRef, ...named };
     if (destination !== undefined) {
       // A flow of its own: nothing production's publish does (a commit, a push of this branch) can happen here.
-      void this.publishDestination(root, destination);
+      void this.run((parts) => this.publishDestination(root, destination, parts));
     } else {
       assert(target === 'all' || target === 'github' || target === 'hosting', 'A request without a destination is production’s');
-      void this.publish(root, target, message);
+      void this.run((parts) => this.publish(root, target, message, parts));
     }
     return this.current;
   }
 
-  private async publishDestination(root: string, id: DestinationId): Promise<void> {
+  /**
+   * Every started run ends in a terminal state. Expected failures are Results handled inside the work; anything
+   * thrown is unexpected, possibly a broken invariant. It is logged with its stack, so a programmer error stays
+   * loud, and it also fails the run: left running, the dialog could never be dismissed, no other project could
+   * publish, and only a restart would recover. It is not converted to a Result, so no caller can carry on from it.
+   */
+  private async run(work: (parts: Set<Part>) => Promise<void>): Promise<void> {
+    this.runs += 1;
+    const run = this.runs;
+    // What the run has confirmed so far, so a throw from any depth still reports it.
+    const parts = new Set<Part>();
+    try {
+      await work(parts);
+    } catch (error: unknown) {
+      this.temporary.log(`[publish] unexpected error: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`);
+      // An outcome already decided stands: a throw during later cleanup does not undo what was published.
+      if (run === this.runs && this.current.kind === 'running') {
+        const { destination } = this.current;
+        this.fail(unexpectedProblem(error), completedParts(parts));
+        if (destination !== undefined) {
+          this.current = { ...this.current, destination };
+        }
+      }
+    }
+  }
+
+  private async publishDestination(root: string, id: DestinationId, parts: Set<Part>): Promise<void> {
     ensureToolPath();
     await sweepPublishTemporaries(this.temporary);
     const canonical = await realpath(root).then(ok, publishFilesystemFailure);
@@ -99,6 +128,7 @@ export class DesktopPublisher {
       show: (state) => {
         this.current = state;
       },
+      parts,
       temporary: this.temporary,
       services: this.destinationServices,
       deployLinks: this.deployLinks.store,
@@ -106,7 +136,7 @@ export class DesktopPublisher {
     });
   }
 
-  private async publish(root: string, target: PublishTarget, message: string | undefined): Promise<void> {
+  private async publish(root: string, target: PublishTarget, message: string | undefined, parts: Set<Part>): Promise<void> {
     ensureToolPath();
     // Leftovers from earlier publishes whose cleanup was blocked; bounded and never failing.
     await sweepPublishTemporaries(this.temporary);
@@ -146,18 +176,22 @@ export class DesktopPublisher {
       if (job.plan.kind === 'github') {
         const pushed = await this.push(job, captured.value, job.plan.repository);
         if (!pushed.ok) {
-          this.fail(pushed.error, { github: false, hosting: false });
-        } else if (pushed.value.warning !== undefined) {
-          this.fail(pushed.value.warning, { github: true, hosting: false });
+          this.fail(pushed.error, completedParts(parts));
+          return;
+        }
+        parts.add('github');
+        const completed = completedParts(parts);
+        if (pushed.value.warning !== undefined) {
+          this.fail(pushed.value.warning, completed);
         } else {
-          this.current = { kind: 'done', github: true, hosting: false, ...this.handoff({ hosting: false }) };
+          this.current = { kind: 'done', ...completed, ...this.handoff(completed) };
         }
       } else if (checkout) {
         assert('root' in captured.value, 'Hosting owns a materialized snapshot');
         assert(typeof captured.value.root === 'string', 'Hosting snapshot has a directory');
-        await this.deploy(job, { ...captured.value, root: captured.value.root });
+        await this.deploy(job, { ...captured.value, root: captured.value.root }, parts);
       } else {
-        await this.deploy(job, { ...captured.value, root: job.root });
+        await this.deploy(job, { ...captured.value, root: job.root }, parts);
       }
     } finally {
       // Housekeeping after the outcome is decided: a directory that will not go is logged and swept, never reported as a failed publish.
@@ -225,53 +259,53 @@ export class DesktopPublisher {
     });
   }
 
-  private async deploy(job: PublishJob, snapshot: PublishSnapshot): Promise<void> {
-    const completed = { github: false, hosting: false };
+  private async deploy(job: PublishJob, snapshot: PublishSnapshot, parts: Set<Part>): Promise<void> {
     const repository = job.plan.repository;
     if (repository !== undefined) {
       const message = await requirePublishMessage(job.root, snapshot, job.message);
       if (!message.ok) {
-        this.fail(message.error, completed);
+        this.fail(message.error, completedParts(parts));
         return;
       }
     }
     this.current = runningState(buildStep(job.config), 1, 5);
     const built = await buildPublishSnapshot(job, snapshot);
     if (!built.ok) {
-      this.fail(built.error, completed);
+      this.fail(built.error, completedParts(parts));
       return;
     }
     if (repository !== undefined) {
       const pushed = await this.push(job, snapshot, repository);
       if (!pushed.ok) {
-        this.fail(pushed.error, completed);
+        this.fail(pushed.error, completedParts(parts));
         return;
       }
-      completed.github = true;
+      parts.add('github');
       if (pushed.value.warning !== undefined) {
-        this.fail(pushed.value.warning, completed);
+        this.fail(pushed.value.warning, completedParts(parts));
         return;
       }
     }
     this.current = runningState(deployStep(job.config), 3, 5);
     const deployed = await this.runDeployment(job, snapshot.root);
     if (!deployed.ok) {
-      this.fail(deployed.error, completed);
+      this.fail(deployed.error, completedParts(parts));
       return;
     }
-    completed.hosting = true;
-    const push = completed.github ? 'pushed' : 'not-pushed';
+    parts.add('hosting');
+    const push = parts.has('github') ? 'pushed' : 'not-pushed';
     const recorded = await recordCompletedDeployment(job, snapshot, push).then(ok, publishFilesystemFailure);
     if (!recorded.ok) {
-      this.fail(recorded.error, completed);
+      this.fail(recorded.error, completedParts(parts));
       return;
     }
     this.current = runningState(described('publish.status.step.afterScripts'), 4, 5);
     const after = await runPublishScripts(snapshot.root, job.config.afterPublish, productionEnvironment(job.target)).then(ok, publishFilesystemFailure);
     if (!after.ok) {
-      this.fail(after.error, completed);
+      this.fail(after.error, completedParts(parts));
       return;
     }
+    const completed = completedParts(parts);
     this.current = { kind: 'done', ...completed, ...this.handoff(completed) };
   }
 
@@ -285,6 +319,18 @@ export class DesktopPublisher {
       ...this.handoff(completed),
     };
   }
+}
+
+function completedParts(parts: ReadonlySet<Part>): { readonly github: boolean; readonly hosting: boolean } {
+  return { github: parts.has('github'), hosting: parts.has('hosting') };
+}
+
+/** Stacki's own described refusals keep their sentence; anything else is framed, with its text kept to copy. */
+function unexpectedProblem(error: unknown): Described {
+  if (error instanceof DescribedError) {
+    return error.problem;
+  }
+  return described('publish.error.unexpected', { detail: problemOf(error).message });
 }
 
 /** The label the popup uses from its first moment. Settings that cannot be read are the job's own failure to report. */

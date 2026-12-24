@@ -230,6 +230,7 @@ export const messages = {
   'publish.destination.worker.new': 'Yeni. Buraya ilk yayımlamada oluşturulur',
   'publish.destination.worker.replaces': 'Buraya yayımlamak bu Worker’ın sunduğu içeriğin yerini alır; yalnızca bu hedef için kullanılan birini seçin.',
   'publish.destination.workerName': 'Worker', // same
+  'publish.error.unexpected': 'Yayınlama beklenmedik şekilde durdu: {detail}', // review
   'publish.git.error.badFilename': 'Git dosya adı geçerli bir UTF-8 değil.',
   'publish.git.error.badTreeEntry': 'Desteklenmeyen veya bozuk Git ağaç girdisi.',
   'publish.git.error.chunkLimit': 'Git listesi parça sınırını aştı.',

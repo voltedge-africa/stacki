@@ -222,6 +222,7 @@ export const messages = {
   'publish.destination.worker.new': 'New. Created when you first publish here',
   'publish.destination.worker.replaces': 'Publishing here replaces what this Worker serves, so pick one used only for this destination.',
   'publish.destination.workerName': 'Worker',
+  'publish.error.unexpected': 'Publishing stopped unexpectedly: {detail}',
   'publish.git.error.badFilename': 'Git filename is not valid UTF-8.',
   'publish.git.error.badTreeEntry': 'Unsupported or malformed Git tree entry.',
   'publish.git.error.chunkLimit': 'Git listing exceeded its chunk limit.',

@@ -222,6 +222,7 @@ export const messages = {
   'publish.destination.worker.new': 'חדש. ייווצר בפרסום הראשון לכאן',
   'publish.destination.worker.replaces': 'פרסום לכאן מחליף את מה שה־Worker הזה מגיש, לכן כדאי לבחור Worker שמשמש רק ליעד הזה.',
   'publish.destination.workerName': 'Worker', // same
+  'publish.error.unexpected': 'הפרסום נעצר באופן בלתי צפוי: {detail}', // review
   'publish.git.error.badFilename': 'שם הקובץ ב־Git אינו UTF-8 תקין.',
   'publish.git.error.badTreeEntry': 'רשומת עץ של Git אינה נתמכת או פגומה.',
   'publish.git.error.chunkLimit': 'רשימת Git חרגה ממגבלת הקטעים.',

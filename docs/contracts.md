@@ -401,8 +401,7 @@ no operation replaces a whole file.
   placement beside a direct loop or branch return root remains refused because
   that list is JavaScript. A stale intent whose node changed capability
   since it was authored — wrapped in a loop outside Stacki — is refused
-  `region-externally-modified`. The renderer shows every other capability
-  beside the selection.
+  `region-externally-modified`.
 - `sourceProjection.ts` — the `Projection` sum (`valid` with byte-addressed
   nodes, paths, attribute spans and capabilities, and the text's UTF-16 length,
   which the parser bounds; or `parse-error` with bounded diagnostics). Named so

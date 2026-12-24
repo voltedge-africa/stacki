@@ -5,6 +5,7 @@
 // process ids and waits to be released, so each test stops at a known step and never on a timer. Closing a project goes
 // through the main process's own `project:close` handler.
 import assert from 'node:assert/strict';
+import childProcess from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test, vi, type TestContext } from 'vite-plus/test';
@@ -103,6 +104,30 @@ async function gone(processIds: readonly number[]): Promise<void> {
 
 function scripts(entries: Readonly<Record<string, string>>): string {
   return JSON.stringify({ scripts: { build: 'node record.cjs build', ship: 'node record.cjs ship', before: 'node record.cjs before', ...entries } });
+}
+
+/**
+ * Watches for the end of `npm run <script>`, the program the runner itself started. The script's own process ends before
+ * npm does, and a stop in between cuts off a step that is still running: only npm's end is the end the runner is told of.
+ */
+function watchScript(context: TestContext, script: string) {
+  const spawned = vi.spyOn(childProcess, 'spawn');
+  context.onTestFinished(() => spawned.mockRestore());
+  const started = () =>
+    spawned.mock.results
+      .flatMap((result) => (result.type === 'return' ? [result.value] : []))
+      .find((child) => child.spawnargs.at(-2) === 'run' && child.spawnargs.at(-1) === script);
+  // Node sets the exit code and tells the runner in the same turn, so a code read here is one the runner has heard.
+  return {
+    exited: () =>
+      waitFor({
+        what: `npm run ${script} to exit`,
+        read: () => started()?.exitCode ?? undefined,
+        until: (code) => code !== undefined,
+        pollIntervalMs: 20,
+        pollCountMax: 1500,
+      }),
+  };
 }
 
 /** A publisher whose temporary folders are its own, so what a stopped run leaves can be seen. */
@@ -349,11 +374,12 @@ for (const [name, files, publish, expected] of [
     const leave = blocker(context, LEAVER);
     const site = await publishSite(context, { publish, files: { 'package.json': scripts({ [files]: leave.command }) } });
     const { publisher } = isolated(context);
+    const npm = watchScript(context, files);
     write(site.root, 'page.txt', 'A draft');
     const run = runOf(publisher.start(site.root, 'all', 'Update'));
-    const [script, child] = await leave.started();
-    assert.ok(script !== undefined && child !== undefined);
-    await gone([script]);
+    const [, child] = await leave.started();
+    assert.ok(child !== undefined);
+    assert.equal(await npm.exited(), 0);
     assert.equal(alive(child), true);
     assert.equal(publisher.state(site.root).kind, 'running', 'the run waits for the output to close');
     publisher.stop(run);

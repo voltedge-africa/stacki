@@ -215,6 +215,89 @@ test('a list in a scrolling page follows the page, from where the list starts', 
   }
 });
 
+// The observer the library measures rows with: the test says when a row has a new size.
+const observers = [];
+function useFakeResizeObserver() {
+  dom.window.ResizeObserver = class {
+    constructor(callback) {
+      this.callback = callback;
+      this.targets = new Set();
+      observers.push(this);
+    }
+    observe(target) {
+      this.targets.add(target);
+    }
+    unobserve(target) {
+      this.targets.delete(target);
+    }
+    disconnect() {
+      this.targets.clear();
+    }
+  };
+}
+
+const resize = (element, sizePx) =>
+  act(async () => {
+    element.setAttribute('data-height', String(sizePx));
+    for (const observer of observers) {
+      if (observer.targets.has(element)) {
+        observer.callback([{ target: element, borderBoxSize: [{ blockSize: sizePx, inlineSize: 0 }] }]);
+      }
+    }
+  });
+
+test('measured rows take their own height, and a row above the view that grows leaves the view where it was', async () => {
+  Object.defineProperty(dom.window.HTMLElement.prototype, 'offsetHeight', {
+    configurable: true,
+    get() {
+      return Number(this.getAttribute('data-height') ?? 0);
+    },
+  });
+  const original = dom.window.ResizeObserver;
+  useFakeResizeObserver();
+  // Rows are estimated at 20px; row 1 is really 50px tall.
+  const heightOf = (index) => (index === 1 ? 50 : ROW_PX);
+  function Measured() {
+    const [box, boxRef] = hooks.useElement();
+    latest = hooks.useWindowedList({
+      count: 1_000,
+      rowSizePx: ROW_PX,
+      rowKey,
+      scroller: box,
+      list: undefined,
+      overscan: 5,
+      wholeUpTo: 0,
+      fallbackViewPx: 200,
+      pinned: NONE,
+    });
+    return create(
+      'div',
+      { ref: boxRef, 'data-view': 200, 'data-content': latest.totalPx },
+      latest.rows.map((row) => create('div', { key: row.key, ref: latest.measureRow, 'data-index': row.index, 'data-height': heightOf(row.index) })),
+    );
+  }
+  try {
+    const app = await mount(create(Measured));
+    const box = app.host.firstChild;
+    assert.equal(latest.totalPx, 1_000 * ROW_PX + 30, 'a row is as tall as it measures');
+    assert.equal(latest.rows[2].startPx, ROW_PX + 50);
+    await scrollTo(box, box, 50 * ROW_PX + 30);
+    const firstSeen = () => latest.rows.find((row) => row.startPx + row.sizePx > box.scrollTop);
+    const seen = firstSeen();
+    const offsetPx = seen.startPx - box.scrollTop;
+    const above = box.querySelector(`[data-index="${seen.index - 3}"]`);
+    await resize(above, 60);
+    assert.equal(latest.totalPx, 1_000 * ROW_PX + 30 + 40);
+    assert.equal(box.scrollTop, 50 * ROW_PX + 30 + 40, 'the box is scrolled by what the row grew');
+    assert.equal(firstSeen().index, seen.index);
+    assert.equal(firstSeen().startPx - box.scrollTop, offsetPx, 'the row at the top of the view has not moved');
+    await app.unmount();
+  } finally {
+    dom.window.ResizeObserver = original;
+    delete dom.window.HTMLElement.prototype.offsetHeight;
+  }
+});
+
 test('the row an event is in is read from data-index', () => {
   const row = document.createElement('div');
   row.setAttribute('data-index', '7');

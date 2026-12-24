@@ -18,14 +18,6 @@ export interface SuiteOptions {
   // `renderer`: reads the renderer bundle (dist/renderer), so a run that names
   // this suite builds it. The full gate always builds it (gatePlan.ts).
   readonly build?: 'renderer';
-  // `nightly`: an endurance suite that proves the app survives a long session,
-  // not that one change is right. It leaves the full gate, the CI shards and
-  // the pre-push gate, and runs in its own tier (`bun run test --tier=nightly`),
-  // by hand or from nightly.yml, which has no schedule while the tier is empty.
-  // Every suite is in exactly one tier (testTiers.test.ts).
-  // No suite is marked since 2026-12-24, so the tier is switched off; the field
-  // stays for a future soak.
-  readonly tier?: 'nightly';
 }
 
 export const TEST_SUITES: Readonly<Record<string, SuiteOptions>> = {

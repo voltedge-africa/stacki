@@ -20,8 +20,7 @@ History: [releases.md](./releases.md). npm detail: [create-stacki.md](./create-s
 | `Candidate` on the exact SHA | Build, sign, notarize; start the real app on macOS, Windows (installed) and Linux (deb, AppImage) | 15 to 20 min (the macOS build) |
 
 The full suite on three platforms (`Full suite`, `suite.yml`) runs every night and on demand
-(Actions > Full suite > Run workflow). It never blocks a release. The nightly tier (`Nightly`) is
-switched off since 2026-12-24. A red Full suite run is triaged after it
+(Actions > Full suite > Run workflow). It never blocks a release. A red Full suite run is triaged after it
 completes (`suite-triage.yml`, `scripts/release/suiteTriage.mts`): a run that only lost runners to
 GitHub is rerun once, and a real test failure opens or comments on one issue with every failed suite
 and its first error line. Fix it on `main` like any bug.

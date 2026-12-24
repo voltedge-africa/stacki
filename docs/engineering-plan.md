@@ -228,8 +228,9 @@ Each stage lands alone, keeps every test passing and changes no behaviour unless
 
 ### Stage 1: nightly tier (quick win)
 
-> Switched off on 2026-12-24 by the owner's ruling: the soaks were deleted with the other `.js` suites,
-> the tier is empty and `nightly.yml` runs by hand only. What follows is the record of the stage.
+> Removed on 2026-12-24 by the owner's ruling: the soaks were deleted with the other `.js` suites, and
+> the tier, `nightly.yml` and the `--tier=nightly` flag went with them. What follows is the record of
+> the stage as it was built; `test/scripts/gate/suiteCoverage.test.ts` now holds that every suite runs.
 
 - **Goal:** endurance suites prove the app survives long sessions; they do not prove a given change.
   Run them once a night on all three OS instead of on every push and every shard.

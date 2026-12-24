@@ -271,7 +271,7 @@ test('check.yml is the release gate: the jobs release:ship and promote.mts requi
   for (const [name, job] of Object.entries(check)) {
     assert.ok(Number(asNode(job, name)['timeout-minutes']) <= 20, `${name} is bounded and fast`);
     assert.notEqual(asNode(job, name)['runs-on'], 'macos-latest', `${name}: Check holds no macOS runner, so the Candidate macOS build never queues behind it`);
-    assert.ok(!steps(job).some((step) => /--shard=|--checks=studio|--tier=/.test(String(step['run'] ?? ''))), `${name}: the full suite is suite.yml's`);
+    assert.ok(!steps(job).some((step) => /--shard=|--checks=studio/.test(String(step['run'] ?? ''))), `${name}: the full suite is suite.yml's`);
   }
   assert.ok(steps(check['policy']).some((step) => step['run'] === 'node --experimental-strip-types scripts/release/windowsRiskScan.mts'), 'the Windows risk scan runs on every push');
   assert.ok(steps(check['static']).some((step) => String(step['run'] ?? '').endsWith('bun run test --checks=desktop')));

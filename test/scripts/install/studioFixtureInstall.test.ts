@@ -75,7 +75,7 @@ test('every job that runs the Studio verify installs the fixture site first', ()
   assert.ok(verifying >= 3, 'the Check studio job, the create-stacki publish and the candidate verify are all seen');
 });
 
-test('the verify is recognised in each form, and the Desktop checks, shards and tiers are not it', () => {
+test('the verify is recognised in each form, and the Desktop checks and shards are not it', () => {
   const at = (run: string, workingDirectory = '') => runsStudioVerify({ run, workingDirectory });
   assert.equal(at('bun run test --checks=studio'), true);
   assert.equal(at('xvfb-run --auto-servernum bun run test --checks=studio'), true);
@@ -84,5 +84,4 @@ test('the verify is recognised in each form, and the Desktop checks, shards and 
   assert.equal(at('npm run verify'), false, 'the root verify is not Studio’s');
   assert.equal(at('bun run test --checks=desktop'), false);
   assert.equal(at('bun run test --shard=1/4'), false);
-  assert.equal(at('bun run test --tier=nightly'), false);
 });

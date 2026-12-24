@@ -68,7 +68,7 @@
     "fix:signing": "bun run build:scripts && node dist/scripts/install/fixBuilderSigning.js",
     "dev:launch": "concurrently -k \"bun:dev:vite\" \"bun:dev:electron\"",
     "dev:vite": "vp dev",
-    "dev:electron": "wait-on tcp:5173 && bun run dev:window",
+    "dev:electron": "wait-on tcp:49653 && bun run dev:window",
     "dev:window": "node dist/scripts/build/devElectron.js",
     "studio:install": "npm --prefix studio ci",
     "studio:build": "npm --prefix studio run build",

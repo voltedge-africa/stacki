@@ -252,7 +252,7 @@ const isDev = !!process.env['VITE_DEV_SERVER_URL'];
 // Exiting with this asks scripts/build/devElectron.ts to start us again. Not
 // app.relaunch(): `npm run dev` runs us under `concurrently -k`, so quitting
 // would take the Vite server down with us and the new process would load a
-// dead localhost:5173.
+// dead localhost:49653.
 const RELAUNCH_CODE = 42;
 const reopenFile = () => path.join(app.getPath('userData'), 'dev-reopen.json');
 

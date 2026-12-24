@@ -36,7 +36,7 @@ export default defineConfig({
   plugins: lazyPlugins(() => [react(), rendererContentSecurityPolicy]),
   base: './',
   server: {
-    port: 5173,
+    port: 49653,
     strictPort: true,
     watch: { ignored: [`${agentFolder}/**`] },
   },

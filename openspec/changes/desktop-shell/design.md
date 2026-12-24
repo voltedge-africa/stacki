@@ -19,3 +19,16 @@
 - WebKitGTK must keep website data on disk for `localStorage`; needs checking in Neutralino.
 - Microphone permission (dictation) needs the shell to answer WebKitGTK's permission request.
 - macOS and Windows paths are written but cannot be run on the Linux workstation.
+
+## Measured (2026-12-24, Linux, stub server)
+
+Shell 59.0 MB, WebKit web 69.3 MB, WebKit network 16.9 MB, crash guard 0.2 MB: 145.4 MB for the
+window, leaving about 154 MB for the real page and server at idle. Window shown 0.52 to 0.58 s
+after start on a warm disk cache (cold not measured). The launcher hands off and exits: staying
+resident cost about 39 MB. A blocked `xargs` (0.2 MB) notices the server dying.
+
+## Found while building
+
+- Neutralino 6.11 can serve any file the user can read, runs web addresses through a shell and
+  crashes when called too quickly; each has a workaround in `desktop/README.md`.
+- macOS and Windows code paths are written and not run.

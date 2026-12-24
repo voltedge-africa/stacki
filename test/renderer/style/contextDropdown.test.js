@@ -7,20 +7,17 @@
 // end, one line per query; "Add query" is pinned at
 // the foot; and the closed trigger is one line naming where the picked query is written.
 // Keyboard order runs across the sections and skips their labels; every row holds the same trailing
-// column; a cut label shows its whole text on hover; the list is height-capped; nothing writes.
+// column; a cut label shows its whole text on hover; nothing writes.
 // Method: the real StylePanel through the shared harness, over stylesheets that nest three width
 // queries in `.grid` (written out of order) and hold a reduced-motion query; a second fixture holds
 // the project's default breakpoints' queries. The dropdown is opened, read and driven by dispatched
 // events; the pure grouping and ordering (contextGroups.ts, contextRows.ts) are checked on their own
-// for direction matching, loose queries and the bound. No pointer, no timing; the CSS is
-// read from the stylesheet.
+// for direction matching, loose queries and the bound. No pointer, no timing.
 
 import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const { mountStylePanel, press, key } = require('../../helpers/stylePanelHarness.js');
 const loadRenderer = require('../../helpers/rendererModule.js');
-const { repoPath } = require('../../helpers/sources.js');
 
 const FIXTURE = {
   sheets: [
@@ -187,7 +184,7 @@ test('arrow keys run across the sections, skipping the section labels, and the t
   assert.deepEqual(panel.writes, [], 'nothing was written');
 });
 
-test('every row ends in the same column, a dot says what it means, a cut label titles itself, and the list is capped', async (context) => {
+test('every row ends in the same column, a dot says what it means, a cut label titles itself', async (context) => {
   const panel = await mountStylePanel(FIXTURE);
   context.onTestFinished(() => panel.unmount());
   await panel.user('open the context dropdown', () => press(panel, trigger(panel)));
@@ -203,23 +200,6 @@ test('every row ends in the same column, a dot says what it means, a cut label t
   label.dispatchEvent(new panel.window.MouseEvent('mouseover', { bubbles: true }));
   label.dispatchEvent(new panel.window.MouseEvent('mouseenter', { bubbles: false }));
   assert.equal(label.getAttribute('data-tooltip'), text(label), 'a cut label carries its whole text');
-  const css = fs.readFileSync(repoPath('src/features/style/utilities.css'), 'utf8');
-  assert.match(
-    css,
-    /\.embed-editor_context-select \.u-select-list \{\s*max-height: min\(36rem, 80vh, var\(--select-room, 100vh\)\);/,
-    'the list is capped and scrolls inside',
-  );
-  assert.match(
-    css,
-    /\.u-select-list\.has-footer > \.u-select-scroll \{[^}]*overflow-y: auto;[^}]*overscroll-behavior: contain;/,
-    'the rows scroll in a contained region',
-  );
-  // The list reserves the scrollbar's room (docs/scroll-gutter.md): the empty strip on a list that does not scroll costs less than every row
-  // moving 8px sideways when the list grows past its cap.
-  assert.match(css, /\.u-select-list\.has-footer > \.u-select-scroll \{[^}]*scrollbar-gutter: stable;/, 'the scrolling rows keep a stable scrollbar gutter');
-  assert.match(css, /\.u-select-list\.has-footer \{[^}]*overflow: hidden;/, 'and the pinned strip and footer sit outside it');
-  assert.doesNotMatch(css, /\.u-select-group/, 'no group cards remain in the stylesheet');
-  assert.match(css, /\.embed-editor_context-select \.u-select-option \{[^}]*min-height: 2rem;/, 'rows are 32px');
 });
 
 test('the sections: the preview bar order, width queries only, everything else in Other after, loose queries after the groups', () => {

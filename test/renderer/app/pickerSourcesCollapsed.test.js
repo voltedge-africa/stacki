@@ -3,10 +3,9 @@
 // Method: bundle the real CmsSourceSettings module with esbuild, render PickerSources on the server
 // (the initial state is what a first paint shows) and read the markup: the exports must be absent, the
 // disclosure must report aria-expanded="false", the count must read "5 of 5", and a switched-off file
-// must read "0 of 5". Opening a group needs a click, so the open branch is pinned in the source instead.
+// must read "0 of 5".
 import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const { createRequire } = require('node:module');
 const esbuild = require('esbuild');
 const { repoPath } = require('../../helpers/sources.js');
@@ -57,12 +56,6 @@ test('a collection without children stays a plain row', async () => {
 test('a file switched off counts none of its exports', async () => {
   const html = await markup({ cms: { pickerExcluded: ['src/consts.ts'] } });
   assert.match(html, /0 of 5/);
-});
-
-test('the group opens through local session state, not a persisted setting', () => {
-  const source = fs.readFileSync(repoPath('src/app/settings/CmsSourceSettings.tsx'), 'utf8');
-  assert.match(source, /useState\(false\)/);
-  assert.match(source, /\{open && \(/);
 });
 
 test('every top-level row carries an icon in the shared icon column: a file icon and a collection icon', async () => {

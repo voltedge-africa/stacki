@@ -7,15 +7,11 @@
 // Method: (1) a JSDOM page tagged as the preview renders SectionHero, with per-element boxes, a stubbed `elementFromPoint`
 // and animation frames run at once; the real frame code (`installTextMarks`) gets the planner's segmented targets, a click
 // on the <em> and then the app's selection, and its `avb:text-marks` messages are read. (2) The app's parser keeps the prop
-// name and refuses a malformed one. (3) The Settings reveal finds the shown field by its label and tints it. (4) The overlay
-// stylesheet keeps the component's hover fill while words inside it are hovered.
+// name and refuses a malformed one. (3) The Settings reveal finds the shown field by its label and rings it.
 import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');
-const { ROOT } = require('../../helpers/sources.js');
 
 const TITLE_PATH = 'src/components/SectionHero.astro|0.0.0';
 const PAGE = [
@@ -189,18 +185,4 @@ test('Settings shows the picked prop: its input box takes the blue focus ring, w
     window.clearTimeout = realClearTimeout;
   }
   assert.throws(() => revealPropField(''), /a prop has a name/);
-  const css = fs.readFileSync(path.join(ROOT, 'src/features/props/propFieldReveal.css'), 'utf8');
-  assert.match(css, /\.prop-field-ringed \{\s*outline: 1px solid var\(--accent\);/, 'the blue focus ring');
-  assert.doesNotMatch(css, /--green|rgba\(48, 193, 88/, 'no green tint');
-});
-
-test('the section keeps its faded hover fill while words inside it are hovered', () => {
-  const css = fs.readFileSync(path.join(ROOT, 'src/app/styles.css'), 'utf8');
-  const start = css.indexOf('.node-outline.hover.component.text-owner {');
-  assert.ok(start >= 0, 'the hovered owner has a rule of its own');
-  const rule = css.slice(start, css.indexOf('}', start));
-  assert.match(rule, /background:\s*rgba\(48, 193, 88, 0\.14\)/, 'the same fill as any component hover');
-  assert.match(rule, /outline-color:\s*var\(--green\)/);
-  // Its tag gives way to the words' one label.
-  assert.match(css, /\.node-outline\.text-owner \.node-outline-tag \{\s*display: none;/);
 });

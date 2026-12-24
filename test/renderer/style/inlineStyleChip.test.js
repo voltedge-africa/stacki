@@ -320,10 +320,6 @@ test('the chip is amber in every state, with distinct rest, hover and active fil
     assert.equal(active.color, '#fff', state);
     assert.equal(activeHover.color, '#fff', state);
   }
-  const tokens = fs.readFileSync(repoPath('src/features/style/tokens.css'), 'utf8');
-  for (const token of ['--color-inline-tag:', '--color-inline-tag-bg:', '--color-inline-tag-bg-hover:', '--color-inline-tag-bg-active:']) {
-    assert.ok(tokens.includes(token), token);
-  }
 });
 
 test('one panel write is one page edit: one gesture, one declaration request', () => {

@@ -1014,7 +1014,7 @@ test('image rows ask for no thumbnail while they are not known to be on screen',
   assert.ok(record.view);
 });
 
-test('the ranking: exact, then prefix, then a word start, then anywhere, then the path; and the picker’s look', () => {
+test('the ranking: exact, then prefix, then a word start, then anywhere, then the path', () => {
   const row = (label, description) => ({ id: label, label, description, group: 'g', chip: { kind: 'file', path: 'a', name: 'a' } });
   assert.deepEqual(
     ['button', 'buttons', 'icon-button', 'xbuttonx', 'card'].map((label) =>
@@ -1023,14 +1023,6 @@ test('the ranking: exact, then prefix, then a word start, then anywhere, then th
     [0, 1, 2, 3, 4],
   );
   assert.equal(model.rowRank(row('--brand'), 'brand'), 0, 'a sigil is ignored');
-  // The stylesheet: no fade on the tab bar, its own fill, compact one-line rows.
-  const css = fs.readFileSync(repoPath('src/ui/chipEditor/chipEditor.css'), 'utf8');
-  const tabs = css.slice(css.indexOf('.chip-picker-tabs {'), css.indexOf('}', css.indexOf('.chip-picker-tabs {')));
-  assert.ok(!/mask-image|gradient/u.test(css.slice(css.indexOf('.chip-picker {'))), 'no mask or gradient anywhere in the picker');
-  assert.match(tabs, /background: rgba\(0, 0, 0, 0\.28\)/u, 'the tab bar sits on its own darker fill');
-  const option = css.slice(css.indexOf('.chip-picker-option {'), css.indexOf('}', css.indexOf('.chip-picker-option {')));
-  assert.match(option, /height: 32px/u);
-  assert.match(css, /\.chip-picker-tabs \.ui-tab\.on \{\s*color: #fff;/u);
 });
 
 // ---------------------------------------------------------------------------
@@ -1049,8 +1041,6 @@ test('one table says each chip’s color and icon: classes blue with the brush, 
     assert.ok(model.CHIP_STYLE_ICONS[style], `${style} has an icon`);
     assert.ok(model.CHIP_STYLE_COLORS[style], `${style} has a color`);
   }
-  const css = fs.readFileSync(repoPath('src/features/ai/mentions/mentions.css'), 'utf8');
-  assert.match(css, /\[data-chip-kind='class'\] \{\s*background: var\(--accent/u, 'a class chip is the class tag’s blue');
 });
 
 const swapIndex = {

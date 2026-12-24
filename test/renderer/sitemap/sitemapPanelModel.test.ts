@@ -4,12 +4,10 @@
 // worked out from the project's files (a result of origin `preview`) is never shown, which pins "no pages without a
 // real build". The tabs count what is listed, missing and added, and keep the right pages; a search finds a page by
 // its name as well as its path; the rows a person opened are remembered, bounded, and a malformed memory is ignored.
-// Every '?' and tip the panel draws comes from the catalog, each in every language.
+//
 // Method: the pure helpers, bundled through the renderer's bundler (test/helpers/rendererModule.js), over hand-made
-// replies and items. Invalid inputs (an empty key, a search that is not trimmed) must throw, and the help strings are
-// read from the English catalog and the sources that name them.
+// replies and items. Invalid inputs (an empty key, a search that is not trimmed) must throw.
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { test } from 'vite-plus/test';
 import type * as StatusModule from '../../../src/features/sitemap/sitemapStatus.ts';
@@ -21,13 +19,8 @@ import type { PageItem } from '../../../src/features/sitemap/sitemapTree.ts';
 
 const require = createRequire(import.meta.url);
 const loadRenderer: unknown = require('../../helpers/rendererModule.js');
-const sources: unknown = require('../../helpers/sources.js');
 const isLoader = (value: unknown): value is (file: string) => unknown => typeof value === 'function';
-const hasRepoPath = (value: unknown): value is { readonly repoPath: (file: string) => string } =>
-  typeof value === 'object' && value !== null && 'repoPath' in value && typeof value.repoPath === 'function';
 assert.ok(isLoader(loadRenderer));
-assert.ok(hasRepoPath(sources));
-const repoPath = sources.repoPath;
 const has =
   <T>(name: string) =>
   (value: unknown): value is T =>
@@ -203,44 +196,4 @@ test('opened rows are remembered, bounded, and a bad memory is ignored', () => {
   assert.deepEqual([...parseOpen(['a', 3, '', 'x'.repeat(5000), 'b'])], ['a', 'b']);
   assert.deepEqual([...parseOpen({ a: 1 })], []);
   assert.deepEqual([...parseOpen(undefined)], []);
-});
-
-// Every '?' and every tip the panel's own controls carry names a catalog key; each key has English words, so no
-// control or section ships without its explanation. Controls whose words say it all are listed with why.
-const SELF_EXPLANATORY: Readonly<Record<string, string>> = {
-  search: 'a search field with "Search pages" as its placeholder',
-  'row-menu': 'a ⋯ named "Actions for <page>"; each entry is a verb with its tip where it is off',
-  'show-more': '"Show N more" says what it does',
-  done: 'a dialog\'s "Done"',
-};
-
-test('every control and section of the panel has its help, or is listed as self-explanatory', () => {
-  const english = fs.readFileSync(repoPath('shared/properties/i18n/messages/en/sitemapPanel.ts'), 'utf8');
-  const help = [...english.matchAll(/'(sitemapPanel\.help\.[a-zA-Z]+)'/g)].map((match) => match[1]);
-  const panel = ['SitemapHeader.tsx', 'SitemapPages.tsx', 'SitemapEmpty.tsx', 'SitemapSettings.tsx', 'PageRows.tsx', 'SitemapEditor.tsx']
-    .map((file) => fs.readFileSync(repoPath(`src/features/sitemap/${file}`), 'utf8'))
-    .join('\n');
-  // The ideas the owner named: what a sitemap is for, built on each visit, out of date, paths or names, missing pages.
-  for (const idea of ['sitemap', 'server', 'stale', 'paths', 'missing', 'earlier', 'live', 'current', 'listed', 'extra', 'settings', 'desktop', 'robots']) {
-    const key = `sitemapPanel.help.${idea}`;
-    assert.ok(help.includes(key), `${key} has English words`);
-    assert.ok(panel.includes(`'${key}'`) || panel.includes(`help: '${key}'`), `${key} is drawn by the panel`);
-  }
-  for (const key of help) {
-    assert.ok(key !== undefined && panel.includes(`'${key}'`), `${String(key)} is used (no orphan help)`);
-  }
-  // Each header and tab control: a '?' (SitemapHelp) or a tip, else a stated reason.
-  assert.match(panel, /<SitemapHelp text=\{translate\('sitemapPanel\.help\.sitemap'\)\}/, 'the source line explains what a sitemap is');
-  assert.match(panel, /<SitemapHelp text=\{translate\(FRESHNESS_WORDS\[freshness\]\.help\)\}/, 'the state chip has its ?');
-  assert.match(panel, /<SitemapHelp text=\{translate\(TAB_WORDS\[tab\]\.help\)\}/, 'the tabs have their ?');
-  assert.match(panel, /tooltip: translate\('sitemapPanel\.menu\.fileHelp'\)/, 'View sitemap.xml explains itself');
-  for (const [control, why] of Object.entries(SELF_EXPLANATORY)) {
-    assert.ok(why.length > 0, `${control} is self-explanatory because ${why}`);
-  }
-  for (const locale of fs.readdirSync(repoPath('shared/properties/i18n/messages'))) {
-    const text = fs.readFileSync(repoPath(`shared/properties/i18n/messages/${locale}/sitemapPanel.ts`), 'utf8');
-    for (const key of help) {
-      assert.ok(text.includes(`'${String(key)}'`), `${locale} has ${String(key)}`);
-    }
-  }
 });

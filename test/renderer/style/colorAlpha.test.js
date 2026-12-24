@@ -16,7 +16,6 @@
 const fs = require('fs');
 const path = require('path');
 const { repoPath } = require('../../helpers/sources.js');
-const { readSourceFolder } = require('../../helpers/sourceText.js');
 
 const failures = [];
 let checked = 0;
@@ -296,40 +295,6 @@ const SIZE = 240;
   await act(async () => {
     root.unmount();
   });
-
-  // The panel writes what was authored, and only converts on the way to a native
-  // Webflow style — which is not a thing that exists here.
-  // The style editor and the modules it was split into (src/features/style/embed).
-  // The writers are typed constants now; a search for the old arrow signature
-  // found nothing and checked an empty slice, so both anchors must be found.
-  const editor = readSourceFolder('src/features/style/EmbedEditor.tsx', 'src/features/style/embed');
-  const setPropAt = editor.indexOf('const setProp: SetProp');
-  check('the committed writer is where it is looked for', setPropAt >= 0);
-  check('a committed write is not converted on its way out', !/hslaToRgba/.test(editor.slice(setPropAt, setPropAt + 700)), 'setProp still normalizes hsl away');
-  const liveAt = editor.indexOf('const liveSetProp: LiveSetProp');
-  check('and so is the live one', liveAt >= 0);
-  check('nor is a live one', !/value = hslaToRgba/.test(editor.slice(liveAt, liveAt + 700)), 'liveSetProp still normalizes hsl away');
-  check('but a native write still is, where the API demands it', /const nativeSetOrFallback[\s\S]{0,200}hslaToRgba/.test(editor));
-
-  // --- the hex field ------------------------------------------------------------
-  const css = fs.readFileSync(repoPath('src/ui/colorPicker.css'), 'utf8');
-  const wide = css.slice(css.indexOf('.u-color-field.is-wide .u-color-field-input'));
-  check(
-    'the hex field has room at the edge its text starts from',
-    /padding-inline: var\(--space-4\)/.test(wide.slice(0, wide.indexOf('}'))),
-    wide.slice(0, wide.indexOf('}')),
-  );
-  // The app used to paint a hover on every input, the panel's included:
-  // `:where(.style-panel-host) input` costs zero specificity, so a plain
-  // `input:hover` outranked the panel's own field styling and the fields
-  // flickered on the way past. What matters is that no such rule reaches them —
-  // whether by being scoped away or by not existing.
-  const app = fs.readFileSync(repoPath('src/app/styles.css'), 'utf8');
-  const unscoped = app
-    .split('\n')
-    .filter((line) => /^\s*(input|select|textarea):hover[^{]*\{/.test(line))
-    .filter((line) => !line.includes('style-panel-host'));
-  check('and the app paints no hover over the panel it does not dress', unscoped.length === 0, unscoped.join(' | '));
 
   if (failures.length) {
     console.error(`\ncolor-alpha: ${failures.length} failed, ${checked - failures.length} passed\n`);

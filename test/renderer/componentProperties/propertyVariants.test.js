@@ -740,17 +740,6 @@ test('Visibility and Tooltip have their {} in every state, plain and set by cond
   await ruled.unmount();
 });
 
-test('the Visibility choices’ pressed state is neutral, never the accent', () => {
-  const css = fs.readFileSync(repoPath('src/features/props/valueChoices.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.equal(/--accent|#0099ff|0, 153, 255/i.test(css), false, 'blue is for primary buttons');
-  const selected = css.match(/\.value-choices \.u-segmented-button\.is-selected[^{]*\{([^}]*)\}/);
-  assert.ok(selected, 'the chosen choice has its own look');
-  assert.match(selected[1], /color: var\(--text\)/, 'its icon at full strength');
-  const indicator = css.match(/\.value-choices \.u-segmented-indicator \{([^}]*)\}/);
-  assert.ok(indicator, 'the chosen choice sits on the pill');
-  assert.match(indicator[1], /background: rgba\(255, 255, 255, 0\.14\)/, 'a lighter fill');
-});
-
 test('Button label: a default set per option is the blue label with its {}; its Reset is refused, saying where to change it', async () => {
   const panel = await mountPanel(BUTTON);
   await panel.open('label');

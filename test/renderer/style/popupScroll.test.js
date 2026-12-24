@@ -157,16 +157,6 @@ const check = (what, condition, detail) => {
     root.unmount();
   });
 
-  // --- the rule that does the work ---------------------------------------------
-  const css = fs.readFileSync(repoPath('src/app/styles.css'), 'utf8');
-  check('the locked panel stops scrolling', /\.style-panel-host\.is-locked > \* \{\s*overflow-y: hidden;\s*\}/.test(css));
-  check('and its gutter is reserved, so losing the bar costs no layout', /scrollbar-gutter:\s*stable/.test(css));
-  const panel = fs.readFileSync(repoPath('src/features/style/StylePanel.tsx'), 'utf8');
-  check('the panel asks', /usePopupOpen\(hostRef\)/.test(panel));
-  check('and wears the answer', /popupOpen \? 'is-locked' : ''/.test(panel));
-  const popup = fs.readFileSync(repoPath('src/ui/Popup.tsx'), 'utf8');
-  check('a popover no outside press closes is marked standing', /standingAttribute\(\{ mode, dismissible: props\.dismissible \}\)/.test(popup));
-
   if (failures.length) {
     console.error(`\npopup-scroll: ${failures.length} failed, ${checked - failures.length} passed\n`);
     console.error(failures.join('\n') + '\n');

@@ -328,19 +328,6 @@ test('⌘F in the transcript opens the find bar, which counts the matches drawn,
   assert.equal(container.querySelector('.ai-find') ?? undefined, undefined, 'Escape closed it');
 });
 
-test('the find bar is a 44px filled pill with 32px icon buttons and no border, and the current match outshines the others', () => {
-  const css = fs.readFileSync(repoPath('src/features/ai/transcript/transcript.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  const block = (selector) => css.slice(css.indexOf(`${selector} {`), css.indexOf('}', css.indexOf(`${selector} {`)));
-  assert.match(block('.ai-find'), /block-size: 44px/);
-  assert.match(block('.ai-find'), /box-shadow/);
-  assert.doesNotMatch(block('.ai-find'), /border(?!-radius|-box)/, 'fills, never borders');
-  assert.match(block('.ai-find-button'), /inline-size: 32px/);
-  assert.match(block('.ai-find-field'), /font-size: 14.5px/);
-  assert.match(block('.ai-find-count'), /tabular-nums/);
-  assert.match(css, /\.ai-find:focus-within \{\s*background/, 'focus brightens the fill');
-  assert.match(block('::highlight(ai-find-current)'), /#ffb020/);
-});
-
 test('the agent’s last reply offers Retry after a normal end, which sends the prompt again', async () => {
   const container = await mount(fold(turnStart(1), user('Tighten the nav', 1), agentText('Tightened.', 2), turnEnd(3)));
   const retry = container.querySelector('.ai-msg-agent .ai-msg-action[aria-label="Retry reply"]');

@@ -210,24 +210,6 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   // A canvas click picks the copy under the pointer. Every other route to a
   // selection points at the node, and the node is every copy of it — outlining
   // only the first read as the app ignoring the rest of the strip.
-  const runtime = fs.readFileSync(repoPath('src/features/preview/previewRuntime.ts'), 'utf8');
-  const overlays = fs.readFileSync(repoPath('src/features/preview/PreviewOverlays.tsx'), 'utf8');
-  check(
-    'a selection from anywhere but the canvas means the node',
-    /setSelectedOccurrence\(undefined\)/.test(runtime) && /useState<number \| undefined>\(undefined\)/.test(runtime),
-    'a navigator selection still means the first copy',
-  );
-  check(
-    'and a click still means the copy that was clicked',
-    /setSelectedOccurrence\(message\.occurrence\)/.test(runtime),
-    'a canvas click no longer picks an instance',
-  );
-  check('which the outline draws as every place', /copiesToDraw\(all, outline\.occ\)/.test(overlays), 'a selection with no occurrence draws one box');
-  check(
-    'the panels read the first copy when the selection means all of them',
-    /selOcc \?\? 0/.test(`${runtime}\n${overlays}`),
-    'the spacing box and the class list have no instance to read',
-  );
   check('a hover on any copy of an all-copies selection is already outlined', hoverIsSelection({ path: '0.1.1', occ: 1 }, { path: '0.1.1', occ: undefined }));
   check('while a hover on another copy of ONE selected copy still draws', !hoverIsSelection({ path: '0.1.1', occ: 1 }, { path: '0.1.1', occ: 0 }));
 

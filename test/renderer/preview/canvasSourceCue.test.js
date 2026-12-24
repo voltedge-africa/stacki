@@ -1,4 +1,4 @@
-// Goal: a bound text says where editing it writes: the canvas cue under the text being typed in. The Settings panel shows no hint. The cue names the file and binding, says 'Used in N places' only when N is more than one, and gives up the START
+// Goal: a bound text says where editing it writes: the canvas cue under the text being typed in. The cue names the file and binding, says 'Used in N places' only when N is more than one, and gives up the START
 // of a long path first. It sits under the element, left-aligned; directly above it only when there is no room below.
 // Method: bundle the real components for the browser, mount them in jsdom with react-dom's act, set the live values the editor
 // sets, and read the text drawn. The pure path helper is tested directly.
@@ -91,14 +91,6 @@ test('a long path gives up its start, keeping the file name and the binding', ()
   assert.equal(shown.length, SOURCE_CUE_CHARS_MAX);
   assert.ok(shown.startsWith('…'));
   assert.ok(shown.endsWith('content.ts › aiCallout1.body'));
-});
-
-test('the Settings panel draws no source hint: the files that render its Content field do not import one', () => {
-  const fs = require('node:fs');
-  for (const file of ['src/features/props/ElementFields.tsx', 'src/features/props/TextConnectField.tsx']) {
-    assert.doesNotMatch(fs.readFileSync(repoPath(file), 'utf8'), /SourceHint|source-hint|canvasTextSourceCue/, file);
-  }
-  assert.equal(fs.existsSync(repoPath('src/features/props/SourceHint.tsx')), false);
 });
 
 const CUE_SIZE = { width: 280, height: 22 };

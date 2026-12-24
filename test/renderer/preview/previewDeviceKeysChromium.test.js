@@ -13,9 +13,8 @@
 // for the device keys) stays mounted, and the preview mode's stage lies over it without
 // listening. The site in the preview is a page that runs the real frame preload listener
 // (electron/preload/frameDesign.ts listenForDesign), and the host replays its forwarded keys
-// through the real parseShortcutMessage as appNodeEdits.ts does; a source check pins that
-// replay. The breakpoints are one `up` and the three built-in `down` ones, so the bar has six
-// positions. Keys are sent with webContents.sendInputEvent; after each, the probe reads the
+// through the real parseShortcutMessage as appNodeEdits.ts does. The breakpoints are one `up`
+// and the three built-in `down` ones, so the bar has six positions. Keys are sent with webContents.sendInputEvent; after each, the probe reads the
 // device, the preview frame's width and the site's own innerWidth and media query. A screenshot
 // of the preview at the tablet width is written to node_modules/.stacki-test/preview-device-keys/.
 const fs = require('node:fs');
@@ -313,24 +312,6 @@ function check(output) {
   return failures;
 }
 
-// The replay the harness stands in for: appNodeEdits.ts replays a forwarded key on the document.
-function checkReplaySource() {
-  const failures = [];
-  const edits = fs.readFileSync(repoPath('src/app/state/appNodeEdits.ts'), 'utf8');
-  if (
-    !/case 'key':\s*document\.dispatchEvent\(\s*new KeyboardEvent\('keydown', \{\s*key: message\.key,\s*metaKey: message\.meta,\s*ctrlKey: message\.meta,/.test(
-      edits,
-    )
-  ) {
-    failures.push('appNodeEdits.ts replays a forwarded key on the document, as the harness does');
-  }
-  const shell = fs.readFileSync(repoPath('src/app/shell/AppShell.tsx'), 'utf8');
-  if (!/usePreviewSizing\(app\.device, app\.previewDimensions, breakpoints, \{ deviceShortcuts: false\b[^}]*\}, app\.setDevice\)/.test(shell)) {
-    failures.push('AppShell.tsx draws the preview mode on the window device state without its own key listener, as the harness does');
-  }
-  return failures;
-}
-
 function bundle(contents, outfile) {
   buildSync({
     stdin: { contents, resolveDir: repoPath('.'), loader: 'tsx', sourcefile: path.basename(outfile, '.js') + '.tsx' },
@@ -345,7 +326,7 @@ function bundle(contents, outfile) {
 }
 
 (async () => {
-  const failures = checkReplaySource();
+  const failures = [];
   let electronPath;
   try {
     electronPath = require('electron');

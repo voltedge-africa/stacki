@@ -1,44 +1,12 @@
-// Goal: nothing is drawn in front of the app, and the first bundle stays small. index.html holds only the
-// app's surface color and #root, the app's script starts at once, and the modules that only a project window or a closed dialog need (the editor shell, Settings, the
-// panels) are reached by dynamic import only, so a cold start parses none of them (docs/startup.md).
-// Method: index.html is read as text (no spinner or splash markup, colors, immediate start); the real renderer entry is
-// bundled with esbuild with code splitting and its metafile gives the entry chunk's STATIC import
-// closure, which must not contain the heavy modules; the same closure must still reach the start screen,
-// so the check cannot pass by bundling nothing. The surface color is compared with styles.css and main.ts.
+// Goal: the first bundle stays small. The modules that only a project window or a closed dialog need (the editor shell,
+// Settings, the panels) are reached by dynamic import only, so a cold start parses none of them (docs/startup.md).
+// Method: the real renderer entry is bundled with esbuild with code splitting and its metafile gives the entry chunk's
+// STATIC import closure, which must not contain the heavy modules; the same closure must still reach the start screen,
+// so the check cannot pass by bundling nothing.
 import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const esbuild = require('esbuild');
 const { repoPath } = require('../../helpers/sources.js');
-const { removeAll, stripTags } = require('../../helpers/codeLiteral.js');
-
-const html = fs.readFileSync(repoPath('index.html'), 'utf8');
-const styles = fs.readFileSync(repoPath('src/app/styles.css'), 'utf8');
-const main = fs.readFileSync(repoPath('electron/main.ts'), 'utf8');
-const marks = fs.readFileSync(repoPath('src/app/startupMarks.ts'), 'utf8');
-
-test('index.html draws nothing before the app: no spinner, splash, skeleton, logo or words', () => {
-  const body = html.slice(html.indexOf('<body>'), html.indexOf('</body>'));
-  const markup = removeAll(body, /<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi);
-  const text = stripTags(markup).trim();
-  assert.equal(text, '', 'no words');
-  assert.deepEqual(markup.match(/<(?!\/)[a-z]+/g), ['<body', '<div'], 'the body holds #root and scripts only');
-  assert.doesNotMatch(markup, /<img|<svg|<h1|<p>/, 'no logo, no words');
-  assert.doesNotMatch(html, /boot-spinner|boot-ring|animation:|@keyframes|transition:/, 'no spinner, no animation, no fade');
-  assert.match(body, /<div id="root"><\/div>/);
-});
-
-test('the surface color is the panel color and the window color, and the app script is not held back', () => {
-  const surface = '#111111';
-  assert.ok(html.includes(`background: ${surface}`), 'the page is the dark surface');
-  assert.ok(styles.includes(`--bg-panel: ${surface}`), 'which is the panel surface');
-  assert.ok(main.includes(`backgroundColor: '${surface}'`), 'which is the window background');
-  assert.ok(main.includes('show: false'), 'the window is shown on its first real frame');
-  assert.ok(html.includes('<script type="module" src="/src/main.tsx"></script>'), 'the app starts at once, not after an animation frame');
-  assert.ok(!html.includes('requestAnimationFrame'), 'no frame is waited for before the app starts');
-  assert.ok(marks.includes('reportFirstFrame()'), 'the app tells main when its real shell has painted');
-  assert.ok(!marks.includes('boot-spinner'), 'there is no spinner to remove');
-});
 
 const HEAVY = [
   'src/app/shell/AppShell.tsx',

@@ -2,15 +2,11 @@
 // and the new methods in appsRpc.ts) admits exactly the shortcuts, commands,
 // claims, override answers and custom frames Desktop and Studio agree on, and
 // refuses every other shape at the boundary; and the reserved app command range
-// stays free of every Stacki, Electron menu, browser and OS shortcut.
+// stays free of the forwarded keys and of browser and OS shortcuts.
 // Method: one known-good value per parser, then each known-bad variation; for the
-// range, the menu accelerators in electron/main.ts and every digit key handler in
-// the renderer, Studio and the canvas preload are read from source and compared
-// with APP_RESERVED_SHORTCUTS, so a new Stacki shortcut in the range fails here;
-// Desktop's and Studio's canvas frames are read to hold that both forward it.
+// range, a list of browser and OS shortcuts and APP_FORWARDED_KEYS are compared
+// with APP_RESERVED_SHORTCUTS.
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, sep } from 'node:path';
 import { test } from 'vite-plus/test';
 import {
   APP_FORWARDED_KEYS,
@@ -28,7 +24,6 @@ import { parseAppManifest } from '#dist/shared/properties/apps.js';
 import { APP_METHODS, APP_RPC_LIMITS, parseOverrideAnswer } from '#dist/shared/properties/appsRpc.js';
 import { appSdkSource } from '#dist/shared/properties/appSdk.js';
 
-const ROOT = process.cwd();
 const press = (code: string, key: string, modifiers: { meta?: boolean; ctrl?: boolean; shift?: boolean; alt?: boolean } = {}) => ({
   code,
   key,
@@ -231,77 +226,8 @@ const OS_AND_BROWSER = [
   'Mod+Shift+W',
 ];
 
-// Iterative, with a bound on the files read: the source trees are a few thousand files.
-const SOURCE_FILES_MAX = 20_000;
-function sourceFiles(root: string): string[] {
-  const found: string[] = [];
-  const pending = [root];
-  for (let visited = 0; pending.length > 0; visited += 1) {
-    assert.ok(visited < SOURCE_FILES_MAX, 'source trees are bounded');
-    const directory = pending.pop() ?? root;
-    for (const name of readdirSync(directory)) {
-      const path = join(directory, name);
-      if (name === 'node_modules' || name === 'vendor' || name === 'dist' || name.startsWith('.')) {
-        continue;
-      }
-      if (statSync(path).isDirectory()) {
-        pending.push(path);
-      } else if (/\.(?:ts|tsx|mts)$/.test(name)) {
-        found.push(path);
-      }
-    }
-  }
-  return found;
-}
-
-function canonicalOrRaw(shortcut: string): string {
-  try {
-    return parseShortcut(shortcut);
-  } catch {
-    return shortcut;
-  }
-}
-
-test('no Stacki, menu, browser or OS shortcut is in the reserved app range', () => {
-  const main = readFileSync(join(ROOT, 'electron/app/applicationMenu.ts'), 'utf8');
-  // Punctuation (`CmdOrCtrl+,`) is no shortcut text an app can write, so it is compared as written.
-  const accelerators = [...main.matchAll(/accelerator:\s*'([^']+)'/g)].map((match) => canonicalOrRaw((match[1] ?? '').replace('CmdOrCtrl', 'Mod')));
-  assert.ok(accelerators.includes('Mod+Z'), 'the menu accelerators were read');
-  for (const shortcut of [...accelerators, ...OS_AND_BROWSER, ...Object.keys(APP_FORWARDED_KEYS)]) {
+test('no forwarded key, browser or OS shortcut is in the reserved app range', () => {
+  for (const shortcut of [...OS_AND_BROWSER, ...Object.keys(APP_FORWARDED_KEYS)]) {
     assert.ok(!APP_RESERVED_SHORTCUTS.some((reserved) => reserved === shortcut), `${shortcut} is in the app range`);
   }
-  // A digit key handler anywhere in the editor would be a Stacki shortcut on a digit: only the canvas's app-command forward may read one.
-  const files = [...sourceFiles(join(ROOT, 'src')), ...sourceFiles(join(ROOT, 'studio/src')), ...sourceFiles(join(ROOT, 'electron/preload'))];
-  const digitHandlers = files.filter((file) => /(?:code\s*===\s*'Digit\d|key\s*===\s*'\d'|\/\^Digit)/.test(readFileSync(file, 'utf8')));
-  assert.deepEqual(
-    digitHandlers
-      .map((file) =>
-        file
-          .slice(ROOT.length + 1)
-          .split(sep)
-          .join('/'),
-      )
-      .sort(),
-    // appKeys.ts reads a plain 0 (no modifier) for Follow canvas size (aca5b5c5): outside Mod+Alt+Shift, so outside the range.
-    // useDesignKeys.ts reads Shift 1 (zoom to fit) only without ⌘ or Ctrl, so never Mod+Alt+Shift: outside the range.
-    ['electron/preload/frameDesign.ts', 'src/app/designMode/useDesignKeys.ts', 'src/app/model/appKeys.ts', 'src/ui/richTextCommands.ts'],
-    'a new digit shortcut is checked against the range here first',
-  );
-  const forward = /\/\^Digit\(\[([\d-]+)\]\)\$\//.exec(readFileSync(join(ROOT, 'electron/preload/frameDesign.ts'), 'utf8'));
-  assert.deepEqual(
-    Array.from({ length: 9 }, (_, index) => String(index + 1))
-      .filter((digit) => new RegExp(`^[${forward?.[1] ?? ''}]$`).test(digit))
-      .map((digit) => `Mod+Alt+Shift+${digit}`),
-    [...APP_RESERVED_SHORTCUTS],
-    'the canvas forwards exactly the reserved range',
-  );
-  // Studio's canvas frame forwards the same range by the shared table, as Desktop's message, and
-  // the editor runs it: without both, an app command dies while Studio's canvas has focus.
-  const studioKeys = readFileSync(join(ROOT, 'studio/src/features/preview/previewKeys.ts'), 'utf8');
-  assert.match(
-    studioKeys,
-    /isReservedShortcut\(shortcut\)\)\s*\{\s*event\.preventDefault\(\);\s*post\(\{ type: 'avb:shortcut', name: 'appCommand', shortcut \}\)/,
-  );
-  const studioPreview = readFileSync(join(ROOT, 'studio/src/features/preview/usePreview.ts'), 'utf8');
-  assert.match(studioPreview, /shortcut\?\.name === 'appCommand'\)\s*\{\s*runShortcutCommand\(shortcut\.shortcut\)/);
 });

@@ -204,7 +204,7 @@ save that writes the source and not the markup, the refusal of blocked text) and
 accepted-shape table byte for byte, every awkward typed text through every YAML and JavaScript quote, the
 refused-shape table with pinned reasons, lines and sentences, undo) and
 `test/renderer/preview/canvasSourceCue.test.js` (the chip; its place below the element and the flip above
-the element; the Settings panel draws nothing) and `test/renderer/preview/canvasSourceCueFrames.test.js` (a
+the element) and `test/renderer/preview/canvasSourceCueFrames.test.js` (a
 per-frame recording of the real canvas text hook: no frame draws the chip while the pointer moves over bound
 text; the chip appears with the message that opens the editor) and
 `test/renderer/preview/canvasEditingTagChromium.test.js` (in Chromium, with the real overlays and styles: no

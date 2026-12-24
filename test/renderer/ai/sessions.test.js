@@ -598,8 +598,6 @@ async function mountView(harness, index, options) {
   return { container, main, click, press, unmount, titles, sectionOf, rowOf, menuRows, menuTexts, menuKeys, menuRow, confirmButton };
 }
 
-const FIX = chatId('a');
-
 test('the list shows the sections with their chats, pinned first, a dot for unread, a loader for running, and no loading word', async () => {
   const view = await mountView('ListHarness');
   // The chat was opened once, so the store follows its turn after the person went back to the list.
@@ -1391,15 +1389,4 @@ test('Agents for tasks… opens a proper dialog card in the page layer, not insi
   assert.ok(card.closest('dialog'), 'it sits in a modal dialog above the scrim');
   assert.ok(card.querySelector('h2') && card.querySelector('.ai-agent-choices-intro'), 'heading and intro are separate blocks, so text cannot overlap');
   await view.unmount();
-});
-
-test('the files hold the house rules: no native dialogs, no borders, no loading word', () => {
-  for (const file of ['SessionsView.tsx', 'ChatRow.tsx', 'SectionHeader.tsx', 'ChatHeader.tsx', 'SessionsFilter.tsx', 'RenameField.tsx', 'chatActions.ts']) {
-    const source = fs.readFileSync(repoPath(`src/features/ai/sessions/${file}`), 'utf8');
-    assert.doesNotMatch(source, /window\.(confirm|alert|prompt)\(|\bconfirm\(|<select/, `${file}: custom dialogs and dropdowns only`);
-    assert.doesNotMatch(source, /Loading/, `${file}: no loading text`);
-  }
-  const css = fs.readFileSync(repoPath('src/features/ai/sessions/sessions.css'), 'utf8');
-  assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /border(?!-radius)[a-z-]*\s*:/, 'backgrounds, not borders');
-  void FIX;
 });

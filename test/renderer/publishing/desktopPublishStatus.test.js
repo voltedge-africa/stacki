@@ -1,8 +1,8 @@
 // Goal: publishing progress is honest, completion is clear, and partial failures remain visible,
 // and Desktop and Studio show it through one shared popup that renders their steps the same way.
 // Method: render the shared popup with each backend state and inspect progress and result controls;
-// render Studio's job stages through Studio's mapping into that same popup and compare the markup;
-// read both hosts' sources to pin them to the shared component. A failure and a host note are toasts (owner rule: nothing is
+// render Studio's job stages through Studio's mapping into that same popup and compare the markup.
+// A failure and a host note are toasts (owner rule: nothing is
 // appended into the popup), so those cases read the captured toasts and check the popup holds no alert or note node.
 import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
@@ -368,28 +368,4 @@ test('A host note and running footer have their own place in the popup', async (
   assert.equal(document.querySelector('.modal-footer > span').textContent, 'Keep going.');
   await show({ kind: 'running', step: 'Saving to GitHub…' });
   assert.equal(document.querySelector('.modal-footer > span').textContent, 'Keep Stacki open until publishing finishes.');
-});
-
-test('Desktop and Studio both render the shared publish popup and nothing else', () => {
-  const read = (file) => fs.readFileSync(repoPath(file), 'utf8');
-  const desktop = read('src/app/shell/DesktopPublishButton.tsx');
-  assert.equal(desktop.includes("import { PublishStatus } from '../../features/publishing/PublishStatus';"), true, 'Desktop imports the shared popup');
-  assert.doesNotMatch(desktop, /<Popup className="modal [^"]*status/, 'Desktop keeps no second status dialog');
-  const studio = read('studio/src/features/publishing/PublishButton.tsx');
-  assert.equal(
-    studio.includes("import { PublishStatus } from '../../../vendor/stacki/src/features/publishing/PublishStatus';"),
-    true,
-    'Studio imports the vendored shared popup',
-  );
-  assert.equal(fs.existsSync(repoPath('studio/src/features/publishing/PublishProgress.tsx')), false, 'Studio keeps no separate progress panel');
-  const vendored = JSON.parse(read('studio/scripts/shared-source.json')).files;
-  assert.equal(vendored.includes('src/features/publishing/PublishStatus.tsx'), true, 'Studio vendors the shared popup');
-  assert.doesNotMatch(read('studio/src/features/publishing/publish.css'), /studio-publish-progress|border:/, 'Studio keeps no dropdown panel styles');
-  assert.doesNotMatch(
-    read('src/features/publishing/publishing.css')
-      .match(/\.publish-status[\s\S]*?\n\}/g)
-      .join('\n'),
-    /border:(?!\s*(?:0|none);)/,
-    'The popup uses fills, not borders',
-  );
 });

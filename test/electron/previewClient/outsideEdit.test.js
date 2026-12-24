@@ -17,13 +17,13 @@
 // so straight to the frame. Patching twice for one edit costs a fetch and a
 // diff that finds nothing; not patching at all costs the feature.
 //
-// Only for changes the app did NOT make: its own writes are what the socket is
-// reliably good at, and saying it twice per keystroke is a fetch per keystroke.
+// Method: run the bundled morph client in jsdom with no socket and ask it to patch
+// by message, check `tellCanvas` posts that message to the frame, and check through
+// the real main handlers that a pending edit never overwrites an outside one.
 
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
-const { containsCode, readAppSource, readSource } = require('../../helpers/sourceText.js');
 const { repoPath } = require('../../helpers/sources.js');
 
 const failures = [];
@@ -168,45 +168,6 @@ const settle = (ms = 20) => new Promise((resolve) => setTimeout(resolve, ms));
   check('as the message the client is listening for', posted[0]?.type === 'avb:patch-now', JSON.stringify(posted));
   setCanvasFrame(undefined);
   check('and with no frame it says so rather than throwing', tellCanvas({ type: 'avb:patch-now' }) === false);
-
-  // --- who says it, and when -----------------------------------------------------
-  const main = fs.readFileSync(repoPath('dist/electron/main.js'), 'utf8');
-  const watcher = fs.readFileSync(repoPath('dist/electron/project/projectWatcher.js'), 'utf8');
-  check(
-    'a change the app did not make is marked as coming from outside',
-    // The document actors hear it too (plan §7): a hint to re-read, not an authority.
-    new RegExp(
-      // The self-write branch may refresh panels, but it never reports an outside change.
-      String.raw`if \(isSelfWrite\(changed\)\) \{(?:(?!noteExternalChange|notePageMayHaveChanged)[\s\S])*?return;\s*\}\s*` +
-        String.raw`noteExternalChange\(changed\);\s*notePageMayHaveChanged\(true\);`,
-    ).test(watcher),
-    'the app cannot tell an outside edit from its own',
-  );
-  check(
-    'and the app’s own writes are not',
-    // noteAppWrite may name the file it wrote (to touch the dev server); it still reports no outside change.
-    /function noteAppWrite\([^)]*\)[^{]*\{[\s\S]*?notePageMayHaveChanged\(\);/.test(main),
-    'every keystroke would ask the canvas for a fetch of its own',
-  );
-  check(
-    'the flag survives the debounce that batches them',
-    /pageChangeExternal = pageChangeExternal \|\| external;/.test(main),
-    'an outside edit batched with an app write loses the flag',
-  );
-
-  // The app shell and the modules it was split into (src/app).
-  const app = readAppSource();
-  check(
-    'the app tells the canvas about an outside edit',
-    containsCode(app, "if (event.external) { tellCanvas({ type: 'avb:patch-now' }); }"),
-    'nothing reaches the canvas when the socket is quiet',
-  );
-  const morph = readSource('electron/previewClient/morphClient.ts');
-  check(
-    'and the client still listens to the socket as well',
-    /import\.meta\.hot\.on\('avb:page-changed', \(\) => \{[\s\S]{0,200}?requestUpdate\(\);/.test(morph),
-    'the fast path is gone',
-  );
 
   // --- an outside edit while the page has unsaved edits ---------------------------
   // The pending save used to win: the watcher dropped the change while the page

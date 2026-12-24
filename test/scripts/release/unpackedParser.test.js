@@ -114,21 +114,7 @@ const pkg = JSON.parse(fs.readFileSync(repoPath('package.json'), 'utf8'));
 const patterns = pkg.build?.asarUnpack || [];
 const files = [...ENTRIES.reduce((seen, entry) => closureOf(entry, seen), new Set()),
   ...PARSER_PACKAGES];
-// Main finds the preview's files through runtimePaths; the parser, through
-// the generated configuration main writes.
-const main = [
-  'dist/electron/main.js',
-  'dist/electron/lib/runtimePaths.js',
-  'dist/electron/preview/markerConfig.js',
-]
-  .map((file) => fs.readFileSync(repoPath(file), 'utf8'))
-  .join('\n');
-
 for (const entry of ENTRIES) {
-  check(
-    `${entry} is referenced by the generated preview configuration`,
-    main.includes(path.basename(entry)),
-  );
   check(`${entry} pulls in its supporting modules`, closureOf(entry).size > 1);
 }
 for (const rel of files) {

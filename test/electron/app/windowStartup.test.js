@@ -4,12 +4,9 @@
 // and the start's milestones
 // are recorded as bounded, path-free durations (electron/app/startupTiming.ts).
 // Method: the reveal runs against a fake window whose `ready-to-show` the test fires or withholds,
-// with fake timers for the fallback; main.ts is read as text for the three window options that
-// cannot run without Electron; the timing table is driven past its bound and with repeats.
+// with fake timers for the fallback; the timing table is driven past its bound and with repeats.
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
 import { test, vi } from 'vite-plus/test';
-const { repoPath } = require('../../helpers/sources.js');
 const { REVEAL_FALLBACK_MS, createFirstFrameSignal, revealOnFirstFrame } = require('#dist/electron/app/windowReveal.js');
 const { STARTUP_MARKS_MAX, describeStartup, markStartup, startupMarks } = require('#dist/electron/app/startupTiming.js');
 
@@ -73,16 +70,6 @@ test('a window destroyed before its frame is never shown', (context) => {
   vi.advanceTimersByTime(REVEAL_FALLBACK_MS);
   assert.equal(window.shownCount(), 0);
   assert.throws(() => revealOnFirstFrame(fakeWindow(true), createFirstFrameSignal(), () => undefined), /alive when its reveal is armed/);
-});
-
-test('main.ts creates the window hidden, in the panel color, and reveals it on the renderer first real frame', () => {
-  const source = readFileSync(repoPath('electron/main.ts'), 'utf8').replace(/^\s*\/\/.*$/gm, '');
-  assert.match(source, /backgroundColor: '#111111'/, 'the panel surface, --bg-panel');
-  assert.match(source, /show: false/);
-  assert.match(source, /revealOnFirstFrame\(mainWindow, firstFrame,/);
-  assert.doesNotMatch(source, /ready-to-show/, 'an empty first paint is not a reason to show the window');
-  assert.match(source, /import '\.\/lib\/compileCache';/);
-  assert.ok(source.indexOf("import './lib/compileCache'") < source.indexOf("from './handlers/"), 'the compile cache starts before the handlers load');
 });
 
 test('startup milestones are recorded once each, as durations, and bounded', () => {

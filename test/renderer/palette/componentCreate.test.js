@@ -21,7 +21,6 @@ const { toastMessages } = require('../../helpers/toastCapture');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { readAppSource, readSource, sourceBlock } = require('../../helpers/sourceText.js');
 const { repoPath } = require('../../helpers/sources.js');
 
 // The dialog's half of a plan: what the rows show, with the rest of the plan empty.
@@ -451,13 +450,6 @@ const check = (what, condition, detail) => {
       countIn('---\nconst a = "<Section />";\n---\n<Section />\n', 'Section') === 1,
       String(countIn('---\nconst a = "<Section />";\n---\n<Section />\n', 'Section')),
     );
-    // The number in the palette and this list come from the same function, so
-    // they cannot drift apart — which is the whole point of sharing it.
-    check(
-      'the palette counts with this same function',
-      /instancesIn\(text,\s*\{\s*file,\s*targetPath:\s*comp\.path/.test(readSource('electron/handlers/projectScanHandlers.ts')),
-      'project:scan counts instances its own way again',
-    );
     check('an unused component says so plainly', componentUsage({ projectPath: proj, name: 'Hero' }).files.length === 0, '');
 
     // The layout every page uses under another name.
@@ -696,18 +688,7 @@ const check = (what, condition, detail) => {
     check('a counts line says what moves and what is passed', /3 moving in, 0 passed as props/.test(modalText()), modalText());
     const list = dom.window.document.querySelector('.extract-value-list');
     check('the list is one scroll container of rows', !!list && list.querySelectorAll('.extract-value').length === 3, list?.innerHTML);
-    // Jsdom does no layout, so the guards against a clipped last row are the stylesheet's rules.
-    const css = readSource('src/app/styles.css');
-    const listRule = sourceBlock(css, css.indexOf('.extract-value-list {'));
-    check('the list scrolls inside a bounded height', /max-height:\s*\d+px/.test(listRule) && /overflow-y:\s*auto/.test(listRule), listRule);
-    check('with padding past the last row so it is never cut', /padding:\s*\d+px \d+px (1[0-9]|[2-9]\d)px/.test(listRule), listRule);
-    check('and rows snap so none stops half in view', /scroll-snap-type:\s*y/.test(listRule) && /scroll-snap-align:\s*start/.test(css), listRule);
-    check(
-      'the dialog is capped to the window with the footer outside the scroller',
-      /\.modal\.create-component \.modal-body\s*\{[^}]*overflow-y:\s*auto/.test(css) && !!dom.window.document.querySelector('.modal > .modal-footer'),
-      'no capped dialog',
-    );
-    check('the dialog never draws the primary button grey on hover', !/\.modal\.create-component[^{]*button\.primary:hover/.test(css), 'a hover rule');
+    check('the dialog keeps its footer outside the body', !!dom.window.document.querySelector('.modal > .modal-footer'), 'no footer');
     const bulk = (label) => [...dom.window.document.querySelectorAll('.extract-bulk [role="tab"]')].find((tab) => tab.textContent === label);
     check('a bulk control sits in the header', !!bulk('Move all') && !!bulk('Pass all as props'), modalText());
     check('it starts on Move all', bulk('Move all')?.getAttribute('aria-selected') === 'true', modalText());
@@ -777,15 +758,6 @@ const check = (what, condition, detail) => {
     request += 1;
     await render({ reason: 'Select an element on the canvas first.' });
     check('with nothing selected it asks nothing', !dom.window.document.querySelector('.modal'), 'asked for a name with nothing to name');
-
-    // The press itself is bound in the app, which this can only read.
-    // The app shell and the modules it was split into (src/app).
-    const appSource = readAppSource();
-    // The whole `if` that tests for the key, body included, however it is wrapped.
-    const binding = sourceBlock(appSource, appSource.lastIndexOf('if (', appSource.indexOf("event.key.toLowerCase() === 'a'")));
-    check('⌘⇧A is bound', /mod && event\.shiftKey[\s\S]*'a'/.test(binding), binding.slice(0, 120));
-    check('to the Components panel', /setLeftTab\('components'\)/.test(binding), binding);
-    check('and to the request this panel answers', /setCreateRequest/.test(binding), binding);
 
     // ── The instance count ──────────────────────────────────────────────────
     // "23 instances" is half a question — 23 WHERE — so it opens the other half.

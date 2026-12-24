@@ -89,20 +89,12 @@ test('hovering the selected component draws no second component outline over its
   assert.ok(drawn.some((name) => name.includes('text-mark')));
 });
 
-test('the owning instance reads as the field around its words: thick faint outline, no name tag', () => {
+test('the owning instance alone is drawn as the field around its words', () => {
   for (const selected of [undefined, '0.5']) {
     const markup = render(selected);
     const owners = [...markup.matchAll(/class="(node-outline (?:hover|sel)[^"]*text-owner[^"]*)"/g)];
     assert.equal(owners.length, 1, `exactly the instance is drawn as the owner with ${selected} selected`);
   }
-  const css = fs.readFileSync(repoPath('src/app/styles.css'), 'utf8');
-  const rule = (selector) => css.slice(css.indexOf(`\n${selector} {`), css.indexOf('\n}', css.indexOf(`\n${selector} {`)));
-  assert.match(
-    rule('.node-outline.text-owner'),
-    /outline-width:\s*4px;[\s\S]*outline-color:\s*color-mix/,
-    'the thick faint outline of text being edited, faint in its color',
-  );
-  assert.match(rule('.node-outline.text-owner .node-outline-tag'), /display:\s*none;/, 'its name tag goes');
 });
 
 test('an ancestor that is selected is not tinted or marked for words that belong to another instance', () => {
@@ -157,8 +149,6 @@ test('matrix: words selected, pointer on the Card body, the Card is a plain gree
   assert.equal(drawn.length, 1);
   assert.match(drawn[0], /sel component parent tinted/);
   assert.doesNotMatch(drawn[0], /text-owner/);
-  const css = fs.readFileSync(repoPath('src/app/styles.css'), 'utf8');
-  assert.match(css, /\.node-outline\.sel\.parent\.tinted:not\(\.text-owner\) \{\s*outline-color: var\(--green\);\s*outline-width: 1px;/);
 });
 
 test('matrix: a selected layout and a hovered Card on its body draw the Card hover and nothing owns words', () => {

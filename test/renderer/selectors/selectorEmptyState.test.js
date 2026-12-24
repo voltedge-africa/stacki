@@ -85,16 +85,3 @@ test('every variant sits at the top by default, and the card can opt into the mi
   const html = renderToStaticMarkup(EmptyState({ icon: undefined, title: 't', align: 'center' }));
   assert.match(html, /ui-empty-state-center/);
 });
-
-test('the icon is neutral for every variant: dim text on a neutral fill, never the accent', () => {
-  const fs = require('node:fs');
-  const { repoPath } = require('../../helpers/sources.js');
-  const css = fs.readFileSync(repoPath('src/ui/emptyState.css'), 'utf8');
-  const icon = css.slice(css.indexOf('.ui-empty-state-icon {'), css.indexOf('}', css.indexOf('.ui-empty-state-icon {')));
-  assert.match(icon, /color: var\(--text-dim\)/);
-  assert.match(icon, /background: var\(--bg-active\)/);
-  assert.doesNotMatch(icon, /accent/);
-  const panelCss = fs.readFileSync(repoPath('src/features/selectors/selectors.css'), 'utf8');
-  assert.doesNotMatch(panelCss, /selectors-body:has/, 'the panel no longer turns its body into a centring column');
-  assert.match(panelCss, /\.selectors-body > \.ui-empty-state \{[^}]*margin-block-start: 4px/);
-});

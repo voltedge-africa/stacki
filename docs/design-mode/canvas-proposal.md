@@ -186,7 +186,7 @@ Measured today on the fixture: about 420 MB more during the session (one dev ser
 - **Tests:**
   - `test/electron/handlers/designMode/designSession.test.ts`: sandbox, fence, drafts and preflight.
   - `test/renderer/app/designMode/designModeSoak.test.js`: the real app, hidden window, 30 s step bounds.
-  - `test/renderer/app/designMode/designModeBoundary.test.ts`: the seam list.
+  - `test/renderer/app/designMode/designModeBoundary.test.ts`: the fence's channel list. The seam list in REMOVE.md is held by review only.
 - **The first version's code:** `git show fd07860d -- src/app/designMode electron/preload/designMode`.
 - **Never** run tests or the app against the owner's real project, run only one Electron at a time, and keep
   `npm run check:changed` green.

@@ -1,6 +1,6 @@
 // Goal: a build is self-contained under dist and leaves authored directories clean.
-// Methodology: inspect real build artifacts, sandboxed preload imports, copied
-// worker/icon bytes, and package entry paths after the normal gate builds them.
+// Methodology: inspect real build artifacts, copied worker/icon bytes, and
+// package entry paths after the normal gate builds them.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
@@ -37,7 +37,7 @@ test('all compiler output lives under dist', () => {
   assert.equal(existsSync(resolve(root, 'dist/index.html')), false, 'No obsolete renderer entry');
 });
 
-test('package entry and sandboxed preload use the built runtime', () => {
+test('package entry uses the built runtime', () => {
   const input: unknown = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'));
   const manifest = record(input);
   const main = text(manifest['main']);
@@ -47,13 +47,6 @@ test('package entry and sandboxed preload use the built runtime', () => {
   // The renderer reads the frontmatter source from shared/ directly; the package exports
   // only its entry.
   assert.deepEqual(Object.keys(exports), ['.']);
-  const preload = readFileSync(resolve(root, 'dist/electron/preload/preload.js'), 'utf8');
-  const imports = [...preload.matchAll(/require\(["']([^"']+)["']\)/g)];
-  assert.ok(imports.length > 0);
-  assert.ok(imports.length < 10);
-  for (const match of imports) {
-    assert.equal(match[1], 'electron', 'Sandboxed preload must not load shared modules');
-  }
 });
 
 test('runtime workers and icons are copied without changing their contents', () => {

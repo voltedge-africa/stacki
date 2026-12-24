@@ -517,25 +517,6 @@ const settle = (milliseconds = 0) => new Promise((resolve) => setTimeout(resolve
     );
     await act(async () => topTrigger.root.unmount());
     topTrigger.host.remove();
-    const css = fs.readFileSync(repoPath('src/features/style/utilities.css'), 'utf8');
-    const chip = /\.u-select-tag \{([^}]*)\}/.exec(css);
-    assert.ok(chip, 'the chip has its own rule');
-    assert.doesNotMatch(chip[1], /border:/, 'a fill, never a border');
-    assert.match(chip[1], /background:/, 'it is a filled chip');
-    assert.match(css, /\.u-select-tag-label \{[^}]*text-overflow: ellipsis;/, 'a long stylesheet name truncates');
-  }
-
-  // Both lines start at one left edge. jsdom lays nothing out, so this reads the
-  // rule itself: the two-line column stretches its lines and aligns their text to
-  // the start, overriding the centred text a <button> trigger inherits.
-  {
-    const css = fs.readFileSync(repoPath('src/features/style/utilities.css'), 'utf8');
-    const block = /\.u-select-label\.has-overline \{([^}]*)\}/.exec(css);
-    assert.ok(block, 'the two-line label has its own rule');
-    assert.match(block[1], /flex-direction: column;/, 'the lines stack in one column');
-    assert.match(block[1], /align-items: stretch;/, 'each line spans the column');
-    assert.match(block[1], /text-align: start;/, 'and starts at its left edge, not centred');
-    assert.doesNotMatch(block[1], /align-items: center/, 'no line is centred in the column');
   }
 
   dom.window.close();

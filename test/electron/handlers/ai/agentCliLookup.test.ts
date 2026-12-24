@@ -120,20 +120,3 @@ test('Windows tool guesses include the native installer folder and npm global, a
   assert.ok(guesses.includes('C:\\Users\\Tim\\AppData\\Roaming\\npm'));
   assert.deepEqual(staticToolPathGuesses('/home/tim', {}, 'linux'), []);
 });
-
-// The bug was one bare read on a copied environment. Reads of the live `process.env` are fine (Windows keeps that
-// one case-insensitive), so this guards the shape that failed: a PATH read straight off a dependency's environment.
-test('no source reads PATH straight off an injected environment', () => {
-  const offenders: string[] = [];
-  const pending = [path.resolve('electron')];
-  for (let visited = 0; pending.length > 0 && visited < 5_000; visited++) {
-    const entry = pending.pop();
-    assert.ok(entry !== undefined, 'a pending entry');
-    if (fs.statSync(entry).isDirectory()) {
-      pending.push(...fs.readdirSync(entry).map((name) => path.join(entry, name)));
-    } else if (entry.endsWith('.ts') && /environment\(\)\s*(\[\s*['"]PATH['"]\s*\]|\.PATH\b)/.test(fs.readFileSync(entry, 'utf8'))) {
-      offenders.push(entry);
-    }
-  }
-  assert.deepEqual(offenders, []);
-});

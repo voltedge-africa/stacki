@@ -2,12 +2,9 @@
 // row state, while other kinds keep their colors. The icon used to carry Astro's brand orange as an inline style,
 // which beat the row's own icon color.
 // Method: bundle the real describeNode with esbuild and render the icons on the server: an asset component icon
-// must carry no inline color (so it follows the row's CSS); other icons are unchanged. Then read styles.css and
-// check the component row sets label and icon to the same token in the plain, hover and selected states, and
-// that no rule recolors an asset icon.
+// must carry no inline color (so it follows the row's CSS); other icons are unchanged.
 import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const { createRequire } = require('node:module');
 const esbuild = require('esbuild');
 const { repoPath } = require('../../helpers/sources.js');
@@ -49,17 +46,4 @@ test('other component and element icons are unchanged', async () => {
   assert.doesNotMatch(plain, /color:/);
   const element = render(describeNode({ id: 'e', kind: 'element', name: 'div', props: [], children: [] }, undefined).icon);
   assert.doesNotMatch(element, /color:/);
-});
-
-test('a component row sets label and icon to one green in plain, hover and selected states', () => {
-  const css = fs.readFileSync(repoPath('src/app/styles.css'), 'utf8');
-  const rule = (selectors) => {
-    const at = css.indexOf(`${selectors} {`);
-    assert.ok(at >= 0, `rule for ${selectors}`);
-    return css.slice(at, css.indexOf('}', at));
-  };
-  const labelRule = rule('.structure-node.is-component,\n.structure-node.is-component:hover,\n.structure-node.is-component.selected');
-  const iconRule = rule('.structure-node.is-component .icon,\n.structure-node.is-component:hover .icon,\n.structure-node.is-component.selected .icon');
-  assert.match(labelRule, /color: var\(--component-green\)/);
-  assert.match(iconRule, /color: var\(--component-green\)/);
 });

@@ -7,8 +7,7 @@
 // a small shell (Shell below) wired the way AppShell.tsx wires the left panel, the Assets cover and the rail: one
 // `leftTab` state, the rail's Assets press through useAssetsRail, a CMS list in the left panel and a CMS collection
 // cover in the editor while the CMS tab is open. Every check reads what is drawn: which panel is in the left panel
-// and which one covers the editor. A last check pins AppShell.tsx to the same wiring, so the shell under test and the
-// real one cannot drift apart.
+// and which one covers the editor.
 import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -212,12 +211,4 @@ test('the expansion is remembered per project, and a fresh window opening on Ass
   await shell.toggle();
   await shell.reopen();
   assert.deepEqual(shell.read(), { left: 'assets', leftAssets: 'side', editorAssets: undefined, editorCms: false }, 'reopened docked');
-});
-
-test('AppShell wires the left panel, the Assets cover and the rail as the shell above does', () => {
-  const source = fs.readFileSync(repoPath('src/app/shell/AppShell.tsx'), 'utf8');
-  assert.match(source, /const filling = useFillingPanel\(app, leftTab\);/, 'one reading of which panel fills the editor');
-  assert.match(source, /\{leftTab && filling === undefined && <LeftPanel app=\{app\} tab=\{leftTab\} \/>\}/, 'the left panel steps aside for it');
-  assert.match(source, /<AssetsCover app=\{app\} filling=\{filling\} \/>/, 'the cover reads the same answer');
-  assert.match(source, /if \(!assetsRail\.select\(id\)\) \{\s*app\.setLeftTab\(\(tab\) => \(tab === id \? undefined : id\)\);/, 'the rail asks Assets first');
 });

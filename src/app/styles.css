@@ -37,7 +37,7 @@
   --titlebar-control-height: 1.5rem;
   /* A hovered accent button: the accent a step brighter, never a grey. */
   --accent-hover: color-mix(in srgb, var(--accent), #fff 14%);
-  /* A pressed accent button: the accent a step darker. Hover and pressed stay in the blue family (test/renderer/app/accentButtonStates.test.js).
+  /* A pressed accent button: the accent a step darker. Hover and pressed stay in the blue family (held by review).
      A disabled accent button is the same blue dimmed by the global button:disabled opacity, never a grey fill. */
   --accent-pressed: color-mix(in srgb, var(--accent), #000 16%);
   --accent-soft: rgba(0, 153, 255, 0.16);
@@ -6440,7 +6440,7 @@ body > .embed-editor_provenance {
      rail could never rest at its left edge, and Chromium re-snapped it there on
      every layout change (a retaken thumbnail, a resize) — the row slid over on
      its own. The user's position is kept exactly where they leave it.
-     Pinned by test/renderer/welcome/recentRail.test.js. */
+     Held by review. */
   /* The shared ::-webkit-scrollbar styling below, recolored for the light
      backdrop. `scrollbar-width` must stay unset: setting it switches Chromium
      back to its native grey bar and ignores every ::-webkit-scrollbar rule. */

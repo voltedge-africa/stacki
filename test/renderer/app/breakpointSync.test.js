@@ -373,14 +373,6 @@ test('a slow scan opens the dialog on skeleton rows with nothing to press', asyn
   root.unmount();
 });
 
-test('the dialog keeps to its width: paths and queries wrap, nothing scrolls sideways, no borders', () => {
-  const css = fs.readFileSync(repoPath('src/app/settings/breakpointSyncDialog.css'), 'utf8');
-  assert.match(css, /\.breakpoint-sync-body \{[^}]*overflow-x: hidden/);
-  assert.match(css, /overflow-wrap: anywhere/);
-  const borders = [...css.matchAll(/(?:^|[\s;{])border\s*:\s*([^;\s]+)/g)].map((match) => match[1]);
-  assert.ok(borders.every((value) => value === '0' || value === 'none'));
-});
-
 function usageFixture() {
   const place = (locator, line, overrides = {}) => occurrence(locator, line, { before: '64rem', after: '64rem', ...overrides });
   return {

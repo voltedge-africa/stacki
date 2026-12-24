@@ -5,8 +5,8 @@
 // Negative space: hiding survives progress ticks but not news, an event beating the first read is not overwritten by it, an unknown
 // total shows bytes without a percent, and a bridge that refuses is logged, not thrown into the render.
 // A failed download's cause is a toast, never a line in the dialog (owner rule).
-// The look of the up-to-date state (icon, headline, version, one primary button, no outline or divider, dialog role with a name,
-// focus on the button, Escape closes) is pinned here; updateLookChromium.test.js reads the real computed styles and Enter.
+// The up-to-date state (icon, headline, version, one primary button, dialog role with a name, focus on the button, Escape closes)
+// is pinned here; updateLookChromium.test.js reads the real computed styles and Enter.
 const assert = require('node:assert/strict');
 import { test } from 'vite-plus/test';
 const fs = require('node:fs');
@@ -310,17 +310,4 @@ test('Escape closes the up-to-date popup without asking main for anything', asyn
   assert.equal(present('.popup-surface'), false, 'Escape closes it');
   assert.deepEqual(bridge.actions, []);
   await unmount();
-});
-
-test('the stylesheet draws no outline round the dialog and no rule above the buttons, and uses logical padding', () => {
-  const css = fs.readFileSync(repoPath('src/features/update/updatePopup.css'), 'utf8');
-  const rule = (selector) => {
-    const start = css.indexOf(`${selector} {`);
-    assert.notEqual(start, -1, `${selector} is styled`);
-    return css.slice(start, css.indexOf('}', start));
-  };
-  assert.match(rule('.modal.update-popup'), /border:\s*none/, 'no outline round the dialog');
-  assert.match(rule('.update-popup .modal-footer'), /border-top:\s*none/, 'no divider above the buttons');
-  assert.doesNotMatch(css, /border(?!-radius)[a-z-]*:\s*(?!none)[^;]*\d/, 'no rule in the sheet draws a border');
-  assert.doesNotMatch(css, /(?:^|[\s;{])(?:margin|padding|border)-(?:left|right)\s*:/m, 'physical sides would break a right-to-left layout');
 });

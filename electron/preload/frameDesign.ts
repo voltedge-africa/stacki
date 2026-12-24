@@ -206,7 +206,7 @@ function forwardShortcut(event: KeyboardEvent): void {
     return;
   }
   // The app command range (shared/properties/appShortcuts.ts APP_RESERVED_SHORTCUTS,
-  // held to this list by test/shared/properties/appShortcuts.test.ts): an app's
+  // review holds this digit list to it): an app's
   // command runs from the canvas too, in the editor and the live preview alike.
   // The preload imports nothing, so the range is written out here.
   const commandDigit = /^Digit([1-9])$/.exec(event.code)?.[1];
@@ -292,8 +292,8 @@ function forwardShortcut(event: KeyboardEvent): void {
   const isClassJump = mod && !event.altKey && !event.shiftKey && event.key === 'Enter';
   // ⌘L adds the selected element's code to the AI chat (src/lib/shortcutLabel.ts), from a selection made here.
   const isAddToChat = mod && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'l';
-  // The rail's panel chords, Option and a letter (src/app/railShortcuts.ts RAIL_SHORTCUTS, held to this list by
-  // test/renderer/app/railSettings.test.js; the preload imports nothing). A field, handled above, keeps them to type.
+  // The rail's panel chords, Option and a letter (src/app/railShortcuts.ts RAIL_SHORTCUTS, review holds this list to it,
+  // since the preload imports nothing). A field, handled above, keeps them to type.
   const panelCodes = 'KeyE KeyP KeyN KeyK KeyD KeyV KeyG KeyC KeyB KeyO KeyF KeyS KeyU KeyZ KeyA KeyR KeyM KeyI KeyQ KeyT KeyX KeyY KeyL KeyH KeyJ';
   if (event.altKey && !mod && !event.shiftKey && panelCodes.split(' ').includes(event.code)) {
     event.preventDefault();

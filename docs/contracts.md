@@ -611,10 +611,9 @@ typing there can change structure, so they always reparse.
 The canvas is the project's own dev server in an iframe. Its source markers
 exist only in memory: the generated preview config's Vite plugin hands Astro
 `electron/previewServer/previewMarkers.ts`'s marked copy of each `.astro` file under `src`,
-and that module reads and returns strings — it writes nothing, and no app
-module imports it (`test/electron/previewServer/previewBridge.test.ts` holds both, and runs
-the real generated plugin over a project whose bytes it compares before and
-after). The generated config itself lives in `node_modules/.avb`.
+and that module reads and returns strings — it writes nothing
+(`test/electron/previewServer/previewBridge.test.ts` runs the real generated plugin over a
+project whose bytes it compares before and after), and no app module imports it (review only). The generated config itself lives in `node_modules/.avb`.
 
 Style queries (`avb:query`) read computed properties from the rendered element.
 A plain text node uses the parent of its live marker run for computed properties
@@ -752,9 +751,11 @@ JSON line per outcome, backpressure, save-guard conflict and leaked lock, with
 a running count, the intent id and a 16-hex-character path hash — never a path
 or source bytes.
 
-Proofs: `test/electron/documents/singleWriter.test.ts` inventories every file-writing
-call in `electron/` against a reasoned allowlist and pins one owner each for
-the write primitives, the disk and the host; `test/electron/documents/` runs the write
+That every file-writing call in `electron/` has a reason to exist, and that the write
+primitives, the disk and the host each have one owner, is held by review only: no check
+inventories the calls.
+
+Proofs: `test/electron/documents/` runs the write
 protocol on real filesystems and processes (modes, ownership, flush order,
 symlinks, continuous readers, cooperating writers, crashes between replace and
 verify, NTFS replacement semantics and case-insensitive names where a Windows
@@ -3554,7 +3555,7 @@ pixels within `SCREENSHOT_RECT_PX_MAX`) photographs that rect of the sender's ow
 `webContents.capturePage` and answers `Result<{ mimeType: 'image/png' | 'image/jpeg', data, width, height }>`:
 scaled to `SCREENSHOT_EDGE_PX_MAX` (1600) on the longer side, PNG when its base64 is within 1.5 million
 characters, else JPEG at 90, 75, 60, 45; a failed, empty or too detailed capture is `invalid`.
-**Privacy.** Capturing and drafting write nothing to disk and the bytes are never logged: a NativeImage in main's
+**Privacy.** Capturing and drafting write nothing to disk (held by review only) and the bytes are never logged: a NativeImage in main's
 memory, the invoke reply, the draft's in-memory attachment (browser-stored drafts keep no attachments), then the
 `ai:prompt` payload and the ACP `image` block (base64 `data`) on the adapter's stdin. No temporary file carries it
 to the agent, so there is none to sweep; only a sent image is kept (**Sent images** below): the Claude adapter passes the block to the CLI as a base64 `source` (read in the installed 0.105.0 adapter); the Codex adapter
@@ -3617,7 +3618,8 @@ the image's own aspect (`lightboxSize`). After a screenshot or added frames the 
 Selection (`frameSelection.ts`): Enter or "Use this frame" toggles, shift-click adds the range from the last frame
 toggled, "Pick evenly" takes every 2nd, 3rd, 5th or 10th or clears; never more than the draft's free attachment
 slots. Proofs: `test/electron/handlers/ai/screenRecorder.test.ts`, `test/electron/handlers/ai/screenRecordingElectron.test.js`
-(a hidden window, a synthetic animated page, three region sizes for about 2 s each, no file writes, a small region
+(macOS only: a hidden window, a synthetic animated page, three region sizes for about 2 s each, no file writes while
+recording, a small region
 at 10 fps or more), `test/renderer/ai/screenRecording.test.js`, `test/shared/ipc/screenshotContract.test.ts`.
 
 Proofs: `test/shared/properties/ai/acpWire.test.ts` (recorded adapter lines, each bad shape, bounds,

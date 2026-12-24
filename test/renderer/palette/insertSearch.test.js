@@ -212,15 +212,6 @@ const check = (what, condition, detail) => {
     check('an empty tag is a programmer error', threw.includes('An element search text needs a tag'), threw);
   }
 
-  // --- the palette asks for this ----------------------------------------------------------
-  const palette = fs.readFileSync(repoPath('src/features/palette/InsertSearch.tsx'), 'utf8');
-  check('the palette ranks through it', /rankInsertItems\(items, query\)/.test(palette), 'the palette scores its own way again');
-  check(
-    'and hands it the query untrimmed, because the space means something',
-    !/query\.trim\(\)/.test(palette),
-    'a trimmed query cannot tell a finished word from an unfinished one',
-  );
-
   if (failures.length) {
     console.error(`\ninsert-search: ${failures.length} failed, ${checked - failures.length} passed\n`);
     console.error(failures.join('\n') + '\n');

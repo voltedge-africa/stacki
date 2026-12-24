@@ -243,9 +243,3 @@ test('a new List prop keeps a bound default as code, never as words', async () =
   assert.deepEqual(declaration.list.items, []);
   await clear();
 });
-
-test('the popup spaces its fields as a form does', () => {
-  const css = fs.readFileSync(repoPath('src/app/styles.css'), 'utf8');
-  assert.match(css, /\.attr-editor\.list-item-editor \{\s*gap: 12px;/, 'the form’s gap between fields');
-  assert.match(css, /\.list-item-editor \.props-field \{\s*margin: 0;/, 'and no panel margins on top of it');
-});

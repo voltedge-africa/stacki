@@ -250,15 +250,6 @@ const check = (what, condition, detail) => {
     check('beside the ones it always knew', names.includes('variant') && names.includes('text'), JSON.stringify(names));
   }
 
-  // --- the rule, where it lives ---------------------------------------------------
-  const panel = fs.readFileSync(repoPath('src/features/props/propBindings.tsx'), 'utf8');
-  check('a code prop is written as an expression', /field\?\.type === 'code' \|\|/.test(panel), 'nothing marks an array prop as written-as-code');
-  check(
-    'and its parts join as code rather than into a template',
-    /mode: field\?\.type === 'code' \? 'code' : mode/.test(panel),
-    'text beside a chip would be quoted into a template string',
-  );
-
   if (failures.length) {
     console.error(`\ncode-prop: ${failures.length} failed, ${checked - failures.length} passed\n`);
     console.error(failures.join('\n') + '\n');

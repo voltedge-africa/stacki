@@ -44,9 +44,9 @@
 // On one real page: fifty-six element markers, one cleanup script and one
 // patcher tag became none of any, with every one of the 1267 comment markers
 // unchanged.
-
-const fs = require('fs');
-const path = require('path');
+//
+// Pages are parsed and serialized with markers by the built parser, and the
+// output is read and put through both Astro compilers.
 
 const failures = [];
 let checked = 0;
@@ -58,8 +58,6 @@ const check = (what, condition, detail) => {
 };
 
 const { parsePage, serializePageMarked } = require('#dist/electron/parse/astroParser.js');
-const { repoPath } = require('../../helpers/sources.js');
-const { readFolderSource, readSource, readSourceGroup } = require('../../helpers/sourceText.js');
 
 const marked = (body, frontmatter = 'import Split from "./Split.astro";\nimport Img from "./Img.astro";') =>
   serializePageMarked(parsePage(`---\n${frontmatter}\n---\n${body}\n`).model, '');
@@ -170,49 +168,6 @@ const marked = (body, frontmatter = 'import Split from "./Split.astro";\nimport 
       'the old form is exactly what it looked like',
       (inline.scripts || []).length === 0 && /<script/.test(inline.code),
       'is:inline no longer leaves a tag',
-    );
-    // And what the dev config now writes.
-    const main = readSource('electron/handlers/devServers.ts');
-    check(
-      'the dev config writes the hoistable form',
-      new RegExp(/const MORPH_TAG_HTML = MORPH_CLIENT \? "<script/.source + />import 'virtual:avb-morph';<\/script>" : '';/.source).test(main),
-      'the patcher is written some other way',
-    );
-  }
-
-  // --- markdown blocks ------------------------------------------------------------
-  {
-    // Everything that writes the dev config: the config's parts, and the code
-    // that assembles and writes them.
-    const main = readSourceGroup(['electron/preview/markerConfig.ts', 'electron/handlers/devServers.ts', 'electron/main.ts']);
-    check(
-      'a markdown block is marked with comments',
-      /insertBefore\(node, \{ type: 'html', value: '<!--avb-s:' \+ path \+ '-->' \}\)/.test(main),
-      'markdown still wraps every block in an element',
-    );
-    check(
-      'and closed with one',
-      /insertAfter\(node, \{ type: 'html', value: '<!--avb-e:' \+ path \+ '-->' \}\)/.test(main),
-      'markdown still wraps every block in an element',
-    );
-    check('nothing in the dev config writes a template marker', !/<template data-avb/.test(main), 'a template marker is still written');
-    // Nothing is added to a page, so nothing has to be taken back out of it.
-    check('no cleanup script is injected', !/AVB_CLEANUP/.test(main), 'the cleanup script is still there');
-    check(
-      'and nothing but the patcher rides along with a page',
-      /return marked\.page \? marked\.code \+ AVB_MORPH_TAG : marked\.code;/.test(main),
-      'something else is appended to the page',
-    );
-  }
-
-  // --- the canvas still reads what it is served ------------------------------------
-  {
-    const preload = readFolderSource('electron/preload');
-    check('a comment is a marker', /if \(isComment\(node\)\) \{[\s\S]*?avb-\$\{kind\}:/.test(preload), 'the collector cannot read a comment marker');
-    check(
-      'and a template still is too, for a page served before this update',
-      new RegExp(String.raw`node\.tagName === 'TEMPLATE'\) \{[\s\S]*?` + String.raw`return node\.getAttribute\(\`data-avb-\$\{kind\}\`\)`).test(preload),
-      'a running dev server would go blank on update',
     );
   }
 

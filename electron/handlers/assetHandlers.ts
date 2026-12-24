@@ -144,7 +144,7 @@ function registerAssetsMoveHandlers({
     }
     // Under src/ only media is an asset; everything else there is code (pages,
     // components, stylesheets) that only the document actors write, so a raw
-    // byte copy must never reach it (test/electron/documents/singleWriter.test.ts).
+    // byte copy must never reach it (test/electron/handlers/assetReplace.test.js).
     const refusal = assetWriteRefusal(toPosix(path.relative(path.resolve(projectPath), target)));
     if (refusal !== undefined) {
       return { ok: false as const, message: refusal.message, messageRef: refusal.messageRef };

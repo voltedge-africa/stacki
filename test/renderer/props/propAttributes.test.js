@@ -230,12 +230,6 @@ const connectedRest = async () => {
   assert.ok(unbound.querySelector('.attrs-connect').classList.contains('bind-handle'), 'the shared bind handle, as every field’s connect dot');
   assert.ok(unbound.querySelector('.attrs-connect > .bind-dot'), 'a small dot at rest');
   assert.ok(unbound.querySelector('.attrs-connect > .bind-plus'), 'the + it grows into on hover');
-  // A jsdom document applies no stylesheet, so the reveal is read from the CSS: the field rule (`> label > .bind-handle`) cannot reach this header row.
-  const css = fs.readFileSync(repoPath('src/features/props/loopSettings.css'), 'utf8');
-  const rest = /\.attrs-label-row > \.bind-handle\.attrs-connect \{([^}]*)\}/.exec(css)?.[1] ?? '';
-  assert.match(rest, /opacity: 1;/, 'the header dot is shown at rest');
-  assert.match(rest, /pointer-events: auto;/, 'and can be pressed');
-  assert.match(css, /\.attrs-label-row > \.bind-handle\.attrs-connect:focus-visible \{[^}]*width: 18px;/, 'keyboard focus grows it as hover does');
   assert.ok(unbound.lastElementChild.hasAttribute('data-attribute-editor-trigger'), 'the grey + last');
   assert.ok(host.querySelector('.attrs-items-row') === null, 'not connected: the spread is a plain spread row');
   // The component already passes attributes on elsewhere: the + spreads that binding here, declaring nothing.

@@ -5,9 +5,8 @@
 // Why a registry beside the parsers: the app's parsers (`validateMetadata`) are the final judge of a file, but
 // most of them are open-world, so they silently ignore a key they do not know. An agent that sets
 // `visibel: false` would get a file the parser accepts and the app ignores. The registry closes that gap: the CLI
-// refuses a key that is not listed here, then asks the real parser to accept the finished file. A coverage test
-// (test/shared/properties/cli/stackiSchemaCoverage.test.ts) reads each parser's source and fails when the parser
-// reads a key that this registry does not list, so adding a setting to the app without CLI coverage breaks the build.
+// refuses a key that is not listed here, then asks the real parser to accept the finished file. No check finds a key
+// that a parser reads and this registry does not list, so review holds that a new setting reaches the registry.
 import { assert } from '../../core/assert';
 import { toArray, toRecord } from '../../core/record';
 
@@ -73,7 +72,7 @@ export interface FileSchema {
   readonly serialize?: (document: Record<string, unknown>) => string;
   /** The domain commands that edit this file with its cross-file rules. */
   readonly commands: readonly string[];
-  /** Source files whose reads of keys the coverage test checks against `fields`. */
+  /** Source files that read this document's keys, for a reviewer to compare against `fields`. */
   readonly parserSources: readonly string[];
   /** Keys the parsers read that are not settings (a legacy key, an internal marker), each with the reason. */
   readonly parserKeyExceptions?: Readonly<Record<string, string>>;

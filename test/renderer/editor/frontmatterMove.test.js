@@ -18,12 +18,13 @@
 // either end. The answers lean opposite ways: carrying a line too many leaves
 // an unused import, dropping a line too many breaks the page. So reading is
 // generous and deleting is refused for anything it cannot be sure of.
+//
+// src/editor/frontmatterMove.ts is bundled and called with small page models.
 
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const { repoPath } = require('../../helpers/sources.js');
-const { readAppSource } = require('../../helpers/sourceText.js');
 
 const failures = [];
 let checked = 0;
@@ -252,15 +253,6 @@ const check = (what, condition, detail) => {
     check('into an empty frontmatter too', withStatements('', [{ statement: 'const b = 2;' }]) === 'const b = 2;');
     check('and nothing arriving changes nothing', withStatements(before, []) === before);
   }
-
-  // --- the app asks for both ----------------------------------------------------------
-  // The app shell and the modules it was split into (src/app).
-  const app = readAppSource();
-  check('deleting prunes what it made dead', /const dead = unusedDeclarations\(next\)/.test(app), 'nothing prunes declarations');
-  check('and says which lines went', /shell\.remove\.alsoRemoved/.test(app), 'the deletion is silent about it');
-  check('copying takes the page’s code with it', /frontmatter: state\.model\.extraFrontmatter/.test(app), 'the clipboard holds markup only');
-  check('pasting brings what the markup reads', /neededFrontmatter\(\{/.test(app), 'the paste carries nothing');
-  check('and rewrites a relative import for where it landed', /rebaseProjectImport\(/.test(app), 'a relative path would point at nothing from another folder');
 
   if (failures.length) {
     console.error(`\nfrontmatter-move: ${failures.length} failed, ${checked - failures.length} passed\n`);

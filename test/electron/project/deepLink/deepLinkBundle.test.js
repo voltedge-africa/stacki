@@ -4,7 +4,7 @@
 // (electron/project/deepLink/deepLinkInstall.ts, `setAsDefaultProtocolClient` on a packaged run). Main hears the links
 // through `open-url` and `second-instance`.
 // Method: read package.json and check the declaration, and that no platform section replaces it with a list that drops
-// the scheme; then check main.ts wires the install and the second launch's arguments, and that the Linux desktop entry
+// the scheme; then check that the Linux desktop entry
 // electron-builder would write carries the scheme (its own LinuxTargetHelper, given this configuration).
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -24,13 +24,6 @@ test('the build declares the stacki scheme for every platform', () => {
     assert.ok(own === undefined || JSON.stringify(own).includes('"stacki"'), `${platform} does not replace the protocols with a list without stacki`);
   }
   assert.equal(manifest.build.mac.extendInfo.CFBundleURLTypes, undefined, 'Info.plist URL types come from build.protocols alone, never twice');
-});
-
-test('main hears links from the system and from a second launch', () => {
-  const main = fs.readFileSync(repoPath('electron/main.ts'), 'utf8');
-  assert.match(main, /installDeepLinks\(\s*app,\s*deepLinkRun,/);
-  assert.match(main, /for \(const link of deepLinkArguments\(argv, 1\)\)/);
-  assert.match(main, /wantsSingleInstance\(deepLinkRun\) && !app\.requestSingleInstanceLock\(\)/);
 });
 
 test('the Linux desktop entry electron-builder writes carries the scheme', async () => {

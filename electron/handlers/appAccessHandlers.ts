@@ -160,7 +160,7 @@ async function connect(
  * whole: staged beside it under the write protocol's temporary name, so the
  * project watcher ignores the staging file, then renamed into place. Text never
  * comes here: it goes through the document actors. The actor disk's own
- * primitives stay its own (singleWriter.test.ts), and they also refuse a file
+ * primitives stay its own (held by review), and they also refuse a file
  * that does not exist yet, which an app's new image is.
  */
 function writeAppBinary(absolute: string, bytes: Uint8Array): void {

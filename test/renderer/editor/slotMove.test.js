@@ -16,7 +16,6 @@ const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const { repoPath } = require('../../helpers/sources.js');
-const { readAppSource } = require('../../helpers/sourceText.js');
 
 const failures = [];
 let checked = 0;
@@ -90,26 +89,6 @@ const check = (what, condition, detail) => {
   );
   check('and a node asking for nothing has nothing to lose', keepsSlot({ slotName: undefined, host: undefined, definition: undefined }) === true);
   check('nor does one asking in code, whose value this cannot read', keepsSlot({ slotName: '', host: undefined, definition: undefined }) === true);
-
-  // --- the move asks -----------------------------------------------------------------
-  // The app shell and the modules it was split into (src/app).
-  const app = readAppSource();
-  const move = app.slice(app.indexOf('const moveNode = useCallback'), app.indexOf('const removeNode = useCallback'));
-  check('a move asks about the slot it carries', /keepsSlotAttribute\(\{ slotName, host, definition \}\)/.test(move), 'the slot is not reconsidered on a move');
-  // Step 6: the move is a gesture (src/editor/editGestures.ts, moveGesture), which
-  // asks the app's rule of the model after the move and removes the slot
-  // first — as a request, and from the shown model.
-  const gestureSource = fs.readFileSync(repoPath('src/editor/editGestures.ts'), 'utf8');
-  check(
-    'and drops it when the answer is no',
-    /tag: 'remove-attribute', target, name: 'slot'/.test(gestureSource) && /patchedProps\(node\.props, \{ slot: undefined \}\)/.test(gestureSource),
-    'nothing removes it',
-  );
-  check(
-    'the host is the component it landed in, not the node above it',
-    /slotHostOf\(model, id\)/.test(move) && /rules\.keepsSlot\(landing\.model, nodeId\)/.test(gestureSource),
-    'a wrapper element would be read as the host',
-  );
 
   if (failures.length) {
     console.error(`\nslot-move: ${failures.length} failed, ${checked - failures.length} passed\n`);

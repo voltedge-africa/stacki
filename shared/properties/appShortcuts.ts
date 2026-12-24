@@ -7,7 +7,8 @@
 //   the manifest, or `stacki.shortcuts.claim`): any key below, at most
 //   APP_SHORTCUT_LIMITS.claimsMax per app.
 // - The reserved range for app commands (APP_RESERVED_SHORTCUTS), which no Stacki
-//   shortcut uses (test/shared/properties/appShortcuts.test.ts holds that): ⌘⌥⇧ on
+//   shortcut uses (review holds that; test/shared/properties/appShortcuts.test.ts checks
+//   only the forwarded keys and browser and OS shortcuts): ⌘⌥⇧ on
 //   macOS, Ctrl+Alt+Shift elsewhere, with a digit 1 to 9. These work wherever
 //   focus is, while the app is installed and the role allows it.
 //

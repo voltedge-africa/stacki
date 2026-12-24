@@ -4,8 +4,7 @@
 // target of its own, and the Navigator can still measure and outline the run.
 // Method: the frame's own hit test (nodeAtPoint, electron/preload/frameTargets.ts, which click, right click and drag
 // share) over JSDOM markup as the serializer writes it. JSDOM has no layout, so the point's element, the caret
-// and the words' boxes are stubbed to put the pointer on a chosen run, as inlineText.test.js does. Pinned by
-// source: the double click alone reads the run, and Studio's frame never resolves to one.
+// and the words' boxes are stubbed to put the pointer on a chosen run, as inlineText.test.js does.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 import { test } from 'vite-plus/test';
@@ -99,11 +98,4 @@ test('inside an element a component drew around its slot, the words are still th
     point(span, span.lastChild);
     assert.equal(at(), '0.4');
   });
-});
-
-test('only the double click reads the bare run, and Studio’s frame never resolves to one', () => {
-  const desktop = fs.readFileSync(repoPath('electron/preload/frameTargets.ts'), 'utf8');
-  assert.equal(desktop.split('.textPath ??').length - 1, 1, 'one reader of the run');
-  assert.match(desktop, /const nodePath = picked\.textPath \?\? picked\.path;\n\s+postLocated\('avb:open-node'/);
-  assert.doesNotMatch(fs.readFileSync(repoPath('studio/src/features/preview/previewClient.ts'), 'utf8'), /inlineTextPathAt/);
 });

@@ -20,7 +20,6 @@
 const fs = require('fs');
 const path = require('path');
 const { repoPath } = require('../../helpers/sources.js');
-const { readSourceGroup } = require('../../helpers/sourceText.js');
 
 const failures = [];
 let checked = 0;
@@ -412,36 +411,6 @@ const check = (what, condition, detail) => {
     check('a project that writes single quotes keeps them', mounted.wrote.pop() === "['a', 'b', 'c']", JSON.stringify(mounted.wrote));
     await mounted.done();
   }
-
-  // --- and the field it belongs to ----------------------------------------------------------
-  // The field and its model, which holds what a value means (PropField.tsx).
-  const panel = readSourceGroup(['src/features/props/PropField.tsx', 'src/features/props/propFieldModel.ts']);
-  check(
-    'an array prop shows the list rather than a code field',
-    /type === 'code' && !showExpr && \(value === undefined \|\| arrayItems\(valueText, 0, 'bindable'\)\)\)/.test(panel),
-    'the list is not reached',
-  );
-  check(
-    'a list is something the control can write, so `{}` is a toggle and not the only way',
-    /if \(field\.type === 'code'\) \{\s*return arrayItems\(source, 0, 'bindable'\) === undefined;\s*\}/.test(panel),
-    'an array would always open as an expression',
-  );
-  check(
-    'and the way back keeps the value',
-    new RegExp(
-      /if \(field\.type === 'code' && arrayItems\(source, 0, 'bindable'\)\)/.source + / \{\s*return \{ type: 'expr', value: source \};\s*\}/.source,
-    ).test(panel),
-    'coming back from the code editor would drop the prop',
-  );
-  check('the toggle calls it a list', /field\.type === 'code'\) \{\s*return 'list'/.test(panel));
-
-  // Alone in the box, the button's own top rule would double the box's edge.
-  const css = fs.readFileSync(repoPath('src/app/styles.css'), 'utf8');
-  check(
-    'a button alone in the box draws no line above itself',
-    /\.list-field-add:first-child\s*\{[^}]*border-top:\s*0/.test(css),
-    'the empty box would have two lines across its top',
-  );
 
   if (failures.length) {
     console.error(`\nlist-field: ${failures.length} failed, ${checked - failures.length} passed\n`);

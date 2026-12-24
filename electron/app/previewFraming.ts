@@ -64,7 +64,7 @@ export const loopbackFramingRule: ResponseHeaderRule = ({ url, resourceType, hea
 
 // Electron keeps ONE onHeadersReceived listener per session: registering a second silently replaces the first. So every rule
 // that changes response headers is added here and one listener runs them all, in the order added; nothing else in the app
-// may call `webRequest.onHeadersReceived` (test/electron/app/previewFraming.test.js reads the source for it).
+// may call `webRequest.onHeadersReceived` (held by review).
 const rules: ResponseHeaderRule[] = [loopbackFramingRule];
 const installed = new WeakSet<object>();
 

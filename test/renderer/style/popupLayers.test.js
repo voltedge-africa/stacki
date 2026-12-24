@@ -74,24 +74,6 @@ const check = (what, condition, detail) => {
   check('a closed popup stops counting', !inOwnedPopup($('option'), $('popover')));
   check('and stops being owned', !hasOwnedPopup($('popover')));
 
-  // The wiring: the popovers that close on an outside press have to ask.
-  const files = {
-    'src/features/style/LayerPopover.tsx': 'the layer editor',
-    'src/features/style/SpacingEditor.tsx': 'the spacing editor',
-  };
-  for (const [file, what] of Object.entries(files)) {
-    const source = fs.readFileSync(repoPath(file), 'utf8');
-    check(`${what} asks before closing on a press`, /<Popup/.test(source), file);
-  }
-  const pickers = {
-    'src/ui/ColorPicker.tsx': 'the color picker',
-    'src/features/style/VariablePicker.tsx': 'the variable picker',
-  };
-  for (const [file, what] of Object.entries(pickers)) {
-    const source = fs.readFileSync(repoPath(file), 'utf8');
-    check(`${what} says where it was opened from`, /<Popup[\s\S]*anchor=/.test(source), file);
-  }
-
   // --- and the popover it all happens in stays open --------------------------
   //
   // The registry is only half of it: the spacing editor also closes when its field

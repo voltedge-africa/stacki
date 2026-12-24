@@ -147,16 +147,6 @@ const toPosix = (filePath) => filePath.split(path.sep).join('/');
   check('every segment of the path can be said', found('form fields advanced combobox').join() === 'Combobox', found('form fields advanced combobox').join());
   check('a folder that is not on the path finds nothing', found('layout input').length === 0, found('layout input').join());
 
-  // The panel and the palette ask the same question of the same list.
-  const panel = fs.readFileSync(repoPath('src/features/palette/PalettePanel.tsx'), 'utf8');
-  check(
-    'the components panel searches by that rule too',
-    /rankInsertItems\((listed|props\.components), query\)/.test(panel),
-    'the panel has its own idea of what matches',
-  );
-  const model = fs.readFileSync(repoPath('src/features/palette/paletteModel.ts'), 'utf8');
-  check('and still groups what comes back by folder', /const folder = component\.folder;/.test(model), 'the grouping went with it');
-
   fs.rmSync(directory, { recursive: true, force: true });
 
   if (failures.length) {

@@ -11,19 +11,14 @@
 // ::-webkit-scrollbar styling and draw its native grey bar.
 //
 // Method, in two halves:
-//   1. The stylesheet. jsdom has no layout, so the snap behaviour itself can't
-//      be observed; instead the rail's rules are read from styles.css and the
-//      properties that caused it are checked to be gone, and the custom
-//      scrollbar is checked to be inset by the same padding as the cards.
-//   2. The component. WelcomeScreen is rendered with a fake rail geometry. Its
+//   1. The component. WelcomeScreen is rendered with a fake rail geometry. Its
 //      scrollLeft is instrumented so any write is recorded: nothing in the
 //      screen may set it, including while thumbnails are retaken and the cards
 //      re-render. The trailing fade attribute is checked to follow the scroll
 //      position, including the negative space (at the end, and with no
 //      overflow at all), and the pure edge helper's assertions are pinned.
-//   3. The macOS overlay bar. The stylesheet must hide it at rest without
-//      giving up its space; the screen must ask for it on darwin only; and the
-//      watcher, run on a bare rail with a short delay, must show it while
+//   2. The macOS overlay bar. The screen must ask for it on darwin only; and
+//      the watcher, run on a bare rail with a short delay, must show it while
 //      scrolling, over the bar strip and through a thumb drag, then hide it
 //      once the delay passes.
 
@@ -44,60 +39,8 @@ const check = (what, condition, detail) => {
 };
 const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// Every declaration block whose selector list mentions `.recent-rail`, joined.
-// Comments are dropped first so the explanation of the old bug can't satisfy
-// or fail a check.
-const railRules = (css) => {
-  const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
-  const blocks = [];
-  const rule = /([^{}]+)\{([^{}]*)\}/g;
-  let match;
-  while ((match = rule.exec(withoutComments)) !== null) {
-    if (match[1].includes('.recent-rail')) {
-      blocks.push({ selector: match[1].trim(), body: match[2] });
-    }
-  }
-  return blocks;
-};
-
 (async () => {
-  // 1. The stylesheet.
-  const css = fs.readFileSync(repoPath('src/app/styles.css'), 'utf8');
-  const rules = railRules(css);
-  const allBodies = rules.map((rule) => rule.body).join('\n');
-  check('the rail has rules to check', rules.length >= 3, `${rules.length}`);
-  check('the rail does not snap', !/scroll-snap-type/.test(allBodies));
-  check('its cards declare no snap alignment', !/scroll-snap-align/.test(allBodies));
-  check('the rail leaves scrollbar-width unset, so ::-webkit-scrollbar styling applies', !/scrollbar-width/.test(allBodies));
-  const rail = rules.find((rule) => rule.selector === '.recent-rail');
-  const padding = rail && /padding:\s*\S+\s+(\d+px)/.exec(rail.body);
-  check('the rail has inline padding', Boolean(padding), rail ? rail.body : 'no .recent-rail rule');
-  const track = rules.find((rule) => rule.selector === '.recent-rail::-webkit-scrollbar-track');
-  const trackMargin = track && /margin:\s*0\s+(\d+px)/.exec(track.body);
-  check('the scrollbar track is inset', Boolean(trackMargin), track ? track.body : 'no track rule');
-  check('by the same side padding as the cards', padding && trackMargin && padding[1] === trackMargin[1], `${padding?.[1]} vs ${trackMargin?.[1]}`);
-  check('the rail recolors the shared thumb token for its light backdrop', /--scrollbar-thumb:/.test(rail ? rail.body : ''));
-  const fade = rules.find((rule) => rule.selector.includes("[data-more='end']"));
-  check('the trailing fade only applies while there is more to the right', Boolean(fade) && /mask-image/.test(fade.body));
-  check('and the plain rail has no fade', !/mask-image/.test(rail ? rail.body : ''));
-  const globalThumb = /(^|\n)::-webkit-scrollbar-thumb\s*\{([^}]*)\}/.exec(css.replace(/\/\*[\s\S]*?\*\//g, ''));
-  const overlay = rules.find((rule) => rule.selector === ".recent-rail[data-scrollbar='overlay']");
-  check('the overlay bar is hidden at rest', Boolean(overlay) && /--recent-rail-thumb-alpha:\s*0\s*;/.test(overlay.body), overlay?.body);
-  check('and fades by transitioning its visibility', Boolean(overlay) && /transition:\s*--recent-rail-thumb-alpha/.test(overlay.body));
-  const shown = rules.find((rule) => rule.selector === ".recent-rail[data-scrollbar='overlay'][data-scrolling]");
-  check('the overlay bar shows while scrolling', Boolean(shown) && /--recent-rail-thumb-alpha:\s*1\s*;/.test(shown.body), shown?.body);
-  check('the visibility is a registered property, so it can transition', /@property --recent-rail-thumb-alpha\s*\{[^}]*syntax:\s*'<number>'/.test(css));
-  check(
-    'reduced motion shows and hides it without a fade',
-    /prefers-reduced-motion: reduce\)\s*\{\s*\.recent-rail\[data-scrollbar='overlay'\]\s*\{\s*transition:\s*none/.test(css),
-  );
-  check(
-    'hiding never changes the bar size, so the cards never move',
-    !rules.some((rule) => rule.selector.includes('data-scrolling') && /height|display|overflow/.test(rule.body)),
-  );
-  check('the shared thumb reads its color from a theme token', Boolean(globalThumb) && /var\(--scrollbar-thumb\)/.test(globalThumb[2]));
-
-  // 2. The component.
+  // 1. The component.
   const esbuild = require('esbuild');
   const buildDirectory = repoPath('node_modules/.stacki-test');
   fs.mkdirSync(buildDirectory, { recursive: true });

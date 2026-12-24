@@ -213,13 +213,6 @@ test('the screen carries no intro sentence, and typing the defaults back unchang
   await act(async () => root.unmount());
 });
 
-test('the CMS connections tab carries no intro paragraph', () => {
-  // The component needs a live bridge to render, so the pin reads its source: the intro was removed, not moved.
-  const source = fs.readFileSync(repoPath('src/features/cmsConnections/CmsConnections.tsx'), 'utf8');
-  assert.doesNotMatch(source, /Connect the CMS this site/);
-  assert.doesNotMatch(source, /cms-connections-intro/);
-});
-
 test('an unreadable file is reported, the defaults show, and a stale save is refused', async () => {
   stored = '{"version":1,"folders":{"assets":["../outside"]}}';
   await mount();

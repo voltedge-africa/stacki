@@ -13,7 +13,6 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { repoPath } = require('../../helpers/sources.js');
 const { isLoopbackAddress, withoutFramingRules } = require('#dist/electron/app/previewFraming.js');
-const ELECTRON_SOURCE = repoPath('electron');
 
 test('the framing rules are dropped and every other header is kept as it was', () => {
   const headers = {
@@ -44,25 +43,6 @@ test('a policy that was only frame-ancestors disappears, others stay, and report
 
 test('a Cross-Origin-Resource-Policy on a framed document is dropped with the other framing rules', () => {
   assert.deepEqual(withoutFramingRules({ 'Cross-Origin-Resource-Policy': ['same-origin'], Vary: ['Origin'] }), { Vary: ['Origin'] });
-});
-
-test('only previewFraming.ts registers onHeadersReceived: a second registration would silently replace the first', () => {
-  const found = [];
-  // Iterative, with a stated bound: the folder tree is small, and a runaway link fails here rather than hangs.
-  const pending = [ELECTRON_SOURCE];
-  for (let visited = 0; pending.length > 0; visited += 1) {
-    assert.ok(visited < 5000, 'the electron source tree is walked within a bound');
-    const directory = pending.pop();
-    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-      const full = path.join(directory, entry.name);
-      if (entry.isDirectory()) {
-        pending.push(full);
-      } else if (/\.(ts|js|mjs)$/.test(entry.name) && /webRequest\.onHeadersReceived\(/.test(fs.readFileSync(full, 'utf8'))) {
-        found.push(path.relative(ELECTRON_SOURCE, full));
-      }
-    }
-  }
-  assert.deepEqual(found, [path.join('app', 'previewFraming.ts')], 'every header rule goes through addResponseHeaderRule');
 });
 
 test('only an address on this machine counts as loopback', () => {

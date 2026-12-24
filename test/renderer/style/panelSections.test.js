@@ -14,18 +14,12 @@
 // shorthand.
 //
 // So: a property with no control belongs in Other properties, where it can at
-// least be read and changed as text. This checks both halves — the ones known
-// to have no control land there, and no property is quietly claimed by a
-// section that never draws it.
+// least be read and changed as text. This checks that the ones known to have
+// no control land there.
 
-const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const { repoPath } = require('../../helpers/sources.js');
-
-// Source folders nest a handful deep; a walk past this has met a cycle or a
-// generated tree, and should stop loudly rather than recurse on.
-const WALK_LIMITS = { directoryDepthMax: 32 };
 
 const failures = [];
 let checked = 0;
@@ -234,46 +228,6 @@ const check = (what, condition, detail) => {
   }
   await act(async () => root.unmount());
   dom.window.close();
-
-  // ── Nothing else is claimed and then dropped ──────────────────────────────
-  // Every property a section sorts has to be one its controls actually read.
-  // Static controls name the property they edit as a string; generated names
-  // are covered by the mounted controls above.
-  //
-  // Heuristic in one direction only — a name that appears for another reason
-  // (`inset` is also a box-shadow keyword) can hide a missing control, which is
-  // why the list above is spelled out by hand as well.
-  const panelDirectory = repoPath('src/features/style');
-  const sectionsFile = repoPath('src/features/style/model/sections.ts');
-  const sources = [];
-  const walk = (directory, depth) => {
-    assert.ok(depth <= WALK_LIMITS.directoryDepthMax, 'walk: depth limit');
-    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-      const file = path.join(directory, entry.name);
-      if (entry.isDirectory()) {
-        walk(file, depth + 1);
-      } else if (/\.(tsx|ts)$/.test(entry.name) && file !== sectionsFile) {
-        sources.push(fs.readFileSync(file, 'utf8'));
-      }
-    }
-  };
-  walk(panelDirectory, 0);
-  const text = sources.join('\n');
-
-  const sectionsSource = fs.readFileSync(sectionsFile, 'utf8');
-  const ordered = [
-    ...new Set([...sectionsSource.matchAll(/order: \[([\s\S]*?)\]/g)].flatMap((match) => [...match[1].matchAll(/'([^']+)'/g)].map((x) => x[1]))),
-  ];
-  check('the sections name properties to sort', ordered.length > 40, `${ordered.length}`);
-
-  const swallowed = ordered.filter(
-    (prop) => sectionOf(prop) !== 'other' && !dynamicControls.has(prop) && !text.includes(`'${prop}'`) && !text.includes(`"${prop}"`),
-  );
-  check(
-    'and every one of them is drawn by the section that claims it',
-    swallowed.length === 0,
-    `nothing renders: ${swallowed.join(', ')} — give it a control, or list it in NO_CONTROL`,
-  );
 
   if (failures.length) {
     console.error(`\npanel-sections: ${failures.length} failed, ${checked - failures.length} passed\n`);

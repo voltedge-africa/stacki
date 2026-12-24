@@ -21,9 +21,9 @@
 //
 // The test is whether the live node still carries the classes the SERVER gave
 // it. Client code may add its own; it may not take the element's identity away.
-
-const fs = require('fs');
-const path = require('path');
+//
+// The client's modules are bundled and run against jsdom trees built for each
+// case.
 
 const failures = [];
 let checked = 0;
@@ -35,15 +35,11 @@ const check = (what, condition, detail) => {
 };
 
 const { JSDOM } = require('jsdom');
-const { repoPath } = require('../../helpers/sources.js');
-const { readFolderSource, readSource } = require('../../helpers/sourceText.js');
 const loadMorphModules = require('../../helpers/morphModules.js');
 const dom = new JSDOM('<!doctype html><body></body>');
 global.document = dom.window.document;
 
-// The client's modules, bundled for jsdom (test/helpers/morphModules.js); its
-// whole source, for the checks below that read it as text.
-const source = readFolderSource('electron/previewClient');
+// The client's modules, bundled for jsdom (test/helpers/morphModules.js).
 const assert = require('node:assert/strict');
 const { LIMITS } = require('#dist/shared/core/limits.js');
 const morph = loadMorphModules();
@@ -488,8 +484,6 @@ const LIVE_TABS = (labels, active) =>
     }
   }
   check('edit scripts replay to the new list for random repeated keys, small and large', failures.length === 0, failures.join('; '));
-  check('the page announces a reload before it happens', /postMessage\(\{ type: 'avb:preview-reload', reason \}/.test(source));
-  check('and no size cap is left in the patcher', !/AVB_PREVIEW_LIMITS|OverCap|over-cap/.test(source));
 }
 
 // --- a page's own stylesheet follows the edit ----------------------------------

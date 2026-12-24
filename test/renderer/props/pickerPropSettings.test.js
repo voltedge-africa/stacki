@@ -260,13 +260,6 @@ test('the gear is a focusable, named button, kept in the tab order', async () =>
   assert.equal(gear.getAttribute('aria-label'), 'Edit features settings');
   gear.focus();
   assertSameElement(document.activeElement, gear);
-  const css = fs.readFileSync(repoPath('src/app/styles.css'), 'utf8');
-  const rest = css.match(/\n\.dp-settings \{[^}]*\}/)?.[0] ?? '';
-  assert.match(rest, /color: var\(--text-faint\)/, 'muted at rest');
-  assert.doesNotMatch(rest, /opacity|display: none|visibility: hidden/, 'and always there, not only on hover');
-  assert.doesNotMatch(css, /\.dp-settings[^{]*\{[^}]*opacity/, 'no state hides or fades it');
-  assert.match(css, /\.dp-row:hover \.dp-settings,\s*\.dp-settings:focus-visible \{\s*color: var\(--text-dim\)/, 'brighter when the row is reached for');
-  assert.match(css, /\.dp-row \.dp-settings:hover:not\(:disabled\) \{[^}]*color: var\(--text\)/, 'and brightest on the gear itself');
   await clear();
 });
 

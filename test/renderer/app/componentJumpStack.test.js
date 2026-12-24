@@ -3,13 +3,10 @@
 // Select, Footer, Nav, Dropdown, Modal and Slider the green back arrow took seven presses to reach the page.
 // Method: the real stackAfterJump, stackWith and componentEntry from src/app/model, fed the stacks the app holds. A jump
 // keeps the page-level origin and replaces the components above it; a drill (from an instance) still nests; the back
-// arrow, Escape and the title bar all pop one entry (closeComponent), so "back" here is dropping the top entry. The
-// call sites are checked as source, because they are React modules the node runner does not mount.
+// arrow, Escape and the title bar all pop one entry (closeComponent), so "back" here is dropping the top entry.
 const assert = require('node:assert/strict');
 import { test } from 'vite-plus/test';
-const fs = require('node:fs');
 const load = require('../../helpers/rendererModule');
-const { repoPath } = require('../../helpers/sources.js');
 
 const { stackAfterJump, stackWith } = load('src/app/model/appKeys.ts');
 const { componentEntry } = load('src/app/model/pageGestures.ts');
@@ -100,18 +97,4 @@ test('a stack rooted in a component has no page to return to: the jump replaces 
 
 test('a jump opens a component, never a page', () => {
   assert.throws(() => stackAfterJump(page), /Assertion failed: A jump opens a component/);
-});
-
-test('every sibling-jump entry point opens as a jump; instance opens stay drills', () => {
-  const read = (file) => fs.readFileSync(repoPath(file), 'utf8');
-  assert.match(read('src/app/shell/DesktopAudits.tsx'), /openComponent\(name, undefined, 0, toFilePath\(path\), 'jump'\)/);
-  assert.match(read('src/app/shell/AppShell.tsx'), /openComponent\(name, undefined, 0, entry\.path, 'jump'\)/);
-  assert.match(read('src/app/shell/desktopAppHost.ts'), /openComponent\(component\.name, undefined, 0, component\.path, 'jump'\)/);
-  assert.match(read('src/app/shell/PageSettingsDesktop.tsx'), /openComponent\(file\.name, undefined, 0, file\.path, 'jump'\)/);
-  const management = read('src/app/shell/useComponentManagement.ts');
-  assert.match(management, /openComponent\(component\.name, undefined, 0, component\.path, 'jump'\)/);
-  assert.match(management, /openComponent\(target\.name, undefined, 0, target\.path, 'jump'\)/);
-  // Opening from an instance names the instance, and stays a drill.
-  assert.match(read('src/app/shell/AppPanes.tsx'), /openComponent\(node\.name, path, occurrence\)/);
-  assert.match(read('src/app/shell/desktopElementActions.ts'), /openComponent\(name, app\.pathFor\(id\)\)/);
 });

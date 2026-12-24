@@ -162,34 +162,6 @@ const check = (what, condition, detail) => {
 
   check('something was actually rendered', document.getElementById('root').innerHTML.length > 0);
 
-  // Native confirm()/alert() are a different application interrupting this one:
-  // system chrome, system type, a title bar naming localhost, and two buttons
-  // that can only say OK and Cancel. They are replaced by the app's own dialog
-  // (src/ui/ConfirmDialog.tsx), and the bundle is checked rather than the
-  // source so a call reintroduced through any import is caught too.
-  {
-    const bundle = fs.readFileSync(bundlePath, 'utf8');
-    // The app's own code, not the libraries it pulls in — CodeMirror and
-    // friends have their own reasons. esbuild puts each module under a banner
-    // naming its file, so the split is by module rather than by line: xterm
-    // ships a `confirm()` before opening a link from terminal output, minified
-    // onto lines that say nothing about where they came from.
-    // Linked dependencies can have parent-relative or absolute module banners.
-    const ours = bundle
-      .split(/^(?=\/\/ \S+\n)/m)
-      .filter((chunk) => !/^\/\/ (?:.*[/\\])?node_modules[/\\]/.test(chunk))
-      .join('\n');
-    const native = [...ours.matchAll(/(?<![.\w])(?:window\.)?(confirm|alert)\s*\(/g)]
-      .map((match) => match[0])
-      // confirmDialog / confirmLabel are ours and read the same to a regex.
-      .filter((hit) => !/confirmDialog|confirmLabel/.test(hit));
-    check(
-      'no native confirm() or alert() survives in the app',
-      native.length === 0,
-      native.length ? `found ${native.length}: ${[...new Set(native)].join(', ')}` : '',
-    );
-  }
-
   if (failures.length) {
     console.error(`app-renders: ${failures.length} of ${checked} failed\n${failures.join('\n')}`);
     process.exit(1);

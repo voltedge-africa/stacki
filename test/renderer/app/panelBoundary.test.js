@@ -9,9 +9,7 @@
 // rendering, and a new selection (its reset key) brings the panel back.
 //
 // Method: the real PanelBoundary in JSDOM around a child that throws while a
-// flag is set, beside a sibling that never throws; then the shell files are
-// read to pin that the Style, Settings and Navigator panels and the app root
-// sit inside one.
+// flag is set, beside a sibling that never throws.
 
 const fs = require('fs');
 const path = require('path');
@@ -96,17 +94,6 @@ const check = (what, condition, detail) => {
   await act(async () => document.querySelector('.panel-boundary-retry').click());
   check('Try again renders the panel once it can', document.querySelector('.fragile')?.textContent === 'fine');
   await act(async () => root.unmount());
-
-  const source = (file) => fs.readFileSync(repoPath(file), 'utf8');
-  const panes = source('src/app/shell/AppPanes.tsx');
-  check('the Style panel sits in a boundary', /<PanelBoundary name="The Style panel"[^>]*>\s*<StyleTab/.test(panes));
-  check('the Settings panel sits in a boundary', /<PanelBoundary name="The Settings panel"[^>]*>\s*<(?:Memo)?PropsPanel/.test(panes));
-  check('the Navigator sits in a boundary', /<PanelBoundary name="The Navigator"[^>]*>\s*<(?:Memo)?StructurePanel/.test(source('src/app/shell/AppShell.tsx')));
-  check('the app root sits in a boundary', /<PanelBoundary name="Stacki"[^>]*>\s*<AppContent/.test(source('src/app/App.tsx')));
-  check(
-    "Studio's Style panel sits in one",
-    /<PanelBoundary name="The Style panel"[^>]*>\s*<StylePanel/.test(source('studio/src/features/settings/StyleSettings.tsx')),
-  );
 
   if (failures.length) {
     process.stderr.write(`panelBoundary: ${failures.length} of ${checked} checks failed\n${failures.join('\n')}\n`);

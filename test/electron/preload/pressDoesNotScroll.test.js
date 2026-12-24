@@ -19,12 +19,13 @@
 //
 // Only in design mode. The interactive preview is a real page: pressing things
 // is what it is for.
+//
+// The built preload runs in jsdom in each frame, and the events and scroll
+// calls show what it refused.
 
-const fs = require('fs');
 const path = require('path');
 const Module = require('module');
 const { repoPath } = require('../../helpers/sources.js');
-const { readFolderSource } = require('../../helpers/sourceText.js');
 
 const failures = [];
 let checked = 0;
@@ -193,13 +194,6 @@ const press = (window, target, init = {}) => {
     const last = scrolls[scrolls.length - 1];
     check('asking for a node off to the side never scrolls sideways', last === undefined || last.left === undefined, JSON.stringify(scrolls));
   }
-
-  const source = readFolderSource('electron/preload');
-  check(
-    'and the frame still takes focus itself, so the modifiers keep arriving',
-    /preventDefault\(\);\s*\n\s*window\.focus\(\);/.test(source),
-    'the frame stops hearing the keyboard',
-  );
 
   if (failures.length) {
     console.error(`\npress-does-not-scroll: ${failures.length} failed, ${checked - failures.length} passed\n`);

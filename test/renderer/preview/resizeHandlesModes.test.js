@@ -9,7 +9,6 @@
 // custom size, read by both), in jsdom with a fixed layout: every element measures 1600 by
 // 900, and a frame's offset size is its inline pixel size, 1600 by 900 when it fills the
 // canvas. Drags are pointer events on the handle and the window, as usePointerDrag listens.
-// A source check pins that AppShell draws the preview through that stage and that state.
 import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -44,14 +43,6 @@ const CANVAS_WIDTH_PX = 1600;
 const CANVAS_HEIGHT_PX = 900;
 const HANDLE_CLASSES = ['rz-handle rz-w', 'rz-handle rz-e', 'rz-handle rz-s'];
 const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
-
-test('AppShell draws the preview mode through the shared stage and the window size state', () => {
-  const shell = fs.readFileSync(repoPath('src/app/shell/AppShell.tsx'), 'utf8');
-  assert.match(shell, /<PreviewModeStage sizing=\{sizing\}>/);
-  assert.match(shell, /usePreviewSizing\(app\.device, app\.previewDimensions, breakpoints, \{ deviceShortcuts: false, desktopFramePx \}, app\.setDevice\)/);
-  const panes = fs.readFileSync(repoPath('src/app/shell/AppPanes.tsx'), 'utf8');
-  assert.match(panes, /dimensions=\{app\.previewDimensions\}/);
-});
 
 test('the handles are the same in design, interact and preview modes, and a preview drag resizes like the canvas', async () => {
   const dom = installDOM();

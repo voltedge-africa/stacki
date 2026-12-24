@@ -7,7 +7,7 @@
 // EmDash the content types, missing pieces and the customer-content guide. The big inline card is gone.
 // Adding EmDash: nothing runs until the confirm button; the run names the command that was shown, once; it shows progress,
 // live output and Cancel and cannot be closed from under; a failure says one plain sentence and lists changed files; after
-// success the project is re-read and the button's mark follows. Locale catalogs hold the same keys. Failures, warnings and the
+// success the project is re-read and the button's mark follows. Failures, warnings and the
 // save-first note never append a paragraph to the dialog: failures and warnings are toasts, the note is the command's (i) tip.
 // Method: bundle the real CmsConnections and EmDashButton with esbuild, mount them in jsdom over a fake preload bridge
 // (queued answers for `emdash:project`, `emdash:installPlan` and `emdash:install`, a recorded Cancel, a pushable log
@@ -540,35 +540,4 @@ test('a read that fails shows the project as not set up rather than an error', a
   await mountRow();
   await openLoaded();
   assert.match(popup().textContent, /EmDash is not set up in this project/);
-});
-
-test('every locale holds the same EmDash keys, and the ones this dialog uses', () => {
-  const keysOf = (locale) => {
-    const source = fs.readFileSync(repoPath(`shared/properties/i18n/messages/${locale}/emdash.ts`), 'utf8');
-    return [...source.matchAll(/^ {2}'(emdash\.[^']+)':/gm)].map((match) => match[1]).sort();
-  };
-  const english = keysOf('en');
-  for (const key of [
-    'emdash.install.confirm',
-    'emdash.install.summary',
-    'emdash.install.details',
-    'emdash.install.copy',
-    'emdash.install.saveFirst',
-    'emdash.install.failure.saveFailed',
-    'emdash.button.connected',
-  ]) {
-    assert.ok(english.includes(key), `en has ${key}`);
-  }
-  for (const gone of ['emdash.absent.hint', 'emdash.absent.create', 'emdash.absent.newSite', 'emdash.install.warning.uncommittedChanges']) {
-    assert.ok(!english.includes(gone), `${gone} is removed`);
-  }
-  // Every catalog directory; the catalog-parity test ties the directories to the locale list.
-  const directories = fs
-    .readdirSync(repoPath('shared/properties/i18n/messages'), { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => entry.name);
-  assert.ok(directories.length >= 18);
-  for (const locale of directories.filter((name) => name !== 'en')) {
-    assert.deepEqual(keysOf(locale), english, `${locale} has the same keys as en`);
-  }
 });

@@ -1,27 +1,20 @@
 // Goal: the canvas morph (electron/previewClient/morphClient.ts) patches large pages within a
 // linear budget and never lets identity collide — a missing id, a comment
 // standing in for text, or a script whose source contains separators.
-// Method: the morph's own functions are cut out of the built client and run
-// against jsdom documents built for each case, with the same bounds main
-// prepends in the app.
+// Method: the morph client's modules are bundled and run against jsdom
+// documents built for each case. Allocation is measured by counting the
+// Int32Array cells the diff asks for.
 
 import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const { JSDOM } = require('jsdom');
-const { repoPath } = require('../../helpers/sources.js');
-const { transpileSource } = require('../../helpers/sourceText.js');
 const loadMorphModules = require('../../helpers/morphModules.js');
 
 const dom = new JSDOM('<!doctype html><html><head></head><body></body></html>');
 const document = dom.window.document;
 global.document = document;
-// The client's modules, bundled for jsdom; main prepends the patcher's bounds
-// from shared/core/limits.ts (step 7).
+// The client's modules, bundled for jsdom.
 const morph = loadMorphModules();
-// The diff alone, with a counting Int32Array, from its own module's source.
-const source = transpileSource('electron/previewClient/morphPatch.ts');
 
 const tree = (html) => {
   const root = document.createElement('div');
@@ -29,22 +22,28 @@ const tree = (html) => {
   return root;
 };
 
-test('large unchanged sibling lists and appends stay within a linear allocation budget', () => {
+test('large unchanged sibling lists and appends stay within a linear allocation budget', (context) => {
   let allocated = 0;
-  const diff = new Function(
-    'Int32Array',
-    `${source.slice(source.indexOf('function diffChildren('), source.indexOf('// Raised when the live document'))}\nreturn diffChildren;`,
-  )(function BudgetedArray(size) {
-    allocated += size;
-    assert.ok(allocated < 100_000, 'unchanged siblings allocated a quadratic matrix');
-    return new Int32Array(size);
+  const original = globalThis.Int32Array;
+  context.onTestFinished(() => {
+    globalThis.Int32Array = original;
   });
+  globalThis.Int32Array = class extends original {
+    constructor(size) {
+      allocated += size;
+      assert.ok(allocated < 100_000, 'unchanged siblings allocated a quadratic matrix');
+      super(size);
+    }
+  };
+  // The counter sees the diff's matrix, so a zero below is not a blind spot.
+  morph.diffChildren(['a', 'b'], ['b', 'b']);
+  assert.ok(allocated > 0, 'the allocation counter is not reached');
   const keys = Array.from({ length: 10_000 }, (_, i) => `e:DIV#${i}`);
-  const appended = diff(keys, [...keys, 'e:DIV#new']);
+  const appended = morph.diffChildren(keys, [...keys, 'e:DIV#new']);
   assert.equal(appended.length, keys.length + 1);
   assert.ok(appended.slice(0, -1).every(([kind, i, j], at) => kind === 0 && i === at && j === at));
   assert.deepEqual(appended.at(-1), [1, -1, keys.length]);
-  assert.deepEqual(diff([...keys, 'e:DIV#old'], keys).at(-1), [-1, keys.length, -1]);
+  assert.deepEqual(morph.diffChildren([...keys, 'e:DIV#old'], keys).at(-1), [-1, keys.length, -1]);
 });
 
 test('child matching retains deletion-first ties and indices after a shared prefix', () => {

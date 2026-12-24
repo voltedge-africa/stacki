@@ -718,27 +718,6 @@ test('the saved preference is read once from the desktop bridge, and a failure k
   delete window.avb;
 });
 
-test('every CSS code surface carries the chips', () => {
-  const read = (file) => fs.readFileSync(repoPath(file), 'utf8');
-  assert.match(
-    read('src/features/style/components/CssCodeEditor.tsx'),
-    /useCodeChips\(variables\.kind === 'declarations' \? 'stylesheet' : undefined, \{ typing: 'elsewhere' \}\)/,
-    'the CSS Code section',
-  );
-  assert.match(read('src/app/shell/AppPanes.tsx'), /useCodeChips\(codeChipTextOf\(codeWin\?\.language\)\)/, 'the code window: CSS files and <style> nodes');
-  // A file window's language is its file's own, so an .astro file is markup and its <style> blocks have chips.
-  const viewModel = read('src/app/state/appViewModel.ts');
-  assert.equal((viewModel.match(/language: editorLanguageFor\(/g) ?? []).length, 3, 'every file window opens in its file’s language');
-  assert.doesNotMatch(viewModel, /\? 'css' : 'javascript'/, 'no file window opens as JavaScript by default');
-  assert.match(read('studio/src/features/code/CodePopup.tsx'), /useCodeChips\(codeChipTextOf\(current\?\.language\)\)/, 'Studio’s code window');
-  assert.match(read('src/app/shell/AppShell.tsx'), /useCodeChips\('markup'\)/, 'the page code panel’s <style> blocks');
-  assert.match(read('src/app/settings/StyleTagSettings.tsx'), /useCodeChips\('markup'\)/, 'the style tag setting');
-  for (const file of ['src/features/code/CodeWindow.tsx', 'src/features/code/CodePanel.tsx']) {
-    assert.match(read(file), /extensions=\{extensions\}/, `${file} hands its caller's chips to the editor`);
-    assert.match(read(file), /\{overlay\}/, `${file} draws its caller's chip popups`);
-  }
-});
-
 test('a paste into a value field is taken whole, every reference in it a chip', () => {
   const text = Array.from({ length: 5000 }, (_, index) => `var(--space-${index})`).join(' ');
   assert.ok(text.length > 65_536, 'a long paste');

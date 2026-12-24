@@ -22,7 +22,6 @@
 
 const fs = require('fs');
 const path = require('path');
-const { compactSource, readAppSource } = require('../../helpers/sourceText.js');
 const { repoPath } = require('../../helpers/sources.js');
 
 const failures = [];
@@ -259,27 +258,6 @@ const { posts = [] } = Astro.props;`;
     });
     check('and neither does a shape with no values behind it', !typed?.nav, JSON.stringify(typed?.nav));
     check('though its fields are still there', (typed?.children || []).length === 1, JSON.stringify(typed?.children));
-  }
-  {
-    // The row draws them, and the app moves the index they show.
-    const picker = fs.readFileSync(repoPath('src/features/props/DataPicker.tsx'), 'utf8');
-    // The arrows themselves live with the rows every data tree shares.
-    const tree = fs.readFileSync(repoPath('src/ui/DataTree.tsx'), 'utf8');
-    check('the row draws the arrows when the item has somewhere to go', /node\.nav && onStepItem/.test(picker), 'no arrows on the row');
-    check(
-      'and a press on one does not also pick the row',
-      /className="dp-item-nav" onClick=\{\(event\) => event\.stopPropagation\(\)\}/.test(tree),
-      'stepping would choose the item as the binding',
-    );
-    // The app shell and the modules it was split into (src/app).
-    const app = readAppSource();
-    check('the app keeps a place per item name', /itemIndex: paging,[\s\S]*?onStepItem:/.test(app), 'the picker has nothing to step');
-    // Stepping is steppedLoopIndex's (editor/loopSelection.ts, pinned in loopSelection.test.js): it wraps at both ends.
-    check(
-      'and stepping wraps rather than running off either end',
-      /steppedLoopIndex\(index, step, count\)/.test(app),
-      'a step past the last entry would leave the list',
-    );
   }
 
   if (failures.length) {

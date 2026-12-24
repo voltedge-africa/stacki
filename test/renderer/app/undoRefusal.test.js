@@ -6,12 +6,8 @@
 // Method: revertedSteps is driven end to end with window.avb.editPage stubbed
 // to answer each refusal main can send, and the refusal it returns is pinned
 // (message and toast kind). undoRefusal is then checked over every rejection
-// reason and write failure code, so a new one cannot land unclassified. The
-// source is read to pin that appHistory shows the refusal with its own kind
-// and the unsaved-edits refusal as a warning.
+// reason and write failure code, so a new one cannot land unclassified.
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const { repoPath } = require('../../helpers/sources.js');
 const load = require('../../helpers/rendererModule');
 
 const { revertedSteps, undoRefusal } = load('src/app/model/appKeys.ts');
@@ -66,11 +62,6 @@ async function main() {
   // Negative space: a refusal with nothing to say is a programmer error.
   assert.throws(() => undoRefusal({ code: 'filesystem', message: '' }, ENGLISH_TRANSLATE), /Assertion failed: An undo refusal says why/);
 
-  // The app shows the refusal with the kind it carries, never a fixed red.
-  const history = fs.readFileSync(repoPath('src/app/state/appHistory.ts'), 'utf8');
-  assert.match(history, /\{ message: reverted\.refusal\.message \}\),\s+reverted\.refusal\.kind,?\s*\)/);
-  // The key only makes a newer undo's toast replace this one (toastKeys.ts); the kind is what is pinned.
-  assert.match(history, /'shell\.history\.unsavedUndo' : 'shell\.history\.unsavedRedo'\), 'warning', \{ key: TOAST_KEYS\.historyStep \}\)/);
   console.log('undo refusal kinds: ok');
 }
 

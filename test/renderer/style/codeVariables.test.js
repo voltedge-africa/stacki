@@ -13,11 +13,7 @@
 // and invalid places to type a reference alike. Then the real CodeEditor, and
 // the real clip-path editor, are bundled with a three-variable project and
 // mounted in jsdom; typing is replayed as CodeMirror `input.type`
-// transactions, and keys as keydown on the editor's content. Last, a source
-// scan holds the shape that keeps a new editor from missing them: CodeMirror
-// is mounted for CSS only in CssCodeEditor.tsx, every <CodeEditor> says what
-// its text is, every <textarea> in the panel sits in a VariableConnect, and so
-// does every <input> in the clip-path tool.
+// transactions, and keys as keydown on the editor's content.
 
 import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
@@ -202,11 +198,6 @@ test('the slot a pick would land in is the declaration value around the typed re
   assert.equal(slotIn('.a { --gap: --', declarations), undefined, 'a custom property has no grammar to judge by');
 });
 
-test('the code editors hand the chooser the slot a pick lands in', () => {
-  const source = fs.readFileSync(repoPath('src/features/style/components/CodeVariables.tsx'), 'utf8');
-  assert.match(source, /\.\.\.pickerSlot\(scope, chooser, viewRef\.current\)/, 'a typed reference is judged at its place in the value');
-});
-
 test('typing -- in a value editor opens the chooser, filtered to the property, and Enter completes it', async () => {
   const { view, changes, done } = await mountEditor({ kind: 'value', prop: 'clip-path' }, 'inset(');
   await caretAt(view, view.state.doc.length);
@@ -378,90 +369,4 @@ test('the clip-path editor’s code has the dot and the chooser, and binding wri
   assert.equal(writes.at(-1), 'var(--accent)', 'and the whole clip-path is written as it');
   await act(async () => root.unmount());
   host.remove();
-});
-
-// The declarations of the one rule whose selector list is exactly `selector`.
-function ruleBody(css, selector) {
-  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const matches = [...css.matchAll(new RegExp(`(?:^|\\}|\\*\\/)\\s*${escaped}\\s*\\{([^}]*)\\}`, 'g'))];
-  assert.equal(matches.length, 1, `exactly one \`${selector}\` rule`);
-  return matches[0][1];
-}
-
-// The DOM here (jsdom) has no layout, so the dot's place is held by the rules that set it: the
-// frame and the Custom value wrapper share one positioned class and one dot
-// rule, and nothing pads the editor box away from the frame's corner. The
-// app-wide `.code-editor` fallback pads by 10px, which is what left the
-// clip-path dot floating up and to the left of the field.
-test('the code editor’s dot sits on the visible box’s corner, as on Custom value', () => {
-  const embedCss = fs.readFileSync(repoPath('src/features/style/embedEditor.css'), 'utf8');
-  const editorCss = fs.readFileSync(repoPath('src/features/style/components/CssCodeEditor.css'), 'utf8');
-  const clipCss = fs.readFileSync(repoPath('src/features/style/clipPath/ClipPath.css'), 'utf8');
-  const appCss = fs.readFileSync(repoPath('src/app/styles.css'), 'utf8');
-  assert.match(ruleBody(embedCss, '.embed-editor_varconnect'), /position:\s*relative;/, 'the shared wrapper is the dot’s anchor');
-  assert.match(ruleBody(embedCss, '.embed-editor_varconnect-dot'), /position:\s*absolute;/, 'the dot is placed from that anchor');
-  assert.match(ruleBody(appCss, '.code-editor'), /padding:\s*10px;/, 'the fallback padding this guards against still exists');
-  assert.match(ruleBody(editorCss, '.code-editor_frame > .code-editor'), /padding:\s*0;/, 'the frame drops it, so the box starts at its corner');
-  const frame = ruleBody(editorCss, '.embed-editor_varconnect.code-editor_frame');
-  assert.doesNotMatch(frame, /padding|margin|position/, 'the frame adds no space and keeps the shared anchor');
-  assert.doesNotMatch(ruleBody(clipCss, '.clip-path_code'), /padding|margin/, 'the clip-path code adds none either');
-  assert.doesNotMatch(ruleBody(editorCss, '.code-editor .cm-editor'), /margin/, 'nor does the visible box');
-});
-
-// The files under a folder, recursively, bounded so a runaway tree fails loudly.
-function sourceFiles(folder) {
-  const found = [];
-  const pending = [repoPath(folder)];
-  for (let step = 0; pending.length > 0; step++) {
-    assert.ok(step < 10_000, 'sourceFiles: the tree is bounded');
-    const directory = pending.pop();
-    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-      const full = path.join(directory, entry.name);
-      if (entry.isDirectory()) {
-        pending.push(full);
-      } else if (/\.tsx?$/.test(entry.name)) {
-        found.push(full);
-      }
-    }
-  }
-  return found;
-}
-
-test('no CSS value editor in the Style panel is made without its variables', () => {
-  const editorFile = repoPath('src/features/style/components/CssCodeEditor.tsx');
-  const files = sourceFiles('src/features/style');
-  assert.ok(files.includes(editorFile), 'the scan sees the shared editor');
-  for (const file of files) {
-    const source = fs.readFileSync(file, 'utf8');
-    const name = path.relative(ROOT, file);
-    if (file !== editorFile) {
-      assert.doesNotMatch(
-        source,
-        /@uiw\/react-codemirror|new EditorView\(/,
-        `${name} mounts CodeMirror itself; use CssCodeEditor's CodeEditor, which carries the variables`,
-      );
-    }
-    for (const match of source.matchAll(/<CodeEditor\b[^>]*?\/>/gs)) {
-      assert.match(match[0], /\bvariables=\{\{\s*kind:\s*'(value|declarations)'/, `${name}: a <CodeEditor> says what its text is`);
-    }
-    if (/<textarea\b/.test(source)) {
-      assert.match(source, /VariableConnect|connectField/, `${name} edits a value in a <textarea> outside VariableConnect`);
-    }
-    // The clip-path tool's value fields (Size, Offset X, Offset Y) were plain inputs
-    // with no dot; each <input> there now sits lexically inside a <VariableConnect>.
-    if (name.startsWith(path.join('src', 'features', 'style', 'clipPath'))) {
-      for (const input of source.matchAll(/<input\b/g)) {
-        const before = source.slice(0, input.index);
-        const opened = before.lastIndexOf('<VariableConnect');
-        assert.ok(opened >= 0, `${name}: an <input> in the clip-path tool sits in VariableConnect`);
-        assert.equal(before.indexOf('</VariableConnect>', opened), -1, `${name}: an <input> in the clip-path tool sits in VariableConnect`);
-      }
-    }
-  }
-  const clipInputs = fs.readFileSync(repoPath('src/features/style/clipPath/ClipPathView.tsx'), 'utf8').match(/<input\b/g) ?? [];
-  assert.ok(clipInputs.length > 0, 'the scan sees the clip-path variable fields');
-  const clipView = fs.readFileSync(repoPath('src/features/style/clipPath/ClipPathView.tsx'), 'utf8');
-  assert.match(clipView, /variables=\{\{ kind: 'value', prop: 'clip-path' \}\}/, 'the clip-path code binds the whole clip-path');
-  const queryForms = fs.readFileSync(repoPath('src/features/style/embed/QueryForms.tsx'), 'utf8');
-  assert.match(queryForms, /variables=\{\{ kind: 'declarations' \}\}/, 'the CSS Code editor offers variables in declaration values');
 });

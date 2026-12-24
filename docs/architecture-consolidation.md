@@ -44,7 +44,7 @@ If you read nothing else, read this list.
   `src/app/App.tsx`, panels live in `src/features/<feature>/`, and so on. See
   [§4.3](#43-where-did-my-file-go).
 - **Never write project files directly.** Every change to a user's file goes through that
-  file's *document actor* as an edit. A static test fails the build if anything else writes.
+  file's *document actor* as an edit. No check fails if something else writes; review holds this.
   See [§3.4](#34-rules-of-thumb-for-everyday-work).
 - **Expect the hooks to stop you.** Editing a file runs Prettier, the policy scan and ESLint on
   it. Fix what they report; do not work around them, and never use `--no-verify`.
@@ -169,7 +169,7 @@ type through broken intermediate states; the navigator shows the parse error unt
   and `page:edit`. Programmatic writes in main (stylesheets, CMS entries, assets, component
   properties) go through `electron/documents/documentWrites.ts`, which turns "the text I read"
   and "the text I want" into a `rewrite-text` intent of just the changed hunks.
-  `test/electron/documents/singleWriter.test.ts` fails if anything else writes.
+  No check fails if something else writes, so review holds this rule.
 - **Do not print a whole existing file.** Printing is fenced by lint to brand-new files
   (`electron/documents/componentFile.ts`) and the parsers' own round-trip tests.
 - **The page tree is read-only.** To change the page, describe the change as an edit; the reply

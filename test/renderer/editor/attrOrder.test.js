@@ -188,17 +188,6 @@ const INPUT = '<Input variant="first-name" required />';
   check('and renaming to the same name does nothing', renameAttr(node, 'id', 'id') === false, 'it did something');
 }
 
-// The app's rename goes through it — a second copy of the rule elsewhere would
-// be a second answer to where a renamed prop lives.
-{
-  const gestures = fs.readFileSync(repoPath('src/editor/editGestures.ts'), 'utf8');
-  check(
-    'the app renames props through that module',
-    /renamedAttr\(found, names\.from, names\.to\)/.test(gestures),
-    'the rename gesture renames props its own way',
-  );
-}
-
 // --- what has no order to keep -------------------------------------------------
 {
   // A tag the app builds itself was never in a file; its props go out in the

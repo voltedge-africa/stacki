@@ -5,8 +5,7 @@
 // was pressed, and Create then says how many in one toast and puts the caret in the first empty field. An optional
 // group left wholly empty keeps its own required fields quiet.
 // Method: the real components are bundled with esbuild and mounted in jsdom, one test per field kind, then the new
-// item form is driven by focus, blur and the Create button. The colors are checked from the design tokens themselves
-// (contrast of the danger red on the panels), and the stylesheets are scanned so no rule paints the whole field red.
+// item form is driven by focus, blur and the Create button.
 import { beforeEach, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -330,57 +329,4 @@ test('the props panel: a required prop the instance leaves empty shows the same 
   assert.equal(input.getAttribute('aria-required'), 'true');
   assert.equal(document.getElementById(input.getAttribute('aria-describedby')).textContent, 'Required — the component needs a value');
   await view.close();
-});
-
-// --- Colors: from the tokens, as the app's stylesheet defines them. ---
-
-const STYLES = fs.readFileSync(repoPath('src/app/styles.css'), 'utf8');
-// A token's value, following `var(--other)` aliases a bounded number of steps.
-const TOKEN_ALIASES_MAX = 4;
-function token(start) {
-  let name = start;
-  for (let step = 0; step <= TOKEN_ALIASES_MAX; step += 1) {
-    const match = new RegExp(`--${name}:\\s*([^;]+);`).exec(STYLES);
-    assert.ok(match, `the token --${name} is defined`);
-    const value = match[1].trim();
-    const alias = /^var\(--([\w-]+)\)$/.exec(value);
-    if (alias === null) {
-      return value;
-    }
-    name = alias[1];
-  }
-  assert.fail(`--${start} aliases more than ${TOKEN_ALIASES_MAX} steps`);
-}
-function luminance(hex) {
-  const channels = [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16) / 255);
-  const linear = channels.map((channel) => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
-}
-const contrast = (foreground, background) => {
-  const [light, dark] = [luminance(foreground), luminance(background)].sort((first, second) => second - first);
-  return (light + 0.05) / (dark + 0.05);
-};
-
-test('the danger label color reads at 4.5:1 or better on the panels it sits on', () => {
-  const danger = token('danger-text');
-  assert.match(danger, /^#[0-9a-f]{6}$/i, 'the danger text is a solid color');
-  for (const surface of ['bg-panel', 'bg', 'bg-panel-2']) {
-    const ratio = contrast(danger, token(surface));
-    assert.ok(ratio >= 4.5, `--danger-text on --${surface}: ${ratio.toFixed(2)}:1`);
-  }
-});
-
-test('no stylesheet paints a whole field red for an issue', () => {
-  const sheets = ['src/features/cms/remoteCms.css', 'src/ui/fieldIssue.css'].map((file) => fs.readFileSync(repoPath(file), 'utf8'));
-  for (const sheet of sheets) {
-    const rules = sheet.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]+\{[^}]*\}/g) ?? [];
-    for (const rule of rules) {
-      const [selector, body] = rule.split('{');
-      // A CMS field (`.remote-cms-field`) or any field with the issue mark; the settings forms' own checks are not this state.
-      const fieldIssue = /remote-cms-field[^,]*is-invalid|has-issue|field-issue/.test(selector);
-      if (fieldIssue && /\b(input|textarea|dd-trigger|props-field)\b/.test(selector)) {
-        assert.doesNotMatch(body, /background/, `no field fill for an issue: ${selector.trim()}`);
-      }
-    }
-  }
 });

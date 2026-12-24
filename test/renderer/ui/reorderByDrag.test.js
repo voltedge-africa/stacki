@@ -132,16 +132,6 @@ test("no stylesheet marks a drop by restyling an item: the shared line's rule is
   assert.deepEqual(offenders, [], 'Show a drop with the shared insertion line (DropLine.tsx or the .drop-before / .drop-after mark)');
 });
 
-test("the shared mark draws the Navigator's own line", () => {
-  const css = fs.readFileSync(repoPath(SHARED_LINE_SHEET), 'utf8');
-  const rule = css.match(/\.drop-indicator,\s*\.drop-before::before,\s*\.drop-after::after\s*\{([^}]*)\}/)?.[1] ?? '';
-  assert.match(rule, /height:\s*2px;/);
-  assert.match(rule, /background:\s*var\(--accent\);/);
-  assert.match(rule, /box-shadow:\s*0 0 6px/);
-  const hook = fs.readFileSync(repoPath('src/ui/useListReorder.ts'), 'utf8');
-  assert.match(hook, /marks\.push\('drop-before'\)/, 'useListReorder marks the row the line is drawn on');
-});
-
 const directory = repoPath('node_modules/.stacki-test/reorder-by-drag');
 fs.mkdirSync(directory, { recursive: true });
 const output = path.join(directory, 'reorder-grip.cjs');

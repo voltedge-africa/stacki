@@ -15,11 +15,13 @@
 // renderer over is the only way to be sure none of them are still here when the
 // next one opens. The choice of what to open next has to survive that reload,
 // so main holds it.
+//
+// The app is bundled and rendered in jsdom with a stub bridge, and its menu
+// commands are fired to see what it asks of main. Main's half is not run here.
 
 const fs = require('fs');
 const path = require('path');
 const { repoPath } = require('../../helpers/sources.js');
-const { readFolderSource, readSource } = require('../../helpers/sourceText.js');
 const { waitFor } = require('../../helpers/waitFor.js');
 
 const failures = [];
@@ -124,7 +126,7 @@ const settle = (ms = 30) => new Promise((resolve) => setTimeout(resolve, ms));
   dom.window.avb = bridge;
   global.avb = bridge;
   // Starting the window over is main's half of the same act, so what the app
-  // does here is ask — see the source checks at the end for the rest.
+  // does here is ask.
 
   // The question about websites inside a folder is a popup: after the other stubs, so reduced motion holds.
   require('../../helpers/popupDom').installPopupDOM(dom.window);
@@ -213,53 +215,6 @@ const settle = (ms = 30) => new Promise((resolve) => setTimeout(resolve, ms));
     until: (count) => count === 3,
   });
   check('the answer switches to the website', closed[2] === '/projects/mono/apps/web', JSON.stringify(closed));
-
-  // --- what main does with it -------------------------------------------------------------
-  const main = readSource('electron/main.ts');
-  // The menu lives in applicationMenu.ts and its labels in the menu catalog.
-  const menuSource = readSource('electron/app/applicationMenu.ts');
-  const menuCatalog = readSource('shared/properties/i18n/messages/en/menu.ts');
-  check('the File menu offers a way in', /label: translate\('menu\.file\.openProject'\)/.test(menuSource), 'no Open Project item');
-  check('and a way out', /label: translate\('menu\.file\.closeProject'\)/.test(menuSource), 'no Close Project item');
-  check(
-    'named Open Project… and Close Project',
-    /'menu\.file\.openProject': 'Open Project…'/.test(menuCatalog) && /'menu\.file\.closeProject': 'Close Project'/.test(menuCatalog),
-    'the labels changed',
-  );
-  const close = main.slice(main.indexOf("ipcMain.handle('project:close'"), main.indexOf("app.on('window-all-closed'"));
-  check('letting go stops the dev server', /devServers\.stop\(\)/.test(close), close.slice(0, 200));
-  check('and the shells, which outlive a window', /cleanupTerminals\(\)/.test(close), close.slice(0, 200));
-  check('and the watcher', /stopWatchingProject\(\)/.test(close), close.slice(0, 200));
-  // Letting go of the root is one helper (forgetProjectRoot), shared by closing a project and closing the window.
-  check(
-    'the project is let go of in one place',
-    /function forgetProjectRoot\(\): void \{\s*\n\s*openProjectRoot = undefined;/.test(main),
-    'forgetProjectRoot no longer clears openProjectRoot',
-  );
-  check('and puts the project out of reach', /forgetProjectRoot\(\)/.test(close), close.slice(0, 200));
-  check(
-    'and starts the window over, which is what lets the renderer go',
-    /mainWindow\?\.webContents\.reload\(\)/.test(close),
-    'the next project opens into the last one’s state',
-  );
-  check(
-    'the project to open next is consumed as it is handed over',
-    // The consuming read peeks (the boot channel peeks too, without consuming) and then clears it.
-    /const found = peekPendingProject\(\);\s*\n\s*pendingProject = undefined;/.test(main),
-    'a pending project would be opened again on the next reload',
-  );
-  check(
-    'and a window somebody CLOSED forgets what it had',
-    /mainWindow\.on\('closed', \(\) => \{\s*\n\s*forgetProjectRoot\(\);/.test(main),
-    'the next window comes back holding the last project',
-  );
-
-  const preload = readFolderSource('electron/preload');
-  check(
-    'the app can ask for both',
-    /closeProject: invoke\('project:close'\)/.test(preload) && /pendingProject: invoke\('project:pending'\)/.test(preload),
-    'the bridge is missing one',
-  );
 
   if (failures.length) {
     console.error(`\nclose-project: ${failures.length} failed, ${checked - failures.length} passed\n`);

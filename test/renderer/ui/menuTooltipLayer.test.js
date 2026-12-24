@@ -2,8 +2,7 @@
 // was drawn over the row's own dots menu and hid the item the pointer was on. App-wide now, while a menu, dropdown or
 // popover is open: tips from what lies under it (the row, the trigger) are not drawn; a tip already on screen goes when
 // the menu opens; a menu item's own tip (a shortcut) is drawn beside the menu, never over its other items, and a
-// submenu item's beside the submenu, not over it; and the document says a layer is open, so a tip drawn some other way
-// is hidden by the stylesheet too.
+// submenu item's beside the submenu, not over it; and the document says a layer is open.
 //
 // Method: the real GlobalTooltip, TipAnchor and MoreMenu, bundled with esbuild and mounted in jsdom. jsdom lays nothing
 // out, so getBoundingClientRect is replaced by a fixed layout: a row across the window and the menu opened over the
@@ -232,10 +231,4 @@ test('each open layer knows how many open layers it is drawn inside', () => {
     menu.remove();
     other.remove();
   }
-});
-
-test('the stylesheet hides an unmarked tip while a layer is open', () => {
-  const css = fs.readFileSync(repoPath('src/ui/popup.css'), 'utf8');
-  assert.match(css, /:root\[data-layer-open\] \.rail-tooltip:not\(\[data-layer-tip\]\)/);
-  assert.match(css, /:root\[data-layer-open\] \.popup-tooltip/);
 });

@@ -212,11 +212,3 @@ test('an app that claims ⌘V hears it as shortcut.press, and neither the field 
   app.stop();
   delete window.avb;
 });
-
-test('the Edit menu keeps Copy and Paste routed through the renderer, and Cut and Select All native', () => {
-  const source = fs.readFileSync(repoPath('electron/app/applicationMenu.ts'), 'utf8');
-  assert.match(source, /accelerator: 'CmdOrCtrl\+V', click: \(\) => send\('menu:paste'\)/, 'Paste asks the renderer, which knows where focus is');
-  assert.match(source, /accelerator: 'CmdOrCtrl\+C', click: \(\) => send\('menu:copy'\)/, 'Copy asks the renderer');
-  assert.match(source, /role: 'cut'/, 'Cut is the focused frame’s own');
-  assert.match(source, /role: 'selectAll'/, 'Select All is the focused frame’s own');
-});

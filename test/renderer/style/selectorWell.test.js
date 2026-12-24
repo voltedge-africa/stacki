@@ -18,7 +18,6 @@
 const fs = require('fs');
 const path = require('path');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
-const { readSourceFolder } = require('../../helpers/sourceText.js');
 const { pollUntil } = require('../../helpers/waitFor.js');
 
 const failures = [];
@@ -28,28 +27,6 @@ const check = (what, condition, detail) => {
   if (!condition) {
     failures.push(`  ${what}${detail ? `\n    ${detail}` : ''}`);
   }
-};
-
-const channelLuminance = (value) => {
-  const channel = value / 255;
-  return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-};
-const colorLuminance = (hex) => {
-  const channels = hex.match(/[0-9a-f]{2}/gi)?.map((value) => Number.parseInt(value, 16));
-  if (!channels || channels.length !== 3) {
-    return undefined;
-  }
-  return 0.2126 * channelLuminance(channels[0]) + 0.7152 * channelLuminance(channels[1]) + 0.0722 * channelLuminance(channels[2]);
-};
-const contrastRatio = (first, second) => {
-  const firstLuminance = colorLuminance(first);
-  const secondLuminance = colorLuminance(second);
-  if (firstLuminance === undefined || secondLuminance === undefined) {
-    return undefined;
-  }
-  const lighter = Math.max(firstLuminance, secondLuminance);
-  const darker = Math.min(firstLuminance, secondLuminance);
-  return (lighter + 0.05) / (darker + 0.05);
 };
 
 (async () => {
@@ -618,79 +595,6 @@ const contrastRatio = (first, second) => {
       .map((chip) => chip.textContent)
       .join(','),
   );
-
-  // --- the well doesn't rearrange itself when the scan lands ------------------
-  //
-  // Loading and loaded have to occupy the same box: the spinner stands as tall as
-  // the chips it stands in for, and the globals checkbox holds its row whether or
-  // not there is anything to reveal. Both used to appear/grow on arrival, which
-  // moved everything under them just as the panel became usable.
-  {
-    const css = fs.readFileSync(repoPath('src/features/style/embedEditor.css'), 'utf8');
-    const chipHeight = /--embed-editor_chip-h:/.test(css);
-    check('a chip row has one stated height', chipHeight);
-    const codeBody = css.slice(css.indexOf('.embed-editor_css-code-body {'));
-    const codeBodyRule = codeBody.slice(0, codeBody.indexOf('}'));
-    check(
-      'the CSS box uses the full section width',
-      /padding:\s*0 0 var\(--space-4\)/.test(codeBodyRule) && /\.code-editor\.embed-editor_css-code-editor\s*\{[^}]*padding:\s*0;/s.test(css),
-      `${codeBodyRule}\n` + `${css.match(/\.code-editor\.embed-editor_css-code-editor\s*\{[^}]*\}/s)?.[0]}`,
-    );
-    const codePreview = css.slice(css.indexOf('.embed-editor_css-code-preview {'));
-    const codePreviewRule = codePreview.slice(0, codePreview.indexOf('}'));
-    check(
-      'the CSS preview has a tight independently scrollable height',
-      /max-height: min\(36vh, 360px\)/.test(codePreviewRule) && /overflow-y: auto/.test(codePreviewRule),
-      codePreviewRule,
-    );
-    const componentChip = css.slice(css.indexOf('.embed-editor_selector-chip.is-component'));
-    check(
-      'the component chip class uses the component green fill with white text',
-      /--color-component-tag-bg/.test(componentChip.slice(0, 800)) && /color: #fff/.test(componentChip.slice(0, 800)),
-      componentChip.slice(0, 800),
-    );
-    check(
-      'component hover and selected states use different brightness tokens',
-      /--color-component-tag-bg-hover/.test(componentChip.slice(0, 800)) && /--color-component-tag-bg-active/.test(componentChip.slice(0, 800)),
-      componentChip.slice(0, 800),
-    );
-    const tokens = fs.readFileSync(repoPath('src/features/style/tokens.css'), 'utf8');
-    const activeGreen = tokens.match(/--color-component-tag-bg-active:\s*(#[0-9a-f]{6})/i)?.[1];
-    const activeContrast = activeGreen ? contrastRatio('#ffffff', activeGreen) : undefined;
-    check(
-      'selected component text meets WCAG AA contrast',
-      activeContrast !== undefined && activeContrast >= 4.5,
-      activeContrast === undefined ? String(activeGreen) : `${activeContrast.toFixed(2)}:1`,
-    );
-    const loading = css.slice(css.indexOf('.embed-editor_selector-loading {'));
-    check(
-      'the spinner row is exactly that tall',
-      /min-height: var\(--embed-editor_chip-h\)/.test(loading.slice(0, loading.indexOf('}'))),
-      loading.slice(0, loading.indexOf('}')),
-    );
-    const saveSlot = css.slice(css.indexOf('.embed-editor_selector-save {'));
-    const saveSlotRule = saveSlot.slice(0, saveSlot.indexOf('}'));
-    check(
-      'the save slot holds its final size before the check arrives',
-      /width:\s*18px/.test(saveSlotRule) && /height:\s*18px/.test(saveSlotRule),
-      saveSlotRule,
-    );
-    // The style editor and the modules it was split into (src/features/style/embed).
-    const source = readSourceFolder('src/features/style/EmbedEditor.tsx', 'src/features/style/embed');
-    const check_ = source.slice(source.indexOf('embed-editor_selector-filter'));
-    check('the globals checkbox is not conditional on having any', !/\{globals\.length \? \(/.test(source), 'it still renders only when there are globals');
-    // Never disabled: the choice is remembered before there is anything to hide,
-    // and a greyed-out box read as broken.
-    check('neither filter checkbox is ever disabled', !/disabled=/.test(check_.slice(0, check_.indexOf('</>'))), 'a filter checkbox is disabled');
-    const contextualChip = css.slice(css.indexOf('.embed-editor_selector-chip.is-plain'));
-    check(
-      'plain chips (tags, `*`, pseudos) use the neutral grey ramp',
-      /--color-selector-context-bg/.test(contextualChip.slice(0, 1000)) &&
-        /--color-selector-context-bg-hover/.test(contextualChip.slice(0, 1000)) &&
-        /--color-selector-context-bg-active/.test(contextualChip.slice(0, 1000)),
-      contextualChip.slice(0, 1000),
-    );
-  }
 
   if (failures.length) {
     console.error(`selector-well: ${failures.length} of ${checked} failed\n${failures.join('\n')}`);

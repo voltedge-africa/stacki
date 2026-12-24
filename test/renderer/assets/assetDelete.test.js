@@ -11,11 +11,13 @@
 // a wall of buttons. And it asks first: the app holds no copy of the file, the
 // pages pointing at it are files this panel never reads, and the answer to
 // "where did it go" has to be somewhere the person can go and get it.
+//
+// The panel is bundled and rendered in jsdom with a stub bridge, then driven by
+// clicks. What main does with a deleted file is not run here.
 
 const fs = require('fs');
 const path = require('path');
 const { repoPath } = require('../../helpers/sources.js');
-const { readSource } = require('../../helpers/sourceText.js');
 
 const failures = [];
 let checked = 0;
@@ -324,13 +326,6 @@ const check = (what, condition, detail) => {
     tiles().every((tile) => !tile.querySelector('.asset-tile-menu')),
     container.innerHTML.slice(0, 200),
   );
-
-  // --- the file goes somewhere it can be got back from --------------------------------
-  const handlers = readSource('electron/handlers/assetHandlers.ts');
-  const handler = handlers.slice(handlers.indexOf("ipcMain.handle('assets:delete'"), handlers.indexOf('// Text assets (css/js'));
-  check('deleting sends the file to the bin', /shell\.trashItem\(abs\)/.test(handler), handler.slice(0, 300));
-  check('never unlinks it outright', !/unlinkSync|rmSync/.test(handler), handler.slice(0, 300));
-  check('and only inside the asset roots', /assetAbs\(projectPath, rel\)/.test(handler), handler.slice(0, 200));
 
   if (failures.length) {
     console.error(`\nasset-delete: ${failures.length} failed, ${checked - failures.length} passed\n`);

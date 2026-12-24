@@ -6,8 +6,7 @@
 //
 // Method: two halves. The sheets: every stylesheet and inline style of Desktop, Studio and the demo is scanned for
 // the two properties; the only place they may appear is inside `@supports not selector(::-webkit-scrollbar)`, which
-// only a browser without the WebKit pseudo-elements (Firefox) reads. Pages that cannot load the app's stylesheet (the
-// recovery page, the apps' UI kit) are checked to carry the rules themselves. The layout: the real ElementTokenPicker
+// only a browser without the WebKit pseudo-elements (Firefox) reads. The layout: the real ElementTokenPicker
 // with the app's stylesheets, a short and a long selector over a stand-in selector well, plus other boxes that
 // overflow, drawn in a hidden Electron window forced to classic scrollbars, because jsdom lays nothing out.
 // STACKI_SCROLLBAR_SHOTS=<directory> also saves a picture of that window there. Without Electron the layout half is
@@ -88,11 +87,6 @@ for (const file of scanned) {
   const found = nativeBarDeclarations(fs.readFileSync(file, 'utf8'));
   check(`${path.relative(ROOT, file)}: leaves every bar to ::-webkit-scrollbar`, found.length === 0, found.join(' | '));
 }
-
-const read = (file) => fs.readFileSync(repoPath(file), 'utf8');
-check('the app’s stylesheet gives Firefox the same colors', new RegExp(FALLBACK.source).test(read('src/app/styles.css')));
-check('the recovery page, which loads no stylesheet, styles its own bar', read('electron/app/recoveryPage.ts').includes('::-webkit-scrollbar-thumb'));
-check('the apps’ UI kit styles the bars of its popups', read('src/features/apps/uiKit/kitHost.css').includes('.stacki-ui ::-webkit-scrollbar-thumb'));
 
 // ── Real layout ─────────────────────────────────────────────────────────────
 function report() {

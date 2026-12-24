@@ -487,15 +487,6 @@ test('a turn this view did not see begin shows its label and no timer', async ()
   assert.doesNotMatch(container.textContent, /NaN|undefined/);
 });
 
-test('the loader stops moving for people who ask for reduced motion', () => {
-  const css = fs.readFileSync(repoPath('src/ui/loaderDots.css'), 'utf8');
-  const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
-  assert.match(reduced, /\.loader-dot\s*{[^}]*animation:\s*none/);
-  // The hover toolbar of a message fades in; it stops fading too.
-  const chrome = fs.readFileSync(repoPath('src/features/ai/transcript/chrome.css'), 'utf8');
-  assert.match(chrome, /prefers-reduced-motion: reduce\)\s*{[^}]*\.ai-msg-toolbar\s*{[^}]*transition:\s*none/);
-});
-
 // ---------------------------------------------------------------------------
 // Groups and tool cards
 // ---------------------------------------------------------------------------

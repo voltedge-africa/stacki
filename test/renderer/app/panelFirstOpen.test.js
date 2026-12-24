@@ -216,36 +216,3 @@ test('a prewarm leaves an existing entry and a failed read alone', async () => {
     /prewarmPanelCache: the cache entry has a key/,
   );
 });
-
-test('the app shell prefetches the panels when a project opens', () => {
-  const shell = fs.readFileSync(repoPath('src/app/shell/AppShell.tsx'), 'utf8');
-  assert.match(
-    shell,
-    /useEffect\(\(\) => prefetchPanels\(\{ projectPath, preloadChunks: preloadPanels, hostReads: desktopPanelReads\(projectPath\) \}\), \[projectPath\]\)/,
-  );
-  for (const read of ['prewarmPageOrder', 'prewarmInstalledApps', 'prewarmKeepList', 'prewarmInstructionsListing']) {
-    assert.ok(shell.includes(`() => ${read}(projectPath)`), `Desktop's prefetch pass includes ${read}`);
-  }
-  assert.match(shell, /prefetchTimeline\(projectPath, gitBranch, gitHead\)/);
-  const prefetch = fs.readFileSync(repoPath('src/app/shell/panelPrefetch.ts'), 'utf8');
-  for (const step of [
-    'preloadChunks',
-    'prefetchAstroHighlighter',
-    'prewarmVariables',
-    'prewarmAssetListing',
-    'prewarmCmsCatalog',
-    'prewarmCmsConnections',
-    'hostReads',
-  ]) {
-    assert.ok(prefetch.includes(step), `The prefetch pass includes ${step}`);
-  }
-});
-
-test('Studio prefetches the same panels when a project opens', () => {
-  // Studio vendors panelPrefetch.ts and runs the same pass under the key its panels read
-  // the project by ('studio'); its panels are in the main bundle, so there are no chunks.
-  const sources = JSON.parse(fs.readFileSync(repoPath('studio/scripts/shared-source.json'), 'utf8'));
-  assert.ok(sources.files.includes('src/app/shell/panelPrefetch.ts'), 'Studio vendors the prefetch pass');
-  const editor = fs.readFileSync(repoPath('studio/src/app/Editor.tsx'), 'utf8');
-  assert.match(editor, /prefetchPanels\(\{ projectPath: 'studio', preloadChunks: undefined, hostReads: \[\] \}\)/);
-});

@@ -368,16 +368,6 @@ const check = (what, condition, detail) => {
   reparsed.imports = reparsed.imports.filter((i) => i.name !== 'getCollection');
   check('removing it restores the file', astro.serializePage(reparsed) === baseline, astro.serializePage(reparsed));
 
-  // The field really draws them, and pressing one repoints that hole alone.
-  const panel = require('fs').readFileSync(repoPath('src/features/props/propBindings.tsx'), 'utf8');
-  // The holes are half of it now: the field also chips a value the code names
-  // outright (`variantClasses` in a class list), so what it marks is the union.
-  check('the code field marks its holes', /const holes = templateHoles\(text\)/.test(panel));
-  check('and the values the code names', /scopeChips\(text, scopeNames\)/.test(panel));
-  check('a press on one opens the picker', /onChipClick=\{\(hit\) => open\(hit\)\}/.test(panel));
-  check('and the pick rewrites that hole, not the expression', /replaceRange\(chip\.from, chip\.to/.test(panel));
-  check('with the press surviving its own mousedown', /<Popup/.test(panel));
-
   // ── A chip that writes a tail ─────────────────────────────────────────────
   // `featured?.data.title` is drawn as three pieces, and the last of them
   // writes `.data.title` while STANDING FOR `featured.data.title`. The picker

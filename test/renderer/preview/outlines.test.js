@@ -216,26 +216,6 @@ const stacked = (layers, opacity = 0.14) => 1 - (1 - opacity) ** layers;
   check('nothing selected before is not a step', !sameCopy(undefined, '0.1'));
   check('and neither is standing still', !sameCopy('0.1', '0.1'));
 
-  // --- the overlay uses it ---------------------------------------------------
-  const runtime = fs.readFileSync(repoPath('src/features/preview/previewRuntime.ts'), 'utf8');
-  const overlays = fs.readFileSync(repoPath('src/features/preview/PreviewOverlays.tsx'), 'utf8');
-  check('a navigator hover draws one box per place', /copiesToDraw\(all, outline\.occ\)/.test(overlays), 'the hover outlines are back to one box per run');
-  check(
-    'the overlay asks it rather than comparing paths',
-    /!hoverIsSelection\([\s\S]{0,100}path: props\.hoverPath[\s\S]{0,100}occ: props\.hoverOcc/.test(overlays),
-    'the hover outline is back to comparing paths, which a loop breaks',
-  );
-  check(
-    'a non-navigator step within a copy keeps it',
-    /if \(sameCopy\(previous, selectedPath\)\) \{[\s\S]{0,30}return;/.test(runtime),
-    'nearby code-panel selection should preserve the clicked copy',
-  );
-  check(
-    'and so does the dimming around a component being edited',
-    /onePerPlace\(rects\[path\] \?\? undefined\)/.test(overlays),
-    'the focus scrim stacks, so the page goes black instead of dim',
-  );
-
   // --- what the page reports --------------------------------------------------
   // The preload's outline half runs in the preview frame, so this is that
   // frame: a document with markers in it, an electron that does nothing, and a

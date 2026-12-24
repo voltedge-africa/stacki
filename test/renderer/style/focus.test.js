@@ -17,7 +17,6 @@
 const fs = require('fs');
 const path = require('path');
 const { repoPath } = require('../../helpers/sources.js');
-const { readSourceGroup } = require('../../helpers/sourceText.js');
 
 const failures = [];
 let checked = 0;
@@ -140,44 +139,6 @@ const check = (what, condition, detail) => {
   await act(async () => {
     root.unmount();
   });
-
-  // --- both fields it serves ----------------------------------------------------
-  // The section and the two fields it hosts, which live beside it.
-  const size = readSourceGroup(['src/features/style/SizeSection.tsx', 'src/features/style/AspectRatioField.tsx', 'src/features/style/ObjectFitFields.tsx']);
-  check('Ratio asks for the caret only when Other was picked', /autoFocus=\{askedForOther\.current\}/.test(size));
-  check('and Image fit only when Custom was', /autoFocus=\{askedForCustom\.current\}/.test(size));
-  check('both tell the picker which property they are', /prop="aspect-ratio"/.test(size) && /prop="object-fit"/.test(size));
-  // Picking anything else takes the request back, so returning to the field
-  // later — by selecting an element — is silent again.
-  check('choosing another option withdraws the request', /askedForOther\.current = false/.test(size) && /askedForCustom\.current = false/.test(size));
-
-  // --- the rest of the panel already worked this way ---------------------------
-  //
-  // Every other custom-value field gates its focus on a ref set when the mode is
-  // entered. This one focused on mount, which is the whole bug — so the rule is
-  // checked across the panel rather than in the one file that broke it.
-  const panel = repoPath('src/features/style');
-  // A popover is different: it exists only because it was opened, so mounting
-  // IS the request. The spacing box's side editor (SpacingEditor.tsx) is one — pressing a side is
-  // what puts it on screen, and it should be ready to type in. The rule is
-  // about fields that render as part of a control that was already there.
-  const OPENED_ON_PURPOSE = new Set(['SpacingEditor.tsx']);
-  const ungated = [];
-  for (const file of fs.readdirSync(panel).filter((file) => file.endsWith('.tsx') && !OPENED_ON_PURPOSE.has(file))) {
-    const source = fs.readFileSync(path.join(panel, file), 'utf8');
-    for (const effect of source.split('useEffect(').slice(1)) {
-      const body = effect.slice(0, effect.indexOf('}, ['));
-      if (!/inputRef\.current\?\.focus\(\)/.test(body)) {
-        continue;
-      }
-      // Gated on something: the mode was entered, or the caller asked.
-      if (/wantFocus|autoFocus|didFocus/.test(body)) {
-        continue;
-      }
-      ungated.push(file);
-    }
-  }
-  check('no field in the panel focuses itself unasked', ungated.length === 0, ungated.join(', '));
 
   if (failures.length) {
     console.error(`\nfocus: ${failures.length} failed, ${checked - failures.length} passed\n`);

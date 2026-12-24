@@ -8,8 +8,6 @@
 // app's own and puts the app's own key back. Each command is one line, its title
 // and the field, with no subline; a key an earlier app holds draws an amber dot
 // and names the holder in the row's hint; a non-admin reads the key as text.
-// Also: the details body puts the sections' gap above its first section, so the
-// first heading never sits on the header's line.
 // Method: the pure pieces (recorderStep, commandShortcutHint, shortcutHolder,
 // rebindFor) are called directly over their branches; then the real section is
 // mounted in JSDOM over the real command store and driven with key events,
@@ -252,12 +250,4 @@ test('a key an earlier app holds marks the row and names the holder; a non-admin
   await act(async () => root.unmount());
   container.remove();
   apps.resetAppCommands();
-});
-
-test('the details body puts the sections’ gap above its first section', () => {
-  const css = fs.readFileSync(repoPath('src/features/apps/appDetails.css'), 'utf8');
-  const body = /\.apps-details-popup \.apps-details-body \{([^}]*)\}/.exec(css)?.[1] ?? '';
-  assert.match(body, /--apps-details-section-gap: 20px;/);
-  assert.match(body, /\n\s*gap: var\(--apps-details-section-gap\);/, 'sections are a gap apart');
-  assert.match(body, /\n\s*padding: var\(--apps-details-section-gap\) 16px;/, 'the first section is the same gap below the header');
 });

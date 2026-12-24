@@ -70,7 +70,7 @@ export function assetAbs(projectPath: string, rel: string) {
  * else only media is: the rest is code (pages, components, stylesheets) that
  * only the document actors write, so a raw byte copy or a rename must never
  * reach it, whichever folders the project lists as asset folders
- * (test/electron/documents/singleWriter.test.ts).
+ * (test/electron/project/projectFolders.test.ts).
  */
 export function assetWriteRefusal(rel: string): Described | undefined {
   assert(rel.length > 0, 'assetWriteRefusal: the asset is named');

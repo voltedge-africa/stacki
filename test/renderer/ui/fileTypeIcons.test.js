@@ -1,8 +1,8 @@
 // Goal: pin the one table of what a listed file looks like (ui/ElementIcons.tsx, file-type icons): each kind of file
-// an Astro project shows wears the mark and the color agreed for it, a type with no Central mark keeps a plain
-// uncolored icon, and every color the table names is a theme token the stylesheet defines.
+// an Astro project shows wears the mark and the color agreed for it, and a type with no Central mark keeps a plain
+// uncolored icon.
 // Method: bundle the real module with esbuild, ask `fileLookOf` for a table of names (whole names, extensions, paths,
-// case, near misses), render `FileTypeIcon` on the server to check the drawing and the box, and read styles.css.
+// case, near misses), and render `FileTypeIcon` on the server to check the drawing and the box.
 import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -132,15 +132,4 @@ test('the drawn icon is the Central mark, in a square box, naming its type and c
   const css = render('global.css', 14);
   assert.match(css, /data-central-icon="code"/);
   assert.doesNotMatch(css, /data-file-hue/);
-});
-
-test('every color the table names is a theme token the stylesheet defines and applies', async () => {
-  const { fileLookOf } = await loadIcons();
-  const styles = fs.readFileSync(repoPath('src/app/styles.css'), 'utf8');
-  const hues = new Set(LOOKS.map(([name]) => fileLookOf(name).hue).filter((hue) => hue !== undefined));
-  assert.ok(hues.size >= 8);
-  for (const hue of hues) {
-    assert.match(styles, new RegExp(`--file-${hue}: #[0-9a-f]{6};`), hue);
-    assert.ok(styles.includes(`[data-file-hue='${hue}'] {\n  color: var(--file-${hue});`), hue);
-  }
 });

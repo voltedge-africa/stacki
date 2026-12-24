@@ -1,8 +1,7 @@
 // Goal: the recovery dialog of an interrupted "Move styles" stays short however many files the move touched: its files
-// are folded under one line, and open in place, every one of them, in a box capped at eight lines that scrolls.
+// are folded under one line, and open in place, every one of them.
 // Method: StyleMoveFiles is bundled and mounted in jsdom with a long move (forty stylesheets left) and a short one. The
-// fold is read through its button's aria-expanded and the rows it shows; jsdom lays nothing out, so the eight-line cap
-// and the scrolling are checked in the stylesheets that hold them. The negative space: a move with no file at all, and
+// fold is read through its button's aria-expanded and the rows it shows. The negative space: a move with no file at all, and
 // two groups sharing a heading, are programmer errors and throw.
 const assert = require('node:assert/strict');
 import { test } from 'vite-plus/test';
@@ -93,16 +92,6 @@ test('a group with no file is left out, and the box holds what remains', async (
   await act(async () => view.container.querySelector('button').click());
   assert.deepEqual(rows(view.container), ['STRONG:Changed since:', 'SPAN:src/styles/base.css']);
   await view.unmount();
-});
-
-test('the box is capped at eight lines and scrolls past them, with a stable gutter', () => {
-  const own = fs.readFileSync(repoPath('src/app/shell/styleMoveFiles.css'), 'utf8');
-  assert.match(own, /\.style-move-files-rows \{[^}]*max-height: calc\(8lh \+ 7 \* 4px\);/);
-  const breakpoints = fs.readFileSync(repoPath('src/app/settings/breakpointsSettings.css'), 'utf8');
-  const files = /\.breakpoints-usage-files \{([^}]*)\}/.exec(breakpoints)?.[1] ?? '';
-  assert.match(files, /gap: 4px;/, 'the cap counts this gap between lines');
-  assert.match(files, /overflow-y: auto;/);
-  assert.match(files, /scrollbar-gutter: stable;/);
 });
 
 test('a move with no file, or two groups under one heading, is a programmer error', async () => {

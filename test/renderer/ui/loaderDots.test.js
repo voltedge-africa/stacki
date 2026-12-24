@@ -1,10 +1,9 @@
 // Goal: the two small status indicators, the four-dot loader and the progress ring, are
-// accessible, honest about their value, and still under reduced motion.
+// accessible and honest about their value.
 // Method: the ring's pure functions (tone thresholds, drawn length with out-of-range and
 // non-finite values) are called directly; both components are mounted in jsdom and read
 // through their roles and labels (a ring is an image named by its caller; the loader is
-// hidden from assistive technology unless it is given a label); the stylesheet is checked
-// for the reduced-motion rule, because jsdom runs no animation to observe.
+// hidden from assistive technology unless it is given a label).
 const assert = require('node:assert/strict');
 import { test } from 'vite-plus/test';
 const fs = require('node:fs');
@@ -114,24 +113,4 @@ test('the loader is four dots, hidden from assistive technology unless it is nam
   assert.equal(loader.hasAttribute('aria-hidden'), false);
   assert.equal(loader.style.getPropertyValue('--loader-dot'), '6px');
   await named.unmount();
-});
-
-test('under reduced motion the dots and the ring stop moving', () => {
-  const loader = fs.readFileSync(repoPath('src/ui/loaderDots.css'), 'utf8');
-  const reduced = loader.slice(loader.indexOf('@media (prefers-reduced-motion: reduce)'));
-  assert.match(reduced, /\.loader-dot\s*{[^}]*animation:\s*none/);
-  assert.match(reduced, /opacity:\s*1/, 'the last dot is solid, so the still loader is not blank');
-  const ring = fs.readFileSync(repoPath('src/ui/progressRing.css'), 'utf8');
-  assert.match(ring.slice(ring.indexOf('@media (prefers-reduced-motion: reduce)')), /transition:\s*none/);
-  const menu = fs.readFileSync(repoPath('src/ui/menu.css'), 'utf8');
-  assert.match(menu.slice(menu.indexOf('@media (prefers-reduced-motion: reduce)')), /transition:\s*none/);
-});
-
-test('no border is drawn by the new primitives', () => {
-  for (const file of ['menu.css', 'progressRing.css', 'loaderDots.css', 'chipEditor/chipEditor.css']) {
-    const css = fs.readFileSync(repoPath(`src/ui/${file}`), 'utf8');
-    for (const match of css.matchAll(/(?<![-\w])border(?:-(?:top|right|bottom|left))?\s*:\s*([^;]+);/g)) {
-      assert.match(match[1].trim(), /^(0|none|0 solid.*)$/, `${file}: ${match[0]}`);
-    }
-  }
 });

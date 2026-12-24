@@ -148,4 +148,5 @@ given when the person tries to edit it (the named refusal chip), not by a differ
 
 Tests: `test/renderer/preview/closedComponentTextTable.test.js` drives every text-bearing element of the real example page
 (real component sources and captured preview markup, `test/fixtures/lumos-card/`) through every state and fails on any
-deviation; `textHoverParentOutline.test.js` pins the cells for one Card.
+deviation; `textHoverParentOutline.test.js` pins the cells for one Card. Both check the outlines' classes; how the
+stylesheet draws those classes is held by review only.

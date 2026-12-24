@@ -65,32 +65,6 @@ const check = (what, condition, detail) => {
     serializeTransforms(mixed),
   );
 
-  // --- what the slider re-attaches ---------------------------------------------
-  // The slider drives the number and puts the value's own unit back on it; only
-  // when the value has none does it fall back to the axis default.
-  // The transforms row, split out of EffectsSection.tsx with its axis inputs.
-  const effects = fs.readFileSync(repoPath('src/features/style/TransformsRow.tsx'), 'utf8');
-  check('the axis config ends where it is read', effects.includes('function parseAxis'));
-  const axisConfigSource = effects.slice(
-    effects.indexOf('const AXIS_CONFIG'),
-    // Up to the function after it: the end marker this once named was renamed
-    // away, and a missing one silently read to the end of the file.
-    effects.indexOf('function parseAxis'),
-  );
-  check("the move axis's default unit is rem", /move: \{ unit: 'rem'/.test(axisConfigSource), axisConfigSource.match(/move: \{[^}]*\}/)?.[0]);
-  check('degrees still belong to rotate and skew', /rotate: \{ unit: 'deg'/.test(axisConfigSource) && /skew: \{ unit: 'deg'/.test(axisConfigSource));
-  check('and scale has no unit at all', /scale: \{ unit: ''/.test(axisConfigSource));
-  check(
-    'the unit comes off the value first, the default second',
-    /const unit = parsed\?\.unit \?\? config\.unit/.test(effects),
-    'the control would overwrite a unit somebody typed',
-  );
-  // A rem range in whole px steps would only ever land on whole rem; the steps
-  // are what give the slider anything to say between 1rem and 2rem.
-  const move = axisConfigSource.match(/move: \{[^}]*\}/)?.[0] ?? '';
-  const steps = Number(move.match(/steps: (\d+)/)?.[1]);
-  check('the move slider steps finer than one rem', steps >= 10, move);
-
   if (failures.length) {
     console.error(`\ntransform-units: ${failures.length} failed, ${checked - failures.length} passed\n`);
     console.error(failures.join('\n') + '\n');

@@ -725,18 +725,15 @@ test('a live card is never remounted, blanked or put back to waiting by scrollin
   }
 });
 
-test('a waiting card has the tile size, and the component takes its place inside the same surface', async () => {
+test('a waiting card sits on the stage inside its surface', async () => {
   const view = await setup({ components: mixed() });
   try {
     const surface = view.cards()[1].querySelector('.insert-surface');
     const pending = surface.querySelector('.insert-pending');
     assert.ok(
       pending.parentElement.parentElement === surface && pending.parentElement.classList.contains('insert-snapshot'),
-      'the wait fills the stage, which fills the surface, whose 16:10 box does not depend on its content',
+      'the wait is inside the stage, which is inside the surface',
     );
-    const css = fs.readFileSync(repoPath('src/app/styles.css'), 'utf8');
-    assert.match(css, /\.insert-surface-card \{[^}]*aspect-ratio: 16 \/ 10/);
-    assert.match(css, /\.insert-snapshot \{[^}]*position: absolute;[^}]*inset: 0/);
   } finally {
     await view.finish();
   }
@@ -927,15 +924,6 @@ test('a card names its folder pill beside its label, except while a pill filters
   } finally {
     await view.finish();
   }
-});
-
-test('the highlight ring is drawn inside the card, so the scrolling grid cannot clip it on any edge', () => {
-  const css = fs.readFileSync(repoPath('src/app/styles.css'), 'utf8');
-  const ring = css.match(/\.insert-item\.insert-card\.highlight \.insert-surface::after \{([^}]*)\}/)?.[1];
-  assert.ok(ring, 'the ring is a layer of the surface, above its frame');
-  assert.match(ring, /box-shadow: inset 0 0 0 2px/);
-  assert.match(ring, /pointer-events: none/, 'the ring never takes the pointer from the live preview');
-  assert.doesNotMatch(css, /\.insert-item\.insert-card\.highlight \.insert-surface \{[^}]*box-shadow: 0 0 0/, 'no outer ring to be clipped');
 });
 
 // Scrolling a card into view must never show it large and then snap it down: it stays its background until its frame

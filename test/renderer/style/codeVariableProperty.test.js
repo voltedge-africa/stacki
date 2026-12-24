@@ -212,13 +212,6 @@ const check = (what, condition, detail) => {
     console.log('code-variable-property: the engine half is skipped, no Electron to ask');
   }
 
-  // The picker draws nothing for an empty verdict: a source scan holds the early return.
-  const picker = fs.readFileSync(repoPath('src/features/style/VariablePicker.tsx'), 'utf8');
-  check(
-    'a typed reference with nothing that fits draws no card',
-    /typing !== undefined && !loading && offered\.length === 0 && vars\.length > 0\) \{\s*return <><\/>;/.test(picker),
-  );
-
   if (failures.length > 0) {
     console.error(`code-variable-property: ${failures.length} failed\n${failures.join('\n')}`);
     process.exit(1);

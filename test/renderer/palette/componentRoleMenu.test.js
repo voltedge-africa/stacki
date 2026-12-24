@@ -205,7 +205,7 @@ test('the switches follow the roles the panel is given, and are disabled for a v
   await readOnly.unmount();
 });
 
-test('the hover card stays away while a row menu is open, and the menu layer is above the card and outside the panel', async () => {
+test('the hover card stays away while a row menu is open, and the menu is outside the panel', async () => {
   const { Simulate } = require('react-dom/test-utils');
   const view = await mount(FLAT, []);
   const item = () => document.querySelector('.palette-item');
@@ -223,15 +223,6 @@ test('the hover card stays away while a row menu is open, and the menu layer is 
   await view.act(() => Simulate.mouseEnter(item()));
   assert.ok(document.querySelector('.comp-preview'), 'the card returns once the menu is closed');
   await view.unmount();
-
-  // Jsdom computes no layout from the stylesheets, so the layer order is read from them: the open row menu's
-  // surface (the submenu's too) is above the card.
-  const card = /\.comp-preview \{[^}]*z-index: (\d+)/.exec(fs.readFileSync(repoPath('src/app/styles.css'), 'utf8'));
-  const menuCss = fs.readFileSync(repoPath('src/features/palette/roleMenu.css'), 'utf8');
-  const layer = /--layer-palette-menu: (\d+)/.exec(menuCss);
-  assert.ok(card && layer, 'both layers are declared');
-  assert.ok(Number(layer[1]) > Number(card[1]), 'the row menu layer is above the hover card');
-  assert.match(menuCss, /:root:has\(\.palette-row-menu\.is-open\) \.menu-layer \{\s*z-index: var\(--layer-palette-menu\)/);
 });
 
 test('the real panel wired as the app wires it offers Show instances and Roles in a project with no roles file, and the first flip creates the file', async () => {

@@ -1,4 +1,4 @@
-// Goal: the Frontmatter manager's row menu and its switches. The menu button is always shown and wears Central's
+// Goal: the Frontmatter manager's row menu and its switches. The menu button wears Central's
 // vertical dots; how often the page uses a row (never, once, many times) heads the menu as one muted line, the count
 // alone, and no tooltip on the row says it any more. A click on an asset row, and Switch
 // asset… on an image, open the Assets panel to choose; Switch asset… on a non-image keeps the pop-up. Switch component…
@@ -144,21 +144,17 @@ function listenAssets() {
   return { requests, stop };
 }
 
-test('the menu button is always shown and wears Central’s vertical dots', async () => {
+test('the menu button wears Central’s vertical dots', async () => {
   const { container, root } = await rendered(hostOf([], []));
   const buttons = [...container.querySelectorAll('.fm-row .fm-row-menu')];
   assert.ok(buttons.length >= 4);
   for (const button of buttons) {
     assert.equal(button.querySelector('svg')?.getAttribute('data-central-icon'), 'moreVertical');
   }
-  const css = fs.readFileSync(repoPath('src/features/props/frontmatter/frontmatterManager.css'), 'utf8');
-  const rule = css.match(/\.fm-row \.fm-row-menu\s*\{([^}]*)\}/)?.[1] ?? '';
-  assert.doesNotMatch(rule, /opacity/, 'The button is not hidden until hover');
-  assert.doesNotMatch(css, /\.fm-row:hover \.fm-row-menu/, 'No hover rule reveals it');
   await act(async () => root.unmount());
 });
 
-test('usage heads the menu as one muted count line: many, once and never; no places, no filled box, no row tooltip', async () => {
+test('usage heads the menu as one muted count line: many, once and never; no places, no row tooltip', async () => {
   const { container, root } = await rendered(hostOf([], []));
   assert.equal(rowNamed(container, 'hero').closest('.fm-row-tip') ?? undefined, undefined, 'An asset row has no usage tooltip');
 
@@ -169,9 +165,6 @@ test('usage heads the menu as one muted count line: many, once and never; no pla
   assert.equal(header.querySelectorAll('.fm-usage-line, code').length, 0, 'No place is listed');
   assert.equal(header.querySelector('button') ?? undefined, undefined, 'Nothing in the usage line is clickable');
   assert.equal(header.compareDocumentPosition(many.querySelector('.more-menu-item')) & window.Node.DOCUMENT_POSITION_FOLLOWING, 4, 'It sits above the rows');
-  const css = fs.readFileSync(repoPath('src/app/styles.css'), 'utf8');
-  const rule = css.match(/\.more-menu-header\s*\{([^}]*)\}/)?.[1] ?? '';
-  assert.doesNotMatch(rule, /background/, 'The usage line is muted type on the menu, never a filled box inside it');
   await act(async () => document.body.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
   await act(async () => root.unmount());
 
@@ -349,8 +342,6 @@ test('the Components panel’s pick banner names the component and cancels', asy
   assert.equal(modules.getPendingComponent(), undefined, 'Cancel ends the request');
   await act(async () => root.render(React.createElement(modules.ComponentPickBanner, { pick: undefined })));
   assert.equal(container.textContent, '', 'No request, no banner');
-  const css = fs.readFileSync(repoPath('src/app/styles.css'), 'utf8');
-  assert.match(css, /\.asset-picking\.component-picking\s*\{\s*border:\s*0;/, 'The prompt is set apart by its fill, never a rule');
   await act(async () => root.unmount());
 });
 

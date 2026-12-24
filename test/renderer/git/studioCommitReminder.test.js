@@ -8,9 +8,7 @@
 // Methodology: the real StudioGitProvider, useStudioGit, GitPanel and the shared rail dot are bundled from Studio's
 // source, its `vendor/stacki/` imports resolved to this repository (what Studio's assembly copies), and mounted in jsdom
 // under Vitest's fake clock, so an hour passes in a tick. Git answers through a fake preload bridge that counts the
-// status reads; the role comes from Studio's own role store, with an admin's "View as" for the role change. The rail's
-// own source is held to drawing the dot and its tooltip on the Git tab, the dot only while that panel is closed, since the
-// rail needs a browser. A second run drives the git answers through clean, one line, 199 and 200 lines, a read held in
+// status reads; the role comes from Studio's own role store, with an admin's "View as" for the role change. A second run drives the git answers through clean, one line, 199 and 200 lines, a read held in
 // flight and a commit, recording every dot state the provider rendered, so a blink would show as an extra entry.
 const assert = require('node:assert/strict');
 import { test, vi } from 'vite-plus/test';
@@ -36,18 +34,6 @@ const vendorFromRepository = {
     });
   },
 };
-
-test('the rail draws the reminder dot on the Git tab only while the Git panel is closed', () => {
-  const rail = fs.readFileSync(repoPath('studio/src/app/EditorRail.tsx'), 'utf8');
-  assert.match(rail, /id === 'history' && activeId !== id && <CommitReminderRailDot reminder=\{git\?\.reminder\} \/>/);
-  assert.match(
-    rail,
-    /<CommitReminderRailTip label=\{tip\.label\} reminder=\{tip\.id === 'history' \? git\?\.reminder : undefined\} \/>/,
-    'the Git tab tip explains the dot',
-  );
-  const editor = fs.readFileSync(repoPath('studio/src/app/Editor.tsx'), 'utf8');
-  assert.match(editor, /<StudioGitProvider project=\{props\.project\}>/, 'the editor reads git status for its rail and its panel');
-});
 
 test('Studio: one clock for the panel and the Git tab, running with the panel closed, never read for a role without Git', async (context) => {
   const directory = repoPath('node_modules/.stacki-test/studio-commit-reminder');

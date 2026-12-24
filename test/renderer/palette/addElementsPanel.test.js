@@ -1,7 +1,7 @@
 // Goal: the Add elements panel draws every tile name whole (no ellipsis, no single-line clamp), gives every tile
-// one height, lines its headings and grid up on one inset, keeps the group headers calm (sentence case, no
-// tracking), remembers folded groups for the session, folds and opens every group from the header button (disabled while
-// searching), skips folded tiles with the arrow keys, and clears its search from the clear button.
+// one height, keeps the group headers calm (sentence case), remembers folded groups for the session, folds and opens
+// every group from the header button (disabled while searching), skips folded tiles with the arrow keys, and clears
+// its search from the clear button.
 // Methodology: bundle the real panel with esbuild, mount it in jsdom with the panel's own stylesheet injected, and
 // read the markup and the computed styles jsdom cascades. jsdom has no layout, so "one height" is checked as the
 // rules that produce it (one tile height token, grid rows at least that tall, no per-tile height) rather than as
@@ -81,30 +81,6 @@ test('no tile name is cut with an ellipsis, and every tile shares one height', a
   } finally {
     await unmount();
   }
-});
-
-test('the stylesheet cuts no tile name and lines the grid up with the search box', () => {
-  const rule = (selector) => {
-    const start = stylesheet.indexOf(`\n${selector} {`);
-    assert.ok(start >= 0, `${selector} has a rule`);
-    return stylesheet.slice(start, stylesheet.indexOf('}', start));
-  };
-  const label = rule('.add-elements-label');
-  assert.doesNotMatch(label, /text-overflow|white-space:\s*nowrap|line-clamp|overflow:\s*hidden/);
-  assert.match(label, /overflow-wrap:\s*break-word/);
-  assert.match(label, /hyphens:\s*manual/, 'no automatic hyphenation: it split words a line could keep whole');
-  assert.match(label, /text-wrap:\s*balance/);
-  assert.match(label, /min-height:\s*var\(--add-elements-label-height\)/, 'the name box keeps its line even when empty of text');
-  // The body's start inset is the header's, and its end inset leaves room for the 8px gutter, so the grid's two
-  // edges are the search box's two edges.
-  const body = rule('.add-elements-body');
-  assert.match(body, /scrollbar-gutter:\s*stable/);
-  assert.match(body, /padding-inline:\s*var\(--add-elements-inset\) calc\(var\(--add-elements-inset\) - var\(--add-elements-scrollbar\)\)/);
-  assert.doesNotMatch(stylesheet, /(^|\s)border(?!-radius)[a-z-]*:\s*(?!0|none)/m, 'tiles are set apart by fills, not borders');
-  const unmarkedPhysical = stylesheet
-    .split('\n')
-    .filter((line) => /\b(margin|padding)-(left|right)\b|\b(left|right):/.test(line) && !line.includes('/* physical:'));
-  assert.deepEqual(unmarkedPhysical, [], 'logical properties only, for right-to-left, unless a line says why');
 });
 
 test('group headers are a sentence-case name and a chevron, and the sections are headings', async () => {

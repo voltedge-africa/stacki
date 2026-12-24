@@ -179,7 +179,7 @@
   background: color-mix(in srgb, var(--red) 24%, transparent);
 }
 /* Following the rule above: no fill of its own, so the row's hover is the only box; the answer and its link mark in
-   --text-dim, which clears WCAG AA on the panel and on a hovered row (robotsContrast.test.js). */
+   --text-dim, which clears WCAG AA on the panel and on a hovered row (held by review). */
 .robots-editor .dd-trigger.robots-access-inherit,
 .robots-editor .dd-trigger.robots-access-inherit:hover:not(:disabled),
 .robots-editor .dd-trigger.robots-access-inherit[aria-expanded='true'] {

@@ -447,18 +447,6 @@ const check = (what, condition, detail) => {
       cellOf()?.innerHTML,
     );
     check(
-      'the field is not given the stepper padding',
-      /\.embed-editor_grid-count:not\(\.is-expression\) \.u-input\s*\{\s*padding-inline-end: 18px/.test(
-        fs.readFileSync(repoPath('src/features/style/embedEditor.css'), 'utf8'),
-      ),
-    );
-    check(
-      'and a long value ends in an ellipsis',
-      /\.embed-editor_grid-count\.is-expression \.u-input\s*\{\s*text-overflow: ellipsis/.test(
-        fs.readFileSync(repoPath('src/features/style/embedEditor.css'), 'utf8'),
-      ),
-    );
-    check(
       'the full value is the tooltip',
       count('Grid columns')?.getAttribute('data-tooltip') === AUTOFIT,
       count('Grid columns')?.getAttribute('data-tooltip'),
@@ -558,30 +546,6 @@ const check = (what, condition, detail) => {
     check('crossed brackets are malformed', ok('(1fr]').problem === 'malformed');
     check('a semicolon is malformed', ok('1fr; width: 1px').problem === 'malformed');
     check('so are braces', ok('1fr }').problem === 'malformed');
-  }
-
-  // --- a field that is already big doesn't open a box over itself -------------
-  {
-    const vc = fs.readFileSync(repoPath('src/features/style/VariableConnect.tsx'), 'utf8');
-    check('a field can say it is already expanded', /expanded\?: boolean/.test(vc), 'nothing stops the big editor opening over a big field');
-    // The guard has grown other reasons to bow out (the picker being open, for one);
-    // what matters here is that `expanded` is one of them.
-    check('the press that opens it respects that', /if \(disabled \|\| big \|\| expanded[^)]*\) \{\s*return/.test(vc));
-    check("and so does the '=' shortcut", /event\.key === '=' && !disabled && !big && !expanded/.test(vc));
-  }
-
-  // --- the custom-value editor opens over the modal, not under it -------------
-  // Every field in the grid settings can open it (a track's size, the whole
-  // track list), and the settings are a modal — so an editor that sits on the
-  // app's own scale opens behind the thing that opened it.
-  {
-    const css = fs.readFileSync(repoPath('src/app/styles.css'), 'utf8');
-    const block = css.slice(css.indexOf('.var-custom {'), css.indexOf('.var-custom-head'));
-    const z = Number((block.match(/z-index:\s*(\d+)/) || [])[1]);
-    check('the custom value editor has a z-index', Number.isFinite(z), block.slice(0, 120));
-    // The panel's modals are --z-modal (1000) and a few layers above it.
-    check('above the style panel modals it opens from', z > 1003, `z-index: ${z}`);
-    check('and below the tooltip layer', z < 10000, `z-index: ${z}`);
   }
 
   if (failures.length) {

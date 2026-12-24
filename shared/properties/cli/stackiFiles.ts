@@ -1,6 +1,6 @@
 // i18n-ignore-file: the CLI and its MCP tools speak to agents and scripts in English; none of this is interface text.
-// Every `.stacki` file the CLI can edit, by name, and every one it will never touch. This is the list the coverage test walks:
-// a file the app writes that is in neither list fails it (test/shared/properties/cli/stackiSchemaCoverage.test.ts).
+// Every `.stacki` file the CLI can edit, by name, and every one it will never touch. A file the app writes belongs in one of the two
+// lists; review holds that.
 import { assert } from '../../core/assert';
 import { toRecord } from '../../core/record';
 import { err, ok, type Result } from '../../core/result';

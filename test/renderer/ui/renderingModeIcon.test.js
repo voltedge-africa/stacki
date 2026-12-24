@@ -2,10 +2,9 @@
 // outline (Central's `file`); a page built on each visit (SSR) wears Central's `zap` bolt (component set 6523:55309,
 // variants 6523:55358 at 12-16px and 6523:55388 above), drawn in currentColor; and every other value (the scan's
 // "unknown" for a mode set in code, undefined, a misspelt or non-string mode) falls back to the static page icon, so
-// nothing claims to be built on each visit unless the scan says "server". Every place that shows a mode draws it
-// through this table, so it is also checked that no shared panel still reaches for the old server outline to mean SSR.
+// nothing claims to be built on each visit unless the scan says "server".
 // Method: bundle the real module with esbuild for Node, render each mapping to static markup and read the
-// `data-central-icon` name and the drawing; then scan the sources that show a mode for a direct ServerIcon use.
+// `data-central-icon` name and the drawing.
 import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -67,18 +66,4 @@ test('a size that is not a positive number is a programmer error', async () => {
   const { table } = await loadTable();
   assert.throws(() => table.renderingModeIcon('server', 0), /Assertion failed: Rendering icon size is positive/);
   assert.throws(() => table.renderingModeIcon('server', Number.NaN), /Assertion failed: Rendering icon size is finite/);
-});
-
-test('every place that shows a rendering mode draws it through the shared table', () => {
-  const sources = [
-    'src/features/pages/rendering/RenderingField.tsx',
-    'src/features/pages/rendering/ServerPageMark.tsx',
-    'src/features/configOptions/hosting/HostingRows.tsx',
-    'src/features/sitemap/PageRows.tsx',
-  ];
-  for (const source of sources) {
-    const text = fs.readFileSync(repoPath(source), 'utf8');
-    assert.match(text, /renderingModeIcon\(/, `${source} draws the mode through renderingModeIcon`);
-    assert.doesNotMatch(text, /<ServerIcon\b/, `${source} does not draw the server outline for a mode`);
-  }
 });

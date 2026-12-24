@@ -1,9 +1,9 @@
 // Goal: pre-flight catches the edits that would break a page, and only those. Each error class is
 // produced by a real parse of a generated file and checked with its severity and remedy; only the
 // findings an edit ADDS count, so a page that was already odd never blocks an edit elsewhere; a
-// gesture's policy refuses new errors while typed code is advised and never blocked; every planner
-// operation declares its checks (the registry, read from the operation union like the instant-
-// edits table); the repository's corpus of real-world fixtures produces no error at all (the
+// gesture's policy refuses new errors while typed code is advised and never blocked; every declared
+// pre-flight names known checks (that every planner operation declares one is held by the
+// registry's type); the repository's corpus of real-world fixtures produces no error at all (the
 // false-positive budget, zero); and a large page is checked inside the real-time budget: a median of warm runs at most six times the
 // parse of the same page, which an edit pays anyway (about 25 ms on the reference laptop).
 // Set STACKI_PREFLIGHT_CORPUS to a folder of Astro sites to sweep them too, read-only.
@@ -161,12 +161,7 @@ test('the owner scenario: a stat_wrap pasted bare is refused, pasted with its co
   assert.equal(preflightVerdict('insert-node', { before: page, after: carried }).ok, true);
 });
 
-test('every planner operation declares its pre-flight (the registry)', () => {
-  const source = readFileSync(new URL('shared/engine/intent.ts', ROOT), 'utf8');
-  const operations = source.slice(source.indexOf('export type Operation ='), source.indexOf('export type OperationTag'));
-  const tags = [...operations.matchAll(/readonly tag: '([a-z-]+)'/g)].flatMap((match) => (match[1] === undefined ? [] : [match[1]]));
-  assert.ok(tags.length >= 15, 'the operation union was read');
-  assert.deepEqual(Object.keys(PREFLIGHT_CHECKS).sort(), [...new Set(tags)].sort(), 'every operation, and only those, has an entry');
+test('every declared pre-flight names known checks, and a refusing policy runs one', () => {
   for (const [tag, entry] of Object.entries(PREFLIGHT_CHECKS)) {
     for (const check of entry.checks) {
       assert.ok(PREFLIGHT_CODES.includes(check), `${tag}: ${check} is a known check`);

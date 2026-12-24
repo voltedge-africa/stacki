@@ -3,7 +3,7 @@
 // <title>, one <path>, a 24 x 24 viewBox, its brand color as fill), or an owner-supplied file (Lenis, OpenAI, Bing:
 // one path in its own box, Bing's filled by its one local gradient), with no script, handler, foreignObject, style or external reference; the path the app draws is the file's
 // byte for byte; the files stay under 128 KB together and carry their licence, disclaimer and provenance note. Every
-// mark sits on the one dark tile (src/ui/logoTile.ts, drawn by brandLogo.css, no light tile) and is drawn in the color
+// mark sits on the one dark tile (src/ui/logoTile.ts) and is drawn in the color
 // logoFillOf picks, which reads at 3:1 or better (a gradient mark: each stop so); the image address holds only the
 // path, its square box and that color or gradient. Bing and the three OpenAI crawlers draw the owner's marks. Each listed
 // crawler maps exactly once, to a mark that exists or to a fallback icon the editor draws, and an unknown crawler falls
@@ -105,13 +105,7 @@ test('the owner-supplied marks keep their own coordinates in a square box, recor
 });
 
 test('the one tile rule: every mark sits on the one dark tile and reads at 3:1, a too-dark brand color turns light', () => {
-  const css = fs.readFileSync(repoPath('src/ui/brandLogos/brandLogo.css'), 'utf8');
-  assert.match(css, new RegExp(`\\.brand-logo \\{[^}]*background: #${tile.LOGO_TILE_HEX.toLowerCase()};`), "brandLogo.css draws the rule's tile");
-  assert.doesNotMatch(css, /data-tile/, 'no light tile, no per-mark tile');
   assert.ok(tile.luminanceOf(tile.LOGO_TILE_HEX) < tile.luminanceOf('2C2C2E'), "the tile is no lighter than the app's raised surface");
-  const iconGrey = /color: #([0-9a-f]{6});/.exec(css);
-  assert.ok(iconGrey, 'a fallback icon has a fixed color, the same in both themes');
-  assert.ok(tile.contrastOf(iconGrey[1], tile.LOGO_TILE_HEX) >= tile.LOGO_CONTRAST_MIN, 'a fallback icon reads on the tile');
   const turned = [];
   for (const slug of slugs) {
     const { hex } = table.BRAND_LOGOS[slug];

@@ -218,13 +218,15 @@ byte-identical afterwards.
      `src/features/structure/unlinkMenu.ts` and `src/features/style/model/inlineDefault.ts` entries.
    - `test/shared/ipc/ipcPayloads.test.ts`: the `'design:session'` sample.
    - `test/electron/app/mainBoundaries.test.ts`: the Design mode comment line, and the channel count one lower (it counts `design:session`).
-   - `test/electron/documents/singleWriter.test.ts`: the comment and the four `electron/handlers/designMode/` entries.
    - `scripts/gate/testSuites.ts`: the comments and the six `test/renderer/app/designMode/` soak entries (four run alone; all six run in the nightly tier).
 3. Optionally delete `design-drafts/` (and `design-sandboxes/`, which is empty unless the app crashed during a
    session) from Stacki's user data folder: once the feature is gone nothing reads or sweeps them.
 
 Kept on purpose: the mode buttons and their registry (`src/features/ai/panelModes.ts`, `sessions/ModeButtons.tsx`),
 which belong to comment pins too. Nothing outside the lists above changes.
+
+No test holds these lists (`designModeBoundary.test.ts` checks only the fence's channels), so search the source for
+`designMode`, `designSession`, `inlineDefault` and `aiHold` to find a use the lists miss.
 
 Left behind: the `brush` entry of `src/ui/central/centralGeometry.tsx` (Central's "brush, color"), which only
 Design mode draws (its header button). Delete that entry too, unless another icon has come to use it.

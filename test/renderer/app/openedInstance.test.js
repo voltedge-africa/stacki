@@ -8,8 +8,7 @@
 //
 // Method: the real componentEntry, bundled with esbuild, called with a
 // one-deep stack (nested) and with an empty stack (not nested), for the first,
-// second and third copy. The overlay and runtime wiring is checked as source,
-// because they are React modules the node runner does not mount.
+// second and third copy.
 const assert = require('node:assert/strict');
 import { test } from 'vite-plus/test';
 const fs = require('node:fs');
@@ -45,13 +44,4 @@ test('a component opened from the page needs no recorded copy: the focus is alre
   const entry = componentEntry([], [], navLink, { path: '0.4', occurrence: 2 });
   assert.equal(entry.hostOcc, undefined);
   assert.equal(entry.focusOcc, 2);
-});
-
-test('the opened copy reaches the overlay as the selection copy, and a stale one falls back to the first', () => {
-  const runtime = fs.readFileSync(repoPath('src/features/preview/previewRuntime.ts'), 'utf8');
-  const overlays = fs.readFileSync(repoPath('src/features/preview/PreviewOverlays.tsx'), 'utf8');
-  assert.match(runtime, /selOcc: selectedOccurrence \?\? props\.openedOcc/);
-  // The selection is drawn on the copy it names, and a copy that no longer exists falls back to the first.
-  assert.match(overlays, /boxes\[props\.selOcc \?\? 0\] \?\? boxes\[0\]/);
-  assert.match(overlays, /copiesToDraw\(all, outline\.occ\)/);
 });

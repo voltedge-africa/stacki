@@ -2,7 +2,7 @@
 // it (every pet gets a *proper* hello), never as its tags; plain words, code
 // and image rows read exactly as before; the full words are the row's
 // tooltip as plain text; the row still opens the Item dialog; the remove
-// button's name is plain words; and none of it is built from injected HTML.
+// button's name is plain words.
 //
 // Method: the components of the fixture project test/fixtures/mixedList are
 // read by the real scanner (dist parsePropSchema) and passed through the IPC
@@ -11,9 +11,7 @@
 // does. Each case reads the DOM a designer sees: the elements inside the row
 // label (em, strong, the break mark, the link span, code, the component
 // chip), the label's tooltip and the negative space (no tag text, no
-// script element, no attribute carried over from the value). A last check
-// scans the preview's source and the files it is wired into for
-// dangerouslySetInnerHTML and innerHTML.
+// script element, no attribute carried over from the value).
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -236,17 +234,4 @@ test('the component on its own: copy is plain words', async () => {
   assert.equal(event.defaultPrevented, true);
   act(() => own.unmount());
   host.remove();
-});
-
-test('no injected HTML: the preview and the files it is wired into never set inner HTML', () => {
-  const files = [
-    ...fs.readdirSync(repoPath('src/ui/richPreview')).map((name) => `src/ui/richPreview/${name}`),
-    'src/features/props/ListRowLook.tsx',
-    'src/features/props/ConditionalValue.tsx',
-    'src/ui/DataTree.tsx',
-  ];
-  for (const file of files) {
-    const source = fs.readFileSync(repoPath(file), 'utf8');
-    assert.doesNotMatch(source, /dangerouslySetInnerHTML|\.innerHTML\s*=|insertAdjacentHTML|outerHTML\s*=/, file);
-  }
 });

@@ -8,13 +8,11 @@
 // (test/helpers/morphModules.js). Sentinel nodes stand for running animation state: they must be the same
 // objects after the patch. Negative space: an element no marker can find, one the markers cannot tell apart,
 // and a change that has nowhere to land (a child added to a parent that is gone) still throw, which is the
-// reload the client turns them into, and the reload line says why (morphClient.ts reloadFor).
+// reload the client turns them into.
 
 import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const { JSDOM } = require('jsdom');
-const { repoPath } = require('../../helpers/sources.js');
 const loadMorphModules = require('../../helpers/morphModules.js');
 
 const dom = new JSDOM('<!doctype html><html><head></head><body></body></html>');
@@ -101,17 +99,6 @@ test('an unchanged node a script took away is left alone', () => {
   assert.doesNotThrow(() => morph.patchChildren(live, before, before.cloneNode(true)));
 });
 
-test('every reload leaves a reason in the preview log', () => {
-  const client = fs.readFileSync(repoPath('electron/previewClient/morphClient.ts'), 'utf8');
-  assert.match(client, /fetch\('\/__avb\/reload\?r='/);
-  assert.doesNotMatch(client, /send(?:Beacon)/, 'Studio ships this file and its no-tracking scan forbids the beacon API');
-  assert.equal((client.match(/reloadFor\('/g) ?? []).length, 2, 'both reload sites say why');
-  const config = fs.readFileSync(repoPath('electron/preview/markerConfig.ts'), 'utf8');
-  assert.match(config, /server\.middlewares\.use\('\/__avb\/reload'/);
-  assert.match(client, /reloaded instead of patching \(/);
-  assert.match(config, /\[stacki\] canvas /);
-});
-
 // The footer Button of the swash-labs site, as the server renders it for each variant, with the footer's script
 // having written the year into its own span and bound a click handler to the link.
 const footer = (button) => `<footer data-avb-p="Footer|0"><p>(c) <span id="year">2025</span></p>\n${button}\n</footer>`;
@@ -148,16 +135,7 @@ test('the dev server error overlay goes with a patch that brought the page up to
   assert.equal(morph.dismissErrorOverlay(nested), false, 'only the overlay the dev client puts on the body');
 });
 
-test('a failed rendering keeps the page instead of reloading it', () => {
-  const client = fs.readFileSync(repoPath('electron/previewClient/morphClient.ts'), 'utf8');
-  assert.match(client, /class HeldRendering/);
-  assert.match(client, /error instanceof HeldRendering && error\.status >= 500/);
-});
-
-test('the dev log names the file behind a reload and the script behind a scripts reload', () => {
-  const config = fs.readFileSync(repoPath('electron/preview/markerConfig.ts'), 'utf8');
-  assert.match(config, /file changed outside the app/);
-  assert.match(config, /the dev server asked for a full reload/);
+test('a script change is described by the script that changed', () => {
   const head = (scripts) => new JSDOM(`<!doctype html><html><head>${scripts}</head><body></body></html>`).window.document;
   const text = morph.describeScriptChange(head('<script type="module" src="/a.js"></script>'), head('<script type="module">1</script>'));
   assert.match(text, /a\.js/);

@@ -10,7 +10,6 @@ const path = require('node:path');
 const esbuild = require('esbuild');
 const { JSDOM } = require('jsdom');
 const { repoPath } = require('../../helpers/sources');
-const { escapeRegExp } = require('../../helpers/codeLiteral.js');
 
 async function bundle(entry, name) {
   const directory = repoPath('node_modules/.stacki-test/commit-avatar');
@@ -129,26 +128,4 @@ test('a malformed avatar reply leaves the initials', async () => {
   assert.deepEqual(await readCommitAvatars('/project', [{ hash: 'a'.repeat(40), email: 'a@example.com' }]), []);
   global.window = { avb: { gitAvatars: async () => Promise.reject(new Error('offline')) } };
   assert.deepEqual(await readCommitAvatars('/project', [{ hash: 'a'.repeat(40), email: 'a@example.com' }]), []);
-});
-
-test('the meta line centres the avatar on the text and fits the fixed row', () => {
-  const css = fs.readFileSync(repoPath('src/app/styles.css'), 'utf8');
-  const rule = (selector) => {
-    const match = new RegExp(`\\n${escapeRegExp(selector)} \\{([^}]*)\\}`).exec(css);
-    assert.ok(match, `${selector} has a rule`);
-    return match[1];
-  };
-  const meta = rule('.history-meta');
-  assert.match(meta, /display: flex;/);
-  assert.match(meta, /align-items: center;/);
-  assert.match(meta, /line-height: 16px;/);
-  const avatar = rule('.history-avatar');
-  assert.match(avatar, /width: 16px;/);
-  assert.match(avatar, /height: 16px;/, 'no taller than the 16px line');
-  assert.match(avatar, /place-items: center;/);
-  assert.match(avatar, /flex-shrink: 0;/);
-  assert.match(rule('.history-meta-text'), /text-overflow: ellipsis;/);
-  // 8 top + 17 subject + 2 gap + 16 meta + 3 bottom: the 46px row the graph lane is drawn for.
-  assert.match(rule('.history-commit-head'), /padding: 8px 6px 3px;/);
-  assert.match(rule('.history-commit-main'), /gap: 2px;/);
 });

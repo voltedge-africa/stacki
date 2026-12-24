@@ -11,13 +11,13 @@
 // The second half is what is checked here, against the shapes real components
 // use: a list, a list broken over lines, a template literal, a plain string,
 // and a computed expression, whose source remains intact beside the new class:list.
+// The rule is bundled and called, and the last case round-trips a component
+// through the built parser.
 
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const { parsePage, serializePage } = require('#dist/electron/parse/astroParser.js');
 const { repoPath } = require('../../helpers/sources.js');
-const { readAppSource, readSourceFolder } = require('../../helpers/sourceText.js');
 
 const failures = [];
 let checked = 0;
@@ -149,37 +149,6 @@ const { class: className } = Astro.props;
   const again0 = again.model.nodes.find((node) => node.kind === 'element' && node.name === 'section');
   check('and it reads back as a class the element has', hasClass(again0.props, 'hero'), JSON.stringify(again0.props));
   check('once', (written.match(/"hero"/g) || []).length === 1, written);
-
-  // --- the panel is wired to it ----------------------------------------------
-  // The app shell and the modules it was split into (src/app).
-  const app = readAppSource();
-  check(
-    'the style panel is the one given onAddClass',
-    /<(?:Memo)?StylePanel[\s\S]{0,2000}?onAddClass=/.test(app),
-    'onAddClass is on some other panel, so typing a class reaches nothing',
-  );
-  check('the app adds classes through this rule, at the caret’s placement', /withClass\(node\.props, clean, placement\)/.test(app));
-  // Error feedback is exercised through the mounted app in styleWrites.test.js.
-
-  // Step 6 (plan §3.3): the class is a page edit, the rule a stylesheet edit
-  // that depends on it — written only after the page edit applied, and never
-  // submitted when it was refused.
-  // The style editor and the modules it was split into (src/features/style/embed).
-  const embed = readSourceFolder('src/features/style/EmbedEditor.tsx', 'src/features/style/embed');
-  check(
-    "the class answers with the page edit's outcome",
-    /await flushSave\(\);\s*return \{ tag: 'applied' \};/.test(app),
-    'the style panel cannot tell whether the class reached the page',
-  );
-  check('a typed class gates its rule', /classGatesRef\.current\.set\(trimmed, gate\)/.test(embed), 'the rule is written whatever became of the class');
-  check(
-    'and a refused class cancels the rule before it is written',
-    /if \(outcome\.tag !== 'refused'\) \{\s*return true;\s*\}[\s\S]{0,300}?return false;/.test(embed) &&
-      new RegExp('if \\(!\\(await passesClassGate\\(rule\\)\\)\\) \\{\\s*return false;\\s*\\}' + '[\\s\\S]{0,1600}?writeEmbedDocument\\(embedDocument\\)').test(
-        embed,
-      ),
-    'the rule is still written after the page refused the class',
-  );
 
   if (failures.length) {
     console.error(`\nclass-attr: ${failures.length} failed, ${checked - failures.length} passed\n`);

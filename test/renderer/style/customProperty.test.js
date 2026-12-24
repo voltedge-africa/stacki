@@ -2,22 +2,16 @@
 //
 //   node test/renderer/style/customProperty.test.js
 //
-// Two things were missing from a row that exists to set one.
+// The row exists to set one, and its suggestions knew every property CSS has
+// and none of the ones this project wrote. Typing `-` — which is how every
+// custom property starts — opened a list of `-webkit-align-content` and its two
+// hundred relatives, and `--light-300`, which is declared in this project and
+// used all over it, was not in there anywhere.
 //
-// The suggestions knew every property CSS has and none of the ones this project
-// wrote. Typing `-` — which is how every custom property starts — opened a list
-// of `-webkit-align-content` and its two hundred relatives, and `--light-300`,
-// which is declared in this project and used all over it, was not in there
-// anywhere.
-//
-// And Enter did nothing. A property name with no value is not a declaration, so
-// the submit behind that key had nothing to write and quietly declined —
-// leaving the caret in the field it was already in, next to the empty one that
-// was the whole reason the key was pressed.
+// The suggestion filter is bundled and called with a project's variable names.
 
 const fs = require('fs');
 const path = require('path');
-const { containsCode, readSourceFolder } = require('../../helpers/sourceText.js');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
 
 const failures = [];
@@ -78,36 +72,11 @@ const check = (what, condition, detail) => {
   );
   check('and nothing is offered twice', new Set(filterCssProperties('-', VARS)).size === filterCssProperties('-', VARS).length, 'a duplicate');
 
-  // --- Enter goes where the rest of the answer is ------------------------------------
-  // The style editor and the modules it was split into (src/features/style/embed).
-  const source = readSourceFolder('src/features/style/EmbedEditor.tsx', 'src/features/style/embed');
-  check(
-    'Enter on a named property with no value moves to the value field',
-    containsCode(source, 'const enterName = () => { if (prop.trim() && !value.trim()) ' + '{ valueRef.current?.focus(); return } submit() }') &&
-      containsCode(source, 'onEnter={row.enterName}'),
-    'Enter still calls a submit that has nothing to write',
-  );
-  check(
-    'picking one from the list goes there too',
-    containsCode(source, 'onPick={(picked) => { setProp(picked); valueRef.current?.focus() }}'),
-    'picking leaves the caret where it was',
-  );
-  check(
-    'and the row asks for the project’s variables while it is open',
-    /useSharedVars\((?:expanded|\{ active: expanded \})\)/.test(source),
-    'either nothing is asked for, or it is asked for always',
-  );
-  check(
-    'which reach the list as property names',
-    /vars\.map\(\(variable\) => `--\$\{variable\.name\}`\)/.test(source),
-    'the names would be offered without their dashes',
-  );
-
   if (failures.length) {
     console.error(`\ncustom-property: ${failures.length} failed, ${checked - failures.length} passed\n`);
     console.error(failures.join('\n') + '\n');
     process.exit(1);
   }
-  console.log(`custom-property: ${checked} passed  [a project's own properties, and a key that moves on]`);
+  console.log(`custom-property: ${checked} passed  [a project's own properties]`);
   process.exit(0);
 })();

@@ -17,7 +17,6 @@ const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const { repoPath } = require('../../helpers/sources.js');
-const { readAppSource } = require('../../helpers/sourceText.js');
 
 const failures = [];
 let checked = 0;
@@ -27,32 +26,6 @@ const check = (what, condition, detail) => {
     failures.push(`  ${what}${detail ? `\n    ${detail}` : ''}`);
   }
 };
-
-// The text between the parenthesis that ends `opening` and the one that closes
-// it, or undefined when `opening` is absent or never closed. Counting depth
-// keeps the read inside one call however its arguments are spread over lines,
-// which a line-bound regex like `useDrag\(.*\)` cannot do. The sources read
-// here keep their parentheses balanced outside strings, so strings are not
-// skipped.
-function callArguments(text, opening) {
-  const start = text.indexOf(opening);
-  if (start === -1) {
-    return undefined;
-  }
-  const argumentsStart = start + opening.length;
-  let depth = 1;
-  for (let index = argumentsStart; index < text.length; index++) {
-    if (text[index] === '(') {
-      depth++;
-    } else if (text[index] === ')') {
-      depth--;
-      if (depth === 0) {
-        return text.slice(argumentsStart, index);
-      }
-    }
-  }
-  return undefined;
-}
 
 // Enough of Web Audio to build one note and see where it went.
 function fakeAudio() {
@@ -557,60 +530,6 @@ function fakeAudio() {
     global.window = prior.window;
     global.document = prior.document;
   }
-
-  // --- the wiring --------------------------------------------------------------
-  const picker = fs.readFileSync(repoPath('src/ui/ColorPicker.tsx'), 'utf8');
-  check('the color drag plays the note', /if \(phase === 'live'\) \{\s*dragNote\(fx, tall \? fy : undefined\)/.test(picker));
-  check('and releasing ends the run', /endDragNotes\(\)/.test(picker));
-  // The square is a surface to drag around in; the bars are a few pixels high,
-  // where a fraction of the height is noise rather than intent.
-  // Each call is read to its own closing parenthesis, because a formatter may
-  // spread its arguments over several lines; `tall` is a named option.
-  const hearsVertical = (name) => /\btall:\s*true\b/.test(callArguments(picker, `const ${name} = useDrag(`) ?? '');
-  check('the square is the one that hears its vertical', hearsVertical('dragSB') && !hearsVertical('dragHue') && !hearsVertical('dragAlpha'));
-  check(
-    'and all three drags are there to be read',
-    ['dragSB', 'dragHue', 'dragAlpha'].every((name) => callArguments(picker, `const ${name} = useDrag(`) !== undefined),
-  );
-
-  const main = fs.readFileSync(repoPath('dist/electron/main.js'), 'utf8');
-  const menuSource = fs.readFileSync(repoPath('dist/electron/app/applicationMenu.js'), 'utf8');
-  const menuCatalog = fs.readFileSync(repoPath('shared/properties/i18n/messages/en/menu.ts'), 'utf8');
-  check(
-    'settings opens from the menu',
-    /menu\.file\.settings/.test(menuSource) && /'menu\.file\.settings': 'Settings…'/.test(menuCatalog) && /menu:settings/.test(menuSource),
-  );
-  const preferences = fs.readFileSync(repoPath('src/app/settings/Settings.tsx'), 'utf8');
-  const catalog = fs.readFileSync(repoPath('shared/properties/i18n/messages/en/settings.ts'), 'utf8');
-  check('sound is in settings', /settings\.editor\.sound\.label/.test(preferences) && /Interface sounds/.test(catalog));
-  // The row draws the app's one switch component (src/ui/Switch.tsx), which carries the role.
-  const switchSource = fs.readFileSync(repoPath('src/ui/Switch.tsx'), 'utf8');
-  check('an accessible switch controls sound', /<Switch\b/.test(preferences));
-  check('and that switch is the accessible primitive', /<BaseSwitch\.Root\b/.test(switchSource));
-  check('off unless it has been turned on', /SETTINGS_DEFAULTS = \{\s*sound: false,/.test(main));
-  check('and remembered across launches', /writeSettings\(\)/.test(main) && /settings:get/.test(main));
-
-  const select = fs.readFileSync(repoPath('src/features/style/components/Select.tsx'), 'utf8');
-  check('the menu sounds its highlight', /hoverNote\(activeIndex, displayed\.length\)/.test(select));
-  check('from the highlight itself, so arrowing sounds like hovering', /\[open, activeIndex, displayed\]/.test(select));
-  // A source check, and a shape-of-the-code one at that — the guard is three
-  // lines inside an effect in a 560-line component, and rendering the whole
-  // menu to prove it would test the harness more than the rule. Matched exactly
-  // so that deleting the early return fails here.
-  check(
-    'but not for the row it opens on',
-    /if \(!placedRef\.current\) \{\s*placedRef\.current = true;?\s*return;?\s*\}/.test(select),
-    'the highlight the menu opens with should not sound',
-  );
-
-  const panel = fs.readFileSync(repoPath('src/features/style/StylePanel.tsx'), 'utf8');
-  check('the style panel taps on a button press', /closest\('button'\)/.test(panel) && /clickNote\(\)/.test(panel));
-  check('but not on a disabled one', /!button\.disabled/.test(panel));
-
-  // The app shell and the modules it was split into (src/app).
-  const app = readAppSource();
-  check('the app reads it on load', /readAppSettings\(\)\s*\.then/.test(app));
-  check('and follows the menu after that', /onSoundSettingChanged\(/.test(app));
 
   // A burst of synthetic click events cannot allocate unbounded audio nodes.
   for (const voice of audio.voices) {

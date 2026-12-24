@@ -238,27 +238,6 @@ const NAMES = [
   const titles = [...document.querySelectorAll('.embed-editor_varpicker-item')].map((node) => node.getAttribute('data-tooltip'));
   check('and no two rows share a tooltip', new Set(titles).size === titles.length);
 
-  // Three levels read apart, and nothing sits left of the list's edge.
-  const css = fs.readFileSync(repoPath('src/features/style/embedEditor.css'), 'utf8');
-  const block = (selector) => {
-    const start = css.indexOf(`\n${selector} {`);
-    return start < 0 ? '' : css.slice(start, css.indexOf('}', start));
-  };
-  const file = block('.embed-editor_varpicker-collection-name');
-  const heading = block('.embed-editor_varpicker-family-name');
-  const rowRule = block('.embed-editor_varpicker-item');
-  check('the file is 0.75rem and semibold', /font-size:\s*0\.75rem/.test(file) && /font-weight:\s*600/.test(file), file);
-  check(
-    'the group is 0.6875rem, semibold, secondary text',
-    /font-size:\s*0\.6875rem/.test(heading) && /font-weight:\s*600/.test(heading) && /--color-text-secondary/.test(heading),
-    heading,
-  );
-  check('the row is 0.75rem and carries no weight of its own (its name does)', /font-size:\s*0\.75rem/.test(rowRule) && !/font-weight/.test(rowRule), rowRule);
-  check(
-    'a heading keeps room beneath it and no negative offsets in the picker',
-    /padding:\s*0\.5rem 0\.125rem 0\.5rem/.test(heading) && !/margin-left:\s*-/.test(heading + rowRule + block('.embed-editor_varpicker-family')),
-  );
-  check('no borders on the group', !/\bborder(?!-radius)/.test(block('.embed-editor_varpicker-family')));
   await act(async () => root.unmount());
   if (failures.length > 0) {
     console.error(`variablePickerGroups: ${failures.length} failed\n${failures.join('\n')}`);

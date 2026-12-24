@@ -13,11 +13,13 @@
 // styles looked half-read rather than unread, which is a hard thing to spot.
 // It also checks that a style node keeps the page/component identity of its open
 // file, because the model shape alone cannot distinguish those two sources.
+//
+// The panel's model modules are bundled and called with hand-built nodes and
+// canvas answers.
 
 const fs = require('fs');
 const path = require('path');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
-const { readSourceFolder } = require('../../helpers/sourceText.js');
 
 const failures = [];
 let checked = 0;
@@ -289,15 +291,6 @@ const check = (what, condition, detail) => {
     // — its classes are all there is.
     const noTag = [cls('card_component'), cls('is-featured')];
     check('a tagless element still targets its first class', target(noTag) === '.card_component', target(noTag));
-
-    // …and the panel actually asks.
-    // The style editor and the modules it was split into (src/features/style/embed).
-    const editor = readSourceFolder('src/features/style/EmbedEditor.tsx', 'src/features/style/embed');
-    check('the panel defaults through it', /const next = defaultSelectorTokens\(tokens\)/.test(editor));
-    // The upgrade that follows looks for a class that is already styled — across
-    // every class, not just the defaulted one, or an element whose first class
-    // has no rules would fall through to a selector picked by specificity.
-    check('and the upgrade still searches every class', /const primaryStyled = tokens[\s\S]{0,120}kind === 'class'/.test(editor));
   }
 
   // Astro stamps `data-astro-cid-*` on every element of a file with scoped

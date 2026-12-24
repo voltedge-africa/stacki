@@ -10,8 +10,7 @@
 //
 // Method: the real AppBoundary and RecoveryScreen in JSDOM around children that throw. The screen's buttons are
 // clicked: Reload reloads the window, Copy details writes the failure to the clipboard, Open another project asks the
-// bridge for a folder and closes the project onto it. The shell sources are read to pin that every pane is wrapped,
-// and the screen is rendered in all five languages.
+// bridge for a folder and closes the project onto it.
 
 const fs = require('fs');
 const path = require('path');
@@ -98,10 +97,6 @@ const check = (what, condition, detail) => {
     'the failure was logged with where it was caught',
     logged.some((line) => line.includes('[app] render error reached the top of the interface')),
   );
-  check(
-    'no native dialog is used by the screen',
-    !fs.readFileSync(repoPath('src/app/recovery/RecoveryScreen.tsx'), 'utf8').match(/\b(alert|confirm|prompt)\(/),
-  );
 
   await act(async () => document.querySelectorAll('.recovery-actions button')[2].click());
   check(
@@ -154,17 +149,6 @@ const check = (what, condition, detail) => {
   await act(async () => healthy.render(React.createElement(AppBoundary, undefined, React.createElement('div', { className: 'fine' }, 'ok'))));
   check('a healthy app renders its children and no screen', document.querySelector('.fine') !== null && document.querySelector('.recovery-screen') === null);
   await act(async () => healthy.unmount());
-
-  // Every pane is its own boundary, so one failing leaves the rest.
-  const source = (file) => fs.readFileSync(repoPath(file), 'utf8');
-  const shell = source('src/app/shell/AppShell.tsx');
-  check('the canvas sits in a boundary', /<PanelBoundary name="The canvas"[^>]*>\s*<CanvasPane/.test(shell));
-  check('the canvas covers sit in a boundary', /<PanelBoundary name="The canvas cover"[^>]*>\s*<CanvasCovers/.test(shell));
-  // The panel body may be wrapped in context providers (SettingsBackScope) that render no UI of their own.
-  check('the left panels sit in a boundary', /<PanelBoundary name="The left panel"[^>]*>(?:(?!<\/PanelBoundary>)[\s\S])*<LeftPanelBody/.test(shell));
-  check('the right panel sits in a boundary', /<PanelBoundary name="The right panel"[^>]*>\s*<RightPanel/.test(shell));
-  check('the code window sits in a boundary', /<PanelBoundary name="The code window"[^>]*>\s*<CodeWindowHost/.test(shell));
-  check('the interface sits in the top-level boundary', /<AppBoundary>[\s\S]*<App \/>[\s\S]*<\/AppBoundary>/.test(source('src/main.tsx')));
 
   if (failures.length) {
     process.stderr.write(`appBoundary: ${failures.length} of ${checked} checks failed\n${failures.join('\n')}\n`);

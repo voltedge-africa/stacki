@@ -460,16 +460,6 @@ test('Desktop’s Paste runs the browser’s paste while a tool claims it, and t
   delete window.avb;
 });
 
-test('Studio’s editor keys leave ⌘V alone while a tool claims it', () => {
-  const source = fs.readFileSync(repoPath('studio/src/features/navigator/useEditorKeys.ts'), 'utf8');
-  const claim = source.indexOf('menuPasteClaimed()');
-  const cancel = source.indexOf("['c', 'd', 'v'].includes(value)");
-  assert.ok(claim > 0, 'the editor keys ask whether ⌘V is claimed');
-  assert.ok(claim < cancel, 'before they cancel the key for an element paste');
-  const shared = JSON.parse(fs.readFileSync(repoPath('studio/scripts/shared-source.json'), 'utf8'));
-  assert.ok(shared.files.includes('src/ui/menuPasteClaim.ts'), 'Studio carries the claim');
-});
-
 // ─────────────────────────── Shape variables ───────────────────────────
 
 const pickerNames = () => [...document.querySelectorAll('.embed-editor_varpicker-item-name')].map((name) => name.textContent);

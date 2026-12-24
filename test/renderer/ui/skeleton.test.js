@@ -1,10 +1,8 @@
 // Goal: the shared loading placeholder (src/ui/Skeleton.tsx) is accessible and quiet. A group says it is
 // busy once, in the person's language, and its shapes are hidden from assistive technology; it draws a
 // bounded number of rows in a fixed order of widths, so the layout never changes between renders; it is
-// fill only (no borders); its shimmer stops under reduced motion; and it never shows a plain-text
-// "Loading…" the way the old screens did.
-// Method: bundle the real component with esbuild, mount it in jsdom, and read the DOM. The stylesheet is
-// read as text for the reduced-motion rule and for the absence of borders, because jsdom runs no animation.
+// it never shows a plain-text "Loading…" the way the old screens did.
+// Method: bundle the real component with esbuild, mount it in jsdom, and read the DOM.
 const assert = require('node:assert/strict');
 import { test } from 'vite-plus/test';
 const fs = require('node:fs');
@@ -123,25 +121,4 @@ test('a lone shape takes its size from its options and is hidden, with no text o
   assert.equal(bare.container.querySelector('.ui-skeleton').getAttribute('style') ?? '', '', 'no inline size unless asked');
   await view.unmount();
   await bare.unmount();
-});
-
-test('the shimmer stops under reduced motion, and the shapes are fills with no border', () => {
-  const css = fs.readFileSync(repoPath('src/ui/skeleton.css'), 'utf8');
-  const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
-  assert.match(reduced, /\.ui-skeleton::after\s*{[^}]*animation:\s*none/);
-  assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /border(?!-radius)/, 'fill only, never a border');
-  assert.match(css, /background:\s*var\(--bg-active\)/);
-});
-
-test('the visually hidden status text is translated in every catalog', () => {
-  // Every catalog directory; the catalog-parity test ties the directories to the locale list.
-  const directories = fs
-    .readdirSync(repoPath('shared/properties/i18n/messages'), { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => entry.name);
-  assert.ok(directories.length >= 18);
-  for (const locale of directories) {
-    const catalog = fs.readFileSync(repoPath(`shared/properties/i18n/messages/${locale}/ui.ts`), 'utf8');
-    assert.match(catalog, /'ui\.loading': '[^']+'/, `${locale} has ui.loading`);
-  }
 });

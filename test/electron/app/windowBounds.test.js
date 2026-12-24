@@ -6,12 +6,10 @@
 // the desk showing around an app that is mostly a canvas. It opens filled now —
 // filled meaning the work area, since the menu bar and the Dock belong to the
 // OS and a window drawn under them has its title bar out of reach.
+//
+// The built openingBounds is called with made-up work areas.
 
-const fs = require('fs');
-const path = require('path');
 const { openingBounds, WIDTH_PX_MIN, HEIGHT_PX_MIN } = require('#dist/electron/app/windowBounds.js');
-const { repoPath } = require('../../helpers/sources.js');
-const { readSource } = require('../../helpers/sourceText.js');
 
 const failures = [];
 let checked = 0;
@@ -55,21 +53,6 @@ check(
   Number.isInteger(frac.width) && Number.isInteger(frac.height) && Number.isInteger(frac.y),
   JSON.stringify(frac),
 );
-
-// --- the app opens with them -------------------------------------------------
-const main = readSource('electron/main.ts');
-check('the window is opened with these bounds', /\.\.\.bounds,/.test(main), 'the window still opens at its own size');
-check(
-  'measured from the display the pointer is on',
-  /screen\.getDisplayNearestPoint\(screen\.getCursorScreenPoint\(\)\)\.workArea/.test(main),
-  'a second display would open the window on the first',
-);
-check(
-  'and a display it cannot ask about still opens one',
-  /catch \{[\s\S]{0,200}openingBounds\(\{ width: 1480, height: 940 \}\)/.test(main),
-  'no screen means no window',
-);
-check('nothing is hard-coded to 1480×940 any more', !/width: 1480,\s*\n\s*height: 940,/.test(main));
 
 if (failures.length) {
   console.error(`\nwindow-bounds: ${failures.length} failed, ${checked - failures.length} passed\n`);

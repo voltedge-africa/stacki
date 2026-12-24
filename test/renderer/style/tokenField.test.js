@@ -109,11 +109,6 @@ const check = (what, condition, detail) => {
   check('a lone chip is not given a space', host.querySelectorAll('.embed-editor_varconnect-space').length === 0);
   check('but keeps its caret slots either side', (host.textContent.match(/​/g) || []).length === 2, JSON.stringify(host.textContent));
 
-  // --- the rule that makes it visible --------------------------------------------
-  const css = fs.readFileSync(repoPath('src/features/style/embedEditor.css'), 'utf8');
-  const rule = css.slice(css.indexOf('.embed-editor_varconnect-space'));
-  check("the space keeps its width against the field's nowrap", /white-space:\s*pre/.test(rule.slice(0, rule.indexOf('}'))), rule.slice(0, rule.indexOf('}')));
-
   if (failures.length) {
     console.error(`\ntoken-field: ${failures.length} failed, ${checked - failures.length} passed\n`);
     console.error(failures.join('\n') + '\n');

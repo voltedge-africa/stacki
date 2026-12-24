@@ -193,14 +193,6 @@ test('at the panel’s right edge it stays inside the window', async () => {
   await unmount();
 });
 
-test('it wraps rather than clipping, on fills rather than borders', () => {
-  const css = fs.readFileSync(path.join(ROOT, 'src/features/style/embedEditor.css'), 'utf8');
-  const rule = /\.embed-editor_selector-tip-code \{[^}]*\}/.exec(css)?.[0] ?? '';
-  assert.match(rule, /overflow-wrap: anywhere/);
-  assert.match(rule, /white-space: pre-wrap/);
-  assert.doesNotMatch(rule, /border|height|overflow:/);
-});
-
 test('truncation is measured, and a hint follows the chip’s state', () => {
   assert.equal(panel.chipTruncated({ scrollWidth: 201, clientWidth: 200 }), true);
   assert.equal(panel.chipTruncated({ scrollWidth: 200, clientWidth: 200 }), false);

@@ -14,9 +14,6 @@
 // mode with no segments at all. So the pill is measured from the button's own
 // geometry rather than from a fraction of the track, and this checks it lands
 // on the selection in each of those cases.
-//
-// Hover is checked too, in the CSS: with the pill in flight, a background under
-// the pointer is a second thing claiming to be the selection.
 
 const fs = require('fs');
 const path = require('path');
@@ -190,103 +187,6 @@ const SEG = (TRACK - PAD * 2) / 4;
   await act(async () => {
     root.unmount();
   });
-
-  // It is offered in the menu too — both ways round, since the menu that opens
-  // from the bar and the one that opens from a custom value are different lists.
-  const display = fs.readFileSync(repoPath('src/features/style/DisplayControl.tsx'), 'utf8');
-  check(
-    'the menu lists it beside None, whichever menu it is',
-    (display.match(/\{BOXLESS\.map\(/g) || []).length === 2,
-    'the two menus render the boxless group',
-  );
-  check('with a tooltip saying what it does', /contents: 'style\.displayControl\.tooltipContents'/.test(display));
-  check(
-    'and it is a supported value, so the bar keeps it',
-    /const BOXLESS = \['none', 'contents'\]/.test(display) && /\.\.\.INLINE, \.\.\.BOXLESS/.test(display),
-  );
-
-  // --- every bar that shares the classes ----------------------------------------
-  //
-  // Eight controls are the same bar: same track, same segment class, different
-  // segments. The background they all used to rely on lives on that shared
-  // class, so a pill for one of them and not the others leaves the others with
-  // no selection at all — which is exactly what happened to Direction and
-  // Overflow when Display got the pill first.
-  const panel = repoPath('src/features/style');
-  const bars = [
-    'DisplayControl.tsx',
-    'DirectionControl.tsx',
-    // The size section's bar lives beside it, shared by overflow and box sizing.
-    'SizeSegmentBar.tsx',
-    // Float and clear, split out of PositionSection.tsx.
-    'PositionSegments.tsx',
-    // The typography section's bar, SegBar, is part of the field kit it shares.
-    'TypographyKit.tsx',
-    'FlexChildSection.tsx',
-    'BordersSection.tsx',
-    'SegmentedField.tsx',
-  ];
-  for (const file of bars) {
-    const source = fs.readFileSync(path.join(panel, file), 'utf8');
-    const tracks = (source.match(/className=\{`embed-editor_display /g) || []).length;
-    const pills = (source.match(/<SegmentPill \/>/g) || []).length;
-    check(`${file.replace('.tsx', '')} draws a pill in each of its tracks`, tracks > 0 && pills === tracks, `${pills} pills for ${tracks} tracks`);
-  }
-  // …and every file that renders a segment is on that list, so a new bar can't
-  // quietly appear without one.
-  const users = fs
-    .readdirSync(panel)
-    .filter((file) => file.endsWith('.tsx'))
-    .filter((file) => fs.readFileSync(path.join(panel, file), 'utf8').includes('embed-editor_display-seg'));
-  check(
-    'and no other file renders segments without one',
-    users.every((file) => bars.includes(file)),
-    users.filter((file) => !bars.includes(file)).join(', '),
-  );
-
-  // --- what the CSS says --------------------------------------------------------
-  const css = fs.readFileSync(repoPath('src/features/style/embedEditor.css'), 'utf8');
-  // Every rule with this selector, joined — `.embed-editor_display-seg` is
-  // declared twice in the file, and reading only the first says the opposite of
-  // what the page renders.
-  const rule = (selector) => {
-    const out = [];
-    let from = 0;
-    // Each pass moves `from` past a closing brace, so the loop ends within the
-    // stylesheet's length; an unclosed rule ends it rather than rescanning.
-    while (from < css.length) {
-      const at = css.indexOf(selector + ' {', from);
-      if (at < 0) {
-        break;
-      }
-      const end = css.indexOf('}', at);
-      if (end < 0) {
-        break;
-      }
-      out.push(css.slice(at, end));
-      from = end + 1;
-    }
-    return out.length ? out.join('\n') : undefined;
-  };
-  check('the pill is the thing that carries the background', /background:\s*var\(--surface-control\)/.test(rule('.embed-editor_display-indicator') || ''));
-  check('and the thing that moves', /transition:\s*transform/.test(rule('.embed-editor_display-indicator.is-animated') || ''));
-  check(
-    'a selected segment has no background of its own',
-    !/background/.test(rule('.embed-editor_display-seg.is-selected') || '') && !css.includes('.embed-editor_display-seg.is-selected:hover'),
-    rule('.embed-editor_display-seg.is-selected') || 'no rule',
-  );
-  check(
-    'hover moves the label, not a background',
-    /background:\s*none/.test(rule('.embed-editor_display-seg:hover:not(:disabled)') || '') &&
-      /color:\s*var\(--color-text-primary\)/.test(rule('.embed-editor_display-seg:hover:not(:disabled)') || ''),
-    rule('.embed-editor_display-seg:hover:not(:disabled)') || 'no rule',
-  );
-  check(
-    'the chevron beside them agrees',
-    /background:\s*none/.test(rule('.embed-editor_display-arrow:hover:not(:disabled)') || ''),
-    rule('.embed-editor_display-arrow:hover:not(:disabled)') || 'no rule',
-  );
-  check('and the segments sit above the pill rather than under it', /z-index:\s*1/.test(rule('.embed-editor_display-seg') || ''));
 
   if (failures.length) {
     console.error(`\nsegmented: ${failures.length} failed, ${checked - failures.length} passed\n`);

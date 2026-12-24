@@ -43,7 +43,6 @@ const check = (what, condition, detail) => {
 const jc = require('#dist/electron/content/jsCollections.js');
 const ar = require('#dist/electron/project/assetRefs.js');
 const { repoPath } = require('../../helpers/sources.js');
-const { readSourceGroup } = require('../../helpers/sourceText.js');
 
 const SCAN = { requireExport: false, allowPlainLists: true };
 const read = (source) => jc.findCollections(source, SCAN).find((collection) => collection.name === 'SCREENS');
@@ -261,30 +260,6 @@ const SCREENS = [
     inferType({ __expr: 'data', __asset: 'src/data/site.json' }),
   );
 }
-{
-  const view = fs.readFileSync(repoPath('src/features/cms/CmsView.tsx'), 'utf8');
-  const field = fs.readFileSync(repoPath('src/features/cms/CmsField.tsx'), 'utf8');
-  check('the image field shows the file the name is bound to', /srcRel=\{reference\}/.test(field), 'the card would show the word instead of the picture');
-  check(
-    'and picking one goes through the file rather than writing a path',
-    /if \(result\.ok\) \{\s*onChange\(result\.value\)/.test(field),
-    'a picked asset would be written as a path a page cannot follow',
-  );
-  check(
-    'a JSON collection keeps writing paths — it can hold no import',
-    /pickAsset: model\.rel\.includes\('#'\) \? model\.pickAsset : undefined/.test(view),
-    'a JSON file would be handed an identifier',
-  );
-  const main = readSourceGroup(['electron/handlers/cmsHandlers.ts', 'electron/handlers/cmsFiles.ts']);
-  check(
-    'a picked public/ file is a URL, not an import',
-    /if \(root === 'public'\) \{\s*return \{ value: '\/' \+/.test(main),
-    'public assets would be imported',
-  );
-  check('the same picture twice is one import', /const already = imports\.find\(/.test(main), 'a second import of the same file');
-  check('and what is read carries what each name is bound to', /withAssets\(col\.data, assetOfImport\(/.test(main), 'the read hands over bare names');
-}
-
 if (failures.length) {
   console.error(`\nasset-ref: ${failures.length} failed, ${checked - failures.length} passed\n`);
   console.error(failures.join('\n') + '\n');

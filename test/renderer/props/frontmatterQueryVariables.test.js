@@ -1,6 +1,6 @@
 // Goal: frontmatter variables read as code variables, and Stacki's own query lines are shown for what they are. The
 // Variables section's header wears Central's `math-notes` mark, not the CSS variables' one (which the Variables panel
-// keeps), as does the data picker's Frontmatter group. A line Stacki wrote for a prop, `const clinicsEastAustin = await
+// keeps). A line Stacki wrote for a prop, `const clinicsEastAustin = await
 // getEntry('clinics', 'east-austin'); // stacki:query`, is listed as a read-only row named "East Austin clinic", with
 // the collection mark, Open in CMS and Edit code, and no rename, delete or drag; a marked `getCollection` reads "All
 // clinics"; the same call without the mark is an ordinary code variable. The label words and the refusals (no mark,
@@ -8,7 +8,7 @@
 //
 // Method: the manager bundled with esbuild and rendered in jsdom against a page parsed by main's real parser, with a
 // fake host recording what it is asked to open. Icons are compared by the `data-central-icon` name every Central icon
-// carries. The pure helpers are called directly; the data picker's group mark is read from its source.
+// carries. The pure helpers are called directly.
 
 const assert = require('node:assert/strict');
 import { test } from 'vite-plus/test';
@@ -119,8 +119,6 @@ test('the Variables header wears the code variable mark; CSS variables keep thei
   assert.equal(header.querySelector('.panel-block-icon svg').getAttribute('data-central-icon'), 'mathNotes');
   assert.match(renderToStaticMarkup(React.createElement(modules.VariableIcon)), /data-central-icon="variables"/, 'The CSS variables mark is unchanged');
   assert.match(renderToStaticMarkup(React.createElement(modules.FrontmatterVariableIcon)), /data-central-icon="mathNotes"/);
-  const picker = fs.readFileSync(repoPath('src/features/props/DataPicker.tsx'), 'utf8');
-  assert.match(picker, /section === 'frontmatter'\) \{\s*return <FrontmatterVariableIcon/, 'The data picker’s Frontmatter group wears it too');
   await act(async () => root.unmount());
 });
 

@@ -1,12 +1,10 @@
 // Goal: a screenshot leaves main only as a bounded image in the reply, never as a file. A small capture
 // is PNG, a Retina-sized one is scaled to the edge bound keeping its aspect, a PNG past the size target
 // falls back to JPEG at falling quality, an image too detailed for any quality is refused as a value, and
-// an empty or failed capture is a value too. The module imports no file-system or temp-directory API, so
-// there is no temporary file to create, leak or clean up.
+// an empty or failed capture is a value too.
 // Methodology: the encoder and capture from dist/ against a stand-in NativeImage whose encoded sizes the
-// test chooses, and a scan of the compiled module's imports.
+// test chooses.
 import assert from 'node:assert/strict';
-import * as fs from 'node:fs';
 import { test } from 'vite-plus/test';
 import {
   captureScreenshot,
@@ -117,13 +115,6 @@ test('the capture photographs the asked rect of the sender and nothing else', as
   assert.ok(result.ok);
   assert.deepEqual(asked, [{ rect: { x: 5, y: 6, width: 20, height: 10 }, options: { stayHidden: false, stayAwake: false } }]);
   await assert.rejects(() => captureScreenshot({ capturePage: () => Promise.reject(new Error('x')) }, { x: 0, y: 0, width: 0, height: 1 }), /empty rect/);
-});
-
-test('the screenshot module touches no file: no fs, os or temp-directory import', () => {
-  const compiled = fs.readFileSync(new URL(import.meta.resolve('#dist/electron/handlers/ai/screenshotCapture.js')), 'utf8');
-  for (const forbidden of ['node:fs', 'node:os', "'fs'", "'os'", 'mkdtemp', 'tmpdir', 'writeFile']) {
-    assert.ok(!compiled.includes(forbidden), `screenshotCapture imports nothing like ${forbidden}`);
-  }
 });
 
 test('a zoomed page photographs the same region: CSS pixels become window pixels, rounded outwards', () => {

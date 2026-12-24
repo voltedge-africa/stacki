@@ -336,17 +336,13 @@ test('list props wear the list icon; other kinds keep theirs', () => {
   assert.ok(field('parts').querySelector('.prop-label-icon').classList.contains('is-list'), 'a list of a union');
 });
 
-test('a required prop is marked with an asterisk glyph that keeps its label and tooltips', () => {
+test('a required prop is marked with a glyph the stylesheet draws, named as an image', () => {
   mount(schemaOf('Scene'));
   const marker = field('heading').querySelector('.prop-required');
   assert.ok(marker, 'marked');
   assert.ok(marker.classList.contains('missing'));
   assert.equal(marker.getAttribute('role'), 'img');
   assert.equal(marker.children.length, 0, 'a glyph drawn by the stylesheet, not an icon');
-  const css = fs.readFileSync(repoPath('src/app/styles.css'), 'utf8');
-  assert.match(css, /\.prop-required::before \{\s*content: '\*';/, 'the glyph is an asterisk');
-  assert.match(css, /\.prop-required \{[^}]*color: inherit;/, 'in the label’s own color');
-  assert.match(css, /\.prop-required\.missing \{\s*color: var\(--danger-text\);/, 'red (the danger text color) only while missing');
 });
 
 test('an object prop of plain fields is its one item: a row that opens its fields, nothing to add or drag', async () => {

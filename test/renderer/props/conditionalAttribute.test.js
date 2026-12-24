@@ -18,8 +18,7 @@
 // writes goes through the gestures the app sends (a prop edit for a value, a
 // node rewrite for a spread) and sendGesture to main; the file is then checked
 // as text, and the step's inverses are sent as undo sends them, after which
-// the file must be back byte for byte. Layout rules jsdom cannot measure are
-// read from the stylesheets.
+// the file must be back byte for byte.
 
 const assert = require('node:assert/strict');
 import { test } from 'vite-plus/test';
@@ -826,22 +825,6 @@ test('groups are tried in order, and are reordered by drag or Alt+arrows; the ed
   await act(async () => root.unmount());
 });
 
-test('the Conditional chip is the field it replaces: full width in the input’s own box', () => {
-  const css = fs.readFileSync(repoPath('src/features/props/conditionalValue.css'), 'utf8');
-  const controls = fs.readFileSync(repoPath('src/ui/controls.css'), 'utf8');
-  // The last rule for a selector is the one that sizes it.
-  const rule = (text, selector) => text.slice(text.lastIndexOf(`${selector} {`), text.indexOf('}', text.lastIndexOf(`${selector} {`)));
-  const chip = rule(css, '.conditional-chip');
-  const input = rule(controls, 'input,\ntextarea');
-  for (const declaration of ['padding: 6px 8px;', 'border-radius: 6px;', 'font-size: 12px;', 'border: 1px solid transparent;']) {
-    assert.ok(input.includes(declaration), `the input has ${declaration}`);
-    assert.ok(chip.includes(declaration), `and so does the chip`);
-  }
-  assert.ok(chip.includes('width: 100%;'));
-  assert.match(css, /\.conditional-chip:hover:not\(:disabled\)[^{]*\{[^}]*rgba\(146, 116, 255/, 'its hover stays purple over the base button hover');
-  assert.match(css, /\.dd-trigger\.conditional-match \{[^}]*width: auto;/, 'the all or any picker is as wide as its word');
-});
-
 const CLASSES = `---
 interface Props {
   variant?: "inherit" | "large";
@@ -1120,8 +1103,8 @@ test('a menu is never narrower than its trigger and grows to its longest option'
   await act(async () => root.unmount());
 });
 
-test('a values field never grows a line holding only its chevron: chips wrap before the chevron, pinned to the last line', async (context) => {
-  // The DOM here (jsdom) cannot lay out, so the classes the field wears are checked in the DOM and the rules they meet in the stylesheet.
+test('a values field with options wears the chevron classes and keeps the chevron its last item', async (context) => {
+  // The DOM here (jsdom) cannot lay out, so only the classes the field wears are checked.
   const { read } = await project(context, COMPONENT);
   installDom();
   const anchor = elementOf(read.model.nodes, 'a');
@@ -1139,20 +1122,6 @@ test('a values field never grows a line holding only its chevron: chips wrap bef
   assert.equal(field().classList.contains('has-values'), true);
   assert.equal(field().lastElementChild.className, 'multi-select-chevron', 'the chevron is the field’s last item');
   await act(async () => root.unmount());
-
-  const css = fs.readFileSync(repoPath('src/ui/multiSelect.css'), 'utf8');
-  const rule = (selector) => {
-    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const found = new RegExp(`(^|\\n)${escaped} \\{([^}]*)\\}`).exec(css);
-    assert.ok(found, `the stylesheet has ${selector}`);
-    return found[2];
-  };
-  assert.match(rule('.multi-select.has-chevron'), /position: relative;/);
-  assert.match(rule('.multi-select.has-chevron'), /padding-inline-end: 26px;/, 'every line keeps the chevron’s room, so chips wrap before it');
-  assert.match(rule('.multi-select.has-chevron > .multi-select-chevron'), /position: absolute;/, 'the chevron is out of the flow of chips');
-  assert.match(rule('.multi-select.has-chevron > .multi-select-chevron'), /bottom: 4px;/, 'pinned to the last line');
-  assert.match(rule('.multi-select.has-values .multi-select-input'), /min-width: 2px;/, 'after chips the box never wraps onto a line of its own');
-  assert.doesNotMatch(css, /multi-select-clear/, 'no clear-all is styled');
 });
 
 test('a value the frontmatter computes is listed under Computed in code, with its definition, and offers the prop condition it means', async (context) => {

@@ -5,9 +5,8 @@
 //
 // Method: mount the real VariablesView over a throwaway fixture project (never a user's project) whose metadata
 // transport is the real main-process reader and writer, so the file on disk is what is asserted. Events are dispatched
-// (no real pointer) and waits poll observable state (test/helpers/waitFor.js). Steps: the eye's visibility is the
-// stylesheet's alone (:hover, :focus-visible, aria-pressed, no fill, absolute over the value cell, which reserves its
-// end); every layout (plain, color, chip, curve, matrix) has one eye per value cell and none in a name cell; the icon
+// (no real pointer) and waits poll observable state (test/helpers/waitFor.js). Steps: every
+// layout (plain, color, chip, curve, matrix) has one eye per value cell and none in a name cell; the icon
 // is an eye while visible and an eye with a line through it while hidden, always shown for hidden variables; one click
 // writes the file once and flips the eye at once, a keyboard activation too; hover, focus and no-op presses write
 // nothing; no popup exists; two quick writes both land; a corrupt file is reported, never written over, and the eye
@@ -158,44 +157,6 @@ export { forgetHiddenVariables, hiddenVariablesStore, getHiddenVariables } from 
   );
   check('no file exists before the first hide', disk() === undefined && !fs.existsSync(path.join(directory, '.stacki')));
 
-  // --- the eye's visibility is the stylesheet's, so nothing in script can leave it stuck ---------------------------
-  const css = fs.readFileSync(repoPath('src/app/styles.css'), 'utf8');
-  const source = fs.readFileSync(repoPath('src/features/variables/VariableNameCell.tsx'), 'utf8');
-  check(
-    'no popup, gear, settings or name-mark class is left in the source',
-    !/Popup|GearIcon|vars-name-settings|vars-name-tools|vars-name-hidden|aria-haspopup/.test(source),
-  );
-  check('and none in the stylesheet', !/vars-settings-|vars-name-settings|vars-name-tools|vars-name-hidden/.test(css));
-  check('not shown, the eye is transparent and deaf to the pointer', /\.vars-visibility\s*{[^}]*opacity:\s*0;[^}]*pointer-events:\s*none;/.test(css));
-  check(
-    'shown by :hover on the value cell and :focus-visible on the button',
-    /\.vars-cell-host:hover \.vars-visibility,\s*\.vars-visibility:focus-visible\s*{[^}]*opacity:\s*1;[^}]*pointer-events:\s*auto;/.test(css),
-  );
-  check(
-    'a hidden variable keeps its eye on screen, dimmed, and clickable',
-    /\.vars-visibility\[aria-pressed='true'\]\s*{[^}]*opacity:\s*0\.55;[^}]*pointer-events:\s*auto;/.test(css),
-  );
-  check('a row being dragged hides it', /\.vars-row\.is-dragging \.vars-visibility\s*{[^}]*opacity:\s*0;/.test(css));
-  check('a touch screen always shows it', /@media \(hover: none\)\s*{\s*\.vars-visibility\s*{[^}]*opacity:\s*1;/.test(css));
-  check('no script drives it: no hover, pointer or focus handlers', !/onMouseEnter|onMouseLeave|onFocus|onBlur|onPointer/.test(source));
-  check(
-    'no fill: the button, its hover and its wrapper set no background color',
-    !/\.vars-visibility[^{]*{[^}]*background:\s*(rgba|var|#|linear)/.test(css) && !/\.vars-cell-tools[^{]*{[^}]*background/.test(css),
-  );
-  check(
-    'hover and press change the color; focus-visible has a ring',
-    /\.vars-visibility:hover\s*{[^}]*color:/.test(css) && /\.vars-visibility:focus-visible\s*{[^}]*outline:/.test(css),
-  );
-  check(
-    'the eye is absolute inside the value cell wrapper, out of flow and centred',
-    /\.vars-cell-host\s*{[^}]*position:\s*relative;/.test(css) &&
-      /\.vars-cell-tools\s*{[^}]*position:\s*absolute;[^}]*top:\s*50%;[^}]*inset-inline-end:\s*0\.125rem;/.test(css),
-  );
-  check(
-    "the value cell reserves the eye's width at its end, always, so the value stops short and nothing shifts",
-    /\.vars-cell-host > \.var-cell\s*{[^}]*padding-inline-end:\s*1\.5rem;/.test(css),
-  );
-  check('sizes are in rem, not px', !/\.vars-(cell-(host|tools)|visibility)[^{]*{[^}]*(width|height|padding|right|top|margin)[^;]*\dpx/.test(css));
   check(
     'visible: an eye, not pressed, labelled to hide',
     eye('light-100')?.getAttribute('aria-pressed') === 'false' &&

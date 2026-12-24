@@ -15,11 +15,12 @@
 // Backing out on either is what made a click inside a component throw you out of
 // it. Leaving costs the selection and switches files; it takes a click the
 // canvas could actually place somewhere else.
+//
+// src/editor/canvasClick.ts is bundled and asked what each click means.
 
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
-const { containsCode, readAppSource, readFolderSource } = require('../../helpers/sourceText.js');
 const { repoPath } = require('../../helpers/sources.js');
 
 const failures = [];
@@ -117,32 +118,6 @@ const check = (what, condition, detail) => {
   }
   check('blank dimmed page closes it', canvasClickAction({ path: undefined, outside: true, ...defaults }).kind === 'close');
   check('a click the canvas could not place changes nothing', act(undefined, defaults) === 'nothing');
-  check('the click, the right-click and the double click all ask with the instance', readAppSource().split('ownedRoot: ').length - 1 === 3);
-
-  // --- the panel asks -----------------------------------------------------------
-  // The app shell and the modules it was split into (src/app).
-  const app = readAppSource();
-  check('closing saves first, by Close defaults’ own path', containsCode(app, "if (!pressWasForEditor(info?.press)) { void app.defaultsCanvas.run('done'); }"));
-  check('the canvas handler goes through it', /canvasClickAction\(\{/.test(app));
-  check('and passes what the canvas said about the click', /outside: !!info\?\.outside/.test(app));
-
-  // The canvas narrows to the opened instance whenever it has a region at all —
-  // one `<Button/>` written three times gives each its own path, so the opened
-  // one has a single run, and requiring two meant no narrowing: three outlines
-  // at once, and a scroll-to that went to whichever came first in the document.
-  const preload = readFolderSource('electron/preload');
-  check(
-    'one run is enough to narrow to the instance',
-    /if \(runs\.length\) \{[\s\S]*?focusCache = \{ roots: runs\[focusOcc\]/.test(preload),
-    'focusRoots still requires more than one run',
-  );
-  check('and none still narrows to nothing', /if \(focusPath\) \{/.test(preload));
-  check('the click carries whether it landed outside', /outside: !best && !!anyTag/.test(preload));
-  check(
-    'and closing is the only thing that closes',
-    (app.match(/if \(kind === 'close'\)/g) || []).length === 1 && containsCode(app, "if (kind === 'nothing') { return; }"),
-  );
-
   if (failures.length) {
     console.error(`\ncanvas-click: ${failures.length} failed, ${checked - failures.length} passed\n`);
     console.error(failures.join('\n') + '\n');

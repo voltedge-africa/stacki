@@ -67,9 +67,9 @@ edit elsewhere in it; that is what keeps the false-positive rate at zero on unmo
 | `frontmatter-syntax` | warning | explain | Lezer cannot read it; TypeScript may still (so never an error) |
 
 **Policy per operation** is `PREFLIGHT_CHECKS`, typed `Record<OperationTag, …>`: a new planner
-operation does not compile until it states its checks and policy, and
-`test/shared/engine/preflight.test.ts` reads the operation union in `shared/engine/intent.ts` and fails
-on a missing or extra entry.
+operation does not compile until it states its checks and policy.
+`test/shared/engine/preflight.test.ts` checks that each entry names known checks and that a refusing
+policy runs one.
 
 - `refuse-new-errors` (insert, append, move, wrap, delete, rename tag, rename binding, insert
   frontmatter): a new error rejects the intent with `would-break-page`. Nothing is written, so the
@@ -170,7 +170,7 @@ Legend: **Now** is the protection that exists, **Gap** what can still break, **P
 
 | Rule | Check |
 |---|---|
-| Every planner operation declares its pre-flight checks and policy | `PREFLIGHT_CHECKS: Record<OperationTag, …>` (compile) and `test/shared/engine/preflight.test.ts` (reads the operation union) |
+| Every planner operation declares its pre-flight checks and policy | `PREFLIGHT_CHECKS: Record<OperationTag, …>` (compile); `test/shared/engine/preflight.test.ts` (each entry names known checks) |
 | No gesture adds an error to an `.astro` file | `electron/documents/documentPreflight.ts` in the document actors; `test/electron/documents/documentPreflight.test.ts` |
 | Pre-flight has no false positives on unmodified files | Corpus test in `test/shared/engine/preflight.test.ts` |
 | A cross-file paste carries its dependencies | `test/renderer/editor/pasteDependencies.test.js` |

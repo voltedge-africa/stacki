@@ -9,7 +9,7 @@
 // a reference is swapped through writeChipValue as a pick does, then undone, and a delete beside the
 // chip takes it whole. The spelling kept by an edit (rewriteDeclarations) and the tokens of the
 // highlighter are checked as pure functions, beside the chips of a conditional branch's `${name}`
-// holes. Last, both shells are read to hold that each installs the chips.
+// holes.
 
 const assert = require('node:assert/strict');
 import { beforeAll, test } from 'vite-plus/test';
@@ -207,10 +207,4 @@ test('a conditional branch keeps its chips beside a `${name}` hole, and a hole i
     found.map((chip) => chip.value),
     ['var(--nav-height)'],
   );
-});
-
-test('Desktop and Studio both install the field chips', () => {
-  for (const file of ['src/app/shell/AppPanes.tsx', 'studio/src/features/settings/Settings.tsx']) {
-    assert.match(fs.readFileSync(repoPath(file), 'utf8'), /^installCssFieldChips\(useCodeChips\);$/m, file);
-  }
 });

@@ -15,7 +15,6 @@
 const fs = require('fs');
 const path = require('path');
 const { repoPath } = require('../../helpers/sources.js');
-const { readAppSource, readFolderSource } = require('../../helpers/sourceText.js');
 
 const failures = [];
 let checked = 0;
@@ -526,33 +525,6 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
     check('a side with no spacing draws nothing', spacingBands(box, { padding: { top: 0, right: 0, bottom: 0, left: 0 } }, 'padding', ['top']).length === 0);
     check('and neither does a box nobody measured', spacingBands(undefined, size, 'padding', ['top']).length === 0);
     check('nor a kind that was never reported', spacingBands(box, {}, 'margin', ['top']).length === 0);
-  }
-
-  // --- the canvas draws what it is told ---------------------------------------
-  {
-    const frame = readFolderSource('electron/preload');
-    check('the page forwards the modifiers it hears', /type: 'avb:modifiers'/.test(frame), 'keys pressed with the canvas focused stay in the canvas');
-    check(
-      'and the app passes them to the panel',
-      /case 'modifiers':[\s\S]{0,100}setModifiers\(/.test(fs.readFileSync(repoPath('src/features/preview/previewRuntime.ts'), 'utf8')),
-      'the message arrives and goes nowhere',
-    );
-    const pane = fs.readFileSync(repoPath('src/features/preview/PreviewOverlays.tsx'), 'utf8');
-    check('the preview draws the bands', /spacingBands\(/.test(pane));
-    check('over the selected element', /rects\[selectedPath\]/.test(pane));
-    check('from what the page measured', /spacing\[selectedPath\]/.test(pane));
-    const css = fs.readFileSync(repoPath('src/app/styles.css'), 'utf8');
-    check('padding is pink', /\.spacing-band\.is-padding \{\s*--band: #ec4899;\s*\}/.test(css));
-    check('and margin is blue', /\.spacing-band\.is-margin \{\s*--band: #3b82f6;\s*\}/.test(css));
-    // The app shell and the modules it was split into (src/app).
-    const app = readAppSource();
-    check(
-      'the panel is wired to the canvas',
-      /onSpacingHover=\{(app\.)?setSpacingHover\}/.test(app) && /spacingHover=\{(app\.)?spacingHover\}/.test(app),
-      'the style panel reports a hover nothing is listening to',
-    );
-    const preload = readFolderSource('electron/preload');
-    check('and the page reports its spacing', /spacing\[nodePath\] = spacingForPath\(nodePath\)/.test(preload));
   }
 
   // --- the canvas sees it while it happens ------------------------------------

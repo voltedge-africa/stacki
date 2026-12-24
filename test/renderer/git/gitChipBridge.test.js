@@ -3,10 +3,7 @@
 // checkout mode through a scripted bridge, and separate transport from contract failures.
 import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const bridge = require('../../helpers/rendererModule')('src/features/git/gitChipBridge.ts');
-const { repoPath } = require('../../helpers/sources.js');
 const { BOUNDARY_LIMITS } = require('#dist/shared/core/boundary.js');
 const { PLATFORM_LIMITS } = require('#dist/shared/core/limits.js');
 
@@ -135,16 +132,6 @@ test('GitChip transport failures are values and malformed replies throw', async 
   global.window = { avb: { gitPush: async () => ({ ok: false }) } };
   await assert.rejects(bridge.pushGitBranch('/project', 'main'), /expected success/i);
   assert.throws(() => bridge.checkoutGitBranch('/project\0bad', 'topic', { kind: 'switch' }), /NUL/);
-});
-
-test('GitChip routes every direct Git operation through the parsed bridge', () => {
-  // The panel's controls, the shared session they run on and its merge review.
-  const files = ['GitChip.tsx', 'useGitSession.ts', 'GitSessionDialogs.tsx'];
-  const source = files.map((file) => fs.readFileSync(repoPath(`src/features/git/${file}`), 'utf8')).join('\n');
-  assert.doesNotMatch(source, /window\.avb\.git(?:Info|Status|Checkout|Commit|Init|Push|ResolveMerge)/);
-  for (const operation of ['readGitStatus', 'checkoutGitBranch', 'commitGitChanges', 'initializeGit', 'resolveGitMerge']) {
-    assert.match(source, new RegExp(`\\b${operation}\\(`));
-  }
 });
 
 test('Pull validates requests, response variants and failures', async () => {

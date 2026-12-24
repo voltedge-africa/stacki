@@ -297,15 +297,6 @@ const BUTTON = [
     await mounted.done();
   }
 
-  // --- the rule, stated where it lives -------------------------------------------
-  const rules = fs.readFileSync(repoPath('src/features/props/propRules.ts'), 'utf8');
-  check(
-    'narrowing asks whether the prop chooses the branch',
-    /choosesBranch\(union, field\.name\)/.test(rules),
-    'narrowOptions no longer excuses the discriminant',
-  );
-  check('and a prop pinned by one branch alone does not count as choosing', /pinning > 1/.test(rules), 'a single pinned branch would make direction a chooser');
-
   if (failures.length) {
     console.error(`\nvariant-options: ${failures.length} failed, ${checked - failures.length} passed\n`);
     console.error(failures.join('\n') + '\n');

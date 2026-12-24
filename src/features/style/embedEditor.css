@@ -6091,8 +6091,7 @@
   white-space: nowrap;
   text-align: start;
   /* Secondary, not tertiary: the value is what tells two variables apart, and the
-     tertiary grey on the overlay was 4.6:1, readable but dim. Pinned by
-     test/renderer/style/variablePickerContrast.test.js. */
+     tertiary grey on the overlay was 4.6:1, readable but dim. Held by review. */
   color: var(--color-text-secondary);
   font-family: var(--font-family-mono);
   font-size: 0.625rem;

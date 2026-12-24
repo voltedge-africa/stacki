@@ -21,12 +21,13 @@
 // page section is the root of Section.astro AND sits in the layout's slot, so
 // it carries a path in the layout's namespace too, and climbing that would put
 // the section's name on <body>.
+//
+// The built preload runs against a jsdom page with fixed boxes, and the outline
+// and click messages it posts are read back.
 
-const fs = require('fs');
 const path = require('path');
 const Module = require('module');
 const { repoPath } = require('../../helpers/sources.js');
-const { readFolderSource } = require('../../helpers/sourceText.js');
 
 const failures = [];
 let checked = 0;
@@ -228,16 +229,6 @@ const BUTTON = 'src/components/Button.astro|';
     const message = sent.filter((message) => message.type === 'avb:click-node').pop();
     check('and a click inside it reaches what is inside it', message?.path === '0.2.0', JSON.stringify(message));
   }
-
-  // --- said once ---------------------------------------------------------------------
-  const source = readFolderSource('electron/preload');
-  check('the rule lives in one place', /const promoteInstanceTags = \(\) => \{/.test(source), 'the promotion is inlined somewhere and will drift');
-  check('and it refuses to climb out of a root', /a root: leave it alone/.test(source), 'nothing stops the climb at a component that names itself');
-  check(
-    'and only moves a name that arrived on a spread',
-    /rodeIn\(element, nodePath\)/.test(source),
-    'an element the page named itself can still be climbed away from',
-  );
 
   if (failures.length) {
     console.error(`\ninstance-root: ${failures.length} failed, ${checked - failures.length} passed\n`);

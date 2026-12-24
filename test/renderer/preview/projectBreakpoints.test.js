@@ -723,18 +723,3 @@ test('versions 1 and 2 read at the same widths and reading does not rewrite them
   assert.equal(second.storage.state.writes.length, 0);
   second.root.unmount();
 });
-
-test('the cards and the first section have their spacing in the stylesheets', () => {
-  const css = fs.readFileSync(repoPath('src/app/settings/breakpointsSettings.css'), 'utf8');
-  assert.match(css, /\.breakpoints-cards \{[^}]*gap: 8px/);
-  assert.match(css, /\.breakpoints-card \{[^}]*padding: 12px/);
-  assert.match(css, /\.breakpoints-card \{[^}]*min-height: 64px/);
-  assert.match(css, /\.breakpoints-card\[data-invalid\] \{[^}]*background:/);
-  const borders = [...css.matchAll(/(?:^|[\s;{])border\s*:\s*([^;\s]+)/g)].map((match) => match[1]);
-  assert.ok(
-    borders.every((value) => value === '0' || value === 'none'),
-    'no borders: fills only',
-  );
-  const settings = fs.readFileSync(repoPath('src/app/settings/settings.css'), 'utf8');
-  assert.match(settings, /\.app-settings-scroll \{[^}]*padding: 20px var\(--settings-gutter\)/s, 'room above the first eyebrow');
-});

@@ -7,7 +7,7 @@
 // So the trap is contained in two places. The call itself becomes a value (astroDocument.ts answers the file as empty,
 // with a problem saying why, which the code editor shows on the file's first line), and the late timer errors are
 // recognised here and logged instead of ending the process. Any other uncaught error still ends it, as Node would.
-// Main never loads the compiler at all (test/electron/lib/compilerTrap.test.ts walks its imports to hold that).
+// Main must never load the compiler at all; review holds that.
 
 /** The message the Go runtime's leftover timers throw once its program has exited. */
 export const COMPILER_EXIT_MESSAGE = 'Go program has already exited';

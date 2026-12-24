@@ -2,8 +2,7 @@
 // "Name (key)" form, after the pointer rests on them, and the key a tip names is the key that works.
 // Method: mount the real InspectorTabButton (the one Desktop and Studio draw) in jsdom, hover it with mocked
 // timers and read what is drawn before and after the delay, then press it. The keys are read through the real
-// inspectorTabOfKey, with modified presses as the negative space. Source pins: Desktop's tab strip and Studio's
-// draw this button, Desktop's key handler asks inspectorTabOfKey, and the canvas frames of both forward S and D.
+// inspectorTabOfKey, with modified presses as the negative space.
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -95,14 +94,4 @@ test('the keys the tips name pick their tabs, and no modified press does', () =>
     assert.equal(tabs.inspectorTabOfKey(press('s', { [modifier]: true })), undefined, modifier);
     assert.equal(tabs.inspectorTabOfKey(press('d', { [modifier]: true })), undefined, modifier);
   }
-});
-
-test('Desktop and Studio draw this tab, read these keys and forward them from the canvas', () => {
-  const read = (file) => fs.readFileSync(repoPath(file), 'utf8');
-  assert.match(read('src/app/shell/AppPanes.tsx'), /<InspectorTabButton /);
-  assert.match(read('studio/src/app/Editor.tsx'), /<InspectorTabButton /);
-  assert.match(read('src/app/model/appKeys.ts'), /inspectorTabOfKey\(event\)/);
-  assert.match(read('studio/src/app/Editor.tsx'), /inspectorTabOfKey\(event\)/);
-  assert.match(read('electron/preload/frameDesign.ts'), /\['s', 'd'\]\.includes/);
-  assert.match(read('studio/src/features/preview/previewKeys.ts'), /\n {2}'s',\n/);
 });

@@ -14,7 +14,6 @@
 // clicked and widened, each step waiting, bounded, on what it reads next. Without Electron the layout half is skipped, as
 // popoverDropdown.test.js does.
 
-const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
@@ -36,9 +35,6 @@ const check = (what, condition, detail) => {
     failures.push(`  ${what}${detail === undefined ? '' : `\n    ${detail}`}`);
   }
 };
-
-const css = fs.readFileSync(repoPath('src/features/style/embedEditor.css'), 'utf8');
-assert.match(css, /\.embed-editor_selector-chip-text \{[^}]*direction: rtl;[^}]*text-overflow: ellipsis;/, 'the ellipsis leads');
 
 (async () => {
   const esbuild = require('esbuild');

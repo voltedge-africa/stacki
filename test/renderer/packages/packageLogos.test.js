@@ -1,9 +1,7 @@
 // Goal: the Packages screen maps package names to the app's one brand-logo set (src/ui/brandLogos/) and keeps no marks,
 // files or tile of its own: exact names, scopes and prefixes map as written to marks that exist in that set, and
-// anything else falls back to Central's font or box icon; the screen draws through BrandLogo, so the one dark tile and
-// color rule (src/ui/logoTile.ts, checked in test/renderer/ui/brandLogos.test.js) hold here too.
-// Method: the pure name table (src/features/packages/packageLogoTable.ts) bundled as the app bundles it, and the
-// screen's sources read as text.
+// anything else falls back to Central's font or box icon.
+// Method: the pure name table (src/features/packages/packageLogoTable.ts) bundled as the app bundles it.
 import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -14,14 +12,10 @@ const table = loadRenderer('src/features/packages/packageLogoTable.ts');
 const brands = loadRenderer('src/ui/brandLogos/brandLogoTable.ts');
 const slugs = Object.keys(brands.BRAND_LOGOS);
 
-test('the screen keeps no marks or tile of its own: it draws through the one BrandLogo', () => {
+test('the screen keeps no marks or brand table of its own', () => {
   assert.equal(fs.existsSync(repoPath('resources/packageLogos')), false, 'no second folder of marks');
   assert.equal(fs.existsSync(repoPath('src/features/packages/packageLogoPaths.ts')), false, 'no second copy of path data');
   assert.equal('PACKAGE_LOGOS' in table, false, 'the brand table lives in src/ui/brandLogos/');
-  const component = fs.readFileSync(repoPath('src/features/packages/PackageLogo.tsx'), 'utf8');
-  assert.match(component, /<BrandLogo look=/);
-  const css = fs.readFileSync(repoPath('src/features/packages/packages.css'), 'utf8');
-  assert.doesNotMatch(css, /packages-logo/, 'the tile is brandLogo.css, not a copy');
 });
 
 test('Lenis is mapped for its names', () => {

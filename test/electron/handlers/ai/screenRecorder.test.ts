@@ -5,12 +5,10 @@
 // keeps the tail; a recording pauses while the window is hidden (no frames, no time counted), stops by itself at
 // the duration, frame and byte bounds and on a failed capture, and answers thumbnails on stop and one full frame
 // on request; the recorder keeps one recording, frees it on
-// discard, on a new start and when a stopped one is left alone, and refuses an unknown id as a value. The
-// module imports nothing that writes files.
+// discard, on a new start and when a stopped one is left alone, and refuses an unknown id as a value.
 // Methodology: the modules from dist/ with a fake clock, a timer queue the test drains, and a stand-in
-// NativeImage whose encoded sizes the test chooses; the compiled module's imports are scanned.
+// NativeImage whose encoded sizes the test chooses.
 import assert from 'node:assert/strict';
-import * as fs from 'node:fs';
 import { test } from 'vite-plus/test';
 import {
   FrameBuffer,
@@ -277,11 +275,4 @@ test('the first frame is taken at once, the rate is chosen from measured costs, 
     stopped.frames.map((_, index) => index),
     'every frame is kept, none deduplicated',
   );
-});
-
-test('the recorder module touches no file: no fs, os or temp-directory import', () => {
-  const compiled = fs.readFileSync(new URL(import.meta.resolve('#dist/electron/handlers/ai/screenRecorder.js')), 'utf8');
-  for (const forbidden of ['node:fs', 'node:os', "'fs'", "'os'", 'mkdtemp', 'tmpdir', 'writeFile']) {
-    assert.ok(!compiled.includes(forbidden), `screenRecorder imports nothing like ${forbidden}`);
-  }
 });

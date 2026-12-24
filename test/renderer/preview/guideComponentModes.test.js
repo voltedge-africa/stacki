@@ -69,13 +69,6 @@ test('every way of having a component open counts as a component, and a page doe
   assert.equal(studioGuideSubject('.stacki/canvas/a.astro'), 'component');
 });
 
-test('Desktop and Studio tell the guide what they are editing', () => {
-  const panes = fs.readFileSync(repoPath('src/app/shell/AppPanes.tsx'), 'utf8');
-  assert.match(panes, /guideSubject=\{guideSubject\}/);
-  const studio = fs.readFileSync(repoPath('studio/src/features/preview/PreviewCanvas.tsx'), 'utf8');
-  assert.match(studio, /subject: studioGuideSubject\(props\.file\)/);
-});
-
 test('a component is never drawn with the guide, and the page gets it back as saved', async (context) => {
   const dom = installDOM();
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });

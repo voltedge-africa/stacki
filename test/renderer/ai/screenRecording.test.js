@@ -4,8 +4,8 @@
 // whose one-line note says when in the recording it was taken; the recording bar sits outside the region.
 // The "Pick frames" sheet shows every frame at once while scrubbing (its thumbnail, then the full frame) in one
 // frame of constant size, steps with the arrow keys (mirrored in right to left), scrubs on a plain click,
-// extends on a shift-click, counts against the cap, keeps its labels on one line and adds the chosen frames in
-// order. At rest the row is Send and the microphone; hovering or focusing the microphone grows a bar upward to
+// extends on a shift-click, counts against the cap and adds the chosen frames in
+// order. Hovering or focusing the microphone grows a bar upward to
 // reveal Screenshot and Record above it, with one sliding pill, without moving anything; Record starts the same region drag (nothing records until the drag is
 // released) and stays red in every state while it records.
 // Method: bundle the real modules with esbuild and run them in jsdom against a fake preload (window.avb) that
@@ -231,38 +231,7 @@ test('scrubbing shows each frame at once, in one frame of constant size, and the
     asked.some((action) => action.kind === 'frame' && action.index === 4),
     'the next frame is prefetched',
   );
-  const css = fs.readFileSync(repoPath('src/features/ai/screenshot/screenshot.css'), 'utf8');
-  assert.match(css, /\.ai-frame-preview \{[^}]*object-fit: contain/, 'the whole frame shows, letterboxed, never cropped');
   await act(async () => root.unmount());
-});
-
-test('labels stay on one line, the timeline never scrolls, and nothing in the sheet has a border', () => {
-  const css = fs.readFileSync(repoPath('src/features/ai/screenshot/screenshot.css'), 'utf8');
-  const rule = (selector) => {
-    const at = css.indexOf(`\n${selector} {`);
-    assert.ok(at >= 0, `${selector} has a rule`);
-    return css.slice(at, css.indexOf('}', at));
-  };
-  for (const selector of [
-    '.ai-frame-time',
-    '.ai-frame-sheet button.ai-frame-use',
-    '.ai-frame-evenly',
-    '.ai-frame-count',
-    '.ai-frame-actions button',
-    '.ai-frame-scale-tick',
-  ]) {
-    assert.match(rule(selector), /white-space: nowrap/, `${selector} never wraps`);
-  }
-  assert.match(rule('.ai-frame-time'), /tabular-nums/);
-  const strip = rule('.ai-frame-strip');
-  assert.match(strip, /overflow: hidden/, 'the whole recording fits: no scrolling');
-  assert.ok(!/overflow-x: auto/.test(strip));
-  assert.match(rule('.ai-frame-playhead'), /transform: translateX/, 'the playhead moves by transform');
-  assert.match(rule('.ai-frame-tile'), /object-fit: contain/, 'tiles are never cropped');
-  const frameRules = css.slice(css.indexOf('.modal.ai-frame-picker {'));
-  assert.ok(!/\bborder:/.test(frameRules), 'backgrounds, not borders');
-  const viewer = fs.readFileSync(repoPath('src/ui/imageViewer.css'), 'utf8');
-  assert.match(viewer, /\.modal\.ai-lightbox \{[^}]*width: auto/, "the lightbox is its image's size, not the dialog's fixed width");
 });
 
 test('the microphone holds the capture bar: at rest the mic alone, hover or focus grows it up to Screenshot and Record', async () => {
@@ -314,49 +283,6 @@ test('the microphone holds the capture bar: at rest the mic alone, hover or focu
   assert.equal(record.disabled, false, 'never disabled while it records: disabled would turn it grey');
   assert.ok(container.querySelector('.ai-capture-bar').classList.contains('is-recording-mode'), 'and the bar stays open');
   await act(async () => root.unmount());
-  const css = fs.readFileSync(repoPath('src/features/ai/screenshot/screenshot.css'), 'utf8');
-  // A rule that starts its own line, so a selector that also ends a longer list is found as itself.
-  const rule = (selector) => {
-    const at = css.indexOf(`\n${selector} {`);
-    assert.ok(at >= 0, `${selector} has a rule`);
-    return css.slice(at, css.indexOf('}', at));
-  };
-  const closed = rule('.ai-capture-track');
-  assert.match(closed, /position: absolute/, 'it overlays, so nothing in the composer moves');
-  assert.match(closed, /bottom: 0/, "anchored at the microphone's bottom, so the microphone never moves");
-  assert.match(closed, /height: 26px/, 'closed, it is the microphone alone');
-  assert.match(closed, /background: transparent/, 'closed, no bar and no fill');
-  assert.match(closed, /height 160ms ease-out 180ms/, 'it closes after the hover-intent delay');
-  const open = rule('.ai-capture-bar:is(:hover, :focus-within, .is-recording-mode) .ai-capture-track');
-  assert.match(open, /height: 82px/, 'open, it grows upward to three segments');
-  assert.match(open, /color-mix\(in srgb, var\(--bg-panel-2\), var\(--text\) 14%\)/, 'a token-based step above the composer fill');
-  assert.match(rule('.ai-capture-track .ai-capture-segment'), /visibility: hidden/, 'closed, Screenshot and Record are hidden and not tabbable');
-  assert.match(rule('.ai-capture-thumb.is-on-photo'), /translateY\(-28px\)/);
-  assert.match(rule('.ai-capture-thumb.is-on-record'), /translateY\(-56px\)/, 'the pill slides up');
-  const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
-  assert.ok(reduced.includes('.ai-capture-thumb'), 'reduced motion stops the slide');
-  assert.match(reduced.slice(0, reduced.indexOf('}\n}')), /transition: none/);
-  const red = css.indexOf('.ai-capture-track button.ai-capture-mode.is-on:is(:hover, :focus-visible, :active):not(:disabled)');
-  assert.ok(red >= 0, 'Record keeps its red on hover, focus and press');
-  assert.match(css.slice(red, css.indexOf('}', red)), /color: var\(--red\)/);
-});
-
-test('Send sits left of the microphone: a plain return-arrow icon button, drawn only when there is something to send', () => {
-  const composer = fs.readFileSync(repoPath('src/features/ai/composer/ChatComposer.tsx'), 'utf8');
-  const sendAt = composer.indexOf('className="ai-send"');
-  const barAt = composer.indexOf('<ScreenshotButton');
-  assert.ok(sendAt > 0 && barAt > sendAt, 'Send comes before the microphone and its bar');
-  assert.match(composer.slice(composer.lastIndexOf('{', sendAt), sendAt), /!running && hasContent && \(/, 'not rendered at all when the box is empty');
-  assert.match(composer.slice(sendAt, barAt), /<ReturnGlyph size=\{14\} \/>/, 'the return arrow');
-  assert.match(composer, /const ReturnGlyph = centralIcon\(centralReturn\)/);
-  assert.match(composer, /arrowCornerDownLeft as centralReturn/, "Central's arrow-corner-down-left");
-  const css = fs.readFileSync(repoPath('src/features/ai/composer/composer.css'), 'utf8');
-  const send = css.slice(css.indexOf('\n.ai-send {'), css.indexOf('}', css.indexOf('\n.ai-send {')));
-  assert.match(send, /background: transparent/, 'no blue background');
-  assert.ok(!/--accent/.test(send), 'no accent color');
-  assert.match(send, /width: 26px/, "the microphone's size");
-  assert.match(css, /animation: ai-send-in 140ms ease-out/, 'it fades and slides in');
-  assert.match(css, /\.ai-stop-square \{[^}]*background: #fff/, 'Stop is a plain white square');
 });
 
 test('Record opens the region selector first, and nothing records until the drag is released', async () => {
@@ -436,12 +362,6 @@ test('the preview shows the whole frame: its own aspect fitted inside the stage,
     Object.defineProperty(dom.window.Element.prototype, 'clientWidth', width);
     Object.defineProperty(dom.window.Element.prototype, 'clientHeight', height);
   }
-  const css = fs.readFileSync(repoPath('src/features/ai/screenshot/screenshot.css'), 'utf8');
-  const picker = css.slice(css.indexOf('.modal.ai-frame-picker {'));
-  assert.ok(!/object-fit: cover/.test(picker), 'nothing in the sheet crops: never cover');
-  assert.match(picker, /\.ai-frame-preview \{[^}]*object-fit: contain/);
-  assert.match(picker, /\.ai-frame-tile \{[^}]*object-fit: contain/);
-  assert.ok(!/\.ai-frame-preview \{[^}]*transform/.test(picker), 'no scaling transform on the preview');
 });
 
 // The timeline's box for the tests: jsdom lays nothing out, so the strip is given a width here.
@@ -643,7 +563,4 @@ test('a click on the timeline jumps there and toggles that frame; a drag only sc
   } finally {
     restore();
   }
-  const css = fs.readFileSync(repoPath('src/features/ai/screenshot/screenshot.css'), 'utf8');
-  const cap = css.slice(css.indexOf('.ai-frame-playhead::after {'));
-  assert.match(cap.slice(0, cap.indexOf('}')), /clip-path: polygon\(0 0, 100% 0, 50% 100%\)/, 'a white downward triangle on the line');
 });

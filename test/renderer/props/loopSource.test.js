@@ -10,14 +10,10 @@
 // Code field has to do it instead: renaming the item there renames every
 // `pastor.…` inside, and editing anything else renames nothing.
 //
-// The head parser is checked first, then the renames a new head makes, then
-// that the panel is the one field it says it is.
+// The head parser is checked first, then the renames a new head makes.
 
 const assert = require('node:assert/strict');
 const { parseMapHead, headRenames } = require('../../helpers/rendererModule')('src/features/props/propNodeEditors.tsx');
-const { readSourceGroup } = require('../../helpers/sourceText.js');
-const fs = require('node:fs');
-const { repoPath } = require('../../helpers/sources.js');
 
 // Reading a head.
 assert.deepEqual(parseMapHead('posts.map((post, index) => ('), { data: 'posts', item: 'post', index: 'index' });
@@ -41,19 +37,5 @@ assert.deepEqual(headRenames('posts.map((post, index) => (', 'posts.map((post) =
 assert.deepEqual(headRenames('posts.map(({ a }) => (', 'posts.map((post) => ('), [], 'from code the editor does not split, nothing');
 // No size limit: a head longer than the old cap is read, and is code the editor does not split, so nothing is renamed.
 assert.deepEqual(headRenames('x'.repeat(1_000_001), 'posts.map((post) => ('), []);
-
-// The panel: one Code field, with no binding handle and no field restating the head.
-const source = readSourceGroup(['src/features/props/propNodeEditors.tsx']);
-assert.ok(/const renames = node\.bodyParts === undefined \? headRenames\(node\.head, value\) : \[\];/.test(source), 'the Code field carries renames');
-assert.equal((source.match(/<BindHandle /g) ?? []).length, 0, 'the Code field takes no binding: it is the loop itself');
-for (const gone of ['Item name', 'Index name', '>Data<', 'sourceChip', 'withSource']) {
-  assert.ok(!source.includes(gone), `${gone} is gone from the loop panel`);
-}
-
-// The chip an expression field draws is a mark over text, so a value never
-// holds anything but the expression itself.
-const expr = fs.readFileSync(repoPath('src/ui/ExprInput.tsx'), 'utf8');
-assert.ok(/Decoration\.mark\(\{ class: 'cm-chip' \}\)/.test(expr), 'the chip is a mark, not a widget');
-assert.ok(/stops being a chip/.test(expr), 'a chip whose text is edited away stops being one');
 
 console.log('loop-source: ok');

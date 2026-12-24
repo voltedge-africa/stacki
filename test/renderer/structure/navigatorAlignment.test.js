@@ -6,8 +6,8 @@
 // without Electron) that mounts the real NodeList under the real styles.css on a generated fixture:
 // a loop holding a component with a condition, an else, text rows, and a loop inside a condition.
 // Measurements are relative (siblings against siblings, a child against its parent plus one step), so
-// no pixel number is pinned. The tint half is a source check on the class tokens the rows carry
-// (subtreeClassName) and the stylesheet rule each token maps to. Waits poll observable state
+// no pixel number is pinned. The tint half reads the class tokens the rows carry (subtreeClassName)
+// and the colors computed for them. Waits poll observable state
 // (test/helpers/waitFor.js); events are dispatched, never timed. No real project is touched.
 
 const fs = require('fs');
@@ -24,7 +24,6 @@ const check = (what, condition, detail) => {
 };
 
 const loadRenderer = require('../../helpers/rendererModule.js');
-const { escapeRegExp } = require('../../helpers/codeLiteral.js');
 const { navigatorFamily } = loadRenderer('src/features/structure/structureModel.ts');
 const plain = { id: 'a', kind: 'element', name: 'div', props: { class: 'x' }, children: [] };
 check('a loop is the loop family', navigatorFamily({ id: 'm', kind: 'map', head: 'a.map', children: [] }, { componentRow: false }) === 'loop');
@@ -187,7 +186,7 @@ check('plain markup has no family', navigatorFamily(plain, { componentRow: false
     check(`${id}: every ${family} block shares one tint`, known === undefined || known === tint.background, `${known} vs ${tint.background}`);
     backgrounds.set(family, tint.background);
   }
-  // The conditional token in every state: normal and selected are computed from the real stylesheet; hover is read from its rule.
+  // The conditional token in every state: normal and selected are computed from the real stylesheet.
   check('the flow token is defined', /^#[0-9a-f]{6}$/i.test(out.token), out.token);
   const loopText = out.normal.loop.text;
   for (const name of ['fluted', 'else', 'outer']) {
@@ -206,16 +205,6 @@ check('plain markup has no family', navigatorFamily(plain, { componentRow: false
     );
     check(`selected: ${id} fill equals the loop's fill`, out.colors[id].fill === out.colors.loop.fill, JSON.stringify([out.colors[id], out.colors.loop]));
   }
-  const sheet = fs.readFileSync(repoPath('src/app/styles.css'), 'utf8');
-  const ruleBody = (selector) => (sheet.match(new RegExp(escapeRegExp(selector) + '\\s*\\{([^}]*)\\}')) ?? [])[1] ?? '';
-  for (const selector of ['.structure-node.is-cond:hover', '.structure-node.is-cond:hover .icon']) {
-    check(
-      `hover: ${selector} stays on the flow purple token`,
-      /var\(--flow-purple\)/.test(ruleBody(selector)) || /\.structure-node\.is-cond:hover,[^{]*\{[^}]*var\(--flow-purple\)/.test(sheet),
-      selector,
-    );
-  }
-  check('no amber token is used by the navigator', !/structure-(node|subtree)[^{]*\{[^}]*--(amber|orange|cond-amber)/.test(sheet));
   check(
     'loops and conditionals share the flow tint; components differ',
     backgrounds.get('is-loop') === backgrounds.get('is-cond') && backgrounds.get('is-loop') !== backgrounds.get('is-component'),

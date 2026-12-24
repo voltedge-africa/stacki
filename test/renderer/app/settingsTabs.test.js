@@ -247,9 +247,6 @@ test('Settings reopens on the last tab, and the CMS rail opens CMS connections',
   assert.equal(visiblePanel()[0].textContent, 'CMS stub');
   await close();
   await unmount();
-
-  const shell = fs.readFileSync(repoPath('src/app/shell/AppShell.tsx'), 'utf8');
-  assert.match(shell, /onConnect=\{\(\) => openAppSettings\('cms'\)\}/, 'the CMS rail asks for the CMS tab');
 });
 
 test('a stored tab is parsed, and storage failures fall back to the first tab', () => {

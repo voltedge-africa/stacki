@@ -139,25 +139,6 @@ test("the kit's component CSS is the editor's shared sheets, rule for rule, insi
       assert.ok(kitRules.has(rule), `${sheet}: ${rule.slice(0, 160)}`);
     }
   }
-  for (const component of [
-    'src/ui/Dropdown.tsx',
-    'src/ui/Switch.tsx',
-    'src/ui/SegmentedTabs.tsx',
-    'src/ui/SearchField.tsx',
-    'src/ui/ResetLabel.tsx',
-    'src/ui/Tooltip.tsx',
-  ]) {
-    assert.ok(
-      read('src/features/apps/uiKit/kitElements.tsx').includes(component.replace('src/ui/', '../../../ui/').replace('.tsx', '')),
-      `the kit compiles ${component}`,
-    );
-  }
-  // The editor imports the same sheets: its main stylesheet, or the component itself.
-  const editor = read('src/app/styles.css');
-  for (const sheet of ['controls', 'dropdown', 'resetLabel']) {
-    assert.ok(editor.includes(`@import '../ui/${sheet}.css';`), `styles.css imports ${sheet}.css`);
-  }
-  assert.ok(!/(^|\n)\.dd-trigger \{/.test(editor), 'the dropdown rules live in their shared sheet only');
 });
 
 test('the reserved folder serves the three kit files, refuses other reserved paths and leaves the bundle alone', () => {

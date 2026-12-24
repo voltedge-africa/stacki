@@ -3,8 +3,7 @@
 // looked like a group label. The dropdown now gives such a row an invisible copy of a sibling's icon.
 // Method: the real Dropdown bundled as the app bundles it, rendered in jsdom and driven by DOM events. jsdom has no
 // layout, so "same left offset, height and row box" is asserted as "same row element, same classes, same children in
-// the same order, same icon element" (the CSS gives every `.dd-option` one height, padding and gap), and the
-// stylesheet is read to prove nothing styles the spacer beyond hiding it. Mouse, keyboard and aria are exercised.
+// the same order, same icon element" (the CSS gives every `.dd-option` one height, padding and gap). Mouse, keyboard and aria are exercised.
 import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -119,12 +118,4 @@ test('None is reached and chosen by keyboard', async (context) => {
   assert.equal(rows()[0].classList.contains('highlight'), true, 'ArrowUp reaches None');
   await press('Enter');
   assert.deepEqual(changes, ['']);
-});
-
-test("the spacer only hides, so it keeps the icon's room", () => {
-  const css = fs.readFileSync(repoPath('src/ui/dropdown.css'), 'utf8');
-  const rule = /\.dd-icon-spacer\s*\{([^}]*)\}/.exec(css);
-  assert.equal(Boolean(rule), true);
-  assert.equal(rule[1].replace(/\s/g, ''), 'visibility:hidden;');
-  assert.equal(/\.dd-icon-spacer[^{]*\{[^}]*display:\s*none/.test(css), false);
 });

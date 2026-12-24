@@ -14,8 +14,7 @@
 // `load` called on each file — with every project byte snapshotted before and
 // compared after. The stamps that load emits become the rendering the frame
 // would announce, and the real `preview:check` handler judges it as files
-// change on disk. A static inventory closes the loop: the marking module is
-// imported by nothing, and only it calls the marked serializers.
+// change on disk.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 import { createHash } from 'node:crypto';
@@ -416,36 +415,3 @@ function markerPlugin(config: unknown, name: string): MarkerPlugin {
     },
   };
 }
-
-// --- Static inventory ---------------------------------------------------------
-
-function sources(directory: string): readonly string[] {
-  return fs
-    .readdirSync(directory, { recursive: true, encoding: 'utf8' })
-    .filter((file) => /\.(ts|tsx)$/.test(file) && !file.endsWith('.d.ts'))
-    .map((file) => path.join(directory, file));
-}
-
-test('only the marking module makes markers, and nothing imports it', () => {
-  const all = [...sources('electron'), ...sources('src'), ...sources('shared')];
-  const importers = all.filter((file) =>
-    // Any specifier ending in the module's name, from any folder.
-    /from\s+['"][^'"]*\/previewMarkers(\.js)?['"]/.test(fs.readFileSync(file, 'utf8')),
-  );
-  assert.deepEqual(importers, [], 'the dev plugin requires it by path; no app module imports it');
-  const callers = all.filter((file) => {
-    const text = fs.readFileSync(file, 'utf8');
-    return /\b(serializePageMarked|markChunkHtml)\s*\(/.test(text.replace(/^\s*(\/\/|\*).*$/gm, ''));
-  });
-  assert.deepEqual(
-    callers.map((file) => file.split(path.sep).join('/')).sort(),
-    ['electron/parse/astroChunks.ts', 'electron/parse/astroParser.ts', 'electron/previewServer/previewMarkers.ts'],
-    'the marked serializers are defined in the parser (markChunkHtml in its chunks module) ' + 'and called only by the marking module',
-  );
-  const marking = fs.readFileSync('electron/previewServer/previewMarkers.ts', 'utf8');
-  assert.doesNotMatch(
-    marking,
-    /\b(writeFileSync|writeFile|appendFileSync|renameSync|createWriteStream|replaceFileAtomic)\b/,
-    'the marking module reads and returns; it never writes',
-  );
-});

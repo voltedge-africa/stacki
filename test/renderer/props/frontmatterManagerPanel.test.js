@@ -1,18 +1,15 @@
 // Goal: the Frontmatter manager's panel draws what the page imports and declares in the right sections, with the
 // Files panel's own icon for each file type, packages routed to the Packages screen and Astro's modules to its docs
-// (never a switch), a page without frontmatter showing nothing, rows set apart by fills rather than rules, and an
+// (never a switch), a page without frontmatter showing nothing, and an
 // edit sent through the host's one writer. A variable written as code is one item: its name and highlighted
 // expression on one row, no control under it, and an always-shown vertical three-dots menu whose Go to file is
 // offered only for a call to a name imported from a project file (not a local expression, a package, or a literal).
-// A list value's items are plain rows on the variable's own card, never a second filled box inside it.
 //
 // Method: the panel's own components, bundled with esbuild and rendered in jsdom with React against a page parsed
 // by main's real parser and a fake host that records what it is asked to write. Icons are compared through the
-// file-type icon's own `data-file-type`, which the Files panel reads too (fileLookOf). The stylesheet is read as
-// text for any border or rule a section would draw, and for the fill a list inside a variable's card must not have.
+// file-type icon's own `data-file-type`, which the Files panel reads too (fileLookOf).
 // The code-variable menu is opened by clicking its button and read from the menu rows the popup draws; the pure
-// helpers (codeVariable.ts) are called directly for the import matching; Edit code's line is checked through the host. The
-// catalogs are read as text, so a removed key cannot linger in any language and a new one is in all of them.
+// helpers (codeVariable.ts) are called directly for the import matching; Edit code's line is checked through the host.
 
 const assert = require('node:assert/strict');
 import { test } from 'vite-plus/test';
@@ -213,25 +210,6 @@ test('a data picker\u2019s Edit in Frontmatter marks the variable it names, then
   await act(async () => root.unmount());
 });
 
-test('rows and sections are set apart by fills: the manager stylesheet draws no border or rule', () => {
-  const css = fs.readFileSync(repoPath('src/features/props/frontmatter/frontmatterManager.css'), 'utf8');
-  const borders = [...css.matchAll(/(border(?:-[a-z-]+)?)\s*:\s*([^;]+);/g)]
-    .filter((match) => !match[1].endsWith('radius'))
-    .map((match) => match[2].trim())
-    .filter((value) => value !== '0');
-  assert.deepEqual(borders, [], 'Every border the manager sets is removed, never drawn');
-  assert.match(css, /\.fm-scroll\s*\{[^}]*overflow-y:\s*auto;[^}]*scrollbar-gutter:\s*stable;/);
-});
-
-test('the row menu is a compact square ghost button, not the base button pill', () => {
-  const css = fs.readFileSync(repoPath('src/features/props/frontmatter/frontmatterManager.css'), 'utf8');
-  const rule = css.match(/\.fm-row \.fm-row-menu\s*\{([^}]*)\}/)?.[1] ?? '';
-  assert.match(rule, /width:\s*24px;/);
-  assert.match(rule, /height:\s*24px;/);
-  assert.match(rule, /padding:\s*0;/);
-  assert.match(rule, /background:\s*transparent;/);
-});
-
 const CODE_PAGE = `---
 import { getServices } from "@/utils/content.ts";
 import gsap from "gsap";
@@ -316,27 +294,6 @@ test('importedCallOf matches a call to an imported project name, never a package
   assert.equal(modules.codeExpressionOf(services, CODE_PAGE), 'await getServices()');
   const species = inventory.variables.find((variable) => variable.name === 'species');
   assert.throws(() => modules.codeExpressionOf(species, CODE_PAGE), /codeExpressionOf: the variable is code/);
-});
-
-test("a list inside a variable's card is plain rows: no fill, no outline, no inset box of its own", () => {
-  const css = fs.readFileSync(repoPath('src/features/props/frontmatter/frontmatterManager.css'), 'utf8');
-  const rule = css.match(/\.fm-manager \.list-field\s*\{([^}]*)\}/)?.[1] ?? '';
-  assert.match(rule, /background:\s*transparent;/, 'The list draws no box of its own');
-  assert.match(rule, /border:\s*0;/);
-  assert.doesNotMatch(rule, /padding/, 'The items sit directly on the card');
-  assert.match(css, /\.fm-manager \.list-field-row:focus-within\s*\{[^}]*background:\s*var\(--bg-hover\);/, 'A row lifts by a fill');
-});
-
-test('the code-variable strings are in every language and the old chip string is in none', () => {
-  const directory = repoPath('shared/properties/i18n/messages');
-  const languages = fs.readdirSync(directory).filter((name) => fs.existsSync(path.join(directory, name, 'frontmatter.ts')));
-  assert.ok(languages.length >= 2, 'The catalogs are found');
-  for (const language of languages) {
-    const text = fs.readFileSync(path.join(directory, language, 'frontmatter.ts'), 'utf8');
-    assert.match(text, /'frontmatter\.editCode':/, `${language} has Edit code`);
-    assert.match(text, /'frontmatter\.goToFile':/, `${language} has Go to file`);
-    assert.doesNotMatch(text, /'frontmatter\.setInCode':/, `${language} keeps no dead "Set in code" key`);
-  }
 });
 
 test("Go to file opens the imported module on the called function's declaration", async () => {

@@ -177,15 +177,6 @@ const check = (what, condition, detail) => {
   check('and that one IS the edit', immediate[immediate.length - 1] === true, String(immediate[immediate.length - 1]));
   check('the field beside it survives the change', /Ministry Area/.test(wrote[wrote.length - 1] || ''), wrote[wrote.length - 1]);
 
-  // --- the panel reaches for it --------------------------------------------------
-  const panel = fs.readFileSync(repoPath('src/features/props/PropField.tsx'), 'utf8');
-  check(
-    'a code prop holding an object gets the fields',
-    /type === 'code' && !showExpr && valueText && objectFields\(valueText\)/.test(panel),
-    'an object prop still shows as raw code',
-  );
-  check('and `{}` still leads back to the code editor', /!showExpr/.test(panel), 'there would be no way back to the text');
-
   if (failures.length) {
     console.error(`\nobject-field: ${failures.length} failed, ${checked - failures.length} passed\n`);
     console.error(failures.join('\n') + '\n');

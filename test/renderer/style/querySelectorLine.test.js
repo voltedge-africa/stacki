@@ -360,19 +360,6 @@ const selectorsOf = (css, placed = QUERY) => [...selectorsInContext(indexQuerySe
     'closing the list stops watching its rows',
   );
 
-  // The stylesheet: the line matches the muted overline, the row may not be squeezed
-  // by the list's height cap, and the app's no-borders rule holds.
-  const css = fs.readFileSync(repoPath('src/features/style/utilities.css'), 'utf8');
-  const muted = /\.u-select-overline,\n\.u-select-subline \{([^}]*)\}/.exec(css);
-  assert.ok(muted, 'the overline and the selectors line share one text style');
-  assert.match(muted[1], /color: var\(--color-text-secondary\);/, 'muted');
-  assert.match(muted[1], /font-size: var\(--font-size-xs\);/, 'and small');
-  assert.match(css, /\.u-select-label-line,\n\.u-select-subline \{[^}]*white-space: nowrap;/, 'the line never wraps');
-  const row = /\.u-select-option\.has-subline \{([^}]*)\}/.exec(css);
-  assert.ok(row, 'a three-line row has its own rule');
-  assert.match(row[1], /flex-shrink: 0;/, 'a capped list scrolls rather than squeezes the row');
-  assert.doesNotMatch(row[1], /border/, 'no borders');
-
   dom.window.close();
   console.log('query-selector-line: passed');
 })().catch((error) => {

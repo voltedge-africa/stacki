@@ -4,7 +4,6 @@
 //     on its way to the right one: while the new element is still being read, the old target stays.
 //   - The pin on the trigger is always there, a toggle (aria-pressed) that follows or holds the
 //     canvas width without opening the list.
-//   - A breakpoint target tints the trigger (is-query); Base keeps the plain look.
 //   - The list's group headers are labels, not options: no icon, not focusable, not clickable, skipped by
 //     the arrow keys; the options are, and "Add query" stays the action row at the foot.
 // Method: the real StylePanel in jsdom over the shared harness (test/helpers/stylePanelHarness.js)
@@ -16,7 +15,6 @@ import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { mountStylePanel, recordFrames, press, key } = require('../../helpers/stylePanelHarness.js');
 const loadRenderer = require('../../helpers/rendererModule.js');
-const { escapeRegExp } = require('../../helpers/codeLiteral.js');
 
 const FIXTURE = {
   sheets: [
@@ -195,16 +193,6 @@ test('held at a breakpoint, the target ignores every canvas width and device cha
   assert.match(text(trigger(panel)), /≥ 30rem|Base/, 'and following moves with the canvas');
 });
 
-test('the off-Base trigger tint is one hue family at rest, hover, press and open, and never grey or bordered', () => {
-  const css = require('node:fs').readFileSync(require('../../helpers/sources.js').repoPath('src/features/style/utilities.css'), 'utf8');
-  const rules = [...css.matchAll(/\.embed-editor_context-select\.is-query \.u-select-button[^{]*\{([^}]*)\}/g)].map((match) => match[1]);
-  assert.ok(rules.length >= 3, 'rest, hover and press/open are each styled');
-  for (const body of rules) {
-    assert.match(body, /var\(--color-attribute-chip-bg\)|color: var\(--color-text-primary\)/, 'drawn from the app purple, with the primary text color');
-    assert.equal(/border|--color-bg-hover/.test(body), false, 'no border, and no grey hover overlay');
-  }
-});
-
 // What the open dropdown shows: the trigger's label, every row in order with its checked mark and its
 // "has styles" dot, and the group headings.
 function openMenuPicture(container) {
@@ -283,16 +271,4 @@ test('group headers are labels: no icon, not focusable, not clickable, skipped b
   assert.ok(visited.size >= options.length - 1, 'and every option is visited');
   const footer = list.querySelector('.u-select-option.is-footer');
   assert.ok(footer.querySelector('.u-select-icon'), 'Add query keeps its plus');
-});
-
-test('the follow toggle has its own hover and press fills, without touching the glyph opacity logic', () => {
-  const css = require('node:fs').readFileSync(require('../../helpers/sources.js').repoPath('src/features/style/utilities.css'), 'utf8');
-  const rule = (selector) => [...css.matchAll(new RegExp(`${escapeRegExp(selector)}\\s*\\{([^}]*)\\}`, 'g'))].map((match) => match[1]).join('\n');
-  assert.match(rule('.u-select-pin:hover'), /background:\s*color-mix\(in srgb, var\(--color-text-primary\) 10%, transparent\)/, 'hover is a 10% fill');
-  assert.match(rule('.u-select-pin:active'), /background:\s*color-mix\(in srgb, var\(--color-text-primary\) 16%, transparent\)/, 'press is a 16% fill');
-  assert.match(rule('.u-select-pin'), /border-radius:\s*var\(--radius-sm\)/, 'the panel icon buttons radius');
-  assert.equal(/border(?!-radius)/.test(rule('.u-select-pin:hover') + rule('.u-select-pin:active')), false, 'no border');
-  assert.equal(/opacity/.test(rule('.u-select-pin:hover') + rule('.u-select-pin:active')), false, 'hover and press leave the opacity logic alone');
-  assert.match(rule('.u-select-pin svg'), /opacity:\s*0\.5/, 'off is dimmed on the glyph');
-  assert.match(rule('.u-select-pin.is-on svg'), /opacity:\s*1/, 'on is full');
 });

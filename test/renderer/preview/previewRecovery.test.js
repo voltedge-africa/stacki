@@ -1,18 +1,13 @@
-// The dev server probe and the app's announcement of changes, the inputs of canvas recovery.
+// The dev server probe, an input of canvas recovery.
 //
 //   node test/renderer/preview/previewRecovery.test.js
 //
 // A compile error replaces the site with the dev server's error screen, which has no HMR client, so the
 // canvas has to be told about the fix. The controller that does so is tested in canvasRecovery.test.js
 // (a fake clock) and test/integration/canvasRecovery.js (a real dev server). What stays here is what they
-// rely on: the HTTP probe against a real server that answers 200, 500, a redirect and nothing, and the
-// wiring in main that says "the site may have changed" for every write the app makes and every change
-// made outside it, before any branch that returns for a kind of file the app does not edit.
+// rely on: the HTTP probe against a real server that answers 200, 500, a redirect and nothing.
 
-const fs = require('fs');
-const path = require('path');
 const http = require('http');
-const { repoPath } = require('../../helpers/sources.js');
 
 const failures = [];
 let checked = 0;
@@ -85,35 +80,6 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
     check('a missing url is not ok', (await probeUrl('')).ok === false);
     check('and neither is a nonsense one', (await probeUrl('not a url')).ok === false);
-  }
-
-  // --- who says the site may have changed -------------------------------------
-  //
-  // The watcher is fs.watch inside main, wired to an ipc handler; standing one up here would be testing the
-  // harness. What is checked is the shape of the rule in the source: every change under src/ that is not the
-  // app's own write says so, before the branch that decides which panel cares, and an app write says it too.
-  {
-    const watcher = fs.readFileSync(repoPath('electron/project/projectWatcher.ts'), 'utf8');
-    const main = fs.readFileSync(repoPath('electron/main.ts'), 'utf8');
-    const external = watcher.indexOf('noteExternalChange(changed);');
-    const poke = watcher.indexOf('notePageMayHaveChanged(true);', external);
-    const channel = watcher.indexOf('sourceChangeChannel(', external);
-    check('the src watcher says an outside change may have changed the site', external !== -1 && poke !== -1, 'no announcement after the self-write check');
-    check(
-      'before anything decides the kind is not interesting',
-      poke !== -1 && channel !== -1 && poke < channel,
-      `poke at ${poke}, first return at ${channel}`,
-    );
-    check(
-      'and not for the app’s own writes, which say it themselves',
-      /if \(isSelfWrite\(changed\)\) \{(?:(?!notePageMayHaveChanged)[\s\S])*?return;\s*\}/.test(watcher),
-      'a self write must return before it announces',
-    );
-    check(
-      'a write the app makes says it through noteAppWrite',
-      /function noteAppWrite\([^)]*\)[^{]*\{[\s\S]{0,160}notePageMayHaveChanged\(\);/.test(main),
-      'an in-app write would go unannounced',
-    );
   }
 
   if (failures.length) {

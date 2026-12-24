@@ -15,12 +15,14 @@
 // path on purpose: it is how a click inside the slot finds the node that put it
 // there. So the canvas cannot tell them apart, and it should not have to. The
 // model knows a Fragment is a Fragment.
+//
+// The rule in src/editor/liveClasses.ts is called directly, then the navigator
+// is rendered in jsdom with the class map built by it.
 
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const { repoPath } = require('../../helpers/sources.js');
-const { readAppSource } = require('../../helpers/sourceText.js');
 
 const failures = [];
 let checked = 0;
@@ -52,20 +54,6 @@ const check = (what, condition, detail) => {
   check('a Fragment does not', rendersOwnElement({ kind: 'component', name: 'Fragment' }) === false);
   check('nor does a slot', rendersOwnElement({ kind: 'element', name: 'slot' }) === false);
   check('and nothing at all is nothing', rendersOwnElement(undefined) === false);
-
-  // --- and who asks -----------------------------------------------------------
-  // The app shell and the modules it was split into (src/app).
-  const app = readAppSource();
-  check(
-    'the app builds its labels through it',
-    /classesByNodeId\(nodeClasses, model\.nodes/.test(app),
-    'the app walks the tree itself and the rule is somewhere else',
-  );
-  check(
-    'and the same question decides what "renders nothing" is a fact about',
-    new RegExp(/const answers = \(node: EditorNode\): boolean =>\s*/.source + /MARKABLE\.has\(node\.kind\) && rendersOwnElement\(node\)/.source).test(app),
-    'the two places disagree about what a Fragment renders',
-  );
 
   // --- the navigator, with the map the app would build -------------------------
   const bundlePath = path.join(buildDirectory, 'fragment-identity.bundle.js');

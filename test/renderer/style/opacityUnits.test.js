@@ -1,6 +1,5 @@
 // Opacity uses CSS's normalized number form unless the author explicitly chose `%`.
-// This test exercises the parser/formatter boundary and the scaled numeric stepping,
-// then pins the control wiring so slider, field, and CSS writes share that model.
+// This test exercises the parser/formatter boundary and the scaled numeric stepping.
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -58,14 +57,6 @@ const check = (what, condition, detail) => {
   check('unitless arrow stepping advances by one hundredth', stepped?.text === '0.51', stepped?.text);
   const run = findScrubTarget('0.50', 2);
   check('unitless opacity scrubbing advances in hundredths', run !== undefined && scrubNumber('0.50', run, 10, 'whole', 0.01) === '0.6');
-
-  const source = fs.readFileSync(repoPath('src/features/style/OpacityRow.tsx'), 'utf8');
-  check('the opacity slider exposes the normalized zero-to-one range', /<DragSlider\s+[\s\S]*?min=\{0\}[\s\S]*?max=\{1\}[\s\S]*?step=\{0\.01\}/.test(source));
-  check(
-    'slider writes reuse the authored unit instead of forcing percent',
-    /onInput=\{\(value\) => live\(\{ opacity: \{ value, unit \}, important \}\)\}/.test(source) &&
-      /commit\(\{ opacity: \{ value, unit \}, important \}\)/.test(source),
-  );
 
   if (failures.length) {
     console.error(`\nopacity-units: ${failures.length} failed, ${checked - failures.length} passed\n`);

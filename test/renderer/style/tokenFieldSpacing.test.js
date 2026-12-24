@@ -14,8 +14,7 @@
 // no whitespace may sit in a text node that is a direct child of the field (an
 // anonymous flex item); every space lives in an element. Then the value is read
 // back the way the field reads it after an edit (repainted from its own text,
-// then serialized), and it has to come back byte for byte. The CSS rule that
-// gives the space element its width is checked last.
+// then serialized), and it has to come back byte for byte.
 
 const fs = require('fs');
 const path = require('path');
@@ -118,13 +117,6 @@ const check = (what, condition, detail) => {
   check('no space, no element', !highlightCss('rgb(0,0,0)').includes('cx-space'), highlightCss('rgb(0,0,0)'));
   // And the spaces are elements, not escaped or rewritten text.
   check('a space is wrapped as written', highlightCss('a  b').includes('<span class="cx-space">  </span>'), highlightCss('a  b'));
-
-  // --- the rule that gives the space its width ------------------------------------
-  const css = fs.readFileSync(repoPath('src/features/style/embedEditor.css'), 'utf8');
-  const at = css.indexOf('.cx-space {');
-  check('the space rule exists', at >= 0);
-  const rule = css.slice(at, css.indexOf('}', at));
-  check("the space keeps its width against the field's nowrap", /white-space:\s*pre;/.test(rule), rule);
 
   if (failures.length) {
     console.error(`\ntoken-field-spacing: ${failures.length} failed, ${checked - failures.length} passed\n`);

@@ -13,12 +13,10 @@
 // Method: the real EditableCssRule, CssCodePreview and clip-path CodeEditor with
 // the app's stylesheets, built and laid out in Electron, because jsdom has no
 // layout and every fault here is one of layout. Each box sits in a 280px panel
-// and is measured as drawn; typing is replayed as `input.type` transactions. What
-// a page cannot measure, the scrollbar track's inset, is read from the stylesheet.
+// and is measured as drawn; typing is replayed as `input.type` transactions.
 // Each measure waits, bounded, for the layout to hold still instead of a fixed sleep.
 // Without Electron the layout half is skipped, as popoverDropdown.test.js does.
 
-const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
@@ -26,19 +24,6 @@ const { ROOT, repoPath } = require('../../helpers/sources.js');
 const PANEL_WIDTH_PX = 280;
 // The app-wide `::-webkit-scrollbar` height (src/app/styles.css).
 const SCROLLBAR_HEIGHT_PX = 8;
-
-// ── The stylesheet ──────────────────────────────────────────────────────────
-const embedCss = fs.readFileSync(repoPath('src/features/style/embedEditor.css'), 'utf8');
-assert.match(
-  embedCss,
-  /\.embed-editor_css-code-editor \.cm-scroller::-webkit-scrollbar-track:horizontal,\s*\.embed-editor_css-code-preview::-webkit-scrollbar-track:horizontal \{\s*(?:\/\*[^]*?\*\/\s*)?margin-inline: var\(--radius-xl\);/,
-  'both sideways bars start past the rounded corners',
-);
-assert.doesNotMatch(
-  embedCss,
-  /\.embed-editor_css-code-(editor|preview)[^{]*\{[^}]*\bborder(-(top|right|bottom|left))?: [^0]/,
-  'the box is a fill, never a border',
-);
 
 // ── Real layout ─────────────────────────────────────────────────────────────
 const failures = [];

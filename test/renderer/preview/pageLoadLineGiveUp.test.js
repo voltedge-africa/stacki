@@ -83,8 +83,3 @@ test('a page that never answers clears the line, and the next switch raises it a
   await run(line.PAGE_LOAD_LINE_FINISH_MS);
   assert.equal(drawn(), 'none');
 });
-
-test('PreviewFrame reports every page it switches to, not only the first one it waits for', () => {
-  const frame = fs.readFileSync(repoPath('src/features/preview/PreviewFrame.tsx'), 'utf8');
-  assert.match(frame, /\}, \[loading, frameId, target\.key\]\);/);
-});

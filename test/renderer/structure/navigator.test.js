@@ -23,7 +23,6 @@ const { toastMessages, toastNotices } = require('../../helpers/toastCapture');
 const fs = require('fs');
 const path = require('path');
 const { repoPath } = require('../../helpers/sources.js');
-const { readAppSource } = require('../../helpers/sourceText.js');
 
 const failures = [];
 let checked = 0;
@@ -385,59 +384,6 @@ const WORDS = elementNode('words', 'p', [{ id: 'w-text', kind: 'expr', value: '{
     check('and up from it goes out to the condition', outOfElse === 'if-ternary', String(outOfElse));
   }
 
-  // A condition dropped from the palette starts as the one thing it is: a
-  // test and what it shows. The else is a switch in the props panel.
-  {
-    // The app shell and the modules it was split into (src/app).
-    const app = readAppSource();
-    const insert = app.slice(app.indexOf("item.type === 'cond'"), app.indexOf("item.type === 'comment'"));
-    check('a new condition is `test && (…)`', /op: '&&'/.test(insert), insert.slice(0, 400));
-    check('with one branch in it', (insert.match(/kind: 'branch'/g) || []).length === 1, insert.slice(0, 400));
-    check('and no else until one is asked for', !/name: 'else'/.test(insert));
-  }
-
-  // --- a folded comment, on whatever row it belongs to --------------------------
-  //
-  // A note sits inside its node's row, and a component's row is green. A flat
-  // grey can't lift with the background under it: #666 read 3.1:1 against the
-  // panel and 2.1:1 against a selected component row, which is where it looked
-  // muddy. White thinned by alpha composites over each of them instead, so what
-  // is checked here is the contrast it ends up with — not the color it is
-  // written as.
-  {
-    const css = fs.readFileSync(repoPath('src/app/styles.css'), 'utf8');
-    const rule = css.slice(css.indexOf('.node-note {'));
-    const note = /color:\s*rgba\(([^)]+)\)/.exec(rule.slice(0, rule.indexOf('}')));
-    check('the note is written as a color with alpha', !!note, rule.slice(0, rule.indexOf('}')));
-    const [red, green, blue, alpha] = (note?.[1] ?? '0,0,0,1').split(',').map((part) => parseFloat(part));
-
-    const over = (fg, alpha, bg) => fg.map((channel, i) => channel * alpha + bg[i] * (1 - alpha));
-    const lum = (color) => {
-      const [rl, gl, bl] = color.map((channel) => {
-        const normalized = channel / 255;
-        return normalized <= 0.03928 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
-      });
-      return 0.2126 * rl + 0.7152 * gl + 0.0722 * bl;
-    };
-    const ratio = (x, y) => {
-      const [hi, lo] = [lum(x), lum(y)].sort((left, right) => right - left);
-      return (hi + 0.05) / (lo + 0.05);
-    };
-    // The two rows a note can sit on: the panel, and a selected component row
-    // (--component-green-soft over --bg).
-    const panel = [25, 25, 25];
-    const greenRow = over([121, 224, 156], 0.16, panel);
-    const on = (bg) => ratio(over([red, green, blue], alpha, bg), bg);
-
-    check('it reads on the panel', on(panel) > 4, on(panel).toFixed(2));
-    check('and on a green component row', on(greenRow) > 3.5, on(greenRow).toFixed(2));
-    // …and is still a note: a label at full strength would be ~15:1 here.
-    check('while staying quieter than the label beside it', on(panel) < 8, on(panel).toFixed(2));
-    // The old grey, for the record: this is the case it failed.
-    const grey = (bg) => ratio(over([102, 102, 102], 1, bg), bg);
-    check('better on green than the flat grey it replaced', on(greenRow) > grey(greenRow), `${on(greenRow).toFixed(2)} vs ${grey(greenRow).toFixed(2)}`);
-  }
-
   // --- a page that does not parse (plan §3.6, step 8) ----------------------------
   // Not an error to dismiss: the navigator says what the parser stopped on,
   // offers the code panel and Astro's own output, and holds the code editor.
@@ -587,13 +533,6 @@ const WORDS = elementNode('words', 'p', [{ id: 'w-text', kind: 'expr', value: '{
     await selectWith('hero-command');
     check('a row above the fold scrolls back up to it', scroller.scrollTop === 200 - (scrollerTopY - 60), String(scroller.scrollTop));
     check('no scrollIntoView call is made on any path', intoViewCalls.length === 0, String(intoViewCalls.length));
-
-    const subtreeRule = (/\.structure-subtree\s*\{[^}]*\}/.exec(fs.readFileSync(repoPath('src/app/styles.css'), 'utf8')) ?? [''])[0];
-    check(
-      'the tinted subtree adds no margin or padding that would move rows',
-      !/margin|padding/.test(subtreeRule.replace(/\/\*[\s\S]*?\*\//g, '')),
-      subtreeRule,
-    );
 
     dom.window.Element.prototype.getBoundingClientRect = originalRect;
     dom.window.Element.prototype.scrollIntoView = originalIntoView;

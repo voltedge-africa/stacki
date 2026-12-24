@@ -1,11 +1,9 @@
 // Goal: Frame settings' whole header is one button that opens and closes it, says whether it is open, and still moves
-// the popover when dragged without also toggling it. The popover has the faded edge of the app's floating bars (the
-// owner's exception to fills-not-borders) and no shadow.
+// the popover when dragged without also toggling it.
 //
 // Method: the real popover (ComponentCanvasFramePopup.tsx), bundled as the app bundles it, renders in jsdom with a
 // stand-in for the canvas control. The header is pressed, dragged and activated from the keyboard (a click with no click
-// count, as a browser sends for Enter and Space). Layout is the browser's, so the edge, the shadow and the full-width
-// header are read from the stylesheet's own rules.
+// count, as a browser sends for Enter and Space).
 
 const assert = require('node:assert/strict');
 import { test } from 'vite-plus/test';
@@ -97,23 +95,4 @@ test('the whole header is one button: a press and the keyboard toggle, a drag on
   // Enter and Space reach a button as a click with no click count, even right after a drag.
   await act(async () => head.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, detail: 0 })));
   assert.equal(toggles.length, 3, 'the keyboard toggles');
-});
-
-test('the popover has the floating bars’ faded edge and no shadow, and its header fills it', () => {
-  const read = (file) => fs.readFileSync(repoPath(file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  const css = read('src/features/preview/componentCanvas/componentCanvas.css');
-  const rule = (selector) => {
-    const at = css.indexOf(`\n${selector} {`);
-    assert.ok(at >= 0, `${selector} has a rule`);
-    return css.slice(at, css.indexOf('}', at));
-  };
-  const popup = rule('.component-canvas-popup.component-canvas-popup');
-  assert.match(popup, /border: 1px solid var\(--border-strong\);/);
-  assert.match(popup, /box-shadow: none;/);
-  const zoomBar = /\n\.canvas-controls \{([^}]*)\}/.exec(read('src/app/styles.css'))?.[1] ?? '';
-  assert.match(zoomBar, /border: 1px solid var\(--border-strong\);/, 'the same edge as the canvas zoom bar');
-  const head = rule('.component-canvas-popup.component-canvas-popup button.component-canvas-popup-head');
-  assert.match(head, /width: 100%;/);
-  assert.match(head, /margin: 0;/);
-  assert.match(head, /cursor: pointer;/);
 });

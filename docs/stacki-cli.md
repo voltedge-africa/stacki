@@ -266,18 +266,19 @@ Written outside `.stacki` and out of scope: `.mcp.json`, `~/.codex/config.toml`,
 
 ## The coverage rule (the "everything that can be set" guarantee)
 
-`test/shared/properties/cli/stackiSchemaCoverage.test.ts` fails when: a project metadata kind has no registry file; a registry file's empty document is
-refused by the app's own parser; a key a parser reads (`value['key']`, `.get('key')`, `for (const key of ['a', 'b'])`, in the parser sources each
-registry file names) is neither in the registry nor listed with a reason in `parserKeyExceptions`; the app's source names a `.stacki/...` path that is neither
-a registry file, nor under a domain folder (`STACKI_DOMAIN_FOLDERS`, whose commands must exist and write), nor in `STACKI_UNSETTABLE`; a registry key names a command that is not in the table. So adding a setting to the app without CLI
-coverage breaks the build. It is a source scan, not a proof: a parser that builds a key name dynamically, or reads keys through a helper in another
-module, is not seen; list that module in `parserSources`.
+`test/shared/properties/cli/stackiSchemaCoverage.test.ts` fails when: a project metadata kind has no registry file at its own path; a registry
+file's empty document is refused by the app's own parser or by the registry; a registry file or domain folder (`STACKI_DOMAIN_FOLDERS`) names a command
+that is not in the table; a domain folder's commands do not write, or the folder is also listed in `STACKI_UNSETTABLE`.
+
+The rest is held by review only: that every key a parser reads is in the registry or listed with a reason in `parserKeyExceptions`, and that every
+`.stacki/...` path the app uses is a registry file, under a domain folder or in `STACKI_UNSETTABLE`. Adding a setting to the app without CLI coverage
+does not break the build.
 
 **For the owner to add to `docs/enforcement.md`** (gate-defining; not edited here), under the rule map's Core patterns:
 
 | Rule | Mechanism |
 |---|---|
-| Every `.stacki` setting is reachable through the CLI: a key a parser reads, and a `.stacki` path the app writes, is in the key registry (`shared/properties/cli/files/`) or is listed as not settable with a reason | test: `test/shared/properties/cli/stackiSchemaCoverage.test.ts` (source scan of the parsers and of the app's `.stacki` path literals) |
+| Every `.stacki` setting is reachable through the CLI: a key a parser reads, and a `.stacki` path the app writes, is in the key registry (`shared/properties/cli/files/`) or is listed as not settable with a reason | review; `test/shared/properties/cli/stackiSchemaCoverage.test.ts` checks only the registry's own entries |
 | Every CLI command has a role feature, a unique feature key and a handler, and every command is in the table the MCP tools come from | test: `test/shared/properties/cli/stackiCommands.test.ts`, `test/electron/handlers/cliCommandTable.test.ts`, `test/electron/project/cli/mcpServer.test.ts` |
 | Components and apps with rules across files are changed by domain commands that reuse the app's planners | test: `stackiSchemaCoverage.test.ts` (commands named), `test/electron/handlers/cliComponentCommands.test.ts`, `test/electron/project/cli/cliAppsInstall.test.ts` |
 | CLI output contract and exit codes do not drift | test: golden values in `stackiCommands.test.ts` |

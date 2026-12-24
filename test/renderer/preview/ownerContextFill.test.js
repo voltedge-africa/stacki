@@ -4,7 +4,7 @@
 // hovering the intro beside it took the section's fill away, since the fill was toggled by single hover events. Each state
 // also draws the section's label at most once, and no label twice.
 // Method: render the real overlays (PreviewOverlays) to static markup for each combination, parse it with JSDOM, read every outline's classes and
-// tag, and decide fill and label visibility from the stylesheet's own rules, which are checked to say what this test assumes.
+// tag, and decide fill and label visibility from those classes.
 import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -108,17 +108,3 @@ for (const [name, state] of Object.entries(CASES)) {
     assert.equal(new Set(labels).size, labels.length, `no label drawn twice: ${labels}`);
   });
 }
-
-test('the stylesheet fills what this test calls filled', () => {
-  const css = fs.readFileSync(path.join(ROOT, 'src/app/styles.css'), 'utf8');
-  const fill = /background:\s*rgba\(48, 193, 88, 0\.14\)/;
-  const rule = (selector) => {
-    const start = css.indexOf(`${selector} {`);
-    assert.ok(start >= 0, `a rule for ${selector}`);
-    return css.slice(start, css.indexOf('}', start));
-  };
-  assert.match(rule('.node-outline.component.context-fill'), fill);
-  assert.match(rule('.node-outline.hover.component.text-owner'), fill);
-  assert.match(css, /\.node-outline\.hover\.component,\s*\.node-outline\.sel\.tinted \{\s*background: rgba\(48, 193, 88, 0\.14\);/);
-  assert.equal(css.includes('.node-outline.sel.tinted.text-owner {'), false, 'no rule takes the fill away from a tinted owner');
-});

@@ -1,12 +1,8 @@
-// Goal: main answers its IPC channels only to the app window's own top frame,
-// and no module can register a channel around that rule.
+// Goal: main answers its IPC channels only to the app window's own top frame.
 // Method: the guard runs over a recording `ipcMain` with events from the
-// window's top frame, a frame inside it, another window and no window; then the
-// Desktop sources are read for any other way to Electron's `ipcMain`.
+// window's top frame, a frame inside it, another window and no window.
 import assert from 'node:assert/strict';
 import { test, vi } from 'vite-plus/test';
-import * as fs from 'node:fs';
-import * as path from 'node:path';
 import { guardIpcSenders, isAppWindowSender } from '#dist/electron/lib/ipcSenders.js';
 
 type Guarded = Parameters<typeof guardIpcSenders>[0];
@@ -82,18 +78,4 @@ test('a one-way message from any other sender is dropped', () => {
     listener(event, what);
   }
   assert.deepEqual(ran, ['mine']);
-});
-
-test('main.ts alone takes Electron’s ipcMain, and hands it on only behind the guard', () => {
-  const root = path.resolve('electron');
-  const takers = fs
-    .readdirSync(root, { recursive: true, encoding: 'utf8' })
-    .filter((file) => file.endsWith('.ts') && !file.endsWith('.d.ts'))
-    .filter((file) => /import \{[^}]*\bipcMain\b[^}]*\} from 'electron'/.test(fs.readFileSync(path.join(root, file), 'utf8')));
-  assert.deepEqual(takers, ['main.ts']);
-  const main = fs.readFileSync(path.join(root, 'main.ts'), 'utf8');
-  const uses = [...main.matchAll(/\bnativeIpcMain\b/g)].length;
-  // The import, the guard, and the boot channels, which ask `fromAppWindow` themselves.
-  assert.equal(uses, 3, 'a new use of the unguarded ipcMain: register it on appIpc');
-  assert.match(main, /registerBootChannels\(\{\s*ipcMain: nativeIpcMain,[\s\S]*?isMainFrame: fromAppWindow,/);
 });

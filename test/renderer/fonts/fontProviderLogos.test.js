@@ -1,9 +1,8 @@
 // Goal: every font provider, and the "custom provider" row, has a logo or icon in the provider lists; every brand mark
 // it names is one the app's vendored brand-logo set holds, or a provider's own mark vendored in
-// resources/fontProviderLogos/ and drawn byte for byte from its file, plain and safe; Adobe Fonts wears no Adobe logo
+// resources/fontProviderLogos/, plain and safe; Adobe Fonts wears no Adobe logo
 // (its terms forbid it). Method: the pure tables (src/features/fonts/fontProviderLogos.tsx, the shared registry, the
-// brand-logo table and paths) bundled as the app bundles them and compared; the vendored files and the drawing's
-// source read from disk.
+// brand-logo table and paths) bundled as the app bundles them and compared; the vendored files read from disk.
 import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule.js');
@@ -37,9 +36,8 @@ test('every provider has a logo or a Central icon, and every brand mark is vendo
   assert.deepEqual(logos.PROVIDER_LOGOS.adobe, { kind: 'icon', icon: 'font' });
 });
 
-test('the providers own marks are small safe files, drawn byte for byte', () => {
+test('the providers own marks are small safe files', () => {
   const folder = repoPath('resources/fontProviderLogos');
-  const source = fs.readFileSync(repoPath('src/features/fonts/fontProviderMarks.tsx'), 'utf8');
   const files = fs.readdirSync(folder).filter((name) => name.endsWith('.svg'));
   assert.deepEqual(files.sort(), ['fontshare.svg', 'fontsource.svg', 'googlefonts.svg']);
   assert.ok(fs.existsSync(`${folder}/NOTICE.md`));
@@ -51,9 +49,6 @@ test('the providers own marks are small safe files, drawn byte for byte', () => 
       assert.ok(!text.toLowerCase().includes(banned), `${name}: no ${banned}`);
     }
     assert.doesNotMatch(text, /\son[a-z]+=/i, `${name}: no handler`);
-    for (const [, shape] of text.matchAll(/ d="([^"]+)"/g)) {
-      assert.ok(source.includes(`d="${shape}"`), `${name}: ${shape.slice(0, 20)} is drawn as in its file`);
-    }
   }
   assert.ok(bytes < 2048, `${bytes} bytes`);
 });

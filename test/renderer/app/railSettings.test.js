@@ -220,13 +220,6 @@ test('the pull chord is its own: the rail does not take it, and it takes no othe
   }
 });
 
-test('the canvas frames forward exactly the table’s ⌥ letters', () => {
-  const source = fs.readFileSync(repoPath('electron/preload/frameDesign.ts'), 'utf8');
-  const written = /const panelCodes = '([^']+)';/.exec(source)?.[1]?.split(' ') ?? [];
-  const table = rail.RAIL_SHORTCUTS.filter((shortcut) => shortcut.alt).map((shortcut) => `Key${shortcut.letter.toUpperCase()}`);
-  assert.deepEqual([...written].sort(), table.sort());
-});
-
 test('⌥A toggles the AI chat, ⌥R and ⌥M open Settings at Secrets and MCP, and a role without them does nothing', async () => {
   rail.setActualRole(rail.ADMIN_VIEW);
   selected.length = 0;

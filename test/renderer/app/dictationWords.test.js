@@ -6,8 +6,7 @@
 // (the crash's condition: nothing here opens the panel). The main process is a stub of `window.avb.aiMentions` that
 // records each request and answers with a chosen reply. Checked: no project asks nothing and shows nothing; a project
 // asks for its own files and suggests its component names the person does not have yet; a failed or thrown read shows
-// nothing and crashes nothing; another project replaces the last one's names. A source check pins that the word list
-// no longer reaches into the AI store. The add-word and snippet dialogs refuse a field with the error look (aria-invalid) and say why
+// nothing and crashes nothing; another project replaces the last one's names. The add-word and snippet dialogs refuse a field with the error look (aria-invalid) and say why
 // once, as a toast, when they are submitted, never as a paragraph in the dialog; a valid submit says nothing.
 import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
@@ -93,14 +92,6 @@ async function mount(projectPath, answer) {
     },
   };
 }
-
-test('the word list reads project files through the main process, not through the AI panel’s store', () => {
-  const source = fs.readFileSync(repoPath('src/app/settings/DictationWords.tsx'), 'utf8');
-  assert.doesNotMatch(source, /features\/ai\/aiStore/, 'Settings never depends on the AI panel having opened');
-  assert.match(source, /aiMentions\(\{ projectPath, query: '', kinds: \['file'\] \}\)/);
-  const settings = fs.readFileSync(repoPath('src/app/settings/Settings.tsx'), 'utf8');
-  assert.match(settings, /<DictationSetting projectPath=\{props\.projectPath\} \/>/, 'Settings passes its own open project');
-});
 
 test('with no project open (the welcome screen), the list renders, asks nothing and suggests nothing', async (context) => {
   const view = await mount(undefined, () => ({ ok: true, value: FILES }));

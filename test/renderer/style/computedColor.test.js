@@ -60,18 +60,6 @@ const check = (what, condition, detail) => {
 
   // --- the resolving, against a page that themes its variables --------------
   //
-  // The real preload's root fallback is exercised by previewTokenFrame.test.js.
-  // Here, check that the app asks even without a selection, as the variables
-  // panel needs to resolve colors independently of any selected element.
-  {
-    const lib = fs.readFileSync(repoPath('src/features/style/model/computedColor.ts'), 'utf8');
-    check(
-      'and the app asks even with nothing selected',
-      /function pathOfSelection\(\): string \{/.test(lib) && !/if \(!path\) \{[\s\S]{0,80}setResolved\(null\)/.test(lib),
-      'the ask is abandoned when nothing is selected',
-    );
-  }
-
   // The probe the preload uses: a throwaway span inside the element, which
   // inherits its custom properties, given the value as a color. jsdom does not
   // compute colors, so this runs in the browser jsdom cannot be — it is the

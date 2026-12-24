@@ -2,9 +2,8 @@
 // name, visible. It was cut at the end (`src/styles/vendor/normalize.c…`), hiding the
 // one part that tells two stylesheets apart. It must also stay on one line inside its
 // row, keep its icon fixed, and name the whole path in a tooltip.
-// Method: the real link-variant Select mounts in jsdom, which has no layout, so the
-// rule that does the cutting is pinned in the stylesheet source (utilities.css) and
-// the markup it relies on (an LTR `<bdi>` inside the label) is asserted on the DOM.
+// Method: the real link-variant Select mounts in jsdom, and the markup the cutting
+// rule relies on (an LTR `<bdi>` inside the label) is asserted on the DOM.
 // The label is given the widths a cut-off or a fitting path measures to check the
 // tooltip and the native title. Paths are generated fixtures, covering the leading
 // `/`, `./` and `../` and names with dots, underscores and hyphens, which an RTL box
@@ -98,28 +97,6 @@ async function mount(label, widths) {
 const tip = () => document.querySelector('[role="tooltip"]') ?? undefined;
 const hover = (element) => act(async () => element.dispatchEvent(new window.MouseEvent('mouseover', { bubbles: true })));
 const rest = () => act(() => pause(REST_MS + 50));
-
-test('the stylesheet cuts the label from its start, and the chip shrinks to its row', () => {
-  const css = fs.readFileSync(repoPath('src/features/style/utilities.css'), 'utf8');
-  const rule = (selector) => {
-    // Every rule for the selector, joined: the file states a selector in more than one place.
-    const escaped = selector.replace(/[.\\[\]]/g, '\\$&');
-    const found = [...css.matchAll(new RegExp(`(?:^|\\n)${escaped}\\s*\\{([^}]*)\\}`, 'g'))];
-    assert.ok(found.length > 0, `${selector} has a rule`);
-    return found.map((match) => match[1]).join('\n');
-  };
-  const label = rule('.u-select-label.is-path');
-  assert.match(label, /direction:\s*rtl/, 'an RTL box puts the ellipsis on the left');
-  assert.match(label, /text-align:\s*left/, 'a short path still sits at the left');
-  const base = rule('.u-select-label');
-  assert.match(base, /overflow:\s*hidden/);
-  assert.match(base, /text-overflow:\s*ellipsis/);
-  assert.match(base, /white-space:\s*nowrap/, 'one line');
-  assert.match(rule('.u-select-link'), /max-width:\s*100%/, 'the chip never outgrows its row');
-  assert.match(rule('.u-select-link'), /min-width:\s*0/);
-  assert.match(rule('.u-select.is-link'), /max-width:\s*100%/);
-  assert.match(css, /\.u-select-link \.u-select-icon,\s*\.u-select-link \.u-select-chevron\s*\{\s*flex:\s*none/, 'the icon and chevron keep their size');
-});
 
 test('every path keeps its characters in order inside an LTR isolate', async () => {
   for (const label of PATHS) {

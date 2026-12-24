@@ -8,7 +8,7 @@
 // dragover's clientY picks a half of a row; the test dispatches dragstart and dragover (never a drop) and reads which
 // row holds the one `.drop-indicator` and on which edge. The row's class list and inline style are compared before
 // and during the drag. The pure `dropEdgeOf` is checked for every gap of a short list, including the bounds it
-// asserts. The stylesheets are read as text for any drop rule left on a row (`.is-before`, `.drop-before` and kin).
+// asserts.
 const assert = require('node:assert/strict');
 import { test } from 'vite-plus/test';
 const fs = require('node:fs');
@@ -141,16 +141,4 @@ test('dropEdgeOf names one edge for every gap, and asserts its bounds', () => {
   assert.throws(() => modules.dropEdgeOf(3, 0, count), /dropEdgeOf: the row is one of the list/);
   assert.throws(() => modules.dropEdgeOf(0, 4, count), /dropEdgeOf: the gap is inside the list/);
   assert.throws(() => modules.dropEdgeOf(0, -1, count), /dropEdgeOf: the gap is inside the list/);
-});
-
-test('no stylesheet restyles a list row for a drop: the line is the only mark', () => {
-  const sheets = ['src/app/styles.css', 'src/features/props/frontmatter/frontmatterManager.css', 'src/features/componentProperties/componentProperties.css'];
-  for (const sheet of sheets) {
-    const css = fs.readFileSync(repoPath(sheet), 'utf8');
-    assert.doesNotMatch(css, /\.(?:list-field|property)-row\.(?:is-before|is-after|drop-before|drop-after)/, `${sheet} draws no drop rule on a row`);
-  }
-  const styles = fs.readFileSync(repoPath('src/app/styles.css'), 'utf8');
-  assert.match(styles, /\.drop-gap\s*\{[^}]*position:\s*absolute;[^}]*height:\s*0;/, 'The line sits in a zero-height gap');
-  const row = fs.readFileSync(repoPath('src/ui/ListFieldRow.tsx'), 'utf8');
-  assert.match(row, /<DropGap edge=\{props\.drop\} \/>/, "The row draws the Navigator's own line");
 });

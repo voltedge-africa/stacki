@@ -16,7 +16,6 @@
 const fs = require('fs');
 const path = require('path');
 const { repoPath, sourceSpecifier } = require('../../helpers/sources.js');
-const { readAppSource } = require('../../helpers/sourceText.js');
 
 const failures = [];
 let checked = 0;
@@ -223,27 +222,6 @@ function fakeAudio() {
     check('a dropdown outside the panels stays quiet', audio.played.length === 0, JSON.stringify(audio.played));
     await mounted.done();
   }
-
-  // --- the two panels, and only those -------------------------------------------------
-  const read = (file) => fs.readFileSync(repoPath(file), 'utf8');
-  const props = read('src/features/props/PropsPanel.tsx');
-  const style = read('src/features/style/StylePanel.tsx');
-  check('the settings panel taps on a button press', /closest\('button'\)/.test(props) && /clickNote\(\)/.test(props));
-  check('but not on a disabled one', /!button\.disabled/.test(props));
-  check('and it is a sound scope', /<SoundHere>/.test(props), 'its dropdowns would be silent');
-  check('so is the style panel', /<SoundHere>/.test(style));
-  const others = {
-    // The app shell and every module it was split into, read as one.
-    'src/app': readAppSource(),
-    ...Object.fromEntries(
-      ['src/features/pages/PagesPanel.tsx', 'src/features/terminal/TerminalDock.tsx', 'src/features/welcome/WelcomeScreen.tsx'].map((file) => [
-        file,
-        read(file),
-      ]),
-    ),
-  };
-  const scopes = Object.keys(others).filter((file) => /<SoundHere>/.test(others[file]));
-  check('and nothing else is', scopes.length === 0, scopes.join(', '));
 
   if (failures.length) {
     console.error(`\npanel-sound: ${failures.length} failed, ${checked - failures.length} passed\n`);

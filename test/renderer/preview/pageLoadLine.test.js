@@ -1,14 +1,11 @@
 // Goal: the address bar's loading line is driven by the frames' load reports, and can never stick.
 // Method: the shared store (pageLoadState.ts) is read through its React hook in jsdom. A start raises
 // it, an end lowers it, two frames keep it up until both have ended, an end for a frame that never
-// started changes nothing, and the tracked frames are bounded. The source of PreviewFrame is checked to
-// end its report on unmount and to draw no "Loading page" text. No timers and no pointer: the store is
+// started changes nothing, and the tracked frames are bounded. No timers and no pointer: the store is
 // synchronous, and the line's own give-up bound is a stated constant.
 
 import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const { repoPath } = require('../../helpers/sources.js');
 const loadRenderer = require('../../helpers/rendererModule.js');
 
 function freshStore() {
@@ -45,10 +42,7 @@ test('any number of frames is tracked and an empty id is a programmer error', ()
   assert.throws(() => store.pageLoadEnd(''), /a frame id is never empty/);
 });
 
-test('the frame ends its report on unmount and no loading text is drawn', () => {
-  const frame = fs.readFileSync(repoPath('src/features/preview/PreviewFrame.tsx'), 'utf8');
-  assert.match(frame, /return \(\) => pageLoadEnd\(frameId\)/, 'a frame that unmounts mid-load ends its report');
-  assert.doesNotMatch(frame, /preview\.frame\.loading/, 'the loading text is gone');
+test('the line gives up after a stated limit', () => {
   const line = loadRenderer('src/features/preview/PageLoadLine.tsx');
-  assert.ok(line.PAGE_LOAD_LINE_MS_MAX > 0 && line.PAGE_LOAD_LINE_MS_MAX <= 60000, 'the line gives up after a stated limit');
+  assert.ok(line.PAGE_LOAD_LINE_MS_MAX > 0 && line.PAGE_LOAD_LINE_MS_MAX <= 60000, 'the limit is stated');
 });

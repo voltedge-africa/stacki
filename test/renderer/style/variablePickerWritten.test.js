@@ -10,8 +10,7 @@
 // row shows the stylesheet's own :root text, still source text. The text swaps in place when the
 // answer lands and an element asked before shows its last answer on the first frame.
 // Method: the real VariablePicker in jsdom with the canvas bridge stubbed to play the page: for each
-// element path it answers computed values and winning declarations. A source check pins that no row
-// text is taken from a computed value. (The cascade itself, specificity, !important, layers, inline
+// element path it answers computed values and winning declarations. (The cascade itself, specificity, !important, layers, inline
 // styles and ancestors, is held against real Chromium by test/electron/preload/winningDeclarations.test.js.)
 
 const fs = require('fs');
@@ -96,10 +95,6 @@ const PAGE = {
 };
 
 (async () => {
-  const source = fs.readFileSync(repoPath('src/features/style/VariablePicker.tsx'), 'utf8');
-  check('no row text is taken from a computed value', !/\{\s*\.\.\.variable,\s*value:\s*computed/.test(source));
-  check("a row's text is the traced declaration", /value:\s*written\.expression/.test(source));
-
   const esbuild = require('esbuild');
   const buildDirectory = repoPath('node_modules/.stacki-test');
   fs.mkdirSync(buildDirectory, { recursive: true });

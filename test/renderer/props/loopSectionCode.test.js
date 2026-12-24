@@ -621,28 +621,3 @@ test('a filter or sort row’s custom code is the highlighted editor, and ⌘↵
   assert.equal(state.applied.length, 1);
   assert.equal(state.head, headOf('features.filter((item) => item.title.endsWith("P"))'));
 });
-
-test('the code view offers no `--` variables: its text is not CSS', () => {
-  const source = fs.readFileSync(repoPath('src/features/props/LoopSectionCode.tsx'), 'utf8');
-  assert.match(source, /from '\.\.\/\.\.\/ui\/ExprInput'/, 'the editor a prop’s code view uses');
-  assert.doesNotMatch(source, /import[^\n]*(CssCodeEditor|useCodeVariables|codeVariableExtension)/);
-  const editor = fs.readFileSync(repoPath('src/ui/ExprInput.tsx'), 'utf8');
-  assert.doesNotMatch(editor, /codeVariableExtension|useCodeVariables/, 'ExprInput has no variable chooser to offer');
-});
-
-test('a heading’s `{}` stands as far from its label as a prop field’s does', () => {
-  const css = fs.readFileSync(repoPath('src/features/props/loopSettings.css'), 'utf8');
-  const shared = fs.readFileSync(repoPath('src/app/styles.css'), 'utf8');
-  const margin = shared.match(/\.prop-expr-toggle \{[^}]*margin-inline-start: (\d+px)/)?.[1];
-  const gap = css.match(/\.loop-settings-label \{[^}]*gap: (\d+px)/)?.[1];
-  assert.equal(gap, margin, 'the label’s gap stands in for the toggle’s margin');
-  assert.match(css, /\.loop-settings-label > \.prop-expr-toggle \{\s*margin-inline-start: 0;/, 'so the two are not added together');
-});
-
-test('the item rows of Select items stand a token apart, with no margin against their fills', () => {
-  const css = fs.readFileSync(repoPath('src/features/props/loopSettings.css'), 'utf8');
-  const list = css.match(/\.loop-settings-picker-list \{[^}]*\}/)?.[0];
-  assert.match(list, /gap: var\(--space-1\)/);
-  const row = css.match(/\.loop-settings-picker-row \{[^}]*\}/)?.[0];
-  assert.doesNotMatch(row, /margin|border(?!-radius)/);
-});

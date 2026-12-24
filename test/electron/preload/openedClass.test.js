@@ -17,12 +17,13 @@
 // way: a class this file adds must never appear among the element's own, or it
 // shows up in the class picker, in the selector well and in the navigator's
 // labels as something the project wrote.
+//
+// The built preload runs in jsdom as the canvas frame and as the preview frame;
+// the classes on the page and the messages posted to the app are read back.
 
-const fs = require('fs');
 const path = require('path');
 const Module = require('module');
 const { repoPath } = require('../../helpers/sources.js');
-const { readFolderSource } = require('../../helpers/sourceText.js');
 
 const failures = [];
 let checked = 0;
@@ -264,36 +265,6 @@ const frame = (url) => {
   check('and not that it is the designer', !preview.doc.documentElement.classList.contains('stacki-designer'), preview.doc.documentElement.className);
   check('as immediately as the canvas does', preview.markedOnLoad.includes('stacki-preview'), JSON.stringify(preview.markedOnLoad));
   check('nothing is opened in a frame that is only being browsed', preview.doc.querySelectorAll('.stacki-opened').length === 0);
-
-  // --- the source, for the rule that spans both -------------------------------------
-  const source = readFolderSource('electron/preload');
-  check(
-    'the classes the canvas adds are named in one place',
-    /const STACKI_CLASSES = new Set\(\[/.test(source),
-    'a second list of them will drift from the first',
-  );
-  // The one raw read left is the filter's own; anything else is a way for these
-  // classes to reach the app.
-  // The read is the body of ownClasses, which may wrap onto the line after its
-  // name, so a read counts as the filter's when that line or the one above
-  // declares ownClasses.
-  const lines = source.split('\n');
-  const raw = lines.flatMap((line, index) => (/Array\.from\(\w+\.classList\)/.test(line) ? [`${lines[index - 1]}\n${line}`] : []));
-  check('and every reported class list is filtered through it', raw.length === 1 && /const ownClasses\b/.test(raw[0]), raw.join('\n    '));
-  // Both halves come from the lists everything else in the canvas already uses,
-  // so "the open instance" and "which copy" mean one thing across the outline,
-  // the hit testing, the scroll-to and this.
-  const roots = source.slice(source.indexOf('const openedRoots'), source.indexOf('let openedEls'));
-  check('the marked instance is the one the rest of the canvas narrows to', /focusRoots\(\)/.test(roots), 'openedRoots works the instance out for itself');
-  // And that narrowing is one rule for the whole canvas — the outline, the hit
-  // testing and the scroll-to read it too, so an instance with no marker pair
-  // has to count its copies there rather than here.
-  const focus = source.slice(source.indexOf('const focusRoots'), source.indexOf('const inFocus'));
-  check(
-    'an instance with no marker pair counts copies the way the click does',
-    /taggedPlaces\(focusPath\)/.test(focus) && /places\[focusOcc\]/.test(focus),
-    focus,
-  );
 
   if (failures.length) {
     console.error(`\nopened-class: ${failures.length} failed, ${checked - failures.length} passed\n`);

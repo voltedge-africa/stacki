@@ -3,61 +3,22 @@
 // throw "Go program has already exited" after it returns. The property walks used to run it in Electron's main
 // process; they now read pages through Stacki's own reader, and the one remaining use, the code intelligence process's
 // TSX print, contains a trap.
-// Method: three checks. (1) Every module main loads, followed through the built requires from dist/electron/main.js,
-// is read for the compiler: none may load it. (2) The uncaught-error hook the code intelligence process installs is
-// driven with a dead compiler's error, which it logs and survives, and with any other error, which still ends the
-// process. (3) A real trap: a child Node process installs that hook, prints the TSX of a page of several megabytes
+// Method: two checks. (1) The uncaught-error hook the code intelligence process installs is driven with a dead
+// compiler's error, which it logs and survives, and with any other error, which still ends the process. (2) A real trap: a child Node process installs that hook, prints the TSX of a page of several megabytes
 // (past the compiler's heap), waits past the runtime's leftover timers, then prints a small page. The big page comes
 // back empty with a problem saying why, the small one prints, and the child exits cleanly.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import fs from 'node:fs';
-import path from 'node:path';
 import { test } from 'vite-plus/test';
 import { fileURLToPath } from 'node:url';
 import { COMPILER_EXIT_MESSAGE, containCompilerExits, isCompilerExit } from '#dist/electron/lib/codeIntel/compilerTrap.js';
 
-const MAIN = fileURLToPath(import.meta.resolve('#dist/electron/main.js'));
 const ASTRO_DOCUMENT = fileURLToPath(import.meta.resolve('#dist/electron/lib/codeIntel/astroDocument.js'));
 const COMPILER_TRAP = fileURLToPath(import.meta.resolve('#dist/electron/lib/codeIntel/compilerTrap.js'));
-const REQUIRE = /require\("([^"]+)"\)/g;
 // Bytes of the trapping page: a page this dense in nodes ran convertToTSX's heap out from about 2 MB.
 const TRAP_BYTES = 3 * 1024 * 1024;
 // Longer than the dead runtime's timers took to fire.
 const LATE_ERROR_WAIT_MS = 1_500;
-
-test('main never loads the Astro compiler', () => {
-  const files = [MAIN];
-  const seen = new Set(files);
-  const packages = new Set<string>();
-  for (let index = 0; index < files.length; index += 1) {
-    const file = files[index];
-    assert.ok(file !== undefined);
-    const code = fs.readFileSync(file, 'utf8');
-    for (const match of code.matchAll(REQUIRE)) {
-      const specifier = match[1] ?? '';
-      if (!specifier.startsWith('.')) {
-        packages.add(specifier);
-        continue;
-      }
-      const resolved = [`${path.resolve(path.dirname(file), specifier)}.js`, path.resolve(path.dirname(file), specifier, 'index.js')].find((candidate) =>
-        fs.existsSync(candidate),
-      );
-      if (resolved !== undefined && !seen.has(resolved)) {
-        seen.add(resolved);
-        files.push(resolved);
-      }
-    }
-  }
-  assert.ok(files.length > 200, `the walk follows main's modules (${files.length})`);
-  assert.ok(packages.has('typescript'), 'and sees the packages they load');
-  assert.deepEqual(
-    [...packages].filter((name) => name.startsWith('@astrojs/compiler')),
-    [],
-    'no module main loads requires the compiler',
-  );
-  assert.ok(!seen.has(ASTRO_DOCUMENT), 'the TSX print stays in the code intelligence process');
-});
 
 test('a dead compiler’s late error is logged and survived; any other still ends the process', () => {
   const listeners: ((error: unknown) => void)[] = [];

@@ -5,6 +5,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import type { BackgroundPublish as Background, PublishRunId } from '../../../shared/properties/publishState';
 import type { MessageKey } from '../../../shared/properties/i18n/messageRef';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { reportFailureToast } from '../../ui/errorNotices';
 import { dismissPublish, readBackgroundPublish, stopPublish } from './publishBridge';
 import './backgroundPublish.css';
@@ -49,9 +50,9 @@ export function BackgroundPublish({ openProject, publishButton = true }: Props) 
   };
   return (
     <>
-      <button type="button" className="titlebar-btn publish-background" data-state={state.kind} data-tooltip={label} onClick={() => setOpen(true)}>
+      <Button className="titlebar-btn publish-background" data-state={state.kind} data-tooltip={label} onClick={() => setOpen(true)}>
         <span>{label}</span>
-      </button>
+      </Button>
       {open && (
         <Suspense fallback={undefined}>
           <PublishStatus state={state} close={close} stop={() => stop(run)} projectName={projectName} closableWhileRunning />

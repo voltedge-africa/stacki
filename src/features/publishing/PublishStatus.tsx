@@ -1,5 +1,6 @@
 import { ErrorToast } from '../../ui/ErrorToast';
 import { NoticeToast } from '../../ui/NoticeToast';
+import { Button } from '../../ui/Button';
 import Popup from '../../ui/Popup';
 import { CheckIcon, CloseIcon, UploadCloudIcon } from '../../ui/Icons';
 import { PublishProviderIcon } from './PublishProviderIcon';
@@ -95,9 +96,9 @@ export function PublishStatus(props: Props) {
               <PublishRunningFooter state={state} note={footerNote} stop={stop} close={closableWhileRunning ? dismiss : undefined} />
             ) : fix !== undefined ? (
               <>
-                <button type="button" autoFocus={stop !== undefined} onClick={dismiss} disabled={settingUp}>
+                <Button autoFocus={stop !== undefined} onClick={dismiss} disabled={settingUp}>
                   {translate('ui.close')}
-                </button>
+                </Button>
                 <WorkerSetupButton
                   label={translate('publish.worker.setup.action')}
                   busyLabel={translate('publish.worker.setup.running')}
@@ -110,9 +111,9 @@ export function PublishStatus(props: Props) {
                 />
               </>
             ) : (
-              <button className="primary" autoFocus={stop !== undefined} onClick={dismiss}>
+              <Button variant="primary" autoFocus={stop !== undefined} onClick={dismiss}>
                 {state.kind === 'done' ? translate('publish.common.done') : translate('ui.close')}
-              </button>
+              </Button>
             )}
           </div>
         </>
@@ -134,16 +135,12 @@ function PublishRunningFooter(props: {
   return (
     <>
       <span>{props.note}</span>
-      {props.close !== undefined && (
-        <button type="button" onClick={props.close}>
-          {translate('ui.close')}
-        </button>
-      )}
+      {props.close !== undefined && <Button onClick={props.close}>{translate('ui.close')}</Button>}
       {props.stop !== undefined && (
         // `aria-disabled` rather than `disabled`: a disabled button drops focus out of the popup.
-        <button type="button" onClick={off ? undefined : props.stop} aria-disabled={off}>
+        <Button onClick={off ? undefined : props.stop} aria-disabled={off}>
           {translate(asked === 'requested' ? 'publish.stop.stopping' : 'publish.stop.action')}
-        </button>
+        </Button>
       )}
     </>
   );

@@ -70,7 +70,7 @@ const HISTORICAL = new Set([
 const PATH_DATA = new Set([
   'scripts/move/moveSources.mts',
   'scripts/move/moveSourcesPlan.mts',
-  'test/scripts/gate/sourcePaths.test.js',
+  'scripts/policy/sourcePathScan.mts',
   'test/scripts/move/moveSources.test.ts',
 ]);
 const UNTOUCHED_PREFIXES = ['docs/archive/', 'test/fixtures/', 'test/corpus/'];

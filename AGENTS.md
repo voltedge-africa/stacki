@@ -103,8 +103,9 @@ the rules that remain for review.
 - `bun run check:changed` runs the finish check by hand. Run it before you
   say you are done.
 - `bun run check:local` runs fast repository-wide checks before `bun run dev`.
-  All Desktop compiler targets and test source paths also run at agent finish,
-  because config changes and deleted files can break unchanged callers.
+  All Desktop compiler targets and the test source path scan also run at agent
+  finish, because config changes and deleted files can break unchanged callers.
+  No test runner starts at agent finish.
 - Git hooks check staged files, commit messages, and pushes. Never skip them
   (`--no-verify`); the agent hooks refuse it, and CI runs the same static checks.
 - Pushes run the full clean-build and regression gate locally; it is the only

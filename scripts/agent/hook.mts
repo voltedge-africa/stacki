@@ -8,8 +8,13 @@
 // pre-tool   refuses commands that skip the gates or copy the whole checkout,
 //            and asks before edits to the files that define the gates (core.mts).
 // post-tool  formats and checks the files the edit touched (checks.mts).
-// stop       checks everything changed since HEAD; a failure sends the agent
-//            back to work, at most POLICY_LIMITS.stopContinuationsMax times.
+// stop       checks everything changed since HEAD (no test runner starts); a
+//            failure sends the agent back to work, at most
+//            POLICY_LIMITS.stopContinuationsMax times.
+//
+// Each event runs against the checkout the session works in, found from the
+// payload's cwd (sessionRoot.mts), so a session in a git worktree is checked
+// in that worktree even when the harness started this script from another.
 //
 // A payload this script cannot parse fails loudly (exit 2): a silent pass
 // would turn a harness upgrade into a gate that quietly checks nothing.
@@ -20,6 +25,7 @@ import { checkChanged, checkFiles, repositoryRoot, type CheckOutcome } from '../
 import { POLICY_LIMITS } from '../policy/limits.mts';
 import { parseHookPayload, type HookPayload } from './payload.mts';
 import { commandVerdict, pathVerdict, patchPaths, repositoryPath, type Verdict } from './core.mts';
+import { sessionRoot } from './sessionRoot.mts';
 import { clearStopState, decideStop, readStopState, reportDigest, writeStopState } from './stopState.mts';
 
 export type Harness = 'claude' | 'codex';
@@ -43,7 +49,14 @@ export function runHook(harness: Harness, argumentsList: readonly string[]): num
     process.stderr.write(`stacki hook: ${parsed.error}\n`);
     return EXIT_FEEDBACK;
   }
-  const root = repositoryRoot();
+  // Every event judges the session's own checkout: the edits it makes, the
+  // commands it runs, and at its finish the files it changed since that
+  // checkout's HEAD (sessionRoot.mts says why the script's own place is wrong).
+  const resolved = sessionRoot(parsed.value.cwd, repositoryRoot());
+  if (resolved.kind === 'fallback') {
+    process.stderr.write(`stacki hook: checking ${resolved.root}, the hook's own checkout, because ${resolved.reason}.\n`);
+  }
+  const root = resolved.root;
   switch (event) {
     case 'pre-tool':
       return preTool(root, harness, parsed.value);

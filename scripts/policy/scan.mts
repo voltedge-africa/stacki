@@ -7,8 +7,8 @@
 //
 // File checks run in both modes: shell scripts, test headers,
 // the no-check directive, layout names. Repository checks run only in full
-// mode: the dependency record, one lockfile, the CLAUDE.md import and unique
-// layout names. (An average-assertions floor for shared/ ran here until the
+// mode: the dependency record, one lockfile, the CLAUDE.md import, unique
+// layout names and the test source paths (sourcePathScan.mts). (An average-assertions floor for shared/ ran here until the
 // owner removed it, decision D1 in docs/engineering-plan.md: it was met by
 // restating checks that had already run.)
 // Output is one line per violation, `path:line  rule  message`; exit 1 on any.
@@ -19,6 +19,7 @@ import { pathToFileURL } from 'node:url';
 import { assert } from './assert.mts';
 import { runChild } from './child.mts';
 import { POLICY_LIMITS } from './limits.mts';
+import { sourcePathViolations } from './sourcePathScan.mts';
 
 export interface Violation {
   readonly file: string;
@@ -292,6 +293,7 @@ export function repositoryViolations(root: string, files: readonly string[]): re
   }
   found.push(...layoutUniquenessViolations(files));
   found.push(...testMirrorViolations(files));
+  found.push(...sourcePathViolations(root, files));
   return found;
 }
 

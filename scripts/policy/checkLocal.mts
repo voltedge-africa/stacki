@@ -1,7 +1,9 @@
-// Fast feedback before launching development: use the same tools as CI,
-// including structural tests that do not need a build or an Electron window.
+// Fast feedback before launching development: use the same tools as CI. Every
+// step is a compiler, a linter, a formatter or a static scan; none starts a test
+// runner, a build or an Electron window. The repository policy step includes the
+// test source path scan (sourcePathScan.mts).
 import path from 'node:path';
-import { repositoryRoot, runLint, runSourcePathCheck, runTypeCheck } from './checks.mts';
+import { repositoryRoot, runLint, runTypeCheck } from './checks.mts';
 import { runChild, type ChildResult } from './child.mts';
 import { checkStudio } from './studioChecks.mts';
 
@@ -24,7 +26,6 @@ const checks: readonly {
           name: 'Repository policy',
           run: () => runChild(process.execPath, ['scripts/policy/scan.mts'], { cwd: root }),
         },
-        { name: 'Test source paths', run: () => runSourcePathCheck(root) },
         { name: 'Studio compiler, lint and formatting', run: () => checkStudio(root, 'check') },
       ]),
 ];

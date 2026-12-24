@@ -4,7 +4,8 @@
 //
 // Three scopes, from fastest to fullest:
 // - checkFiles: files an edit just touched. Format, the policy scan, lint.
-// - checkChanged: everything that differs from HEAD, plus the type checker.
+// - checkChanged: everything that differs from HEAD, plus the type checker and
+//   the test source path scan over test/. No test runner starts here.
 // - The full gate, `bun run test`, is not here: it builds and runs every test.
 
 import fs from 'node:fs';
@@ -13,7 +14,8 @@ import { assert } from './assert.mts';
 import { runChild, type ChildResult } from './child.mts';
 import { checkStudio, studioCheckWanted } from './studioChecks.mts';
 import { POLICY_LIMITS } from './limits.mts';
-import { formatViolations, isExempt, normalizePath, scanPaths } from './scan.mts';
+import { formatViolations, isExempt, normalizePath, repositoryFiles, scanPaths } from './scan.mts';
+import { sourcePathViolations } from './sourcePathScan.mts';
 
 export type CheckOutcome = { readonly kind: 'pass' } | { readonly kind: 'fail'; readonly report: string };
 
@@ -100,9 +102,11 @@ export function checkChanged(root: string): CheckOutcome {
   if (types.status !== 0) {
     sections.push(section('TypeScript', types.stdout + types.stderr));
   }
-  const paths = runSourcePathCheck(root);
-  if (paths.status !== 0) {
-    sections.push(section('Test source paths', paths.stdout + paths.stderr));
+  // A static scan of the whole of test/, not a test run: a rename can leave an
+  // unchanged test naming a stale path, and no test runner starts at an agent's finish.
+  const paths = sourcePathViolations(root, repositoryFiles(root));
+  if (paths.length > 0) {
+    sections.push(section('Test source paths', formatViolations(paths)));
   }
   return outcome(sections);
 }
@@ -134,18 +138,6 @@ export function runTypeCheck(root: string): ChildResult {
     }
   }
   return { status: 0, stdout: '', stderr: '' };
-}
-
-export function runSourcePathCheck(root: string): ChildResult {
-  // The suites' configuration reads the built scripts (scripts/gate/testConfig.mts), which a clean removes.
-  if (!fs.existsSync(path.join(root, 'dist', 'scripts', 'gate', 'testDiscovery.js'))) {
-    const compiler = path.join(root, 'node_modules', 'typescript', 'bin', 'tsc');
-    const built = runChild(process.execPath, [compiler, '-p', path.join('scripts', 'tsconfig.build.json')], { cwd: root });
-    if (built.status !== 0) {
-      return built;
-    }
-  }
-  return runVitePlus(root, ['test', 'run', 'test/scripts/gate/sourcePaths.test.js']);
 }
 
 /** `vp lint` over the named files, or over everything with `['.']`. The rules are in lintConfig.mts. */

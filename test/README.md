@@ -22,8 +22,8 @@ that need a different runner, Node flags or to run alone say so in
 suites for `src/features/style/` are in `renderer/style/`, for
 `electron/parse/` in `electron/parse/`, and so on (the policy scan holds the
 mirror, and that only suites sit in it). Harnesses live in `helpers/`, and
-`helpers/sources.js` is how a test names a repository file (see
-`sourcePaths.test.js`).
+`helpers/sources.js` is how a test names a repository file (the policy scan
+holds the spelling, `scripts/policy/sourcePathScan.mts`).
 
 A suite imports `test` (and `vi`, `onTestFinished`, `beforeAll`…) from
 `vite-plus/test` and asserts with `node:assert`. `vp test run <path>` runs suites

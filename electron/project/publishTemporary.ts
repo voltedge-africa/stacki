@@ -1,10 +1,12 @@
-import { readdir, rm, stat } from 'node:fs/promises';
+import { mkdtemp, readdir, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+import { Data, Effect, type Scope } from 'effect';
 import { assert } from '../../shared/core/assert';
-import { ok, type Result } from '../../shared/core/result';
+import { err, type AppError, type Result } from '../../shared/core/result';
 import { MAIN_LIMITS } from '../lib/mainLimits';
+import { runToResult } from '../lib/processRunner';
 import { publishFilesystemFailure } from './publishGitCommand';
 
 // A publish works in a private directory under the system temp folder. Removing it is housekeeping:
@@ -46,56 +48,74 @@ export const PUBLISH_TEMPORARY_SEAMS: PublishTemporarySeams = {
   now: () => Date.now(),
 };
 
-/** Removes a publish directory, retrying transient holds up to `attemptsMax` times. */
-export async function removePublishTemporary(
-  directory: string,
-  seams: PublishTemporarySeams = PUBLISH_TEMPORARY_SEAMS,
-  attemptsMax: number = MAIN_LIMITS.publishCleanupAttemptsMax,
-): Promise<Result<void>> {
-  assert(Number.isSafeInteger(attemptsMax), 'Attempt count is an integer');
-  assert(attemptsMax > 0, 'At least one removal attempt is made');
-  let failure: unknown;
-  for (let attempt = 1; attempt <= attemptsMax; attempt++) {
-    try {
-      await seams.remove(directory);
-      return ok(undefined);
-    } catch (error: unknown) {
-      failure = error;
-      const code = error instanceof Error && 'code' in error && typeof error.code === 'string' ? error.code : '';
-      if (!TRANSIENT_CODES.has(code)) {
-        break;
-      }
-      if (attempt < attemptsMax) {
-        await seams.wait(MAIN_LIMITS.publishCleanupRetryDelayMs * attempt);
-      }
-    }
-  }
-  return publishFilesystemFailure(failure);
+/** A publish directory that could not be made or removed. `problem` is exactly what a `Result` caller answers with. */
+export class PublishTemporaryFailure extends Data.TaggedError('PublishTemporaryFailure')<{ readonly problem: AppError }> {}
+
+function temporaryFailure(error: unknown): PublishTemporaryFailure {
+  const failure = publishFilesystemFailure(error);
+  assert(!failure.ok, 'A filesystem failure is a failure');
+  return new PublishTemporaryFailure({ problem: failure.error });
 }
 
 /**
- * Removes a publish directory after the work is over. It never fails: a directory that cannot be
- * removed is logged and left for sweepPublishTemporaries, because the caller's result is already decided.
+ * A fresh publish directory that lasts as long as the scope: released however the scope closes, and never failing the
+ * work that used it.
  */
-export async function releasePublishTemporary(directory: string, seams: PublishTemporarySeams = PUBLISH_TEMPORARY_SEAMS): Promise<void> {
-  const removed = await removePublishTemporary(directory, seams);
-  if (!removed.ok) {
-    seams.log(`[publish] could not remove ${directory}; the next publish will sweep it: ${removed.error.message}`);
-  }
+export function publishTemporaryFolder(seams: PublishTemporarySeams = PUBLISH_TEMPORARY_SEAMS): Effect.Effect<string, PublishTemporaryFailure, Scope.Scope> {
+  return Effect.acquireRelease(makeTemporary(seams), (directory) => releaseTemporary(directory, seams));
 }
 
-/** Removes leftover publish directories older than the stale age. One pass, bounded, never throws. */
-export async function sweepPublishTemporaries(seams: PublishTemporarySeams = PUBLISH_TEMPORARY_SEAMS): Promise<number> {
+function makeTemporary(seams: PublishTemporarySeams): Effect.Effect<string, PublishTemporaryFailure> {
+  // The root is asked first: a seam that throws here is a fault, not a folder that could not be made.
+  return Effect.suspend(() => {
+    const prefix = path.join(seams.temporaryRoot(), PUBLISH_TEMPORARY_PREFIX);
+    return Effect.tryPromise({ try: () => mkdtemp(prefix), catch: temporaryFailure });
+  });
+}
+
+function isTransient(error: unknown): boolean {
+  const code = error instanceof Error && 'code' in error && typeof error.code === 'string' ? error.code : '';
+  return TRANSIENT_CODES.has(code);
+}
+
+/** Removes a publish directory, retrying transient holds up to `attemptsMax` times. */
+const removeTemporary = Effect.fnUntraced(function* (
+  directory: string,
+  seams: PublishTemporarySeams,
+  attemptsMax: number,
+): Effect.fn.Return<void, PublishTemporaryFailure> {
+  assert(Number.isSafeInteger(attemptsMax), 'Attempt count is an integer');
+  assert(attemptsMax > 0, 'At least one removal attempt is made');
+  let attempts = 0;
+  const remove = Effect.suspend(() => {
+    attempts += 1;
+    return Effect.tryPromise({ try: () => seams.remove(directory), catch: (error: unknown) => error });
+  });
+  // The pause grows with each attempt and goes through the seam, so a test counts the pauses and never waits.
+  const pause = (error: unknown): Effect.Effect<void> =>
+    isTransient(error) && attempts < attemptsMax ? Effect.promise(() => seams.wait(MAIN_LIMITS.publishCleanupRetryDelayMs * attempts)) : Effect.void;
+  yield* remove.pipe(Effect.tapError(pause), Effect.retry({ times: attemptsMax - 1, while: isTransient }), Effect.mapError(temporaryFailure));
+});
+
+// A directory that cannot be removed is logged and left for the sweep, because the caller's result is already decided.
+function releaseTemporary(directory: string, seams: PublishTemporarySeams): Effect.Effect<void> {
+  return removeTemporary(directory, seams, MAIN_LIMITS.publishCleanupAttemptsMax).pipe(
+    Effect.catch((failure) =>
+      Effect.sync(() => seams.log(`[publish] could not remove ${directory}; the next publish will sweep it: ${failure.problem.message}`)),
+    ),
+  );
+}
+
+const sweepTemporaries = Effect.fnUntraced(function* (seams: PublishTemporarySeams): Effect.fn.Return<number> {
   const root = seams.temporaryRoot();
-  const listed = await seams.list(root).then(ok, publishFilesystemFailure);
   // An unreadable temp folder has nothing to sweep; the next publish tries again.
-  const names = listed.ok ? listed.value : [];
+  const names = yield* Effect.tryPromise(() => seams.list(root)).pipe(Effect.orElseSucceed((): readonly string[] => []));
   const candidates = names.filter((name) => PUBLISH_TEMPORARY_NAME.test(name)).slice(0, MAIN_LIMITS.publishSweepEntriesMax);
   assert(candidates.length <= MAIN_LIMITS.publishSweepEntriesMax, 'A sweep inspects a bounded number of entries');
   let removedCount = 0;
   for (const name of candidates) {
     const directory = path.join(root, name);
-    const modified = await seams.modified(directory);
+    const modified = yield* Effect.promise(() => seams.modified(directory));
     if (modified === undefined) {
       continue;
     }
@@ -103,12 +123,39 @@ export async function sweepPublishTemporaries(seams: PublishTemporarySeams = PUB
       continue;
     }
     // One attempt: a hold that persists is retried by the next sweep, so a crowded folder cannot stall a publish.
-    const removed = await removePublishTemporary(directory, seams, 1);
-    if (removed.ok) {
+    const removed = yield* removeTemporary(directory, seams, 1).pipe(
+      Effect.match({ onSuccess: () => true, onFailure: (failure) => (seams.log(`[publish] could not sweep ${directory}: ${failure.problem.message}`), false) }),
+    );
+    if (removed) {
       removedCount++;
-    } else {
-      seams.log(`[publish] could not sweep ${directory}: ${removed.error.message}`);
     }
   }
   return removedCount;
+});
+
+// The Promise edges, for callers not yet converted.
+
+/** The Promise edge of making a publish directory, whose removal the caller then owns. */
+export async function createPublishTemporary(seams: PublishTemporarySeams = PUBLISH_TEMPORARY_SEAMS): Promise<Result<string>> {
+  const result = await runToResult(makeTemporary(seams));
+  return result.ok ? result : err(result.error.problem);
+}
+
+export async function removePublishTemporary(
+  directory: string,
+  seams: PublishTemporarySeams = PUBLISH_TEMPORARY_SEAMS,
+  attemptsMax: number = MAIN_LIMITS.publishCleanupAttemptsMax,
+): Promise<Result<void>> {
+  const result = await runToResult(removeTemporary(directory, seams, attemptsMax));
+  return result.ok ? result : err(result.error.problem);
+}
+
+/** Removes a publish directory after the work is over. It never fails. */
+export function releasePublishTemporary(directory: string, seams: PublishTemporarySeams = PUBLISH_TEMPORARY_SEAMS): Promise<void> {
+  return Effect.runPromise(releaseTemporary(directory, seams));
+}
+
+/** Removes leftover publish directories older than the stale age. One pass, bounded, never throws. */
+export function sweepPublishTemporaries(seams: PublishTemporarySeams = PUBLISH_TEMPORARY_SEAMS): Promise<number> {
+  return Effect.runPromise(sweepTemporaries(seams));
 }

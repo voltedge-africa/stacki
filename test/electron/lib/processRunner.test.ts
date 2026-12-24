@@ -11,7 +11,7 @@ import * as path from 'node:path';
 import { Effect, Fiber } from 'effect';
 import { test, type TestContext } from 'vite-plus/test';
 import { spawnSupervisedPipeProcess } from '#dist/electron/handlers/ai/agentSetup.js';
-import { processesRunning, runProcess, runProcessResult, stopAllProcesses, type ProcessSpec } from '#dist/electron/lib/processRunner.js';
+import { killAllProcessesNow, processesRunning, runProcess, runProcessResult, stopAllProcesses, type ProcessSpec } from '#dist/electron/lib/processRunner.js';
 import { DependencyInstalls } from '#dist/electron/project/dependencies/dependencyInstalls.js';
 import { RUN_CANCELLED, runCreateCommand } from '#dist/electron/project/starter.js';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
@@ -165,3 +165,59 @@ const wait = setInterval(() => { if (fs.existsSync(process.argv[1])) { clearInte
   assert.ok(grandchild !== undefined);
   await waitFor({ what: 'the grandchild to end', read: () => alive(grandchild), until: (running) => !running });
 });
+
+const IDLE = `setInterval(() => {}, 1000);`;
+
+/** Starts an idle grandchild, records both ids, and ends with `exitCode`. */
+function leaving(stdio: 'ignore' | 'inherit', exitCode: number): string {
+  return `
+const { spawn } = require('node:child_process');
+const child = spawn(process.execPath, ['-e', ${JSON.stringify(IDLE)}], { stdio: '${stdio}' });
+require('node:fs').writeFileSync(process.argv[1], JSON.stringify([process.pid, child.pid]));
+child.unref();
+process.exitCode = ${exitCode};
+`;
+}
+
+test('a run with its own lifetime outlives a closed project and a quit, and only its caller ends it', async (context) => {
+  const idsFile = path.join(folderFor(context), 'ids.json');
+  const cancel = new AbortController();
+  const running = runProcessResult({ ...node(STUBBORN_TREE, [idsFile]), lifetime: 'run' }, { signal: cancel.signal });
+  const processIds = await startedTree(idsFile);
+  assert.equal(processesRunning(), 0, 'it is not the app’s to count or wait for');
+  await stopAllProcesses({ waitMs: 200 });
+  killAllProcessesNow();
+  assert.deepEqual(processIds.map(alive), [true, true]);
+  cancel.abort();
+  const result = await running;
+  assert.equal(result.ok ? 'ok' : result.error._tag, 'ProcessCancelledError');
+  assertGone(processIds);
+});
+
+test('kept leftovers that let go of the pipes are left running after the program ends', async (context) => {
+  const idsFile = path.join(folderFor(context), 'ids.json');
+  const result = await runProcessResult({ ...node(leaving('ignore', 0), [idsFile]), leftovers: 'keep' });
+  assert.equal(result.ok, true);
+  const [, grandchild] = await startedTree(idsFile);
+  assert.ok(grandchild !== undefined);
+  context.onTestFinished(() => {
+    if (alive(grandchild)) {
+      process.kill(grandchild, 'SIGKILL');
+    }
+  });
+  assert.equal(alive(grandchild), true);
+});
+
+// Windows cannot reach a grandchild once its parent has ended, so only the other platforms assert it is gone.
+test(
+  'a kept leftover that holds the pipes to the time limit is stopped, and the error says how the program ended',
+  { skip: process.platform === 'win32' },
+  async (context) => {
+    const idsFile = path.join(folderFor(context), 'ids.json');
+    const result = await runProcessResult({ ...node(leaving('inherit', 3), [idsFile], 5_000), leftovers: 'keep' });
+    assert.ok(!result.ok && result.error._tag === 'ProcessTimeoutError');
+    assert.deepEqual(result.error.exited, { exitCode: 3 });
+    const processIds = await startedTree(idsFile);
+    assertGone(processIds);
+  },
+);

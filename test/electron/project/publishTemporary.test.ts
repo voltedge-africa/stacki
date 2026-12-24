@@ -4,6 +4,7 @@
 // Retries are counted, never timed, so a slow CI machine changes nothing.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
+import { Effect } from 'effect';
 import { mkdtemp, mkdir, rm, stat, writeFile } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
@@ -11,6 +12,7 @@ import { git, setToolPathHome } from '#dist/electron/lib/nodeTools.js';
 import { MAIN_LIMITS } from '#dist/electron/lib/mainLimits.js';
 import {
   PUBLISH_TEMPORARY_SEAMS,
+  publishTemporaryFolder,
   releasePublishTemporary,
   removePublishTemporary,
   sweepPublishTemporaries,
@@ -209,4 +211,25 @@ test('reading a tree succeeds even though the directory removal is left to the s
   await writeFile(path.join(root, 'sub/page.txt'), 'content');
   const tree = await readPublishTree(root);
   assert.equal(tree.ok, true);
+});
+
+test('a scoped publish folder is removed when its work ends, however it ends', async () => {
+  const made: string[] = [];
+  const work = (end: Effect.Effect<void, string>) =>
+    Effect.scoped(
+      Effect.gen(function* () {
+        const directory = yield* publishTemporaryFolder();
+        made.push(directory);
+        yield* Effect.promise(() => writeFile(path.join(directory, 'index'), ''));
+        yield* end;
+      }),
+    );
+  await Effect.runPromiseExit(work(Effect.void));
+  await Effect.runPromiseExit(work(Effect.fail('refused')));
+  await Effect.runPromiseExit(work(Effect.die(new Error('broken invariant'))));
+  await Effect.runPromiseExit(work(Effect.interrupt));
+  assert.equal(made.length, 4);
+  for (const directory of made) {
+    await assert.rejects(stat(directory), { code: 'ENOENT' });
+  }
 });

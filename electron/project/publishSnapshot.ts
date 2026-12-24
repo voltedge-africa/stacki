@@ -1,9 +1,8 @@
-import { mkdtemp, symlink, realpath, mkdir } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { symlink, realpath, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { ok, type Result } from '../../shared/core/result';
 import { checkPublishTree } from './publishSize';
-import { PUBLISH_TEMPORARY_PREFIX, releasePublishTemporary } from './publishTemporary';
+import { createPublishTemporary, releasePublishTemporary } from './publishTemporary';
 import { parsePublishObject, publishFilesystemFailure, readPublishHead, runPublishGit } from './publishGitCommand';
 
 export interface PublishSource {
@@ -28,7 +27,7 @@ export async function readPublishTree(root: string): Promise<Result<string>> {
 }
 
 export async function createPublishSource(root: string): Promise<Result<PublishSource>> {
-  const temporary = await mkdtemp(path.join(tmpdir(), PUBLISH_TEMPORARY_PREFIX)).then(ok, publishFilesystemFailure);
+  const temporary = await createPublishTemporary();
   if (!temporary.ok) {
     return temporary;
   }

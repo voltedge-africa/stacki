@@ -262,9 +262,23 @@ const GIT_ENVIRONMENT = {
   GIT_OPTIONAL_LOCKS: '0',
 } as const;
 
+/** The environment of a git child process: the caller's, or this process's, with `GIT_ENVIRONMENT` over it. */
+export function gitEnvironment(environment: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  return { ...environment, ...GIT_ENVIRONMENT };
+}
+
+/**
+ * The message of a failed git command, in git's words. Node's is "Command failed: git <every argument>", which quotes a
+ * whole commit message and path list at the person; the streams carry git's own words, so they replace it.
+ */
+export function gitFailureMessage(message: string, streams: { readonly stdout?: unknown; readonly stderr?: unknown }): string {
+  const words = gitFailureText(streams);
+  return words.length > 0 && message.startsWith('Command failed:') ? words : message;
+}
+
 /** Both streams of a failed git command, the tail kept: hooks and signing tools print their verdict last. */
-function gitFailureText(error: Error & { stdout?: unknown; stderr?: unknown }): string {
-  const parts = [error.stderr, error.stdout].map((stream) => (typeof stream === 'string' ? stream.trim() : '')).filter((stream) => stream.length > 0);
+function gitFailureText(streams: { readonly stdout?: unknown; readonly stderr?: unknown }): string {
+  const parts = [streams.stderr, streams.stdout].map((stream) => (typeof stream === 'string' ? stream.trim() : '')).filter((stream) => stream.length > 0);
   const joined = parts.join('\n');
   return joined.length > MAIN_LIMITS.gitMessageCharsMax ? `…${joined.slice(-MAIN_LIMITS.gitMessageCharsMax)}` : joined;
 }
@@ -274,16 +288,12 @@ export async function git(projectPath: string, args: readonly string[], options:
     return await run('git', args, projectPath, {
       maxBuffer: MAIN_LIMITS.gitOutputBytesMax,
       ...options,
-      env: { ...(options.env ?? process.env), ...GIT_ENVIRONMENT },
+      env: gitEnvironment(options.env),
     });
   } catch (error: unknown) {
-    // execFile's message is "Command failed: git <every argument>", which quotes a whole commit message and path list at the person.
-    // The streams carry git's own words, so they replace it; `stdout`, `stderr`, `code` and `killed` stay for the code that matches them.
+    // `stdout`, `stderr`, `code` and `killed` stay on the error for the code that matches them.
     if (error instanceof Error) {
-      const words = gitFailureText(error);
-      if (words.length > 0 && error.message.startsWith('Command failed:')) {
-        error.message = words;
-      }
+      error.message = gitFailureMessage(error.message, toRecord(error) ?? {});
     }
     throw error;
   }

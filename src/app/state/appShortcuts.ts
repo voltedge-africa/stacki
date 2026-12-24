@@ -2,7 +2,7 @@
 // escape keys, routes, collections and their sample entries, cleaning up
 // queries, and composing the node edits (App.tsx).
 
-import { stepRichHistory } from '../../editor/canvasTextFocus';
+import { stepRichHistory, announceAppHistoryStep } from '../../editor/canvasTextFocus';
 import { PREVIEW_SHORTCUT } from '../railShortcuts';
 import { editingOffFor } from '../../lib/editorGate';
 import { useTranslate } from '../../lib/i18n/useTranslate';
@@ -347,6 +347,7 @@ export function useMenuShortcuts(
       }
       event.preventDefault();
       event.stopPropagation();
+      announceAppHistoryStep(event.target);
       void (step === 'redo' ? redo() : undo());
     };
     document.addEventListener('keydown', onFieldUndo, true);
@@ -376,6 +377,7 @@ export function useMenuShortcuts(
           return;
         }
         if (appUndoField(document.activeElement ?? undefined, 'undo')) {
+          announceAppHistoryStep(document.activeElement);
           void undo();
           return;
         }
@@ -403,6 +405,7 @@ export function useMenuShortcuts(
           return;
         }
         if (appUndoField(document.activeElement ?? undefined, 'redo')) {
+          announceAppHistoryStep(document.activeElement);
           void redo();
           return;
         }

@@ -14,7 +14,7 @@ import { assert } from '../../../shared/core/assert';
 import { LIMITS } from '../../../shared/core/limits';
 import { caretPlacementAt, placeCaret } from './tokenFieldCaret';
 import { appHistorySteps, EMPTY_FIELD_HISTORY, type FieldHistory, type FieldSnapshot, recordEdit, redoStep, undoStep } from './tokenFieldHistory';
-import { RICH_HISTORY_EVENT } from '../../editor/canvasTextFocus';
+import { APP_HISTORY_EVENT, RICH_HISTORY_EVENT } from '../../editor/canvasTextFocus';
 import { chipSource, type PastedLineBreaks, pastedSegments, pastedText, selectedSource, selectionRangeIn } from './tokenFieldClipboard';
 
 // ── Inline token editor ──────────────────────────────────────────────────────
@@ -430,6 +430,7 @@ export function TokenField({
   code,
   stepMin,
   savedValue,
+  draftOwner,
   editorRef,
   onFocusField,
   onCommit,
@@ -443,9 +444,34 @@ export function TokenField({
   // from a value it already shows would throw the caret to the end mid-word.
   const historyRef = useRef<FieldHistory>(EMPTY_FIELD_HISTORY);
   const synced = useTokenFieldSync({ value, chips, code, editorRef, historyRef });
+  const handoverRef = useRef<FieldHandover>(FOCUSED_HANDOVER);
+  // Enter commits by blurring and focusing again: set for that pair, which is no leaving.
+  const committingRef = useRef(false);
   // Whether this step is the editor's history's rather than the field's (appHistorySteps).
-  const isAppStep = (element: HTMLElement, step: 'undo' | 'redo'): boolean =>
-    savedValue !== undefined && appHistorySteps(historyRef.current, serializeTokens(element, chipBare, chipVar), savedValue).includes(step);
+  const isAppStep = (element: HTMLElement, step: 'undo' | 'redo'): boolean => {
+    const saved = savedValue ?? handoverRef.current.committed;
+    return saved !== undefined && appHistorySteps(historyRef.current, serializeTokens(element, chipBare, chipVar), saved).includes(step);
+  };
+  // The app is about to take a step. A wrapped field still holding its draft would keep showing it and write it back on
+  // leaving, so it lets go first: its commit then writes what is already saved. Leaving afterwards writes nothing.
+  const handToApp = (): void => {
+    const handover = handoverRef.current;
+    if (draftOwner === undefined || handover.committed === undefined) {
+      return;
+    }
+    if (handover.held) {
+      draftOwner.release();
+    }
+    handoverRef.current = { ...handover, held: false, handedOff: true };
+  };
+  // An edit after Enter: the draft is the person's again, so an outside value must not replace it.
+  const holdDraft = (): void => {
+    const handover = handoverRef.current;
+    if (draftOwner !== undefined && handover.committed !== undefined && !handover.held) {
+      draftOwner.hold();
+    }
+    handoverRef.current = { ...handover, held: true, handedOff: false };
+  };
   // Said on the element too: Desktop's key and menu routes ask there, before the field hears anything.
   const markAppUndo = (element: HTMLElement): void => {
     const steps = (['undo', 'redo'] as const).filter((step) => isAppStep(element, step));
@@ -456,15 +482,28 @@ export function TokenField({
     }
   };
   // After every render, and after the sync above has rebuilt the field: the saved value may be what changed.
+  const valueRef = useRef(value);
   useLayoutEffect(() => {
-    if (editorRef.current) {
-      markAppUndo(editorRef.current);
+    const element = editorRef.current;
+    if (!element) {
+      return;
     }
+    if (valueRef.current !== value) {
+      valueRef.current = value;
+      const handover = handoverRef.current;
+      // A value landing on a field that let go is the saved one now, and the typing before it is history.
+      if (handover.committed !== undefined && !handover.held) {
+        handoverRef.current = { ...handover, committed: serializeTokens(element, chipBare, chipVar) };
+        historyRef.current = EMPTY_FIELD_HISTORY;
+      }
+    }
+    markAppUndo(element);
   });
   const report = (element: HTMLElement) => {
     const next = serializeTokens(element, chipBare, chipVar);
     synced.current = next;
     markAppUndo(element);
+    holdDraft();
     onDraft?.(next);
   };
   const record = (element: HTMLElement, kind: string) => {
@@ -486,13 +525,13 @@ export function TokenField({
   // Desktop's Edit menu asks the focused field (stepRichHistory). A field with no saved value leaves the question
   // unanswered, and the menu goes on to the browser's own undo.
   const answerMenu = (element: HTMLElement, direction: 'undo' | 'redo'): boolean => {
-    if (savedValue === undefined || isAppStep(element, direction)) {
+    if ((savedValue ?? handoverRef.current.committed) === undefined || isAppStep(element, direction)) {
       return false;
     }
     travel(element, direction);
     return true;
   };
-  useFieldHistoryInput(editorRef, { record, travel, answerMenu });
+  useFieldHistoryInput(editorRef, { record, travel, answerMenu, handToApp });
   // A paste, a cut or a drop is one undo step, answered here (tokenFieldClipboard.ts):
   // the browser's own copies a chip as a line break and pastes a reference as plain text.
   const clipboard = (element: HTMLElement, edit: ClipboardEdit): void => {
@@ -518,15 +557,21 @@ export function TokenField({
       spellCheck={false}
       onFocus={(event) => {
         // A chip-only value opens with the caret behind the chip, never in front of it or over it.
-        settleCaretAfterChips(event.currentTarget);
-        markAppUndo(event.currentTarget);
-        onFocusField();
+        const element = event.currentTarget;
+        settleCaretAfterChips(element);
+        // Back from an Enter the wrapped field is not told it has focus: what it committed is the file's to change.
+        const released = committingRef.current && draftOwner !== undefined;
+        handoverRef.current = released ? { committed: serializeTokens(element, chipBare, chipVar), held: false, handedOff: false } : FOCUSED_HANDOVER;
+        markAppUndo(element);
+        onFocusField({ hold: !released });
       }}
       onBlur={() => {
         const element = editorRef.current;
         // A commit ends the run of typing: what is typed next undoes back to the committed value, not past it.
         historyRef.current = { ...historyRef.current, run: undefined };
-        onCommit(element ? serializeTokens(element, chipBare, chipVar) : '');
+        const write = committingRef.current || !handoverRef.current.handedOff;
+        handoverRef.current = FOCUSED_HANDOVER;
+        onCommit(element ? serializeTokens(element, chipBare, chipVar) : '', { write });
       }}
       onInput={(event) => {
         const element = event.currentTarget;
@@ -560,6 +605,7 @@ export function TokenField({
         if (direction !== undefined) {
           // Nothing typed that the file does not hold: the key goes on, unhandled, to the editor's history.
           if (isAppStep(event.currentTarget, direction)) {
+            handToApp();
             return;
           }
           // The field's own history, not the page's: the app's ⌘Z listener
@@ -584,7 +630,9 @@ export function TokenField({
             return;
           }
         }
+        committingRef.current = event.key === 'Enter';
         tokenFieldKeyDown(event, { code: !!code, stepMin, report, record });
+        committingRef.current = false;
       }}
       onCopy={(event) => {
         const source = selectedSource(event.currentTarget, chipBare);
@@ -652,6 +700,18 @@ export function TokenField({
     />
   );
 }
+
+// Where the wrapped field's draft stands, for a field that commits to the file (draftOwner).
+interface FieldHandover {
+  /** What Enter committed, while the field has kept focus since; undefined otherwise. */
+  readonly committed: string | undefined;
+  /** The wrapped field believes it has focus, so its draft does not follow the file. */
+  readonly held: boolean;
+  /** The app took a step since the last edit: leaving must write nothing. */
+  readonly handedOff: boolean;
+}
+
+const FOCUSED_HANDOVER: FieldHandover = { committed: undefined, held: true, handedOff: false };
 
 // What a clipboard event does to the field: take the selection out, or put text in over it.
 type ClipboardEdit = { readonly kind: 'cut' } | { readonly kind: 'paste' | 'drop'; readonly text: string };
@@ -795,12 +855,13 @@ export type TokenFieldProps = {
   placeholder?: string;
   disabled?: boolean;
   editorRef: RefObject<HTMLDivElement>;
-  onFocusField: () => void;
+  /** `hold` is false on the focus that comes back after an Enter commit (draftOwner). */
+  onFocusField: (options: { readonly hold: boolean }) => void;
   /** Serialized value on blur — pushed to the field and committed there. No live writes
    *  fire while typing: a partial expression (`calc(var(…)`, or `cvar(…)` mid-keystroke)
    *  is invalid CSS and Webflow coerces it to 0 on the canvas. The finished value applies
-   *  on blur instead. */
-  onCommit: (value: string) => void;
+   *  on blur instead. `write` is false when the app's history took over: nothing is left to commit. */
+  onCommit: (value: string, options: { readonly write: boolean }) => void;
   /** The value as it is being typed. Nothing is written — this is for whatever
    *  is watching the field rather than storing it. */
   onDraft?: (value: string) => void;
@@ -820,6 +881,12 @@ export type TokenFieldProps = {
    * undo and redo are the editor's history's. Left out, the field keeps both.
    */
   savedValue?: string;
+  /**
+   * For a field whose wrapped input keeps its own draft while focused and commits on blur, recording an undo step:
+   * `release` commits and lets the draft follow the file, `hold` takes it back for new typing. After Enter such a
+   * field's undo and redo are the editor's history's, with anything typed since undone first.
+   */
+  draftOwner?: { readonly hold: () => void; readonly release: () => void };
 };
 
 // Keeps the field's markup in step with `value`. Returns the value the DOM already
@@ -1109,6 +1176,8 @@ function useFieldHistoryInput(
     readonly travel: (element: HTMLElement, direction: 'undo' | 'redo') => void;
     /** True when the field takes the menu's step as its own. */
     readonly answerMenu: (element: HTMLElement, direction: 'undo' | 'redo') => boolean;
+    /** The app is taking a step from this field (APP_HISTORY_EVENT). */
+    readonly handToApp: () => void;
   },
 ): void {
   const latest = useRef(handlers);
@@ -1136,9 +1205,12 @@ function useFieldHistoryInput(
     };
     element.addEventListener('beforeinput', onBeforeInput);
     element.addEventListener(RICH_HISTORY_EVENT, onMenuStep);
+    const onAppStep = (): void => latest.current.handToApp();
+    element.addEventListener(APP_HISTORY_EVENT, onAppStep);
     return () => {
       element.removeEventListener('beforeinput', onBeforeInput);
       element.removeEventListener(RICH_HISTORY_EVENT, onMenuStep);
+      element.removeEventListener(APP_HISTORY_EVENT, onAppStep);
     };
   }, [editorRef]);
 }

@@ -411,7 +411,8 @@ function GuideField({
 // panel. The property narrows the list to the variables that fit it.
 function withVariables(input: ReactElement, button: { readonly label: string; readonly property: string }, onPick: (binding: string) => void) {
   return (
-    <VariableConnect code className="is-fill" ariaLabel={button.label} prop={button.property} onPick={onPick}>
+    // The guide's settings are not in the editor's undo history, so undo stays in the field.
+    <VariableConnect code undo="field" className="is-fill" ariaLabel={button.label} prop={button.property} onPick={onPick}>
       {input}
     </VariableConnect>
   );

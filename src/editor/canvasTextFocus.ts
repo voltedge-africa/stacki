@@ -24,6 +24,16 @@ export function canvasTextHasFocus(): boolean {
 /** Undo or redo asked of rich text by the menu, which takes the key before any page sees it. */
 export type RichHistoryStep = 'undo' | 'redo';
 
+// Sent to a field before the app takes an undo or redo step from it (appShortcuts.ts), so the field can let go of its
+// draft first. It never hears the key itself: the app's route stops it, and the Edit menu sends no key.
+export const APP_HISTORY_EVENT = 'stacki:app-history';
+
+export function announceAppHistoryStep(target: unknown): void {
+  if (target instanceof EventTarget) {
+    target.dispatchEvent(new CustomEvent(APP_HISTORY_EVENT, { bubbles: true }));
+  }
+}
+
 /** The event the rich text dialog's field answers a menu undo or redo with: cancelled when it took the step itself. */
 export const RICH_HISTORY_EVENT = 'stacki:rich-history';
 

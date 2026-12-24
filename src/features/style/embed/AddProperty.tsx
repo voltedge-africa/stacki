@@ -76,6 +76,8 @@ export function ValueField({
   return (
     <VariableConnect
       code
+      // This row adds a property; it shows no saved value for the editor's history to change under it.
+      undo="field"
       {...(isNonNegative(prop) ? { stepMin: 0 } : {})}
       ariaLabel={translate('styleModel.shared.connectVariable', { label: prop })}
       disabled={busy}

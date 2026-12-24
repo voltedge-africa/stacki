@@ -56,6 +56,11 @@ type VariableConnectProps = {
   stepMin?: number;
   /** The value the file holds, for a field whose commit writes it and records an undo step (TokenField's savedValue). */
   savedValue?: string;
+  /**
+   * Keep undo in the field after Enter: for a wrapped field whose commit records no undo step, or writes nothing.
+   * Otherwise one that keeps a draft (it has onFocus and onBlur) hands undo to the editor's history (draftOwner).
+   */
+  undo?: 'field';
   /** This field is already the room a long value needs — a multi-line editor
    *  given its own space in the panel. A long value opens the big editor from
    *  an ordinary field because a slot showing a third of what you are changing
@@ -101,6 +106,8 @@ export function connectCustomField(
   return (
     <VariableConnect
       className="is-multiline"
+      // Its text is a draft until the big editor is saved: nothing here for the editor's history to undo.
+      undo="field"
       code
       onDraft={onDraft}
       onPick={onDraft}
@@ -536,6 +543,7 @@ function ConnectTokenField({
         {...(disabled === undefined ? {} : { disabled })}
         editorRef={editorRef}
         {...tokenFieldHandlers({ field, guard, setActive, disabled, onChip })}
+        {...(handsUndoOver(connect, field) ? { draftOwner: draftOwnerOf(field) } : {})}
         {...(code === undefined ? {} : { code })}
         {...(stepMin === undefined ? {} : { stepMin })}
         {...(connect.savedValue === undefined ? {} : { savedValue: connect.savedValue })}
@@ -824,11 +832,17 @@ function tokenFieldHandlers({
   onChip: (chip: PressedChip) => void;
 }) {
   return {
-    onFocusField: () => {
+    onFocusField: ({ hold }: { readonly hold: boolean }) => {
       setActive(true);
-      field.childHandlers?.onFocus?.(field.fakeEvent());
+      if (hold) {
+        field.childHandlers?.onFocus?.(field.fakeEvent());
+      }
     },
-    onCommit: (shown: string) => {
+    onCommit: (shown: string, { write }: { readonly write: boolean }) => {
+      if (!write) {
+        setActive(false);
+        return;
+      }
       // A blur while a preview shows commits the value the chooser opened on, never the preview.
       const final = guard.restoredValue() ?? shown;
       const input = field.inputRef.current;
@@ -856,6 +870,22 @@ function tokenFieldHandlers({
         onChip(chip);
       }
     },
+  };
+}
+
+// Whether undo after Enter leaves this field for the editor's history: a wrapped field with its own draft and commit.
+function handsUndoOver(connect: VariableConnectProps, field: WrappedField): boolean {
+  if (connect.savedValue !== undefined || connect.undo === 'field') {
+    return false;
+  }
+  return field.childHandlers?.onFocus !== undefined && field.childHandlers.onBlur !== undefined;
+}
+
+// The wrapped field's own focus and blur, which every one of them uses to mark its draft as the person's.
+function draftOwnerOf(field: WrappedField) {
+  return {
+    hold: () => field.childHandlersRef.current?.onFocus?.(field.fakeEvent()),
+    release: () => field.childHandlersRef.current?.onBlur?.(field.fakeEvent()),
   };
 }
 

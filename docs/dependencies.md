@@ -83,6 +83,17 @@ them at run time, so they are `devDependencies`: electron-builder copies only `d
 into the packaged app, and a copy there would be about 30 MB that nothing reads. A package
 the main process starts to import belongs back under Runtime.
 
+### `@base-ui/react`
+
+**Does:** the behaviour of the shared controls in `src/ui` (state, keys, focus, ARIA), unstyled; each
+component is our own source in the shadcn/ui manner and keeps our stylesheet. Adopted at the owner's
+request (2026-12-24), without Tailwind. **Why not the platform:** native elements cover the simple
+controls, and stay where they do; menus, roving focus, typeahead and nested layers have no platform
+equivalent and were written by hand for each control. **Cost:** a renderer dependency that also enters
+the app UI kit's script, so each control is measured there before it moves; it brings Floating UI and
+reselect. Import one part at a time (`@base-ui/react/switch`), never the package root. Its Select,
+ScrollArea and PasswordField inject `<style>` elements: do not use them.
+
 ### `@codemirror/autocomplete`, `@codemirror/commands`, `@codemirror/lang-css`, `@codemirror/lang-html`, `@codemirror/lang-javascript`, `@codemirror/lang-markdown`, `@codemirror/language`, `@codemirror/lint`, `@codemirror/search`, `@codemirror/state`, `@codemirror/view`, `codemirror`
 
 **Does:** the code editor panels (source, CSS, frontmatter). **Why not the platform:** a

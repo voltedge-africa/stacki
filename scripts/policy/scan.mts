@@ -113,8 +113,8 @@ export function layoutNameViolations(file: string): readonly Violation[] {
 
 // test/ mirrors the source (docs/codebase.md): suites for a source folder sit
 // in test/<root>/<area>/, and only suites do; helpers have their own folder.
-const TEST_FOLDERS = new Set(['corpus', 'electron', 'fixtures', 'helpers', 'renderer', 'scripts', 'shared', 'simulator']);
-const TEST_MIRRORS = new Set(['electron', 'renderer', 'scripts', 'shared']);
+const TEST_FOLDERS = new Set(['corpus', 'desktop', 'electron', 'fixtures', 'helpers', 'renderer', 'scripts', 'shared', 'simulator']);
+const TEST_MIRRORS = new Set(['desktop', 'electron', 'renderer', 'scripts', 'shared']);
 // Typed suites only: a `.test.js` file is no longer a suite anywhere in the repository.
 const SUITE = /\.test\.ts$/;
 // Test code is TypeScript (owner ruling, 2026-12-24: "no .js"): suites, helpers, preloads and entries alike. Only the

@@ -281,3 +281,35 @@ test('depth costs memory, never the call stack of the walk: 2,000 levels cross',
   }
   assert.deepStrictEqual(decoded, { leaf: undefined });
 });
+
+test('a text rewrite sees every text value once, in both directions, and nothing that is not one', () => {
+  const seen: string[] = [];
+  const outward = (text: string): string => {
+    seen.push(text);
+    return text === 'http://127.0.0.1:4321' ? 'http://127.0.0.1:49700' : text;
+  };
+  const inward = (text: string): string => (text === 'http://127.0.0.1:49700' ? 'http://127.0.0.1:4321' : text);
+  const value = {
+    url: 'http://127.0.0.1:4321',
+    nested: [{ 'http://127.0.0.1:4321': 'key stays', when: new Date(5), fault: new Error('http://127.0.0.1:4321') }, 'plain'],
+    bytes: Uint8Array.from([1, 2]),
+    count: 3,
+    missing: undefined,
+  };
+  const frame = encodeWire(value, outward);
+  // Keys, an error's message, a date and bytes are not text values: only the three strings were offered.
+  assert.deepStrictEqual(seen, ['http://127.0.0.1:4321', 'key stays', 'plain']);
+  const sent = decodeWire(frame);
+  assert.equal(recordOf(sent)['url'], 'http://127.0.0.1:49700');
+  const first = recordOf(listOf(recordOf(sent)['nested'])[0]);
+  assert.equal(first['http://127.0.0.1:4321'], 'key stays');
+  assert.equal(errorOf(first['fault']).message, 'http://127.0.0.1:4321');
+  // Back through the other rewrite, the address is the one that was sent, and nothing else moved.
+  const back = recordOf(decodeWire(frame, inward));
+  assert.equal(back['url'], 'http://127.0.0.1:4321');
+  assert.deepStrictEqual(back['bytes'], value.bytes);
+  assert.deepStrictEqual(listOf(back['nested'])[1], 'plain');
+  // A root that is text is rewritten like any other.
+  assert.equal(decodeWire(encodeWire('http://127.0.0.1:4321', outward)), 'http://127.0.0.1:49700');
+  assert.equal(decodeWire(encodeWire('http://127.0.0.1:49700'), inward), 'http://127.0.0.1:4321');
+});

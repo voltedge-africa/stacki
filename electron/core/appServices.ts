@@ -73,7 +73,7 @@ import { registerPackagesHandlers } from '../handlers/packagesHandlers';
 import { setToolPathHome, git } from '../lib/nodeTools';
 import { isAstroProject, hasDependencies } from '../project/projectFiles';
 import { MEDIA_EXT } from '../project/assetFiles';
-import { stopAllPreviews } from '../preview/previewServers';
+import { previewServers, stopAllPreviews } from '../preview/previewServers';
 import { ownedProcessesRunning, stopAllOwnedProcesses } from '../preview/ownedProcesses';
 import { killAllProcessesNow, processesRunning, stopAllProcesses } from '../lib/processRunner';
 import { cancelAllEmDashInstalls } from '../handlers/emdashInstall';
@@ -92,7 +92,7 @@ import { StyleMoveJournals } from '../content/styleMoveJournals';
 import { projectFoldersFor } from '../lib/projectFolders';
 import { registerContentHandlers } from '../handlers/contentHandlers';
 import { desktopFeedNetwork } from '../content/sources/feed/feedNetwork';
-import { safeFetch } from '../lib/safeFetch/safeFetch';
+import { allowLoopbackReach, safeFetch } from '../lib/safeFetch/safeFetch';
 import { registerCssVariableHandlers } from '../handlers/cssVariableHandlers';
 import { registerBreakpointSyncHandlers } from '../handlers/breakpointSyncHandlers';
 import { registerGitHandlers } from '../handlers/gitHandlers';
@@ -130,6 +130,8 @@ export interface AppServices {
   readonly devServers: DevServers;
   /** The root of the project that is open, or undefined when none is. */
   readonly openProject: () => string | undefined;
+  /** The addresses of the local servers the services run now (the dev server, previews of other branches): what a page may frame. */
+  readonly previewUpstreams: () => readonly string[];
   /** Whether `filePath` is inside the open project, by its opened or its real root. */
   readonly inOpenProject: (filePath: string) => boolean;
 
@@ -222,6 +224,8 @@ const SETTINGS_DEFAULTS: AppSettings = {
 const CONTAINMENT: ContainmentSystem = { realpath: (target) => fs.realpathSync(target) };
 
 export function createAppServices(platform: PlatformHost, channels: ChannelRegistry): AppServices {
+  // These services run on the person's own computer, whatever started them: a link they ask for may reach it.
+  allowLoopbackReach();
   const { send } = channels;
   const userData = (): string => platform.paths.userData();
   const packaged = platform.build.kind === 'packaged';
@@ -944,7 +948,7 @@ export function createAppServices(platform: PlatformHost, channels: ChannelRegis
     // Without a decoder a sent image gets no small preview, and the transcript shows its plain label.
     ...(decodeImage === undefined ? {} : { thumbnail: (attachment) => attachmentThumbnail(attachment, decodeImage) }),
   });
-  registerAuditHandlers(host, { openMeasureWindow: platform.capture.openMeasureWindow });
+  registerAuditHandlers(host, { measurePage: platform.capture.measurePage });
   registerCmsHandlers(host);
   registerCmsConstantHandlers(host);
   registerDynamicComponentHandlers(host);
@@ -1084,6 +1088,11 @@ export function createAppServices(platform: PlatformHost, channels: ChannelRegis
     inOpenProject,
     loadSettings: () => {
       settings = readSettings();
+    },
+    previewUpstreams: () => {
+      const dev = devServers.current()?.url;
+      const previews = [...previewServers.values()].map((preview) => preview.url);
+      return dev === undefined ? previews : [dev, ...previews];
     },
     readSettings,
     readRecents,

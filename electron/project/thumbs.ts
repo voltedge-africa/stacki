@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { toRecord } from '../../shared/core/record';
-import type { PagePhotograph } from '../host/platformHost';
+import type { PagePhotograph, PhotographRequest } from '../host/platformHost';
 
 // The picture of a project on the start screen.
 //
@@ -21,7 +21,6 @@ import type { PagePhotograph } from '../host/platformHost';
 // The window is the platform's (PlatformCapture.photographPage: electron/host/electronCapture.ts in Electron).
 // This module decides what is photographed, at what size, and what is kept of it.
 
-const VIEWPORT = { width: 1440, height: 900 } as const;
 const THUMB_WIDTH = 720;
 const thumbsDirectory = (userDataPath: string): string => path.join(userDataPath, 'thumbs');
 const keyFor = (projectPath: string): string => crypto.createHash('sha1').update(projectPath).digest('hex').slice(0, 16);
@@ -124,8 +123,8 @@ function forget(userDataPath: string, projectPath: string): void {
 
 type CaptureResult = { readonly ok: true } | { readonly ok: false; readonly error: string };
 
-/** Loads a page in a window of its own and photographs the top of it; absent where the platform has no page to load one in. */
-export type PagePhotographer = (url: string, viewport: { readonly width: number; readonly height: number }) => Promise<PagePhotograph>;
+/** Loads a page in a browser page of its own and photographs the top of it (PlatformCapture.photographPage). */
+export type PagePhotographer = (request: PhotographRequest) => Promise<PagePhotograph>;
 
 /**
  * Renders `url` and stores the top of the page as this project's thumbnail.
@@ -135,18 +134,13 @@ export type PagePhotographer = (url: string, viewport: { readonly width: number;
 async function capture(userDataPath: string, projectPath: string, url: string, photograph: PagePhotographer): Promise<CaptureResult> {
   try {
     const capturedFingerprint = fingerprint(projectPath);
-    const captured = await photograph(url, VIEWPORT);
+    const captured = await photograph({ url, imageWidth: THUMB_WIDTH });
     if (!captured.ok) {
       return captured;
     }
-    const image = captured.image;
-    if (image.isEmpty()) {
-      // i18n-ignore: log detail for a failed thumbnail capture; the thumbnail simply stays missing.
-      return { ok: false, error: 'the capture came back empty' };
-    }
 
     fs.mkdirSync(thumbsDirectory(userDataPath), { recursive: true });
-    fs.writeFileSync(thumbPathFor(userDataPath, projectPath), image.resize({ width: THUMB_WIDTH }).toPNG());
+    fs.writeFileSync(thumbPathFor(userDataPath, projectPath), captured.png);
     fs.writeFileSync(metaPathFor(userDataPath, projectPath), JSON.stringify({ fingerprint: capturedFingerprint, capturedAt: Date.now(), url }, null, 2));
     return { ok: true };
   } catch (error: unknown) {
@@ -155,4 +149,4 @@ async function capture(userDataPath: string, projectPath: string, url: string, p
   }
 }
 
-export { capture, fingerprint, isStale, readMeta, readThumb, forget, thumbPathFor, VIEWPORT };
+export { capture, fingerprint, isStale, readMeta, readThumb, forget, thumbPathFor };

@@ -340,7 +340,9 @@ batching/queueing write path (already the right shape).
 | --- | --- |
 | `electron/main.ts` | Electron's entry: the window, the menu, the protocol handlers, the lifecycle; it builds the Electron host and starts the services |
 | `electron/core/` | The services (`appServices.ts`): settings, recents, the open project, watchers and every handler registration, given a `PlatformHost` and a channel registry; they never import Electron |
-| `electron/host/` | The platform as the services see it (`platformHost.ts`, `channelRegistry.ts`), and what fulfils it for Electron (`electronHost.ts`) |
+| `electron/serve.ts` | The headless server's entry (`bun run serve -- <project>`): the same services with no window, served to a browser on this computer |
+| `electron/host/` | The platform as the services see it (`platformHost.ts`, `channelRegistry.ts`), and what fulfils it for Electron (`electronHost.ts`) and for plain Node (`nodeHost.ts`, over `node/`) |
+| `electron/http/` | The server's HTTP side: the page's WebSocket and the registry over it, who may call (`localAccess.ts`), the routes that stand in for the custom schemes, the preview proxy |
 | `electron/handlers/` | The IPC handler modules the services register, the dev server and thumbnails they drive |
 | `electron/lib/` | Bounds, platform facts, the serial queue, the IPC registrar, runtime paths, Node tools |
 | `electron/parse/` | The Astro and Markdown parsers (unpacked: the dev server loads them) |

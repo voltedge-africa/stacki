@@ -346,6 +346,8 @@ const ELECTRON_AREAS = {
   outside: ['shared'],
   areas: {
     main: ['*'],
+    // The headless server's entry (serve.ts): like main, it composes every area.
+    serve: ['*'],
     // The platform as the services see it (host/platformHost.ts, host/channelRegistry.ts) and what fulfils it for
     // Electron and for plain Node. A floor: it reaches no other area, so every area below may name its types.
     host: [],
@@ -366,6 +368,9 @@ const ELECTRON_AREAS = {
     // they reach what main.ts itself reaches, so a handler moves out unchanged.
     handlers: ['lib', 'parse', 'documents', 'content', 'project', 'git', 'properties', 'preview', 'app', 'previewServer', 'host'],
     previewServer: ['parse'],
+    // The server's HTTP side: the page's socket, the routes that stand in for Electron's custom schemes, the preview
+    // proxy. It answers with what the handler modules already serve, and is handed the services by serve.ts.
+    http: ['lib', 'host', 'app', 'handlers', 'previewServer'],
     previewClient: [],
     preload: [],
   },

@@ -44,6 +44,7 @@
     "dev": "bun run check:local && bun run build:runtime && bun run dev:launch",
     "build": "bun run build:runtime && vp build",
     "start": "bun run build && electron .",
+    "serve": "bun run build && node dist/electron/serve.js",
     "dist": "bun run build && electron-builder",
     "dist:mac": "bun run build && electron-builder --mac",
     "dist:win": "bun run build && electron-builder --win",

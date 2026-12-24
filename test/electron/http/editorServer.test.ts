@@ -1,0 +1,322 @@
+// Goal: the editor's server gives its interface, its socket and its files to the page that holds this launch's
+// session and to nobody else, and each route serves exactly what the scheme it replaces served: a project's own
+// files, an app's files by a signed address, an uploaded file by its path, a later launch's folder.
+// Method: the server from the build on a free port, over a stand-in interface folder and project folder, with
+// requests written header for header as a browser, another site's page and another program would send them.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import http, { type IncomingHttpHeaders } from 'node:http';
+import net from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import { test, type TestContext } from 'vite-plus/test';
+import {
+  BOOT_ELEMENT_ID,
+  parseHandOff,
+  SOCKET_PATH,
+  startEditorServer,
+  withBootBlock,
+  type EditorServer,
+  type HandOff,
+} from '#dist/electron/http/editorServer.js';
+import { createPageChannels } from '#dist/electron/http/pageChannels.js';
+import { decodeWire } from '#dist/shared/ipc/wireCodec.js';
+import { openWirePage } from '../../helpers/wirePage.ts';
+
+const INDEX =
+  '<!doctype html><html><head><meta charset="UTF-8" /><script type="module" src="./assets/index-abc.js"></script></head><body><div id="root"></div></body></html>';
+
+interface World {
+  readonly server: EditorServer;
+  readonly project: string;
+  readonly uploads: string;
+  readonly handOffs: HandOff[];
+  /** The session cookie, as a signed-in page sends it. */
+  readonly cookie: string;
+  /** How many launch links have been used. */
+  readonly linksUsed: () => number;
+  readonly settings: unknown[];
+}
+
+async function world(context: TestContext): Promise<World> {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-editor-server-'));
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
+  const rendererRoot = path.join(root, 'renderer');
+  const project = path.join(root, 'project');
+  const uploads = path.join(root, 'uploads');
+  fs.mkdirSync(path.join(rendererRoot, 'assets'), { recursive: true });
+  fs.mkdirSync(path.join(project, 'public'), { recursive: true });
+  fs.mkdirSync(uploads);
+  fs.writeFileSync(path.join(rendererRoot, 'index.html'), INDEX);
+  fs.writeFileSync(path.join(rendererRoot, 'assets', 'index-abc.js'), 'console.log("interface");');
+  fs.writeFileSync(path.join(root, 'secret.txt'), 'outside the interface and the project');
+  fs.writeFileSync(path.join(project, 'public', 'photo.png'), Buffer.from([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]));
+  const handOffs: HandOff[] = [];
+  const settings: unknown[] = [];
+  let used = 0;
+  const channels = createPageChannels({
+    toPage: (text) => text,
+    toServer: (text) => text,
+    beforeSend: () => undefined,
+    onBootSave: () => undefined,
+    onFirstFrame: () => undefined,
+    onPagesChanged: () => undefined,
+  });
+  channels.handle('settings:get', (_caller, input) => {
+    settings.push(input);
+    return { sound: false };
+  });
+  const server = await startEditorServer({
+    rendererRoot,
+    preferredPort: 0,
+    channels,
+    bootSeed: () => ({ pendingProject: project, snapshots: [], note: '</script><script>alert(1)</script>' }),
+    platform: 'linux',
+    openProject: () => project,
+    inOpenProject: (file) => file.startsWith(project + path.sep),
+    modelRoot: () => path.join(root, 'models'),
+    uploadsRoot: uploads,
+    onHandOff: (request) => handOffs.push(request),
+    onLinkUsed: () => (used += 1),
+  });
+  context.onTestFinished(() => server.close());
+  const signedIn = await ask(server, `/?token=${server.access.linkToken()}`, {});
+  assert.equal(signedIn.status, 303);
+  const cookie = String(signedIn.headers['set-cookie']).split(';')[0] ?? '';
+  return { server, project, uploads, handOffs, cookie, linksUsed: () => used, settings };
+}
+
+interface Answer {
+  readonly status: number;
+  readonly headers: IncomingHttpHeaders;
+  readonly body: Buffer;
+}
+
+/** One request, header for header. `host` defaults to the server's own. */
+function ask(
+  server: EditorServer,
+  target: string,
+  headers: Readonly<Record<string, string>>,
+  send: { readonly method?: string; readonly body?: string | Buffer } = {},
+): Promise<Answer> {
+  return new Promise((resolve, reject) => {
+    const request = http.request(
+      { host: '127.0.0.1', port: server.port, path: target, method: send.method ?? 'GET', headers: { host: `127.0.0.1:${String(server.port)}`, ...headers } },
+      (response) => {
+        const chunks: Buffer[] = [];
+        response.on('data', (chunk: Buffer) => chunks.push(chunk));
+        response.on('end', () => resolve({ status: response.statusCode ?? 0, headers: response.headers, body: Buffer.concat(chunks) }));
+      },
+    );
+    request.on('error', reject);
+    request.end(send.body);
+  });
+}
+
+test('the launch link gives the session once, and the page is sent on without the token', async (context) => {
+  const fresh = await world(context);
+  assert.equal(fresh.linksUsed(), 1);
+  assert.match(fresh.cookie, /^stacki-session-\d+=[0-9a-f]{64}$/);
+  // The link that was used: no cookie a second time, in this browser or any other.
+  const again = await ask(fresh.server, `/?token=${'0'.repeat(64)}`, {});
+  assert.equal(again.status, 303);
+  assert.equal(again.headers['set-cookie'], undefined);
+  assert.equal(fresh.linksUsed(), 1);
+  // The next link is another one, and works for another browser.
+  const next = await ask(fresh.server, `/?token=${fresh.server.access.linkToken()}`, {});
+  assert.match(String(next.headers['set-cookie']), /HttpOnly; SameSite=Strict/);
+  assert.equal(next.headers.location, '/');
+});
+
+test('without the session nothing is served, and the page says what is missing', async (context) => {
+  const { server } = await world(context);
+  for (const target of ['/', '/index.html', '/assets/index-abc.js', '/model/whisper/x', '/app/heat-map/']) {
+    const answer = await ask(server, target, {});
+    assert.equal(answer.status, 403, target);
+  }
+  assert.match((await ask(server, '/', {})).body.toString('utf8'), /needs the link Stacki printed/);
+  assert.equal(
+    (await ask(server, '/', { cookie: `stacki-session-${String(server.port)}=${'f'.repeat(64)}` })).status,
+    403,
+    "a cookie that is not this launch's",
+  );
+});
+
+test('the interface is served to the session, with what the page must know before its first render in it', async (context) => {
+  const { server, cookie, project } = await world(context);
+  const page = await ask(server, '/', { cookie, 'sec-fetch-site': 'none' });
+  assert.equal(page.status, 200);
+  assert.equal(page.headers['cache-control'], 'no-store');
+  const html = page.body.toString('utf8');
+  const block = new RegExp(`<script type="application/json" id="${BOOT_ELEMENT_ID}">(.*?)</script>`, 's').exec(html)?.[1];
+  assert.ok(block !== undefined, 'the boot block is in the page');
+  // Text in the seed cannot end the block: no `<` survives in it, and the block comes before the first real script.
+  assert.equal(block.includes('<'), false);
+  assert.ok(html.indexOf(BOOT_ELEMENT_ID) < html.indexOf('type="module"'));
+  assert.deepStrictEqual(decodeWire(block), {
+    seed: { pendingProject: project, snapshots: [], note: '</script><script>alert(1)</script>' },
+    platform: 'linux',
+  });
+  const script = await ask(server, '/assets/index-abc.js', { cookie, 'sec-fetch-site': 'same-origin' });
+  assert.equal(script.body.toString('utf8'), 'console.log("interface");');
+  assert.match(String(script.headers['content-type']), /^text\/javascript/);
+  assert.match(String(script.headers['cache-control']), /immutable/);
+  assert.equal((await ask(server, '/assets/missing.js', { cookie })).status, 404);
+  // Only the interface's own folder: a path that climbs out of it is not followed.
+  assert.notEqual((await ask(server, '/..%2Fsecret.txt', { cookie })).status, 200);
+  assert.notEqual((await ask(server, '/%2e%2e/secret.txt', { cookie })).status, 200);
+});
+
+test("another site's page, another name for this computer, and the previewed site are refused even with the cookie", async (context) => {
+  const { server, cookie } = await world(context);
+  const own = `http://127.0.0.1:${String(server.port)}`;
+  assert.equal((await ask(server, '/', { cookie, origin: own, 'sec-fetch-site': 'same-origin' })).status, 200);
+  const refused: readonly Readonly<Record<string, string>>[] = [
+    { cookie, origin: 'https://evil.example' },
+    { cookie, 'sec-fetch-site': 'cross-site' },
+    { cookie, host: `evil.example:${String(server.port)}` },
+    { cookie, host: '127.0.0.1' },
+    // The previewed site: another port of this host. The browser sends it our cookie, so the cookie proves nothing.
+    { cookie, origin: `http://127.0.0.1:${String(server.port + 1)}`, 'sec-fetch-site': 'same-site' },
+    { cookie, 'sec-fetch-site': 'same-site' },
+  ];
+  for (const headers of refused) {
+    assert.equal((await ask(server, '/', headers)).status, 403, JSON.stringify({ ...headers, cookie: 'ours' }));
+  }
+  // A change must say where it comes from: a POST without an Origin is refused before its route is looked at.
+  assert.equal((await ask(server, '/upload?name=a.txt', { cookie }, { method: 'POST', body: 'x' })).status, 403);
+});
+
+test('a file of the open project is served, whole or by range, and no other file is', async (context) => {
+  const { server, cookie, project } = await world(context);
+  const photo = `/asset${path.join(project, 'public', 'photo.png')}`;
+  const whole = await ask(server, photo, { cookie });
+  assert.equal(whole.status, 200);
+  assert.deepEqual([...whole.body], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  assert.equal(whole.headers['content-type'], 'image/png');
+  assert.equal(whole.headers['access-control-allow-origin'], '*');
+  const part = await ask(server, photo, { cookie, range: 'bytes=2-4' });
+  assert.equal(part.status, 206);
+  assert.deepEqual([...part.body], [3, 4, 5]);
+  assert.equal(part.headers['content-range'], 'bytes 2-4/10');
+  assert.deepEqual([...(await ask(server, photo, { cookie, range: 'bytes=-3' })).body], [8, 9, 10]);
+  assert.equal((await ask(server, photo, { cookie, range: 'bytes=10-' })).status, 416);
+  // A picture in the canvas's frame: another port of this host, which this one route is opened to.
+  assert.equal((await ask(server, photo, { cookie, 'sec-fetch-site': 'same-site' })).status, 200);
+  assert.equal((await ask(server, photo, { cookie, 'sec-fetch-site': 'cross-site' })).status, 403);
+  assert.equal((await ask(server, photo, {})).status, 403, 'no session');
+  assert.equal((await ask(server, `/asset${path.join(project, '..', 'secret.txt')}`, { cookie })).status, 403, 'outside the project');
+  assert.equal((await ask(server, `/asset${path.join(project, 'public', 'missing.png')}`, { cookie })).status, 404);
+});
+
+test("an app's frame is sent on to an address signed for that app, which needs no cookie and opens no other app", async (context) => {
+  const { server, cookie } = await world(context);
+  const entry = await ask(server, '/app/heat-map/index.html?panel=1', { cookie, 'sec-fetch-dest': 'iframe' });
+  assert.equal(entry.status, 302);
+  const signed = String(entry.headers.location);
+  assert.equal(signed, `/signed-app/${server.access.signApp('heat-map')}/heat-map/index.html?panel=1`);
+  // No such app in this project: the signed route answers as the scheme did, with nothing, and still without a cookie.
+  assert.equal((await ask(server, signed, { origin: 'null', 'sec-fetch-site': 'cross-site' })).status, 404);
+  assert.equal((await ask(server, signed.replace('/heat-map/', '/other-app/'), {})).status, 403, "one app's signature is not another's");
+  assert.equal((await ask(server, '/signed-app/wrong/heat-map/index.html', {})).status, 403);
+  assert.equal((await ask(server, '/app/heat-map/index.html', {})).status, 403, 'the entry needs the session');
+});
+
+test('a file the page sends is kept whole and answered with its path', async (context) => {
+  const { server, cookie, uploads } = await world(context);
+  const own = `http://127.0.0.1:${String(server.port)}`;
+  const bytes = Buffer.alloc(3 * 1024 * 1024, 7);
+  const sent = await ask(server, `/upload?name=${encodeURIComponent('../../hero image.png')}`, { cookie, origin: own }, { method: 'POST', body: bytes });
+  assert.equal(sent.status, 200);
+  const file = uploadedPath(sent.body);
+  // The name is the file's own name and nothing of the folders it claimed.
+  assert.equal(path.basename(file), 'hero image.png');
+  assert.ok(file.startsWith(uploads + path.sep));
+  assert.ok(fs.readFileSync(file).equals(bytes));
+  const second = await ask(server, '/upload?name=hero%20image.png', { cookie, origin: own }, { method: 'POST', body: 'other' });
+  assert.notEqual(uploadedPath(second.body), file, 'two files of one name do not meet');
+  assert.equal((await ask(server, '/upload?name=..', { cookie, origin: own }, { method: 'POST', body: 'x' })).status, 400);
+  assert.equal((await ask(server, '/upload?name=a.txt', { origin: own }, { method: 'POST', body: 'x' })).status, 403, 'no session');
+});
+
+test('a later launch hands over a folder or a link with the hand-off token, and nothing without it', async (context) => {
+  const { server, handOffs, cookie } = await world(context);
+  const bearer = { authorization: `Bearer ${server.access.handOffToken}` };
+  const post = (headers: Readonly<Record<string, string>>, body: string): Promise<Answer> => ask(server, '/shell/open', headers, { method: 'POST', body });
+  assert.equal((await post(bearer, '{"kind":"folder","folder":"/home/me/site"}')).status, 204);
+  assert.equal((await post(bearer, '{"kind":"link","link":"stacki://open?x=1"}')).status, 204);
+  assert.equal((await post(bearer, '{"kind":"focus"}')).status, 204);
+  assert.equal((await post(bearer, '{"kind":"folder"}')).status, 400);
+  assert.equal((await post(bearer, 'not json')).status, 400);
+  assert.equal((await post({}, '{"kind":"focus"}')).status, 401);
+  assert.equal((await post({ cookie }, '{"kind":"focus"}')).status, 401, 'a page is not a launcher');
+  assert.equal((await post({ authorization: `Bearer ${server.access.linkToken()}` }, '{"kind":"focus"}')).status, 401);
+  assert.deepStrictEqual(handOffs, [{ kind: 'folder', folder: '/home/me/site' }, { kind: 'link', link: 'stacki://open?x=1' }, { kind: 'focus' }]);
+  assert.equal(parseHandOff('{"kind":"link","link":""}'), undefined);
+  assert.equal(parseHandOff('null'), undefined);
+});
+
+/** The path the server answered an upload with. */
+function uploadedPath(body: Buffer): string {
+  const answer: unknown = JSON.parse(body.toString('utf8'));
+  assert.ok(typeof answer === 'object' && answer !== null);
+  const file: unknown = Reflect.get(answer, 'path');
+  assert.ok(typeof file === 'string');
+  return file;
+}
+
+/** The first line of the answer to a WebSocket handshake written by hand. */
+function handshake(server: EditorServer, target: string, headers: Readonly<Record<string, string>>): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const socket = net.connect(server.port, '127.0.0.1');
+    let answer = '';
+    socket.on('connect', () => {
+      const lines = Object.entries({
+        host: `127.0.0.1:${String(server.port)}`,
+        upgrade: 'websocket',
+        connection: 'Upgrade',
+        'sec-websocket-key': 'dGhlIHNhbXBsZSBub25jZQ==',
+        'sec-websocket-version': '13',
+        ...headers,
+      });
+      socket.write(`GET ${target} HTTP/1.1\r\n${lines.map(([name, value]) => `${name}: ${value}`).join('\r\n')}\r\n\r\n`);
+    });
+    socket.on('data', (chunk: Buffer) => {
+      answer += chunk.toString('latin1');
+      if (answer.includes('\r\n')) {
+        socket.destroy();
+        resolve(answer.split('\r\n')[0] ?? '');
+      }
+    });
+    socket.on('error', reject);
+  });
+}
+
+test('the socket opens for the page that holds the session, and for no other', async (context) => {
+  const { server, cookie } = await world(context);
+  const own = `http://127.0.0.1:${String(server.port)}`;
+  assert.match(await handshake(server, SOCKET_PATH, { cookie, origin: own }), / 101 /);
+  const refusals: readonly (readonly [string, string, Readonly<Record<string, string>>])[] = [
+    ['no session', SOCKET_PATH, { origin: own }],
+    ["another site's page", SOCKET_PATH, { cookie, origin: 'https://evil.example' }],
+    ['the previewed site', SOCKET_PATH, { cookie, origin: `http://127.0.0.1:${String(server.port + 1)}` }],
+    ['a sandboxed frame', SOCKET_PATH, { cookie, origin: 'null' }],
+    ['another name for this computer', SOCKET_PATH, { cookie, origin: own, host: `evil.example:${String(server.port)}` }],
+    ['another path', '/other', { cookie, origin: own }],
+  ];
+  for (const [what, target, headers] of refusals) {
+    assert.match(await handshake(server, target, headers), / 403 /, what);
+  }
+});
+
+test('a call over the socket reaches the services and is answered', async (context) => {
+  const { server, cookie, settings } = await world(context);
+  const tab = await openWirePage({ port: server.port, path: SOCKET_PATH, cookie });
+  context.onTestFinished(() => tab.close());
+  assert.deepStrictEqual(await tab.invoke('settings:get'), { kind: 'result', id: 1, ok: true, value: { sound: false } });
+  assert.deepStrictEqual(settings, [undefined]);
+});
+
+test('the boot block refuses a page with no script to come before', () => {
+  assert.throws(() => withBootBlock('<html><body>nothing</body></html>', { seed: {}, platform: 'linux' }), /no script/);
+});

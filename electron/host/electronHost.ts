@@ -6,7 +6,7 @@
 // Nothing is read from Electron as this runs except what is known before the app is ready (its paths, its version,
 // whether it is packaged). Everything else is read when a service asks.
 import type { App, BrowserWindow, Clipboard, Dialog, NativeImage, SafeStorage, Shell, SystemPreferences, UtilityProcess, ForkOptions } from 'electron';
-import { photographPage } from './electronCapture';
+import { measurePage, photographPage } from './electronCapture';
 import type { PlatformHost, PlatformPage, PlatformUpdates } from './platformHost';
 
 /** The Electron modules the host is made of. */
@@ -71,8 +71,8 @@ export function electronPlatformHost(electron: ElectronModules, side: ElectronWi
     },
     utility: { fork: (module, args, options) => utilityProcess.fork(module, args, options) },
     capture: {
-      photographPage: (url, viewport) => photographPage(electron.BrowserWindow, url, viewport),
-      openMeasureWindow: (options) => new electron.BrowserWindow(options),
+      photographPage: (request) => photographPage(electron.BrowserWindow, request),
+      measurePage: (request) => measurePage(electron.BrowserWindow, request),
       decodeImage: (bytes) => nativeImage.createFromBuffer(bytes),
     },
     page: side.page,

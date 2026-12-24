@@ -1,10 +1,18 @@
-// Pictures of a page in Electron: the page is loaded into a window of its own, off screen, and the top of it is
-// photographed (electron/project/thumbs.ts says why a project's picture is taken this way and what is kept of it).
-// Electron's `BrowserWindow` is passed in, so this module loads wherever the host is tested.
+// Pictures and measurements of a page in Electron: the page is loaded into a hidden window of its own
+// (electron/project/thumbs.ts says why a project's picture is taken this way and what is kept of it;
+// electron/handlers/auditMeasure.ts says what a measurement reads). Electron's `BrowserWindow` is passed in, so this
+// module loads wherever the host is tested.
 import type { BrowserWindow, NativeImage, WebContents } from 'electron';
 import { ok, err, type Result } from '../../shared/core/result';
+import { MEASUREMENT_LIMITS } from '../../shared/page/auditPerformance';
 import { CANVAS_SCROLLBAR_CSS } from '../../shared/properties/canvasScrollbar';
-import type { PagePhotograph } from './platformHost';
+import type { MeasureRequest, PageMeasure, PagePhotograph, PhotographRequest } from './platformHost';
+
+/** The size a site is photographed at: a desktop's, which is what a site is designed for first. */
+const PICTURE_VIEWPORT = { width: 1440, height: 900 } as const;
+const MEASURE_VIEWPORT = { width: 1366, height: 900 } as const;
+/** After the load, before a measurement is read: late images, fonts and layout shifts have happened by then. */
+const MEASURE_SETTLE_MS = 2_500;
 
 // Long enough for fonts, hero video posters and entrance animations to land —
 // a hero whose headline animates in letter by letter is halfway through it at a
@@ -87,10 +95,11 @@ function captureImageAttempt(contents: WebContents, viewport: Viewport): Promise
 }
 
 /**
- * Renders `url` in a hidden window of `viewport`'s size and photographs the top of the page. Every failure comes
- * back as a value: a picture is never worth throwing over.
+ * Renders the page in a hidden window and photographs the top of it, as a PNG `imageWidth` wide. Every failure
+ * comes back as a value: a picture is never worth throwing over.
  */
-export async function photographPage(Window: typeof BrowserWindow, url: string, viewport: Viewport): Promise<PagePhotograph> {
+export async function photographPage(Window: typeof BrowserWindow, { url, imageWidth }: PhotographRequest): Promise<PagePhotograph> {
+  const viewport = PICTURE_VIEWPORT;
   let win: BrowserWindow | undefined = undefined;
   try {
     win = makeWindow(Window, viewport);
@@ -142,7 +151,14 @@ export async function photographPage(Window: typeof BrowserWindow, url: string, 
     await wait(150);
 
     const captured = await captureImage(win.webContents, viewport);
-    return captured.ok ? { ok: true, image: captured.value } : captured;
+    if (!captured.ok) {
+      return captured;
+    }
+    if (captured.value.isEmpty()) {
+      // i18n-ignore: log detail for a failed thumbnail capture; the thumbnail simply stays missing.
+      return { ok: false, error: 'the capture came back empty' };
+    }
+    return { ok: true, png: captured.value.resize({ width: imageWidth }).toPNG() };
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : String(error);
     return { ok: false, error: message || String(error) };
@@ -153,6 +169,38 @@ export async function photographPage(Window: typeof BrowserWindow, url: string, 
       }
     } catch {
       /* already gone */
+    }
+  }
+}
+
+/**
+ * Measures one page in a hidden, sandboxed window with a session of its own (a cold cache, nothing shared with the
+ * canvas). The window paints while hidden: LCP and layout shifts are only reported for a page that paints.
+ */
+export async function measurePage(Window: typeof BrowserWindow, request: MeasureRequest): Promise<PageMeasure> {
+  const window = new Window({
+    show: false,
+    paintWhenInitiallyHidden: true,
+    width: MEASURE_VIEWPORT.width,
+    height: MEASURE_VIEWPORT.height,
+    useContentSize: true,
+    webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false, partition: 'stacki-audit-measure' },
+  });
+  const timer = setTimeout(() => window.destroy(), MEASUREMENT_LIMITS.pageMsMax);
+  try {
+    window.webContents.once('dom-ready', () => {
+      void window.webContents.executeJavaScript(request.atStart).catch(() => undefined);
+    });
+    await window.loadURL(request.url);
+    await wait(MEASURE_SETTLE_MS);
+    const measurement: unknown = await window.webContents.executeJavaScript(request.report, true);
+    return { ok: true, measurement };
+  } catch (error: unknown) {
+    return { ok: false, message: error instanceof Error ? error.message : String(error) };
+  } finally {
+    clearTimeout(timer);
+    if (!window.isDestroyed()) {
+      window.destroy();
     }
   }
 }

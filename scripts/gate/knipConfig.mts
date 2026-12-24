@@ -119,6 +119,10 @@ const config = {
     // scripts/build/bundleClients.ts), the command-line tool (package.json `stacki`, bundled by bundleStackiCli.ts).
     'electron/main.ts',
     'electron/preload/preload.ts',
+    // The headless server (package.json `serve`), and the frame script its preview proxy writes into framed
+    // documents (bundled with the preload by scripts/build/bundleClients.ts).
+    'electron/serve.ts',
+    'electron/preload/frameScript.ts',
     'electron/previewClient/morphClient.ts',
     'electron/handlers/stackiCli.ts',
     // The renderer, loaded by index.html.

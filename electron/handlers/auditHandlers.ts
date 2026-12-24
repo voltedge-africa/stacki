@@ -4,25 +4,25 @@
 // origin (the payload parser refuses any other), with a timeout, and the HTML goes back as text the renderer parses itself.
 import { PLATFORM_LIMITS } from '../../shared/core/limits';
 import type { MainHost } from './mainHost';
-import { measurePage, type OpenMeasureWindow } from './auditMeasure';
+import { measureRoute, type MeasurePage } from './auditMeasure';
 import { translateMain } from '../lib/mainLocale';
 
 const RENDER_TIMEOUT_MS = 15_000;
 
 export interface AuditHandlerOptions {
-  /** Makes the hidden measurement window (PlatformCapture.openMeasureWindow). Absent where the platform has no page to measure in. */
-  readonly openMeasureWindow: OpenMeasureWindow | undefined;
+  /** The platform's hidden page (PlatformCapture.measurePage). Absent where the platform has no page to measure in. */
+  readonly measurePage: MeasurePage | undefined;
 }
 
 export function registerAuditHandlers(host: Pick<MainHost, 'ipcMain'>, options: AuditHandlerOptions): void {
   // Performance: the route in a hidden window of its own (auditMeasure.ts).
   host.ipcMain.handle('audit:measure', async (_event, input) => {
-    const openWindow = options.openMeasureWindow;
-    if (openWindow === undefined) {
-      // i18n-ignore: the headless server's stand-in until it measures in a browser of its own (docs/plans/thin-client.md).
-      return { ok: false as const, message: 'Field measurements need the desktop app: this server has no page to measure in yet.' };
+    const measure = options.measurePage;
+    if (measure === undefined) {
+      // i18n-ignore: a platform with no page to measure in; none is built that way today, and the panel shows the message as it is.
+      return { ok: false as const, message: 'This platform has no page to measure in.' };
     }
-    return measurePage(new URL(input.route, input.devUrl).href, openWindow);
+    return measureRoute(new URL(input.route, input.devUrl).href, measure);
   });
   host.ipcMain.handle('audit:render', async (_event, input) => {
     const url = new URL(input.route, input.devUrl);

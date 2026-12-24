@@ -60,10 +60,17 @@ const VIEW_KINDS = [
 type ViewKind = (typeof VIEW_KINDS)[number];
 type BytesKind = ViewKind | 'ArrayBuffer';
 
+/**
+ * A rewrite of every text value as it crosses, in the same walk that encodes or decodes it: the server's preview
+ * proxy swaps a site's address for the address a page can frame it from (electron/http/addressTranslation.ts), and a
+ * second walk over a large page would cost as much as the first. Keys, error messages and bytes are never passed to it.
+ */
+export type WireTextRewrite = (text: string) => string;
+
 /** Encodes `value` as one frame: text when it carries no bytes, binary when it does. */
-export function encodeWire(value: unknown): WireFrame {
+export function encodeWire(value: unknown, rewrite?: WireTextRewrite): WireFrame {
   const blobs: Uint8Array[] = [];
-  const tree = toTree(value, blobs);
+  const tree = toTree(value, blobs, rewrite);
   if (blobs.length === 0) {
     return JSON.stringify(tree);
   }
@@ -72,13 +79,13 @@ export function encodeWire(value: unknown): WireFrame {
 
 /** Encodes `value` as text whatever it carries, with bytes as base64: for a transport that has no binary frames. */
 export function encodeWireText(value: unknown): string {
-  return JSON.stringify(toTree(value, undefined));
+  return JSON.stringify(toTree(value, undefined, undefined));
 }
 
 /** Decodes a frame. Throws on a frame this codec did not write: a frame is untrusted until it is decoded. */
-export function decodeWire(frame: string | Uint8Array | ArrayBuffer): unknown {
+export function decodeWire(frame: string | Uint8Array | ArrayBuffer, rewrite?: WireTextRewrite): unknown {
   if (typeof frame === 'string') {
-    return fromTree(parseJson(frame), undefined);
+    return fromTree(parseJson(frame), { blobs: undefined, rewrite });
   }
   const bytes = frame instanceof Uint8Array ? frame : new Uint8Array(frame);
   if (bytes.byteLength < BINARY_PREFIX_BYTES) {
@@ -93,7 +100,7 @@ export function decodeWire(frame: string | Uint8Array | ArrayBuffer): unknown {
     throw new Error('wire: a binary frame is shorter than its header says');
   }
   const header = new TextDecoder('utf-8', { fatal: true }).decode(bytes.subarray(BINARY_PREFIX_BYTES, blobsAt));
-  return fromTree(parseJson(header), bytes.subarray(blobsAt));
+  return fromTree(parseJson(header), { blobs: bytes.subarray(blobsAt), rewrite });
 }
 
 function parseJson(text: string): unknown {
@@ -155,7 +162,10 @@ class EncodeState {
   private blobBytes = 0;
 
   /** `blobs` are the runs of bytes of a binary frame, or undefined for a text frame, where bytes become base64. */
-  constructor(private readonly blobs: Uint8Array[] | undefined) {}
+  constructor(
+    private readonly blobs: Uint8Array[] | undefined,
+    readonly rewrite: WireTextRewrite | undefined,
+  ) {}
 
   get binary(): boolean {
     return this.blobs !== undefined;
@@ -170,8 +180,8 @@ class EncodeState {
   }
 }
 
-function toTree(value: unknown, blobs: Uint8Array[] | undefined): Json {
-  const state = new EncodeState(blobs);
+function toTree(value: unknown, blobs: Uint8Array[] | undefined, rewrite: WireTextRewrite | undefined): Json {
+  const state = new EncodeState(blobs, rewrite);
   const root = encodeValue(value, state);
   // Ends when every container opened has had every child converted: the value's own size is the bound.
   for (let frame = state.stack.at(-1); frame !== undefined; frame = state.stack.at(-1)) {
@@ -199,6 +209,7 @@ function toTree(value: unknown, blobs: Uint8Array[] | undefined): Json {
 function encodeValue(value: unknown, state: EncodeState): Json {
   switch (typeof value) {
     case 'string':
+      return state.rewrite === undefined ? value : state.rewrite(value);
     case 'boolean':
       return value;
     case 'number':
@@ -306,7 +317,13 @@ type DecodeTask =
   | { readonly kind: 'visit'; readonly container: unknown[] | Record<string, unknown> }
   | { readonly kind: 'collect'; readonly holder: unknown[] | Record<string, unknown>; readonly key: string | number; readonly as: 'm' | 's' };
 
-function fromTree(tree: unknown, blobs: Uint8Array | undefined): unknown {
+/** What a decode walk reads besides the tree: a binary frame's bytes, and the rewrite of each text value. */
+interface DecodeSource {
+  readonly blobs: Uint8Array | undefined;
+  readonly rewrite: WireTextRewrite | undefined;
+}
+
+function fromTree(tree: unknown, source: DecodeSource): unknown {
   // The tree is this function's own (JSON.parse just made it), so it is rewritten in place: each tagged object is
   // replaced by the value it stands for. The root sits in a one-item holder so it is replaced like any child.
   const holder: unknown[] = [tree];
@@ -318,12 +335,12 @@ function fromTree(tree: unknown, blobs: Uint8Array | undefined): unknown {
     } else if (Array.isArray(task.container)) {
       const items = task.container;
       for (let index = 0; index < items.length; index += 1) {
-        items[index] = decodeChild(items, index, blobs, tasks);
+        items[index] = decodeChild(items, index, source, tasks);
       }
     } else {
       const fields = task.container;
       for (const key of Object.keys(fields)) {
-        setField(fields, key, decodeChild(fields, key, blobs, tasks));
+        setField(fields, key, decodeChild(fields, key, source, tasks));
       }
     }
   }
@@ -341,8 +358,11 @@ function childOf(holder: unknown[] | Record<string, unknown>, key: string | numb
 }
 
 /** What `holder[key]` stands for. A container is returned as it is and queued to be visited. */
-function decodeChild(holder: unknown[] | Record<string, unknown>, key: string | number, blobs: Uint8Array | undefined, tasks: DecodeTask[]): unknown {
+function decodeChild(holder: unknown[] | Record<string, unknown>, key: string | number, source: DecodeSource, tasks: DecodeTask[]): unknown {
   const child = childOf(holder, key);
+  if (typeof child === 'string') {
+    return source.rewrite === undefined ? child : source.rewrite(child);
+  }
   if (typeof child !== 'object' || child === null) {
     return child;
   }
@@ -369,7 +389,7 @@ function decodeChild(holder: unknown[] | Record<string, unknown>, key: string | 
     case 'e':
       return decodeError(fields);
     case 'b':
-      return decodeBytes(fields, blobs);
+      return decodeBytes(fields, source.blobs);
     case 'o': {
       const inner = fields['v'];
       if (typeof inner !== 'object' || inner === null || Array.isArray(inner)) {

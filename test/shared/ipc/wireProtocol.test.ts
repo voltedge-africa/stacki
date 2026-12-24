@@ -1,6 +1,6 @@
 // Goal: each side of the WebSocket accepts exactly the messages the other side sends, after the codec: a page's
-// calls and its few one-way sends, the server's results (with a thrown error still an error), events and preview
-// routes. Anything else is refused before a handler or a subscriber sees it.
+// calls and its few one-way sends, the server's results (with a thrown error still an error), events and the order
+// to start over. Anything else is refused before a handler or a subscriber sees it.
 // Methodology: every message kind through the codec and its parser, and each malformed shape through the parser.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
@@ -36,16 +36,14 @@ test('a page may send only on the one-way channels, and a call needs a whole-num
   assert.throws(() => parseClientMessage(undefined));
 });
 
-test("the server's results, events and preview routes arrive as sent", () => {
+test("the server's results, events and its order to start over arrive as sent", () => {
   const value: ServerMessage = { kind: 'result', id: 7, ok: true, value: { ok: true, text: 'page', missing: undefined } };
   assert.deepStrictEqual(fromServer(value), value);
   const nothing: ServerMessage = { kind: 'result', id: 9, ok: true, value: undefined };
   assert.deepStrictEqual(fromServer(nothing), nothing);
   const event: ServerMessage = { kind: 'event', channel: 'fs:changed', payload: { files: ['/site/src/pages/index.astro'] } };
   assert.deepStrictEqual(fromServer(event), event);
-  const previews: ServerMessage = { kind: 'previews', routes: [{ upstream: 'http://127.0.0.1:4321', proxy: 'http://127.0.0.1:49700' }] };
-  assert.deepStrictEqual(fromServer(previews), previews);
-  assert.deepStrictEqual(fromServer({ kind: 'previews', routes: [] }), { kind: 'previews', routes: [] });
+  assert.deepStrictEqual(fromServer({ kind: 'reload' }), { kind: 'reload' });
 });
 
 test('a thrown error arrives as an error with its message; what was thrown and is not one still fails the call', () => {
@@ -62,16 +60,5 @@ test("a message that is not the server's is refused", () => {
   assert.throws(() => parseServerMessage({ kind: 'invoke', id: 1, channel: 'page:read', payload: 'x' }), /unknown message from the server/);
   assert.throws(() => parseServerMessage({ kind: 'result', ok: true, value: 1 }), /whole number/);
   assert.throws(() => parseServerMessage({ kind: 'event', payload: 1 }), /short name/);
-  assert.throws(() => parseServerMessage({ kind: 'previews', routes: 'none' }), /are a list/);
-  // A route is a plain http origin: nothing with a path, credentials or another scheme can be framed through it.
-  for (const proxy of [
-    'http://127.0.0.1:49700/',
-    'http://127.0.0.1:49700/x',
-    'https://127.0.0.1:49700',
-    'http://user@127.0.0.1:49700',
-    'javascript:alert(1)',
-    7,
-  ]) {
-    assert.throws(() => parseServerMessage({ kind: 'previews', routes: [{ upstream: 'http://127.0.0.1:4321', proxy }] }), `refuses ${String(proxy)}`);
-  }
+  assert.throws(() => parseServerMessage({ kind: 'previews', routes: [] }), /unknown message from the server/);
 });

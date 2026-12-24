@@ -5,13 +5,12 @@
 //                     send     a one-way message: a keystroke, an acknowledgement, the boot path's two reports
 //   server -> page    result   the answer to the `invoke` with the same id: its value, or the error it threw
 //                     event    a push on a channel of the event registry (shared/ipc/ipcEvents.ts)
-//                     previews where each of the project's local servers can be framed from (see PreviewRoute)
+//                     reload   start the page over: a project was closed, and nothing of it may stay in the page
 //
 // A decoded frame is untrusted until one of the two parsers here has read it: each side parses what it receives.
 // Payloads and values stay `unknown`; the channel's own parser reads them next (the server before a handler runs,
 // the renderer's bridge modules before use).
 import { record } from '../core/boundary';
-import { toArray } from '../core/record';
 import { SEND_CHANNELS, type SendChannel } from './bridgeTable';
 
 /**
@@ -22,19 +21,6 @@ export const BOOT_SEND_CHANNELS = ['boot:save', 'boot:first-frame'] as const;
 type BootSendChannel = (typeof BOOT_SEND_CHANNELS)[number];
 type WireSendChannel = SendChannel | BootSendChannel;
 
-/**
- * Where a page may frame one of the project's local servers from. The site's own server refuses to be framed by
- * another origin's page, and the canvas's in-frame script is not in what it serves; the server's preview proxy
- * answers both, on a port of its own per site so the site and the editor never share an origin. The renderer
- * keeps the site's real address everywhere and maps it only where it sets a frame's address.
- */
-interface PreviewRoute {
-  /** The origin the site's own server listens on: `http://127.0.0.1:4321`. */
-  readonly upstream: string;
-  /** The origin of the proxy in front of it. */
-  readonly proxy: string;
-}
-
 export type ClientMessage =
   | { readonly kind: 'invoke'; readonly id: number; readonly channel: string; readonly payload: unknown }
   | { readonly kind: 'send'; readonly channel: WireSendChannel; readonly payload: unknown };
@@ -43,7 +29,8 @@ export type ServerMessage =
   | { readonly kind: 'result'; readonly id: number; readonly ok: true; readonly value: unknown }
   | { readonly kind: 'result'; readonly id: number; readonly ok: false; readonly error: Error }
   | { readonly kind: 'event'; readonly channel: string; readonly payload: unknown }
-  | { readonly kind: 'previews'; readonly routes: readonly PreviewRoute[] };
+  /** What Electron did by reloading its window (PlatformPage.reload): every page of this server starts over. */
+  | { readonly kind: 'reload' };
 
 /** What the page sent. Throws on anything else. */
 export function parseClientMessage(input: unknown): ClientMessage {
@@ -76,31 +63,10 @@ export function parseServerMessage(input: unknown): ServerMessage {
   if (fields['kind'] === 'event') {
     return { kind: 'event', channel: channelName(fields['channel']), payload: fields['payload'] };
   }
-  if (fields['kind'] === 'previews') {
-    const routes = toArray(fields['routes']);
-    if (routes === undefined) {
-      throw new Error('wire: preview routes are a list');
-    }
-    return { kind: 'previews', routes: routes.map(parsePreviewRoute) };
+  if (fields['kind'] === 'reload') {
+    return { kind: 'reload' };
   }
   throw new Error('wire: unknown message from the server');
-}
-
-function parsePreviewRoute(input: unknown): PreviewRoute {
-  const fields = record(input);
-  return { upstream: originOf(fields['upstream']), proxy: originOf(fields['proxy']) };
-}
-
-/** An `http://host:port` origin and nothing more: a route never carries a path, a query or credentials. */
-function originOf(input: unknown): string {
-  if (typeof input !== 'string') {
-    throw new Error('wire: an origin is text');
-  }
-  const url = new URL(input);
-  if (url.protocol !== 'http:' || url.origin !== input) {
-    throw new Error('wire: a preview route is a plain http origin');
-  }
-  return input;
 }
 
 function callId(input: unknown): number {

@@ -159,25 +159,24 @@ export interface CapturedImage {
   readonly toJPEG: (quality: number) => Buffer;
 }
 
-/** A hidden page a measurement runs in: what the audits use of a window (electron/handlers/auditMeasure.ts). */
-export interface MeasureWindow {
-  readonly webContents: {
-    once(event: 'dom-ready', listener: () => void): unknown;
-    executeJavaScript(code: string, userGesture?: boolean): Promise<unknown>;
-  };
-  loadURL(url: string): Promise<void>;
-  isDestroyed(): boolean;
-  destroy(): void;
+/** A page to photograph: its address, and how wide the picture kept of it is. The page is laid out at a desktop's width whatever that is. */
+export interface PhotographRequest {
+  readonly url: string;
+  readonly imageWidth: number;
 }
 
-export interface MeasureWindowOptions {
-  show: boolean;
-  paintWhenInitiallyHidden: boolean;
-  width: number;
-  height: number;
-  useContentSize: boolean;
-  webPreferences: { sandbox: boolean; contextIsolation: boolean; nodeIntegration: boolean; backgroundThrottling: boolean; partition: string };
+export type PagePhotograph = { readonly ok: true; readonly png: Buffer } | { readonly ok: false; readonly error: string };
+
+/** A page to measure, and the two scripts that do it (electron/handlers/auditMeasure.ts). */
+export interface MeasureRequest {
+  readonly url: string;
+  /** Run in the page as it starts, to watch what a browser does not keep for later (long tasks). */
+  readonly atStart: string;
+  /** An expression evaluated once the page has settled; its value is the measurement. */
+  readonly report: string;
 }
+
+export type PageMeasure = { readonly ok: true; readonly measurement: unknown } | { readonly ok: false; readonly message: string };
 
 /**
  * Pictures and measurements that need a browser engine the platform owns. Each is optional: a platform that
@@ -185,15 +184,13 @@ export interface MeasureWindowOptions {
  * audit without field measurements, a chat image without its small preview).
  */
 interface PlatformCapture {
-  /** Loads `url` in a page of its own, off screen, and photographs the top of it as a PNG (the start screen's picture of a project). */
-  readonly photographPage?: (url: string, viewport: { readonly width: number; readonly height: number }) => Promise<PagePhotograph>;
-  /** Opens the hidden page an audit measures a route in. */
-  readonly openMeasureWindow?: (options: MeasureWindowOptions) => MeasureWindow;
+  /** Loads a page in a browser page of its own, off screen, and photographs the top of it (the start screen's picture of a project). */
+  readonly photographPage?: (request: PhotographRequest) => Promise<PagePhotograph>;
+  /** Loads a page in a hidden browser page with nothing cached, and reports what its own performance observers saw. */
+  readonly measurePage?: (request: MeasureRequest) => Promise<PageMeasure>;
   /** Decodes an image a person attached, for its small preview in the transcript. */
   readonly decodeImage?: (bytes: Buffer) => CapturedImage;
 }
-
-export type PagePhotograph = { readonly ok: true; readonly image: CapturedImage } | { readonly ok: false; readonly error: string };
 
 /**
  * The page that shows the editor, as the platform holds it: Electron's one window, or every tab connected to a

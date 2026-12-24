@@ -4,14 +4,19 @@
 // 32,000,000 (RELEASE_BYTES_MAX), and the content-only count in parseRelease (31.3 MB) passed
 // because JSON escaping adds about 3%, so `astro-studio update` and Desktop setup both failed.
 // Method: build the release in memory from the assembled tree, exactly as `release:bundle` does,
-// and hold its serialized bytes under RELEASE_SERIALIZED_BYTES_TARGET, and its file count fifty files, under the fixed
-// limits installed clients enforce (32,000,000 bytes, 3,000 files); then check that stripping
-// vendored comments keeps directives, keeps the code identical, and refuses what it must not touch.
+// and hold its serialized bytes under RELEASE_SERIALIZED_BYTES_TARGET, itself under the 32,000,000 installed clients
+// enforce; the builder refuses more than their 3,000 files, checked on both sides of that count with a throwaway tree.
+// Then check that stripping vendored comments keeps directives, keeps the code identical, and refuses what it must not
+// touch.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildRelease, RELEASE_FILES_TARGET, RELEASE_SERIALIZED_BYTES_TARGET, serializeRelease } from '../scripts/releaseBundle';
+import { buildRelease, RELEASE_SERIALIZED_BYTES_TARGET, serializeRelease } from '../scripts/releaseBundle';
 import { stripReleaseComments } from '../scripts/releaseComments';
+import { RELEASE_DIRECTORIES, RELEASE_FILES } from '../scripts/releaseFiles';
 import { LEGACY_CLIENTS, parseRelease, RELEASE_BYTES_MAX, RELEASE_FILES_MAX } from '../src/features/updates/release';
 
 const studio = fileURLToPath(new URL('../', import.meta.url));
@@ -26,11 +31,6 @@ test('the release file stays under its target, below what installed clients acce
     `Studio release is ${bytes} bytes, over the ${RELEASE_SERIALIZED_BYTES_TARGET} target (clients up to 1.4.23 refuse ${LEGACY_CLIENTS.releaseBytesMax})`,
   );
   assert.equal(LEGACY_CLIENTS.releaseFilesMax, 3000, 'Clients up to 1.4.23 hold this bound; raising it here does not reach them');
-  assert.ok(
-    release.files.length <= RELEASE_FILES_TARGET,
-    `Studio release has ${release.files.length} files, over the ${RELEASE_FILES_TARGET} target (clients up to 1.4.23 refuse ${LEGACY_CLIENTS.releaseFilesMax}); ` +
-      'drop vendored files Studio does not import from scripts/shared-source.json',
-  );
   // The parser an installed client runs reads the written file back unchanged.
   const parsed = parseRelease(JSON.parse(text));
   assert.equal(parsed.files.length, release.files.length);
@@ -45,6 +45,32 @@ test('the release file stays under its target, below what installed clients acce
   );
 });
 
+// A tree `buildRelease` reads, holding exactly `count` release files: the root files, the version file and filler.
+async function releaseTree(count: number): Promise<string> {
+  const root = await mkdtemp(path.join(tmpdir(), 'stacki-release-'));
+  for (const directory of [...RELEASE_DIRECTORIES, 'src/shared']) {
+    await mkdir(path.join(root, directory), { recursive: true });
+  }
+  await writeFile(path.join(root, 'src/shared/release.json'), JSON.stringify({ version: '1.0.0' }));
+  for (const file of RELEASE_FILES) {
+    await writeFile(path.join(root, file), file === 'package-lock.json' ? '{"packages":{"":{}}}' : '{}');
+  }
+  const fillerCount = count - RELEASE_FILES.length - 1;
+  for (let index = 0; index < fillerCount; index++) {
+    await writeFile(path.join(root, `docs/f${index}.md`), 'x');
+  }
+  return root;
+}
+
+test('a release holds as many files as old clients accept, and not one more', async (context) => {
+  const full = await releaseTree(LEGACY_CLIENTS.releaseFilesMax);
+  context.after(() => rm(full, { recursive: true, force: true }));
+  assert.equal((await buildRelease(full)).files.length, LEGACY_CLIENTS.releaseFilesMax);
+  const over = await releaseTree(LEGACY_CLIENTS.releaseFilesMax + 1);
+  context.after(() => rm(over, { recursive: true, force: true }));
+  await assert.rejects(buildRelease(over), /up to 1\.4\.23 refuse more than 3000 files; drop vendored files/);
+});
+
 test("the serialized size, not the content size, is held to the old clients' limit", () => {
   const content = '"\n'.repeat(Math.ceil(LEGACY_CLIENTS.releaseBytesMax / 4) + 1);
   const release = { format: 1, version: '1.0.0', files: [{ path: 'README.md', content }] } as const;
@@ -54,14 +80,13 @@ test("the serialized size, not the content size, is held to the old clients' lim
 
 // The transition, held both ways: a client from 1.4.24 accepts more than the old ones, still
 // within a bound, and every release keeps to the old limits. Using the room is a deliberate change
-// to the targets, made on or after LEGACY_CLIENTS.untilDay, never a side effect of growth.
+// to the byte target and the builder's file check, made on or after LEGACY_CLIENTS.untilDay, never a side effect of growth.
 test('new clients accept more, within a bound, and releases keep to the old limits until the stated day', () => {
   assert.ok(RELEASE_BYTES_MAX > LEGACY_CLIENTS.releaseBytesMax, 'clients from 1.4.24 accept more bytes');
   assert.ok(RELEASE_BYTES_MAX <= 64_000_000, 'the download stays bounded');
   assert.ok(RELEASE_FILES_MAX > LEGACY_CLIENTS.releaseFilesMax, 'clients from 1.4.24 accept more files');
   assert.ok(RELEASE_FILES_MAX <= 10_000, 'the file count stays bounded');
   assert.ok(RELEASE_SERIALIZED_BYTES_TARGET < LEGACY_CLIENTS.releaseBytesMax);
-  assert.ok(RELEASE_FILES_TARGET < LEGACY_CLIENTS.releaseFilesMax);
   assert.match(LEGACY_CLIENTS.untilDay, /^\d{4}-\d{2}-\d{2}$/);
 });
 

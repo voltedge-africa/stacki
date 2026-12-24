@@ -20,11 +20,8 @@ export const RELEASE_SERIALIZED_BYTES_TARGET = 31_800_000;
 assertBundle(RELEASE_SERIALIZED_BYTES_TARGET < LEGACY_CLIENTS.releaseBytesMax, 'The release target sits under the limit old clients enforce');
 assertBundle(LEGACY_CLIENTS.releaseBytesMax <= RELEASE_BYTES_MAX, 'A client never accepts less than the clients before it');
 
-// The same holds for the file count: clients up to 1.4.23 refuse more than 3,000 files.
-// 1.4.18 carried 2,919. Fifty files under the bound is a few features of growth, so the
-// gate fails while trimming scripts/shared-source.json is still enough.
-export const RELEASE_FILES_TARGET = 2_950;
-assertBundle(RELEASE_FILES_TARGET < LEGACY_CLIENTS.releaseFilesMax, 'The file target sits under the count old clients enforce');
+// The same holds for the file count: clients up to 1.4.23 refuse more than 3,000 files. That bound is the only one
+// here, with no lower target (the owner's decision, 2026-12-24): it is the real limit, and it ends at untilDay.
 assertBundle(LEGACY_CLIENTS.releaseFilesMax <= RELEASE_FILES_MAX, 'A client never accepts fewer files than the clients before it');
 
 /** The Studio release for the tree at `root`, as installers parse it. */
@@ -47,9 +44,7 @@ export async function buildRelease(root: string): Promise<StudioRelease> {
       } else if (excluded.has(file)) {
         continue;
       } else {
-        if (files.length >= LEGACY_CLIENTS.releaseFilesMax) {
-          throw new Error(`Release file limit exceeded: clients up to ${LEGACY_CLIENTS.lastVersion} refuse more than ${LEGACY_CLIENTS.releaseFilesMax} files`);
-        }
+        checkLegacyFileCount(files.length + 1);
         const content = await readFile(path.join(root, file), 'utf8');
         files.push({ path: file, content: RELEASE_COMMENT_FILE.test(file) ? stripReleaseComments(file, content) : content });
       }
@@ -59,6 +54,7 @@ export async function buildRelease(root: string): Promise<StudioRelease> {
     await collect(directory);
   }
   for (const file of RELEASE_FILES) {
+    checkLegacyFileCount(files.length + 1);
     files.push({ path: file, content: releaseRootFile(file, version, await readFile(path.join(root, file), 'utf8')) });
   }
   return parseRelease({
@@ -79,6 +75,16 @@ export function serializeRelease(release: StudioRelease): string {
     );
   }
   return text;
+}
+
+// Asked before each file is added, so the walk stops at the bound and the root files count against it too.
+function checkLegacyFileCount(count: number): void {
+  if (count > LEGACY_CLIENTS.releaseFilesMax) {
+    throw new Error(
+      `Release file limit exceeded: clients up to ${LEGACY_CLIENTS.lastVersion} refuse more than ${LEGACY_CLIENTS.releaseFilesMax} files; ` +
+        'drop vendored files Studio does not import from scripts/shared-source.json',
+    );
+  }
 }
 
 function releaseRootFile(file: string, version: string, text: string): string {

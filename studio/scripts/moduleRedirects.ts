@@ -5,7 +5,7 @@ import path from 'node:path';
 //
 // They used to be written as one-line `export * from` files. Each cost a file against the count
 // installed clients up to 1.4.23 refuse past 3,000 (releaseBundle.ts), and 1.4.33's release stood
-// at 2,960 of its 2,950 target with 24 of them. Now no forwarding file is written: every import
+// at 2,960 files, over the margin it then kept, with 24 of them. Now no forwarding file is written: every import
 // of a replaced entry inside the vendored tree is rewritten to Studio's module itself, which is
 // what the forwarding file resolved to, so the code that runs is the same and a release carries
 // 24 fewer files.

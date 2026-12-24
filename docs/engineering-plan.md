@@ -57,8 +57,8 @@ number below was measured; the method is named next to it. Section 6 lists what 
 
 | Limit | Why it is real | Headroom |
 |---|---|---|
-| Studio release bytes, 31,000,000 target / 32,000,000 max (`studio/test/releaseSize.test.ts`) | Every installed Desktop and Studio refuses a bigger update; 1.4.18 broke updates by going over | **30,348,893 bytes: 2% left** (measured with `buildRelease` today) |
-| Studio release files, 2,950 target / 3,000 max | Same | 2,301 files: 22% left |
+| Studio release bytes, 31,800,000 target / 32,000,000 max (`studio/test/releaseSize.test.ts`) | Every installed Desktop and Studio refuses a bigger update; 1.4.18 broke updates by going over | **30,348,893 bytes: 2% left** (measured with `buildRelease` today) |
+| Studio release files, 3,000 max (no lower target since 2026-12-24) | Same, until 2027-03-01 | 2,301 files: 23% left |
 | Studio asset size, 20 MiB (`studio/scripts/assetSizes.ts`) | Cloudflare refuses any asset over 25 MiB and the whole deploy with it (issue #113) | ok |
 | App UI kit script, 600,000 characters, test at 480,000 (`appUiKitSource.mts`, `appUiKitGraph.test.js`) | Every app frame downloads and parses it, and it catches unintended imports | **451,148: 94% used; it grew 80,000 in three weeks** |
 | Every runtime input bound (`shared/core/limits.ts` and parsers) | Protects against hostile or broken input | not touched |

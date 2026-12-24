@@ -27,6 +27,7 @@
     "check:local": "node scripts/policy/checkLocal.mts",
     "check:linux": "bun run build:scripts && node dist/scripts/release/linuxPreflight.js",
     "hooks:install": "node scripts/policy/installGitHooks.mts",
+    "worktree:create": "node scripts/worktree/createWorktree.mts",
     "roundtrip:report": "bun run build:runtime && node dist/scripts/reports/roundtripReport.js",
     "fixtures:large": "bun run build:runtime && node dist/scripts/reports/largeFixtures.js --write",
     "spike:editor-core": "bun run build:runtime && node test/simulator/spike.bench.ts",

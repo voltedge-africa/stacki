@@ -16,20 +16,15 @@ const REPOSITORY = process.cwd();
 const RAW_VARIANT = /<button\b[^>]*?\bclassName=(?:"|\{`|\{')(?:[^"`']*\s)?(?:primary|ghost|danger)(?=[\s"`'])/g;
 
 // Each entry says why it still draws its own; one that no longer matches fails, so none outlives its cause.
-const EXCEPTIONS = new Map(
-  ['app/shell/DesktopPublishButton', ...['Account', 'Repositories', 'Settings', 'Status', 'Worker'].map((name) => `features/publishing/Publish${name}`)].map(
-    (file) => [`src/${file}.tsx`, 'The publish screens are being rebuilt around the Stop button on another branch; their buttons move after that merge.'],
-  ),
-);
+const STOP_BUTTON = 'The Stop button work on another branch is changing this file; it moves after that merge.';
+const EXCEPTIONS = new Map([
+  ['src/app/shell/DesktopPublishButton.tsx', STOP_BUTTON],
+  ['src/features/publishing/PublishStatus.tsx', STOP_BUTTON],
+]);
 
 const rawVariants = (source) => [...source.matchAll(RAW_VARIANT)].length;
 
-const FIELD_EXCEPTIONS = new Map([
-  ...['PublishAccount', 'PublishDeployLinkField', 'PublishNetlifySite', 'PublishRepositories', 'PublishWorker', 'PublishedSiteField', 'publishFields'].map(
-    (name) => [`src/features/publishing/${name}.tsx`, 'As above: the publish screens move after the Stop button work.'],
-  ),
-  ['src/app/shell/AppShell.tsx', 'As above: the Stop button work adds to the title bar; its address field moves after.'],
-]);
+const FIELD_EXCEPTIONS = new Map([['src/app/shell/AppShell.tsx', STOP_BUTTON]]);
 // An input ends at its own `/>`. A checkbox, a radio and a file picker are drawn by controls.css and are no field.
 const withoutComments = (source) => source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
 const rawFields = (source) =>

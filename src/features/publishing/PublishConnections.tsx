@@ -11,6 +11,7 @@ import { HostingChoice, hostingKey } from './PublishHosting';
 import { ADD_OPTION, withAddOption } from './publishFields';
 import { cachedPublishingDiscovery, invalidatePublishingAccounts } from './publishDiscoveryCache';
 import { connectionFailureMessage, type ConnectionProblem, type PublishAccount, type PublishDiscovery } from '../../../shared/properties/publishDiscovery';
+import { Button } from '../../ui/Button';
 import type { Hosting } from '../../../shared/properties/publishConfig';
 
 type Props = {
@@ -177,9 +178,9 @@ function ConnectionRecovery(props: {
   return (
     <div className="publish-connection-recovery">
       <div className="publish-connection-action">
-        <button type="button" className={recovery.kind === 'sign-in' ? 'primary' : ''} disabled={props.busy} onClick={run}>
+        <Button type="button" variant={recovery.kind === 'sign-in' ? 'primary' : 'plain'} disabled={props.busy} onClick={run}>
           {props.busy ? translate('publish.connection.checking') : recoveryLabel}
-        </button>
+        </Button>
         {!props.toast && !silent && <InfoHint text={problemText} />}
       </div>
       {props.toast && !silent && !props.busy && <ErrorToast message={problemText} recovery={[{ label: recoveryLabel, run }]} />}

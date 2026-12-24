@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Hosting } from '../../../shared/properties/publishConfig';
 import type { PublishAccount } from '../../../shared/properties/publishDiscovery';
 import { NETLIFY_SITE_NAME_PATTERN } from '../../../shared/properties/publishNetlify';
+import { Input } from '../../ui/Input';
 import Dropdown from '../../ui/Dropdown';
 import InfoHint from '../../ui/InfoHint';
 import Popup from '../../ui/Popup';
@@ -67,7 +68,7 @@ export function AddNetlifySite(props: Props) {
                 <span className="publish-label">{translate('publish.netlify.newSite.name')}</span>
                 <InfoHint text={translate('publish.netlify.newSite.nameRule')} />
               </div>
-              <input
+              <Input
                 aria-label={translate('publish.netlify.newSite.name')}
                 value={name}
                 maxLength={63}

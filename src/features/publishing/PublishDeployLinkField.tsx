@@ -4,6 +4,7 @@ import type { DeployLinkState } from '../../../shared/properties/publishDeployLi
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { FieldLabel } from './publishFields';
 import { EMPTY_LINK_DRAFT, type LinkDraft } from './useCustomHostInfo';
+import { Input } from '../../ui/Input';
 import type { Translator } from '../../../shared/properties/i18n/messageRef';
 
 interface Props {
@@ -36,7 +37,7 @@ export function PublishDeployLinkField({ state, draft, change, remove }: Props) 
         </div>
       ) : (
         <div className="publish-link-saved">
-          <input
+          <Input
             // A password field: the link is not left readable on a shared screen while it is pasted.
             type="password"
             aria-label={label}

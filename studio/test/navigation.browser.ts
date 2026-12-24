@@ -1,6 +1,7 @@
 import { switchPage } from './pageNavigation';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
+import { waitForSteady } from '../../test/helpers/waitFor.js';
 const browser = await chromium.launch({
   executablePath: process.env['CHROME_PATH'] ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   headless: true,
@@ -49,7 +50,8 @@ try {
           }),
       );
     }
-    await page.waitForTimeout(1500);
+    // A reload loop keeps the count moving; a settled page holds it.
+    await waitForSteady({ what: 'the navigation count to settle', read: () => navigations, until: (count) => count > visit });
     assert.equal(navigations, visit + 1, '404 should load exactly once per page switch');
     assert.deepEqual(errors, []);
     await switchPage(page, 'src/pages/index.astro');

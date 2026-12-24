@@ -1,18 +1,15 @@
-// Goal: what one canvas edit costs the main process on a large Lumos page stays far inside what a slower
-// laptop can afford, and the answer is the whole page. A prop change, a delete or a duplicate is one
-// `page:edit`: main plans the splice, writes it, tells the dev server, then parses the page it wrote for
-// the reply. Every millisecond of it is on the way to the canvas (docs/perf/edit-latency.md), and the
-// parse scales with the page. A regression that made either step grow (a reprint instead of a splice, a
-// second parse, a quadratic walk) shows here as a budget broken by an order of magnitude, not as noise.
+// Goal: one canvas edit on a large Lumos page is answered with the whole page. A prop change, a delete or
+// a duplicate is one `page:edit`: main plans the splice, writes it, tells the dev server, then parses the
+// page it wrote for the reply (docs/perf/edit-latency.md). A large page must come through that path
+// written exactly and returned complete.
 //
 // Method: the Lumos fixture's every-component page, repeated COPIES times (about 85 KB, 2,000 source
 // elements), is written to a temporary project (never committed, removed afterwards), and the real
 // main-process handlers run through the windowless harness. Each sample reads the page, then sends one
 // code patch through `page:edit` that flips the first Heading's `variant` (as a prop dropdown does), timed
-// whole; the reply's parse is timed alone through `page:parse`. Warm-ups first, then SAMPLES samples; the
-// p50 of each must stay under its budget. The budgets are generous on purpose (far more than a fast
-// Mac measures, so a loaded CI runner passes): they catch a change in kind, not a slow day. The reply must
-// hold every node of the page (rule 11: nothing is cut for being big). The numbers print as `SCALE` lines.
+// whole; the reply's parse is timed alone through `page:parse`. Warm-ups first, then SAMPLES samples. The
+// reply must hold every node of the page (rule 11: nothing is cut for being big). The p50 of each timing
+// prints as a `SCALE` line for a person and is never asserted, because it depends on the machine.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
@@ -25,9 +22,6 @@ import { toArray, toRecord } from '#dist/shared/core/record.js';
 const COPIES = 3;
 const WARM_UPS = 2;
 const SAMPLES = 8;
-// A fast Mac measures about 17 ms for the edit and 5 ms for the parse on this page.
-const EDIT_MS_MEDIAN_MAX = 1_500;
-const PARSE_MS_MEDIAN_MAX = 1_000;
 const EXAMPLE_PAGE = fileURLToPath(new URL('../../../studio/test/fixtures/site/src/pages/example-components.astro', import.meta.url));
 
 // The every-component page with its body repeated, ids kept unique.
@@ -77,7 +71,7 @@ function countNodes(nodes: readonly unknown[]): number {
   return count;
 }
 
-test('a canvas edit on a large Lumos page costs main a bounded, page-sized amount', async () => {
+test('a canvas edit on a large Lumos page writes it and answers with the whole page', async () => {
   const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-page-edit-scale-')));
   const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-page-edit-scale-user-'));
   const harness = mainHarness(userData);
@@ -122,8 +116,6 @@ test('a canvas edit on a large Lumos page costs main a bounded, page-sized amoun
       `SCALE page:edit large Lumos page ${bytes} bytes, ${nodes} nodes: edit p50 ${median(edits).toFixed(1)} ms, reply parse p50 ${median(parses).toFixed(1)} ms`,
     );
     assert.ok(nodes > 1_500, `the page is large (${nodes} nodes)`);
-    assert.ok(median(edits) < EDIT_MS_MEDIAN_MAX, `page:edit p50 ${median(edits).toFixed(1)} ms is under ${EDIT_MS_MEDIAN_MAX} ms`);
-    assert.ok(median(parses) < PARSE_MS_MEDIAN_MAX, `the reply's parse p50 ${median(parses).toFixed(1)} ms is under ${PARSE_MS_MEDIAN_MAX} ms`);
   } finally {
     harness.dispose();
     fs.rmSync(root, { recursive: true, force: true });

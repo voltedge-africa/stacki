@@ -8,7 +8,7 @@
 // exiting after its replacement started, a close during a build — and asserts
 // on what was spawned, resolved, rejected or cancelled.
 
-import { test } from 'vite-plus/test';
+import { test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -21,7 +21,6 @@ const { watchProject } = require('#dist/electron/project/projectWatcher.js');
 const { repoPath } = require('../../helpers/sources.js');
 
 const tick = () => new Promise((resolve) => setImmediate(resolve));
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const deferred = () => {
   let resolve;
   const promise = new Promise((done) => {
@@ -250,6 +249,11 @@ test('project watchers route batched edits once ' + 'and cancel all pending even
   const checks = [];
   const pokes = [];
   const hints = [];
+  // The watcher batches through timers, so the test drives the clock past each batch.
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  context.onTestFinished(() => {
+    vi.useRealTimers();
+  });
   const watcher = watchProject({
     projectPath,
     watch: (directory, _options, handler) => {
@@ -271,7 +275,7 @@ test('project watchers route batched edits once ' + 'and cancel all pending even
   for (const name of ['page.astro', 'page.astro', 'ours.astro', 'info.json', 'hero.png', 'style.css', 'code.ts']) {
     emit(name);
   }
-  await sleep(250);
+  await vi.advanceTimersByTimeAsync(250);
   assert.equal(checks.length, 7, 'each event reads its self-write contents at most once');
   assert.equal(pokes.length, 6, 'every external source type nudges preview recovery');
   // The document actors hear every outside change as a hint to re-read (plan §7);
@@ -280,7 +284,7 @@ test('project watchers route batched edits once ' + 'and cancel all pending even
   assert.equal(events.length, 4);
   assert.deepEqual(events.find((event) => event.channel === 'fs:changed').payload.files, [path.join(projectPath, 'src', 'page.astro')]);
   emit(undefined);
-  await sleep(250);
+  await vi.advanceTimersByTimeAsync(250);
   assert.equal(events.length, 8, 'an unnamed source edit refreshes all four panel channels');
   assert.deepEqual(events.filter((event) => event.channel === 'fs:changed').at(-1).payload.files, [], 'the unnamed event carries no invented path');
   for (const name of ['next.astro', 'next.json', 'next.png', 'next.css']) {
@@ -290,7 +294,7 @@ test('project watchers route batched edits once ' + 'and cancel all pending even
   watcher.close();
   emit('late.astro');
   emit('late.png', 'public');
-  await sleep(250);
+  await vi.advanceTimersByTimeAsync(250);
   assert.equal(events.length, 8, 'the next project receives no old notifications');
   // src/, public/ and the project's root (its lint tools' config files): .stacki/ does not exist here, so it is not watched.
   assert.equal(closed.length, 3, 'every watched directory closes together');

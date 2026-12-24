@@ -80,7 +80,6 @@ const check = (what, condition, detail) => {
     `const { app, BrowserWindow } = require('electron');
      const path = require('path');
      app.on('window-all-closed', () => app.quit());
-     const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
      const { MOTION_SETTLED_EXPRESSION, pollUntil, waitFor } = require(${JSON.stringify(repoPath('test/helpers/waitFor.js'))});
      const read = \`(() => {
        const tabs = [...document.querySelectorAll('.apps-view-tab')];
@@ -124,11 +123,8 @@ const check = (what, condition, detail) => {
        });
        // The pill turns on its slide a frame after it is placed; a hidden window on a slow
        // runner can take longer than the pause, so wait for it, within a bound.
-       for (let attempt = 0; attempt < 50 && !reduced; attempt += 1) {
-         if (await win.webContents.executeJavaScript("!!document.querySelector('.apps-view-tab-indicator.is-animated')")) {
-           break;
-         }
-         await wait(100);
+       if (!reduced) {
+         await pollUntil({ what: 'the pill animated', read: () => win.webContents.executeJavaScript("!!document.querySelector('.apps-view-tab-indicator.is-animated')"), until: (on) => on });
        }
        const js = (code) => win.webContents.executeJavaScript(code);
        // A move is over once the pointer's :hover has arrived where it went and the color

@@ -21,7 +21,7 @@ const { repoPath } = require('../../helpers/sources.js');
   const { createQueryCache } = require(outfile);
   const calls = [];
   const cache = createQueryCache((element, keys) => new Promise((resolve) => calls.push({ element, keys, resolve })));
-  const tick = () => new Promise((resolve) => setTimeout(resolve, 5));
+  const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
   let notifications = 0;
   const off = cache.subscribe(() => notifications++);
 

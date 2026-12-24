@@ -10,10 +10,15 @@
 import { chromium, type Page } from 'playwright';
 import { build, type Plugin } from 'esbuild';
 import assert from 'node:assert/strict';
+import { waitFor } from '../../test/helpers/waitFor.js';
+
+// Resolves once the page has drawn two more frames, so what was sent to it has been handled and painted.
+const FRAMES_DRAWN = 'new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))';
 
 const ORIGIN = 'http://demo.test';
-// LINK_HOLD_MS in electron/preload/frameInteraction.ts, with room for the timer.
-const LINK_HOLD_WAIT_MS = 350 + 300;
+// LINK_HOLD_MS in electron/preload/frameInteraction.ts, with room for the timer. The page's clock
+// is Playwright's, so the test runs the hold out itself instead of waiting for it.
+const LINK_HOLD_PASSED_MS = 350 + 300;
 
 // The dev server's client is a bare URL import, and nothing here needs what it does.
 const silentHotClient: Plugin = {
@@ -84,6 +89,7 @@ try {
     }
     return route.fulfill({ status: 404, contentType: 'text/html', body: 'Not found' });
   });
+  await tab.clock.install();
   await tab.goto(`${ORIGIN}/host.html`);
   const home = tab.frame({ url: /\/demo\/site\/#avb-design$/ });
   assert.ok(home, 'The canvas frame loaded');
@@ -100,7 +106,8 @@ try {
 
   // Download for Mac: the site's own host, but no page of it.
   await home.click('#download');
-  await tab.waitForTimeout(LINK_HOLD_WAIT_MS);
+  await tab.clock.runFor(LINK_HOLD_PASSED_MS);
+  await tab.evaluate(FRAMES_DRAWN);
   assert.equal(await frameAddress(tab), '/demo/site/#avb-design', 'A download route leaves the canvas where it is');
   assert.deepEqual(
     await home.evaluate((): unknown => Reflect.get(window, 'openedTabs')),
@@ -117,19 +124,14 @@ try {
   assert.equal(await frameAddress(tab), '/demo/site/features/#avb-design', 'A root link loads the baked page with the design hash');
   // The frame tells Studio where it is, which the Pages switcher follows (canvasRoute.ts strips the base).
   // Said as the new page's client starts, which can be just after the address changes.
-  for (let attempt = 0; attempt < 50; attempt += 1) {
-    if ((await navigations(tab)).includes('/demo/site/features/')) {
-      break;
-    }
-    await tab.waitForTimeout(100);
-  }
+  await waitFor({ what: 'the new page to report its path', read: () => navigations(tab), until: (paths) => paths.includes('/demo/site/features/') });
   assert.ok((await navigations(tab)).includes('/demo/site/features/'), 'The new page reports its path');
   const features = tab.frame({ url: /\/demo\/site\/features\// });
   assert.ok(features, 'The new page loaded');
   await features.waitForLoadState('load');
   await prepare(tab);
   await features.click('#title');
-  await tab.waitForTimeout(100);
+  await waitFor({ what: 'the heading to be selected', read: () => selections(tab), until: (ids) => ids.at(-1) === '0.0' });
   assert.equal((await selections(tab)).at(-1), '0.0', 'The new page can be selected');
 
   assert.deepEqual(errors, []);
@@ -146,7 +148,8 @@ async function prepare(tab: Page): Promise<void> {
     frame?.postMessage({ type: 'avb:site-pages', base: '/demo/site', routes: ['/', '/features'] }, '*');
     frame?.postMessage({ type: 'avb:interaction', mode: 'interact' }, '*');
   });
-  await tab.waitForTimeout(100);
+  // The frame takes its messages before it draws again.
+  await tab.evaluate(FRAMES_DRAWN);
 }
 
 async function frameAddress(tab: Page): Promise<string> {

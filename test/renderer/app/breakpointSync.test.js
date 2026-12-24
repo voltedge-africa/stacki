@@ -14,7 +14,7 @@
 // unavailable bridge (Studio) opens nothing. What a sync or a scan reports (done, failed, cut short) is a toast through the app's
 // toast handoff (the bundle is injected with the toast capture), never a paragraph in the panel or the dialog.
 const assert = require('node:assert/strict');
-import { test } from 'vite-plus/test';
+import { beforeEach, test, vi } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');
@@ -76,7 +76,11 @@ const { act } = React;
 const { createRoot } = require('react-dom/client');
 const api = require(output);
 
-const settle = (ms = 30) => act(() => new Promise((resolve) => setTimeout(resolve, ms)));
+// The clock is the test's: settle advances it exactly, so no read depends on how fast the machine is.
+beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }));
+window.setTimeout = (...parameters) => setTimeout(...parameters);
+window.clearTimeout = (timer) => clearTimeout(timer);
+const settle = (ms = 30) => act(() => vi.advanceTimersByTimeAsync(ms));
 const CARD_PATH = 'src/components/deeply/nested/folder/structure/with/a/very/long/path/Card.astro';
 
 function occurrence(locator, line, overrides = {}) {

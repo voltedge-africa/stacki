@@ -123,15 +123,13 @@ const check = (what, condition, detail) => {
        const js = (code) => win.webContents.executeJavaScript(code);
        // Hidden windows and busy runners can delay the popup's exit timer. Wait
        // for its actual removal before aiming a press at the row underneath.
-       const waitForPopup = async (state) => {
-         for (let attempt = 0; attempt < 100; attempt++) {
-           const present = await js("!!document.querySelector('.embed-editor_layer-popover')");
-           if (present === (state === 'open')) return;
-           await new Promise((resolve) => setTimeout(resolve, 50));
-         }
-         throw new Error('Transition popup did not become ' + state);
-       };
-       const { pollUntil } = require(${JSON.stringify(repoPath('test/helpers/waitFor.js'))});
+       const { pollUntil, waitFor } = require(${JSON.stringify(repoPath('test/helpers/waitFor.js'))});
+       const waitForPopup = (state) =>
+         waitFor({
+           what: 'the transition popup to be ' + state,
+           read: () => js("!!document.querySelector('.embed-editor_layer-popover')"),
+           until: (present) => present === (state === 'open'),
+         });
        await pollUntil({
          what: 'the transition rows drawn',
          read: () => js("document.querySelectorAll('.embed-editor_transitions .embed-editor_bg-layer-main').length"),

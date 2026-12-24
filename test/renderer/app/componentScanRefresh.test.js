@@ -25,10 +25,11 @@ const { buildEditIntent } = require('#dist/electron/documents/editRequests.js');
 const { toIntent } = require('#dist/shared/engine/intent.js');
 const { planIntent } = require('#dist/shared/engine/planner.js');
 const { applySplices, inverseEdits } = require('#dist/shared/engine/splice.js');
+const { waitFor } = require('../../helpers/waitFor.js');
 const { repoPath, stubPanels } = require('../../helpers/sources.js');
 const { keptTabPassThrough } = require('../../helpers/appGestures.js');
 
-const tick = () => new Promise((resolve) => setTimeout(resolve, 10));
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 const sha256 = (text) => createHash('sha256').update(text).digest('hex');
 const pageRead = (source) => ({ ...parsePage(source, { locs: true }), source, checksum: sha256(source) });
 
@@ -142,9 +143,15 @@ test('backing out of an edited component rescans before its instance is shown', 
   const { act } = React;
   const root = createRoot(document.getElementById('root'));
   const App = require(path.join(directory, 'app.js')).default;
-  const wait = (ms) =>
-    act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, ms));
+  // Saves are debounced: wait for what they leave behind, letting React commit between reads.
+  const until = (what, done) =>
+    waitFor({
+      what,
+      read: async () => {
+        await act(async () => {});
+        return done();
+      },
+      until: Boolean,
     });
 
   // A failed assertion must still unmount, or the open handles keep the
@@ -171,7 +178,7 @@ test('backing out of an edited component rescans before its instance is shown', 
       __panels.PropsPanel.onSetProp('title', { type: 'string', value: 'Go' });
       await tick();
     });
-    await wait(350);
+    await until('the component edit is saved', () => edits.some((entry) => entry.pagePath === buttonPath) && disk.get(buttonPath).includes('<slot></slot>'));
     const save = edits.find((entry) => entry.pagePath === buttonPath);
     assert.ok(save, 'the component edit is saved');
     assert.ok(disk.get(buttonPath).includes('<slot></slot>'), 'the slot is on disk');
@@ -183,7 +190,7 @@ test('backing out of an edited component rescans before its instance is shown', 
       back.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
       await tick();
     });
-    await wait(50);
+    await until('the rescan offers the new slot', () => __panels.PropsPanel.filePath === page.path && __panels.PropsPanel.takesSlotText === true);
     assert.equal(__panels.PropsPanel.filePath, page.path, 'Back returns to the page');
     assert.equal(__panels.PropsPanel.node?.name, 'Button', 'the instance is selected again');
     assert.ok(scanCalls.length > scansAfterSave, 'leaving the component rescans the project');

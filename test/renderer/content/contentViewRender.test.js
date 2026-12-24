@@ -1,7 +1,8 @@
 // Goal: the converted ContentView still loads, edits, validates, and saves a
 // schema-backed entry. Methodology: bundle the real TSX panel, mount it in
 // jsdom behind a scripted preload bridge, edit one field, and inspect payloads.
-import { test } from 'vite-plus/test';
+// Fake timers run the panel's save timer, so no step depends on the machine's speed.
+import { onTestFinished, test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -9,9 +10,11 @@ const { buildSync } = require('esbuild');
 const { JSDOM } = require('jsdom');
 const { repoPath } = require('../../helpers/sources.js');
 
-const settle = (milliseconds = 0) => new Promise((resolve) => setTimeout(resolve, milliseconds));
-
 test('ContentView renders parsed entries and saves only the edited field', async () => {
+  vi.useFakeTimers();
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
   const directory = repoPath('node_modules/.stacki-test');
   fs.mkdirSync(directory, { recursive: true });
   const output = path.join(directory, 'content-view-render.bundle.cjs');
@@ -46,7 +49,7 @@ test('ContentView renders parsed entries and saves only the edited field', async
         hidden: false,
       }),
     );
-    await settle(20);
+    await vi.runAllTimersAsync();
   });
   assert.match(container.textContent, /Hello/);
   const titleField = [...container.querySelectorAll('.cms-field')].find((node) => /^Title/.test(node.querySelector('label')?.textContent ?? ''));
@@ -56,7 +59,7 @@ test('ContentView renders parsed entries and saves only the edited field', async
     const setter = Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value').set;
     setter.call(input, 'Welcome');
     input.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
-    await settle(500);
+    await vi.runAllTimersAsync();
   });
   assert.equal(writes.length, 1);
   assert.deepEqual(writes[0].edits, [{ path: ['title'], value: 'Welcome' }]);

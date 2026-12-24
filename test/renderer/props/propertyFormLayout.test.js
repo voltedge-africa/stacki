@@ -195,7 +195,7 @@ const check = (what, condition, detail) => {
        const tooltip = document.querySelector('#panel fieldset > label:last-of-type textarea');
        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(tooltip, ['One', 'Two', 'Three'].join(String.fromCharCode(10)));
        tooltip.dispatchEvent(new Event('input', { bubbles: true }));
-       await new Promise((resolve) => setTimeout(resolve, 50));
+       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
        return Math.round(tooltip.getBoundingClientRect().height);
      })()\`;
      app.whenReady().then(async () => {

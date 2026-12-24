@@ -4,8 +4,9 @@
 // project that uses EmDash.
 // Method: bundle the real dialog and the menu builder with esbuild, mount in jsdom over a fake preload bridge that
 // answers the project read and the plan, and read the DOM, the toasts and the draft handed to the creator. A refusal is a
-// toast, never a paragraph in the form (owner rule: nothing appends text into a dialog).
-import { afterEach, beforeAll, test } from 'vite-plus/test';
+// toast, never a paragraph in the form (owner rule: nothing appends text into a dialog). Fake timers run the
+// dialog's plan delay, so no case waits on the machine's clock.
+import { afterEach, beforeAll, test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -81,10 +82,15 @@ const PRESENT = {
   collections: emdash.parseEmDashSchema(schema).value,
   problems: [],
 };
-const wait = () => act(async () => new Promise((resolve) => setTimeout(resolve, 400)));
+// The dialog asks for its plan after a short delay; this runs that delay and lets the answer land.
+const passPlanDelay = () =>
+  act(async () => {
+    await vi.advanceTimersByTimeAsync(400);
+  });
 let root;
 const created = [];
 async function mount(layouts = []) {
+  vi.useFakeTimers();
   planned.length = 0;
   created.length = 0;
   globalThis.stackiCapturedToasts = [];
@@ -103,10 +109,11 @@ async function mount(layouts = []) {
       }),
     ),
   );
-  await wait();
+  await passPlanDelay();
 }
 afterEach(async () => {
   await act(async () => root.unmount());
+  vi.useRealTimers();
 });
 const create = () => [...document.querySelectorAll('button')].find((button) => button.textContent.trim() === 'Create template');
 

@@ -42,7 +42,8 @@ esbuild.buildSync({
 const CANVAS_WIDTH_PX = 1600;
 const CANVAS_HEIGHT_PX = 900;
 const HANDLE_CLASSES = ['rz-handle rz-w', 'rz-handle rz-e', 'rz-handle rz-s'];
-const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
+// The next task, for the updates an event queued.
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 test('the handles are the same in design, interact and preview modes, and a preview drag resizes like the canvas', async () => {
   const dom = installDOM();

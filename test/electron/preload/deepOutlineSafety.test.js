@@ -1,6 +1,6 @@
 // Deep outlines are for looking (docs/apps.md, "Outline modes").
 //
-//   node test/electron/preload/deepOutlineSafety.test.js
+//   node node_modules/vite-plus/bin/vp test run test/electron/preload/deepOutlineSafety.test.js
 //
 // In deep mode a hover inside a closed component names the innermost component
 // instance there, with its component's name, so it draws as any instance does; but a click and the context menu still name what the open page
@@ -11,6 +11,7 @@
 // Method: the built preload over jsdom markup written as the marker serializer
 // writes it (instanceRoot.test.js's harness), driven by the messages and pointer
 // events the canvas sees, reading what it posts to the editor.
+import { test, vi } from 'vite-plus/test';
 const Module = require('module');
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
@@ -20,7 +21,8 @@ const PRELOAD = repoPath('dist/electron/preload/preload.js');
 const NAV = 'src/components/Nav.astro|';
 const LINK = 'src/components/NavLink.astro|';
 
-(async () => {
+test('deep outlines are for looking, not for selecting', async () => {
+  vi.useFakeTimers();
   const dom = new JSDOM(
     `<!doctype html><body><!--avb-s:0--><!--avb-s:${NAV}0--><nav class="nav"><!--avb-s:${NAV}0.0--><!--avb-s:${LINK}0--><a class="link" id="home">Home</a><!--avb-e:${LINK}0--><!--avb-e:${NAV}0.0--></nav><!--avb-e:${NAV}0--><!--avb-e:0--><!--avb-s:1--><h1 class="hero" id="hero">Hi</h1><!--avb-e:1--></body>`,
     { url: 'http://localhost:4321/#avb-design', pretendToBeVisual: true },
@@ -52,7 +54,7 @@ const LINK = 'src/components/NavLink.astro|';
   process.isMainFrame = false;
   require(PRELOAD);
   Module.prototype.require = realRequire;
-  await new Promise((resolve) => setTimeout(resolve, 60));
+  await vi.advanceTimersByTimeAsync(60);
 
   const tell = (data) => {
     const event = new window.MessageEvent('message', { data });
@@ -87,8 +89,4 @@ const LINK = 'src/components/NavLink.astro|';
   assert.equal(last('avb:hover-node')?.path, '0', 'back to normal: the instance again');
   console.log('deep-outline-safety: passed');
   dom.window.close();
-  process.exit(0);
-})().catch((error) => {
-  console.error(error);
-  process.exit(1);
 });

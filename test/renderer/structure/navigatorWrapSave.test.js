@@ -12,6 +12,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { gesture, mountApp, nodeAt, select, undo } = require('../../helpers/appGestures.js');
+const { waitForSteady } = require('../../helpers/waitFor.js');
 
 const source = [
   '---',
@@ -105,9 +106,19 @@ test('navigator wrappers save and undo through the document engine', async (cont
       outside: false,
     });
   });
-  await app.act(() => new Promise((resolve) => setTimeout(resolve, 200)));
-  assert.ok(document.querySelector('[aria-label="Element actions"]'));
-  assert.equal(document.querySelector('[data-popup-phase="closing"]') ?? undefined, undefined);
+  // The replacement menu finishes opening and stays: a late close from the first one would break that.
+  await waitForSteady({
+    what: 'the replacement menu to be open, with nothing closing',
+    read: async () => {
+      await app.act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+      return {
+        menu: document.querySelector('[aria-label="Element actions"]') !== null,
+        opening: document.querySelector('[data-popup-phase="opening"]') !== null,
+        closing: document.querySelector('[data-popup-phase="closing"]') !== null,
+      };
+    },
+    until: (state) => state.menu && !state.opening && !state.closing,
+  });
 });
 
 test('⌘⌥G and ⌘⌥A wrap the selection, save and undo like the menu', async (context) => {

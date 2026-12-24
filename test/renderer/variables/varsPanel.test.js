@@ -21,7 +21,8 @@ const check = (what, condition, detail) => {
     failures.push(`  ${what}${detail ? `\n    ${detail}` : ''}`);
   }
 };
-const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
+// One task boundary, so queued effects and the fake bridge's answers land.
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 (async () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-vp-'));
@@ -90,7 +91,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
   const render = async () =>
     act(async () => {
       reactRoot.render(React.createElement(Host));
-      await settle(40);
+      await settle();
     });
 
   await render();
@@ -110,7 +111,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
   // is no inside to go into.
   await act(async () => {
     all('.cms-collection')[0].click();
-    await settle(30);
+    await settle();
   });
   check('a one-group stylesheet opens straight away', selected?.file.endsWith('motion.css'), JSON.stringify(selected));
   check('and the list stays where it was', names().join('|') === 'motion.css|other.css|tokens.css', names().join('|'));
@@ -126,7 +127,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
   // A stylesheet with more than one opens its first group and goes inside.
   await act(async () => {
     all('.cms-collection')[2].click();
-    await settle(30);
+    await settle();
   });
   check('opening a stylesheet selects its first group', !!selected, JSON.stringify(selected));
   check('which is the first one', selected?.index === 0 && selected.file.endsWith('tokens.css'), JSON.stringify(selected));
@@ -153,7 +154,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
   // looking at.
   await act(async () => {
     container.querySelector('.panel-header-back').click();
-    await settle(30);
+    await settle();
   });
   check('backing out closes the sheet', selected === undefined);
   check('and shows the stylesheets again', names().join('|') === 'motion.css|other.css|tokens.css', names().join('|'));

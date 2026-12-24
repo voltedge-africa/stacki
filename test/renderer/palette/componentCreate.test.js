@@ -18,6 +18,7 @@
 // path was written from the page's folder and the new file is somewhere else.
 
 const { toastMessages } = require('../../helpers/toastCapture');
+const { waitFor } = require('../../helpers/waitFor.js');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -37,6 +38,8 @@ const dialogPlan = (names, locked, asProp, notes = {}) => ({
 });
 
 const failures = [];
+// The next task: enough for the panel's queued updates and the fake host's answers to land.
+const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0));
 let checked = 0;
 const check = (what, condition, detail) => {
   checked++;
@@ -544,7 +547,7 @@ const check = (what, condition, detail) => {
             onSelectInstance: (id) => opened.push(`node:${id}`),
           }),
         );
-        await new Promise((resolve) => setTimeout(resolve, 10));
+        await nextTask();
       });
 
     const makeButton = () => [...container.querySelectorAll('.panel-header button')].pop();
@@ -558,7 +561,15 @@ const check = (what, condition, detail) => {
       const anchor = container.querySelector('.tip-anchor');
       await act(async () => {
         anchor.dispatchEvent(new dom.window.MouseEvent('mouseover', { bubbles: true }));
-        await new Promise((resolve) => setTimeout(resolve, 560));
+      });
+      // The tip waits for the pointer to rest; wait for the tip, not for its delay.
+      await waitFor({
+        what: 'the create button’s tooltip',
+        read: async () => {
+          await act(async () => {});
+          return tip() !== null;
+        },
+        until: Boolean,
       });
     };
     const tip = () => dom.window.document.querySelector('.rail-tooltip.below');
@@ -577,7 +588,7 @@ const check = (what, condition, detail) => {
     );
     await act(async () => {
       makeButton().click();
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await nextTask();
     });
 
     const field = () => dom.window.document.querySelector('.modal input');
@@ -594,7 +605,7 @@ const check = (what, condition, detail) => {
       await act(async () => {
         setter.call(element, value);
         element.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
-        await new Promise((resolve) => setTimeout(resolve, 5));
+        await nextTask();
       });
     };
 
@@ -609,7 +620,7 @@ const check = (what, condition, detail) => {
 
     await act(async () => {
       createButton().click();
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await nextTask();
     });
     check('creating passes the converted name', created[0]?.name === 'ComponentName', JSON.stringify(created));
     check('and the dialog closes', !dom.window.document.querySelector('.modal'), 'still open');
@@ -621,7 +632,7 @@ const check = (what, condition, detail) => {
     await render({ name: 'Card', label: '<article>', props: ['title', 'items'] });
     await act(async () => {
       makeButton().click();
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await nextTask();
     });
     const rows = () => [...dom.window.document.querySelectorAll('.modal .extract-value')];
     const rowOf = (name) => rows().find((row) => row.querySelector('.extract-value-name')?.textContent === name);
@@ -639,7 +650,7 @@ const check = (what, condition, detail) => {
     check('its name is highlighted code', !!rowOf('title')?.querySelector('code.code-inline'), rowOf('title')?.innerHTML);
     await act(async () => {
       createButton().click();
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await nextTask();
     });
     check('so creating moves them', JSON.stringify(created[0]?.asProp) === '[]', JSON.stringify(created));
 
@@ -647,17 +658,17 @@ const check = (what, condition, detail) => {
     created.length = 0;
     await act(async () => {
       makeButton().click();
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await nextTask();
     });
     await act(async () => {
       segment('items', 'Pass as prop').click();
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await nextTask();
     });
     check('and it shows as chosen', segment('items', 'Pass as prop')?.getAttribute('aria-selected') === 'true', rowOf('items')?.textContent);
     check('the other value is untouched', segment('title', 'Move in')?.getAttribute('aria-selected') === 'true', rowOf('title')?.textContent);
     await act(async () => {
       createButton().click();
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await nextTask();
     });
     check('which is passed through', JSON.stringify(created[0]?.asProp) === '["items"]', JSON.stringify(created));
 
@@ -669,7 +680,7 @@ const check = (what, condition, detail) => {
     await render({ name: 'Card', label: '<article>', props: ['a', 'b', 'c'], notes: { a: noted, c: noted } });
     await act(async () => {
       makeButton().click();
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await nextTask();
     });
     const modalText = () => dom.window.document.querySelector('.modal')?.textContent || '';
     check('a one-line summary counts the values', /Reads 3 values/.test(modalText()), modalText());
@@ -694,7 +705,7 @@ const check = (what, condition, detail) => {
     check('it starts on Move all', bulk('Move all')?.getAttribute('aria-selected') === 'true', modalText());
     await act(async () => {
       bulk('Pass all as props').click();
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await nextTask();
     });
     check(
       'Pass all sets every row at once',
@@ -706,7 +717,7 @@ const check = (what, condition, detail) => {
     check('the counts follow', /0 moving in, 3 passed as props/.test(modalText()), modalText());
     await act(async () => {
       segment('b', 'Move in').click();
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await nextTask();
     });
     check(
       'one row changed makes the bulk control read mixed',
@@ -715,7 +726,7 @@ const check = (what, condition, detail) => {
     );
     await act(async () => {
       createButton().click();
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await nextTask();
     });
     check('the payload is the same as clicking each row', JSON.stringify(created[0]?.asProp) === '["a","c"]', JSON.stringify(created));
 
@@ -724,14 +735,14 @@ const check = (what, condition, detail) => {
     await render({ name: 'Card', label: '<article>', props: ['title', 'item'], locked: { item: 'It comes from the loop around this element.' } });
     await act(async () => {
       makeButton().click();
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await nextTask();
     });
     check('a locked value has no choice', !rowOf('item')?.querySelector('[role="tab"]'), rowOf('item')?.innerHTML);
     check('it says what happens', /Passed in as a prop/.test(rowOf('item')?.textContent || ''), rowOf('item')?.textContent);
     check('and why', /loop around this element/.test(rowOf('item')?.textContent || ''), rowOf('item')?.textContent);
     await act(async () => {
       dom.window.document.querySelector('.modal-footer button').click();
-      await new Promise((resolve) => setTimeout(resolve, 200));
+      await nextTask();
     });
 
     // ── The shortcut ────────────────────────────────────────────────────────
@@ -745,7 +756,7 @@ const check = (what, condition, detail) => {
     check('the shortcut asks for the name', !!dom.window.document.querySelector('.modal'), 'no dialog');
     await act(async () => {
       [...dom.window.document.querySelectorAll('.modal-footer button')].find((button) => /Cancel/.test(button.textContent)).click();
-      await new Promise((resolve) => setTimeout(resolve, 5));
+      await nextTask();
     });
     check('cancelling closes it', !dom.window.document.querySelector('.modal'), 'still open');
     request += 1;
@@ -753,7 +764,7 @@ const check = (what, condition, detail) => {
     check('and pressing it again asks again', !!dom.window.document.querySelector('.modal'), 'no dialog');
     await act(async () => {
       [...dom.window.document.querySelectorAll('.modal-footer button')].find((button) => /Cancel/.test(button.textContent)).click();
-      await new Promise((resolve) => setTimeout(resolve, 5));
+      await nextTask();
     });
     request += 1;
     await render({ reason: 'Select an element on the canvas first.' });
@@ -784,7 +795,7 @@ const check = (what, condition, detail) => {
 
     await act(async () => {
       countButton().click();
-      await new Promise((resolve) => setTimeout(resolve, 20));
+      await nextTask();
     });
     const popup = () => dom.window.document.querySelector('.instances-popup');
     check('clicking it opens the list', !!popup(), 'no popup');
@@ -810,7 +821,7 @@ const check = (what, condition, detail) => {
     // Each row is a way in.
     await act(async () => {
       [...popup().querySelectorAll('.instances-row')].find((row) => /about/.test(row.textContent)).click();
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await nextTask();
     });
     check('clicking a file opens it', opened.join(',') === 'src/pages/about.astro', opened.join(','));
     check('and the popup gets out of the way', !popup(), 'still open');
@@ -818,11 +829,11 @@ const check = (what, condition, detail) => {
     opened.length = 0;
     await act(async () => {
       countButton().click();
-      await new Promise((resolve) => setTimeout(resolve, 20));
+      await nextTask();
     });
     await act(async () => {
       popup().querySelectorAll('.instances-row')[0].click();
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await nextTask();
     });
     check('clicking an instance on this page selects it', opened.join(',') === 'node:n1', opened.join(','));
 
@@ -857,14 +868,14 @@ const check = (what, condition, detail) => {
         });
         await act(async () => {
           button.click();
-          await new Promise((resolve) => setTimeout(resolve, 20));
+          await nextTask();
         });
         return popup();
       };
       const close = () =>
         act(async () => {
           popup()?.querySelector('.instances-head button').click();
-          await new Promise((resolve) => setTimeout(resolve, 5));
+          await nextTask();
         });
 
       usageAnswer = { files: [{ rel: 'src/pages/a.astro', path: '/p/a', kind: 'page', count: 1 }] };
@@ -902,13 +913,13 @@ const check = (what, condition, detail) => {
     await render({ reason: 'Select an element on the canvas first.' });
     await act(async () => {
       countButton().click();
-      await new Promise((resolve) => setTimeout(resolve, 20));
+      await nextTask();
     });
     check('a failed look says it failed', /couldn’t read the project/i.test(toastMessages()), popup()?.textContent);
     check('and never that the component is unused', !/not used anywhere/i.test(popup()?.textContent || ''), popup()?.textContent);
     await act(async () => {
       popup().querySelector('.instances-head button').click();
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await nextTask();
     });
 
     // Nothing anywhere is a sentence, not an empty box.
@@ -917,12 +928,12 @@ const check = (what, condition, detail) => {
     await render({ reason: 'Select an element on the canvas first.' });
     await act(async () => {
       countButton().click();
-      await new Promise((resolve) => setTimeout(resolve, 20));
+      await nextTask();
     });
     check('a component used nowhere says so', /not used anywhere/i.test(popup()?.textContent || ''), popup()?.textContent);
     await act(async () => {
       popup().querySelector('.instances-head button').click();
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await nextTask();
     });
     check('and it closes', !popup(), 'still open');
 
@@ -930,12 +941,12 @@ const check = (what, condition, detail) => {
     await render({ name: 'Plain', label: '<div>', props: [] });
     await act(async () => {
       makeButton().click();
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await nextTask();
     });
     check('markup that reads nothing is asked nothing', !dom.window.document.querySelector('.modal .extract-values'), 'offered a choice for markup with none');
     await act(async () => {
       [...dom.window.document.querySelectorAll('.modal-footer button')].find((button) => /Cancel/.test(button.textContent)).click();
-      await new Promise((resolve) => setTimeout(resolve, 5));
+      await nextTask();
     });
 
     await act(async () => {

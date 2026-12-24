@@ -12,7 +12,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-import { test } from 'vite-plus/test';
+import { test, vi } from 'vite-plus/test';
 const { buildSync } = require('esbuild');
 const { JSDOM } = require('jsdom');
 const { repoPath } = require('../../helpers/sources.js');
@@ -48,14 +48,17 @@ function load() {
   return { output, directory };
 }
 
-const settle = (ms = 30) => new Promise((resolve) => setTimeout(resolve, ms));
+// The frame's timers run on a clock the test turns, so nothing here waits on the machine's.
+const advance = (ms = 30) => vi.advanceTimersByTimeAsync(ms);
 const order = (document) =>
   [...document.querySelectorAll('main > *')].map((element) => `${element.tagName.toLowerCase()}@${element.getAttribute('data-avb-p')}`);
 
 // Moving `b` (0.1) to the end: the gap after `c`, beside `c`.
 const MOVE_PARAGRAPH_LAST = { scope: '', from: [0, 1], count: 1, parent: [0], index: 3, anchor: { path: [0, 2], placement: 'after' } };
 
-test('a drop moves the element at once, and the rebuilt page reconciles it', async () => {
+test('a drop moves the element at once, and the rebuilt page reconciles it', async (context) => {
+  vi.useFakeTimers();
+  context.onTestFinished(() => vi.useRealTimers());
   const dom = new JSDOM(page(['a', 'b', 'c'], STAMP('a')), { url: 'http://localhost:4321/#avb-design' });
   const { window } = dom;
   let served = page(['a', 'b', 'c'], STAMP('a'));
@@ -81,7 +84,7 @@ test('a drop moves the element at once, and the rebuilt page reconciles it', asy
   try {
     const canvas = require(output);
     canvas.listenForCanvasMoves();
-    await settle(); // The client fetches its baseline as it loads.
+    await advance(); // The client fetches its baseline as it loads.
     const document = window.document;
     const paragraph = document.querySelector('p.lead');
     let clicks = 0;
@@ -101,7 +104,7 @@ test('a drop moves the element at once, and the rebuilt page reconciles it', asy
 
     // A render of the old file (the watcher had not seen the write yet): still moved.
     window.dispatchEvent(new window.MessageEvent('message', { data: { type: 'avb:patch-now' } }));
-    await settle();
+    await advance();
     assert.deepEqual(order(document), ['h1@0.0', 'section@0.1', 'p@0.2'], 'an old-file render keeps the move');
     assert.equal(document.querySelector('p.lead'), paragraph, 'and the moved element');
     assert.equal(canvas.canvasMovesPending(), true, 'still waiting for the new file');
@@ -109,7 +112,7 @@ test('a drop moves the element at once, and the rebuilt page reconciles it', asy
     // The new file: the patch lands on the order the canvas already shows, once.
     served = page(['a', 'c', 'b'], STAMP('b'));
     window.dispatchEvent(new window.MessageEvent('message', { data: { type: 'avb:patch-now' } }));
-    await settle();
+    await advance();
     assert.deepEqual(order(document), ['h1@0.0', 'section@0.1', 'p@0.2'], 'the rebuilt page agrees');
     assert.equal(document.querySelectorAll('p.lead').length, 1, 'nothing moved twice');
     assert.equal(document.querySelectorAll('section.box').length, 1);
@@ -129,7 +132,7 @@ test('a drop moves the element at once, and the rebuilt page reconciles it', asy
     assert.equal(canvas.canvasMovesPending(), false);
     // And the next render of the unchanged file changes nothing.
     window.dispatchEvent(new window.MessageEvent('message', { data: { type: 'avb:patch-now' } }));
-    await settle();
+    await advance();
     assert.equal(document.body.innerHTML.replace(/<!--avb-d:[^>]*-->/g, ''), before.replace(/<!--avb-d:[^>]*-->/g, ''));
     assert.deepEqual(reloads, []);
   } finally {

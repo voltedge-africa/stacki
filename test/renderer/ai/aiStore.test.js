@@ -643,7 +643,7 @@ test('drafts are written after typing pauses and restored for chats that exist',
   await start(list([summary(FIRST), summary(SECOND)]));
   store.setDraft(FIRST, () => ({ attachments: [], segments: [textRun('half a thought '), fileChip('a.ts')] }));
   store.setDraft(SECOND, () => store.draftFromText('   '));
-  await new Promise((resolve) => setTimeout(resolve, 500));
+  await waitFor({ what: 'the drafts are written', read: () => storage.has(`stacki.ai.drafts.${PROJECT}`), until: Boolean });
   const stored = JSON.parse(storage.get(`stacki.ai.drafts.${PROJECT}`));
   assert.equal(stored.version, 1);
   assert.deepEqual(
@@ -663,10 +663,10 @@ test('drafts are written after typing pauses and restored for chats that exist',
 test('an emptied draft leaves no key behind', async () => {
   await start(list([summary(FIRST)]));
   type('something');
-  await new Promise((resolve) => setTimeout(resolve, 500));
+  await waitFor({ what: 'the draft is written', read: () => storage.has(`stacki.ai.drafts.${PROJECT}`), until: Boolean });
   assert.equal(storage.has(`stacki.ai.drafts.${PROJECT}`), true);
   type('');
-  await new Promise((resolve) => setTimeout(resolve, 500));
+  await waitFor({ what: 'the emptied draft’s key is removed', read: () => storage.has(`stacki.ai.drafts.${PROJECT}`), until: (kept) => !kept });
   assert.equal(storage.has(`stacki.ai.drafts.${PROJECT}`), false);
 });
 

@@ -2,8 +2,8 @@
 // Method: hold each real pushed render for 250ms in one editor, bound the queue,
 // and cancel pending deliveries when the browser closes.
 import assert from 'node:assert/strict';
-import { setTimeout as wait } from 'node:timers/promises';
 import type { Page } from 'playwright';
+import { waitFor } from '../../test/helpers/waitFor.js';
 
 export async function delayPreviewRenders(page: Page) {
   const timers = new Set<ReturnType<typeof setTimeout>>();
@@ -36,13 +36,7 @@ export async function delayPreviewRenders(page: Page) {
       enabled = true;
     },
     async drain() {
-      for (let attempt = 0; attempt < 100; attempt++) {
-        if (timers.size === 0) {
-          return;
-        }
-        await wait(50);
-      }
-      assert.fail('Delayed renders did not drain within five seconds');
+      await waitFor({ what: 'the delayed renders to drain', read: () => timers.size, until: (size) => size === 0 });
     },
     assertDelivered() {
       assert.ok(delivered > 0, 'The test must actually deliver delayed server renders');

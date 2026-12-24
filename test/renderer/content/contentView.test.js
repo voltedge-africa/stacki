@@ -19,6 +19,7 @@ const { readContentConfig, validateEntry, stopAllServices } = require('#dist/ele
 const { listEntries, writeEntry, countEntries, coveredPaths } = require('#dist/electron/content/contentEntries.js');
 const frontmatter = require('#dist/electron/content/formats/markdownEntry.js');
 const { repoPath } = require('../../helpers/sources.js');
+const { waitFor } = require('../../helpers/waitFor.js');
 
 const DEFAULT_FIXTURE = path.join(os.homedir(), 'Downloads', 'awesome-client-main');
 const source = path.resolve(process.argv[2] || process.env.STACKI_CONTENT_FIXTURE || DEFAULT_FIXTURE);
@@ -32,7 +33,8 @@ const check = (what, condition, detail) => {
   }
 };
 
-const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
+// The next task: enough for the scripted bridge's answers, which resolve at once.
+const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 (async () => {
   if (!fs.existsSync(path.join(source, 'src', 'content.config.ts'))) {
@@ -129,7 +131,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
   const mount = async (name) => {
     await act(async () => {
       reactRoot.render(React.createElement(ContentView, { project, name, hidden: false, onClose: () => {} }));
-      await settle(60);
+      await nextTask();
     });
   };
   const text = () => container.textContent;
@@ -144,15 +146,26 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
     }
     await act(async () => {
       trigger.click();
-      await settle(10);
+      await nextTask();
     });
     const labels = [...dom.window.document.querySelectorAll('.dd-option-label')].map((option) => option.textContent);
     await act(async () => {
       trigger.click();
-      await settle(10);
+      await nextTask();
     });
     return labels;
   };
+
+  // Waits for what an edit's own save timer brings about, flushing React's updates between looks.
+  const reached = (what, read) =>
+    waitFor({
+      what,
+      read: async () => {
+        await act(async () => {});
+        return read();
+      },
+      until: Boolean,
+    });
 
   // --- a markdown collection --------------------------------------------------
   await mount('blog');
@@ -180,8 +193,11 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
       const setter = Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value').set;
       setter.call(input, 'A title typed into the editor');
       input.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
-      await settle(700);
     });
+    await reached(
+      'the typed title in the file',
+      () => frontmatter.parseData(fs.readFileSync(path.join(root, entry.file), 'utf8')).title === 'A title typed into the editor',
+    );
     const after = fs.readFileSync(path.join(root, entry.file), 'utf8');
     check('blog: typing saves', frontmatter.parseData(after).title === 'A title typed into the editor');
     check('blog: and touches one line', before.split('\n').filter((line, i) => line !== after.split('\n')[i]).length === 1);
@@ -195,8 +211,8 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
       const setter = Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value').set;
       setter.call(input, 'ab');
       input.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
-      await settle(700);
     });
+    await reached('the too-short title flagged', () => /At least 3 characters|Too small/.test(labelled('Title').textContent));
     check('blog: too short is flagged', /At least 3 characters|Too small/.test(labelled('Title').textContent), labelled('Title').textContent);
   }
 

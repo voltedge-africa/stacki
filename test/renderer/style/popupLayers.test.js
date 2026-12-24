@@ -149,7 +149,7 @@ const check = (what, condition, detail) => {
     const root = createRoot(win.document.getElementById('root'));
     const settle = () =>
       act(async () => {
-        await new Promise((resolve) => win.setTimeout(resolve, 25));
+        await new Promise((resolve) => win.setTimeout(resolve, 0));
       });
     await act(async () => {
       root.render(

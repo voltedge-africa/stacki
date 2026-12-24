@@ -1,10 +1,11 @@
 // Goal: exercise the shared toast stack in the real Studio, including live agent file activity.
 // Method: change Astro files in an explicitly selected scratch draft and drive real pointer/keyboard
-// input and real timer deadlines. Also verify startup recovery.
+// input and timer deadlines on Playwright's clock. Also verify startup recovery.
 import { chromium, type Page, type Locator } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir, writeFile, rm } from 'node:fs/promises';
 import path from 'node:path';
+import { waitFor, waitForSteady } from '../../test/helpers/waitFor.js';
 
 const workspace = process.env['STUDIO_NOTIFICATION_WORKSPACE'];
 assert.ok(workspace, 'Set STUDIO_NOTIFICATION_WORKSPACE to the running scratch draft');
@@ -20,6 +21,8 @@ const errors: string[] = [];
 page.on('pageerror', (error) => errors.push(error.message));
 await page.route('**/studio/api/sync', (route) => route.fulfill({ json: { kind: 'synced', sha: 'b'.repeat(40) } }));
 try {
+  // The page's clock is Playwright's, so the test runs the expiry timers itself.
+  await page.clock.install();
   await page.goto(url);
   await page.locator('.save-state').filter({ hasText: 'Saved' }).waitFor();
   assert.equal(await page.locator('.toast').count(), 0, 'Opening a project is silent');
@@ -39,34 +42,36 @@ try {
   await drag(cards.first(), 25);
   assert.equal(await cards.count(), 2, 'Short drags snap back');
   await cards.first().hover();
-  await page.waitForTimeout(250);
+  await toastsSettled();
   await verifyExpansion(cards);
-  await page.waitForTimeout(6000);
+  await page.clock.runFor(7000);
   assert.equal(await cards.count(), 2, 'Reading the expanded stack pauses every card');
   await drag(cards.first(), 120);
-  await page.waitForTimeout(250);
+  await toastCount(1);
   assert.equal(await cards.count(), 1, 'Dragging dismisses only the selected card');
   await cards.first().getByLabel('Dismiss notification').click();
-  await page.waitForTimeout(250);
+  await toastCount(0);
   assert.equal(await cards.count(), 0, 'Dragging dismisses the card');
   await add('Third');
   await cards.first().getByLabel('Dismiss notification').focus();
-  await page.waitForTimeout(6000);
+  await page.clock.runFor(7000);
   assert.equal(await cards.count(), 1, 'Keyboard focus pauses expiration');
   await page.keyboard.press('Escape');
-  await page.waitForTimeout(250);
+  await toastCount(0);
   assert.equal(await cards.count(), 0);
   await page.mouse.move(10, 10);
   await add('Fourth');
   await writeFile(path.join(directory, 'Fourth.astro'), '<p>Ordinary edit</p>');
-  await page.waitForTimeout(500);
-  assert.equal(await cards.count(), 1, 'Editing an existing Astro file adds no notice');
-  await page.waitForTimeout(5500);
+  // A later addition is the barrier: once its notice shows, the edit before it has been reported too.
+  await add('Fifth');
+  assert.equal(await cards.count(), 2, 'Editing an existing Astro file adds no notice');
+  await page.clock.runFor(7000);
+  await toastCount(0);
   assert.equal(await cards.count(), 0, 'Unattended cards expire');
   await rm(path.join(directory, 'Fourth.astro'));
   await cards.filter({ hasText: 'Removed src/components/ToastRegression/Fourth.astro' }).waitFor();
   await cards.first().getByLabel('Dismiss notification').click();
-  await page.waitForTimeout(250);
+  await toastCount(0);
   assert.equal(await cards.count(), 0);
   await bootFailure();
   assert.deepEqual(errors, []);
@@ -82,7 +87,20 @@ async function add(name: string) {
     .locator('.toast')
     .filter({ hasText: `Added src/components/ToastRegression/${name}.astro` })
     .waitFor();
-  await page.waitForTimeout(220);
+  await toastsSettled();
+}
+
+async function toastCount(expected: number) {
+  await waitFor({ what: `${expected} toasts`, read: () => page.locator('.toast').count(), until: (count) => count === expected });
+}
+
+// The stack has stopped moving.
+async function toastsSettled() {
+  await waitForSteady({
+    what: 'the toasts to stop moving',
+    read: () => page.locator('.toast').evaluateAll((cards) => cards.map((card) => JSON.stringify(card.getBoundingClientRect()))),
+    until: () => true,
+  });
 }
 
 async function verifyOverlap(cards: Locator) {
@@ -112,11 +130,11 @@ async function drag(card: Locator, distance: number) {
   await page.mouse.down();
   await page.mouse.move(x + distance, y, { steps: 8 });
   if (Math.abs(distance) >= 72) {
-    await page.waitForTimeout(220);
+    await toastCount(count - 1);
     assert.equal(await page.locator('.toast').count(), count - 1, 'Dismissal occurs before release');
   }
   await page.mouse.up();
-  await page.waitForTimeout(220);
+  await toastsSettled();
 }
 
 async function bottomToast(target: Page) {

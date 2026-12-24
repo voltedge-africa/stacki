@@ -113,8 +113,8 @@ test('a connection cut in the middle of a reply is a network failure, not half a
   const fake = await fakePayload({
     route: (request, response) => {
       response.writeHead(200, { 'content-type': 'application/json', 'content-length': '5000' });
-      response.write('{"user":');
-      setTimeout(() => response.socket.destroy(), 20);
+      // The write's callback says the half reply has left, so the cut follows it.
+      response.write('{"user":', () => response.socket.destroy());
       return true;
     },
   });
@@ -126,11 +126,9 @@ test('a connection cut in the middle of a reply is a network failure, not half a
 
 test('a slow server times out with a message, and the timeout is Stacki’s, not the server’s', async () => {
   const fake = await fakePayload({ route: () => true });
-  const started = Date.now();
   const error = await failure(() => payloadRequest(keyTarget(fake.base), { method: 'GET', path: '/api/users/me', timeoutMs: 150 }));
   assert.equal(error?.failure, 'timeout');
   assert.match(error.message, /took too long/);
-  assert.ok(Date.now() - started < 3000);
   await fake.close();
 });
 

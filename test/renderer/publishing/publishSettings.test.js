@@ -3,6 +3,7 @@
 // Method: mount real settings with deferred IPC, exercise controls, and inspect saved metadata.
 import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
+const { waitFor } = require('../../helpers/waitFor.js');
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');
@@ -213,7 +214,14 @@ test('Add account opens browser sign-in and refreshes the account picker', async
   assert.equal(document.querySelector('.publish-account-code').value, 'ABCD-1234');
   await act(async () => document.querySelector('.publish-add-account .primary').click());
   assert.deepEqual(opened, ['https://github.com/login/device']);
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 1100)));
+  await waitFor({
+    what: 'the signed-in GitHub account reloaded',
+    read: async () => {
+      await act(async () => {});
+      return discovery.filter((call) => call.request.provider === 'github').length === 2 && document.querySelector('.publish-add-account') === null;
+    },
+    until: Boolean,
+  });
   const requests = discovery.filter((call) => call.request.provider === 'github');
   assert.equal(requests.length, 2);
   assert.equal(document.querySelector('.publish-add-account') ?? undefined, undefined);
@@ -243,7 +251,14 @@ test('cancelling Add account stops its pending sign-in', async (context) => {
   const add = [...document.querySelectorAll('button')].find((button) => button.textContent === 'Add account');
   await act(async () => add.click());
   await act(async () => document.querySelector('.publish-add-account .modal-footer button').click());
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  await waitFor({
+    what: 'the cancelled sign-in closed',
+    read: async () => {
+      await act(async () => {});
+      return document.querySelector('.publish-add-account') === null && actions.length === 2;
+    },
+    until: Boolean,
+  });
   assert.equal(document.querySelector('.publish-add-account') ?? undefined, undefined);
   assert.deepEqual(actions, ['start', 'cancel']);
 });
@@ -427,7 +442,14 @@ test('Cloudflare sign-in opens authorization and refreshes accounts', async (con
   await act(async () => add.click());
   await act(async () => document.querySelector('.publish-add-account .primary').click());
   assert.deepEqual(opened, [url]);
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 1100)));
+  await waitFor({
+    what: 'the Cloudflare accounts reloaded',
+    read: async () => {
+      await act(async () => {});
+      return discovery.filter((call) => call.request.provider === 'cloudflare').length === 2 && actions.length === 3;
+    },
+    until: Boolean,
+  });
   assert.equal(discovery.filter((call) => call.request.provider === 'cloudflare').length, 2);
   assert.ok(actions.every((request) => request.provider === 'cloudflare'));
   assert.deepEqual(

@@ -21,6 +21,7 @@
 const fs = require('fs');
 const path = require('path');
 const { repoPath, stubSources } = require('../../helpers/sources.js');
+const { waitFor } = require('../../helpers/waitFor.js');
 
 const failures = [];
 let checked = 0;
@@ -109,7 +110,17 @@ const check = (what, condition, detail) => {
   const { act } = React;
   const { LiveInput } = require(bundlePath);
   const mouse = (type, init = {}) => new dom.window.MouseEvent(type, { bubbles: true, cancelable: true, ...init });
-  const wait = (ms) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+  const nextTask = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+  const until = (what, holds) =>
+    waitFor({
+      what,
+      read: async () => {
+        await nextTask();
+        return holds();
+      },
+      until: Boolean,
+    });
+  const picker = () => document.querySelector('.embed-editor_varpicker');
   const keydown = (target, key) => target.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
 
   // The project: declarations by property. A live write appends or changes one like the real live edit;
@@ -157,10 +168,10 @@ const check = (what, condition, detail) => {
       });
     }
     await act(async () => root.render(React.createElement(Project)));
-    await wait(40);
+    await nextTask();
     const open = async () => {
       await act(async () => host.querySelector('.embed-editor_varconnect-dot').dispatchEvent(mouse('click')));
-      await wait(60);
+      await until('the picker rows', () => document.querySelector('.embed-editor_varpicker-item') !== null);
     };
     const row = (name) => document.querySelector(`.embed-editor_varpicker-item[data-binding="var(--${name})"]`);
     const hoverRows = async () => {
@@ -169,7 +180,7 @@ const check = (what, condition, detail) => {
       check('the picker offered rows to hover', rows.length === 3, String(rows.length));
       for (const target of rows) {
         await act(async () => target.dispatchEvent(mouse('pointerover')));
-        await wait(130);
+        await until(`the preview of ${target.dataset.binding}`, () => host.querySelector(`[data-chip][data-binding="${target.dataset.binding}"]`) !== null);
       }
     };
     // What the browser does with a press: the default action focuses the target if it takes focus, else the body.
@@ -187,7 +198,7 @@ const check = (what, condition, detail) => {
         target.dispatchEvent(mouse('mouseup'));
         target.dispatchEvent(mouse('click'));
       });
-      await wait(400);
+      await until('the picker gone', () => picker() === null);
     };
     const inField = () => host.contains(document.activeElement);
     const same = () => [...model.declared].join(';') === before.text && model.declared.has(prop) === before.has;
@@ -231,7 +242,7 @@ const check = (what, condition, detail) => {
       await view.open();
       await view.hoverRows();
       await act(async () => keydown(document.querySelector('.embed-editor_varpicker-search'), 'Escape'));
-      await wait(400);
+      await until('the picker gone', () => picker() === null);
       check(`${name}: Escape leaves the document as it was`, view.same(), JSON.stringify([...view.model.declared]));
       check(`${name}: Escape commits nothing`, view.model.history.length === 0, JSON.stringify(view.model.history));
       check(`${name}: Escape returns focus to the field`, view.inField(), String(document.activeElement?.tagName));
@@ -266,7 +277,7 @@ const check = (what, condition, detail) => {
     const input = view.host.querySelector('input.u-input');
     await act(async () => input.focus());
     await act(async () => input.blur());
-    await wait(60);
+    await nextTask();
     check(`${name}: blurring an untouched field commits nothing`, view.model.history.length === 0 && view.same(), JSON.stringify(view.model.history));
     await view.done();
   }
@@ -281,7 +292,7 @@ const check = (what, condition, detail) => {
       input.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
     });
     await act(async () => input.blur());
-    await wait(60);
+    await until('the typed edit committed', () => view.model.history.length > 0);
     check(
       'a typed edit then blur commits it',
       view.model.history.includes('commit tomato') && view.model.declared.get('color') === 'tomato',

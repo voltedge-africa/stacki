@@ -129,7 +129,7 @@ async function unmount() {
 }
 async function close() {
   await act(async () => closeButton().click());
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
   assert.ok(document.querySelector('.app-settings') === null, 'Settings closed');
 }
 const pressKey = (target, key) => act(async () => target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })));

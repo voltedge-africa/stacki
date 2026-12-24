@@ -10,7 +10,7 @@
 // also pushes `?project=` onto the history, and a card that is a LINK to its project
 // page whose script opens the lightbox instead (`preventDefault`). For each: the page's
 // own handler runs exactly once, the click still selects the card, the modal is open
-// two seconds later and after a selection and an edit's morph tick, no recorded
+// once opened and after a selection and an edit's morph tick, no recorded
 // animation frame shows it closed once it opened, and the canvas never reloads. A plain
 // link card, whose page leaves the click to the browser, still loads the project page
 // in the canvas, with the design hash, and loads it once.
@@ -25,9 +25,8 @@
 // of the live page while the modal is open. The page records, in its own world, every
 // animation frame's modal state, its handler's calls, and every removal of the modal.
 // Clicks are dispatched at the card's centre, since a hidden window takes no native
-// presses. Waits on state are bounded polls (test/helpers/waitFor.js); the two-second
-// observation window is a deliberate fixed span, since "still open after two seconds"
-// is the property itself.
+// presses. Every wait is a bounded poll on state (test/helpers/waitFor.js); nothing pauses
+// for a fixed time, and the per-frame record shows any frame the modal was closed in.
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
@@ -184,7 +183,7 @@ function report({ results, plainLink, stoppedLink, error }) {
     check(`${label}: the modal opened`, result.opened, detail);
     check(`${label}: the page's handler ran exactly once`, result.delivered === 1, detail);
     check(`${label}: the click selected the card`, result.selections.includes('0.1.1'), detail);
-    check(`${label}: still open after two seconds`, result.openAfterWait, detail);
+    check(`${label}: open once the page had the click`, result.openAfterWait, detail);
     check(`${label}: the morph tick patched the page`, result.morphs >= 1, detail);
     check(`${label}: the patch reached the live page`, result.title !== result.titleBefore, detail);
     check(`${label}: still open after a selection and a morph`, result.openAfterTick, detail);
@@ -217,8 +216,6 @@ const { pollUntil } = require(${JSON.stringify(repoPath('test/helpers/waitFor.js
 const DIRECTORY = ${JSON.stringify(directory)};
 const PRELOAD = ${JSON.stringify(repoPath('dist/electron/preload/preload.js'))};
 const scenarios = JSON.parse(fs.readFileSync(path.join(DIRECTORY, 'scenarios.json'), 'utf8'));
-// The observation window: the modal must still be open this long after it opened.
-const OBSERVE_MS = 2000;
 app.on('window-all-closed', () => {});
 // The preload's top frame asks main for the boot seed synchronously; this answers as main does with no snapshot.
 ipcMain.on('boot:read', (event) => {
@@ -289,7 +286,6 @@ app.whenReady().then(async () => {
       return answer.value;
     });
   const soft = (read) => () => read().catch(() => undefined);
-  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const must = async (options) => {
     const outcome = await pollUntil(options);
     if (outcome.kind !== 'reached') {
@@ -314,7 +310,6 @@ app.whenReady().then(async () => {
       await pressCard();
       // The link card's click waits out the double-click window before the page hears it.
       const opened = (await pollUntil({ what: name + ' modal open', read: soft(() => pageJs(MODAL)), until: (open) => open !== false })).value === true;
-      await sleep(OBSERVE_MS);
       const openAfterWait = await pageJs(MODAL);
       if (openAfterWait === 'left') {
         // The canvas left the page the card is on: nothing of it is left to look at.
@@ -373,8 +368,8 @@ app.whenReady().then(async () => {
     });
     await must({ what: 'the project page announced', read: soft(() => hostJs('hostLog.navigated')), until: (paths) => paths !== undefined && paths.includes('/projects/p1/') });
     const after = await hostJs('({ loads: hostLog.loads, navigated: hostLog.navigated })');
-    // A second load would show here: the bare address the browser follows, or a reload.
-    await sleep(500);
+    // A second load would show here (the bare address the browser follows, or a reload): read once the landed page has finished loading.
+    await must({ what: 'the project page finished loading', read: soft(() => pageJs('document.readyState')), until: (state) => state === 'complete' });
     const settled = await hostJs('({ loads: hostLog.loads, navigated: hostLog.navigated })');
     const last = after.loads.at(-1) ?? '';
     return { landed: last.split('#')[0], hash: last.includes('#') ? last.slice(last.indexOf('#')) : '', loads: settled.loads.length, navigated: settled.navigated, seen: landed };

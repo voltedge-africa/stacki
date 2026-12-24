@@ -17,6 +17,10 @@
 // Run: `STUDIO_URL=http://localhost:8787/ npx tsx test/touchScroll.browser.ts` from studio/.
 import assert from 'node:assert/strict';
 import { chromium, devices, webkit, type Browser, type Page } from 'playwright';
+import { waitForSteady } from '../../test/helpers/waitFor.js';
+
+// Resolves once the page has drawn two more frames, so what was sent to it has been handled and painted.
+const FRAMES_DRAWN = 'new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))';
 
 const URL = process.env['STUDIO_URL'] ?? 'http://localhost:8787/';
 const PANEL = '.studio-right.mobile-open';
@@ -193,10 +197,11 @@ async function checkChromium(page: Page): Promise<void> {
     for (let step = 1; step <= SWIPE_STEPS; step += 1) {
       const point = { x: from.x + ((to.x - from.x) * step) / SWIPE_STEPS, y: from.y + ((to.y - from.y) * step) / SWIPE_STEPS };
       await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point] });
-      await page.waitForTimeout(16);
+      await page.evaluate(FRAMES_DRAWN);
     }
     await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await page.waitForTimeout(400);
+    // A pan carries on after the finger lifts.
+    await waitForSteady({ what: 'the panel to stop scrolling', read: () => scrollTop(page), until: () => true });
   };
   for (const selector of STARTS) {
     const point = await startPoint(page, selector);

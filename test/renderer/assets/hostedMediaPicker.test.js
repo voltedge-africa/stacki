@@ -19,7 +19,8 @@ const { JSDOM } = require('jsdom');
 const { repoPath } = require('../../helpers/sources.js');
 
 const buildDirectory = repoPath('node_modules/.stacki-test/hosted-media-picker');
-const settle = (ms = 30) => new Promise((resolve) => setTimeout(resolve, ms));
+// One task boundary: the fake bridge answers at once, so queued updates only need to land.
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 const CONNECTION_ID = '00000000-0000-4000-8000-0000000000aa';
 const CONNECTION = {
   kind: 'r2',
@@ -174,7 +175,7 @@ test('choosing an image from a connected host writes its public URL; menus copy 
           React.createElement(ConfirmHost),
         ),
       );
-      await settle(60);
+      await settle();
     });
   // As appLifecycle.ts does: each pick ends the request.
   onAssetRequest((request) => {
@@ -193,7 +194,7 @@ test('choosing an image from a connected host writes its public URL; menus copy 
     act(async () => {
       assert.ok(element, 'the element to press is on screen');
       element.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-      await settle(40);
+      await settle();
     });
   // The heading is the source switcher, one shared Dropdown trigger labelled
   // "Switch source", whose options list every source. The trail below starts at
@@ -208,7 +209,7 @@ test('choosing an image from a connected host writes its public URL; menus copy 
     await act(async () => {
       document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       picker()?.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-      await settle(20);
+      await settle();
     });
     return listed;
   };
@@ -224,7 +225,7 @@ test('choosing an image from a connected host writes its public URL; menus copy 
     fieldRoot.render(
       React.createElement(AssetField, { projectPath: '/p', mediaKind: 'image', onChange: (value, immediate) => calls.changes.push([value, immediate]) }),
     );
-    await settle(30);
+    await settle();
   });
   await renderPanel();
   assert.deepEqual(
@@ -249,7 +250,7 @@ test('choosing an image from a connected host writes its public URL; menus copy 
   assert.ok(document.querySelector('.dd-popup'), 'the heading opens the list of sources');
   await act(async () => {
     picker()?.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    await settle(20);
+    await settle();
   });
   await click(document.querySelector('#panel .asset-folder'));
   await click(document.querySelector('#panel .asset-tile .asset-tile-menu'));
@@ -309,7 +310,7 @@ test('choosing an image from a connected host writes its public URL; menus copy 
   const listedBefore = calls.listed.length;
   await act(async () => {
     requestAsset({ mediaKind: 'image', current: '', onPick: () => {} });
-    await settle(60);
+    await settle();
   });
   assert.deepEqual(
     (await sources()).map((option) => option.label),
@@ -322,6 +323,6 @@ test('choosing an image from a connected host writes its public URL; menus copy 
     clearAssetRequest();
     fieldRoot.unmount();
     panelRoot.unmount();
-    await settle(10);
+    await settle();
   });
 });

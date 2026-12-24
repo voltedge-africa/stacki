@@ -8,13 +8,13 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { startStyleFixture } from './stylePanelFixture';
+import { waitFor } from '../../test/helpers/waitFor.js';
 
 const CODE = '<code id="between">// npm install<br />import &#123; Pidgin &#125; from "x";<br /> to: "Dana",<br />&#125;);</code>';
 const LINES = `<section id="lines"><b>bold</b>
   Second run
   <i>slanted</i></section>`;
 const source = `<html><head><title>Text convert</title></head><body><main>${CODE}${LINES}</main></body></html>`;
-const POLLS_MAX = 100;
 const EDITOR_ATTEMPTS_MAX = 30;
 
 const studio = await startStyleFixture({ page: source });
@@ -75,14 +75,8 @@ async function selectedRow(page: Page): Promise<string> {
   return (await page.locator('.structure-node.selected').first().innerText()).trim();
 }
 
-async function settled(page: Page, file: string, expected: string) {
-  for (let poll = 0; poll < POLLS_MAX; poll++) {
-    if ((await readFile(file, 'utf8')) === expected) {
-      return;
-    }
-    await page.waitForTimeout(100);
-  }
-  assert.equal(await readFile(file, 'utf8'), expected);
+async function settled(file: string, expected: string) {
+  await waitFor({ what: `${file} to hold the expected source`, read: () => readFile(file, 'utf8'), until: (text) => text === expected });
 }
 
 async function checkLeftClickStillSelectsTheElement(page: Page) {
@@ -102,11 +96,11 @@ async function checkConvert(
   await convert.hover();
   assert.equal(await page.getByRole('menuitem', { name: 'Wrap in' }).count(), 0, 'a run has no tag to wrap');
   await page.getByRole('menuitem', { name: run.tag, exact: true }).click();
-  await settled(page, file, run.expected);
+  await settled(file, run.expected);
   await page.waitForFunction((tag) => document.querySelector('.structure-node.selected')?.textContent?.trim() === tag, run.tag);
   assert.equal(await selectedRow(page), run.tag, 'the new element is selected, not the blank run beside it');
   await page.keyboard.press('ControlOrMeta+z');
-  await settled(page, file, source);
+  await settled(file, source);
   await page.waitForFunction((words) => document.querySelector('.structure-node.selected')?.textContent?.includes(words) === true, run.words);
 }
 

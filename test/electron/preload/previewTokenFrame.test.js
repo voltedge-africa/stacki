@@ -9,7 +9,7 @@
 // Method: run the real built preload in jsdom as a canvas frame, with the
 // parent's postMessage captured; compare its `avb:render` announcement with
 // shared/page/previewToken.ts's manifestOf + canonicalManifest + SHA-256.
-import { test } from 'vite-plus/test';
+import { afterEach, test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const Module = require('node:module');
@@ -18,7 +18,9 @@ const { JSDOM } = require('jsdom');
 const { repoPath } = require('../../helpers/sources.js');
 const { canonicalManifest, manifestOf, stampData, stampComment, parsePreviewRender } = require('#dist/shared/page/previewToken.js');
 
-const settle = (ms = 80) => new Promise((resolve) => setTimeout(resolve, ms));
+// The frame's timers run on a clock the test turns, so nothing here waits on the machine's.
+const advance = (ms = 80) => vi.advanceTimersByTimeAsync(ms);
+afterEach(() => vi.useRealTimers());
 const FIRST_CHECKSUM = 'a'.repeat(64);
 const SECOND_CHECKSUM = 'b'.repeat(64);
 const page = { file: 'src/pages/index.astro', checksum: FIRST_CHECKSUM };
@@ -26,6 +28,7 @@ const card = { file: 'src/components/Hero Card.astro', checksum: SECOND_CHECKSUM
 const head = { file: 'src/components/Seo.astro', checksum: FIRST_CHECKSUM };
 
 async function frame(html) {
+  vi.useFakeTimers();
   const dom = new JSDOM(html, {
     url: 'http://127.0.0.1:4321/#avb-design',
     pretendToBeVisual: true,
@@ -72,7 +75,7 @@ async function frame(html) {
   } finally {
     Module.prototype.require = realRequire;
   }
-  await settle();
+  await advance();
   // The app turns the frame into a canvas by tracking paths in it; only then
   // does a click select instead of following a link.
   const track = new window.MessageEvent('message', {
@@ -80,7 +83,7 @@ async function frame(html) {
   });
   Object.defineProperty(track, 'source', { value: window.parent });
   window.dispatchEvent(track);
-  await settle();
+  await advance();
   return { window, sent };
 }
 
@@ -259,7 +262,7 @@ test('a patched page announces again; a forged second version, never', async () 
   }
   window.document.appendChild(window.document.createComment(stampComment({ ...page, checksum: SECOND_CHECKSUM }).slice(4, -3)));
   window.document.dispatchEvent(new window.CustomEvent('avb:morphed'));
-  await settle();
+  await advance();
   const second = sent.filter((message) => message.type === 'avb:render');
   assert.equal(second.length, 2, 'the patched rendering is announced');
   assert.equal(second[1].token, expectedToken([{ ...page, checksum: SECOND_CHECKSUM }]));
@@ -269,7 +272,7 @@ test('a patched page announces again; a forged second version, never', async () 
   // no token.
   window.document.body.appendChild(window.document.createComment(stampComment(page).slice(4, -3)));
   window.document.dispatchEvent(new window.CustomEvent('avb:morphed'));
-  await settle();
+  await advance();
   assert.equal(sent.filter((message) => message.type === 'avb:render').length, 2);
   const request = new window.MessageEvent('message', { data: { type: 'avb:request-render' } });
   Object.defineProperty(request, 'source', { value: window.parent });

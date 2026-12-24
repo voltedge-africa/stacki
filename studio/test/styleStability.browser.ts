@@ -3,6 +3,7 @@ import { checkEditingStability } from './styleEditingStability.browser';
 import { startStyleFixture } from './stylePanelFixture';
 import { record, string } from '../src/shared/validation';
 import assert from 'node:assert/strict';
+import { waitFor, waitForSteady } from '../../test/helpers/waitFor.js';
 
 const fixture = await startStyleFixture();
 const browser = await chromium.launch({
@@ -17,6 +18,8 @@ try {
   await page.addInitScript(() => {
     Reflect.set(window, '__name', (value: unknown) => value);
   });
+  // The page's clock is Playwright's, so the test can run the refresh timers on itself.
+  await page.clock.install();
   await page.goto(fixture.url);
   await page.locator('.save-state').filter({ hasText: 'Saved' }).waitFor();
   await page
@@ -27,10 +30,17 @@ try {
   const chip = page.locator('.embed-editor_selector-chip').filter({ hasText: /^\.component$/ });
   await chip.waitFor();
   await page.waitForFunction(() => document.querySelector<HTMLInputElement>('input[aria-label="Opacity"]')?.value === '0.9');
-  await page.waitForTimeout(2000);
+  // Watch once the panel has gone quiet, so the first load's own changes are not counted.
+  await waitForSteady({
+    what: 'the style panel to settle',
+    read: () => page.locator('.studio-right').innerText(),
+    until: (text) => text.includes('.component'),
+  });
   await observePanel(page);
-  // Cross two normal refresh intervals, then move between canvas and inspector.
-  await page.waitForTimeout(9500);
+  // Cross two normal refresh reads, then move between canvas and inspector.
+  for (let refresh = 0; refresh < 2; refresh++) {
+    await page.waitForResponse((response) => response.url().includes('/studio/api/file?file=src%2Fcomponents%2FCard.astro'));
+  }
   for (let index = 0; index < 8; index++) {
     await page.frameLocator('iframe[title="Site preview"]').locator('#child').hover();
     await page.locator('.embed-editor_selector-well').hover();
@@ -45,8 +55,9 @@ try {
       body: JSON.stringify({ error: 'Restarting' }),
     });
   });
-  await page.waitForTimeout(9500);
-  assert.ok(failures > 0, 'The background scan must actually encounter a failed HTTP read');
+  // Three of the five-second scans: a throttled scan reads at most once in each.
+  await page.clock.runFor(9500);
+  await waitFor({ what: 'the background scan to meet a failed read', read: () => failures, until: (count) => count > 0 });
   assert.ok(failures <= 3, 'Failed scans must remain throttled');
   assert.equal(await chip.count(), 1, 'Failed background reads must retain the visible selector');
   assert.equal(await page.locator('input[aria-label="Opacity"]').inputValue(), '0.9');

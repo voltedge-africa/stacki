@@ -33,7 +33,8 @@ esbuild.buildSync({
   logLevel: 'silent',
 });
 
-const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
+// The next task: enough for queued updates and the fake bridge's answers to land.
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 test('starting and failed previews never show an iframe with a stale URL', async () => {
   const dom = installHoverDOM();

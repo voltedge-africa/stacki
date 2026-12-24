@@ -17,7 +17,10 @@ import assert from 'node:assert/strict';
 import { chromium, devices, webkit, type Browser, type Page } from 'playwright';
 
 const URL = process.env['STUDIO_URL'] ?? 'http://localhost:8787/';
-const HOLD_MS = 400;
+// Ten seconds of frames, far past the tree's hold.
+const HOLD_FRAMES_MAX = 600;
+// Resolves once the page has drawn two more frames, so what was sent to it has been handled and painted.
+const FRAMES_DRAWN = 'new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))';
 const MOVE_STEPS = 10;
 
 const failures: string[] = [];
@@ -118,7 +121,7 @@ async function watchCanvas(page: Page): Promise<void> {
 async function dragWebKit(page: Page, from: Box, to: Box): Promise<void> {
   const swipe = await page.evaluate(
     async ({ from, steps }) => {
-      const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+      const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
       const row = document.elementFromPoint(from.x + 60, from.y + from.height / 2);
       if (!row) {
         throw new Error('the row is under the finger');
@@ -145,10 +148,11 @@ async function dragWebKit(page: Page, from: Box, to: Box): Promise<void> {
             clientY: y - step * 6,
           }),
         );
-        await wait(16);
+        await nextFrame();
       }
       window.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerType: 'touch', pointerId: 3, isPrimary: true }));
-      await wait(500);
+      // The cancel drops the pending hold at once, so no later drag can start.
+      await nextFrame();
       document.removeEventListener('dragstart', count, true);
       return started;
     },
@@ -158,8 +162,8 @@ async function dragWebKit(page: Page, from: Box, to: Box): Promise<void> {
     failures.push('webkit: a swipe with no hold started a drag');
   }
   const cancelled = await page.evaluate(
-    async ({ from, to, hold, steps }) => {
-      const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    async ({ from, to, framesMax, steps }) => {
+      const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
       const x = from.x + 60;
       const y = from.y + from.height / 2;
       const targetY = to.y + to.height / 2;
@@ -189,19 +193,22 @@ async function dragWebKit(page: Page, from: Box, to: Box): Promise<void> {
       };
       pointer('pointerdown', row, y);
       row.dispatchEvent(new Event('touchstart', { bubbles: true, cancelable: true }));
-      await wait(hold);
+      // The hold has passed once the tree says it is dragging.
+      for (let frame = 0; frame < framesMax && !document.querySelector('.touch-dragging'); frame++) {
+        await nextFrame();
+      }
       const results: boolean[] = [];
       for (let step = 1; step <= steps; step++) {
         const pointY = y + ((targetY - y) * step) / steps;
         results.push(touch(pointY));
         pointer('pointermove', document.elementFromPoint(x, pointY) ?? document.body, pointY);
-        await wait(16);
+        await nextFrame();
       }
       pointer('pointerup', document.elementFromPoint(x, targetY) ?? document.body, targetY);
-      await wait(100);
+      await nextFrame();
       return results;
     },
-    { from, to, hold: HOLD_MS, steps: MOVE_STEPS },
+    { from, to, framesMax: HOLD_FRAMES_MAX, steps: MOVE_STEPS },
   );
   if (!cancelled.every(Boolean)) {
     failures.push(`webkit: a touchmove during the drag was left to scroll (${cancelled.join(',')})`);
@@ -218,11 +225,12 @@ async function dragChromium(page: Page, from: Box, to: Box): Promise<void> {
   const y = from.y + from.height / 2;
   const targetY = to.y + to.height / 2;
   await touch('touchStart', x, y);
-  await page.waitForTimeout(HOLD_MS);
+  await page.locator('.touch-dragging').waitFor({ state: 'attached' });
   for (let step = 1; step <= MOVE_STEPS; step++) {
     await touch('touchMove', x, y + ((targetY - y) * step) / MOVE_STEPS);
-    await page.waitForTimeout(16);
+    await page.evaluate(FRAMES_DRAWN);
   }
   await touch('touchEnd', x, targetY);
-  await page.waitForTimeout(300);
+  // The canvas is read two frames after the drop (watchCanvas).
+  await page.waitForFunction(() => (window as unknown as { __canvasOrder?: string }).__canvasOrder !== undefined);
 }

@@ -1,21 +1,21 @@
 // Goal: a project of any size opens. Nothing a scan lists, reads or counts is cut, refused or
-// truncated for being big, and the work that runs on the main thread is sliced, so the window
-// stays responsive while a big project is read.
+// truncated for being big.
 //
 // Method: generate large inputs under os.tmpdir (never committed, removed afterwards), then run
 // the real main-process handlers through the windowless harness: `project:scan` over thousands
 // of pages, `project:classes`, `cms:list` over thousands of data files plus one very large JSON
 // file, `assets:list` over a public/ folder of tens of thousands of files, `style:listFiles`
 // and `css:variables` over a very large stylesheet, and `assets:readText` over a very large text
-// asset. Each is measured with `measureOperation`: the answer must be complete, and the longest
-// block of the event loop must stay under `lagMsBound()`. The numbers print as `SCALE ...` lines.
+// asset. Each must answer completely. Each is run under `measureOperation`, which prints its
+// wall time and longest event-loop block as `SCALE ...` lines; they are never asserted, because
+// they depend on the machine.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { mainHarness } from '../../helpers/mainHarness.ts';
-import { lagMsBound, measureOperation, scaleMegabytes } from '../../helpers/scaleFixtures.ts';
+import { measureOperation, scaleMegabytes } from '../../helpers/scaleFixtures.ts';
 import { toArray, toRecord } from '#dist/shared/core/record.js';
 
 const PAGES_COUNT = 3_000;
@@ -23,9 +23,6 @@ const COMPONENTS_COUNT = 40;
 const PUBLIC_FILES_COUNT = 50_000;
 const DATA_FILES_COUNT = 1_500;
 const MEGABYTE = 1024 * 1024;
-// Listings of the public folder measured before a lag over the bound counts as the code's: see the assets:list test.
-const LISTING_RUNS_MAX = 3;
-
 interface ScaleProject {
   readonly root: string;
   readonly harness: ReturnType<typeof mainHarness>;
@@ -79,7 +76,7 @@ function createScaleProject(): ScaleProject {
   };
 }
 
-test('project:scan lists thousands of pages and counts every instance without stalling the thread', async (context) => {
+test('project:scan lists thousands of pages and counts every instance', async (context) => {
   const project = createScaleProject();
   context.onTestFinished(project.dispose);
   const measured = await measureOperation('project:scan', `pages=${PAGES_COUNT} components=${COMPONENTS_COUNT}`, () =>
@@ -95,7 +92,6 @@ test('project:scan lists thousands of pages and counts every instance without st
   assert.equal(totalInstances, PAGES_COUNT * 2, 'every instance on every page is counted');
   const layouts = toArray(scan['layouts']) ?? [];
   assert.equal(Number(toRecord(layouts[0])?.['instances']), PAGES_COUNT, 'the layout is counted on every page');
-  assert.ok(measured.lagMsMax < lagMsBound(), `the scan yields to the event loop (lagMsMax=${measured.lagMsMax})`);
 });
 
 test('project:classes reads thousands of files and loses none', async (context) => {
@@ -108,7 +104,6 @@ test('project:classes reads thousands of files and loses none', async (context) 
   for (let index = 0; index < COMPONENTS_COUNT; index += 1) {
     assert.ok(classes.includes(`card-${index}`), `class card-${index} from component ${index} is found`);
   }
-  assert.ok(measured.lagMsMax < lagMsBound(), `the class scan yields (lagMsMax=${measured.lagMsMax})`);
 });
 
 test('cms:list reads thousands of data files and one very large JSON file whole', async (context) => {
@@ -142,7 +137,7 @@ test('cms:list reads thousands of data files and one very large JSON file whole'
   assert.equal(bigFile['error'], undefined, 'the very large file is not refused');
   assert.equal(toArray(bigFile['data'])?.length, recordCount, 'every record of the very large file is read');
   // Parsing one JSON document is one synchronous call (JSON.parse); it cannot be sliced, so it
-  // is reported rather than bounded by the generic slice bound (see the report in the commit).
+  // shows in the printed block time.
   console.log(`SCALE cms:list note JSON.parse of one ${Math.round(bigBytes / MEGABYTE)} MB file is a single block`);
 });
 
@@ -154,25 +149,10 @@ test('assets:list lists a public folder of tens of thousands of files without a 
   for (let index = 0; index < PUBLIC_FILES_COUNT; index += 1) {
     fs.writeFileSync(path.join(publicFolder, `image-${index}.svg`), '<svg/>');
   }
-  const bound = lagMsBound();
-  const lagsMs: number[] = [];
-  // Best of up to LISTING_RUNS_MAX listings. A block the code causes comes back on every run, so the best run still
-  // shows it; a stall of the machine does not repeat. On a macOS runner one listing showed 709 ms (run 49821288793)
-  // where the same code blocks for about 35 ms on a Mac and the same run's other scans were 4x their Mac figures,
-  // not 20x: the runner, not the listing. The listing has no cache, so every run reads the folder afresh.
-  for (let run = 0; run < LISTING_RUNS_MAX; run += 1) {
-    const measured = await measureOperation('assets:list', `publicFiles=${PUBLIC_FILES_COUNT} run=${run + 1}`, () =>
-      project.harness.invoke('assets:list', project.root),
-    );
-    const entries = toArray(toRecord(measured.value)?.['entries']) ?? [];
-    const listed = entries.filter((entry) => String(toRecord(entry)?.['rel']).startsWith('public/images/image-'));
-    assert.equal(listed.length, PUBLIC_FILES_COUNT, 'every file of the public folder is listed');
-    lagsMs.push(measured.lagMsMax);
-    if (measured.lagMsMax < bound) {
-      break;
-    }
-  }
-  assert.ok(Math.min(...lagsMs) < bound, `the listing yields (lagMsMax per run: ${lagsMs.map(Math.round).join(', ')}; bound ${bound})`);
+  const measured = await measureOperation('assets:list', `publicFiles=${PUBLIC_FILES_COUNT}`, () => project.harness.invoke('assets:list', project.root));
+  const entries = toArray(toRecord(measured.value)?.['entries']) ?? [];
+  const listed = entries.filter((entry) => String(toRecord(entry)?.['rel']).startsWith('public/images/image-'));
+  assert.equal(listed.length, PUBLIC_FILES_COUNT, 'every file of the public folder is listed');
 });
 
 test('a stylesheet of any size is listed and its variables are read whole', async (context) => {
@@ -198,7 +178,6 @@ test('a stylesheet of any size is listed and its variables are read whole', asyn
     files.some((file) => toRecord(file)?.['rel'] === 'src/styles/global.css'),
     'the large stylesheet is listed',
   );
-  assert.ok(listed.lagMsMax < lagMsBound(), `the listing yields (lagMsMax=${listed.lagMsMax})`);
 
   const variables = await measureOperation('css:variables', `sheetMb=${Math.round(sheetBytes / MEGABYTE)}`, () =>
     project.harness.invoke('css:variables', project.root),

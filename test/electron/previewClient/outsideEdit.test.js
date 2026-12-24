@@ -21,10 +21,13 @@
 // by message, check `tellCanvas` posts that message to the frame, and check through
 // the real main handlers that a pending edit never overwrites an outside one.
 
+import { test, vi } from 'vite-plus/test';
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const { repoPath } = require('../../helpers/sources.js');
+
+const assert = require('node:assert/strict');
 
 const failures = [];
 let checked = 0;
@@ -34,9 +37,11 @@ const check = (what, condition, detail) => {
     failures.push(`  ${what}${detail ? `\n    ${detail}` : ''}`);
   }
 };
-const settle = (ms = 20) => new Promise((resolve) => setTimeout(resolve, ms));
+// The frame's timers run on a clock the test turns, so nothing here waits on the machine's.
+const advance = (ms = 20) => vi.advanceTimersByTimeAsync(ms);
 
-(async () => {
+test('an edit the app did not make', async () => {
+  vi.useFakeTimers();
   const esbuild = require('esbuild');
   const buildDirectory = repoPath('node_modules/.stacki-test');
   fs.mkdirSync(buildDirectory, { recursive: true });
@@ -78,12 +83,12 @@ const settle = (ms = 20) => new Promise((resolve) => setTimeout(resolve, ms));
   global.Element = window.Element;
 
   require(bundle);
-  await settle(30); // the client fetches its baseline as it loads
+  await advance(30); // the client fetches its baseline as it loads
   check('the canvas takes a baseline of the server’s rendering', fetches === 1, `${fetches} fetches`);
 
   const say = async (message) => {
     window.dispatchEvent(new window.MessageEvent('message', { data: message }));
-    await settle(40);
+    await advance(40);
   };
 
   served = PAGE('two');
@@ -139,14 +144,14 @@ const settle = (ms = 20) => new Promise((resolve) => setTimeout(resolve, ms));
       data: { type: 'avb:patch-now', immediate: true },
     }),
   );
-  await settle(40);
+  await advance(40);
   check('accepted structure reuses the connected push', fetches === beforeImmediate);
   window.document.dispatchEvent(new window.CustomEvent('studio:render-html', { detail: served }));
-  await settle(40);
+  await advance(40);
   check('the complete pushed structural render reaches the DOM', window.document.getElementById('probe')?.textContent === 'probe three');
   served = PAGE('four');
   await say({ type: 'avb:patch-now' });
-  await settle(1600);
+  await advance(1600);
   check('a missed push falls back to one HTTP rendering', fetches === beforeImmediate + 1);
   check('fallback applies the current source', window.document.getElementById('probe')?.textContent === 'probe four');
   window.document.dispatchEvent(new window.CustomEvent('studio:render-push', { detail: false }));
@@ -168,6 +173,8 @@ const settle = (ms = 20) => new Promise((resolve) => setTimeout(resolve, ms));
   check('as the message the client is listening for', posted[0]?.type === 'avb:patch-now', JSON.stringify(posted));
   setCanvasFrame(undefined);
   check('and with no frame it says so rather than throwing', tellCanvas({ type: 'avb:patch-now' }) === false);
+
+  vi.useRealTimers();
 
   // --- an outside edit while the page has unsaved edits ---------------------------
   // The pending save used to win: the watcher dropped the change while the page
@@ -224,11 +231,6 @@ const settle = (ms = 20) => new Promise((resolve) => setTimeout(resolve, ms));
     }
   }
 
-  if (failures.length) {
-    console.error(`\noutside-edit: ${failures.length} failed, ${checked - failures.length} passed\n`);
-    console.error(failures.join('\n') + '\n');
-    process.exit(1);
-  }
+  assert.deepEqual(failures, []);
   console.log(`outside-edit: ${checked} passed  [an edit the app did not make]`);
-  process.exit(0);
-})();
+});

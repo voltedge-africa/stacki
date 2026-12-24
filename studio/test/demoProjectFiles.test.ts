@@ -164,7 +164,9 @@ test('a settings file the bake lacked is created, kept, and gone after Reset', a
   assert.equal(storage.texts.get('.stacki/pages.json'), pages);
 });
 
-test('a variable edit writes the stylesheet through its room and survives a reload', async () => {
+test('a variable edit writes the stylesheet through its room and survives a reload', async (context) => {
+  // The room saves on a timer, which this test runs itself.
+  context.mock.timers.enable({ apis: ['setTimeout'] });
   const storage = emptyStorage();
   const { call, rooms } = openPage(storage);
   const read = await answer(call, '/studio/api/variables');
@@ -176,7 +178,7 @@ test('a variable edit writes the stylesheet through its room and survives a relo
   assert.deepEqual(edited.body, { ok: true });
   assert.match(rooms.read('src/styles/base.css') ?? '', /--brand: #ff0000;/);
   // A style-only change is saved after the room's short classify delay, as a typed one is.
-  await new Promise((resolve) => setTimeout(resolve, ROOM_SAVE_WAIT_MS));
+  context.mock.timers.tick(ROOM_SAVE_WAIT_MS);
   assert.match(openPage(storage).rooms.read('src/styles/base.css') ?? '', /--brand: #ff0000;/, 'The edit survives a reload');
   const stale = await answer(
     call,

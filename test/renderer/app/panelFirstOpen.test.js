@@ -69,7 +69,7 @@ function mount() {
     host,
     // Synchronous: the DOM afterwards is the first committed frame.
     render: (element) => act(() => root.render(element)),
-    settle: () => act(async () => new Promise((resolve) => setTimeout(resolve, 10))),
+    settle: () => act(async () => new Promise((resolve) => setTimeout(resolve, 0))),
     unmount: () => act(() => root.unmount()),
   };
 }

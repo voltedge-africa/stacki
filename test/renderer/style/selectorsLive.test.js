@@ -104,7 +104,7 @@ const check = (what, condition, detail) => {
   // The host tells its subscribers on a microtask (see lib/host), so let it land.
   const settle = () =>
     act(async () => {
-      await new Promise((resolve) => dom.window.setTimeout(resolve, 5));
+      await new Promise((resolve) => dom.window.setTimeout(resolve, 0));
     });
   const hidden = () => document.querySelector('[data-removed]').dataset.removed;
 

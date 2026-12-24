@@ -8,7 +8,7 @@
 // tooltip and the native title. Paths are generated fixtures, covering the leading
 // `/`, `./` and `../` and names with dots, underscores and hyphens, which an RTL box
 // would reorder without the isolate.
-import { test } from 'vite-plus/test';
+import { test, vi, afterEach, beforeEach } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -55,7 +55,9 @@ const { createRoot } = require('react-dom/client');
 const { Select } = require(bundle);
 
 const REST_MS = 500;
-const pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+// The tip's rest is a timer the test drives, so no case waits on the clock.
+beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }));
+afterEach(() => vi.useRealTimers());
 // Built from segments: these are generated fixtures, not repo paths the gate should resolve.
 const join = (...segments) => segments.join('/');
 const PATHS = [
@@ -96,7 +98,7 @@ async function mount(label, widths) {
 
 const tip = () => document.querySelector('[role="tooltip"]') ?? undefined;
 const hover = (element) => act(async () => element.dispatchEvent(new window.MouseEvent('mouseover', { bubbles: true })));
-const rest = () => act(() => pause(REST_MS + 50));
+const rest = () => act(() => vi.advanceTimersByTimeAsync(REST_MS + 50));
 
 test('every path keeps its characters in order inside an LTR isolate', async () => {
   for (const label of PATHS) {

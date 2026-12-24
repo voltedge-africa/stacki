@@ -25,6 +25,28 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { ROOT, repoPath, stubSources } = require('../../helpers/sources.js');
+const { waitFor } = require('../../helpers/waitFor.js');
+
+// The fields run their debounces and popup exits on one-shot window timers. Tracking
+// them lets a test wait until none is pending instead of guessing how long they take.
+function trackTimers(win) {
+  const pending = new Set();
+  const set = win.setTimeout.bind(win);
+  const clear = win.clearTimeout.bind(win);
+  win.setTimeout = (callback, ms, ...args) => {
+    const id = set(() => {
+      pending.delete(id);
+      callback(...args);
+    }, ms);
+    pending.add(id);
+    return id;
+  };
+  win.clearTimeout = (id) => {
+    pending.delete(id);
+    clear(id);
+  };
+  return pending;
+}
 
 // The most frames or settles one wait may run: a preview that never arrives fails, not hangs.
 const SETTLE_TICKS_MAX = 20;
@@ -89,6 +111,7 @@ export { getHost, setHost } from './src/features/style/model/host';`,
     IS_REACT_ACT_ENVIRONMENT: true,
   });
   Object.defineProperty(global, 'navigator', { value: dom.window.navigator, configurable: true });
+  const pendingTimers = trackTimers(dom.window);
   global.requestAnimationFrame = (callback) => setTimeout(callback, 0);
   global.cancelAnimationFrame = clearTimeout;
   dom.window.requestAnimationFrame = global.requestAnimationFrame;
@@ -106,7 +129,18 @@ export { getHost, setHost } from './src/features/style/model/host';`,
   const { createRoot } = require('react-dom/client');
   const { act } = React;
   const { VariableConnect, LiveInput, SharedLiveInput, WeightField, FontFamilyField, PreviewPropContext, getHost, setHost } = require(bundlePath);
-  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 30)));
+  // One task boundary, then on until no one-shot window timer is pending: a debounced write
+  // would have landed by the time the checks read the write log.
+  const boundary = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+  const settle = () =>
+    waitFor({
+      what: 'the window timers to run',
+      read: async () => {
+        await boundary();
+        return pendingTimers.size;
+      },
+      until: (count) => count === 0,
+    });
   const mouse = (type, init = {}) => new dom.window.MouseEvent(type, { bubbles: true, cancelable: true, ...init });
   const keydown = (target, key, init = {}) => target.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init }));
   setHost({ ...getHost(), selectedId: 'node-1' });

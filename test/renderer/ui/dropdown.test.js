@@ -29,7 +29,9 @@ const check = (what, condition, detail) => {
     failures.push(`  ${what}${detail ? `\n    ${detail}` : ''}`);
   }
 };
-const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
+// Two animation frames: a hover preview runs on the next frame, so whatever the
+// event before this scheduled has run by the time it resolves.
+const settle = () => new Promise((resolve) => global.window.requestAnimationFrame(() => global.window.requestAnimationFrame(resolve)));
 
 (async () => {
   const esbuild = require('esbuild');
@@ -104,7 +106,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
           },
         }),
       );
-      await settle(20);
+      await settle();
     });
 
   await render(ids);
@@ -114,7 +116,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
 
   await act(async () => {
     find('.dd-trigger').click();
-    await settle(20);
+    await settle();
   });
   check('the popup opens', !!find('.dd-popup'));
   check('purple carries into the list', !!find('.dd-popup.collection'));
@@ -128,7 +130,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
     const setter = Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value').set;
     setter.call(input, 'spring');
     input.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
-    await settle(20);
+    await settle();
   });
   check('the filter narrows the list', all('.dd-option').length === 3, `${all('.dd-option').length} shown`);
   check(
@@ -140,7 +142,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
   // unfiltered one would have.
   await act(async () => {
     find('.dd-search').dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-    await settle(20);
+    await settle();
   });
   check('Enter picks from the filtered list', picked === 2, `picked index ${picked}`);
   check('and the popup closes', !find('.dd-popup'));
@@ -150,7 +152,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
   await render(ids.slice(0, 3));
   await act(async () => {
     find('.dd-trigger').click();
-    await settle(20);
+    await settle();
   });
   check('a short list has one too', !!find('.dd-search'));
   check('and still has its glyphs', all('.dd-option .dd-icon svg').length === 3);
@@ -182,11 +184,11 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
   }
   await act(async () => {
     reactRoot.render(React.createElement(ControlledPicker));
-    await settle(20);
+    await settle();
   });
   await act(async () => {
     find('.dd-trigger').click();
-    await settle(20);
+    await settle();
   });
   await act(async () => {
     await settle();
@@ -194,7 +196,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
   check('a large collection opens without a render loop, and grows to every row', all('.dd-option').length === 296);
   await act(async () => {
     all('.dd-option')[295].click();
-    await settle(20);
+    await settle();
   });
   check('a large controlled picker switches entries', find('.dd-label')?.textContent === 'sermon-295');
   check('and closes after switching', !find('.dd-popup'));
@@ -249,12 +251,12 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
             onChange: (value) => applied.push(value),
           }),
         );
-        await settle(20);
+        await settle();
       });
     await show('main');
     await act(async () => {
       find('.dd-trigger').click();
-      await settle(20);
+      await settle();
     });
     const option = (label) => all('.dd-option').find((option) => option.textContent.trim() === label);
     // React synthesises mouseenter from a bubbling mouseover, so that is what
@@ -267,7 +269,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
             relatedTarget: dom.window.document.body,
           }),
         );
-        await settle(70);
+        await settle();
       });
 
     await hover('play');
@@ -275,7 +277,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
 
     await act(async () => {
       option('play')?.click();
-      await settle(20);
+      await settle();
     });
     check('and picking the option you hovered does not ask for it again', applied.join() === 'play', applied.join());
     check('the popup closes on the pick', !find('.dd-popup'), 'still open');
@@ -284,11 +286,11 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
     // option — still has to be applied.
     await act(async () => {
       find('.dd-trigger').click();
-      await settle(20);
+      await settle();
     });
     await act(async () => {
       option('pause')?.click();
-      await settle(20);
+      await settle();
     });
     check('a pick nobody hovered is applied', applied.join() === 'play,pause', applied.join());
 
@@ -297,7 +299,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
     await show('main');
     await act(async () => {
       find('.dd-trigger').click();
-      await settle(20);
+      await settle();
     });
     await act(async () => {
       const row = option('play');
@@ -310,7 +312,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
       const down = new dom.window.MouseEvent('pointerdown', { bubbles: true, button: 0 });
       Object.defineProperty(down, 'pointerType', { value: 'mouse' });
       row.dispatchEvent(down);
-      await settle(150);
+      await settle();
     });
     check('a quick press commits the option', applied.join() === 'play,pause,play');
     check('and the quick press closes the popup', !find('.dd-popup'));
@@ -318,7 +320,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
     await show('main');
     await act(async () => {
       find('.dd-trigger').click();
-      await settle(20);
+      await settle();
     });
     await act(async () => {
       for (const label of ['play', 'pause']) {
@@ -329,12 +331,12 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
           }),
         );
       }
-      await settle(70);
+      await settle();
     });
     check('moving across options previews only the latest one within a frame', applied.join() === 'play,pause,play,pause', applied.join());
     await act(async () => {
       body.dispatchEvent(new dom.window.MouseEvent('mousedown', { bubbles: true }));
-      await settle(20);
+      await settle();
     });
 
     // The canvas is an iframe, so clicking it blurs the parent window without
@@ -354,11 +356,11 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
     }
     await act(async () => {
       root2.render(React.createElement(ControlledDropdown));
-      await settle(20);
+      await settle();
     });
     await act(async () => {
       find('.dd-trigger').click();
-      await settle(20);
+      await settle();
     });
     await hover('play');
     check('hover temporarily shows the preview', find('.dd-label')?.textContent === 'play');
@@ -368,7 +370,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
       document.body.append(canvas);
       canvas.focus();
       dom.window.dispatchEvent(new dom.window.Event('blur'));
-      await settle(20);
+      await settle();
     });
     check('canvas focus closes the popup', !find('.dd-popup'));
     check('canvas focus restores the committed option', find('.dd-label')?.textContent === 'main');
@@ -376,12 +378,12 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
 
     await act(async () => {
       find('.dd-trigger').click();
-      await settle(20);
+      await settle();
     });
     await hover('pause');
     await act(async () => {
       body.dispatchEvent(new dom.window.MouseEvent('mousedown', { bubbles: true }));
-      await settle(20);
+      await settle();
     });
     check('outside click restores the committed option', find('.dd-label')?.textContent === 'main');
     check('outside click reverts once', previewChanges.join() === 'play,main,pause,main');
@@ -407,15 +409,15 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
     const key = (name) =>
       act(async () => {
         find('.dd-trigger').dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: name, bubbles: true }));
-        await settle(20);
+        await settle();
       });
     await act(async () => {
       root3.render(React.createElement(FormDropdown));
-      await settle(20);
+      await settle();
     });
     await act(async () => {
       find('.dd-trigger').click();
-      await settle(20);
+      await settle();
     });
     await hover('pause');
     check('without a preview, a hover highlights the row', option('pause')?.classList.contains('highlight') === true);
@@ -454,11 +456,11 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
           onChange: (next) => committed.push(next),
         }),
       );
-      await settle(20);
+      await settle();
     });
     await act(async () => {
       find('.dd-trigger').click();
-      await settle(20);
+      await settle();
     });
     await hover('pause');
     check('a preview handler is called on hover', previews.join() === 'pause', previews.join());

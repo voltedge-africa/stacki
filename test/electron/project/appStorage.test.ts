@@ -31,6 +31,7 @@ import type { AppStorageChange } from '#dist/shared/properties/appStorage.js';
 import { APP_METHODS, APP_RPC_LIMITS, optionalUndoLabel, parseAppPerson } from '#dist/shared/properties/appsRpc.js';
 import { createAppStorageStore, forgetAppStorage, localAppStorageDirectory } from '#dist/electron/project/appStorageStore.js';
 import { appPerson, appPersonId, normalizeRemote } from '#dist/electron/project/appPerson.js';
+import { waitFor } from '../../helpers/waitFor.js';
 
 function project(): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-app-storage-'));
@@ -159,10 +160,10 @@ test('the watcher hears an outside change with no writer, and not the store’s 
   const changes: AppStorageChange[] = [];
   const store = createAppStorageStore({ projectRoot: root, notify: (change) => changes.push(change) });
   const stop = store.watch();
+  const heard = (count: number) => waitFor({ what: `${count} storage changes`, read: () => changes.length, until: (length) => length >= count });
   try {
     store.set('pins', { scope: 'project' }, 'a', '1', 'w1');
-    await settle();
-    assert.deepEqual(changes, [{ appId: 'pins', scope: 'project', keys: ['a'], writer: 'w1' }], 'the own write is noticed once, by the write');
+    assert.deepEqual(changes, [{ appId: 'pins', scope: 'project', keys: ['a'], writer: 'w1' }], 'the own write is noticed by the write');
     // A pull: another file arrives whole.
     const file = path.join(root, '.stacki', 'app-data', 'pins.json');
     fs.writeFileSync(
@@ -174,10 +175,12 @@ test('the watcher hears an outside change with no writer, and not the store’s 
         ]),
       ),
     );
-    await settle();
+    await heard(2);
+    // Two changes and no more: the watcher did not report the own write a second time.
+    assert.equal(changes.length, 2);
     assert.deepEqual(changes.at(-1), { appId: 'pins', scope: 'project', keys: ['b'], writer: undefined });
     fs.rmSync(file);
-    await settle();
+    await heard(3);
     assert.deepEqual(changes.at(-1), { appId: 'pins', scope: 'project', keys: ['a', 'b'], writer: undefined }, 'a removed file removes its keys');
   } finally {
     stop();
@@ -219,8 +222,3 @@ test('the person: a stable id per person and project, and hiding leaves the id a
   assert.throws(() => parseAppPerson({ id: 'short' }), /32 hex characters/);
   assert.throws(() => parseAppPerson({ id: 'a'.repeat(32), github: 'not a login' }), /GitHub login/);
 });
-
-// The watcher waits out a burst before it reads; give it that and the file system's own delay.
-function settle(): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, 400));
-}

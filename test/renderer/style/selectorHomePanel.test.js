@@ -12,9 +12,31 @@ const path = require('path');
 import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
+const { waitFor, waitForSteady } = require('../../helpers/waitFor.js');
+
+// The panel's debounces and follow-ups run on one-shot window timers. Tracking them lets a test
+// wait until none is pending. A second or more is a deadline or a lingering notice, not tracked.
+const pendingTimers = new Set();
+function trackTimers(win) {
+  const set = win.setTimeout.bind(win);
+  const clear = win.clearTimeout.bind(win);
+  win.setTimeout = (callback, ms, ...args) => {
+    const id = set(() => {
+      pendingTimers.delete(id);
+      callback(...args);
+    }, ms);
+    if ((ms ?? 0) < 1000) {
+      pendingTimers.add(id);
+    }
+    return id;
+  };
+  win.clearTimeout = (id) => {
+    pendingTimers.delete(id);
+    clear(id);
+  };
+}
 
 const PAGE = '/p/src/pages/index.astro';
-const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 const SIZE = 240;
 let environment;
@@ -73,6 +95,7 @@ async function panelEnvironment() {
   // eslint-disable-next-line stacki/no-null -- Stubs the platform getContext, which answers null.
   dom.window.HTMLCanvasElement.prototype.getContext = () => null;
   dom.window.Element.prototype.getBoundingClientRect = () => ({ x: 0, y: 0, top: 0, left: 0, right: SIZE, bottom: SIZE, width: SIZE, height: SIZE });
+  trackTimers(dom.window);
   const React = require('react');
   const { createRoot } = require('react-dom/client');
   environment = { dom, React, createRoot, ...require(bundlePath) };
@@ -125,14 +148,22 @@ async function mountPanel({ nodes, files, disk }) {
   document.body.appendChild(container);
   const root = createRoot(container);
   root.render(React.createElement(EmbedEditor));
-  await wait(900);
+  // Quiet: no short timer pending, and the panel has drawn its target and stopped changing.
+  const quiet = () =>
+    waitForSteady({
+      what: 'the panel to go quiet',
+      read: () => ({ pending: pendingTimers.size, html: container.innerHTML }),
+      until: (state) => state.pending === 0 && state.html.includes('embed-editor_source-link'),
+    });
+  await quiet();
   return {
     container,
     writes,
+    quiet,
     target: () => container.querySelector('.embed-editor_source-link')?.textContent ?? '',
     select: async (id, renderedClasses) => {
       setHost({ ...host, selectedId: id, renderedClasses });
-      await wait(900);
+      await quiet();
     },
     unmount: () => {
       root.unmount();
@@ -155,15 +186,18 @@ test('the target follows the canvas selection, and an unrelated selection keeps 
 async function addSelector(panel, text) {
   const { dom } = await panelEnvironment();
   panel.container.querySelector('.embed-editor_selector-well')?.dispatchEvent(new dom.window.MouseEvent('mousedown', { bubbles: true, cancelable: true }));
-  await wait(60);
-  const input = panel.container.querySelector('input.embed-editor_selector-add');
+  const input = await waitFor({
+    what: 'the selector field',
+    read: () => panel.container.querySelector('input.embed-editor_selector-add'),
+    until: (element) => element !== null,
+  });
   assert.ok(input, 'the selector field is drawn');
   input.focus();
   Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value').set.call(input, text);
   input.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
-  await wait(60);
+  await panel.quiet();
   input.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-  await wait(900);
+  await panel.quiet();
 }
 
 test('a selector that names the whole element follows the file holding the rule for its class', async (context) => {
@@ -185,11 +219,14 @@ test('a selector that names the whole element follows the file holding the rule 
 // The person's own pick, made in the source menu like any click.
 async function chooseSource(panel, name) {
   panel.container.querySelector('.embed-editor_source-link .u-select-link, .embed-editor_source-link button')?.click();
-  await wait(60);
-  const option = [...document.querySelectorAll('[role="option"]')].find((candidate) => candidate.textContent.includes(name));
+  const option = await waitFor({
+    what: `the menu to list ${name}`,
+    read: () => [...document.querySelectorAll('[role="option"]')].find((candidate) => candidate.textContent.includes(name)),
+    until: (element) => element !== undefined,
+  });
   assert.ok(option, `the menu lists ${name}`);
   option.click();
-  await wait(300);
+  await panel.quiet();
 }
 
 test('a manual pick holds while the selection stays, and a new selector goes back to the file that defines it', async (context) => {
@@ -198,7 +235,7 @@ test('a manual pick holds while the selection stays, and a new selector goes bac
   assert.match(panel.target(), /base\.css/);
   await chooseSource(panel, 'animation.css');
   assert.match(panel.target(), /animation\.css/, 'the pick is taken');
-  await wait(900);
+  await panel.quiet();
   assert.match(panel.target(), /animation\.css/, 'and held, not undone by the scan settling');
   await addSelector(panel, 'div.home-hero_height[data-home-hero-height]');
   assert.match(panel.target(), /base\.css/, `a new selector follows its file again: ${panel.target()}`);

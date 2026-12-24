@@ -2,7 +2,7 @@
 // many edits, saves, file events and window returns arrive while a check is under way.
 // Method: drive the Desktop hook with deferred IPC, save transitions and filesystem events, and record
 // every rendered frame, so a flash that lasts one render still fails the test.
-import { test } from 'vite-plus/test';
+import { test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -13,6 +13,8 @@ const React = require('react');
 const { act } = React;
 
 function fixture(context) {
+  // The hook's quiet and confirmation delays run on fake timers the test advances.
+  vi.useFakeTimers();
   const output = repoPath('node_modules/.stacki-test/publish-availability.cjs');
   fs.mkdirSync(path.dirname(output), { recursive: true });
   buildSync({
@@ -56,13 +58,17 @@ function fixture(context) {
   context.onTestFinished(async () => {
     await act(async () => root.unmount());
     dom.window.close();
+    vi.useRealTimers();
   });
   return {
     requests,
     frames,
     read: () => latest,
     change: (...files) => act(async () => changed({ files: files.length === 0 ? ['/project/src/page.astro'] : files })),
-    settle: (milliseconds) => act(async () => new Promise((resolve) => setTimeout(resolve, milliseconds))),
+    settle: (milliseconds) =>
+      act(async () => {
+        await vi.advanceTimersByTimeAsync(milliseconds);
+      }),
     show: (saveState, repository, settingsRevision) => act(async () => root.render(React.createElement(Harness, { saveState, repository, settingsRevision }))),
   };
 }

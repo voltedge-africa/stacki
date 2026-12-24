@@ -1,6 +1,6 @@
 // What moving the pointer costs the canvas.
 //
-//   node test/electron/preload/hoverCost.test.js
+//   node node_modules/vite-plus/bin/vp test run test/electron/preload/hoverCost.test.js
 //
 // The canvas answers two different questions for the app.
 //
@@ -21,10 +21,13 @@
 // moved, or the app narrowed its interest to one component instance. What they
 // are not given for is the pointer.
 
+import { test, vi } from 'vite-plus/test';
 const fs = require('fs');
 const path = require('path');
 const Module = require('module');
 const { repoPath } = require('../../helpers/sources.js');
+
+const assert = require('node:assert/strict');
 
 const failures = [];
 let checked = 0;
@@ -34,9 +37,11 @@ const check = (what, condition, detail) => {
     failures.push(`  ${what}${detail ? `\n    ${detail}` : ''}`);
   }
 };
-const settle = (ms = 120) => new Promise((resolve) => setTimeout(resolve, ms));
+// The frame's timers run on a clock the test turns, so nothing here waits on the machine's.
+const advance = (ms = 120) => vi.advanceTimersByTimeAsync(ms);
 
-(async () => {
+test('the pointer does not pay for the page', async () => {
+  vi.useFakeTimers();
   const { JSDOM } = require('jsdom');
   const marked = (nodePath, html) => `<!--avb-s:${nodePath}-->${html}<!--avb-e:${nodePath}-->`;
   const dom = new JSDOM(
@@ -98,7 +103,7 @@ const settle = (ms = 120) => new Promise((resolve) => setTimeout(resolve, ms));
   process.isMainFrame = false;
   require(repoPath('dist/electron/preload/preload.js'));
   Module.prototype.require = realRequire;
-  await settle(60);
+  await advance(60);
 
   const post = (data) => {
     const event = new window.MessageEvent('message', { data });
@@ -109,7 +114,7 @@ const settle = (ms = 120) => new Promise((resolve) => setTimeout(resolve, ms));
   const pageAnswers = () => count('avb:rendered-nodes') + count('avb:node-classes');
   const track = async (paths, extra = {}) => {
     post({ type: 'avb:track', paths, scope: '', focus: '', focusOcc: 0, ...extra });
-    await settle(120);
+    await advance(120);
   };
 
   // --- the first question is answered in full ---------------------------------
@@ -134,7 +139,7 @@ const settle = (ms = 120) => new Promise((resolve) => setTimeout(resolve, ms));
   const beforeEdit = pageAnswers();
   // A marked node's classes — which is what the navigator labels rows with.
   window.document.querySelector('[data-box="rest"]').classList.add('is-new');
-  await settle(400); // the mutation observer's own settle, then the rAF
+  await advance(400); // the mutation observer's own settle, then the rAF
 
   check('a change to the page asks again', pageAnswers() > beforeEdit, 'an edit leaves the navigator describing the page as it was');
 
@@ -152,7 +157,7 @@ const settle = (ms = 120) => new Promise((resolve) => setTimeout(resolve, ms));
   const beforeScroll = pageAnswers();
   const rectsBeforeScroll = count('avb:rects');
   window.dispatchEvent(new window.Event('scroll'));
-  await settle(60);
+  await advance(60);
   check('scrolling re-measures the boxes', count('avb:rects') > rectsBeforeScroll, 'the outline would stay behind');
   check('and nothing else', pageAnswers() === beforeScroll, `${pageAnswers() - beforeScroll} page answers for a scroll`);
 
@@ -181,7 +186,7 @@ const settle = (ms = 120) => new Promise((resolve) => setTimeout(resolve, ms));
 
   const forScroll = await asksOf(async () => {
     window.dispatchEvent(new window.Event('scroll'));
-    await settle(60);
+    await advance(60);
   });
   // What re-measuring costs on its own: the app asking for the same node's
   // boxes again, which is exactly what a scroll has to do.
@@ -190,7 +195,7 @@ const settle = (ms = 120) => new Promise((resolve) => setTimeout(resolve, ms));
   });
   const forEdit = await asksOf(async () => {
     window.document.querySelector('[data-box="hero"]').classList.add('is-touched');
-    await settle(200);
+    await advance(200);
   });
   check(
     'a scroll costs what re-measuring costs, and nothing more',
@@ -209,27 +214,27 @@ const settle = (ms = 120) => new Promise((resolve) => setTimeout(resolve, ms));
   // panel asked about. They are told apart by what they touched.
   // What a quiet moment costs: the canvas looks for motion on its own clock,
   // and a window this long can hold one look.
-  const forIdle = await asksOf(() => settle(200));
+  const forIdle = await asksOf(() => advance(200));
   const forProbe = await asksOf(async () => {
     post({ type: 'avb:query', id: 7, compute: ['rgb(1, 2, 3)'] });
-    await settle(200);
+    await advance(200);
   });
   check('computing a color for the style panel walks nothing', forProbe <= forIdle, `${forProbe} document queries after a probe`);
   const forViewport = await asksOf(async () => {
     post({ type: 'avb:set-vh', px: 812 });
-    await settle(200);
+    await advance(200);
   });
   check('freezing the viewport height walks nothing', forViewport <= forIdle, `${forViewport} document queries after set-vh`);
   const opened = window.document.querySelector('[data-box="copy"]');
   const forOwnClass = await asksOf(async () => {
     opened.classList.add('stacki-opened');
-    await settle(200);
+    await advance(200);
   });
   check('a class of the canvas’s own walks nothing', forOwnClass <= forIdle, `${forOwnClass} document queries after stacki-opened`);
   const forMixedClass = await asksOf(async () => {
     opened.classList.remove('stacki-opened');
     opened.classList.add('is-mixed');
-    await settle(200);
+    await advance(200);
   });
   check(
     'but the page’s class in the same batch is a change to the page',
@@ -243,17 +248,12 @@ const settle = (ms = 120) => new Promise((resolve) => setTimeout(resolve, ms));
   sent.length = 0;
   const forRestyle = await asksOf(async () => {
     window.document.querySelector('[data-box="rest"]').style.display = 'none';
-    await settle(200);
+    await advance(200);
   });
   const states = sent.filter((message) => message.type === 'avb:node-states').pop();
   check('a restyle reports a node it hid', (states?.hidden ?? []).includes('1'), JSON.stringify(states));
   check('and costs less than a change to the page', forRestyle < forEdit, `${forRestyle} for a restyle against ${forEdit} for an edit`);
 
-  if (failures.length) {
-    console.error(`\nhover-cost: ${failures.length} failed, ${checked - failures.length} passed\n`);
-    console.error(failures.join('\n') + '\n');
-    process.exit(1);
-  }
+  assert.deepEqual(failures, []);
   console.log(`hover-cost: ${checked} passed  [the pointer does not pay for the page]`);
-  process.exit(0);
-})();
+});

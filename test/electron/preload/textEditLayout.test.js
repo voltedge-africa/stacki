@@ -108,8 +108,14 @@ const STYLE = `<style>
        await waitFor({ what: 'the page loaded', read: () => run('document.getElementById("canvas").contentDocument.querySelectorAll("h1").length'), until: (count) => count === 1 });
        await post({ type: 'avb:track', paths: ['0', '1', '2', '3', '3.0', '4', '4.0'], scope: '', focus: '', focusOcc: 0 });
        await post(JSON.parse(fs.readFileSync(${JSON.stringify(catalogFile)}, 'utf8')));
-       await new Promise((resolve) => setTimeout(resolve, 600));
+       // Messages are delivered in order: once the frame hears this ping, it has handled the track and the catalog.
+       await run('new Promise((resolve) => { const f = ' + frame + '; f.addEventListener("message", (event) => { if (event.data && event.data.type === "test:ping") resolve(true); }); f.postMessage({ type: "test:ping" }, "*"); })');
+       // The frame reads its source stamps and measures the tracked paths in later tasks; a double click before them finds no text.
+       await waitFor({ what: 'the frame announced its rendering and measured the paths', read: () => run('window.posts.map((m) => m.type)'), until: (types) => types.includes('avb:render') && types.includes('avb:rects') });
        const read = (selector) => run('(() => { const d = ' + frame + '.document; const e = d.querySelector(' + JSON.stringify(selector) + '); const r = e.getBoundingClientRect(); const p = e.parentElement.getBoundingClientRect(); return { top: r.top, left: r.left, width: r.width, height: r.height, parentHeight: p.height, html: e.innerHTML.length }; })()');
+       // A new window drops presses until it has drawn its page: press on empty space until the frame hears one.
+       await run(frame + '.addEventListener("mousedown", () => { parent.__heardPress = true; }, true)');
+       await waitFor({ what: 'the frame takes a press', read: () => { for (const type of ['mouseDown', 'mouseUp']) { win.webContents.sendInputEvent({ type, x: 5, y: 5, button: 'left', clickCount: 1 }); } return run('window.__heardPress === true'); }, until: (heard) => heard });
        const out = {};
        for (const selector of ['h2', 'h1', 'p', 'button', 'span']) {
          // A hidden window is clamped to the runner's screen, which on CI is shorter than the 1150 px asked for, so an element low on
@@ -131,13 +137,12 @@ const STYLE = `<style>
          const during = await read(selector);
          win.webContents.focus();
          await win.webContents.insertText('.');
-         await new Promise((resolve) => setTimeout(resolve, 200));
+         await waitFor({ what: 'the typed character in ' + selector, read: () => run(frame + '.document.querySelector(' + JSON.stringify(selector) + ').textContent'), until: (text) => text.includes('.') }).catch(() => undefined);
          const typing = await read(selector);
          const tail = await run('(() => { const e = ' + frame + '.document.querySelector(' + JSON.stringify(selector) + '); return { last: e.lastChild && e.lastChild.nodeName, children: e.childNodes.length, style: e.getAttribute("style"), whiteSpace: getComputedStyle(e).whiteSpace }; })()');
          await post({ type: 'avb:text-close', session: 'one', action: 'cancel' });
          // The next selector's double click must not land while this editor is still closing.
          await waitFor({ what: 'the editor closed on ' + selector, read: () => run(editorOpen), until: (open) => open === false }).catch(() => undefined);
-         await new Promise((resolve) => setTimeout(resolve, 400));
          const after = await read(selector);
          out[selector] = { before, during, typing, after, editing, tail, posts: await run('JSON.stringify(window.posts.filter((m) => /^avb:text/.test(m.type)).map((m) => m.type + (m.reason ? ":" + m.reason : "")))') };
        }

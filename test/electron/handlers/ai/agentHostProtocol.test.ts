@@ -29,6 +29,7 @@ import { parseAiEventsPush } from '#dist/shared/ipc/aiChat.js';
 import { applyRemember, NO_REMEMBERED_SETTINGS, serializeRememberedSettings } from '#dist/shared/properties/ai/rememberedSettings.js';
 import { toChatId, type ChatEvent, type ChatId } from '#dist/shared/properties/ai/chatModel.js';
 import type { AgentId } from '#dist/shared/properties/ai/agentIds.js';
+import { waitFor } from '../../../helpers/waitFor.js';
 
 const FAKE_ADAPTER = path.resolve('test/fixtures/ai/fakeAdapter.mts');
 
@@ -99,13 +100,7 @@ function created<T>(value: T | undefined): T {
 }
 
 async function until(label: string, condition: () => boolean): Promise<void> {
-  for (let attempt = 0; attempt < 200; attempt++) {
-    if (condition()) {
-      return;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 25));
-  }
-  assert.fail(`timed out waiting for ${label}`);
+  await waitFor({ what: label, read: condition, until: (holds) => holds, pollIntervalMs: 25 });
 }
 
 async function runTurn(setup: ReturnType<typeof fakeHost>, chat: ChatId, text: string): Promise<void> {

@@ -20,7 +20,8 @@ const check = (what, condition, detail) => {
     failures.push(`  ${what}${detail ? `\n    ${detail}` : ''}`);
   }
 };
-const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
+// The next task: the panels draw and answer without timers of their own.
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 (async () => {
   const esbuild = require('esbuild');
@@ -128,7 +129,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
         hasClipboard: false,
       }),
     );
-    await settle(20);
+    await settle();
   });
   const row = (id) => container.querySelector(`.structure-node[data-node-id="${id}"]`);
 
@@ -176,13 +177,13 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
         hasClipboard: false,
       }),
     );
-    await settle(20);
+    await settle();
   });
   await act(async () => {
     row('plain')
       .querySelector('.label')
       .dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-    await settle(5);
+    await settle();
   });
   check('clicking the label in the Navigator selects the row', selected.includes('plain'), selected.join(','));
 
@@ -198,7 +199,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
           onSetText: (next) => committed.push(next),
         }),
       );
-      await settle(20);
+      await settle();
     });
   };
   await renderPanel('{aiCallout1.cta.label}');
@@ -210,7 +211,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
 
   await act(async () => {
     toggle().dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-    await settle(10);
+    await settle();
   });
   check(
     'the {} toggle switches to raw code',
@@ -218,13 +219,13 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
   );
   await act(async () => {
     toggle().dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-    await settle(10);
+    await settle();
   });
   check('and back to the chip', container.querySelector('.text-connection .expr-chip') !== null);
 
   await act(async () => {
     panelChip().dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-    await settle(30);
+    await settle();
   });
   check('clicking the chip opens the data picker', container.querySelector('.bind-menu') !== null || dom.window.document.querySelector('.bind-menu') !== null);
 

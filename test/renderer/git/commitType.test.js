@@ -233,7 +233,7 @@ test('the Git panel commits as typed by default, and with the picked type once c
       });
     const key = (name) => act(async () => document.activeElement.dispatchEvent(new window.KeyboardEvent('keydown', { key: name, bubbles: true })));
     await act(async () => query('[aria-label="Commit type"]').click());
-    await act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
     assertSameElement(document.activeElement, query('.dd-search'), 'the search box takes focus when the menu opens');
     await search('bug');
     assert.deepEqual(labels(), ['No type', 'fix']);
@@ -252,7 +252,7 @@ test('the Git panel commits as typed by default, and with the picked type once c
     assert.equal(query('[aria-label="Commit type"]').textContent, 'No type');
     // Arrows move through the filtered rows and Enter picks.
     await act(async () => query('[aria-label="Commit type"]').click());
-    await act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
     await search('bug');
     await key('ArrowDown');
     await key('ArrowDown');

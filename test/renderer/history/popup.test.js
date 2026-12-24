@@ -1,6 +1,7 @@
 // Goal: all popup surfaces retain content through exit and dismiss only the active layer.
 // Methodology: mount the shared component in jsdom, emulate native dialog focus, and
 // exercise gestures, nested layers, keyboard dismissal, reduced motion and interrupted exits.
+// Every step after a motion waits on the DOM or the close callback, never on the motion's length.
 const assert = require('node:assert/strict');
 const { assertSameElement } = require('../../helpers/domIdentity.js');
 import { test } from 'vite-plus/test';
@@ -63,19 +64,20 @@ test('shared popup motion, dismissal and nested focus', async () => {
         ),
       ),
     );
-  const tick = (ms) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
   // The opening motion ends on a timer; a loaded Windows runner ran it past a fixed 50 ms (Check on
   // 9e0c1a7b read 'opening'). Wait for the phase itself, bounded (test/helpers/waitFor.js).
   // Each poll flushes React inside act, then reads; the wait itself stays outside act, which would hold the update.
-  const phaseReaches = (read, phase) =>
+  const reaches = (what, read, until) =>
     waitFor({
-      what: `the popup phase ${phase}`,
+      what,
       read: async () => {
         await act(async () => {});
         return read();
       },
-      until: (seen) => seen === phase,
+      until,
     });
+  const phaseReaches = (read, phase) => reaches(`the popup phase ${phase}`, read, (seen) => seen === phase);
+  const dialogGone = () => reaches('the dialog closed', () => document.querySelector('dialog') === null, Boolean);
   const gesture = (start, end) =>
     act(async () => {
       start.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true }));
@@ -97,17 +99,22 @@ test('shared popup motion, dismissal and nested focus', async () => {
     await gesture(document.body, document.body);
     assert.equal(document.querySelector('.popup-surface').dataset.popupPhase, 'closing');
     assert.equal(events.length, 0, 'Caller must stay mounted during the exit');
-    await tick(180);
+    await reaches(
+      'the caller told of the dismissal',
+      () => events.length,
+      (count) => count > 0,
+    );
+    await dialogGone();
     assert.deepEqual(events, ['parent']);
     assert.equal(document.querySelector('dialog') === null, true);
     assertSameElement(document.activeElement, trigger);
 
     await render({ open: false });
     await render({ open: true });
-    await tick(50);
     await render({ open: false });
     await render({ open: true });
-    await tick(180);
+    // The opening timer starts after the cancelled exit's would have and lasts as long, so a surviving exit fires first.
+    await phaseReaches(() => document.querySelector('.popup-surface')?.dataset.popupPhase, 'open');
     assert.ok(document.querySelector('dialog[open]'), 'Reopening cancels a pending exit');
     assert.equal(events.length, 1);
     await render({ open: true, dismissible: false });
@@ -156,9 +163,8 @@ test('shared popup motion, dismissal and nested focus', async () => {
     await render({ open: true });
     await act(async () => {
       document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-      await new Promise((resolve) => setTimeout(resolve, 60));
     });
-    await tick(180);
+    await dialogGone();
     assert.equal(document.querySelector('dialog') === null, true, 'Opening cannot cancel dismissal');
 
     // A press during a menu's exit motion belongs to the control it lands on: Escape,
@@ -188,7 +194,11 @@ test('shared popup motion, dismissal and nested focus', async () => {
     });
     assert.equal(press.defaultPrevented, false, 'The closing menu does not take the press');
     assert.equal(clicked, 1, 'The click reaches the control');
-    await tick(180);
+    await reaches(
+      'the menu told of its dismissal',
+      () => events.at(-1),
+      (last) => last === 'menu',
+    );
     assert.equal(events.at(-1), 'menu');
     await act(async () => menuRoot.unmount());
   } finally {

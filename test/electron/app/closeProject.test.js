@@ -32,7 +32,8 @@ const check = (what, condition, detail) => {
     failures.push(`  ${what}${detail ? `\n    ${detail}` : ''}`);
   }
 };
-const settle = (ms = 30) => new Promise((resolve) => setTimeout(resolve, ms));
+// The next task: every bridge stub answers at once, so what an action queued has run by then.
+const nextTask = () => new Promise((resolve) => setImmediate(resolve));
 
 (async () => {
   const esbuild = require('esbuild');
@@ -140,7 +141,7 @@ const settle = (ms = 30) => new Promise((resolve) => setTimeout(resolve, ms));
   const root = createRoot(container);
   await act(async () => {
     root.render(React.createElement(App));
-    await settle(40);
+    await nextTask();
   });
 
   const fire = async (channel, ...args) => {
@@ -150,7 +151,7 @@ const settle = (ms = 30) => new Promise((resolve) => setTimeout(resolve, ms));
     }
     await act(async () => {
       await callback(...args);
-      await settle(40);
+      await nextTask();
     });
     return true;
   };

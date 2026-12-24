@@ -15,24 +15,42 @@
 // hostState). The page holds one `<style is:global>` node; writeStyleNode changes that node on
 // the next task (the app's model reaches the panel on its next render, not in the call), and
 // records one undo step per burst. Undo and redo copy appHistory.ts useUndoRedo: tick, the round
-// trip to main (UNDO_ROUND_TRIP_MS), the restored model, tick again. The canvas bridge answers
-// from the node as it stands, after BRIDGE_MS, so a refresh is still in flight when the second
-// tick arrives; so does the project's one stylesheet, which takes READ_MS to read, as a read
-// over IPC does. Events are dispatched, never a real pointer; nothing is a real project.
+// trip to main, the restored model, tick again. The canvas bridge answers from the node as it
+// stands when asked. Its answers and the project's one stylesheet read are held from the first
+// tick until the second has been sent, so a refresh is always in flight when that arrives. Events are dispatched, never a real pointer; nothing is a real project.
 
 const fs = require('fs');
 const path = require('path');
 import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
+const { waitFor, waitForSteady } = require('../../helpers/waitFor.js');
 
-const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+// The panel's debounces and follow-ups run on one-shot window timers. Tracking them lets a test
+// wait until none is pending. A second or more is a deadline or a lingering notice, not tracked.
+const pendingTimers = new Set();
+function trackTimers(win) {
+  const set = win.setTimeout.bind(win);
+  const clear = win.clearTimeout.bind(win);
+  win.setTimeout = (callback, ms, ...args) => {
+    const id = set(() => {
+      pendingTimers.delete(id);
+      callback(...args);
+    }, ms);
+    if ((ms ?? 0) < 1000) {
+      pendingTimers.add(id);
+    }
+    return id;
+  };
+  win.clearTimeout = (id) => {
+    pendingTimers.delete(id);
+    clear(id);
+  };
+}
+
+const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0));
 const PAGE = '/p/src/pages/index.astro';
 const SIZE = 240;
-const BRIDGE_MS = 150; // The canvas answers this long after it is asked.
-const READ_MS = 150; // A stylesheet read (an IPC round trip and the disk) takes this long.
-const UNDO_ROUND_TRIP_MS = 60; // Main restores the page this long after the undo starts.
-const SETTLE_MS = 900; // Past the bridge replies and the refresh passes behind a step.
 const CSS_INITIAL = '\n  .plain {\n    color: red;\n  }\n';
 
 let environment;
@@ -91,6 +109,7 @@ async function panelEnvironment() {
   // eslint-disable-next-line stacki/no-null -- Stubs the platform getContext, which answers null.
   dom.window.HTMLCanvasElement.prototype.getContext = () => null;
   dom.window.Element.prototype.getBoundingClientRect = () => ({ x: 0, y: 0, top: 0, left: 0, right: SIZE, bottom: SIZE, width: SIZE, height: SIZE });
+  trackTimers(dom.window);
   const React = require('react');
   const { createRoot } = require('react-dom/client');
   environment = { dom, React, createRoot, ...require(bundlePath) };
@@ -112,6 +131,21 @@ async function mountPanel() {
   const { dom, React, createRoot, EmbedEditor, setHost, getHost, setCanvasFrame, receiveCanvasReply } = await panelEnvironment();
   const page = { css: CSS_INITIAL };
   const history = { past: [], future: [] };
+  // Reads, canvas answers and model publications still on their way.
+  let pending = 0;
+  // While an array, stylesheet reads and canvas answers wait here for the test to release them.
+  const bridge = { held: undefined };
+  const deliver = (answer) => {
+    if (bridge.held === undefined) {
+      pending += 1;
+      setTimeout(() => {
+        pending -= 1;
+        answer();
+      }, 0);
+    } else {
+      bridge.held.push(answer);
+    }
+  };
   const sheet = { rel: 'src/styles/site.css', name: 'site.css', path: '/p/src/styles/site.css', size: 100 };
   // The page model the panel is shown, as StylePanel publishes it: a new node list per change.
   const publish = () => setHost({ nodes: [paragraph, styleNode(page.css)] });
@@ -139,7 +173,11 @@ async function mountPanel() {
         history.past.push({ before, after: css, open: true });
       }
       history.future.length = 0;
-      setTimeout(publish, 0);
+      pending += 1;
+      setTimeout(() => {
+        pending -= 1;
+        publish();
+      }, 0);
       return true;
     },
   };
@@ -149,7 +187,7 @@ async function mountPanel() {
     listAstroStyleFiles: async () => ({ files: [] }),
     listAssets: async () => ({ entries: [] }),
     readStyleFile: async () => {
-      await wait(READ_MS);
+      await new Promise(deliver);
       return { css: '.other { color: blue; }' };
     },
     writeStyleFile: async () => ({ ok: true }),
@@ -161,17 +199,15 @@ async function mountPanel() {
       }
       const matched = Object.fromEntries((message.selectors ?? []).map((selector) => [selector, selector === '.plain' || selector === 'p']));
       // Read when the answer is sent, so a stale question gets the page as it is by then.
-      setTimeout(
-        () =>
-          receiveCanvasReply({
-            id: message.id,
-            found: true,
-            identity: { tag: 'p', classes: ['plain'], attributes: {} },
-            matched,
-            computed: {},
-            computedProps: { 'letter-spacing': declared(page.css, 'letter-spacing') || 'normal', color: declared(page.css, 'color') },
-          }),
-        BRIDGE_MS,
+      deliver(() =>
+        receiveCanvasReply({
+          id: message.id,
+          found: true,
+          identity: { tag: 'p', classes: ['plain'], attributes: {} },
+          matched,
+          computed: {},
+          computedProps: { 'letter-spacing': declared(page.css, 'letter-spacing') || 'normal', color: declared(page.css, 'color') },
+        }),
       );
     },
   });
@@ -180,7 +216,18 @@ async function mountPanel() {
   document.body.appendChild(container);
   const root = createRoot(container);
   root.render(React.createElement(EmbedEditor));
-  await wait(1200);
+  // Quiet: nothing on its way, no short timer pending, and the panel has stopped changing.
+  const quiet = () =>
+    waitForSteady({
+      what: 'the panel to go quiet',
+      read: () => ({
+        pending: pending + pendingTimers.size,
+        html: container.innerHTML,
+        values: [...container.querySelectorAll('input')].map((input) => input.value),
+      }),
+      until: (state) => state.pending === 0 && state.html.includes('u-field-label'),
+    });
+  await quiet();
 
   // The app's undo and redo of a page edit (appHistory.ts useUndoRedo): the tick as the step
   // starts, the round trip to main, the restored model, and the tick again once it has landed.
@@ -191,11 +238,16 @@ async function mountPanel() {
     assert.ok(entry, `there is a step to ${direction}`);
     entry.open = false;
     to.push(entry);
+    bridge.held = [];
     setHost({ historyTick: getHost().historyTick + 1 });
-    await wait(UNDO_ROUND_TRIP_MS);
+    // Main restores the page while the panel's refresh for this tick is still reading.
+    await waitFor({ what: 'the refresh for the first tick to be reading', read: () => bridge.held.length, until: (count) => count > 0 });
     page.css = direction === 'undo' ? entry.before : entry.after;
     setHost({ nodes: [paragraph, styleNode(page.css)], historyTick: getHost().historyTick + 1 });
-    await wait(SETTLE_MS);
+    const held = bridge.held;
+    bridge.held = undefined;
+    held.forEach(deliver);
+    await quiet();
   };
   const rowOf = (name) => {
     const label = [...container.querySelectorAll('.u-field-label')].find((candidate) => candidate.textContent.trim() === name);
@@ -214,16 +266,16 @@ async function mountPanel() {
     input.focus();
     Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value').set.call(input, text);
     input.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
-    await wait(40);
+    await nextTask();
     input.blur();
-    await wait(SETTLE_MS);
+    await quiet();
     // The burst is over: the next edit is a step of its own.
     const last = history.past[history.past.length - 1];
     if (last !== undefined) {
       last.open = false;
     }
   };
-  return { page, history, shown, type, undo: () => step('undo'), redo: () => step('redo'), unmount: () => (root.unmount(), container.remove()) };
+  return { page, history, shown, type, undo: () => step('undo'), redo: () => step('redo'), quiet, unmount: () => (root.unmount(), container.remove()) };
 }
 
 test('undo and redo of a page style block edit show the step the page is on, every time', async (context) => {
@@ -254,7 +306,7 @@ test('a page model replaced with no history step (a reload, a code edit) shows a
   panel.page.css = '\n  .plain {\n    color: red;\n    letter-spacing: 0.2em;\n  }\n';
   const tick = getHost().historyTick;
   setHost({ nodes: [paragraph, styleNode(panel.page.css)] });
-  await wait(SETTLE_MS);
+  await panel.quiet();
   assert.equal(getHost().historyTick, tick, 'no history step was taken');
   assert.deepEqual(panel.shown('Letter spacing'), { active: true, input: '0.2em' }, 'the panel shows what the block now declares');
 });

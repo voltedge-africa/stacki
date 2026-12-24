@@ -9,6 +9,7 @@
 // no timing assertions (the latency budget lives in the opt-in soak, stylePanelSoak).
 import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
+const { waitFor } = require('../../helpers/waitFor.js');
 const fs = require('node:fs');
 const path = require('node:path');
 const esbuild = require('esbuild');
@@ -32,7 +33,8 @@ esbuild.buildSync({
   logLevel: 'silent',
 });
 
-const tick = () => new Promise((resolve) => setTimeout(resolve, 10));
+// The next task: what the frame's answer and the pane's animation frames need to land.
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 function installDOM() {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/', pretendToBeVisual: true });
@@ -123,16 +125,16 @@ async function mount(judge, { answers = true } = {}) {
       }
     }
   };
-  // Each poll is one act and a 10 ms tick; the default covers a few seconds.
-  const until = async (condition, what, pollsMax = 400) => {
-    for (let attempt = 0; attempt < pollsMax; attempt++) {
-      if (condition()) {
-        return;
-      }
-      await act(() => {});
-    }
-    assert.fail(`timed out waiting for ${what}`);
-  };
+  // Waits on observable state; each poll is one act, which flushes what the pane queued.
+  const until = (condition, what) =>
+    waitFor({
+      what,
+      read: async () => {
+        await act(() => {});
+        return condition();
+      },
+      until: Boolean,
+    });
   const close = async () => {
     await act(() => root.unmount());
     dom.window.close();

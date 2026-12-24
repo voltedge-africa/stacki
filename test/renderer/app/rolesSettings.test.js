@@ -95,7 +95,7 @@ let root;
 async function mount() {
   root = createRoot(document.getElementById('root'));
   await act(async () => root.render(React.createElement(roles.RolesSettings, { projectPath: '/project' })));
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
 }
 async function choose(label, name) {
   await click(document.querySelector(`button[aria-label="${label}"]`));
@@ -140,7 +140,7 @@ async function submit(form) {
 }
 async function click(element) {
   await act(async () => element.click());
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
 }
 
 // The "…" menu of a card: its rows (Rename, Delete) by label.
@@ -153,7 +153,7 @@ async function chooseMenu(name, label) {
   const row = menuRows().find((item) => item.textContent === label);
   assert.ok(row, `${name}'s menu offers ${label}`);
   await click(row);
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
 }
 
 const saved = () => roles.parseProjectRolesSource(stored);
@@ -168,7 +168,7 @@ async function rename(name, value, key = 'Enter') {
   assertSameElement(document.activeElement, input, 'clicking the name focuses its field');
   await type(input, value);
   await act(async () => input.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })));
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
 }
 
 test('each change saves at once: the first creates the file, and each writes a valid one', async () => {
@@ -559,7 +559,7 @@ const pinNames = (name) => pinRows(name).map((row) => row.querySelector('.app-ro
 const pinsOf = (id) => saved().roles.find((role) => role.id === id).pinnedApps;
 async function pinKey(row, key) {
   await act(async () => row.dispatchEvent(new KeyboardEvent('keydown', { key, altKey: true, bubbles: true, cancelable: true })));
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
 }
 async function pointer(target, type, clientY) {
   await act(async () => target.dispatchEvent(new window.MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientY })));
@@ -670,7 +670,7 @@ test('pins reorder by keyboard (Alt+↑/↓ on a row) and by dragging, saving th
     assert.ok(!row.classList.contains('drop-after'));
   }
   await pointer(window, 'pointerup', 200);
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
   assert.deepEqual(pinsOf('admin'), ['seo', 'crm', 'secret'], 'a dragged row lands where the line was');
   assert.deepEqual(pinNames('Admin'), ['SEO', 'CRM', 'Secret']);
   assert.deepEqual(lines(), [], 'the line goes with the drag');
@@ -678,7 +678,7 @@ test('pins reorder by keyboard (Alt+↑/↓ on a row) and by dragging, saving th
   await pointer(pinRows('Admin')[2], 'pointerdown', 70);
   await pointer(window, 'pointermove', 2);
   await pointer(window, 'pointerup', 2);
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
   assert.deepEqual(pinsOf('admin'), ['secret', 'seo', 'crm']);
   delete window.avb.listApps;
   await unmount();
@@ -758,7 +758,7 @@ test('Delete asks first, Cancel keeps the role, and a deleted default or View as
     'the parser always restores Client: it can be renamed, never deleted',
   );
   await click(menuRows()[0]);
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
   assertSameElement(document.activeElement, card('Client').querySelector('input[aria-label="Role name"]'), 'Rename in the menu opens the name field');
   await act(async () =>
     card('Client')
@@ -773,7 +773,7 @@ test('Delete asks first, Cancel keeps the role, and a deleted default or View as
   );
   // The same button closes the menu again.
   await openMenu('Writer');
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
   const dialog = () => document.querySelector('[role="alertdialog"]') ?? document.querySelector('.confirm-dialog');
   const dialogButton = (label) => [...dialog().querySelectorAll('button')].find((item) => item.textContent === label);
 
@@ -784,14 +784,14 @@ test('Delete asks first, Cancel keeps the role, and a deleted default or View as
   assert.match(dialog().textContent, /role for people in no role, so that becomes Admin/);
   assertSameElement(document.activeElement, dialogButton('Cancel'), 'a destructive question starts on Cancel');
   await click(dialogButton('Cancel'));
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
   assert.equal(writes.length, 0, 'Cancel writes nothing');
   assert.ok(card('Writer'), 'the role stays');
 
   // Confirm: the role and its members go, the default and the view fall back to Admin.
   await chooseMenu('Writer', 'Delete');
   await click(dialogButton('Delete role'));
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
   assert.equal(writes.length, 1, 'deleting saves at once');
   const file = saved();
   assert.deepEqual(

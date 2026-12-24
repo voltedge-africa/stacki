@@ -18,8 +18,6 @@ const check = (what, condition, detail) => {
   }
 };
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
 (async () => {
   // --- The probe, against a server that really answers ----------------------
   {

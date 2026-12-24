@@ -121,7 +121,7 @@ const CASES = ${JSON.stringify(Object.fromEntries(Object.entries(CASES).map(([na
 app.on('window-all-closed', () => {});
 ipcMain.on('boot:read', (event) => { event.returnValue = undefined; });
 const host = (name) => '<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/app.css"><style>html,body{margin:0}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}#overlay{position:fixed;inset:0;pointer-events:none}#overlay>*{position:absolute}</style></head><body><iframe src="/pages/' + name + '.html#avb-design"></iframe><div id="overlay"></div><script src="/host.js"></script></body></html>';
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const { FRAMES_DRAWN_EXPRESSION, pollUntil } = require(${JSON.stringify(repoPath('test/helpers/waitFor.js'))});
 // The union of what the case marks as inside: elements with data-in, and the bare text of a data-text-in holder.
 const EXPECTED = '(() => { const d = document.querySelector("iframe").contentDocument; const boxes = []; for (const e of d.querySelectorAll("[data-in]")) { const r = e.getBoundingClientRect(); boxes.push(r); } for (const holder of d.querySelectorAll("[data-text-in]")) { for (const n of holder.childNodes) { if (n.nodeType === 3 && n.textContent.trim()) { const range = d.createRange(); range.selectNode(n); boxes.push(range.getBoundingClientRect()); } } } const sized = boxes.filter((r) => r.width > 0 && r.height > 0); if (!sized.length) { return undefined; } const left = Math.min(...sized.map((r) => r.left)); const top = Math.min(...sized.map((r) => r.top)); return { x: left, y: top, w: Math.max(...sized.map((r) => r.right)) - left, h: Math.max(...sized.map((r) => r.bottom)) - top, count: sized.length }; })()';
 const DRAWN = (kind) => '(() => { const all = Array.from(document.querySelectorAll(".node-outline.' + kind + '")); return all.map((o) => { const b = o.getBoundingClientRect(); const t = o.querySelector(".node-outline-tag"); const g = t && t.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, className: o.className, tag: t ? t.textContent : undefined, tagBox: g ? { x: g.x, y: g.y, w: g.width, h: g.height } : undefined }; }); })()';
@@ -151,11 +151,11 @@ app.whenReady().then(async () => {
       // and the frame script sends its boxes on one (queueRects), so no outline was ever drawn (Windows CI, 2026-11-23/26).
       const win = new BrowserWindow({ show: false, width: 1000, height: 560, webPreferences: { preload: path.join(DIRECTORY, 'preload.js'), contextIsolation: true, nodeIntegration: false, nodeIntegrationInSubFrames: true, backgroundThrottling: false } });
       await win.loadURL(origin + '/host/' + name + '?path=' + encodeURIComponent(selected) + '&labels=' + encodeURIComponent(${JSON.stringify(LABELS)}));
-      let drawn = [];
-      for (let attempt = 0; attempt < 100 && drawn.length === 0; attempt++) {
-        await sleep(50);
-        drawn = await win.webContents.executeJavaScript(DRAWN('sel'));
-      }
+      const { value: drawn } = await pollUntil({
+        what: name + ' selection outline drawn',
+        read: () => win.webContents.executeJavaScript(DRAWN('sel')),
+        until: (outlines) => outlines.length > 0,
+      });
       const seen = { selected: drawn, expected: await win.webContents.executeJavaScript(EXPECTED), reported: await win.webContents.executeJavaScript('window.fragmentHost.rects[' + JSON.stringify(selected) + ']') };
       if (selected !== ${JSON.stringify(FRAGMENT)}) {
         seen.expected = await win.webContents.executeJavaScript('(() => { const d = document.querySelector("iframe").contentDocument; const boxes = Array.from(d.querySelectorAll("[data-avb-p]")).filter((e) => (e.getAttribute("data-avb-p") || "").split(" ").some((p) => p.startsWith(' + JSON.stringify(selected + '.') + ') && p.split(".").length === ' + (selected.split('.').length + 1) + ')).map((e) => e.getBoundingClientRect()); const left = Math.min(...boxes.map((r) => r.left)); const top = Math.min(...boxes.map((r) => r.top)); return { x: left, y: top, w: Math.max(...boxes.map((r) => r.right)) - left, h: Math.max(...boxes.map((r) => r.bottom)) - top, count: boxes.length }; })()');
@@ -165,12 +165,16 @@ app.whenReady().then(async () => {
         if (child) {
           const x = Math.round(child.x + Math.min(child.w / 2, 20));
           const y = Math.round(child.y + child.h / 2);
-          let hovered = [];
-          for (let attempt = 0; attempt < 60 && hovered.length === 0; attempt++) {
-            win.webContents.sendInputEvent({ type: 'mouseMove', x: x + (attempt % 2), y });
-            await sleep(50);
-            hovered = await win.webContents.executeJavaScript(DRAWN('hover'));
-          }
+          let moves = 0;
+          const { value: hovered } = await pollUntil({
+            what: name + ' hover outline drawn',
+            read: () => {
+              // The pointer moves by a pixel on each read: input sent before the window could take it is lost.
+              win.webContents.sendInputEvent({ type: 'mouseMove', x: x + (moves++ % 2), y });
+              return win.webContents.executeJavaScript(DRAWN('hover'));
+            },
+            until: (outlines) => outlines.length > 0,
+          });
           seen.hover = { child, path: await win.webContents.executeJavaScript('window.fragmentHost.hoverPath'), drawn: hovered };
         }
       }
@@ -178,7 +182,7 @@ app.whenReady().then(async () => {
         fs.mkdirSync(SHOTS, { recursive: true });
         // The shot shows the selection alone: the pointer leaves the canvas first.
         win.webContents.sendInputEvent({ type: 'mouseMove', x: 999, y: 559 });
-        await sleep(150);
+        await win.webContents.executeJavaScript(FRAMES_DRAWN_EXPRESSION);
         fs.writeFileSync(path.join(SHOTS, 'fragment-' + name + (selected === ${JSON.stringify(FRAGMENT)} ? '' : '-inner') + '.png'), (await capturePageRetrying(win.webContents)).toPNG());
       }
       results[name][selected] = seen;

@@ -23,6 +23,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { app, BrowserWindow, protocol } = require('electron');
+const { pollUntil } = require('../../helpers/waitFor.js');
 const { capturePageRetrying } = require('../../helpers/capturePage.js');
 
 const { APP_SCHEME, APP_SCHEME_PRIVILEGES, serveAppRequest } = require('#dist/electron/handlers/appsHandlers.js');
@@ -86,12 +87,7 @@ const host = (file, surface) => `<!doctype html>
 </body></html>`;
 
 async function settled(window) {
-  for (let attempt = 0; attempt < 100; attempt += 1) {
-    if (window.webContents.getTitle() === 'loaded') {
-      break;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 50));
-  }
+  await pollUntil({ what: 'the frame to load', read: () => window.webContents.getTitle(), until: (title) => title === 'loaded' });
   // Two more frames, so the iframe's first paint is composited.
   await window.webContents.executeJavaScript('new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
 }
@@ -124,16 +120,15 @@ async function capture(window, file, surface) {
   // (the 1.2.0 release run sampled the bare canvas where the card was). Capture again until the card
   // shows, within a bound; a card that never paints still fails its check, and the margins are read
   // from that same capture, so waiting cannot hide an opaque box.
-  let pixels;
-  for (let attempt = 0; attempt < 50; attempt += 1) {
-    const image = await capturePageRetrying(window.webContents);
-    pixels = Object.fromEntries(Object.entries(SAMPLES).map(([name, at]) => [name, pixel(image, at.x, at.y)]));
-    if (near(pixels.card, CARD)) {
-      break;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-  return pixels;
+  const outcome = await pollUntil({
+    what: 'the card to be painted',
+    read: async () => {
+      const image = await capturePageRetrying(window.webContents);
+      return Object.fromEntries(Object.entries(SAMPLES).map(([name, at]) => [name, pixel(image, at.x, at.y)]));
+    },
+    until: (pixels) => near(pixels.card, CARD),
+  });
+  return outcome.value;
 }
 
 app.whenReady().then(async () => {

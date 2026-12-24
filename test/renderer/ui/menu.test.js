@@ -81,9 +81,9 @@ async function mount(buildEntries) {
   const all = (selector) => [...body.querySelectorAll(selector)];
   const key = (target, init) => act(async () => target.dispatchEvent(new dom.window.KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init })));
   // One task boundary inside act, so queued effects and state updates land. Never a fixed pause: a wait for a
-  // product timer (the submenu hover delay, a close) goes through waitNames, which polls what the test reads.
+  // product timer (the submenu hover delay, a close) goes through untilMenus, which polls what the test reads.
   const settle = () => act(async () => new Promise((resolve) => setImmediate(resolve)));
-  const waitNames = (count) =>
+  const untilMenus = (count) =>
     waitFor({
       what: `${count} open menu(s)`,
       read: async () => {
@@ -116,7 +116,7 @@ async function mount(buildEntries) {
       }
     });
   const names = () => all('[role="menu"]').map((menu) => menu.getAttribute('aria-label'));
-  return { dom, log, all, key, settle, waitNames, open, focused, waitFocused, hover, names, act, body };
+  return { dom, log, all, key, settle, untilMenus, open, focused, waitFocused, hover, names, act, body };
 }
 
 const model = (log) => [
@@ -187,7 +187,7 @@ test('a digit chooses that row and closes the menu; a disabled row does nothing'
   assert.equal(view.names().length, 1, 'still open');
   await view.key(view.focused(), { key: '1' });
   assert.deepEqual(view.log, ['opus']);
-  await view.waitNames(0);
+  await view.untilMenus(0);
   assert.equal(view.names().length, 0, 'closed after the choice');
 });
 
@@ -223,12 +223,12 @@ test('Escape closes the submenu first, then the menu', async () => {
   await view.act(async () =>
     view.dom.window.document.dispatchEvent(new view.dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })),
   );
-  await view.waitNames(1);
+  await view.untilMenus(1);
   assert.equal(view.names().length, 1, 'only the submenu closed');
   await view.act(async () =>
     view.dom.window.document.dispatchEvent(new view.dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })),
   );
-  await view.waitNames(0);
+  await view.untilMenus(0);
   assert.equal(view.names().length, 0);
 });
 
@@ -240,7 +240,7 @@ test('choosing inside a submenu closes every level', async () => {
   await view.settle();
   await view.key(view.focused(), { key: '1' });
   assert.deepEqual(view.log, ['low']);
-  await view.waitNames(0);
+  await view.untilMenus(0);
   assert.equal(view.names().length, 0);
 });
 
@@ -273,11 +273,11 @@ test('hovering a submenu row opens it after a short delay and hovering another r
   await view.open();
   await view.hover(view.all('[aria-haspopup="menu"]')[0]);
   assert.equal(view.names().length, 1, 'not instantly');
-  await view.waitNames(2);
+  await view.untilMenus(2);
   assert.equal(view.names().length, 2);
   assert.match(view.focused().textContent, /^Effort/, 'focus stays on the parent row for a hover');
   await view.hover(view.all('[role="menuitemradio"]')[0]);
-  await view.waitNames(1);
+  await view.untilMenus(1);
   assert.equal(view.names().length, 1);
 });
 
@@ -302,7 +302,7 @@ test('Tab closes the menu instead of moving focus into the page', async () => {
   const view = await mount(model);
   await view.open();
   await view.key(view.focused(), { key: 'Tab' });
-  await view.waitNames(0);
+  await view.untilMenus(0);
   assert.equal(view.names().length, 0);
 });
 
@@ -375,6 +375,6 @@ test('an outside press on the canvas message closes the whole stack in one go', 
   const view = await mount(model);
   await openSubmenu(view);
   await view.act(async () => view.dom.window.dispatchEvent(new view.dom.window.MessageEvent('message', { data: { type: 'avb:click-node' } })));
-  await view.waitNames(0);
+  await view.untilMenus(0);
   assert.equal(view.names().length, 0);
 });

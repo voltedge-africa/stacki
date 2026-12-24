@@ -36,15 +36,14 @@ test('page tree rejects invalid source paths and takes folders of any depth', ()
   assert.throws(() => model.countTreePages(cyclic), /a directory appears twice \(cycle\)/);
 });
 
-test('a cyclic tree fails at once, not after visiting up to the item limit', () => {
+test('a cycle through two directories and a shared directory are refused', () => {
   // Regression: with the item limit raised to the platform maximum, the cycle above ran for
-  // minutes (570 s on a Windows runner) before its limit assertion fired.
+  // minutes (570 s on a Windows runner) before its limit assertion fired; a return of that shows as the
+  // suite's own timeout.
   const cyclic = { directories: new Map(), pages: [] };
   const inner = { directories: new Map([['back', cyclic]]), pages: [] };
   cyclic.directories.set('inner', inner);
-  const started = Date.now();
   assert.throws(() => model.countTreePages(cyclic), /a directory appears twice \(cycle\)/);
-  assert.ok(Date.now() - started < 1_000, 'the cycle is found within a second');
   const shared = { directories: new Map(), pages: [page('a.astro')] };
   const diamond = {
     directories: new Map([

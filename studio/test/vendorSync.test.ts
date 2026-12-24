@@ -43,11 +43,8 @@ test('two concurrent assembles of the same sources both succeed and agree', asyn
     const lock = path.join(root, 'lock');
     const results = await Promise.all(
       [1, 2].map(() =>
-        withVendorLock(
-          lock,
-          () => syncTree(path.join(root, 'tree'), files),
-          () => new Promise((resolve) => setTimeout(resolve, 5)),
-        ),
+        // The loser waits as an assemble does, by the lock's own poll.
+        withVendorLock(lock, () => syncTree(path.join(root, 'tree'), files)),
       ),
     );
     assert.equal((results[0]?.written ?? 0) + (results[1]?.written ?? 0), 50, 'the first holder writes everything');

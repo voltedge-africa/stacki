@@ -31,7 +31,8 @@ function applyEditRequest(file, text, edit) {
   const written = Buffer.from(applySplices(snapshot.bytes, planned.value.splices)).toString('utf8');
   return { text: written, inverse: inverseEdits(planned.value.splices) };
 }
-const settle = () => new Promise((resolve) => setTimeout(resolve, 15));
+// The next task: the fake bridge answers at once, and a held read is released by the test itself.
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 const deferred = () => {
   let resolve, reject;
   const promise = new Promise((yes, no) => {

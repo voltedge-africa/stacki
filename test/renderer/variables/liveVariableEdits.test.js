@@ -7,7 +7,8 @@
 // save lanes run against a fake file that checks each write's range the way
 // cssVars.setVariable does; the live-override tracker is driven through draft,
 // save and abandon; the frame half paints into a jsdom document; and a real
-// VariableCell is rendered to time a nudge from keystroke to canvas message.
+// VariableCell is rendered to check that each nudge reaches the canvas at once
+// (the time it took is printed, never asserted).
 import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -64,10 +65,11 @@ test('the override sheet wraps each declaration in its own context', () => {
 });
 
 // A file that checks every write the way cssVars.setVariable does.
-function fakeFile(text, { latencyMs = 5 } = {}) {
+function fakeFile(text) {
   const file = { text, writes: [], refused: 0 };
   file.write = async (cell, value) => {
-    await new Promise((resolve) => setTimeout(resolve, latencyMs));
+    // A write lands a task later, never in the caller's own turn.
+    await new Promise((resolve) => setImmediate(resolve));
     file.writes.push(value);
     if (file.text.slice(cell.valueStart, cell.valueEnd) !== cell.value) {
       file.refused += 1;

@@ -102,6 +102,7 @@ global.IS_REACT_ACT_ENVIRONMENT = true;
 const React = require('react');
 const { act } = React;
 const { createRoot } = require('react-dom/client');
+const { waitFor: pollFor } = require('../../helpers/waitFor.js');
 
 let code;
 beforeAll(async () => {
@@ -134,7 +135,7 @@ async function mount(element) {
   roots.push({ root, host });
   await act(async () => {
     root.render(element);
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await new Promise((resolve) => setTimeout(resolve, 0));
   });
   return host;
 }
@@ -150,15 +151,16 @@ const sourceOf = (lines) => lines.map((line) => line.map((token) => token.text).
 const colorOf = (lines, text) => lines.flat().find((token) => token.text === text)?.style?.color;
 const tokenCount = (host) => host.querySelectorAll('.code-token').length;
 const tokenColors = (host) => new Set([...host.querySelectorAll('.code-token')].map((token) => token.style.color));
-const waitFor = async (ready, label) => {
-  for (let attempt = 0; attempt < 400; attempt += 1) {
-    if (ready()) {
-      return;
-    }
-    await act(async () => new Promise((resolve) => setTimeout(resolve, 25)));
-  }
-  assert.fail(`Timed out waiting for ${label}`);
-};
+const waitFor = (ready, label) =>
+  pollFor({
+    what: label,
+    // The empty act commits what arrived since the last poll.
+    read: async () => {
+      await act(async () => {});
+      return Boolean(ready());
+    },
+    until: Boolean,
+  });
 
 test('each language colors its tokens with the editor rule for that kind', () => {
   const { codeTokenLines } = code;

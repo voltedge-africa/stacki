@@ -1,17 +1,22 @@
 // Goal: file notifications describe real lifecycle changes without reporting saves as creation.
-// Method: mutate an isolated project, settle each burst, and check silence on baseline and close.
+// Method: mutate an isolated project, turn the monitor's debounce on a test clock, wait for the
+// real watcher's notifications, and check silence on baseline and close.
 import assert from 'node:assert/strict';
-import { test } from 'vite-plus/test';
+import { test, vi } from 'vite-plus/test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { setTimeout as delay } from 'node:timers/promises';
+import { waitFor } from '../../helpers/waitFor.js';
 import { createAstroFileMonitor } from '#dist/electron/project/astroFileMonitor.js';
 import { watchProject } from '#dist/electron/project/projectWatcher.js';
 import { list, pathText, record } from '#dist/shared/core/boundary.js';
 import { parseAstroFileChanges, type AstroFileChange } from '#dist/shared/properties/astroFileChanges.js';
 
-test('Baseline, add, atomic save, directory rename, delete, and close', async (context) => {
+test('Baseline, add, atomic save, directory rename, delete, and close', (context) => {
+  vi.useFakeTimers();
+  context.onTestFinished(() => {
+    vi.useRealTimers();
+  });
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-astro-notices-'));
   const directory = path.join(root, 'src/components');
   fs.mkdirSync(directory, { recursive: true });
@@ -23,36 +28,36 @@ test('Baseline, add, atomic save, directory rename, delete, and close', async (c
     fs.rmSync(root, { recursive: true, force: true });
   });
   monitor.request();
-  await delay(250);
+  vi.advanceTimersByTime(250);
   assert.deepEqual([...changes], []);
   const file = path.join(directory, 'New.astro');
   fs.writeFileSync(file, '<p>New</p>');
   monitor.request();
   monitor.request();
-  await delay(250);
+  vi.advanceTimersByTime(250);
   assert.deepEqual([...changes], [{ kind: 'added', file: 'src/components/New.astro' }]);
   changes.length = 0;
   fs.writeFileSync(file + '.tmp', '<p>Edited</p>');
   fs.renameSync(file + '.tmp', file);
   monitor.request();
-  await delay(250);
+  vi.advanceTimersByTime(250);
   assert.deepEqual([...changes], []);
   fs.renameSync(directory, path.join(root, 'src/renamed'));
   monitor.request();
-  await delay(250);
+  vi.advanceTimersByTime(250);
   assert.equal(changes.filter((change) => change.kind === 'added').length, 2);
   assert.equal(changes.filter((change) => change.kind === 'removed').length, 2);
   changes.length = 0;
   fs.rmSync(path.join(root, 'src/renamed'), { recursive: true });
   monitor.request();
-  await delay(250);
+  vi.advanceTimersByTime(250);
   assert.equal(changes.length, 2);
   assert.ok(changes.every((change) => change.kind === 'removed'));
   changes.length = 0;
   fs.writeFileSync(path.join(root, 'src/Late.astro'), '<p>Late</p>');
   monitor.request();
   monitor.close();
-  await delay(250);
+  vi.advanceTimersByTime(250);
   assert.deepEqual([...changes], []);
 });
 
@@ -60,6 +65,7 @@ test('Desktop watcher reports additions and removals once', async (context) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-watch-notices-'));
   fs.mkdirSync(path.join(root, 'src'));
   const changes: AstroFileChange[] = [];
+  const channels: string[] = [];
   const watcher = watchProject({
     projectPath: root,
     isSelfWrite: () => true,
@@ -68,6 +74,7 @@ test('Desktop watcher reports additions and removals once', async (context) => {
     scheduleThumb: () => {},
     mediaPattern: /\.png$/,
     send: (channel, input) => {
+      channels.push(channel);
       const value = record(input);
       if (channel === 'fs:changed' && value['astroChanges'] !== undefined) {
         changes.push(...parseAstroFileChanges(value['astroChanges']));
@@ -82,11 +89,12 @@ test('Desktop watcher reports additions and removals once', async (context) => {
   fs.writeFileSync(file, '<p>Created in Stacki</p>');
   await waitForChanges(changes, 1);
   assert.deepEqual([...changes], [{ kind: 'added', file: 'src/Own.astro' }]);
+  channels.length = 0;
   fs.writeFileSync(file, '<p>Edited in Stacki</p>');
-  await delay(300);
+  await waitFor({ what: 'the edit announced', read: () => channels.length, until: (count) => count > 0 });
   assert.equal(changes.length, 1);
   fs.unlinkSync(file);
-  await delay(500);
+  await waitForChanges(changes, 2);
   assert.deepEqual(
     [...changes],
     [
@@ -132,37 +140,31 @@ test('Desktop watcher reconciles empty page folders without Astro files', async 
 
 async function waitForWatcher(root: string, ready: () => boolean): Promise<void> {
   // FSEvents starts asynchronously. Observe a real event before testing directory routing.
-  for (let attempt = 0; attempt < 30; attempt++) {
-    if (ready()) {
-      return;
-    }
-    // Leave time for the notification debounce between readiness probes.
-    if (attempt % 5 === 0) {
-      fs.writeFileSync(path.join(root, 'src/watch-ready.css'), `/* ${attempt} */`);
-    }
-    await delay(100);
-  }
-  assert.fail('Expected the filesystem watcher to become ready within three seconds');
+  let attempt = 0;
+  await waitFor({
+    what: 'the filesystem watcher ready',
+    read: () => {
+      // Leave time for the notification debounce between readiness probes.
+      if (attempt % 10 === 0) {
+        fs.writeFileSync(path.join(root, 'src/watch-ready.css'), `/* ${attempt} */`);
+      }
+      attempt += 1;
+      return ready();
+    },
+    until: (isReady) => isReady,
+  });
 }
 
 async function waitForFolderNotification(notifications: readonly unknown[], folder: string): Promise<void> {
-  for (let attempt = 0; attempt < 30; attempt++) {
-    // FSEvents may also report parent directories; wait for the specific folder's event.
-    if (notifications.some((value) => list(pathText)(record(value)['files']).includes(folder))) {
-      return;
-    }
-    await delay(100);
-  }
-  assert.fail(`Expected a notification for ${folder} within three seconds`);
+  // FSEvents may also report parent directories; wait for the specific folder's event.
+  await waitFor({
+    what: `a notification for ${folder}`,
+    read: () => notifications.some((value) => list(pathText)(record(value)['files']).includes(folder)),
+    until: (seen) => seen,
+  });
 }
 
 async function waitForChanges(changes: readonly AstroFileChange[], count: number): Promise<void> {
   // FSEvents delivery can lag while the full suite saturates the machine.
-  for (let attempt = 0; attempt < 30; attempt++) {
-    if (changes.length >= count) {
-      return;
-    }
-    await delay(100);
-  }
-  assert.fail(`Expected ${count} file notifications, received ${changes.length}`);
+  await waitFor({ what: `${count} file notifications`, read: () => changes.length, until: (length) => length >= count });
 }

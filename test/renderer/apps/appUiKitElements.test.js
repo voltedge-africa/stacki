@@ -111,6 +111,7 @@ const check = (what, condition, detail) => {
        };
      })()\`;
      const refill = \`(async () => { try {
+       const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
        const tick = () => new Promise((resolve) => setTimeout(resolve, 50));
        // Waits, bounded (pollCountMax ticks of 50 ms), until read() gives a truthy value, and
        // returns the last value either way: a slow runner opens, closes and fades a popup
@@ -210,8 +211,8 @@ const check = (what, condition, detail) => {
            break;
          }
          hovered.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-         // The highlight fades in: read its colors once the motion is over.
-         await tick();
+         // The highlight fades in: read its colors once a frame has applied it and the motion is over.
+         await frames();
          await motionOver();
          if (!hovered.isConnected) {
            spontaneousCloses += 1;
@@ -237,7 +238,7 @@ const check = (what, condition, detail) => {
        toggle.querySelector('button').click();
        // The fill fades in; slowed motion outlasts any sleep, so wait for it, within a bound.
        await until(() => toggle.querySelector('button').getAttribute('aria-pressed') === 'true');
-       await tick();
+       await frames();
        await motionOver();
        const toggleButton = toggle.querySelector('button');
        const pressed = {

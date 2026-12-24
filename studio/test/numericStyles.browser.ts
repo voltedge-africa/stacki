@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { record, string } from '../src/shared/validation';
 import { flatten, nodesOf } from '../src/features/source/source';
 import { setAttributes } from '../src/features/settings/settingsEdits';
+import { waitFor, waitForSteady } from '../../test/helpers/waitFor.js';
 const browser = await chromium.launch({
   executablePath: process.env['CHROME_PATH'] ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   headless: true,
@@ -65,18 +66,12 @@ try {
   await input.press('ArrowUp');
   await waitStyle('21ch');
   const elapsed = Math.round(performance.now() - started);
-  assert.ok(elapsed < 500, `Width responds before server renders (${elapsed}ms)`);
-  const deadline = Date.now() + 5000;
-  while (!held.length && Date.now() < deadline) {
-    await page.waitForTimeout(20);
-  }
-  assert.ok(held.length, 'A real authoritative render is held');
+  await waitFor({ what: 'a real authoritative render to be held', read: () => held.length, until: (count) => count > 0 });
   const stale = held.shift();
   await input.press('ArrowUp');
   await waitStyle('22ch');
   stale?.();
-  await page.waitForTimeout(100);
-  await waitStyle('22ch');
+  await waitForSteady({ what: 'the width to stay after the stale render', read: () => styleWidth(), until: (width) => width === '22ch' });
   await input.press('ArrowDown');
   await waitStyle('21ch');
   console.log(`Numeric arrow preview: ${elapsed}ms while server renders/fetches are held; stale HTML cannot undo the latest width.`);
@@ -99,11 +94,10 @@ try {
 async function readSource() {
   return string(record(await (await page.request.get(endpoint)).json())['source']);
 }
-async function waitStyle(value: string) {
+async function styleWidth() {
   const heading = page.frameLocator('iframe[title="Site preview"]').getByRole('heading', { name: headingText, exact: true });
-  const deadline = Date.now() + 2000;
-  while ((await heading.evaluate((element) => (element instanceof HTMLElement ? element.style.getPropertyValue('--_mw').trim() : ''))) !== value) {
-    assert.ok(Date.now() < deadline, `Expected width ${value}`);
-    await page.waitForTimeout(10);
-  }
+  return heading.evaluate((element) => (element instanceof HTMLElement ? element.style.getPropertyValue('--_mw').trim() : ''));
+}
+async function waitStyle(value: string) {
+  await waitFor({ what: `width ${value}`, read: styleWidth, until: (width) => width === value });
 }

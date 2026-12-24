@@ -21,10 +21,9 @@ const path = require('node:path');
 const esbuild = require('esbuild');
 const { JSDOM } = require('jsdom');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
+const { waitFor, waitForSteady } = require('../../helpers/waitFor.js');
 
 const SIDES = ['top', 'right', 'bottom', 'left'];
-const POLL_MS = 25;
-const POLLS_MAX = 200;
 const SHEET = {
   rel: 'src/styles/main.css',
   name: 'main.css',
@@ -119,22 +118,14 @@ test('a drag reports its value to the canvas; the hover stays silent meanwhile',
 
   // Unmounted on failure too: a mounted panel keeps the process alive.
   try {
-    const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
-    const until = async (what, read) => {
-      for (let tries = 0; tries < POLLS_MAX; tries += 1) {
-        const found = read();
-        if (found) {
-          return found;
-        }
-        await wait(POLL_MS);
-      }
-      return assert.fail(`timed out waiting for ${what}`);
-    };
+    const until = (what, read) => waitFor({ what, read, until: Boolean });
+    // The event's updates have landed: the panel and what it reported have stopped changing.
+    const quiet = () => waitForSteady({ what: 'the panel to go quiet', read: () => [panel.innerHTML, disk, reports], until: () => true });
     const label = (side) => panel.querySelector(`button[data-prop="padding-${side}"]`);
     const send = async (type, init) => {
       const event = new window.MouseEvent(type, { bubbles: true, clientX: 100, ...init });
       label('top').dispatchEvent(event);
-      await wait(POLL_MS * 2);
+      await quiet();
     };
     // The element's first class is the default pick, highlighted from the first paint;
     // a click on it would deselect it, so it is clicked only when another is picked.

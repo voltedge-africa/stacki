@@ -132,6 +132,15 @@ function fakeAudio() {
   const { act } = React;
   const { Dropdown, SoundHere, setSoundEnabled } = require(bundle);
 
+  // The sound module reads performance.now for its floor between notes; the test
+  // moves that clock on itself instead of waiting for it.
+  const realNow = performance.now.bind(performance);
+  let clockAheadMs = 0;
+  performance.now = () => realNow() + clockAheadMs;
+  const passNoteFloor = () => {
+    clockAheadMs += 40;
+  };
+
   const OPTIONS = [
     { value: 'a', label: 'One' },
     { value: 'b', label: 'Two' },
@@ -162,12 +171,12 @@ function fakeAudio() {
         });
       },
       // The highlight moves the same way for the keyboard and the pointer, so
-      // either drives this. The wait is the notes' own floor (sound.js): a
+      // either drives this. The clock moves past the notes' own floor (sound.js): a
       // slide down a menu is one gesture, not thirty notes, so two moves in the
       // same instant are one sound — which is right, and would make a count
       // here mean nothing.
       down: async () => {
-        await new Promise((resolve) => setTimeout(resolve, 40));
+        passNoteFloor();
         await act(async () => {
           trigger().dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
         });

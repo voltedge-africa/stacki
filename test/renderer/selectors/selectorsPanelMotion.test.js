@@ -101,7 +101,7 @@ test('a lock click keeps its row through the change and the collapse', async () 
         await new Promise((resolve) => setImmediate(resolve));
       }
     });
-  const tick = async (ms) => {
+  const advance = async (ms) => {
     await act(async () => vi.advanceTimersByTime(ms));
     await flush();
   };
@@ -134,27 +134,27 @@ test('a lock click keeps its row through the change and the collapse', async () 
     await flush();
     assert.equal(store.writes, 1);
     assert.deepEqual(rows(), ['.ghost:unused:shown', '.is-open:kept:shown', '.tail:unused:shown'], 'the row stays, now blue, while it changes');
-    await tick(199);
+    await advance(199);
     assert.deepEqual(rows(), ['.ghost:unused:shown', '.is-open:kept:shown', '.tail:unused:shown'], 'the change takes its full 200ms');
-    await tick(1);
+    await advance(1);
     assert.deepEqual(rows(), ['.ghost:unused:shown', '.is-open:kept:collapsing', '.tail:unused:shown'], 'then it collapses in place');
     assert.equal(rowOf('.is-open').parentElement.getAttribute('aria-hidden'), 'true', 'a collapsing row is gone for assistive tech');
     // With no layout in JSDOM no transitionend fires; the fallback timer ends the collapse.
-    await tick(319);
+    await advance(319);
     assert.equal(rows().length, 3);
-    await tick(1);
+    await advance(1);
     assert.deepEqual(rows(), ['.ghost:unused:shown', '.tail:unused:shown'], 'then it is removed');
 
     // A transitionend on the slot ends a collapse without waiting for the fallback.
     await act(async () => lockOf('.tail').click());
     await flush();
-    await tick(200);
+    await advance(200);
     assert.deepEqual(rows(), ['.ghost:unused:shown', '.tail:kept:collapsing']);
     const ended = new dom.window.Event('transitionend', { bubbles: true });
     Object.defineProperty(ended, 'propertyName', { value: 'grid-template-rows' });
     await act(async () => rowOf('.tail').parentElement.dispatchEvent(ended));
     assert.deepEqual(rows(), ['.ghost:unused:shown'], 'the row goes when its height transition ends');
-    await tick(320);
+    await advance(320);
     assert.deepEqual(rows(), ['.ghost:unused:shown'], 'the fallback that follows changes nothing');
 
     // In All a row never leaves: only the lock and the color change.
@@ -162,7 +162,7 @@ test('a lock click keeps its row through the change and the collapse', async () 
     assert.deepEqual(rows(), ['.hero:used:shown', '.ghost:unused:shown', '.is-open:kept:shown', '.tail:kept:shown', '.maybe:unknown:shown']);
     await act(async () => lockOf('.ghost').click());
     await flush();
-    await tick(600);
+    await advance(600);
     assert.deepEqual(rows(), ['.hero:used:shown', '.ghost:kept:shown', '.is-open:kept:shown', '.tail:kept:shown', '.maybe:unknown:shown']);
     assert.equal(lockOpen('.ghost'), false);
 
@@ -181,10 +181,10 @@ test('a lock click keeps its row through the change and the collapse', async () 
     assert.equal(store.writes, writes + 1, 'clicks while a row animates are ignored');
     assert.deepEqual(JSON.parse(store.source).keep, ['ghost', 'tail']);
     assert.deepEqual(rows(), ['.ghost:kept:shown', '.is-open:unused:shown', '.tail:kept:shown'], 'now orange, still in place');
-    await tick(200);
+    await advance(200);
     await act(async () => lockOf('.is-open').click());
     assert.deepEqual(rows(), ['.ghost:kept:shown', '.is-open:unused:collapsing', '.tail:kept:shown']);
-    await tick(320);
+    await advance(320);
     assert.deepEqual(rows(), ['.ghost:kept:shown', '.tail:kept:shown']);
     assert.equal(store.writes, writes + 1, 'a click on a collapsing row is ignored too');
 
@@ -193,10 +193,10 @@ test('a lock click keeps its row through the change and the collapse', async () 
     assert.deepEqual(rows(), ['.maybe:unknown:shown']);
     await act(async () => lockOf('.maybe').click());
     await flush();
-    await tick(200);
+    await advance(200);
     assert.deepEqual(rows(), ['.maybe:kept:collapsing']);
     assert.equal(container.querySelector('.selectors-reason').textContent, 'Built from pieces.');
-    await tick(320);
+    await advance(320);
     assert.deepEqual(rows(), []);
 
     // A stylesheet lock from Unused: its row turns blue in place, then the row and its group close together.
@@ -208,10 +208,10 @@ test('a lock click keeps its row through the change and the collapse', async () 
     await flush();
     assert.deepEqual(rows(), ['.is-open:kept:shown'], 'the row stays, now blue, while it changes');
     assert.equal(group().classList.contains('is-collapsing'), false);
-    await tick(200);
+    await advance(200);
     assert.deepEqual(rows(), ['.is-open:kept:collapsing']);
     assert.equal(group().classList.contains('is-collapsing'), true, 'a group whose rows all leave closes with them');
-    await tick(320);
+    await advance(320);
     assert.deepEqual(rows(), []);
     assert.equal(group() ?? undefined, undefined, 'and the group with it');
 
@@ -221,17 +221,17 @@ test('a lock click keeps its row through the change and the collapse', async () 
     await sheetLock('Unlock a.css');
     await flush();
     assert.deepEqual(rows(), ['.ghost:unused:shown', '.is-open:unused:shown', '.tail:unused:shown', '.maybe:unknown:shown']);
-    await tick(200);
+    await advance(200);
     assert.deepEqual(rows(), ['.ghost:unused:collapsing', '.is-open:unused:collapsing', '.tail:unused:collapsing', '.maybe:unknown:collapsing']);
     assert.equal(group().classList.contains('is-collapsing'), true);
-    await tick(320);
+    await advance(320);
     assert.deepEqual(rows(), []);
 
     // Locking it from Locked with one row already there: the rows it brings in open; the one there does not.
     const lockInAll = async (selector) => {
       await act(async () => lockOf(selector).click());
       await flush();
-      await tick(600);
+      await advance(600);
     };
     await openTab('All');
     await lockInAll('.ghost');
@@ -241,11 +241,11 @@ test('a lock click keeps its row through the change and the collapse', async () 
     await flush();
     assert.deepEqual(rows(), ['.ghost:kept:shown', '.is-open:kept:entering', '.tail:kept:entering', '.maybe:kept:entering']);
     assert.equal(group().classList.contains('is-entering'), false, 'a group that was already there does not open again');
-    await tick(520);
+    await advance(520);
     await sheetLock('Unlock a.css');
     await flush();
-    await tick(200);
-    await tick(320);
+    await advance(200);
+    await advance(320);
     assert.deepEqual(rows(), []);
     assert.deepEqual(JSON.parse(store.source).lockedStylesheets ?? [], []);
     // Back to the names locked before the sheet.
@@ -261,7 +261,7 @@ test('a lock click keeps its row through the change and the collapse', async () 
     await flush();
     await openTab('Unused');
     assert.deepEqual(rows(), ['.ghost:unused:shown', '.is-open:unused:shown']);
-    await tick(600);
+    await advance(600);
     assert.deepEqual(rows(), ['.ghost:unused:shown', '.is-open:unused:shown']);
 
     // Unmounting mid-animation clears its timers.

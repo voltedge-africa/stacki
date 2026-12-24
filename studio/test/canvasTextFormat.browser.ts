@@ -11,6 +11,7 @@
 // or Italic lit, and pressing it must take the markup off again, the only way to unbold on the
 // canvas.
 import assert from 'node:assert/strict';
+import { waitFor } from '../../test/helpers/waitFor.js';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, type FrameLocator, type Page } from 'playwright';
@@ -186,12 +187,5 @@ async function removed(frame: FrameLocator, file: string, gone: string, expected
 }
 
 async function savedMatch(file: string, expected: RegExp) {
-  for (let attempt = 0; attempt < 100; attempt++) {
-    const text = await readFile(file, 'utf8');
-    if (expected.test(text)) {
-      return;
-    }
-    await new Promise<void>((resolve) => setTimeout(resolve, 50));
-  }
-  assert.match(await readFile(file, 'utf8'), expected);
+  await waitFor({ what: `the saved file to match ${String(expected)}`, read: () => readFile(file, 'utf8'), until: (text) => expected.test(text) });
 }

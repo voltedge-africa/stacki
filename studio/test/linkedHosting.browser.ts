@@ -4,12 +4,12 @@
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
 import { linkedPublishProject } from '../vendor/stacki/electron/project/publishLinkedProject';
 import { parsePublishSource } from '../vendor/stacki/shared/properties/publishConfig';
 import { readMetadataSource } from '../src/features/settings/projectMetadata';
 import { sharedPublishingFixture } from './sharedPublishingFixture';
+import { waitFor } from '../../test/helpers/waitFor.js';
 
 const fixture = await sharedPublishingFixture();
 const browser = await chromium.launch({
@@ -48,9 +48,7 @@ try {
     project: 'website',
   });
   fixture.release();
-  for (let attempt = 0; attempt < 200 && fixture.publisher.state.kind === 'building'; attempt++) {
-    await delay(50);
-  }
+  await waitFor({ what: 'the publish to end', read: () => fixture.publisher.state.kind, until: (kind) => kind !== 'building' });
   assert.equal(fixture.publisher.state.kind, 'failed');
   console.log('Linked Cloudflare hosting starts publishing directly with persisted settings.');
 } finally {

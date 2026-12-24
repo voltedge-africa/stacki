@@ -135,7 +135,7 @@ const check = (what, condition, detail) => {
   });
   const settle = () =>
     act(async () => {
-      await new Promise((resolve) => dom.window.setTimeout(resolve, 30));
+      await new Promise((resolve) => dom.window.setTimeout(resolve, 0));
     });
   await settle();
 

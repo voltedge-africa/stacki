@@ -22,6 +22,28 @@ const path = require('node:path');
 const { build } = require('esbuild');
 const { JSDOM } = require('jsdom');
 const { ROOT, repoPath, stubSources } = require('../../helpers/sources.js');
+const { waitFor } = require('../../helpers/waitFor.js');
+
+// The editor runs its write throttle and selection read on one-shot window timers. Tracking
+// them lets a test wait until none is pending instead of guessing how long they take.
+function trackTimers(win) {
+  const pending = new Set();
+  const set = win.setTimeout.bind(win);
+  const clear = win.clearTimeout.bind(win);
+  win.setTimeout = (callback, ms, ...args) => {
+    const id = set(() => {
+      pending.delete(id);
+      callback(...args);
+    }, ms);
+    pending.add(id);
+    return id;
+  };
+  win.clearTimeout = (id) => {
+    pending.delete(id);
+    clear(id);
+  };
+  return pending;
+}
 
 // The project's variables: two sizes and a color, so a filter by property shows.
 const VARIABLES_STUB = {
@@ -107,7 +129,17 @@ const React = require('react');
 const { act } = React;
 const { createRoot } = require('react-dom/client');
 
-const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
+// One task boundary: queued effects, frames and updates land.
+const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+const settleUntil = (what, read, until) =>
+  waitFor({
+    what,
+    read: async () => {
+      await settle();
+      return read();
+    },
+    until,
+  });
 const press = (element) => {
   element.dispatchEvent(new dom.window.MouseEvent('mousedown', { bubbles: true, cancelable: true }));
   element.dispatchEvent(new dom.window.MouseEvent('mouseup', { bubbles: true }));
@@ -274,8 +306,11 @@ test('dismissing the dot’s chooser by a press elsewhere leaves the code untouc
     outside.dispatchEvent(new window.MouseEvent('mousedown', { bubbles: true, cancelable: true }));
     document.activeElement?.blur?.();
   });
-  await new Promise((resolve) => setTimeout(resolve, 400));
-  await settle();
+  await settleUntil(
+    'the chooser to close',
+    () => document.querySelector('.embed-editor_varpicker'),
+    (picker) => picker === null,
+  );
   assert.ok(!document.querySelector('.embed-editor_varpicker'), 'the chooser closed');
   assert.ok(!host.contains(document.activeElement), 'focus did not go back into the editor');
   assert.equal(view.state.doc.toString(), 'inset(0.5rem round 2rem)', 'the code is as it was');
@@ -330,6 +365,7 @@ test('the clip-path editor’s code has the dot and the chooser, and binding wri
   document.body.appendChild(host);
   const root = createRoot(host);
   const writes = [];
+  const pendingTimers = trackTimers(window);
   await act(async () => {
     root.render(
       React.createElement(clipModule.ClipPath, {
@@ -340,8 +376,12 @@ test('the clip-path editor’s code has the dot and the chooser, and binding wri
       }),
     );
   });
-  // Past the editor's write throttle and its selection read.
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  // Past the editor's write throttle and its selection read: none of its timers is pending.
+  await settleUntil(
+    'the editor timers to run',
+    () => pendingTimers.size,
+    (count) => count === 0,
+  );
   const code = host.querySelector('#clip-path_css-output');
   assert.ok(code, 'the code field is mounted');
   const frame = code.parentElement;
@@ -364,7 +404,11 @@ test('the clip-path editor’s code has the dot and the chooser, and binding wri
   await settle();
   const accent = [...document.querySelectorAll('.embed-editor_varpicker-item')].find((item) => item.textContent.includes('accent'));
   await act(async () => press(accent));
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  await settleUntil(
+    'the write of the picked variable',
+    () => [pendingTimers.size, writes.at(-1)],
+    ([count, last]) => count === 0 && last === 'var(--accent)',
+  );
   assert.equal(view.state.doc.toString(), 'var(--accent)', 'the code is the variable');
   assert.equal(writes.at(-1), 'var(--accent)', 'and the whole clip-path is written as it');
   await act(async () => root.unmount());

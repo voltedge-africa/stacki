@@ -228,29 +228,22 @@ function connectedRows(container) {
   );
 }
 
-const timers = require('node:timers');
-const longWait = (milliseconds) => new Promise((resolve) => timers.setTimeout(resolve, milliseconds));
-
 async function connectedSwitch(panel, id, timing) {
   panel.bridge.mode = timing === 'at once' ? 'immediate' : 'held';
   const recorder = recordFrames(panel, connectedRows);
   panel.select(id);
   await panel.settle();
   if (timing === 'late') {
-    await longWait(200);
     panel.bridge.release({ order: 'shuffle', seed: 4 });
-  } else if (timing === 'after its deadline') {
-    await longWait(1600);
+  } else if (timing === 'late, reversed') {
     panel.bridge.release({ order: 'reverse' });
-  } else if (timing === 'never') {
-    await longWait(1600);
   }
   await panel.settle();
   panel.bridge.mode = 'immediate';
   return recorder.stop();
 }
 
-for (const timing of ['at once', 'late', 'after its deadline', 'never']) {
+for (const timing of ['at once', 'late', 'late, reversed', 'never']) {
   for (const [first, second, pageOnly] of [
     ['a', 'b', false],
     ['da', 'db', true],

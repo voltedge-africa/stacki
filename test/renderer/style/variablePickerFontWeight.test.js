@@ -227,7 +227,7 @@ const COMPUTED = {
     binding: `var(--${name})`,
     type: /font/.test(name) ? 'FontFamily' : /^text-|ease/.test(name) ? 'String' : /^\d+$/.test(value) ? 'Number' : 'Size',
   }));
-  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
+  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
 
   const open = async ({ selected, selectedBinding, prop = 'font-weight' }) => {
     globalThis.__selected = selected;

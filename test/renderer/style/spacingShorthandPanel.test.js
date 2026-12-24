@@ -20,10 +20,9 @@ const esbuild = require('esbuild');
 const postcss = require('postcss');
 const { JSDOM } = require('jsdom');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
+const { waitFor, waitForSteady } = require('../../helpers/waitFor.js');
 
 const SIDES = ['top', 'right', 'bottom', 'left'];
-const POLL_MS = 25;
-const POLLS_MAX = 200;
 const SHEET = {
   rel: 'src/styles/main.css',
   name: 'main.css',
@@ -115,18 +114,10 @@ test('the spacing box reads a padding shorthand and writes drags back compact', 
 
   // Unmounted on failure too: a mounted panel keeps the process alive.
   try {
-    const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
-    // Poll until `read` returns something, failing with `what` at the bound.
-    const until = async (what, read) => {
-      for (let tries = 0; tries < POLLS_MAX; tries += 1) {
-        const found = read();
-        if (found) {
-          return found;
-        }
-        await wait(POLL_MS);
-      }
-      return assert.fail(`timed out waiting for ${what}\n${disk}`);
-    };
+    // Wait until `read` returns something.
+    const until = (what, read) => waitFor({ what, read, until: Boolean });
+    // The event's updates have landed: the panel and what it reported have stopped changing.
+    const quiet = () => waitForSteady({ what: 'the panel to go quiet', read: () => [panel.innerHTML, disk], until: () => true });
     const label = (side) => panel.querySelector(`button[data-prop="padding-${side}"]`);
     const shown = () => SIDES.map((side) => label(side)?.textContent);
     const padding = () =>
@@ -136,7 +127,7 @@ test('the spacing box reads a padding shorthand and writes drags back compact', 
         .map((declaration) => [declaration.prop, declaration.value]);
     const send = async (side, type, init) => {
       label(side).dispatchEvent(new window.MouseEvent(type, { bubbles: true, ...init }));
-      await wait(POLL_MS);
+      await quiet();
     };
     // Press `side`, move by (dx, dy) with `modifiers` held, release, and wait for
     // the write: the padding on disk differs from what it was.

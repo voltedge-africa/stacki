@@ -21,6 +21,7 @@
 // name off it.
 
 const fs = require('fs');
+const { waitFor } = require('../../helpers/waitFor.js');
 const path = require('path');
 const Module = require('module');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
@@ -112,7 +113,11 @@ const ROOT_PATH = `${SCOPE}0.0.0`;
   Module.prototype.require = realRequire;
   // The markers are walked when parsing finishes, and the listeners that answer
   // clicks go on then too.
-  await new Promise((resolve) => setTimeout(resolve, 60));
+  await waitFor({
+    what: 'every button tagged by the marker walk',
+    read: () => [...window.document.querySelectorAll('button')].map((button) => button.hasAttribute('data-avb-p')),
+    until: (tagged) => tagged.length > 0 && tagged.every(Boolean),
+  });
 
   const buttons = [...window.document.querySelectorAll('button')];
   check('the row rendered', buttons.length === 3, String(buttons.length));

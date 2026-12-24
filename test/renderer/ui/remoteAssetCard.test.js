@@ -22,7 +22,7 @@ const check = (what, condition, detail) => {
     failures.push(`  ${what}${detail ? `\n    ${detail}` : ''}`);
   }
 };
-const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 (async () => {
   const esbuild = require('esbuild');
@@ -65,7 +65,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
   const render = async (props) => {
     await act(async () => {
       root.render(React.createElement(AssetField, { projectPath: '/project', onChange: () => {}, ...props }));
-      await settle(10);
+      await settle();
     });
   };
   const thumb = () => container.querySelector('.af-thumb');
@@ -111,7 +111,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
   await render({ value: 'https://cdn.example.com/missing.png', mediaKind: 'image' });
   await act(async () => {
     thumb()?.querySelector('img')?.dispatchEvent(new dom.window.Event('error'));
-    await settle(10);
+    await settle();
   });
   check('a failed image falls back to the icon', Boolean(icon()), thumb()?.innerHTML);
   check('and leaves no broken <img>', !thumb()?.querySelector('img'));
@@ -122,7 +122,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
   await render({ value: 'https://cdn.example.com/missing.webm', mediaKind: 'video' });
   await act(async () => {
     thumb()?.querySelector('video')?.dispatchEvent(new dom.window.Event('error'));
-    await settle(10);
+    await settle();
   });
   check('a failed video falls back to the icon', Boolean(icon()), thumb()?.innerHTML);
   check('and leaves no <video>', !thumb()?.querySelector('video'));

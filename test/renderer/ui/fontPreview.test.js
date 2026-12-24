@@ -16,7 +16,7 @@ const { JSDOM } = require('jsdom');
 const { repoPath } = require('../../helpers/sources.js');
 
 const buildDirectory = repoPath('node_modules/.stacki-test/font-preview');
-const settle = (ms = 20) => new Promise((resolve) => setTimeout(resolve, ms));
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 async function bundle() {
   fs.mkdirSync(buildDirectory, { recursive: true });

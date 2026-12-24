@@ -463,7 +463,7 @@ test('the view filters by category, searches, hides ignored findings and groups 
   assert.equal(audits.auditView({ findings, ignored: new Set(['c']), filter: 'all', search: '', showIgnored: true }).shown.length, 4);
 });
 
-const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
+const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
 const panelProps = {
   project: { path: PROJECT, name: 'acme' },
   fixDeps: () => ({}),

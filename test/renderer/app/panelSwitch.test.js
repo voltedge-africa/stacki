@@ -27,7 +27,7 @@
 // frame. The measurement is printed per panel; the assertions are that a
 // re-open and a prefetched first open each produce exactly one frame.
 
-import { afterAll, beforeAll, test } from 'vite-plus/test';
+import { afterAll, beforeAll, test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -234,8 +234,18 @@ function mount() {
   };
 }
 
-// Shows `element` and records each distinct frame until the panel holds still.
+// Shows `element` and records each distinct frame until the panel holds still. The clock is the test's while it
+// does: the fake bridge's replies are timers, so each step delivers exactly one round trip.
 async function recordOpen(view, element) {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  try {
+    return await recordFrames(view, element);
+  } finally {
+    vi.useRealTimers();
+  }
+}
+
+async function recordFrames(view, element) {
   const frames = [];
   // The first frame is read in the first commit's layout effects, before any
   // passive effect runs: act flushes those (and the renders they cause) before
@@ -249,7 +259,7 @@ async function recordOpen(view, element) {
     frames.push(after);
   }
   for (let task = 0; task < SETTLE_TASKS_MAX; task++) {
-    await act(async () => new Promise((resolve) => setTimeout(resolve, ROUND_TRIP_MS)));
+    await act(async () => vi.advanceTimersByTimeAsync(ROUND_TRIP_MS));
     const frame = classify(view.host);
     if (frame !== frames.at(-1)) {
       frames.push(frame);
@@ -421,13 +431,16 @@ test('a panel never opened, once prefetched, draws its finished content in its f
 
 test('a prefetch that is cancelled reads nothing', async () => {
   const before = reads.count;
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const cancel = modules.prefetchPanels({
     projectPath: '/projects/closed',
     preloadChunks: undefined,
     hostReads: [() => modules.prewarmPageOrder('/projects/closed')],
   });
   cancel();
-  await new Promise((resolve) => setTimeout(resolve, 1_700));
+  // Past the delay the pass waits before it starts.
+  await vi.advanceTimersByTimeAsync(1_700);
+  vi.useRealTimers();
   assert.equal(reads.count, before, 'Closing the project before the pass starts stops it');
   assert.throws(
     () =>

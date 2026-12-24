@@ -24,10 +24,11 @@ const { buildEditIntent } = require('#dist/electron/documents/editRequests.js');
 const { toIntent } = require('#dist/shared/engine/intent.js');
 const { planIntent } = require('#dist/shared/engine/planner.js');
 const { applySplices, inverseEdits } = require('#dist/shared/engine/splice.js');
+const { waitFor } = require('../../helpers/waitFor.js');
 const { applyCodePatch } = require('#dist/shared/engine/codePatch.js');
 const { repoPath, stubPanels } = require('../../helpers/sources.js');
 
-const tick = () => new Promise((resolve) => setTimeout(resolve, 10));
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 const deferred = () => {
   let resolve;
   const promise = new Promise((done) => {
@@ -206,9 +207,15 @@ test('out-of-order page reads and external reads cannot replace the current edit
     reads[index].resolve(pageState(label));
   };
   const shown = () => __panels.PropsPanel.node?.props?.['data-label']?.value;
-  const wait = (ms) =>
-    act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, ms));
+  // Saves are debounced: wait for what they leave behind, letting React commit between reads.
+  const until = (what, done) =>
+    waitFor({
+      what,
+      read: async () => {
+        await act(async () => {});
+        return done();
+      },
+      until: Boolean,
     });
   await act(async () => {
     root.render(React.createElement(App));
@@ -317,7 +324,7 @@ test('out-of-order page reads and external reads cannot replace the current edit
   });
   assert.equal(reads.length, 6, 'returning during a draft does not re-read over the edit');
   assert.equal(__panels.SaveConflictNotice, undefined, 'focus alone is not an outside conflict');
-  await wait(350);
+  await until('the draft is saved', () => disk.get(pages[2].path) === '<div data-label="latest-disk" title="keep this"></div>\n');
   assert.equal(edits.at(-1).pagePath, pages[2].path);
   assert.equal(edits.at(-1).edit.tag, 'set-attribute', 'saved as a request, never a whole model');
   assert.equal(edits.at(-1).authoredChecksum, sha256(textOf('latest-disk')), 'the save names the bytes it edited');
@@ -440,7 +447,6 @@ test('out-of-order page reads and external reads cannot replace the current edit
       __panels.PropsPanel.onSetProp('title', { type: 'string', value });
       await tick();
     });
-    await wait(350);
   };
   // Another writer changes the page: the next edit, stated against the bytes
   // the app read, is refused over the bytes that changed.
@@ -449,6 +455,7 @@ test('out-of-order page reads and external reads cannot replace the current edit
   const attempted = edits.length;
   delete __panels.SaveConflictNotice;
   await typeTitle('mine');
+  await until('the refused save raises the conflict', () => __panels.SaveConflictNotice !== undefined);
   assert.equal(edits.length, attempted + 1);
   assert.equal(__panels.SaveConflictNotice.fileName, pages[1].name);
   assert.equal(__panels.SaveConflictNotice.reviewing, false);
@@ -486,13 +493,14 @@ test('out-of-order page reads and external reads cannot replace the current edit
     answer(keepRead, 'outside');
     await tick();
   });
-  await wait(50);
+  await until('the kept version is on disk', () => disk.get(pages[1].path) === reviewed);
   assert.equal(edits.length, attempted + 2);
   assert.equal(edits.at(-1).edit.tag, 'code-patch');
   assert.equal(edits.at(-1).authoredChecksum, sha256(theirs), 'against the bytes on disk');
   assert.equal(disk.get(pages[1].path), reviewed, 'the reviewed text is on disk');
   delete __panels.SaveConflictNotice;
   await typeTitle('clean again');
+  await until('the next edit saves again', () => edits.length === attempted + 3 && disk.get(pages[1].path).includes('clean again'));
   assert.equal(__panels.SaveConflictNotice, undefined, 'the notice leaves with the conflict');
   assert.equal(edits.length, attempted + 3);
   const cleanAgain = '<div data-label="page-change" title="clean again"></div>\n';
@@ -506,7 +514,7 @@ test('out-of-order page reads and external reads cannot replace the current edit
     await tick();
   });
   disk.set(pages[1].path, '<div data-label="outside-again"></div>\n');
-  await wait(350);
+  await until('the pending edit is refused', () => __panels.SaveConflictNotice !== undefined);
   assert.equal(disk.get(pages[1].path), '<div data-label="outside-again"></div>\n', 'kept');
   assert.equal(__panels.SaveConflictNotice.fileName, pages[1].name);
   assert.equal(__panels.PropsPanel.node.props.title.value, 'typing');
@@ -525,7 +533,6 @@ test('out-of-order page reads and external reads cannot replace the current edit
   });
   assert.equal(__panels.SaveConflictNotice, undefined);
   assert.equal(shown(), 'outside-again');
-  await wait(350);
   assert.equal(edits.length, saved, 'reloading writes nothing');
   const beforeReturn = reads.length;
   await act(async () => {

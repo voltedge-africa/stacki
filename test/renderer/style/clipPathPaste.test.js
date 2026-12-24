@@ -27,6 +27,28 @@ const path = require('node:path');
 const { build } = require('esbuild');
 const { JSDOM } = require('jsdom');
 const { ROOT, repoPath, stubSources } = require('../../helpers/sources.js');
+const { waitFor } = require('../../helpers/waitFor.js');
+
+// The editor runs its write throttle and selection read on one-shot window timers. Tracking
+// them lets a test wait until none is pending instead of guessing how long they take.
+function trackTimers(win) {
+  const pending = new Set();
+  const set = win.setTimeout.bind(win);
+  const clear = win.clearTimeout.bind(win);
+  win.setTimeout = (callback, ms, ...args) => {
+    const id = set(() => {
+      pending.delete(id);
+      callback(...args);
+    }, ms);
+    pending.add(id);
+    return id;
+  };
+  win.clearTimeout = (id) => {
+    pending.delete(id);
+    clear(id);
+  };
+  return pending;
+}
 
 // The project's variables: two sizes and a color, so a filter by property shows.
 const VARIABLES_STUB = {
@@ -69,6 +91,7 @@ async function bundle(name, contents) {
 const dom = new JSDOM('<!doctype html><body></body>', { url: 'http://localhost/', pretendToBeVisual: true });
 require('../../helpers/popupDom').installPopupDOM(dom.window);
 global.window = dom.window;
+const pendingTimers = trackTimers(dom.window);
 global.document = dom.window.document;
 global.navigator = dom.window.navigator;
 for (const name of [
@@ -301,9 +324,18 @@ test('a ⌘V claim lasts until its release, and a second release changes nothing
 
 // ─────────────────────────── The mounted editor ───────────────────────────
 
-const settle = (ms = 20) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
-// Past the editor's write throttle (60 ms) and its selection read.
-const settleWrites = () => settle(300);
+// One task boundary: queued effects, frames and updates land.
+const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+// Past the editor's write throttle and its selection read: none of its timers is pending.
+const settleWrites = () =>
+  waitFor({
+    what: 'the editor timers to run',
+    read: async () => {
+      await settle();
+      return pendingTimers.size;
+    },
+    until: (count) => count === 0,
+  });
 const press = (element) => {
   element.dispatchEvent(new dom.window.MouseEvent('mousedown', { bubbles: true, cancelable: true }));
   element.dispatchEvent(new dom.window.MouseEvent('mouseup', { bubbles: true }));

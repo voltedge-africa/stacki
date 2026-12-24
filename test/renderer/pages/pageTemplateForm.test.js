@@ -3,6 +3,7 @@
 // Method: the pure form model is driven field by field; the real panel and dialog are
 // mounted in JSDOM with a fake bridge, clicked through, and their requests inspected. Problems and notices are toasts, never
 // paragraphs in the form (owner rule), so each case reads the captured toasts and checks the form holds no problem node.
+// The form's typing and fetch delays run on fake timers the test advances; time still passes by itself for bounded waits.
 import { test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -151,6 +152,7 @@ test('each missing or wrong value is named in a sentence', () => {
 
 function fixture(context, bridge = {}) {
   globalThis.stackiCapturedToasts = [];
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true });
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { pretendToBeVisual: true });
   require('../../helpers/popupDom').installPopupDOM(dom.window);
   dom.window.Element.prototype.scrollIntoView = () => {};
@@ -212,6 +214,7 @@ function fixture(context, bridge = {}) {
   context.onTestFinished(async () => {
     await act(async () => root.unmount());
     dom.window.close();
+    vi.useRealTimers();
   });
   return { dom, root, calls };
 }
@@ -243,7 +246,11 @@ const typeInto = (dom, input, value) =>
 // A sample tree draws the data picker's rows (ui/DataTree.tsx): a row by the name it shows.
 const row = (label) => [...document.querySelectorAll('.page-template-data .dp-row')].find((item) => item.querySelector('.dp-key').textContent === label);
 const shownValue = (label) => row(label).querySelector('.dp-val').textContent;
-const settled = () => act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+const advance = (timeMs) =>
+  act(async () => {
+    await vi.advanceTimersByTimeAsync(timeMs);
+  });
+const settled = () => advance(300);
 // A draft error is told only once typing has rested (useSettledMessage): wait on the toast, not on the delay.
 const toastTold = (pattern) =>
   waitFor({
@@ -592,7 +599,7 @@ async function openJSON(root, props = panelProps()) {
   await click(byText('.dd-option', 'Data from a link'));
 }
 const urlInput = () => document.querySelector('.modal input[placeholder^="https://api"]');
-const debounced = () => act(async () => new Promise((resolve) => setTimeout(resolve, 700)));
+const debounced = () => advance(700);
 const httpRequests = (calls) => calls.sample.filter((call) => call.request.kind === 'http-json');
 
 test('a JSON address fetches by itself, once, after typing stops', async (context) => {
@@ -644,14 +651,14 @@ test('leaving the field or pasting fetches at once, and an overtaken answer is d
   await typeInto(dom, urlInput(), 'https://api.example.com/first');
   await act(async () => urlInput().dispatchEvent(new dom.window.FocusEvent('focusout', { bubbles: true })));
   assert.equal(document.querySelector('.page-template-refresh').getAttribute('aria-busy'), 'true', 'a small loading state shows');
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
+  await advance(10);
   assert.equal(httpRequests(calls).length, 1, 'blur fetches without waiting');
   await act(async () => urlInput().dispatchEvent(new dom.window.Event('paste', { bubbles: true })));
   await typeInto(dom, urlInput(), 'https://api.example.com/second');
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 30)));
+  await advance(30);
   assert.equal(httpRequests(calls).length, 1, 'one request in flight');
   await act(async () => answers[0](sampleOf('stale')));
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 30)));
+  await advance(30);
   assert.equal(httpRequests(calls).length, 2, 'the newest follows');
   await act(async () => answers[1](sampleOf('fresh')));
   await settled();

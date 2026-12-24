@@ -95,7 +95,7 @@ const check = (what, condition, detail) => {
   const PROJECT = '/fixture/project';
   const bundle = require(bundlePath);
   const VariableConnect = bundle.default;
-  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 30)));
+  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
   const mouse = (type, init = {}) => new dom.window.MouseEvent(type, { bubbles: true, cancelable: true, ...init });
   const mount = async (value) => {
     bundle.forgetHiddenVariables();

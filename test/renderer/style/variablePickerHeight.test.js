@@ -118,7 +118,7 @@ const check = (what, condition, detail) => {
     scriptPath,
     `const { app, BrowserWindow } = require('electron');
      app.on('window-all-closed', () => app.quit());
-     const { MOTION_SETTLED_EXPRESSION, pollUntil } = require(${JSON.stringify(repoPath('test/helpers/waitFor.js'))});
+     const { FRAMES_DRAWN_EXPRESSION, MOTION_SETTLED_EXPRESSION, pollUntil, waitForSteady } = require(${JSON.stringify(repoPath('test/helpers/waitFor.js'))});
      // A page script that throws ends the probe with its error, instead of leaving Electron
      // running until the spawn bound kills it with nothing to show (run 43645343733).
      process.on('unhandledRejection', (error) => {
@@ -130,7 +130,6 @@ const check = (what, condition, detail) => {
        await win.loadFile(${JSON.stringify(path.join(buildDirectory, 'index.html'))});
        const js = (code) => win.webContents.executeJavaScript(code);
        await js("window.__resizes = 0; window.addEventListener('resize', () => { window.__resizes += 1; })");
-       const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
        const results = [];
        const HOSTS = ['chip', 'code'];
        const probe = "(() => { const p = document.querySelector('.embed-editor_varpicker'); const l = p.querySelector('.embed-editor_varpicker-list'); " +
@@ -153,26 +152,24 @@ const check = (what, condition, detail) => {
            await pollUntil({ what: 'the picker closed', read: () => js("document.querySelector('.embed-editor_varpicker') === null"), until: (closed) => closed });
            await js('window.__show({ top: ' + top + ', host: ' + JSON.stringify(host) + ' })');
            // The popup opens with a slight scale; measure once it has settled.
-           for (let tries = 0; tries < 40; tries += 1) {
-             if (await js("document.querySelector('.embed-editor_varpicker')?.dataset.popupPhase === 'open'")) break;
-             await wait(50);
-           }
+           await pollUntil({
+             what: 'the picker open',
+             read: () => js("document.querySelector('.embed-editor_varpicker')?.dataset.popupPhase"),
+             until: (phase) => phase === 'open',
+           });
            // The phase turns to 'open' when the scale starts to settle, not when it has: on a slow
-           // runner the box is still growing for a while. Wait, within a bound, until two reads of the
-           // search row's top, one frame apart, agree.
-           let lastTop = Number.NaN;
-           for (let tries = 0; tries < 80; tries += 1) {
-             const now = await js("document.querySelector('.embed-editor_varpicker-searchrow')?.getBoundingClientRect().top ?? -1");
-             if (now === lastTop) break;
-             lastTop = now;
-             await wait(60);
-           }
+           // runner the box is still growing for a while. Wait until the search row's top stays put.
+           await waitForSteady({
+             what: 'the search row in place',
+             read: () => js("document.querySelector('.embed-editor_varpicker-searchrow')?.getBoundingClientRect().top ?? -1"),
+             until: () => true,
+           });
            // Two equal reads can also mean no frame ran between them on a starved runner, with the
            // box still scaling (stress: 15.58 -> 8 for the pinned search row): wait for the motion too.
            await pollUntil({ what: 'the picker motion over', read: () => js(MOTION_SETTLED_EXPRESSION), until: (settled) => settled });
            const before = await js(probe);
            await js("document.querySelector('.embed-editor_varpicker-list').scrollTop = 600");
-           await wait(50);
+           await js(FRAMES_DRAWN_EXPRESSION);
            const scrolled = await js(probe);
            // Arrow keys: dispatched, walking well past the first screenful.
            let visible = true;
@@ -186,12 +183,13 @@ const check = (what, condition, detail) => {
              }
              // The list scrolls the marked row into view on the next frame, which a slow runner
              // delays: ask again, within a bound, before calling the row out of sight.
-             let inSight = false;
-             for (let tries = 0; tries < 40 && !inSight; tries += 1) {
-               await wait(25);
-               inSight = await js("(() => { const l = document.querySelector('.embed-editor_varpicker-list'); const row = l.querySelector('.is-selected, .is-active'); if (!row) return false; " +
-                 "const a = l.getBoundingClientRect(), b = row.getBoundingClientRect(); return b.top >= a.top - 1 && b.bottom <= a.bottom + 1 })()");
-             }
+             const seen = await pollUntil({
+               what: 'the marked row in sight',
+               read: () => js("(() => { const l = document.querySelector('.embed-editor_varpicker-list'); const row = l.querySelector('.is-selected, .is-active'); if (!row) return false; " +
+                 "const a = l.getBoundingClientRect(), b = row.getBoundingClientRect(); return b.top >= a.top - 1 && b.bottom <= a.bottom + 1 })()"),
+               until: (inSight) => inSight,
+             });
+             const inSight = seen.kind === 'reached';
              if (!inSight) { visible = false; failedStep = step; failedInfo = await js("(() => { const l = document.querySelector('.embed-editor_varpicker-list'); const a = l.getBoundingClientRect(); return [...l.querySelectorAll('.is-selected, .is-active')].map((r) => r.className + ' ' + Math.round(r.getBoundingClientRect().top - a.top) + '/' + Math.round(a.height)).join(' | ') })()"); break; }
            }
            results.push({ host, height, where, top, before, scrolled, visible, failedStep, failedInfo });

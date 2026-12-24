@@ -15,14 +15,13 @@
 // against a fake search; drive the editor with the keyboard events and transactions it receives from
 // the browser. jsdom has no layout, so Range geometry is faked (one box where a caret is); where the
 // picker lands on screen is checked in the Electron render probe, not here.
-import { test } from 'vite-plus/test';
+import { beforeEach, test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 const esbuild = require('esbuild');
 const { JSDOM } = require('jsdom');
 const { repoPath } = require('../../helpers/sources.js');
-const { waitFor } = require('../../helpers/waitFor.js');
 
 const output = repoPath('node_modules/.stacki-test/composerInput.cjs');
 fs.mkdirSync(path.dirname(output), { recursive: true });
@@ -97,10 +96,13 @@ const { act } = React;
 const { createRoot } = require('react-dom/client');
 const input = require(output);
 
+// The picker's search and the chip's "Copied" label run on timers, and the editor ignores keys for a moment after an
+// input method ends (jsdom reads as Safari), so the clock and the date are the test's.
+beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] }));
 const settle = async (rounds = 4) => {
   for (let round = 0; round < rounds; round++) {
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 90));
+      await vi.advanceTimersByTimeAsync(90);
     });
   }
 };
@@ -647,12 +649,9 @@ test('the App builder chip copies the bundled instructions and says Copied for a
   assert.deepEqual(clipboard, [input.appBuildPrompt()]);
   assert.equal(pill.querySelector('.chip-editor-chip-label').textContent, 'Copied');
   assert.deepEqual(record.sent, []);
-  // The label comes back on its own timer (COPIED_LABEL_MS); wait on the label, not a guessed pause.
-  await waitFor({
-    what: 'the App builder pill label to return after Copied',
-    read: () => pill.querySelector('.chip-editor-chip-label').textContent,
-    until: (label) => label === 'App builder instructions',
-  });
+  // The label comes back on its own timer (COPIED_LABEL_MS).
+  await act(async () => vi.runOnlyPendingTimersAsync());
+  assert.equal(pill.querySelector('.chip-editor-chip-label').textContent, 'App builder instructions');
 });
 
 test('a chip in a sent message is the same pill; the instructions chip copies and says Copied; a file chip is plain unless given a click', async () => {
@@ -687,9 +686,6 @@ test('a chip in a sent message is the same pill; the instructions chip copies an
   assert.equal(builder.textContent, 'Copied');
   await act(async () => skillView.click());
   assert.equal(clicks, 1);
-  await waitFor({
-    what: 'the sent App builder chip label to return after Copied',
-    read: () => builder.textContent,
-    until: (label) => label === 'App builder instructions',
-  });
+  await act(async () => vi.runOnlyPendingTimersAsync());
+  assert.equal(builder.textContent, 'App builder instructions');
 });

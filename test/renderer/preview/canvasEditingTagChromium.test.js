@@ -79,7 +79,7 @@ const path = require('path');
 const DIRECTORY = ${JSON.stringify(directory)};
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html' };
 app.on('window-all-closed', () => {});
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const { waitFor } = require(${JSON.stringify(repoPath('test/helpers/waitFor.js'))});
 app.whenReady().then(async () => {
   const server = http.createServer((request, response) => {
     const name = request.url.split('?')[0] === '/' ? 'host.html' : request.url.split('?')[0].slice(1);
@@ -96,12 +96,11 @@ app.whenReady().then(async () => {
     for (const scenario of ['element', 'componentText', 'shared']) {
       await win.loadURL('http://127.0.0.1:' + server.address().port + '/?scenario=' + scenario);
       // The catalog names the session and the text's key (a CMS text's key carries the catalog revision).
-      let catalog;
-      for (let spin = 0; spin < 200 && catalog === undefined; spin += 1) {
-        catalog = await host('harness.posted.filter((message) => message.type === "avb:text-catalog" && message.targets.length > 0).pop()');
-        if (catalog === undefined) { await sleep(20); }
-      }
-      if (catalog === undefined) { throw new Error(scenario + ': no catalog'); }
+      const catalog = await waitFor({
+        what: scenario + ': the text catalog',
+        read: () => host('harness.posted.filter((message) => message.type === "avb:text-catalog" && message.targets.length > 0).pop() ?? null'),
+        until: (seen) => seen !== null,
+      });
       const session = catalog.session;
       const key = catalog.targets[0].key;
       await host(\`
@@ -122,7 +121,7 @@ app.whenReady().then(async () => {
         window.fromFrame = (data) => document.getElementById('canvas').contentWindow.eval('parent.postMessage(' + JSON.stringify(data) + ', "*")');
         window.frameCount = () => window.frames_.length;
         true\`);
-      const waitFrames = async (count) => { const start = await host('frameCount()'); for (let spin = 0; spin < 400 && (await host('frameCount()')) < start + count; spin += 1) { await sleep(5); } };
+      const waitFrames = async (count) => { const start = await host('frameCount()'); await waitFor({ what: count + ' more frames', read: () => host('frameCount()'), until: (seen) => seen >= start + count, pollIntervalMs: 5, pollCountMax: 2000 }); };
       await waitFrames(${FRAMES_PER_PHASE});
       for (let cycle = 0; cycle < ${CYCLES}; cycle += 1) {
         await host('fromFrame({ type: "avb:text-active", session: ' + JSON.stringify(session) + ', key: ' + JSON.stringify(key) + ', rect: harness.textBox }); true');

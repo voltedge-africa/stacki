@@ -7,17 +7,17 @@
 // previewTokenFrame.test.js does) over a page with a hundred thousand elements,
 // thousands of stamped files and tens of thousands of stamp comments (one per
 // rendered copy), and check the announced token against the shared manifest
-// code: nothing dropped, same digest. The announcement is measured with
-// measureOperation: the walk works in slices and yields between them, so the
-// loop's longest block must stay under the bound. (jsdom is far slower than a
-// browser, so the bound here is the harder test.)
+// code: nothing dropped, same digest. The walk works in slices and yields between
+// them, so the event loop must turn while it runs; the longest block is printed
+// (measureOperation).
 import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const Module = require('node:module');
 const { createHash } = require('node:crypto');
 const { JSDOM } = require('jsdom');
 const { repoPath } = require('../../helpers/sources.js');
-const { lagMsBound, measureOperation, scaleMegabytes } = require('../../helpers/scaleFixtures.ts');
+const { measureOperation, scaleMegabytes } = require('../../helpers/scaleFixtures.ts');
+const { waitFor } = require('../../helpers/waitFor.js');
 const { canonicalManifest, manifestOf, stampComment } = require('#dist/shared/page/previewToken.js');
 
 const FILES = 4000;
@@ -102,14 +102,13 @@ test('a page of a hundred thousand elements and thousands of stamps still gets i
   }, 1);
   const announced = await measureOperation('frameToken', `elements=${elements} files=${FILES} stamps=${FILES * COPIES_PER_FILE}`, async () => {
     try {
-      for (let waited = 0; waited < 600; waited++) {
-        const message = sent.find((candidate) => candidate.type === 'avb:render' || candidate.type === 'avb:render-problem');
-        if (message !== undefined) {
-          return message;
-        }
-        await new Promise((resolve) => setTimeout(resolve, 100));
-      }
-      throw new Error('the frame never announced a rendering');
+      return await waitFor({
+        what: 'the frame announced a rendering',
+        read: () => sent.find((candidate) => candidate.type === 'avb:render' || candidate.type === 'avb:render-problem'),
+        until: (message) => message !== undefined,
+        pollCountMax: 600,
+        pollIntervalMs: 100,
+      });
     } finally {
       clearInterval(ticker);
     }
@@ -120,10 +119,7 @@ test('a page of a hundred thousand elements and thousands of stamps still gets i
   assert.ok(manifest.ok);
   assert.equal(announced.value.stamps.length, FILES, 'every stamped file is in the manifest, none dropped');
   assert.equal(announced.value.token, createHash('sha256').update(canonicalManifest(manifest.value)).digest('hex'), 'the token is the shared manifest digest');
-  // Absolute lag depends on the machine (garbage collection of a 100 000 element jsdom dominates it), so it is held only on a soak run;
-  // in the gate the walk is shown to yield by the event loop turning while it ran.
-  if (process.env.STACKI_SOAK !== undefined) {
-    assert.ok(announced.lagMsMax < lagMsBound(), `the stamp walk yields: lag ${announced.lagMsMax} ms`);
-  }
+  // The lag depends on the machine, so it is printed and never held: the walk is shown to yield by the event loop turning while it ran.
+  console.log(`previewTokenScale: stamp walk lag ${announced.lagMsMax} ms`);
   assert.ok(turns >= 1, 'the event loop turned while the stamps were gathered');
 });

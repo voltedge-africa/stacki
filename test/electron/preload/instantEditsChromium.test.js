@@ -2,7 +2,7 @@
 // attributes in the same task, so the owner's margin-trim case holds: with `.card-body > :where(:last-child)`
 // trimming the last child's margin, deleting the paragraph after a heading trims the heading's margin
 // at once, an insert untrims it, a reorder swaps first and last, and an attribute edit re-evaluates the
-// selectors that read it. Each first visual change is timed from the message to the DOM, and bounded.
+// selectors that read it. The time from each message to its first visual change is printed, not held.
 //
 //   node test/electron/preload/instantEditsChromium.test.js
 //
@@ -16,7 +16,6 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { repoPath } = require('../../helpers/sources.js');
 
-const FIRST_VISUAL_CHANGE_MS_MAX = 100;
 const STAMP = `<!--avb-d:${'a'.repeat(64)}:src/pages/index.astro-->`;
 const marked = (nodePath, html) => `<!--avb-s:${nodePath}-->${html}<!--avb-e:${nodePath}-->`;
 const PAGE =
@@ -39,7 +38,7 @@ ipcMain.on('boot:read', (event) => { event.returnValue = undefined; });
 const HOST = '<!doctype html><html><body><iframe style="width:800px;height:600px;border:0" src="/page.html#avb-design"></iframe><script>' +
   'window.heard = []; window.addEventListener("message", (event) => { if (event.data && event.data.type) window.heard.push(event.data.type); });' +
   '</script></body></html>';
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const { waitFor, pollUntil } = require(${JSON.stringify(repoPath('test/helpers/waitFor.js'))});
 app.whenReady().then(async () => {
   const server = http.createServer((request, response) => {
     if (request.url.startsWith('/page.html')) { response.writeHead(200, { 'content-type': 'text/html' }); response.end(fs.readFileSync(path.join(DIRECTORY, 'page.html'))); return; }
@@ -51,7 +50,7 @@ app.whenReady().then(async () => {
   const output = { rows: [], error: undefined };
   try {
     await win.loadURL('http://127.0.0.1:' + server.address().port + '/');
-    for (let spin = 0; spin < 200 && !(await host('window.heard.includes("avb:render")')); spin += 1) { await sleep(25); }
+    await waitFor({ what: 'the frame announced its rendering', read: () => host('window.heard.includes("avb:render")'), until: (heard) => heard });
     const frame = (code) => host('document.querySelector("iframe").contentWindow.eval(' + JSON.stringify(code) + ')');
     const margin = (id) => frame('getComputedStyle(document.getElementById(' + JSON.stringify(id) + ')).marginBottom');
     // The page's clock against the host's, from one round trip.
@@ -60,8 +59,7 @@ app.whenReady().then(async () => {
       await frame('window.__first = undefined; new MutationObserver(() => { if (window.__first === undefined) window.__first = performance.timeOrigin + performance.now(); }).observe(document, { childList: true, subtree: true, attributes: true, characterData: true });');
       const skew = await offset();
       const sentAt = await host('(() => { const at = performance.timeOrigin + performance.now(); document.querySelector("iframe").contentWindow.postMessage(' + JSON.stringify(message) + ', "*"); return at; })()');
-      let first;
-      for (let spin = 0; spin < 200 && first === undefined; spin += 1) { first = await frame('window.__first'); if (first === undefined) await sleep(2); }
+      const { value: first } = await pollUntil({ what: name + ': the first change', read: () => frame('window.__first'), until: (at) => at !== undefined, pollIntervalMs: 2, pollCountMax: 1000 });
       const state = await change();
       output.rows.push({ name, firstChangeMs: first === undefined ? undefined : first - skew - sentAt, ...state });
     };
@@ -71,16 +69,16 @@ app.whenReady().then(async () => {
     await timed('delete', { type: 'avb:hide-pending', path: '0.1' }, async () => ({ headingMargin: await margin('h'), headingLast: await frame('document.getElementById("h").matches(":last-child")') }));
     await frame('document.dispatchEvent(new CustomEvent("avb:before-morph", { detail: undefined }))');
     await host('document.querySelector("iframe").contentWindow.postMessage({ type: "avb:insert-revert" }, "*")');
-    await sleep(60);
+    await waitFor({ what: 'the delete taken back', read: () => margin('h'), until: (value) => value === '24px' });
     output.restored = { h: await margin('h'), p: await margin('p') };
     // Insert after the paragraph: the paragraph is no longer the last child.
     await timed('insert', { type: 'avb:optimistic-insert', insert: { scope: '', parent: [0], index: 2, anchor: { path: [0, 1], placement: 'after' }, node: { kind: 'element', tag: 'p', attributes: [], text: 'New' } } }, async () => ({ paragraphMargin: await margin('p'), paragraphLast: await frame('document.getElementById("p").matches(":last-child")') }));
     await host('document.querySelector("iframe").contentWindow.postMessage({ type: "avb:insert-revert" }, "*")');
-    await sleep(60);
+    await waitFor({ what: 'the insert taken back', read: () => frame('document.getElementById("p").matches(":last-child")'), until: (last) => last });
     // Reorder: the heading moves after the paragraph.
     await timed('reorder', { type: 'avb:optimistic-move', move: { scope: '', from: [0, 0], count: 1, parent: [0], index: 2, anchor: { path: [0, 1], placement: 'after' } } }, async () => ({ headingMargin: await margin('h'), paragraphFirst: await frame('document.getElementById("p").matches(":first-child")') }));
     await host('document.querySelector("iframe").contentWindow.postMessage({ type: "avb:move-revert" }, "*")');
-    await sleep(60);
+    await waitFor({ what: 'the reorder taken back', read: () => frame('document.getElementById("h").matches(":first-child")'), until: (first) => first });
     // An attribute edit: a selector that reads the attribute applies in the same task.
     await timed('attribute', { type: 'avb:optimistic-edit', edits: [{ kind: 'attributes', path: '0.1', set: [['data-open', '']], remove: [] }] }, async () => ({ paddingTop: await frame('getComputedStyle(document.getElementById("p")).paddingTop') }));
     await timed('text', { type: 'avb:optimistic-edit', edits: [{ kind: 'text', path: '0.1', text: 'Changed' }] }, async () => ({ words: await frame('document.getElementById("p").textContent') }));
@@ -137,13 +135,6 @@ app.whenReady().then(async () => {
     );
     check('attribute: the selector reading it applies', row('attribute')?.paddingTop === '8px', JSON.stringify(row('attribute')));
     check('text: the words changed', row('text')?.words === 'Changed', JSON.stringify(row('text')));
-    for (const entry of output.rows ?? []) {
-      check(
-        `${entry.name}: first visual change within ${FIRST_VISUAL_CHANGE_MS_MAX} ms`,
-        entry.firstChangeMs !== undefined && entry.firstChangeMs < FIRST_VISUAL_CHANGE_MS_MAX,
-        JSON.stringify(entry),
-      );
-    }
     console.log(
       `instant-edits-chromium timings (ms to first change): ${(output.rows ?? []).map((entry) => `${entry.name} ${entry.firstChangeMs?.toFixed(1)}`).join(', ')}`,
     );

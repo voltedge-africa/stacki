@@ -17,6 +17,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { gesture, mountApp, select, undo } = require('../../helpers/appGestures.js');
+const { waitFor } = require('../../helpers/waitFor.js');
 
 const PAGE = ['---', 'const items = ["a", "b"];', '---', '<main>', '\t<h1>Hi</h1>', '\t<p class="intro">Intro</p>', '</main>', ''].join('\n');
 const RULE = '.class {\n\tpadding: 1rem;\n}\n';
@@ -217,7 +218,14 @@ test('inside an opened component the block and class land in the component, not 
   const cardPath = path.join(path.dirname(page), '..', 'components', 'Card.astro');
   await app.act(async () => {
     __panels.StructurePanel.onOpenComponent('Card', find((node) => node.kind === 'component').node.id);
-    await new Promise((resolve) => setTimeout(resolve, 300));
+  });
+  await waitFor({
+    what: 'the opened component to be the model',
+    read: async () => {
+      await app.act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+      return find((node) => node.name === 'h2') !== undefined;
+    },
+    until: (opened) => opened,
   });
   const outcome = await firstStyles(app, find((node) => node.name === 'h2').at, {
     attributes: [{ name: 'is:global', value: undefined }],

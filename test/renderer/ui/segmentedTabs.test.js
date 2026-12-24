@@ -118,11 +118,12 @@ const check = (what, condition, detail) => {
          };
        };
        // Bounded waits on what the page shows, not fixed sleeps: a slow runner commits the pick
-       // and runs the slide later than any sleep guesses. POLL_COUNT_MAX polls of 50 ms is ten seconds.
-       const POLL_COUNT_MAX = 200;
+       // and runs the slide later than any sleep guesses. It looks once per drawn frame, for
+       // FRAME_COUNT_MAX frames (ten seconds at sixty a second).
+       const FRAME_COUNT_MAX = 600;
        const until = async (holds) => {
-         for (let poll = 0; poll < POLL_COUNT_MAX && !holds(); poll += 1) {
-           await new Promise((resolve) => setTimeout(resolve, 50));
+         for (let frame = 0; frame < FRAME_COUNT_MAX && !holds(); frame += 1) {
+           await new Promise((resolve) => requestAnimationFrame(resolve));
          }
        };
        const sliding = () => document.getAnimations().some((animation) => animation.playState === 'running');

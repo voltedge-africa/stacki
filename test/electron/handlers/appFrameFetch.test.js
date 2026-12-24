@@ -19,6 +19,7 @@ const os = require('os');
 const path = require('path');
 const { app, BrowserWindow, protocol } = require('electron');
 
+const { pollUntil } = require('../../helpers/waitFor.js');
 const { APP_SCHEME, APP_SCHEME_PRIVILEGES, serveAppRequest } = require('#dist/electron/handlers/appsHandlers.js');
 const { serializeAppsLock } = require('#dist/shared/properties/apps.js');
 
@@ -70,14 +71,12 @@ function fixtureProject() {
 }
 
 async function titleOnceSettled(window) {
-  for (let attempt = 0; attempt < 100; attempt += 1) {
-    const title = window.webContents.getTitle();
-    if (title !== 'loading' && title !== '') {
-      return title;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 50));
-  }
-  return window.webContents.getTitle();
+  const outcome = await pollUntil({
+    what: 'the app page to report its fetch',
+    read: () => window.webContents.getTitle(),
+    until: (title) => title !== 'loading' && title !== '',
+  });
+  return outcome.value;
 }
 
 app.whenReady().then(async () => {

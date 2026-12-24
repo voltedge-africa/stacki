@@ -13,6 +13,7 @@ import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const load = require('../../helpers/rendererModule');
+const { waitFor } = require('../../helpers/waitFor.js');
 
 const rpc = load('src/features/apps/appRpcHost.ts');
 const theme = load('src/features/apps/appTheme.ts');
@@ -26,14 +27,8 @@ const app = (id) => ({
 });
 const session = (id) => ({ app: app(id), subscriptions: new Set(), ...rpc.inFlightCounter() });
 const context = (role = roles.ADMIN_VIEW) => ({ host: {}, role: () => role, setOverlay: () => undefined });
-const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
-// A click's state update lands a frame later; on a slow runner 5 ms is too short, so the
-// checks wait, within a bound of two seconds, for what they measure instead of a fixed sleep.
-async function waitUntil(condition) {
-  for (let attempt = 0; attempt < 400 && !condition(); attempt += 1) {
-    await settle();
-  }
-}
+// A click's state update lands a frame later, so the checks wait on what they measure.
+const waitUntil = (condition) => waitFor({ what: String(condition), read: () => condition(), until: Boolean });
 
 test('ui.theme answers the theme and every token, as the kit has them', async () => {
   const answer = await rpc.answerAppMessage(session('pins'), { stacki: 'app', v: 1, id: 1, method: 'ui.theme' }, context());

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import type { Page } from 'playwright';
+import { waitFor } from '../../test/helpers/waitFor.js';
 
 const browser = await chromium.launch({
   executablePath: process.env['CHROME_PATH'] ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -111,7 +112,8 @@ async function verifyList(page: Page) {
   await page.getByLabel('Chat name', { exact: true }).fill('Hero work');
   await page.keyboard.press('Enter');
   await page.getByRole('button', { name: 'Actions for Hero work', exact: true }).waitFor();
-  await page.waitForTimeout(250); // IndexedDB persistence is debounced by 150 ms.
+  // The rename follows the pin, so once the name is stored both are.
+  await chatsStored(page, 'the new chat name to be stored', (stored) => stored.includes('"title":"Hero work"'));
   await page.reload();
   await page.getByRole('button', { name: 'AI chat', exact: true }).click();
   await page.getByRole('button', { name: 'Chat history', exact: true }).click();
@@ -217,5 +219,28 @@ async function verifyImages(page: Page) {
   await page.getByLabel('Attach image files', { exact: true }).setInputFiles({ name: 'second.png', mimeType: 'image/png', buffer: image });
   await page.getByRole('img', { name: 'second.png', exact: true }).waitFor();
   await page.getByRole('button', { name: 'Remove second.png', exact: true }).click();
-  await page.waitForTimeout(250); // IndexedDB persistence is debounced by 150 ms.
+  await chatsStored(page, 'the removal to be stored', (stored) => stored.includes('"name":"reference.png"') && !stored.includes('"name":"second.png"'));
+}
+
+// The chats are written to IndexedDB after a short delay; a reload before that loses the last change.
+async function chatsStored(page: Page, what: string, until: (stored: string) => boolean) {
+  await waitFor({
+    what,
+    read: () =>
+      page.evaluate(async () => {
+        const database = await new Promise<IDBDatabase>((resolve, reject) => {
+          const open = indexedDB.open('studio-ai-chats', 1);
+          open.onsuccess = () => resolve(open.result);
+          open.onerror = () => reject(new Error('Could not open the chat database'));
+        });
+        const stored = await new Promise<unknown>((resolve, reject) => {
+          const read = database.transaction('chats').objectStore('chats').get('session');
+          read.onsuccess = () => resolve(read.result);
+          read.onerror = () => reject(new Error('Could not read the chats'));
+        });
+        database.close();
+        return JSON.stringify(stored ?? {});
+      }),
+    until,
+  });
 }

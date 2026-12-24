@@ -14,6 +14,7 @@
 // person would and read the DOM and the stored text.
 import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
+const { waitFor } = require('../../helpers/waitFor.js');
 const path = require('node:path');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
@@ -332,7 +333,14 @@ test('an existing file offers the .gitignore flow when it is not ignored', async
   for (const hover of ['first', 'second']) {
     await act(async () => offer.dispatchEvent(new window.MouseEvent('mouseover', { bubbles: true, relatedTarget: document.body })));
     assert.equal(tip(), undefined, `the ${hover} hover waits before the tip`);
-    await act(async () => new Promise((resolve) => setTimeout(resolve, 600)));
+    await waitFor({
+      what: `the tip on the ${hover} hover`,
+      read: async () => {
+        await act(async () => {});
+        return tip() ?? '';
+      },
+      until: (text) => text !== '',
+    });
     assert.equal(tip(), why, `the ${hover} hover shows the reason`);
     await act(async () => offer.dispatchEvent(new window.MouseEvent('mouseout', { bubbles: true, relatedTarget: document.body })));
     assert.equal(tip(), undefined, `the tip goes when the pointer leaves after the ${hover} hover`);

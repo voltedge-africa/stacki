@@ -8,6 +8,7 @@
 // main-process functions over a temporary project on disk, click through
 // lock, clean-up and undo, and compare the files' bytes after each step.
 const assert = require('node:assert/strict');
+const { waitFor } = require('../../helpers/waitFor.js');
 import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const os = require('node:os');
@@ -17,15 +18,19 @@ const { readProjectMetadata, writeProjectMetadata } = require('#dist/electron/pr
 const { EMPTY_KEEP_LIST, parseStyleKeepList } = require('#dist/shared/properties/styleKeepList.js');
 const { repoPath } = require('../../helpers/sources.js');
 
-const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
-// Polls a condition the panel reaches through its bridge (a file written, an undo recorded, a
-// dialog mounted), within a bound, so a busy machine is waited for instead of failing a fixed pause.
-// The assertion that follows is unchanged: this only waits until it can be told.
-async function eventually(act, check) {
-  for (let attempt = 0; attempt < 200 && !check(); attempt += 1) {
-    await act(async () => settle(25));
-  }
-}
+// The next task, for what a click queued; anything slower is awaited on the state it changes.
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+// Waits on what the panel reaches through its bridge (a file written, an undo recorded, a row redrawn),
+// flushing React between looks.
+const eventually = (act, check, what = 'the panel’s bridge to answer') =>
+  waitFor({
+    what,
+    read: async () => {
+      await act(async () => {});
+      return check();
+    },
+    until: Boolean,
+  });
 const CSS = '.hero { a: b }\n.ghost { a: b }\n.is-open { a: b }\n';
 
 function project() {
@@ -107,15 +112,20 @@ test('lock, clean up and undo go through to the project files', async () => {
   // The panel re-reads the project after each write; a slow runner (Windows CI)
   // can take longer than one click's settle, so rows are awaited, within a bound.
   const rowsAre = async (expected) => {
-    for (let attempt = 0; attempt < 50 && JSON.stringify(rows()) !== JSON.stringify(expected); attempt += 1) {
-      await act(async () => settle(40));
-    }
+    await waitFor({
+      what: `the rows ${expected.join(', ')}`,
+      read: async () => {
+        await act(async () => {});
+        return rows();
+      },
+      until: (seen) => JSON.stringify(seen) === JSON.stringify(expected),
+    });
     assert.deepEqual(rows(), expected);
   };
   const click = async (element) =>
     act(async () => {
       element.click();
-      await settle(80);
+      await settle();
     });
   try {
     await act(async () => {
@@ -126,12 +136,10 @@ test('lock, clean up and undo go through to the project files', async () => {
           onRecordUndo: (command) => undos.push(command),
         }),
       );
-      await settle(120);
+      await settle();
     });
     // The first check reads the whole project; wait for it, within a bound.
-    for (let attempt = 0; attempt < 50 && rows().length === 0; attempt += 1) {
-      await act(async () => settle(40));
-    }
+    await eventually(act, () => rows().length > 0, 'the first check’s rows');
     // It opens on the clean-up: only what can go.
     await rowsAre(['.ghost:unused', '.is-open:unused']);
 
@@ -147,7 +155,7 @@ test('lock, clean up and undo go through to the project files', async () => {
     assert.deepEqual(toasts.at(-1), ['Removed 1 unused style', 'success']);
     await act(async () => {
       await undos[0].undo();
-      await settle(80);
+      await settle();
     });
     await eventually(act, () => fs.readFileSync(path.join(root, 'src/styles/global.css'), 'utf8') === CSS);
     assert.equal(fs.readFileSync(path.join(root, 'src/styles/global.css'), 'utf8'), CSS);
@@ -166,9 +174,12 @@ test('lock, clean up and undo go through to the project files', async () => {
     await eventually(act, () => keepList(root).keep.length === 0);
     assert.deepEqual(keepList(root).keep, []);
     await click([...container.querySelectorAll('.selectors-tab')].find((tab) => tab.textContent.startsWith('All')));
+    // The file is written before the panel has read it back; click only once the row shows as unlocked.
+    await rowsAre(['.hero:used', '.ghost:unused', '.is-open:unused']);
     await click([...container.querySelectorAll('.selectors-row')].find((row) => row.textContent.includes('.is-open')).querySelector('.selectors-lock'));
     await eventually(act, () => keepList(root).keep.length === 1);
     assert.deepEqual(keepList(root).keep, ['is-open']);
+    await rowsAre(['.hero:used', '.ghost:unused', '.is-open:kept']);
 
     await click(container.querySelector('[aria-label="Clean up unused styles"]'));
     await eventually(act, () => [...container.querySelectorAll('button')].some((button) => button.textContent === 'Remove style'));
@@ -186,13 +197,13 @@ test('lock, clean up and undo go through to the project files', async () => {
     assert.equal(undos.length, 2);
     await act(async () => {
       await undos[1].undo();
-      await settle(80);
+      await settle();
     });
     await eventually(act, () => fs.readFileSync(path.join(root, 'src/styles/global.css'), 'utf8') === CSS);
     assert.equal(fs.readFileSync(path.join(root, 'src/styles/global.css'), 'utf8'), CSS);
     await act(async () => {
       await undos[1].redo();
-      await settle(80);
+      await settle();
     });
     await eventually(act, () => fs.readFileSync(path.join(root, 'src/styles/global.css'), 'utf8') === '.hero { a: b }\n.is-open { a: b }\n');
     assert.equal(fs.readFileSync(path.join(root, 'src/styles/global.css'), 'utf8'), '.hero { a: b }\n.is-open { a: b }\n');
@@ -226,29 +237,24 @@ async function mountPanel(root, bundle) {
         onRecordUndo: (command) => undos.push(command),
       }),
     );
-    await settle(120);
+    await settle();
   });
-  const waitFor = async (check) => {
-    for (let attempt = 0; attempt < 50 && !check(); attempt += 1) {
-      await act(async () => settle(40));
-    }
-    assert.ok(check(), container.innerHTML.slice(0, 3000));
-  };
+  const until = async (check) => eventually(act, check, `the panel: ${container.innerHTML.slice(0, 500)}`);
   const click = async (element) =>
     act(async () => {
       element.click();
-      await settle(80);
+      await settle();
     });
   const run = async (step) =>
     act(async () => {
       await step();
-      await settle(80);
+      await settle();
     });
   const close = async () => {
     await act(async () => reactRoot.unmount());
     dom.window.close();
   };
-  return { container, waitFor, click, run, undos, toasts, close };
+  return { container, waitFor: until, click, run, undos, toasts, close };
 }
 
 test('a stylesheet or folder locked from its heading leaves the Unused tab and the cleanup, and its rows stay lockable and deletable', async () => {
@@ -345,6 +351,7 @@ test('a stylesheet or folder locked from its heading leaves the Unused tab and t
     assert.deepEqual(stored().keep, ['pattern-b']);
 
     // Relocking the sheet folds the name lock back into the sheet lock.
+    await waitFor(() => button('Lock patterns.css from cleanup') !== null);
     await click(button('Lock patterns.css from cleanup'));
     await waitFor(() => stored().keep.length === 0);
     assert.deepEqual(stored(), { version: 1, keep: [], lockedStylesheets: ['src/styles/patterns.css'] });

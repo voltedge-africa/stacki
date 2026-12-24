@@ -9,6 +9,7 @@
 // measuring function the palette uses (src/ui/segmentIndicator.ts). `matchMedia` answers the reduced
 // motion query either way. The pure resize plan is tested on its own, including every refusal.
 const assert = require('node:assert/strict');
+const { waitFor } = require('../../helpers/waitFor.js');
 const fs = require('node:fs');
 const path = require('node:path');
 import { test } from 'vite-plus/test';
@@ -176,7 +177,14 @@ test('switching to the grid animates the palette from its old size to the new on
     assert.equal(palette.style.height, '800px');
     assert.equal(palette.style.getPropertyValue('--insert-palette-content-width'), '1178px', 'the grid is laid out at its final width');
     assert.equal(palette.style.getPropertyValue('--insert-palette-resize-ms'), `${paletteResizeMs}ms`);
-    await view.act(() => new Promise((resolve) => setTimeout(resolve, paletteResizeMs + 20)));
+    await waitFor({
+      what: 'the resize handed the size back',
+      read: async () => {
+        await view.act(() => {});
+        return palette.classList.contains('is-resizing');
+      },
+      until: (resizing) => !resizing,
+    });
     assert.equal(palette.classList.contains('is-resizing'), false);
     assert.equal(palette.style.width, '', 'CSS owns the size again');
     assert.equal(palette.style.getPropertyValue('--insert-palette-content-width'), '');

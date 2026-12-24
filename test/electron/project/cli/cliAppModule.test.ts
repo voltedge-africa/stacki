@@ -67,11 +67,9 @@ test('the module is sent the typed request and is never told the role', async ()
 
 test('a module that does not answer in time is killed and nothing changes', async () => {
   const root = notesProject();
-  const started = Date.now();
   const result = await probe(root, { mode: 'hang' });
   assert.ok(!result.ok);
   assert.match(result.error.message, /did not answer within 1 seconds and was stopped/);
-  assert.ok(Date.now() - started < 8000, 'the wait is the limit, not longer');
 });
 
 test('an oversized answer, a failure, malformed output and a refusal each end the command with a message and no change', async () => {

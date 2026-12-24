@@ -10,7 +10,7 @@
 //
 // Method: the real EmbedEditor is mounted in jsdom over a host like Desktop's. The stylesheet
 // is a file in memory the stylesheet bridge reads and writes; the canvas bridge answers each
-// query from that file after a delay the test sets, so a stale answer would show. The host's
+// query from that file as it was when asked, and the test can hold the answers back. The host's
 // recordUndo is a copy of the app's push rule (appHistory.ts pushCommand: one step per key
 // within 800 ms), and undo and redo run the recorded entry's own functions, as Cmd+Z does.
 // Events are dispatched, never a real pointer; the fixture is never a real project.
@@ -20,10 +20,31 @@ const path = require('path');
 import { afterAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
+const { waitFor, waitForSteady } = require('../../helpers/waitFor.js');
 
-const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+// The panel's debounces and follow-ups run on one-shot window timers. Tracking them lets a test
+// wait until none is pending. A second or more is a deadline or a lingering notice, not tracked.
+const pendingTimers = new Set();
+function trackTimers(win) {
+  const set = win.setTimeout.bind(win);
+  const clear = win.clearTimeout.bind(win);
+  win.setTimeout = (callback, ms, ...args) => {
+    const id = set(() => {
+      pendingTimers.delete(id);
+      callback(...args);
+    }, ms);
+    if ((ms ?? 0) < 1000) {
+      pendingTimers.add(id);
+    }
+    return id;
+  };
+  win.clearTimeout = (id) => {
+    pendingTimers.delete(id);
+    clear(id);
+  };
+}
+
 const PAGE = '/p/src/pages/index.astro';
-const DELAY_MS = 200;
 const CSS_INITIAL = `
 :root { --brand: #3366ff; --accent: #ff3366; --weight: 500; --weight-bold: 700; --ls: 0.02em; --tt: uppercase; }
 .plain { color: red; font-weight: 400; }
@@ -87,6 +108,7 @@ async function panelEnvironment() {
   // eslint-disable-next-line stacki/no-null -- Stubs the platform getContext, which answers null.
   dom.window.HTMLCanvasElement.prototype.getContext = () => null;
   dom.window.Element.prototype.getBoundingClientRect = () => ({ x: 0, y: 0, top: 0, left: 0, right: SIZE, bottom: SIZE, width: SIZE, height: SIZE });
+  trackTimers(dom.window);
   const React = require('react');
   const { createRoot } = require('react-dom/client');
   environment = { dom, React, createRoot, ...require(bundlePath) };
@@ -96,8 +118,6 @@ async function panelEnvironment() {
 const classAttr = (value) => ({ type: 'string', value });
 const div = (id, classes) => ({ id, kind: 'element', name: 'div', props: { class: classAttr(classes) }, children: [] });
 const CLASS_OF = { n1: 'plain', n2: 'heading' };
-const BRIDGE_MS = 150; // The canvas answers this long after it is asked.
-const SETTLE_MS = 450; // Past the bridge reply and the writes behind an edit.
 
 // The computed value the canvas would report for `prop` of the element carrying `className`.
 function computedFrom(css, className, prop) {
@@ -114,7 +134,10 @@ function computedFrom(css, className, prop) {
 async function mountPanel() {
   const { dom, React, createRoot, EmbedEditor, setHost, setCanvasFrame, receiveCanvasReply } = await panelEnvironment();
   const disk = { css: CSS_INITIAL, writes: 0 };
-  const history = { past: [], future: [], lastKey: undefined, lastPush: 0 };
+  // `skippedMs` moves the history's clock on, so a test can step past its burst window at once.
+  const history = { past: [], future: [], lastKey: undefined, lastPush: 0, skippedMs: 0 };
+  // The canvas answers one task after it is asked, or when the test releases what it holds.
+  const canvas = { held: undefined, pending: 0 };
   const sheet = { rel: 'src/styles/site.css', name: 'site.css', path: '/p/src/styles/site.css', size: 100 };
   const host = {
     projectPath: '/p',
@@ -128,7 +151,7 @@ async function mountPanel() {
     nodes: [div('n1', 'plain'), div('n2', 'heading')],
     // The app's push rule for a command: the same key within 800 ms is one step.
     recordUndo: (entry) => {
-      const now = Date.now();
+      const now = Date.now() + history.skippedMs;
       const previous = history.past[history.past.length - 1];
       const coalesce =
         entry.coalesceKey !== undefined && entry.coalesceKey === history.lastKey && now - history.lastPush < 800 && previous?.coalesceKey === entry.coalesceKey;
@@ -165,18 +188,23 @@ async function mountPanel() {
       const computedProps = Object.fromEntries(
         ['color', 'font-weight', 'letter-spacing', 'text-transform'].map((prop) => [prop, computedFrom(disk.css, className, prop)]),
       );
-      setTimeout(
-        () =>
-          receiveCanvasReply({
-            id: message.id,
-            found: true,
-            identity: { tag: 'div', classes: [className], attributes: {} },
-            matched,
-            computed: {},
-            computedProps,
-          }),
-        BRIDGE_MS,
-      );
+      const reply = () => {
+        canvas.pending -= 1;
+        receiveCanvasReply({
+          id: message.id,
+          found: true,
+          identity: { tag: 'div', classes: [className], attributes: {} },
+          matched,
+          computed: {},
+          computedProps,
+        });
+      };
+      if (canvas.held === undefined) {
+        canvas.pending += 1;
+        setTimeout(reply, 0);
+      } else {
+        canvas.held.push(reply);
+      }
     },
   });
   setHost(host);
@@ -184,13 +212,38 @@ async function mountPanel() {
   document.body.appendChild(container);
   const root = createRoot(container);
   root.render(React.createElement(EmbedEditor));
-  await wait(1200);
+  // Quiet: no canvas reply or short timer outstanding, and the panel and file have stopped changing.
+  const quiet = () =>
+    waitForSteady({
+      what: 'the panel to go quiet',
+      read: () => ({
+        pending: canvas.pending + pendingTimers.size,
+        css: disk.css,
+        steps: history.past.length,
+        html: container.innerHTML,
+        values: [...container.querySelectorAll('input')].map((input) => input.value),
+      }),
+      until: (state) => state.pending === 0,
+    });
+  const holdCanvas = () => {
+    canvas.held = [];
+  };
+  const releaseCanvas = () => {
+    const held = canvas.held ?? [];
+    canvas.held = undefined;
+    for (const reply of held) {
+      canvas.pending += 1;
+      reply();
+    }
+  };
+  await waitFor({ what: 'the panel to draw the heading’s chips', read: () => container.querySelector('[data-chip]'), until: (chip) => chip !== null });
+  await quiet();
 
   const select = async (id) => {
     host.selectedId = id;
     host.renderedClasses = [CLASS_OF[id]];
     setHost({ ...host });
-    await wait(SETTLE_MS);
+    await quiet();
   };
   // The row of the first label with this name, and what it shows: the label's state, the
   // variable chip inside the field, the field's own text.
@@ -222,17 +275,34 @@ async function mountPanel() {
     assert.ok(entry, 'there is a step to undo');
     history.future.push(entry);
     await entry.undo();
-    await wait(SETTLE_MS);
+    await quiet();
   };
   const redo = async () => {
     const entry = history.future.pop();
     assert.ok(entry, 'there is a step to redo');
     history.past.push(entry);
     await entry.redo();
-    await wait(SETTLE_MS);
+    await quiet();
   };
   const computed = (id, prop) => computedFrom(disk.css, CLASS_OF[id], prop);
-  return { dom, container, disk, history, select, rowOf, shown, press, reset, undo, redo, computed, unmount: () => (root.unmount(), container.remove()) };
+  return {
+    dom,
+    container,
+    disk,
+    history,
+    quiet,
+    holdCanvas,
+    releaseCanvas,
+    select,
+    rowOf,
+    shown,
+    press,
+    reset,
+    undo,
+    redo,
+    computed,
+    unmount: () => (root.unmount(), container.remove()),
+  };
 }
 
 // ── Reset ─────────────────────────────────────────────────────────────────
@@ -245,12 +315,14 @@ test('a reset shows the field cleared at once, chip and all, before the canvas a
     assert.ok(before.active && before.chip !== '', `${name} starts as a blue label with a chip: ${JSON.stringify(before)}`);
   }
   for (const name of ['Color', 'Weight', 'Letter spacing', 'Capitalize']) {
+    panel.holdCanvas(); // The canvas has not answered.
     panel.reset(name);
-    await wait(60); // Far inside the canvas's answer time.
+    await waitFor({ what: `${name} to be drawn as reset`, read: () => panel.shown(name), until: (state) => !state.active && state.chip === '' });
     const during = panel.shown(name);
     assert.equal(during.active, false, `${name}: the label is no longer blue`);
     assert.equal(during.chip, '', `${name}: no chip while the canvas has not answered`);
-    await wait(SETTLE_MS);
+    panel.releaseCanvas();
+    await panel.quiet();
     const after = panel.shown(name);
     assert.equal(after.active, false, `${name}: still unset after the canvas answered`);
     assert.equal(after.chip, '', `${name}: still no chip after the canvas answered`);
@@ -276,9 +348,9 @@ test('typing a value is one undo step, and undo and redo bring the field back ea
   assert.equal(panel.shown('Letter spacing').active, false, 'the plain element sets no letter spacing');
   const input = panel.rowOf('Letter spacing').querySelector('input');
   type(panel, input, '0.1em');
-  await wait(600); // Past the live write that typing sends.
+  await panel.quiet(); // Past the live write that typing sends.
   input.blur();
-  await wait(SETTLE_MS);
+  await panel.quiet();
   assert.equal(panel.shown('Letter spacing').active, true, 'the value is set');
   assert.equal(panel.computed('n1', 'letter-spacing'), '0.1em');
   assert.equal(panel.history.past.length, 1, 'typing then leaving the field is one step');
@@ -305,7 +377,7 @@ const openWeight = async (panel) => {
   const trigger = panel.rowOf('Weight').querySelector('.u-select-button');
   assert.ok(trigger, 'the Weight dropdown is there for a literal weight');
   trigger.click();
-  await wait(60);
+  await waitFor({ what: 'the Weight list to open', read: () => document.querySelectorAll('.u-select-option').length, until: (count) => count > 0 });
 };
 
 test('hovering rows then picking one is a single undo step that restores the original', async (context) => {
@@ -316,10 +388,10 @@ test('hovering rows then picking one is a single undo step that restores the ori
   await hoverRow(panel, '600');
   await hoverRow(panel, '700');
   assert.equal(panel.history.past.length, 0, 'hover previews record no step');
-  await wait(900); // Longer than the history's burst window: the pick is a separate burst.
+  panel.history.skippedMs += 900; // Past the history's burst window: the pick is a separate burst.
   const row = await hoverRow(panel, '700');
   panel.press(row, 'click');
-  await wait(SETTLE_MS);
+  await panel.quiet();
   assert.equal(panel.computed('n1', 'font-weight'), '700');
   assert.equal(panel.history.past.length, 1, `hover previews add no step; the pick adds one (saw ${panel.history.past.length})`);
   await panel.undo();
@@ -335,15 +407,15 @@ test('hovering rows then leaving or pressing Escape leaves no step and the file 
   const original = panel.disk.css;
   await openWeight(panel);
   await hoverRow(panel, '900');
-  await wait(300);
+  await panel.quiet();
   panel.press(document.querySelector('.u-select-list'), 'mouseout', { relatedTarget: document.body });
-  await wait(SETTLE_MS);
+  await panel.quiet();
   assert.equal(panel.history.past.length, 0, 'leaving the list leaves no step');
   assert.equal(panel.disk.css, original, 'and the file is as it was');
   await hoverRow(panel, '800');
-  await wait(300);
+  await panel.quiet();
   document.querySelector('.u-select-list').dispatchEvent(new panel.dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-  await wait(SETTLE_MS);
+  await panel.quiet();
   assert.equal(panel.history.past.length, 0, 'Escape leaves no step');
   assert.equal(panel.disk.css, original, 'and the file is as it was');
 });
@@ -353,14 +425,20 @@ test('picking another variable is one step, and undo restores the previous value
   context.onTestFinished(panel.unmount);
   const chip = panel.rowOf('Color').querySelector('[data-chip]');
   assert.ok(chip, 'the color is a variable chip');
+  // The canvas has not answered what each variable computes to, so the picker lists them all.
+  panel.holdCanvas();
   panel.press(chip, 'mousedown');
-  await wait(80);
-  const item = document.querySelector('.embed-editor_varpicker-item[data-binding="var(--accent)"]');
+  const item = await waitFor({
+    what: 'the picker to offer --accent',
+    read: () => document.querySelector('.embed-editor_varpicker-item[data-binding="var(--accent)"]'),
+    until: (element) => element !== null,
+  });
   assert.ok(item, 'the picker offers --accent');
   for (const type of ['pointerdown', 'mousedown', 'mouseup', 'click']) {
     panel.press(item, type);
   }
-  await wait(SETTLE_MS);
+  panel.releaseCanvas();
+  await panel.quiet();
   assert.equal(panel.shown('Color').chip, 'accent', 'the chip names the picked variable');
   assert.equal(panel.computed('n2', 'color'), '#ff3366');
   assert.equal(panel.history.past.length, 1, 'a pick is one step');

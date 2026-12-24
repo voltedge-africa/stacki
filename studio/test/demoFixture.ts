@@ -9,6 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { waitFor } from '../../test/helpers/waitFor.js';
 import { bakeSite } from '../src/features/bake/bakeDemo';
 
 const studio = fileURLToPath(new URL('../', import.meta.url));
@@ -136,6 +137,22 @@ async function installed(): Promise<boolean> {
   );
 }
 
+/** Waits while another process holds `lock`: until what it makes is there, or it let go without making it. */
+async function otherHolder(what: string, lock: string, ready: () => Promise<boolean>): Promise<void> {
+  await waitFor({
+    what,
+    read: async () =>
+      (await ready()) ||
+      (await access(lock).then(
+        () => false,
+        () => true,
+      )),
+    until: (free) => free,
+    pollIntervalMs: FIXTURE_WAIT_MS,
+    pollCountMax: Math.ceil(FIXTURE_INSTALL_MS_MAX / FIXTURE_WAIT_MS),
+  });
+}
+
 async function installFixtureSite(): Promise<void> {
   const started = Date.now();
   while (!(await installed())) {
@@ -158,7 +175,7 @@ async function installFixtureSite(): Promise<void> {
         await rm(FIXTURE_LOCK, { recursive: true, force: true });
       }
     } else {
-      await new Promise((resolve) => setTimeout(resolve, FIXTURE_WAIT_MS));
+      await otherHolder('another test file to finish the fixture install', FIXTURE_LOCK, installed);
     }
   }
 }
@@ -201,7 +218,7 @@ async function buildStudio(): Promise<void> {
         await rm(STUDIO_BUILD_LOCK, { recursive: true, force: true });
       }
     } else {
-      await new Promise((resolve) => setTimeout(resolve, FIXTURE_WAIT_MS));
+      await otherHolder('another test file to finish the Studio build', STUDIO_BUILD_LOCK, built);
     }
   }
 }

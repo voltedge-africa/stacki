@@ -20,6 +20,7 @@
 const fs = require('fs');
 const path = require('path');
 const { repoPath } = require('../../helpers/sources.js');
+const { waitFor } = require('../../helpers/waitFor.js');
 
 const failures = [];
 let checked = 0;
@@ -95,7 +96,8 @@ const check = (what, condition, detail) => {
     const values = {};
     const container = dom.window.document.getElementById('root');
     let root = createRoot(container);
-    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    // One task boundary: queued effects and updates land.
+    const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0));
     const paint = () =>
       act(async () => {
         root.render(
@@ -128,13 +130,13 @@ const check = (what, condition, detail) => {
             React.createElement(ConfirmHost),
           ),
         );
-        await wait(20);
+        await nextTask();
       });
     // Each scenario opens the settings afresh on its own values.
     const show = async (next) => {
       await act(async () => {
         root.unmount();
-        await wait(5);
+        await nextTask();
       });
       root = createRoot(container);
       for (const key of Object.keys(values)) {
@@ -151,7 +153,7 @@ const check = (what, condition, detail) => {
     const choose = async (title, label) => {
       await act(async () => {
         [...(group(title)?.querySelectorAll('button') ?? [])].find((button) => button.textContent === label)?.click();
-        await wait(20);
+        await nextTask();
       });
       await paint();
     };
@@ -159,9 +161,15 @@ const check = (what, condition, detail) => {
     const text = (title) => popupDocument.querySelector(`input[aria-label="${title} expression"]`);
     const primary = () => popupDocument.querySelector('.confirm-dialog button.primary');
     const cancel = () => [...popupDocument.querySelectorAll('.confirm-dialog button')].find((button) => !button.classList.contains('primary'));
-    const settle = (ms) =>
-      act(async () => {
-        await wait(ms);
+    const settle = () => act(nextTask);
+    const settleUntil = (what, read, until) =>
+      waitFor({
+        what,
+        read: async () => {
+          await settle();
+          return read();
+        },
+        until,
       });
 
     // N equal tracks: Count, with the stepper and nothing else.
@@ -203,16 +211,24 @@ const check = (what, condition, detail) => {
     check('and shows what it replaces as code', !!popupDocument.querySelector('.confirm-dialog code, .confirm-dialog .code-inline'));
     await act(async () => {
       cancel()?.click();
-      await wait(20);
+      await nextTask();
     });
-    await settle(400);
+    await settleUntil(
+      'the question to close',
+      () => primary() ?? undefined,
+      (button) => button === undefined,
+    );
     check('cancelling writes nothing', written.length === 0, JSON.stringify(written));
     await show({ 'grid-template-columns': '100px 1fr 2fr' });
     await choose('Columns', 'Count');
     await act(async () => {
       primary()?.click();
-      await wait(400);
     });
+    await settleUntil(
+      'the count to be written',
+      () => written.length,
+      (count) => count > 0,
+    );
     check(
       'confirming writes a count of its tracks',
       JSON.stringify(written[0]) === '["grid-template-columns","repeat(3, minmax(0, 1fr))",false]',
@@ -229,7 +245,7 @@ const check = (what, condition, detail) => {
         setValue.call(element, value);
         element.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
         element.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key, bubbles: true }));
-        await wait(10);
+        await nextTask();
       });
     };
     await show({ 'grid-template-columns': AUTOFIT });
@@ -275,7 +291,7 @@ const check = (what, condition, detail) => {
     check('a repeat counted by a variable is Custom', selected('Columns') === 'Custom', selected('Columns'));
     await act(async () => {
       root.unmount();
-      await wait(5);
+      await nextTask();
     });
 
     // --- the Columns and Rows counts in the Layout section ----------------------
@@ -338,13 +354,13 @@ const check = (what, condition, detail) => {
             React.createElement(ControlsConfirmHost),
           ),
         );
-        await new Promise((resolve) => setTimeout(resolve, 20));
+        await new Promise((resolve) => setTimeout(resolve, 0));
       });
     };
     const unmountCounts = () =>
       act(async () => {
         root.unmount();
-        await new Promise((resolve) => setTimeout(resolve, 5));
+        await new Promise((resolve) => setTimeout(resolve, 0));
       });
     const count = (label) => container.querySelector(`input[aria-label="${label}"]`);
     const arrows = (label) => [...(count(label)?.closest('.embed-editor_grid-count')?.querySelectorAll('.embed-editor_grid-count-steppers button') ?? [])];
@@ -358,7 +374,7 @@ const check = (what, condition, detail) => {
         for (const key of keys) {
           element.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key, bubbles: true }));
         }
-        await new Promise((resolve) => setTimeout(resolve, 10));
+        await new Promise((resolve) => setTimeout(resolve, 0));
       });
     };
 
@@ -408,7 +424,7 @@ const check = (what, condition, detail) => {
     check('Escape reverts the field', count('Grid columns')?.value === AUTOFIT, count('Grid columns')?.value);
     await act(async () => {
       count('Grid columns')?.blur();
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await new Promise((resolve) => setTimeout(resolve, 0));
     });
     check('and leaving it afterwards writes nothing', countWrites.length === 0, JSON.stringify(countWrites));
     await unmountCounts();
@@ -458,7 +474,7 @@ const check = (what, condition, detail) => {
     check('they show their count', count('Grid columns')?.value === '2', count('Grid columns')?.value);
     await act(async () => {
       arrows('Grid columns')[0]?.click();
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await new Promise((resolve) => setTimeout(resolve, 0));
     });
     check(
       'and their count still steps',

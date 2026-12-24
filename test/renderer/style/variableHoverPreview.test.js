@@ -96,7 +96,7 @@ const check = (what, condition, detail) => {
   const { act } = React;
   const VariableConnect = require(bundlePath).default;
   const { PreviewPropContext } = require(bundlePath);
-  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 30)));
+  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
   const mouse = (type, init = {}) => new dom.window.MouseEvent(type, { bubbles: true, cancelable: true, ...init });
 
   const ORIGINAL = 'var(--w-regular)';

@@ -22,6 +22,7 @@
 const fs = require('fs');
 const path = require('path');
 const Module = require('module');
+const { waitFor, waitForSteady } = require('../../helpers/waitFor.js');
 const { repoPath } = require('../../helpers/sources.js');
 
 const failures = [];
@@ -32,7 +33,6 @@ const check = (what, condition, detail) => {
     failures.push(`  ${what}${detail ? `\n    ${detail}` : ''}`);
   }
 };
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 (async () => {
   const esbuild = require('esbuild');
@@ -130,7 +130,19 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   process.isMainFrame = false; // the preview frame, not the app's own window
   require(repoPath('dist/electron/preload/preload.js'));
   Module.prototype.require = realRequire;
-  await wait(50);
+  // The preload consumes the marker comments as it walks them, once the document is parsed: none left means walked.
+  await waitFor({
+    what: 'the marker walk',
+    read: () => {
+      const walker = window.document.createTreeWalker(window.document, 128); // Comments only.
+      let left = 0;
+      while (walker.nextNode()) {
+        left += walker.currentNode.data.startsWith('avb-') ? 1 : 0;
+      }
+      return { state: window.document.readyState, left };
+    },
+    until: (seen) => seen.state === 'complete' && seen.left === 0,
+  });
 
   const post = (data) => {
     const event = new window.MessageEvent('message', { data });
@@ -141,7 +153,8 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const ICON = '0.1.1';
   const lastRects = () => (sent.filter((message) => message.type === 'avb:rects').pop()?.rects || {})[ICON] || [];
   post({ type: 'avb:track', paths: [ICON] });
-  await wait(30);
+  const rectsReach = (what, until) => waitFor({ what, read: lastRects, until });
+  await rectsReach('both boxes reported', (rects) => rects.length === 2);
 
   // --- both copies are places -------------------------------------------------
   {
@@ -164,8 +177,7 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   // animation does, and before this the canvas heard none of it.
   {
     post({ type: 'avb:track', paths: [ICON] });
-    await wait(60);
-    const before = lastRects();
+    const before = await waitForSteady({ what: 'the boxes holding still', read: lastRects, until: (rects) => rects.length === 2 });
     let mutations = 0;
     const watcher = new window.MutationObserver((records) => {
       mutations += records.length;
@@ -178,8 +190,7 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     });
 
     travel(-240);
-    await wait(400);
-    const after = lastRects();
+    const after = await rectsReach('the boxes following the strip', (rects) => rects[0]?.x === before[0].x - 240);
     check('the box goes where the strip went', after[0]?.x === before[0]?.x - 240, `${JSON.stringify(before[0])} → ${JSON.stringify(after[0])}`);
     check('and so does the copy of it', after[1]?.x === before[1]?.x - 240, `${JSON.stringify(before[1])} → ${JSON.stringify(after[1])}`);
     check('both of them, still', after.length === 2, JSON.stringify(after));
@@ -187,8 +198,7 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     // Travelling again is followed again — a strip runs for as long as the page
     // is open, so noticing once is not enough.
     travel(-360);
-    await wait(400);
-    const later = lastRects();
+    const later = await rectsReach('the boxes following the strip again', (rects) => rects[0]?.x === after[0].x - 360);
     check('a strip that keeps going keeps being followed', later[0]?.x === after[0]?.x - 360, JSON.stringify(later[0]));
 
     // Following measures. It must not WRITE: the canvas re-measures on any
@@ -200,10 +210,9 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   // --- a page holding still is left alone --------------------------------------
   {
-    await wait(500); // let the frames settle after the last move
-    const before = sent.length;
-    await wait(500);
-    check('a page that is not moving reports nothing', sent.length === before, `${sent.length - before} messages with nothing happening`);
+    // Reports must stop: this throws if a still page keeps sending them.
+    await waitForSteady({ what: 'a still page to stop reporting', read: () => sent.length, until: () => true, steadyPollCount: 10 });
+    checked++;
   }
 
   // --- what "the node" means in the navigator ------------------------------------

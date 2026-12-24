@@ -19,8 +19,32 @@ const path = require('path');
 import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
+const { waitFor, waitForSteady } = require('../../helpers/waitFor.js');
 
-const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+// The panel's debounces and follow-ups run on one-shot window timers. Tracking them lets a test
+// wait until none is pending. A second or more is a deadline or a lingering notice, not tracked.
+const pendingTimers = new Set();
+function trackTimers(win) {
+  const set = win.setTimeout.bind(win);
+  const clear = win.clearTimeout.bind(win);
+  win.setTimeout = (callback, ms, ...args) => {
+    const id = set(() => {
+      pendingTimers.delete(id);
+      callback(...args);
+    }, ms);
+    if ((ms ?? 0) < 1000) {
+      pendingTimers.add(id);
+    }
+    return id;
+  };
+  win.clearTimeout = (id) => {
+    pendingTimers.delete(id);
+    clear(id);
+  };
+}
+
+// A simulated latency of the bridge, never a way to wait for the panel.
+const latency = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 const PAGE = '/p/src/pages/index.astro';
 const DELAY_MS = 200;
 const CSS = `
@@ -87,6 +111,7 @@ async function panelEnvironment() {
   // eslint-disable-next-line stacki/no-null -- Stubs the platform getContext, which answers null.
   dom.window.HTMLCanvasElement.prototype.getContext = () => null;
   dom.window.Element.prototype.getBoundingClientRect = () => ({ x: 0, y: 0, top: 0, left: 0, right: SIZE, bottom: SIZE, width: SIZE, height: SIZE });
+  trackTimers(dom.window);
   const React = require('react');
   const { createRoot } = require('react-dom/client');
   environment = { dom, React, createRoot, ...require(bundlePath) };
@@ -111,18 +136,23 @@ async function mountPanel() {
     pathOf: (id) => id,
     ...state,
   };
+  let pendingReads = 0;
+  let classReportsPending = 0;
   dom.window.avb = {
     onCssChanged: () => () => {},
     listStyleFiles: async () => ({ files: [sheet] }),
     listAstroStyleFiles: async () => ({ files: [] }),
     listAssets: async () => ({ entries: [] }),
     readStyleFile: async () => {
-      await wait(globalThis.__delayMs ?? 0);
+      pendingReads += 1;
+      await latency(globalThis.__delayMs ?? 0);
+      pendingReads -= 1;
       return { css: CSS };
     },
     writeStyleFile: async () => ({ ok: true }),
   };
   globalThis.__delayMs = 0;
+  let pendingReplies = 0;
   // The canvas bridge: answers each question after the delay the test sets, saying the element
   // carries the class of the node it is asked about and that every asked selector naming it matches.
   const classOf = { n1: 'plain', n2: 'heading big' };
@@ -135,8 +165,10 @@ async function mountPanel() {
       const matched = Object.fromEntries(
         (message.selectors ?? []).map((selector) => [selector, className.split(' ').some((name) => selector === `.${name}`) || selector === 'div']),
       );
+      pendingReplies += 1;
       setTimeout(
-        () =>
+        () => (
+          (pendingReplies -= 1),
           receiveCanvasReply({
             id: message.id,
             found: true,
@@ -144,7 +176,8 @@ async function mountPanel() {
             matched,
             computed: {},
             computedProps: {},
-          }),
+          })
+        ),
         globalThis.__delayMs ?? 0,
       );
     },
@@ -154,17 +187,28 @@ async function mountPanel() {
   document.body.appendChild(container);
   const root = createRoot(container);
   root.render(React.createElement(EmbedEditor));
-  await wait(1200);
+  // Quiet: no read, canvas reply or short timer outstanding, and the panel has stopped changing.
+  const quiet = () =>
+    waitForSteady({
+      what: 'the panel to go quiet',
+      read: () => ({ pending: pendingReads + pendingReplies + classReportsPending + pendingTimers.size, html: container.innerHTML }),
+      until: (state) => state.pending === 0,
+    });
+  await quiet();
   // The page reports which classes the new element renders a moment after the selection moves.
   const current = { id: 'n1', classes: 'plain' };
   const select = (id, classes) => {
     current.id = id;
     current.classes = classes;
     setHost({ ...host, selectedId: id, renderedClasses: [] });
-    setTimeout(() => setHost({ ...host, selectedId: id, renderedClasses: classes.split(' ') }), globalThis.__delayMs ?? 0);
+    classReportsPending += 1;
+    setTimeout(() => {
+      classReportsPending -= 1;
+      setHost({ ...host, selectedId: id, renderedClasses: classes.split(' ') });
+    }, globalThis.__delayMs ?? 0);
   };
   const refresh = () => setHost({ ...host, selectedId: current.id, renderedClasses: current.classes.split(' ') });
-  return { dom, container, select, refresh, unmount: () => (root.unmount(), container.remove()) };
+  return { dom, container, select, refresh, quiet, unmount: () => (root.unmount(), container.remove()) };
 }
 
 // What the typography rows show right now: a placeholder, plain editors, or variable chips.
@@ -195,7 +239,7 @@ test('selecting a variable-styled element never paints plain fields first', asyn
   const observer = new panel.dom.window.MutationObserver(() => frames.push({ at: Date.now() - startedAt, ...frameOf(panel.container) }));
   observer.observe(panel.container, { childList: true, subtree: true, attributes: true, characterData: true });
   panel.select('n2', 'heading big');
-  await wait(DELAY_MS + 900);
+  await panel.quiet();
   observer.disconnect();
   for (const frame of frames) {
     console.log(
@@ -230,8 +274,11 @@ async function openWeightPicker(panel) {
   const chip = weightChip(panel.container);
   assert.ok(chip, 'a chip is drawn');
   pointer(panel, 'mousedown', chip);
-  await wait(60);
-  return document.querySelector('.embed-editor_varpicker') ?? undefined;
+  return waitFor({
+    what: 'the variable picker to open',
+    read: () => document.querySelector('.embed-editor_varpicker') ?? undefined,
+    until: (picker) => picker !== undefined,
+  });
 }
 
 test('a dropdown opened after the answer stays open through a data refresh, keeps its text, and closes on an outside press', async (context) => {
@@ -240,7 +287,7 @@ test('a dropdown opened after the answer stays open through a data refresh, keep
   globalThis.__delayMs = DELAY_MS;
   panel.select('n2', 'heading big');
   assert.ok(weightChip(panel.container) === undefined, "before the answer there is no chip to open: the held body is the last element's");
-  await wait(DELAY_MS + 700);
+  await panel.quiet();
   const picker = await openWeightPicker(panel);
   assert.ok(picker, 'the dropdown opened');
   const search = picker.querySelector('.embed-editor_varpicker-search');
@@ -248,10 +295,10 @@ test('a dropdown opened after the answer stays open through a data refresh, keep
   search.focus();
   Object.getOwnPropertyDescriptor(panel.dom.window.HTMLInputElement.prototype, 'value').set.call(search, 'disp');
   search.dispatchEvent(new panel.dom.window.Event('input', { bubbles: true }));
-  await wait(40);
+  await panel.quiet();
   // The reply for the same element lands again while it is open: a refresh of the same data.
   panel.refresh();
-  await wait(DELAY_MS + 400);
+  await panel.quiet();
   const after = document.querySelector('.embed-editor_varpicker') ?? undefined;
   assert.ok(after, 'the dropdown is still open after the refresh');
   assert.ok(after === picker, 'and it is the same menu node');
@@ -262,10 +309,8 @@ test('a dropdown opened after the answer stays open through a data refresh, keep
   pointer(panel, 'mousedown', document.body);
   pointer(panel, 'mouseup', document.body);
   pointer(panel, 'click', document.body);
-  // The popup leaves with a short exit motion; wait for it, bounded.
-  for (let attempt = 0; attempt < 40 && document.querySelector('.embed-editor_varpicker') !== null; attempt += 1) {
-    await wait(50);
-  }
+  // The popup leaves with a short exit motion; wait for it.
+  await waitFor({ what: 'the picker to close', read: () => document.querySelector('.embed-editor_varpicker'), until: (element) => element === null });
   assert.ok(document.querySelector('.embed-editor_varpicker') === null, 'a real outside press closes it');
 });
 
@@ -274,15 +319,15 @@ test('selecting an element seen before never paints plain fields either', async 
   context.onTestFinished(panel.unmount);
   globalThis.__delayMs = 0;
   panel.select('n2', 'heading big');
-  await wait(900);
+  await panel.quiet();
   panel.select('n1', 'plain');
-  await wait(900);
+  await panel.quiet();
   globalThis.__delayMs = DELAY_MS;
   const frames = [];
   const observer = new panel.dom.window.MutationObserver(() => frames.push(frameOf(panel.container)));
   observer.observe(panel.container, { childList: true, subtree: true, attributes: true, characterData: true });
   panel.select('n2', 'heading big');
-  await wait(DELAY_MS + 900);
+  await panel.quiet();
   observer.disconnect();
   assert.ok(frames.length > 0, 'the panel changed');
   assert.ok(

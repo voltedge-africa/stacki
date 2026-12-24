@@ -2,6 +2,7 @@ import { chromium, type Page } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { record, string } from '../src/shared/validation';
+import { waitFor } from '../../test/helpers/waitFor.js';
 
 const browser = await chromium.launch({
   executablePath: process.env['CHROME_PATH'] ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -49,11 +50,8 @@ try {
   await page.waitForFunction(() => !document.querySelector('.property-saving-overlay'));
   await propertyRow(peer).waitFor();
   assert.match(await readSource(page), /studioTestLabel\?: string/);
-  // Closing the form saves the pending tooltip; give that save a bounded moment to land.
-  for (let attempt = 0; attempt < 50 && !/Property manager browser verification/.test(await readSource(page)); attempt++) {
-    await page.waitForTimeout(100);
-  }
-  assert.match(await readSource(page), /Property manager browser verification/);
+  // Closing the form saves the pending tooltip.
+  await waitFor({ what: 'the tooltip to be saved', read: () => readSource(page), until: (text) => text.includes('Property manager browser verification') });
   await propertyRow(page).click();
   assert.equal(await page.getByLabel('Default text', { exact: true }).inputValue(), 'Default label');
   await page.getByRole('button', { name: 'Close property settings', exact: true }).click();

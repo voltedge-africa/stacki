@@ -66,7 +66,7 @@ const FILES = [
   'src/components/interactive/Tabs.astro',
   'src/components/ui/Button.astro',
 ];
-const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
+const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
 let root;
 async function mount(files = FILES) {
   root = createRoot(document.getElementById('root'));

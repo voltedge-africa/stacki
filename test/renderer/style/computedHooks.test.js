@@ -65,7 +65,7 @@ test('computed hooks discard stale selections and ' + 'documents without waking 
   const Style = () => React.createElement('output', { id: 'style' }, useHighlight('', 'display', ['block', 'flex', 'grid'], 'block'));
   const read = (id) => document.getElementById(id).textContent;
   const flush = async () => {
-    await React.act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
+    await React.act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
   };
   const switchTo = async (selectedId, openFilePath = '/project/page.astro') => {
     await React.act(async () => setHost({ selectedId, openFilePath }));

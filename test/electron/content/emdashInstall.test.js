@@ -14,6 +14,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { waitFor } = require('../../helpers/waitFor.js');
 const { repoPath } = require('../../helpers/sources.js');
 const {
   addArguments,
@@ -372,7 +373,7 @@ test('cancel stops the run through its abort signal, says what changed, and clea
   const wait = {};
   const { deps } = fakes(root, { wait });
   const pending = run(root, deps);
-  await new Promise((resolve) => setTimeout(resolve, 20));
+  await waitFor({ what: 'the package command to be running', read: () => typeof wait.release, until: (type) => type === 'function' });
   assert.deepEqual(await run(root, fakes(root).deps), { kind: 'refused', reason: 'busy' }, 'one run at a time');
   cancelEmDashInstall(root);
   const result = await pending;

@@ -97,7 +97,7 @@ const NAMES = [
     group: ':root',
     binding: `var(--${name})`,
   }));
-  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
+  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
   const anchor = document.createElement('button');
   document.body.appendChild(anchor);
   const host = document.createElement('div');

@@ -1,8 +1,10 @@
 // Goal: toast gestures stay horizontal and dismiss at the threshold before release.
 // Methodology: mount the real stack in jsdom, dispatch pointer sequences with capture loss,
 // and check offsets, cancellation, button isolation, hover expansion, overflow, and timer pauses.
+// The toast's own timers and clock are Vitest's fake ones, advanced by the test, so no case
+// depends on how fast the machine is.
 const assert = require('node:assert/strict');
-import { test } from 'vite-plus/test';
+import { onTestFinished, test, vi } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const esbuild = require('esbuild');
@@ -31,6 +33,10 @@ test('horizontal toast dismissal, expanded stack layout, and overflow', async ()
     global[key] = key === 'window' ? dom.window : dom.window[key];
   }
   global.IS_REACT_ACT_ENVIRONMENT = true;
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
   const React = require('react');
   const { act } = React;
   const { createRoot } = require('react-dom/client');
@@ -98,7 +104,7 @@ test('horizontal toast dismissal, expanded stack layout, and overflow', async ()
       await send(card, 'pointerup', 200, 200);
       offset(card, direction * 72, 0);
       const before = dismissed.length;
-      await act(async () => new Promise((resolve) => setTimeout(resolve, 220)));
+      await act(async () => vi.advanceTimersByTime(220));
       assert.equal(dismissed.length, before + 1, 'Exactly one dismissal');
     }
     const vertical = await render();
@@ -167,10 +173,10 @@ test('horizontal toast dismissal, expanded stack layout, and overflow', async ()
     for (const [index, slot] of slots.entries()) {
       assert.equal(slot.style.getPropertyValue('--toast-stack-offset'), `${index * 68}px`);
     }
-    await act(async () => new Promise((resolve) => setTimeout(resolve, 5200)));
+    await act(async () => vi.advanceTimersByTime(5200));
     assert.equal(document.querySelectorAll('.toast').length, 5, 'Reading pauses every timer');
     await act(() => document.querySelector('.toast-close').click());
-    await act(async () => new Promise((resolve) => setTimeout(resolve, 220)));
+    await act(async () => vi.advanceTimersByTime(220));
     assert.equal(document.querySelectorAll('.toast').length, 4);
     assert.equal(slots[1].style.getPropertyValue('--toast-stack-offset'), '0px');
     assert.equal(slots[2].style.getPropertyValue('--toast-stack-offset'), '68px');
@@ -190,13 +196,13 @@ test('horizontal toast dismissal, expanded stack layout, and overflow', async ()
     assert.equal(document.querySelectorAll('.toast-slot[data-hidden="true"]').length, 3);
     await act(() => document.querySelector('.toast-close').focus());
     await send(stack, 'mouseout', 0, 0);
-    await act(async () => new Promise((resolve) => setTimeout(resolve, 450)));
+    await act(async () => vi.advanceTimersByTime(450));
     assert.equal(stack.dataset.expanded, 'true', 'Keyboard focus keeps the list expanded');
     await act(() => document.querySelector('.toast-close').blur());
     assert.equal(stack.dataset.expanded, 'false', 'Leaving the stack restores the overlap');
     await act(() => document.querySelector('.toast-close').focus());
     await act(() => document.querySelector('.toast-close').click());
-    await act(async () => new Promise((resolve) => setTimeout(resolve, 220)));
+    await act(async () => vi.advanceTimersByTime(220));
     assert.equal(stack.dataset.expanded, 'false', 'Removing the focused card clears stale focus');
   } finally {
     await act(() => root.unmount());

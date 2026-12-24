@@ -108,7 +108,7 @@ test('an arrow the variable chooser takes writes nothing; an arrow that nudges w
   };
   const root = createRoot(document.getElementById('root'));
   await act(async () => root.render(React.createElement(Cell, { cell: CELL, onSave })));
-  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
+  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
   await settle();
   const editor = document.querySelector('.embed-editor_varconnect-editor');
   assert.ok(editor, 'the cell edits through the code field');

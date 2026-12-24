@@ -87,7 +87,8 @@ const check = (what, condition, detail) => {
   const { createRoot } = require('react-dom/client');
   const { act } = React;
   const VariableConnect = require(bundlePath).default;
-  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 30)));
+  // One task boundary: the press or key has been handled and React has rendered.
+  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
   const mouse = (type, init = {}) => new dom.window.MouseEvent(type, { bubbles: true, cancelable: true, ...init });
 
   const LONG = 'calc(var(--w-regular) * 2 + 10px + 5px)';

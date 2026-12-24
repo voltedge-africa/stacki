@@ -15,6 +15,7 @@ const fs = require('fs');
 const path = require('path');
 const Module = require('module');
 const { repoPath } = require('../../helpers/sources.js');
+const { waitFor } = require('../../helpers/waitFor.js');
 
 const failures = [];
 let checked = 0;
@@ -24,7 +25,8 @@ const check = (what, condition, detail) => {
     failures.push(`  ${what}${detail ? `\n    ${detail}` : ''}`);
   }
 };
-const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
+// One task boundary: queued effects and updates land before the next read.
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 (async () => {
   // --- what the page reports ---------------------------------------------------
@@ -71,15 +73,14 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
     process.isMainFrame = false;
     require(repoPath('dist/electron/preload/preload.js'));
     Module.prototype.require = realRequire;
-    await settle(60);
+    await settle();
 
     // Asking for anything makes the frame report what it sees.
     const event = new window.MessageEvent('message', { data: { type: 'avb:track', paths: ['0'] } });
     Object.defineProperty(event, 'source', { value: window.parent });
     window.dispatchEvent(event);
-    await settle(20);
-
-    const states = sent.filter((message) => message.type === 'avb:node-states').pop();
+    const reported = () => sent.filter((message) => message.type === 'avb:node-states').pop();
+    const states = await waitFor({ what: 'the frame to report node states', read: reported, until: (message) => message !== undefined });
     check('the page reports what it computed', !!states, JSON.stringify(sent.map((message) => message.type)));
     check('a display:none element is hidden', (states?.hidden || []).includes('1'), JSON.stringify(states));
     check('a pointer-events:none element is inert', (states?.inert || []).includes('2'), JSON.stringify(states));
@@ -92,8 +93,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
     style.textContent = '#plain { pointer-events: none }';
     document.head.appendChild(style);
     window.dispatchEvent(event);
-    await settle(20);
-    const after = sent.filter((message) => message.type === 'avb:node-states').pop();
+    const after = await waitFor({ what: 'the report to include the late rule', read: reported, until: (message) => message?.inert?.includes('0') === true });
     check('a rule added later is picked up', (after?.inert || []).includes('0'), JSON.stringify(after));
   }
 
@@ -164,7 +164,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
           hasClipboard: false,
         }),
       );
-      await settle(20);
+      await settle();
     });
 
     const marks = (id) => {
@@ -203,7 +203,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
           hasClipboard: false,
         }),
       );
-      await settle(20);
+      await settle();
     });
     check('a node that rendered nothing says that, once', marks('plain').length === 1 && /Renders nothing/.test(marks('plain')[0]), marks('plain').join(' | '));
 
@@ -235,7 +235,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
             hasClipboard: false,
           }),
         );
-        await settle(20);
+        await settle();
       });
     };
     const tag = (id, name) => ({ id, kind: 'element', name, props: {}, children: [] });
@@ -256,9 +256,15 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
     check('the mark has no native title', mark !== null && !mark.hasAttribute('title'));
     await act(async () => {
       mark.dispatchEvent(new dom.window.MouseEvent('mouseover', { bubbles: true }));
-      await settle(650);
     });
-    const tip = dom.window.document.querySelector('.rail-tooltip[role="tooltip"]');
+    const tip = await waitFor({
+      what: 'the hover tooltip',
+      read: async () => {
+        await act(settle);
+        return dom.window.document.querySelector('.rail-tooltip[role="tooltip"]');
+      },
+      until: (element) => element !== null,
+    });
     check('hovering shows the custom tooltip', tip !== null && /display: none/.test(tip.textContent || ''), tip?.textContent);
 
     await render({ nodes: [tag('empty', 'div')], selectedId: 'empty', empty: new Set(['empty']) });

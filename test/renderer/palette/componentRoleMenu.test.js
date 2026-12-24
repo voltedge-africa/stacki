@@ -8,6 +8,7 @@
 // Method: bundle the real panel and the pure submenu builder, mount in jsdom with generated components and a stub
 // that records each requested change, open the menu with a click and the submenu with the Right key, and read rows.
 const assert = require('node:assert/strict');
+const { waitFor } = require('../../helpers/waitFor.js');
 const fs = require('node:fs');
 const path = require('node:path');
 import { test } from 'vite-plus/test';
@@ -272,7 +273,14 @@ test('the real panel wired as the app wires it offers Show instances and Roles i
     ['Admin', 'Client'],
   );
   await React.act(async () => toggles[1].click());
-  await React.act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
+  await waitFor({
+    what: 'the roles file written',
+    read: async () => {
+      await React.act(async () => {});
+      return writes.length;
+    },
+    until: (count) => count > 0,
+  });
   assert.equal(writes.length, 1, 'the first flip creates the roles file');
   const file = JSON.parse(writes[0].source);
   assert.deepEqual(file.roles[0].members, ['owner'], 'the signed-in account is its first admin');

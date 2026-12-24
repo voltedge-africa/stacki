@@ -6,6 +6,7 @@
 // control marked `close` dismisses the popover; one marked `stay` keeps it open. Last, a
 // toolbar wide enough for every control overflows them once the breadcrumb's room is reserved.
 const assert = require('node:assert/strict');
+const { waitFor } = require('../../helpers/waitFor.js');
 import { test } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
@@ -76,8 +77,16 @@ test('overflowed toolbar controls render unchanged inside the More popover', asy
   const toolbarControl = (id) => document.querySelector(`.preview-toolbar > [data-toolbar-item="${id}"]`);
   const menu = () => document.querySelector('.preview-toolbar-menu');
   const menuControl = (id) => menu().querySelector(`[data-toolbar-item="${id}"]`);
-  // Popup motion runs on timers; let it finish inside act so React sees every update.
-  const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 200)));
+  // Popup motion runs on timers: wait until no popup is opening or closing, flushing React between looks.
+  const settle = () =>
+    waitFor({
+      what: 'the popup motion finished',
+      read: async () => {
+        await act(async () => {});
+        return document.querySelector('[data-popup-phase="opening"], [data-popup-phase="closing"]') === null;
+      },
+      until: Boolean,
+    });
   // Reduced motion finishes a closing popup on a microtask, so clicks run in an async act.
   const click = (element) => act(async () => element.dispatchEvent(new window.MouseEvent('click', { bubbles: true })));
   const openMenu = async () => {

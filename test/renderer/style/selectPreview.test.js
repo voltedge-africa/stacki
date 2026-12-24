@@ -7,7 +7,8 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const { repoPath } = require('../../helpers/sources.js');
 
-const settle = (milliseconds = 0) => new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+// One task boundary: queued effects and updates land.
+const settle = () => new Promise((resolve) => window.setTimeout(resolve, 0));
 
 let runFrame;
 const frame = () => runFrame();

@@ -9,24 +9,35 @@
 // closing over the request. A draft typed into the editor is written when a new opening replaces
 // one that is still closing, and only once.
 //
-// Method: the real useSpacingBox (SpacingBox.tsx) renders one label and its editor in jsdom with
-// real timers, so the popover's open and close motion (popupLifecycle.ts) runs as in the app. A
+// Method: the real useSpacingBox (SpacingBox.tsx) renders one label and its editor in jsdom. The
+// popover's open and close motion (popupLifecycle.ts) runs on fake timers the test advances, so
+// a gap between presses is exact. A
 // press is the event sequence a pointer makes (pointerdown, mousedown, mouseup, click on the
 // label), dispatched; the popup's outside-press dismissal hears it as it does in the app. The
 // variables source is stubbed: there is no project.
 
 const fs = require('fs');
 const path = require('path');
-import { test } from 'vite-plus/test';
+import { test, vi, beforeEach, afterEach } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { repoPath, stubSources } = require('../../helpers/sources.js');
 
-const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+// The popover's motion runs on window timers, which the test drives with fake timers: a gap is
+// exact on any machine. The task boundaries around it let React render what was pressed.
+const nextTask = () => new Promise((resolve) => setImmediate(resolve));
+async function advance(milliseconds) {
+  await nextTask();
+  await vi.advanceTimersByTimeAsync(milliseconds);
+  await nextTask();
+}
 const QUICK_PRESS_GAP_MS = 40; // The soak's rapid toggle: a press every ~50 ms.
 const SLOW_PRESS_GAP_MS = 400; // Past the popover's close motion.
 const SETTLE_MS = 400; // Past the last press's open or close motion.
 
 let environment;
+
+beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }));
+afterEach(() => vi.useRealTimers());
 
 async function boxEnvironment() {
   if (environment !== undefined) {
@@ -77,6 +88,9 @@ async function boxEnvironment() {
   }
   global.ResizeObserver = Observer;
   dom.window.ResizeObserver = Observer;
+  // `jsdom` keeps its own timers; these go through the global ones, which fake timers replace.
+  dom.window.setTimeout = (...args) => globalThis.setTimeout(...args);
+  dom.window.clearTimeout = (id) => globalThis.clearTimeout(id);
   const React = require('react');
   const { createRoot } = require('react-dom/client');
   environment = { dom, React, createRoot, ...require(bundlePath) };
@@ -102,7 +116,7 @@ async function mountBox() {
   dom.window.document.body.appendChild(container);
   const root = createRoot(container);
   root.render(React.createElement(Box));
-  await wait(50);
+  await advance(50);
   const fire = (target, Type, type) => target.dispatchEvent(new Type(type, { bubbles: true, cancelable: true, composed: true, button: 0 }));
   const press = () => {
     const label = container.querySelector('button.embed-editor_spacing-label');
@@ -126,20 +140,20 @@ for (const [gapName, gapMs] of [
     context.onTestFinished(box.unmount);
     for (let presses = 1; presses <= 6; presses += 1) {
       box.press();
-      await wait(gapMs);
+      await advance(gapMs);
       if (gapMs < SETTLE_MS) {
         continue;
       }
       assert.equal(box.editorShown(), presses % 2 === 1, `after ${presses} ${gapName} presses`);
     }
-    await wait(SETTLE_MS);
+    await advance(SETTLE_MS);
     assert.equal(box.editorShown(), false, `six ${gapName} presses leave the editor shut`);
     box.press();
-    await wait(QUICK_PRESS_GAP_MS);
+    await advance(QUICK_PRESS_GAP_MS);
     box.press();
-    await wait(QUICK_PRESS_GAP_MS);
+    await advance(QUICK_PRESS_GAP_MS);
     box.press();
-    await wait(SETTLE_MS);
+    await advance(SETTLE_MS);
     assert.equal(box.editorShown(), true, `three quick presses after ${gapName} ones leave it open`);
     assert.deepEqual(box.writes, [], 'opening and closing an untouched editor writes nothing');
   });
@@ -149,15 +163,15 @@ test('a draft is written once when a new opening replaces an editor still closin
   const box = await mountBox();
   context.onTestFinished(box.unmount);
   box.press();
-  await wait(SETTLE_MS);
+  await advance(SETTLE_MS);
   const input = box.field();
   assert.ok(input, 'the editor has its field');
   Object.getOwnPropertyDescriptor(box.dom.window.HTMLInputElement.prototype, 'value').set.call(input, '1rem');
   input.dispatchEvent(new box.dom.window.Event('input', { bubbles: true }));
   box.press(); // Closes, playing the close motion.
-  await wait(QUICK_PRESS_GAP_MS);
+  await advance(QUICK_PRESS_GAP_MS);
   box.press(); // Opens a new editor while the last still closes.
-  await wait(SETTLE_MS);
+  await advance(SETTLE_MS);
   assert.equal(box.editorShown(), true, 'the third press opened the editor again');
   assert.deepEqual(box.writes, [['margin-top', '1rem']], 'the typed value was written, once');
 });

@@ -173,7 +173,7 @@ const check = (what, condition, detail) => {
     };
     const settle = async () => {
       await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 5));
+        await new Promise((resolve) => setTimeout(resolve, 0));
       });
     };
     // Resolving the round trip lands a state update, so it happens inside act().
@@ -181,7 +181,7 @@ const check = (what, condition, detail) => {
       await act(async () => {
         globalThis.__answer?.();
         globalThis.__answer = undefined;
-        await new Promise((resolve) => setTimeout(resolve, 5));
+        await new Promise((resolve) => setTimeout(resolve, 0));
       });
       await settle();
     };

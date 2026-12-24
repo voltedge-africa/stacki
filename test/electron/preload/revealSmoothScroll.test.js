@@ -231,6 +231,14 @@ const HOST_HELPERS = `
       lenis: frame.testLenis ? { animated: frame.testLenis.animated, target: frame.testLenis.target } : undefined,
     };
   };
+  // Waits, within a bound, until the page has moved off a position; a page that
+  // never moves leaves the case's own checks to say what went wrong.
+  const moved = async (scroller, from) => {
+    for (let attempt = 0; attempt < SETTLE_TRIES_MAX; attempt += 1) {
+      if (position(scroller) !== from) { return; }
+      await pause(READING_MS);
+    }
+  };
   // Puts the page (or the scroller) at a position, then reveals the box. "before"
   // is what happens in the page between the request and the reveal; "during" is
   // what a person does once the reveal has started.
@@ -248,17 +256,17 @@ const HOST_HELPERS = `
     const startTop = frame.document.getElementById('box').getBoundingClientRect().top;
     if (before === 'glide') {
       frame.glide(1200);
-      await pause(50);
+      await moved(scroller, start);
     }
     if (before === 'sparse glide') {
       frame.testLenis.frameGapMs = SPARSE_FRAME_GAP_MS;
       frame.glide(1200);
-      await pause(50);
+      await moved(scroller, start);
     }
     frame.postMessage({ type: 'avb:scroll-to', path: '0', occ: 0 }, '*');
     await handled();
     if (during === 'person') {
-      await pause(80);
+      await moved(scroller, start);
       frame.dispatchEvent(new WheelEvent('wheel', { deltaY: -40 }));
       frame.scrollTo({ top: 400, behavior: 'instant' });
     }

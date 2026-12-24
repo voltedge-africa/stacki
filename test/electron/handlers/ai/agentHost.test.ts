@@ -27,6 +27,7 @@ import { AI_LIMITS } from '#dist/shared/properties/ai/aiLimits.js';
 import { toChatId, toPermissionRequestId, toTurnId, type ChatEvent } from '#dist/shared/properties/ai/chatModel.js';
 import { parseAiEventsPush } from '#dist/shared/ipc/aiChat.js';
 import { escapeRegExp } from '../../../helpers/codeLiteral.js';
+import { waitFor } from '../../../helpers/waitFor.js';
 
 const FAKE_ADAPTER = path.resolve('test/fixtures/ai/fakeAdapter.mts');
 
@@ -90,13 +91,7 @@ function created<T>(value: T | undefined): T {
 }
 
 async function until(label: string, condition: () => boolean): Promise<void> {
-  for (let attempt = 0; attempt < 200; attempt++) {
-    if (condition()) {
-      return;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 25));
-  }
-  assert.fail(`timed out waiting for ${label}`);
+  await waitFor({ what: label, read: condition, until: (holds) => holds, pollIntervalMs: 25 });
 }
 
 test('a whole turn: ask mode, permission, the edit recorded and undone, text joined', async (context) => {

@@ -20,6 +20,28 @@ const path = require('path');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
 const { pollUntil } = require('../../helpers/waitFor.js');
 
+// The panel's debounces and follow-ups run on one-shot window timers. Tracking them lets a test
+// wait until none is pending. A second or more is a deadline or a lingering notice, not tracked.
+const pendingTimers = new Set();
+function trackTimers(win) {
+  const set = win.setTimeout.bind(win);
+  const clear = win.clearTimeout.bind(win);
+  win.setTimeout = (callback, ms, ...args) => {
+    const id = set(() => {
+      pendingTimers.delete(id);
+      callback(...args);
+    }, ms);
+    if ((ms ?? 0) < 1000) {
+      pendingTimers.add(id);
+    }
+    return id;
+  };
+  win.clearTimeout = (id) => {
+    pendingTimers.delete(id);
+    clear(id);
+  };
+}
+
 const failures = [];
 let checked = 0;
 const check = (what, condition, detail) => {
@@ -325,6 +347,7 @@ const check = (what, condition, detail) => {
     },
   };
 
+  trackTimers(dom.window);
   const { EditorView, EmbedEditor, setHost, setCanvasFrame } = require(panelBundle);
   // A classless element, so the well holds only what the stylesheets earn — an
   // element's own class gets a chip either way, which would hide the empty case.
@@ -349,7 +372,6 @@ const check = (what, condition, detail) => {
   global.IS_REACT_ACT_ENVIRONMENT = false;
   const panelRoot = createRoot(panel);
   panelRoot.render(React.createElement(EmbedEditor));
-  const wait = (ms) => new Promise((resolve) => dom.window.setTimeout(resolve, ms));
   const panelChips = () => [...panel.querySelectorAll('.embed-editor_selector-chip')];
   const panelSpinner = () => panel.querySelector('.embed-editor_selector-loading');
   // Every step below waits on the state its checks read (bounded polls, test/helpers/waitFor.js) rather than a fixed
@@ -558,8 +580,12 @@ const check = (what, condition, detail) => {
     editor.dispatch({
       changes: { from: 0, to: editor.state.doc.length, insert: '.card { color:' },
     });
-    // An absence: no state says a write will never come, so this one waits out the typing debounce and more.
-    await wait(700);
+    // An absence: no state says a write will never come, so run the typing debounce out instead.
+    await settle(
+      'the typing debounce to have run',
+      () => pendingTimers.size,
+      (count) => count === 0,
+    );
     check('an invalid intermediate draft is not written or retried', styleWriteCount === 1, `${styleWriteCount} stylesheet writes`);
   }
 

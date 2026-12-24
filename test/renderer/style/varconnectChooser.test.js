@@ -116,7 +116,7 @@ const check = (what, condition, detail) => {
     element.dispatchEvent(new dom.window.MouseEvent('mouseup', { bubbles: true }));
     element.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
   };
-  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
+  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
   const caretAtEnd = (editor) => {
     const range = document.createRange();
     range.selectNodeContents(editor);

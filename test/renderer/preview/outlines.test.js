@@ -20,6 +20,7 @@
 const fs = require('fs');
 const path = require('path');
 const Module = require('module');
+const { waitFor } = require('../../helpers/waitFor.js');
 const { repoPath } = require('../../helpers/sources.js');
 
 const failures = [];
@@ -323,9 +324,19 @@ const stacked = (layers, opacity = 0.14) => 1 - (1 - opacity) ** layers;
   process.isMainFrame = false; // the preview frame, not the app's own window
   require(repoPath('dist/electron/preload/preload.js'));
   Module.prototype.require = realRequire;
-  // The markers are walked when the document is done parsing, which for jsdom
-  // is a turn or two after it is handed over.
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  // The preload consumes the marker comments as it walks them, once the document is parsed: none left means walked.
+  await waitFor({
+    what: 'the marker walk',
+    read: () => {
+      const walker = window.document.createTreeWalker(window.document, 128); // Comments only.
+      let left = 0;
+      while (walker.nextNode()) {
+        left += walker.currentNode.data.startsWith('avb-') ? 1 : 0;
+      }
+      return { state: window.document.readyState, left };
+    },
+    until: (seen) => seen.state === 'complete' && seen.left === 0,
+  });
 
   // Asking for a node's boxes is what the app does on every selection and
   // hover; the answer comes back on the same turn.
@@ -471,7 +482,8 @@ const stacked = (layers, opacity = 0.14) => 1 - (1 - opacity) ** layers;
     const style = document.createElement('style');
     style.textContent = '.section { padding-bottom: 2rem }';
     document.head.appendChild(style);
-    await new Promise((resolve) => setTimeout(resolve, 60));
+    const remeasured = (what, height) => waitFor({ what, read: lastSent, until: (box) => box?.h === height });
+    await remeasured('the box measured after the stylesheet arrived', 640);
     check(
       'a stylesheet arriving re-measures the page',
       sent.some((message) => message.type === 'avb:rects'),
@@ -484,16 +496,23 @@ const stacked = (layers, opacity = 0.14) => 1 - (1 - opacity) ** layers;
     boxes[key] = [0, 100, 1200, 700];
     sent.length = 0;
     style.textContent = '.section { padding-bottom: 4rem }';
-    await new Promise((resolve) => setTimeout(resolve, 60));
+    await remeasured('the box measured after the sheet was edited', 700);
     check('editing a stylesheet in place re-measures too', lastSent()?.h === 700, JSON.stringify(lastSent()));
 
     // A change that lands after the one that caused it: the second pass is what
     // catches the layout that had not happened yet when the first one ran.
     sent.length = 0;
+    // The browser gets round to the layout just after the first measurement is sent.
+    const post = window.parent.postMessage;
+    window.parent.postMessage = (message) => {
+      post(message);
+      if (message.type === 'avb:rects') {
+        window.parent.postMessage = post;
+        boxes[key] = [0, 100, 1200, 760];
+      }
+    };
     style.textContent = '.section { padding-bottom: 5rem }';
-    await new Promise((resolve) => setTimeout(resolve, 10));
-    boxes[key] = [0, 100, 1200, 760]; // the browser gets round to it
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    await remeasured('the second measurement, of the settled layout', 760);
     check('a layout that settles late is measured again', lastSent()?.h === 760, JSON.stringify(lastSent()));
   }
 

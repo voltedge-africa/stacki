@@ -13,9 +13,8 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const { repoPath } = require('../../helpers/sources.js');
 
-const settle = (milliseconds = 0) => new Promise((resolve) => window.setTimeout(resolve, milliseconds));
-// Longer than POPUP_MOTION_MS (src/ui/popupLifecycle.ts): a press held this long outlasts any exit motion.
-const EXIT_WAIT_MS = 250;
+// One task boundary: with reduced motion a closing popup finishes within it.
+const settle = () => new Promise((resolve) => window.setTimeout(resolve, 0));
 
 (async () => {
   const esbuild = require('esbuild');
@@ -36,7 +35,7 @@ const EXIT_WAIT_MS = 250;
 
   const { JSDOM } = require('jsdom');
   const dom = new JSDOM('<!doctype html><div id="root"></div><button id="outside">Outside</button>', { pretendToBeVisual: true });
-  // Reduced motion: a closing popup finishes at once (popupDom.js), so the timing below is the pointer's, not the motion's.
+  // Reduced motion: a closing popup finishes at once (popupDom.js), so no step below waits out motion.
   require('../../helpers/popupDom').installPopupDOM(dom.window);
   global.window = dom.window;
   global.document = dom.window.document;
@@ -72,14 +71,14 @@ const EXIT_WAIT_MS = 250;
     await act(async () => {
       pressed.dispatchEvent(new dom.window.MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0 }));
       pressed.dispatchEvent(new dom.window.MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }));
-      await settle(EXIT_WAIT_MS);
+      await settle();
       clicked.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
-      await settle(EXIT_WAIT_MS);
+      await settle();
     });
   };
 
   assert.equal(isOpen(), false, 'the menu starts closed');
-  await act(async () => settle(EXIT_WAIT_MS));
+  await act(async () => settle());
   assert.equal(isOpen(), false, 'and nothing opens it on its own');
 
   await press(label, button);
@@ -87,7 +86,7 @@ const EXIT_WAIT_MS = 250;
 
   await press(label, button);
   assert.equal(isOpen(), false, 'pressing the button of the open menu closes it');
-  await act(async () => settle(EXIT_WAIT_MS));
+  await act(async () => settle());
   assert.equal(isOpen(), false, 'and the menu stays closed');
 
   // The negative space: the button is the only press that is not outside.
@@ -101,7 +100,7 @@ const EXIT_WAIT_MS = 250;
   assert.equal(isOpen(), true, 'the button opens it once more');
   await act(async () => {
     document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
-    await settle(EXIT_WAIT_MS);
+    await settle();
   });
   assert.equal(isOpen(), false, 'Escape closes the menu');
 

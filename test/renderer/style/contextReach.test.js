@@ -25,6 +25,7 @@
 const fs = require('fs');
 const path = require('path');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
+const { waitFor, waitForSteady } = require('../../helpers/waitFor.js');
 
 const failures = [];
 let checked = 0;
@@ -34,7 +35,6 @@ const check = (what, condition, detail) => {
     failures.push(`  ${what}${detail ? `\n    ${detail}` : ''}`);
   }
 };
-const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 const PAGE_CSS = `
     .developer_layout {
@@ -145,23 +145,23 @@ const element = (id, name, className, children = []) => ({ id, kind: 'element', 
   });
   const host = dom.window.document.getElementById('root');
   createRoot(host).render(React.createElement(EmbedEditor));
-  await wait(800);
+  // The panel has finished following a selection: it names the element's class and stopped changing.
+  const selectionShown = (className) =>
+    waitForSteady({ what: `the panel to show .${className}`, read: () => host.innerHTML, until: (html) => html.includes(className) });
+  await selectionShown('developer_title');
 
   const trigger = () => host.querySelector('.embed-editor_context-select .u-select-button');
   const openRows = async () => {
     trigger()?.click();
-    await wait(120);
-    return [...document.querySelectorAll('.u-select-option')];
+    return waitFor({ what: 'the context menu to open', read: () => [...document.querySelectorAll('.u-select-option')], until: (rows) => rows.length > 0 });
   };
   const closeRows = async () => {
-    document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    // The trigger is a toggle.
     trigger()?.click();
-    await wait(80);
-    if (document.querySelectorAll('.u-select-option').length > 0) {
-      trigger()?.click();
-      await wait(80);
-    }
+    await waitFor({ what: 'the context menu to close', read: () => document.querySelectorAll('.u-select-option').length, until: (count) => count === 0 });
   };
+  const contextText = () => (trigger()?.textContent ?? '').trim();
+  const contextSteady = (what, until) => waitForSteady({ what, read: () => ({ context: contextText(), widths: [...widths] }), until });
   const describe = (rows) => rows.map((row) => (row.textContent || '').trim()).join(' | ');
   // The dropdown groups queries under a header naming their stylesheet and wrapper
   // (embed/contextGroups.ts): a nested query is a row in the `.developer_layout` group.
@@ -199,7 +199,7 @@ const element = (id, name, className, children = []) => ({ id, kind: 'element', 
 
   // hero_title: outside the wrapper.
   select('hero', ['hero_title']);
-  await wait(800);
+  await selectionShown('hero_title');
   {
     const rows = await openRows();
     check('hero_title: the nested query is not listed', nestedRow(rows) === undefined, describe(rows));
@@ -209,7 +209,7 @@ const element = (id, name, className, children = []) => ({ id, kind: 'element', 
 
   // developer_layout: the wrapper itself.
   select('layout', ['developer_layout']);
-  await wait(800);
+  await selectionShown('developer_layout');
   {
     const rows = await openRows();
     check('developer_layout: the nested query is listed', nestedRow(rows) !== undefined, describe(rows));
@@ -218,34 +218,34 @@ const element = (id, name, className, children = []) => ({ id, kind: 'element', 
 
   // 2 and 3. Pick the nested query on developer_title, then move outside.
   select('title', ['developer_title', 'text-style-h1']);
-  await wait(800);
+  await selectionShown('developer_title');
   {
     const rows = await openRows();
     nestedRow(rows)?.click();
-    await wait(300);
+    await contextSteady('the picked query and the canvas width', (state) => state.context.includes('.developer_layout') && state.widths.at(-1) === 671);
     check('picking the nested query selects it', /\.developer_layout/.test(trigger()?.textContent ?? ''), trigger()?.textContent ?? '');
     check('and moves the canvas just inside 42rem (671px at a 16px root)', widths[widths.length - 1] === 671, JSON.stringify(widths));
     check('which leaves the query selected', /\.developer_layout/.test(trigger()?.textContent ?? ''), trigger()?.textContent ?? '');
   }
   select('hero', ['hero_title']);
-  await wait(900);
+  await contextSteady('the context to fall back to Base', (state) => state.context === 'Base');
   check('moving outside the wrapper falls back to Base', (trigger()?.textContent ?? '').trim() === 'Base', trigger()?.textContent ?? '');
 
   // 3. A wide min-width query lands at a desktop-like width; the context stays.
   setHost({ device: 'desktop' });
-  await wait(100);
+  await contextSteady('the desktop canvas, still on Base', (state) => state.context === 'Base');
   {
     const rows = await openRows();
     const wide = queryRows(rows, '@media (min-width: 80rem)')[0];
     check('the wide query is offered', wide !== undefined, describe(rows));
     wide?.click();
-    await wait(400);
+    await contextSteady('the wide query and the canvas width', (state) => state.context.includes('≥ 80rem') && state.widths.at(-1) === 1280);
     check('picking it sets the canvas to its bound', widths[widths.length - 1] === 1280, JSON.stringify(widths));
     check('and the width change does not return the panel to Base', /≥ 80rem/.test(trigger()?.textContent ?? ''), trigger()?.textContent ?? '');
   }
   // The rule it must not trip still holds for a real switch to Desktop.
   setHost({ device: 'desktop' });
-  await wait(300);
+  await contextSteady('the switch to Desktop to return Base', (state) => state.context === 'Base');
   check('a switch to Desktop still returns a media context to Base', (trigger()?.textContent ?? '').trim() === 'Base', trigger()?.textContent ?? '');
 
   dom.window.close();

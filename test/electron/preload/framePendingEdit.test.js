@@ -5,12 +5,15 @@
 // words are never put into an element being typed in.
 // Method: JSDOM pages with tagged elements and source stamps, the real frame modules bundled for Node;
 // a patch is the two events the morph client dispatches around a rendering Document with the stamps of
-// the source it came from. Time is real but short (the updating wait is 80 ms).
+// the source it came from. The updating
+// wait runs on a clock the test turns.
 const assert = require('node:assert/strict');
-import { test } from 'vite-plus/test';
+import { afterEach, test, vi } from 'vite-plus/test';
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');
 const edits = loadRenderer('electron/preload/framePendingEdit.ts');
+
+afterEach(() => vi.useRealTimers());
 
 const OLD = 'a'.repeat(64);
 const NEW = 'b'.repeat(64);
@@ -127,10 +130,11 @@ test('a patch from the new source takes the edits back first; a render of the ol
 test('an element the server must render keeps its DOM, and says it is updating only after a moment', async () => {
   const dom = page();
   try {
+    vi.useFakeTimers();
     const before = document.body.innerHTML;
     edits.showCanvasEdits([{ kind: 'updating', path: '0.1' }]);
     assert.equal(document.body.innerHTML, before, 'nothing changes at once, nothing is blanked');
-    await new Promise((resolve) => setTimeout(resolve, 120));
+    await vi.advanceTimersByTimeAsync(120);
     assert.equal(at('0.1').hasAttribute('data-avb-updating'), true);
     assert.equal(at('0.1').textContent, 'Words');
     edits.revertCanvasEdits();

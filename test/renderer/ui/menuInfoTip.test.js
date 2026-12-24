@@ -6,7 +6,7 @@
 // Method: mount the real Menu in jsdom; getBoundingClientRect is mocked because jsdom has no layout;
 // pointer events are dispatched on the mark, and :focus-visible is stubbed for the keyboard case.
 const assert = require('node:assert/strict');
-import { afterEach, test } from 'vite-plus/test';
+import { afterEach, test, vi } from 'vite-plus/test';
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');
@@ -48,6 +48,7 @@ const { act } = require('react');
 const { Menu, useMenuTrigger, placeInfoTip } = require(bundle);
 const mounted = [];
 afterEach(async () => {
+  vi.useRealTimers();
   while (mounted.length > 0) {
     const { root, container } = mounted.pop();
     await act(async () => root.unmount());
@@ -59,6 +60,7 @@ afterEach(async () => {
 const TEXT = 'Maximum reasoning: the most thorough and slowest setting.';
 
 async function mountMenu() {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   function Harness() {
     const trigger = useMenuTrigger();
     const entries = [
@@ -78,7 +80,7 @@ async function mountMenu() {
   mounted.push({ root, container });
   await act(async () => root.render(React.createElement(Harness)));
   await act(async () => dom.window.document.getElementById('opener').click());
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+  await act(async () => new Promise((resolve) => setImmediate(resolve)));
   const surface = dom.window.document.querySelector('.menu-surface');
   const mark = dom.window.document.querySelector('.menu-info');
   // Layout is jsdom-less: the menu is 100 to 300 wide; the mark is a 12px square at y 200.
@@ -88,7 +90,8 @@ async function mountMenu() {
 }
 
 const tips = () => [...dom.window.document.body.querySelectorAll('[role="tooltip"]')];
-const wait = (ms) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+// The tip's rest is a timer: the test runs the fake clock past it itself.
+const rest = () => act(async () => vi.advanceTimersByTime(600));
 
 test('hovering the mark shows the tip after the rest, portalled to the body, beside the menu', async () => {
   dom.window.innerWidth = 1000;
@@ -96,7 +99,7 @@ test('hovering the mark shows the tip after the rest, portalled to the body, bes
   assert.equal(mark.hasAttribute('title'), false, 'no native title: the OS tip never showed');
   await act(async () => mark.dispatchEvent(new dom.window.MouseEvent('mouseover', { bubbles: true })));
   assert.equal(tips().length, 0, 'not before the rest');
-  await wait(600);
+  await rest();
   const [tip] = tips();
   assert.ok(tip, 'the tip is shown');
   assert.equal(tip.textContent, TEXT);
@@ -114,7 +117,7 @@ test('leaving before the rest shows nothing', async () => {
   const { mark } = await mountMenu();
   await act(async () => mark.dispatchEvent(new dom.window.MouseEvent('mouseover', { bubbles: true })));
   await act(async () => mark.dispatchEvent(new dom.window.MouseEvent('mouseout', { bubbles: true })));
-  await wait(600);
+  await rest();
   assert.equal(tips().length, 0);
 });
 
@@ -140,7 +143,7 @@ test('the tip flips to the left of the menu when the window has no room on the r
   dom.window.innerWidth = 400;
   const { mark } = await mountMenu();
   await act(async () => mark.dispatchEvent(new dom.window.MouseEvent('mouseover', { bubbles: true })));
-  await wait(600);
+  await rest();
   const [tip] = tips();
   assert.equal(tip.dataset.side, 'left');
   assert.equal(tip.style.left, '90px');

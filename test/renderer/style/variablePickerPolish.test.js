@@ -86,7 +86,7 @@ const check = (what, condition, detail) => {
   await act(async () => {
     root.render(React.createElement(VariablePicker, { anchor, vars: variables, loading: false, prop: '--anything', onPick() {}, onClose() {} }));
   });
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 30)));
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
 
   const labels = [...document.querySelectorAll('.embed-editor_varpicker-group-name, .embed-editor_varpicker-family-name')].map((node) => node.textContent);
   check(

@@ -2,21 +2,13 @@
 // Method: exercise the parser and controller with real IPC validation and a witnessed memory disk.
 import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
-const { setTimeout: delay } = require('node:timers/promises');
+const { waitFor } = require('../../helpers/waitFor.js');
 const loadRenderer = require('../../helpers/rendererModule');
 const { parsePageOrder, reorderPageEntries, PAGE_ORDER_LIMITS } = loadRenderer('shared/properties/pageOrder.ts');
 const { PageOrderController } = loadRenderer('src/features/pages/pageOrderPersistence.ts');
 const LOADING = { kind: 'loading', order: { version: 1, entries: [] } };
 
-async function until(predicate) {
-  for (let count = 0; count < 100; count += 1) {
-    if (predicate()) {
-      return;
-    }
-    await delay(10);
-  }
-  assert.fail('Page order did not settle');
-}
+const until = (predicate) => waitFor({ what: 'the page order settled', read: predicate, until: Boolean });
 
 test('page-order parser rejects unsafe paths, duplicates, versions and oversized input', () => {
   const good = { version: 1, entries: ['index.astro', 'about/', 'about/story.mdx'] };
@@ -140,7 +132,8 @@ test('a kept order stays ready while it is read again, and a save outranks the r
     // The read began before the save; its answer (the bytes before the save) arrives last.
     source = stale;
     answerRead();
-    await delay(20);
+    // The read's answer is handled in promise reactions, all of which run before the next task.
+    await new Promise((resolve) => setImmediate(resolve));
     assert.deepEqual(states.at(-1).order, moved, 'The older read does not undo the save');
     assert.throws(() => new PageOrderController('/kept', { kind: 'saving', order: moved }, () => undefined), /it starts loading or on a kept order/);
   } finally {

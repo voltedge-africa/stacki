@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
+import { waitForSteady } from '../../test/helpers/waitFor.js';
 import { record, string } from '../src/shared/validation';
 
 export async function checkEditingStability(page: Page) {
@@ -34,7 +35,11 @@ export async function checkEditingStability(page: Page) {
       return el && getComputedStyle(el).opacity === value;
     }, value);
   }
-  await page.waitForTimeout(1000);
+  await waitForSteady({
+    what: 'the font size hint to settle',
+    read: () => page.evaluate(() => document.querySelector<HTMLInputElement>('input[data-prop="font-size"]')?.placeholder),
+    until: (hint) => hint === '22px',
+  });
   assert.equal(await page.locator('html').getAttribute('data-style-hint-flashes'), '0', 'Editing must not flash inherited font size back to the default');
   await checkNewHint(page);
   await page

@@ -19,7 +19,8 @@ const rendererModule = require('../../helpers/rendererModule');
 const { repoPath } = require('../../helpers/sources.js');
 
 fs.mkdirSync(repoPath('node_modules/.stacki-test'), { recursive: true });
-const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
+// One task boundary, so queued effects and the fake bridge's answers land.
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 function bundle(contents, name, external) {
   // Inside the repository, so a bundle that leaves React out still resolves the repository's own.
@@ -92,7 +93,7 @@ async function checkPanel() {
   const show = (openFile, contextPage) =>
     act(async () => {
       root.render(React.createElement(Panel, { project: { path: directory }, place: { openFile, contextPage }, selected: undefined, onSelect() {} }));
-      await settle(40);
+      await settle();
     });
   await show('src/pages/a.astro', undefined);
   assert.deepEqual(names(), ['base.css', 'layouts/Base.astro', 'pages/a.astro'], 'on page A: globals and A, not B, not the component');

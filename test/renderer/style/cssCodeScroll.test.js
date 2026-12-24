@@ -205,7 +205,8 @@ function assertLayout(out) {
 
 // Runs in the page, so it can only use what it declares.
 async function measure() {
-  const wait = (timeMs) => new Promise((resolve) => setTimeout(resolve, timeMs));
+  // Two drawn frames: CodeMirror measures and scrolls in its own frame.
+  const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   const textRect = (line) => {
     const range = document.createRange();
     range.selectNodeContents(line);
@@ -245,7 +246,7 @@ async function measure() {
       const scrollTopBefore = scroller.scrollTop;
       scroller.scrollTop = scroller.scrollHeight;
       scroller.scrollLeft = scroller.scrollWidth;
-      await wait(100);
+      await frames();
       if (pass > 0 && scroller.scrollTop === scrollTopBefore) {
         break;
       }
@@ -277,7 +278,7 @@ async function measure() {
     let scrollLeftLast = -1;
     for (let poll = 0; poll < 100 && view.scrollDOM.scrollLeft !== scrollLeftLast; poll += 1) {
       scrollLeftLast = view.scrollDOM.scrollLeft;
-      await wait(50);
+      await frames();
     }
     const coordinates = view.coordsAtPos(view.state.selection.main.head);
     const bounds = view.scrollDOM.getBoundingClientRect();

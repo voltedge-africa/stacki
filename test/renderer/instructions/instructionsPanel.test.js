@@ -17,6 +17,7 @@ const esbuild = require('esbuild');
 const { installToastLog } = require('../../helpers/toastLog.js');
 const { JSDOM } = require('jsdom');
 const { repoPath } = require('../../helpers/sources.js');
+const { waitFor } = require('../../helpers/waitFor.js');
 
 const output = repoPath('node_modules/.stacki-test/instructions-panel.cjs');
 fs.mkdirSync(path.dirname(output), { recursive: true });
@@ -411,8 +412,15 @@ test('the open file is a CMS entry: its frontmatter as CMS fields and its body a
   assert.equal(description.value, 'A long description that wraps over several lines in the block.');
   assert.ok(fields[2].querySelector('.html-field'), 'the body is the CMS rich text field');
   await type(description, 'Shorter.');
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 700)));
-  await settle();
+  // The field saves itself after its own typing pause.
+  await waitFor({
+    what: 'the edited description saved',
+    read: async () => {
+      await settle();
+      return saves.length;
+    },
+    until: (count) => count > 0,
+  });
   assert.deepEqual(saves, ['---\nname: write-tests\ndescription: Shorter.\n---\n\n# A\n'], 'only the edited line changes');
   await unmount();
 });

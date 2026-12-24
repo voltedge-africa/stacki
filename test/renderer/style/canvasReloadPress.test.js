@@ -17,6 +17,7 @@
 const fs = require('fs');
 const path = require('path');
 const { repoPath, stubSources } = require('../../helpers/sources.js');
+const { waitFor } = require('../../helpers/waitFor.js');
 
 const failures = [];
 let checked = 0;
@@ -94,16 +95,23 @@ const check = (what, condition, detail) => {
   const { createRoot } = require('react-dom/client');
   const { act } = React;
   const { VariableConnect, epochNowMs, isCanvasPressMessage } = require(bundlePath);
-  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 30)));
-  // Past the popup's 160 ms exit motion, so a close shows as the picker gone.
-  const settleMotion = async () => {
-    for (let step = 0; step < 8; step += 1) {
-      await settle();
-    }
-  };
+  // One task boundary: the press or message has been handled and React has rendered.
+  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
   const mouse = (type, init = {}) => new dom.window.MouseEvent(type, { bubbles: true, cancelable: true, ...init });
   const canvasMessage = (data) => act(async () => dom.window.dispatchEvent(new dom.window.MessageEvent('message', { data })));
   const pickerOpen = () => document.querySelector('.embed-editor_varpicker') !== null;
+  // Still up, and not on its way out: a close shows at once as the popup's closing phase.
+  const pickerStays = () => pickerOpen() && document.querySelector('[data-popup-phase="closing"]') === null;
+  // A close ends with the popup's exit motion, so wait until the picker is gone.
+  const pickerGone = () =>
+    waitFor({
+      what: 'the picker to close',
+      read: async () => {
+        await settle();
+        return pickerOpen();
+      },
+      until: (open) => !open,
+    });
   const CLICK = { type: 'avb:click-node', path: '0.0.0.0', occurrence: 0, outside: false, x: 138, y: 188 };
 
   // --- The contract on its own.
@@ -145,21 +153,22 @@ const check = (what, condition, detail) => {
     // so focus stays put, as when the press lands on the frame's own scroll bar or margin).
     const pressedAtMs = epochNowMs();
     await act(async () => dom.window.dispatchEvent(new dom.window.Event('blur')));
-    await new Promise((resolve) => setTimeout(resolve, 15));
+    // The picker must open later, by the clock, than the press on the canvas.
+    await waitFor({ what: 'the clock to pass the canvas press', read: epochNowMs, until: (nowMs) => nowMs > pressedAtMs, pollIntervalMs: 1 });
     // The person presses the chip before the page has said anything.
     await act(async () => view.host.querySelector('[data-chip]').dispatchEvent(mouse('mousedown')));
     await settle();
     check('the chip opens its picker', pickerOpen());
     // The page's late click, stamped with the press's own time, then the ladder's replay.
     await canvasMessage({ ...CLICK, pressedAtMs });
-    await settleMotion();
-    check('the late click from before the picker opened leaves it open', pickerOpen());
+    await settle();
+    check('the late click from before the picker opened leaves it open', pickerStays());
     await canvasMessage({ ...CLICK, replay: 1, pressedAtMs: epochNowMs() });
-    await settleMotion();
-    check('the replayed click leaves it open', pickerOpen());
+    await settle();
+    check('the replayed click leaves it open', pickerStays());
     // A press the person makes in the canvas now does close it.
     await canvasMessage({ ...CLICK, pressedAtMs: epochNowMs() });
-    await settleMotion();
+    await pickerGone();
     check('a new press in the canvas closes it', !pickerOpen());
     await view.done();
   }
@@ -168,7 +177,7 @@ const check = (what, condition, detail) => {
     await act(async () => view.host.querySelector('[data-chip]').dispatchEvent(mouse('mousedown')));
     await settle();
     await canvasMessage(CLICK);
-    await settleMotion();
+    await pickerGone();
     check('an unstamped canvas press (Studio) still closes the picker', !pickerOpen());
     await view.done();
   }

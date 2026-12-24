@@ -12,7 +12,7 @@
 // client installs them, and a stand-in for the demo's link guard after them. The
 // built preload runs in a second jsdom frame to check its navigation reports.
 // The Desktop switcher rules (src/app/model/previewPage.ts) are pure.
-import { test } from 'vite-plus/test';
+import { test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const Module = require('node:module');
 const { JSDOM } = require('jsdom');
@@ -168,7 +168,10 @@ test('a canvas frame keeps its clicks: the preview listeners do nothing there', 
   assert.deepEqual([...opened, ...assigned], []);
 });
 
-test('the preload reports a client-side navigation in the preview, not only a load', async () => {
+test('the preload reports a client-side navigation in the preview, not only a load', async (context) => {
+  // The frame's timers run on a clock the test turns.
+  vi.useFakeTimers();
+  context.onTestFinished(() => vi.useRealTimers());
   const { window } = new JSDOM('<!doctype html><body><a href="/docs">Docs</a></body>', { url: 'http://127.0.0.1:4321/#avb-preview', pretendToBeVisual: true });
   install(window);
   Object.defineProperty(global, 'navigator', { value: window.navigator, configurable: true, writable: true });
@@ -192,7 +195,7 @@ test('the preload reports a client-side navigation in the preview, not only a lo
   } finally {
     Module.prototype.require = realRequire;
   }
-  await new Promise((resolve) => setTimeout(resolve, 80));
+  await vi.advanceTimersByTimeAsync(80);
   const navigated = () => sent.filter((message) => message.type === 'avb:navigated').map((message) => message.path);
   assert.deepEqual(navigated(), ['/'], 'the load is reported');
   window.history.pushState({}, '', '/docs');

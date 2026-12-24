@@ -64,7 +64,7 @@ globalThis.window = {
   },
 };
 
-const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 (async () => {
   try {

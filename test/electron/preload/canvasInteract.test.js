@@ -15,7 +15,7 @@
 // stubbed, and jsdom's "navigation not implemented" report standing in for the
 // browser following a link. The link rules themselves are pure and pinned on
 // literal URLs.
-import { test } from 'vite-plus/test';
+import { afterEach, test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const Module = require('node:module');
 const { JSDOM, VirtualConsole } = require('jsdom');
@@ -23,9 +23,11 @@ const { repoPath } = require('../../helpers/sources.js');
 const loadRenderer = require('../../helpers/rendererModule');
 const { refusesPreviewNavigation } = require('#dist/electron/app/previewNavigation.js');
 
-const settle = (ms = 80) => new Promise((resolve) => setTimeout(resolve, ms));
-// LINK_HOLD_MS in electron/preload/frameInteraction.ts, with room for the timer.
-const LINK_HOLD_WAIT_MS = 350 + 150;
+// The frame's timers run on a clock the test turns, so nothing here waits on the machine's.
+const advance = (ms = 80) => vi.advanceTimersByTimeAsync(ms);
+afterEach(() => vi.useRealTimers());
+// LINK_HOLD_MS in electron/preload/frameInteraction.ts, plus the navigation the replayed click queues.
+const LINK_HOLD_PASSED_MS = 350 + 150;
 const PAGE =
   '<!doctype html><body>' +
   '<!--avb-s:0--><button id="menu">Menu</button><!--avb-e:0-->' +
@@ -39,6 +41,7 @@ const PAGE =
   '</body>';
 
 async function frame() {
+  vi.useFakeTimers();
   const navigations = [];
   const virtualConsole = new VirtualConsole();
   virtualConsole.on('jsdomError', (error) => {
@@ -94,14 +97,14 @@ async function frame() {
   } finally {
     Module.prototype.require = realRequire;
   }
-  await settle();
+  await advance();
   const message = (data) => {
     const event = new window.MessageEvent('message', { data });
     Object.defineProperty(event, 'source', { value: window.parent });
     window.dispatchEvent(event);
   };
   message({ type: 'avb:track', paths: ['0', '1', '2', '3', '4', '5', '6', '7'], scope: '', focus: '', focusOcc: 0 });
-  await settle();
+  await advance();
   const click = (element, detail = 1) => {
     const event = new window.MouseEvent('click', { bubbles: true, cancelable: true, button: 0, detail });
     element.dispatchEvent(event);
@@ -167,7 +170,7 @@ test('interact mode: a link click selects at once and navigates after the double
     assert.deepEqual(page.selections(), ['1'], 'the click selected the link');
     assert.equal(event.defaultPrevented, true, 'the real click is held back');
     assert.deepEqual(seen, [], 'the page has not seen it yet');
-    await settle(LINK_HOLD_WAIT_MS);
+    await advance(LINK_HOLD_PASSED_MS);
     assert.deepEqual(seen, [false], "the page's own handler heard the click once, as a browser gives it");
     assert.equal(page.navigations.length, 1, 'the link was followed once');
     assert.deepEqual(page.selections(), ['1'], 'the replayed click selected nothing again');
@@ -189,7 +192,7 @@ test('interact mode: a link click the page takes stays on the page', async () =>
       lightboxes += 1;
     });
     page.click(page.window.document.getElementById('words'));
-    await settle(LINK_HOLD_WAIT_MS);
+    await advance(LINK_HOLD_PASSED_MS);
     assert.equal(lightboxes, 1, "the page's script ran once");
     assert.equal(page.navigations.length, 0, 'the canvas stayed on the page');
     assert.deepEqual(page.selections(), ['1'], 'the click still selected the link');
@@ -214,7 +217,7 @@ test('interact mode: under a client-side router the canvas loads the page itself
       event.preventDefault();
     });
     page.click(page.window.document.getElementById('words'));
-    await settle(LINK_HOLD_WAIT_MS);
+    await advance(LINK_HOLD_PASSED_MS);
     assert.deepEqual(seen, [], 'the router never saw the click');
     assert.equal(page.navigations.length, 1, 'the canvas loaded the page itself');
   } finally {
@@ -241,7 +244,7 @@ test('interact mode: a double-click on a link stays on the page', async () => {
     const words = page.window.document.getElementById('words');
     page.click(words, 1);
     page.click(words, 2);
-    await settle(LINK_HOLD_WAIT_MS);
+    await advance(LINK_HOLD_PASSED_MS);
     assert.equal(page.navigations.length, 0, 'the second click cancelled the navigation');
     assert.deepEqual(page.selections(), ['1', '1']);
   } finally {
@@ -255,7 +258,7 @@ test('interact mode: switching back to select mode cancels a held link click', a
     page.mode('interact');
     page.click(page.window.document.getElementById('words'));
     page.mode('select');
-    await settle(LINK_HOLD_WAIT_MS);
+    await advance(LINK_HOLD_PASSED_MS);
     assert.equal(page.navigations.length, 0);
   } finally {
     page.window.close();
@@ -272,7 +275,7 @@ test('select mode: a link click selects and never navigates; a button keeps its 
     });
     assert.equal(page.click(page.window.document.getElementById('words')).defaultPrevented, true);
     assert.equal(page.click(button).defaultPrevented, true);
-    await settle(LINK_HOLD_WAIT_MS);
+    await advance(LINK_HOLD_PASSED_MS);
     assert.equal(page.navigations.length, 0, 'select mode keeps links inert');
     assert.equal(opened, 0, 'select mode keeps page scripts quiet');
     assert.deepEqual(page.selections(), ['1', '0']);
@@ -294,7 +297,7 @@ test('interact mode: a link to another site selects, opens in the browser and le
     const event = page.click(page.window.document.getElementById('github'));
     assert.equal(event.defaultPrevented, true);
     assert.deepEqual(page.selections(), ['2'], 'the click still selected the link');
-    await settle(LINK_HOLD_WAIT_MS);
+    await advance(LINK_HOLD_PASSED_MS);
     assert.deepEqual(page.opened, [{ url: 'https://github.com/flowtricks/stacki', target: '_blank', features: 'noopener,noreferrer' }]);
     assert.equal(page.navigations.length, 0, 'the frame did not navigate');
     assert.equal(page.window.location.href, 'http://127.0.0.1:4321/#avb-design');
@@ -308,9 +311,9 @@ test('interact mode: mailto: and target=_blank never navigate the canvas', async
   try {
     page.mode('interact');
     page.click(page.window.document.getElementById('mail'));
-    await settle(LINK_HOLD_WAIT_MS);
+    await advance(LINK_HOLD_PASSED_MS);
     page.click(page.window.document.getElementById('tab'));
-    await settle(LINK_HOLD_WAIT_MS);
+    await advance(LINK_HOLD_PASSED_MS);
     assert.deepEqual(
       page.opened.map((item) => item.url),
       ['http://127.0.0.1:4321/docs/'],
@@ -398,7 +401,7 @@ test('interact mode: a same-site link to no page of the site (a download route) 
     page.message({ type: 'avb:site-pages', base: '', routes: ['/', '/about', '/blog/[slug]'] });
     page.mode('interact');
     page.click(page.window.document.getElementById('download'));
-    await settle(LINK_HOLD_WAIT_MS);
+    await advance(LINK_HOLD_PASSED_MS);
     assert.deepEqual(
       page.opened.map((item) => item.url),
       ['http://127.0.0.1:4321/download/mac'],
@@ -406,7 +409,7 @@ test('interact mode: a same-site link to no page of the site (a download route) 
     );
     assert.equal(page.navigations.length, 0, 'the canvas stays');
     page.click(page.window.document.getElementById('words'));
-    await settle(LINK_HOLD_WAIT_MS);
+    await advance(LINK_HOLD_PASSED_MS);
     assert.equal(page.navigations.length, 1, 'a page of the site is still followed');
     assert.deepEqual(page.selections(), ['5', '1']);
   } finally {
@@ -465,7 +468,7 @@ test("interact mode: a link within the page runs the page's own handler once", a
     link.addEventListener('click', (event) => seen.push(event.defaultPrevented));
     page.click(link);
     assert.deepEqual(seen, [], 'held for the double-click window');
-    await settle(LINK_HOLD_WAIT_MS);
+    await advance(LINK_HOLD_PASSED_MS);
     assert.deepEqual(seen, [false], 'then the menu opens');
     assert.equal(page.navigations.length, 0);
   } finally {

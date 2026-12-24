@@ -35,6 +35,7 @@ dom.window.Range.prototype.getBoundingClientRect = () => ({ top: 0, left: 0, bot
 const React = require('react');
 const { act } = React;
 const { createRoot } = require('react-dom/client');
+const { waitFor: pollFor } = require('../../helpers/waitFor.js');
 const create = React.createElement;
 
 const ASTRO = '---\nconst title = "x";\n---\n<h1 class="a">{title}</h1>\n';
@@ -70,15 +71,16 @@ function mount(element) {
   return { host, unmount: () => act(() => root.unmount()) };
 }
 
-const waitFor = async (ready, label) => {
-  for (let attempt = 0; attempt < 400; attempt += 1) {
-    if (ready()) {
-      return;
-    }
-    await act(async () => new Promise((resolve) => setTimeout(resolve, 25)));
-  }
-  assert.fail(`Timed out waiting for ${label}`);
-};
+const waitFor = (ready, label) =>
+  pollFor({
+    what: label,
+    // The empty act commits what arrived since the last poll.
+    read: async () => {
+      await act(async () => {});
+      return Boolean(ready());
+    },
+    until: Boolean,
+  });
 
 test('a cold Astro editor is held back, not painted grey, then revealed colored', async () => {
   const editor = mount(create(code.CodeEditor, { value: ASTRO, language: 'astro' }));

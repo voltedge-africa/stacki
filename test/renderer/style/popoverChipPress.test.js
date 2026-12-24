@@ -12,14 +12,13 @@
 // popover log (which records whether a popover was dismissed or unmounted, and in a person's
 // step or the panel's own) must hold no close outside a person's step. The large-editor path
 // (a chip wider than its field) and the label's Clear menu are held to the same rule, and
-// seeded walks mix switches, presses and the panel's own events. Waits on long timers use
-// Node's timers module directly: jsdom's window and the panel share the global timer ids.
+// seeded walks mix switches, presses and the panel's own events. The panel's poll
+// is run by the test, and its short timers are waited out by watching them.
 
-import { test, vi } from 'vite-plus/test';
+import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
-const timers = require('node:timers');
 const { mountStylePanel, press, key, fieldRow, seededRandom } = require('../../helpers/stylePanelHarness.js');
-const { pollUntil } = require('../../helpers/waitFor.js');
+const { pollUntil, waitFor } = require('../../helpers/waitFor.js');
 
 const CSS = [
   ':root { --display-font-family: "Inter", sans-serif; --display-font-weight: 600; --text-size: 3rem; --tracking: 0.02em; --brand: #0059ff; }',
@@ -54,7 +53,46 @@ function chipOf(panel, caption) {
   }
   return undefined;
 }
-const wait = (milliseconds) => new Promise((resolve) => timers.setTimeout(resolve, milliseconds));
+// The panel polls the page on an interval and resyncs on focus after a short delay, both on the
+// jsdom window's timers. The window is shared by every mount, so it is wrapped once, after a first
+// mount has built it; the test then runs the polls itself instead of waiting for their interval.
+const polls = new Map();
+const pendingTimers = new Set();
+function trackTimers(win) {
+  const setOnce = win.setTimeout.bind(win);
+  const clearOnce = win.clearTimeout.bind(win);
+  const setEvery = win.setInterval.bind(win);
+  const clearEvery = win.clearInterval.bind(win);
+  win.setTimeout = (callback, ms, ...args) => {
+    const id = setOnce(() => {
+      pendingTimers.delete(id);
+      callback(...args);
+    }, ms);
+    // A second or more is a deadline or a lingering notice, not a follow-up to wait for.
+    if ((ms ?? 0) < 1000) {
+      pendingTimers.add(id);
+    }
+    return id;
+  };
+  win.clearTimeout = (id) => {
+    pendingTimers.delete(id);
+    clearOnce(id);
+  };
+  win.setInterval = (callback, ms, ...args) => {
+    const id = setEvery(callback, ms, ...args);
+    polls.set(id, callback);
+    return id;
+  };
+  win.clearInterval = (id) => {
+    polls.delete(id);
+    clearEvery(id);
+  };
+}
+beforeAll(async () => {
+  const panel = await mountStylePanel(FIXTURE);
+  trackTimers(panel.window);
+  panel.unmount();
+});
 const userCloses = (panel) => panel.popovers.events.filter((event) => event.kind === 'close' && event.cause === 'user');
 
 // The panel's own events after a press: none is a reason to close anything.
@@ -79,7 +117,15 @@ async function panelEvents(panel, { seed }) {
     panel.window.dispatchEvent(new panel.window.Event('blur'));
     panel.window.dispatchEvent(new panel.window.Event('focus'));
   });
-  await panel.data('the focus resync and polls run', () => wait(1700));
+  assert.ok(polls.size > 0, 'the panel registered its poll');
+  await panel.data('the polls run', () => {
+    for (const poll of polls.values()) {
+      poll();
+    }
+  });
+  await panel.data('the focus resync runs', () =>
+    waitFor({ what: 'the short window timers to run', read: () => pendingTimers.size, until: (count) => count === 0 }),
+  );
 }
 
 for (const caption of CHIP_FIELDS) {

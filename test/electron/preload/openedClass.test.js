@@ -1,6 +1,6 @@
 // The two classes the canvas puts on the page.
 //
-//   node test/electron/preload/openedClass.test.js
+//   node node_modules/vite-plus/bin/vp test run test/electron/preload/openedClass.test.js
 //
 // A project styling for the editor needs to know two things the page cannot
 // work out for itself:
@@ -21,9 +21,12 @@
 // The built preload runs in jsdom as the canvas frame and as the preview frame;
 // the classes on the page and the messages posted to the app are read back.
 
+import { test, vi } from 'vite-plus/test';
 const path = require('path');
 const Module = require('module');
 const { repoPath } = require('../../helpers/sources.js');
+
+const assert = require('node:assert/strict');
 
 const failures = [];
 let checked = 0;
@@ -147,11 +150,12 @@ const frame = (url) => {
   return { window, sent, track, patchClasses, opened, markedOnLoad, doc: window.document };
 };
 
-(async () => {
+test('the instance you opened, the frame you are in', async () => {
+  vi.useFakeTimers();
   // --- the canvas ---------------------------------------------------------------
   const canvas = frame('http://localhost:4321/#avb-design');
   // The markers are walked once parsing is done.
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await vi.advanceTimersByTimeAsync(50);
 
   check('the canvas frame says so on <html>', canvas.doc.documentElement.classList.contains('stacki-designer'), canvas.doc.documentElement.className);
   check('and does not also claim to be the preview', !canvas.doc.documentElement.classList.contains('stacki-preview'));
@@ -260,17 +264,12 @@ const frame = (url) => {
   // avb:track — so the class has to come from the frame itself, and it has to
   // be there from the first paint rather than after a message that never comes.
   const preview = frame('http://localhost:4321/');
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await vi.advanceTimersByTimeAsync(50);
   check('the preview frame says so on <html>', preview.doc.documentElement.classList.contains('stacki-preview'), preview.doc.documentElement.className);
   check('and not that it is the designer', !preview.doc.documentElement.classList.contains('stacki-designer'), preview.doc.documentElement.className);
   check('as immediately as the canvas does', preview.markedOnLoad.includes('stacki-preview'), JSON.stringify(preview.markedOnLoad));
   check('nothing is opened in a frame that is only being browsed', preview.doc.querySelectorAll('.stacki-opened').length === 0);
 
-  if (failures.length) {
-    console.error(`\nopened-class: ${failures.length} failed, ${checked - failures.length} passed\n`);
-    console.error(failures.join('\n') + '\n');
-    process.exit(1);
-  }
+  assert.deepEqual(failures, []);
   console.log(`opened-class: ${checked} passed  [the instance you opened, the frame you are in]`);
-  process.exit(0);
-})();
+});

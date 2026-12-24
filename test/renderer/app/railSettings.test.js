@@ -52,7 +52,7 @@ const { act } = React;
 const { createRoot } = require('react-dom/client');
 const rail = require(output);
 
-const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
+const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
 const selected = [];
 let root;
 async function mount(withAi) {

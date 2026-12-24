@@ -22,6 +22,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { gesture, mountApp, select, undo } = require('../../helpers/appGestures.js');
+const { waitFor } = require('../../helpers/waitFor.js');
 
 const errorToasts = () => [...document.querySelectorAll('.toast.error')];
 
@@ -190,9 +191,15 @@ test('a class only computed code could give is refused, the file untouched, with
   assert.ok(action, 'with a Show in code action');
   await app.act(async () => {
     action.dispatchEvent(new app.window.MouseEvent('click', { bubbles: true }));
-    await new Promise((resolve) => setTimeout(resolve, 10));
   });
-  const code = __panels.CodePanel;
+  const code = await waitFor({
+    what: 'the Code panel to reveal the range',
+    read: async () => {
+      await app.act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+      return __panels.CodePanel;
+    },
+    until: (panel) => panel?.revealRange !== undefined && panel?.revealRange !== null,
+  });
   assert.ok(code, 'the Code panel opens');
   assert.equal(code.selectedId, element.node.id, 'on the element');
   assert.ok(code.revealRange, 'at a range of its own');

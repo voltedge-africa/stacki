@@ -51,7 +51,7 @@ test('a quick press commits a page choice', async () => {
   const act = (action) =>
     React.act(async () => {
       await action();
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await new Promise((resolve) => setTimeout(resolve, 0));
     });
   try {
     await act(() => root.render(React.createElement(Harness)));
@@ -94,7 +94,7 @@ test('the menu opens on the current page', async () => {
   const act = (action) =>
     React.act(async () => {
       await action();
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await new Promise((resolve) => setTimeout(resolve, 0));
     });
   try {
     await act(() => root.render(React.createElement(PageSwitcher, { pages, currentPage: pages[2], onSelect: () => undefined })));

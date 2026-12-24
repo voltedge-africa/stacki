@@ -9,6 +9,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
+const { pollUntil } = require('../../helpers/waitFor.js');
 
 (async () => {
   const outfile = repoPath('node_modules/.stacki-test/code-editor-lifecycle.bundle.js');
@@ -142,14 +143,19 @@ const { ROOT, repoPath } = require('../../helpers/sources.js');
     // grammar, and under a loaded gate it can run out of time partway along
     // the line. So: wait for the grammar to be ready, then change the document
     // so a warm pass highlights it again, and wait for that pass's last token.
-    // Each wait is bounded at five seconds.
-    const HIGHLIGHT_WAIT_MS_MAX = 5_000;
+    // Each wait is bounded (pollUntil); a pass that never lands is caught by the next one.
     const tokenTexts = () => [...document.querySelectorAll('.cm-astro-token')].map((token) => token.textContent);
-    const waitFor = async (ready) => {
-      for (let waitedMs = 0; waitedMs < HIGHLIGHT_WAIT_MS_MAX && !ready(); waitedMs += 100) {
-        await React.act(() => new Promise((resolve) => setTimeout(resolve, 100)));
-      }
-    };
+    const waitFor = (ready) =>
+      pollUntil({
+        what: 'the Astro tokens',
+        // The empty act commits what arrived since the last poll.
+        read: async () => {
+          await React.act(async () => {});
+          return ready();
+        },
+        until: Boolean,
+        pollCountMax: 100,
+      });
     await render(astroSource, astroOptions);
     const astroView = EditorView.findFromDOM(document.querySelector('.cm-editor'));
     assert.ok(

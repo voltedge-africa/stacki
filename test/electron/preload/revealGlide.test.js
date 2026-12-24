@@ -8,7 +8,7 @@
 // auto`: every step must still be an instant scroll of its own, so the site's setting
 // cannot turn the glide into a jump or a second animation.
 const assert = require('node:assert/strict');
-import { test } from 'vite-plus/test';
+import { test, vi } from 'vite-plus/test';
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');
 const { landingTop, boxComfortable, glideDurationMs, glidePosition, SCROLL_MARGIN } = loadRenderer('electron/preload/frameRevealMath.ts');
@@ -218,12 +218,14 @@ test('glide: two scrollers move together and land together', () => {
   }
 });
 
-test('glide: a window that runs no animation frames still lands, after the stall bound', async () => {
+test('glide: a window that runs no animation frames still lands, after the stall bound', async (context) => {
+  vi.useFakeTimers();
+  context.onTestFinished(() => vi.useRealTimers());
   const stub = stage();
   try {
     const ends = [];
     startGlide([stub.move('page')], (outcome) => ends.push(outcome));
-    await new Promise((resolve) => setTimeout(resolve, 400));
+    await vi.advanceTimersByTimeAsync(400);
     assert.deepEqual(ends, ['arrived']);
     assert.deepEqual(stub.scrolls, [{ label: 'page', top: 1000, behavior: 'instant' }]);
     assert.equal(stub.queue.length, 0);

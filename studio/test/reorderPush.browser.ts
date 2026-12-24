@@ -2,7 +2,7 @@
 // Method: render a real Astro component slower than the old fallback threshold,
 // perform native drags, then hold HTTP to check push supersession and undo.
 import assert from 'node:assert/strict';
-import { setTimeout } from 'node:timers/promises';
+import { waitFor, waitForSteady } from '../../test/helpers/waitFor.js';
 import { chromium, type Page, type Request } from 'playwright';
 import { startStyleFixture } from './stylePanelFixture';
 
@@ -44,10 +44,7 @@ async function checkReorder() {
     const frame = page.frameLocator('iframe[title="Site preview"]');
     await frame.locator('button.primary:first-child').waitFor();
     await page.getByRole('button', { name: 'Expand all', exact: true }).click();
-    for (let attempt = 0; attempt < 100 && renders.completed === 0; attempt++) {
-      await setTimeout(50);
-    }
-    assert.ok(renders.completed > 0, 'Initial subscription render must settle before editing');
+    await waitFor({ what: 'the initial subscription render to settle', read: () => renders.completed, until: (count) => count > 0 });
     await checkPushFirst(page, renders);
     const loaded = navigations;
     const held = await holdRefresh(page);
@@ -118,16 +115,20 @@ async function checkPushFirst(page: Page, renders: { readonly started: number })
     await moveSecondFirst(page);
     await frame.locator('button.secondary:first-child').waitFor({ timeout: 5000 });
     // A second watcher render can start after the first result reaches the browser.
-    await setTimeout(300);
+    await rendersSettled(renders);
     assert.equal(renders.started - before, 1, 'One accepted reorder starts one server render');
     assert.equal(pulls, 0, 'A healthy render push must not compete with a structural HTTP pull');
     await page.keyboard.press('ControlOrMeta+z');
     await frame.locator('button.primary:first-child').waitFor({ timeout: 5000 });
-    await setTimeout(300);
+    await rendersSettled(renders);
     assert.equal(renders.started - before, 2, 'Undo also uses the same single render path');
   } finally {
     page.off('request', observe);
   }
+}
+
+async function rendersSettled(renders: { readonly started: number }) {
+  await waitForSteady({ what: 'no further render to start', read: () => renders.started, until: () => true });
 }
 
 function observeRenders(page: Page) {

@@ -8,6 +8,7 @@ import path from 'node:path';
 import { chromium, type FrameLocator, type Page } from 'playwright';
 import { startDesktopFixture } from './desktopFixture';
 import { startStyleFixture } from './stylePanelFixture';
+import { waitFor } from '../../test/helpers/waitFor.js';
 
 const source = `---
 const heading = "Shared heading";
@@ -133,7 +134,7 @@ async function checkSourceEdits(page: Page, frame: FrameLocator, file: string) {
   await page.keyboard.press('Meta+z');
   assert.equal(await frame.locator('#undo').evaluate((element) => element.textContent), 'First lineSecond line');
   await page.keyboard.press('Enter');
-  await new Promise<void>((resolve) => setTimeout(resolve, 300));
+  await frame.locator('[data-avb-text-editor]').waitFor({ state: 'detached' });
   assert.equal(await readFile(file, 'utf8'), undone);
   // A caret's Delete stops at the break instead of eating the next run.
   await openText(frame, '#single');
@@ -240,8 +241,8 @@ async function openText(frame: FrameLocator, selector: string, position = { x: 4
         () => false,
       );
     if (opened) {
-      // A press beside the double click that opened the editor must be its own click.
-      await new Promise<void>((resolve) => setTimeout(resolve, 600));
+      // Playwright gives each press its own click count, so only the frame has to catch up.
+      await frame.locator('html').evaluate(countCatalogs);
       // The window losing focus closes an editor by design: open it again then.
       if ((await frame.locator('[data-avb-text-editor]').count()) === 1) {
         return;
@@ -255,16 +256,28 @@ async function openText(frame: FrameLocator, selector: string, position = { x: 4
 // editor: the next gesture waits for both.
 async function settled(frame: FrameLocator, selector: string, words: string) {
   await frame.locator(selector).filter({ hasText: words }).waitFor();
-  await new Promise<void>((resolve) => setTimeout(resolve, 750));
+  await waitFor({
+    what: 'a catalog newer than the one the editor opened under',
+    read: () => frame.locator('html').evaluate(() => Number(Reflect.get(window, 'catalogs')) > Number(Reflect.get(window, 'catalogsAtOpen'))),
+    until: (renewed) => renewed,
+  });
+}
+
+// Counts the text catalogs the frame is sent, and notes the count as an editor opens.
+async function countCatalogs() {
+  if (Reflect.get(window, 'catalogs') === undefined) {
+    Reflect.set(window, 'catalogs', 0);
+    window.addEventListener('message', (event: MessageEvent<unknown>) => {
+      const data = event.data;
+      if (typeof data === 'object' && data !== null && Reflect.get(data, 'type') === 'avb:text-catalog') {
+        Reflect.set(window, 'catalogs', Number(Reflect.get(window, 'catalogs')) + 1);
+      }
+    });
+  }
+  Reflect.set(window, 'catalogsAtOpen', Reflect.get(window, 'catalogs'));
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))));
 }
 
 async function savedText(file: string, expected: string) {
-  for (let attempt = 0; attempt < 100; attempt++) {
-    const text = await readFile(file, 'utf8');
-    if (text.includes(expected)) {
-      return text;
-    }
-    await new Promise<void>((resolve) => setTimeout(resolve, 50));
-  }
-  throw new Error(`Saved source did not include ${expected}`);
+  return waitFor({ what: `the saved source to include ${expected}`, read: () => readFile(file, 'utf8'), until: (text) => text.includes(expected) });
 }

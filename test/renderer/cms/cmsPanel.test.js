@@ -28,7 +28,8 @@ const check = (what, condition, detail) => {
     failures.push(`  ${what}${detail ? `\n    ${detail}` : ''}`);
   }
 };
-const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
+// One task boundary: the fake bridge answers at once, so queued updates only need to land.
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 // Every .json under src/, the way the main process lists it — enough of
 // cms:list for the panel to have something to show.
@@ -138,7 +139,7 @@ function listCms(root) {
           showToast: () => {},
         }),
       );
-      await settle(80);
+      await settle();
     });
   };
   const all = (selector) => [...container.querySelectorAll(selector)];

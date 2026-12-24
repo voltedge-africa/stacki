@@ -16,7 +16,7 @@
 
 const assert = require('node:assert/strict');
 const { assertSameElement } = require('../../helpers/domIdentity.js');
-import { test } from 'vite-plus/test';
+import { afterEach, beforeEach, test, vi } from 'vite-plus/test';
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -151,9 +151,20 @@ function project() {
   return { root, component, page, saver, log, source: () => fs.readFileSync(component, 'utf8'), pageSource: () => fs.readFileSync(page, 'utf8') };
 }
 
-const flush = () => act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
+const advance = (timeMs) =>
+  act(async () => {
+    await vi.advanceTimersByTimeAsync(timeMs);
+  });
+// The form's delays run on fake timers these advance; time still passes by itself for the popups and the bridge.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true });
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
+const flush = () => advance(10);
 // Long enough for typing to count as paused.
-const pause = () => act(async () => new Promise((resolve) => setTimeout(resolve, 700)));
+const pause = () => advance(700);
 const click = (element) => act(async () => element.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true })));
 // Visibility: Required, picked from its Dropdown as a person picks it.
 const pickRequired = async () => {

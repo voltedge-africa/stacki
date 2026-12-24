@@ -153,11 +153,11 @@ const check = (what, condition, detail) => {
         hasClipboard: false,
       }),
     );
-    await new Promise((resolve) => setTimeout(resolve, 30));
+    await new Promise((resolve) => setTimeout(resolve, 0));
   });
   await act(async () => {
     container.querySelector('.panel-header button')?.click();
-    await new Promise((resolve) => setTimeout(resolve, 30));
+    await new Promise((resolve) => setTimeout(resolve, 0));
   });
 
   const labelOf = (id) => container.querySelector(`.structure-node[data-node-id="${id}"] .label`)?.textContent?.trim() || '';

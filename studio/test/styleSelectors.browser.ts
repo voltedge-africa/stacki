@@ -2,6 +2,7 @@ import { chromium, type Page } from 'playwright';
 import assert from 'node:assert/strict';
 import { startStyleFixture } from './stylePanelFixture';
 import { mkdir } from 'node:fs/promises';
+import { waitFor, waitForSteady } from '../../test/helpers/waitFor.js';
 
 const fixture = await startStyleFixture();
 const browser = await chromium.launch({
@@ -16,8 +17,6 @@ const failed = new Set<string>();
 let unavailable = false;
 let failures = 0;
 let successes = 0;
-// Polls of 100 ms each, five seconds in all, for the recovered inventories.
-const RECOVERY_POLLS_MAX = 50;
 // A server restart can interrupt the initial inventories. Subsequent replies
 // are the real draft server's files, not a fabricated selector fixture.
 await page.route('**/studio/api/styles*', async (route) => {
@@ -90,7 +89,7 @@ async function checkRecovery(page: Page) {
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await page.getByRole('region', { name: 'Notifications' }).getByText('Could not load stylesheet sources', { exact: false }).first().waitFor();
   // All three attempts fail, then stop. A failed refresh must retain the chips.
-  await page.waitForTimeout(2500);
+  await waitForSteady({ what: 'the failed attempts to stop', read: () => failures, until: (count) => count >= 6 });
   assert.equal(failures, 6, 'Each of the two inventories gets at most three attempts');
   await page
     .locator('.embed-editor_selector-chip')
@@ -99,9 +98,7 @@ async function checkRecovery(page: Page) {
   unavailable = false;
   successes = 0;
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
-  for (let attempt = 0; attempt < RECOVERY_POLLS_MAX && successes < 2; attempt++) {
-    await page.waitForTimeout(100);
-  }
+  await waitFor({ what: 'both inventories to reload', read: () => successes, until: (count) => count >= 2 });
   assert.equal(successes, 2, 'Both inventories reload once the server is back');
   assert.equal(failures, 6, 'A recovered server takes no further failed attempts');
 }

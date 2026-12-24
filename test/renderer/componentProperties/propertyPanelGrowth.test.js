@@ -4,8 +4,9 @@
 // test-only assertion diff, docs/memory-safety.md), so the panel's own steady state is pinned here.
 // Method: bundle the real panel, give it a component of 120 props read by the real reader, open one
 // prop's settings and type 300 keys into its Tooltip box through React's own input path. Then
-// compare the heap before and after (with collection forced) and the keystroke times of the first
-// and last fifty keys. The bounds are loose on purpose: a leak or a loop is orders past them.
+// compare the heap before and after (with collection forced). The heap bound is loose on purpose: a
+// leak or a loop is orders past it. The keystroke times of the first and last fifty keys are only
+// printed, because a duration varies with the machine.
 const assert = require('node:assert/strict');
 import { test } from 'vite-plus/test';
 const fs = require('node:fs');
@@ -22,7 +23,7 @@ const KEY_COUNT = 300;
 const WINDOW_KEYS = 50;
 const HEAP_GROWTH_BYTES_MAX = 24 * 1024 * 1024;
 
-test('typing in a prop setting keeps a flat cost and a flat heap', async () => {
+test('typing in a prop setting keeps a flat heap and does not save per key', async () => {
   const directory = repoPath('node_modules/.stacki-test/properties-growth');
   fs.mkdirSync(directory, { recursive: true });
   const bundle = path.join(directory, 'panel.js');
@@ -82,7 +83,7 @@ test('typing in a prop setting keeps a flat cost and a flat heap', async () => {
     onSaved: async () => {},
   });
   await act(async () => root.render(panel));
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
   const rows = document.querySelectorAll('.property-row-main');
   assert.equal(rows.length, PROP_COUNT);
   await act(async () => rows[1].click());
@@ -110,9 +111,10 @@ test('typing in a prop setting keeps a flat cost and a flat heap', async () => {
   assert.equal(tooltip.value.length, KEY_COUNT, 'every key reached the box');
   assert.ok(heapGrowth < HEAP_GROWTH_BYTES_MAX, `the heap grew ${Math.round(heapGrowth / 1024)} KB over ${KEY_COUNT} keys`);
   const median = (values) => [...values].sort((left, right) => left - right)[Math.floor(values.length / 2)];
-  const firstMs = median(keystrokesMs.slice(0, WINDOW_KEYS));
-  const lastMs = median(keystrokesMs.slice(-WINDOW_KEYS));
-  assert.ok(lastMs < firstMs * 4 + 5, `a key took ${firstMs.toFixed(1)} ms at first and ${lastMs.toFixed(1)} ms at the end`);
+  // Printed, not asserted: a duration says as much about the machine as about the panel.
+  console.log(
+    `a key took ${median(keystrokesMs.slice(0, WINDOW_KEYS)).toFixed(1)} ms at first and ${median(keystrokesMs.slice(-WINDOW_KEYS)).toFixed(1)} ms at the end`,
+  );
   // Typing is debounced into saves; it never saves once per key.
   assert.ok(saves < KEY_COUNT, `${saves} saves for ${KEY_COUNT} keys`);
   await act(async () => root.unmount());

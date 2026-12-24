@@ -12,6 +12,7 @@ const React = require('react');
 const { act } = React;
 const { repoPath, ROOT } = require('../../helpers/sources');
 const { toastMessages } = require('../../helpers/toastCapture');
+const { waitFor } = require('../../helpers/waitFor.js');
 const output = repoPath('node_modules/.stacki-test/page-rename-dialog.cjs');
 fs.mkdirSync(path.dirname(output), { recursive: true });
 buildSync({
@@ -116,9 +117,15 @@ test('folder renaming catches page and folder names and Cancel never writes', as
   }
   await setup.type('company');
   assert.equal(invalid(), false);
-  await act(async () => {
-    document.querySelector('.modal button[type="button"]').click();
-    await new Promise((resolve) => setTimeout(resolve, 250));
+  await act(async () => document.querySelector('.modal button[type="button"]').click());
+  // The dialog tells its host once its exit is over; wait for that, then nothing more can be written.
+  await waitFor({
+    what: 'the cancelled dialog closed',
+    read: async () => {
+      await act(async () => {});
+      return setup.closes();
+    },
+    until: (closes) => closes > 0,
   });
   assert.equal(setup.writes.length, 0);
   assert.equal(setup.closes(), 1);

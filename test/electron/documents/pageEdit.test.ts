@@ -24,7 +24,7 @@ import { parsePageDiskRead, parsePageEditResult, type PageDiskRead } from '#dist
 import { parsePageNode, type PageNode } from '#dist/shared/page/pageNode.js';
 import { toByteSpan, toUtf16Span } from '#dist/shared/core/span.js';
 import { wrappedTextHunk } from '#dist/shared/engine/planText.js';
-import { waitForSteady } from '../../helpers/waitFor.js';
+import { waitFor, waitForSteady } from '../../helpers/waitFor.js';
 
 // Null as a boundary receives it, parsed from JSON: inputs may hold it; our values never do.
 const jsonNull: unknown = JSON.parse('null');
@@ -912,7 +912,8 @@ test('a node edit and a frontmatter edit of one gesture land in one write', asyn
   assert.equal(fs.readFileSync(file, 'utf8'), after);
   assert.equal(applied.value.checksum, sha256(after));
   assert.equal(applied.value.source, after);
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  // The watcher reports in order, so once it has seen the batch every earlier state is in.
+  await waitFor({ what: 'the watcher to see the batch', read: () => writes.at(-1), until: (seen) => seen === after });
   // No reading of the file between the two edits: every observed state is the old page or the whole batch.
   assert.ok(
     writes.every((seen) => seen === text || seen === after || seen === ''),

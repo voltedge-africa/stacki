@@ -131,7 +131,7 @@ const check = (what, condition, detail) => {
         onDeleteFolder: () => {},
       }),
     );
-    await new Promise((resolve) => setTimeout(resolve, 30));
+    await new Promise((resolve) => setTimeout(resolve, 0));
   });
 
   // What the list reads as, top to bottom: a folder row says its name, a page
@@ -166,7 +166,7 @@ const check = (what, condition, detail) => {
   // called index: collapsing the folder takes it with it.
   await act(async () => {
     container.querySelector('[data-order-key="about/"]')?.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await new Promise((resolve) => setTimeout(resolve, 0));
   });
   const closed = listed();
   check('closing the folder puts its own page away too', closed.filter((page) => page === 'index').length === 0, closed.join(' · '));

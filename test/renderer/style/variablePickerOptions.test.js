@@ -102,7 +102,7 @@ const check = (what, condition, detail) => {
 
   const make = (name, value, type = 'Size') => ({ name, value, type, collection: 'base.css', group: ':root', binding: `var(--${name})` });
   const variables = [make('button-background', '#111', 'Color'), make('button-text', '#fff', 'Color'), make('w-bold', '700', 'Number'), make('gap', '1rem')];
-  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
+  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
   const click = (target) =>
     act(async () => {
       target.dispatchEvent(new dom.window.MouseEvent('mousedown', { bubbles: true, cancelable: true }));

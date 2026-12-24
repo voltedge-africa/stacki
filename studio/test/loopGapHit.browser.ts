@@ -14,6 +14,9 @@ import { chromium, type Frame, type Page } from 'playwright';
 import { build, type Plugin } from 'esbuild';
 import assert from 'node:assert/strict';
 
+// Resolves once the page has drawn two more frames, so what was sent to it has been handled and painted.
+const FRAMES_DRAWN = 'new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))';
+
 const ORIGIN = 'http://studio.test';
 
 // The dev server's client is a bare URL import, and nothing here needs what it does.
@@ -199,8 +202,10 @@ async function located(
   } else {
     await page.mouse.click(point.x, point.y, { button: gesture === 'contextmenu' ? 'right' : 'left' });
   }
-  await page.waitForTimeout(100);
   const wanted = gesture === 'click' ? 'studio:select' : gesture === 'dblclick' ? 'studio:open' : 'avb:context-node';
+  // The frame answers in the gesture's own handler, so its message is here once a frame has been drawn.
+  await page.frames()[1]?.evaluate(FRAMES_DRAWN);
+  await page.evaluate(FRAMES_DRAWN);
   const messages = await page.evaluate((from): unknown => {
     const received: unknown = Reflect.get(window, 'received');
     return Array.isArray(received) ? received.slice(from) : [];

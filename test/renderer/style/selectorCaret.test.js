@@ -105,8 +105,8 @@ const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
   const bundle = require(bundlePath);
   const { caretAtPoint, caretStep, clampCaret, chipAtCaret, chipPart, attributeChipName } = bundle;
 
-  // The press watch hands held work to a 0ms timer; this waits past it.
-  const tick = () => new Promise((resolve) => dom.window.setTimeout(resolve, 5));
+  // The press watch hands held work to a 0ms timer; a 0ms timer set later runs after it.
+  const tick = () => new Promise((resolve) => dom.window.setTimeout(resolve, 0));
 
   // 0. A press that blurs the field: the collapse waits for the click to land.
   {

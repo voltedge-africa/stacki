@@ -2,6 +2,7 @@
 // Method: hold real component-usage responses in a disposable Astro fixture, change
 // its source, and verify cached counts until the fresh response is released.
 import assert from 'node:assert/strict';
+import { waitFor } from '../../test/helpers/waitFor.js';
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright';
@@ -60,10 +61,7 @@ try {
   await page.getByRole('button', { name: 'Components', exact: true }).click();
   await count.filter({ hasText: /^1 instance$/ }).waitFor({ timeout: 1000 });
   assert.equal(await page.getByText('Checking instances...', { exact: true }).count(), 0);
-  for (let attempt = 0; replies.length === 0 && attempt < 100; attempt++) {
-    await page.waitForTimeout(20);
-  }
-  assert.ok(replies.length > 0, 'Fresh counts are pending while the cached count stays visible');
+  await waitFor({ what: 'fresh counts to be pending while the cached count stays visible', read: () => replies.length, until: (count) => count > 0 });
   holding = false;
   for (const release of replies.splice(0)) {
     release();

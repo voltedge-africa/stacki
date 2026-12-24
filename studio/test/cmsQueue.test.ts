@@ -3,41 +3,41 @@
 // project writer queue before releasing the child. The captured catalog stays immutable.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, access, writeFile, rm } from 'node:fs/promises';
+import { existsSync, watch } from 'node:fs';
+import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { setTimeout as delay } from 'node:timers/promises';
 import { cmsFixture } from './cmsFixture';
 
-test('CMS inspection releases the project queue before executing project code', async () => {
+test('CMS inspection releases the project queue before executing project code', { timeout: 60_000 }, async () => {
   const control = await mkdtemp(path.join(tmpdir(), 'studio-cms-gate-'));
   const entered = path.join(control, 'entered');
   const release = path.join(control, 'release');
+  // The child waits on the gate file itself, and gives up after 15 seconds so a held queue ends as a failure.
   const source = [
-    'import { writeFileSync, existsSync } from "node:fs";',
-    `writeFileSync(${JSON.stringify(entered)}, "ready");`,
-    'for (let attempt = 0; attempt < 1500; attempt++) {',
-    `  if (existsSync(${JSON.stringify(release)})) break;`,
-    '  await new Promise(resolve => setTimeout(resolve, 10));',
-    '}',
+    'import { writeFileSync, existsSync, watch } from "node:fs";',
+    'await new Promise(resolve => {',
+    `  const done = () => { watcher.close(); clearTimeout(giveUp); resolve(); };`,
+    `  const watcher = watch(${JSON.stringify(control)}, () => { if (existsSync(${JSON.stringify(release)})) done(); });`,
+    '  const giveUp = setTimeout(() => done(), 15000);',
+    `  writeFileSync(${JSON.stringify(entered)}, "ready");`,
+    '});',
     'export const collections = {};',
   ].join('\n');
   const fixture = await cmsFixture({ 'src/content.config.ts': source });
+  const started = new Promise<void>((resolve) => {
+    const watcher = watch(control, () => {
+      if (existsSync(entered)) {
+        watcher.close();
+        resolve();
+      }
+    });
+  });
   const reading = fixture.post('content:collections', 'studio');
   try {
-    let started = false;
-    for (let attempt = 0; attempt < 500; attempt++) {
-      started = await access(entered).then(
-        () => true,
-        () => false,
-      );
-      if (started) {
-        break;
-      }
-      await delay(10);
-    }
-    assert.ok(started, 'The content config is executing in its isolated child');
-    const result = await Promise.race([fixture.rooms.coordinator.run(async () => 'available'), delay(1000).then(() => 'blocked')]);
+    await started;
+    // The read ends only once the child is released or gives up, so it winning means the queue was held.
+    const result = await Promise.race([fixture.rooms.coordinator.run(async () => 'available'), reading.then(() => 'blocked')]);
     assert.equal(result, 'available', 'CMS reads must not retain the shared writer queue');
   } finally {
     await writeFile(release, 'continue');

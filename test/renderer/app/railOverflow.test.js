@@ -233,7 +233,7 @@ afterEach(async () => {
   document.body.replaceChildren();
 });
 const selected = [];
-const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
+const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
 async function mount(active) {
   const container = document.createElement('div');
   document.body.append(container);

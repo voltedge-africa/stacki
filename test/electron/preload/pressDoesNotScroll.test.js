@@ -1,6 +1,6 @@
 // A press on the canvas selects. It does not go anywhere.
 //
-//   node test/electron/preload/pressDoesNotScroll.test.js
+//   node node_modules/vite-plus/bin/vp test run test/electron/preload/pressDoesNotScroll.test.js
 //
 // The canvas is a page, and a press on a page focuses whatever is under the
 // pointer. Focusing something reveals it — the browser scrolls to bring it
@@ -23,9 +23,12 @@
 // The built preload runs in jsdom in each frame, and the events and scroll
 // calls show what it refused.
 
+import { test, vi } from 'vite-plus/test';
 const path = require('path');
 const Module = require('module');
 const { repoPath } = require('../../helpers/sources.js');
+
+const assert = require('node:assert/strict');
 
 const failures = [];
 let checked = 0;
@@ -35,7 +38,8 @@ const check = (what, condition, detail) => {
     failures.push(`  ${what}${detail ? `\n    ${detail}` : ''}`);
   }
 };
-const settle = (ms = 40) => new Promise((resolve) => setTimeout(resolve, ms));
+// The frame's timers run on a clock the test turns, so nothing here waits on the machine's.
+const advance = (ms = 40) => vi.advanceTimersByTimeAsync(ms);
 
 const PRELOAD = repoPath('dist/electron/preload/preload.js');
 
@@ -99,7 +103,7 @@ async function frame(hash) {
   delete require.cache[require.resolve(PRELOAD)];
   require(PRELOAD);
   Module.prototype.require = realRequire;
-  await settle(50);
+  await advance(50);
   return { window, dom };
 }
 
@@ -114,7 +118,8 @@ const press = (window, target, init = {}) => {
   return event;
 };
 
-(async () => {
+test('a press selects, it does not travel', async () => {
+  vi.useFakeTimers();
   {
     const { window } = await frame('#avb-design');
     const link = window.document.querySelector('[data-box="link"]');
@@ -184,22 +189,17 @@ const press = (window, target, init = {}) => {
     });
     Object.defineProperty(event, 'source', { value: window.parent });
     window.dispatchEvent(event);
-    await settle(30);
+    await advance(30);
     const go = new window.MessageEvent('message', {
       data: { type: 'avb:scroll-to', path: '0', occ: 0 },
     });
     Object.defineProperty(go, 'source', { value: window.parent });
     window.dispatchEvent(go);
-    await settle(30);
+    await advance(30);
     const last = scrolls[scrolls.length - 1];
     check('asking for a node off to the side never scrolls sideways', last === undefined || last.left === undefined, JSON.stringify(scrolls));
   }
 
-  if (failures.length) {
-    console.error(`\npress-does-not-scroll: ${failures.length} failed, ${checked - failures.length} passed\n`);
-    console.error(failures.join('\n') + '\n');
-    process.exit(1);
-  }
+  assert.deepEqual(failures, []);
   console.log(`press-does-not-scroll: ${checked} passed  [a press selects, it does not travel]`);
-  process.exit(0);
-})();
+});

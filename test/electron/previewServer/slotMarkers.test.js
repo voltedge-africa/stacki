@@ -25,9 +25,12 @@
 // Both halves are checked: the tag is written, and a page that kept only the
 // tags still reports those nodes as rendered.
 
+import { test, vi } from 'vite-plus/test';
 const fs = require('fs');
 const path = require('path');
 const Module = require('module');
+
+const assert = require('node:assert/strict');
 
 const failures = [];
 let checked = 0;
@@ -37,7 +40,8 @@ const check = (what, condition, detail) => {
     failures.push(`  ${what}${detail ? `\n    ${detail}` : ''}`);
   }
 };
-const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
+// The frame's timers run on a clock the test turns, so nothing here waits on the machine's.
+const advance = (ms = 0) => vi.advanceTimersByTimeAsync(ms);
 
 const { parsePage, serializePageMarked } = require('#dist/electron/parse/astroParser.js');
 const { repoPath } = require('../../helpers/sources.js');
@@ -192,7 +196,8 @@ const { escapeRegExp } = require('../../helpers/codeLiteral.js');
 }
 
 // ── What the page reports when only the tags survive ────────────────────────
-(async () => {
+test('comments dropped, paths kept', async () => {
+  vi.useFakeTimers();
   const { JSDOM } = require('jsdom');
   // The <Wrap> instance is a direct child of the page's <Layout>, so its own
   // markers are slot content too — but a layout renders <slot /> plainly, so
@@ -242,14 +247,14 @@ const { escapeRegExp } = require('../../helpers/codeLiteral.js');
   process.isMainFrame = false;
   require(repoPath('dist/electron/preload/preload.js'));
   Module.prototype.require = realRequire;
-  await settle(60);
+  await advance(60);
 
   const event = new window.MessageEvent('message', {
     data: { type: 'avb:track', paths: ['0', '0.2'] },
   });
   Object.defineProperty(event, 'source', { value: window.parent });
   window.dispatchEvent(event);
-  await settle(20);
+  await advance(20);
 
   const rendered = sent.filter((message) => message.type === 'avb:rendered-nodes').pop();
   const paths = rendered?.paths || [];
@@ -279,10 +284,6 @@ const { escapeRegExp } = require('../../helpers/codeLiteral.js');
     JSON.stringify(rects?.classes?.['0.2']),
   );
 
-  if (failures.length) {
-    console.error(`\nslot-markers: ${failures.length} failed, ${checked - failures.length} passed\n`);
-    console.error(failures.join('\n') + '\n');
-    process.exit(1);
-  }
+  assert.deepEqual(failures, []);
   console.log(`slot-markers: ${checked} passed  [comments dropped, paths kept]`);
-})();
+});

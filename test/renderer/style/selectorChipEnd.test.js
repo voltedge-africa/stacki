@@ -117,13 +117,13 @@ const check = (what, condition, detail) => {
       }
       return { text: chip.textContent, label: chip.getAttribute('aria-label'), lefts, shown, scrollWidth: cutBox.scrollWidth, clientWidth: cutBox.clientWidth };
     };
-    const pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+    const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()));
     // A bounded wait inside the page (it cannot require test/helpers/waitFor.js): poll every
-    // 50 ms, at most 200 times, and return the last value read either way, for the checks.
+    // frame, at most 1000 times, and return the last value read either way, for the checks.
     const waitIn = async (read, done) => {
       let value = read();
-      for (let poll = 0; poll < 200 && !done(value); poll += 1) {
-        await pause(50);
+      for (let poll = 0; poll < 1000 && !done(value); poll += 1) {
+        await frame();
         value = read();
       }
       return value;
@@ -176,7 +176,7 @@ const check = (what, condition, detail) => {
      const fs = require('node:fs');
      app.on('window-all-closed', () => app.quit());
      app.whenReady().then(async () => {
-       const win = new BrowserWindow({ show: false, width: 900, height: 600 });
+       const win = new BrowserWindow({ show: false, width: 900, height: 600, webPreferences: { backgroundThrottling: false } });
        await win.loadFile(${JSON.stringify(path.join(buildDirectory, 'index.html'))});
        const { pollUntil } = require(${JSON.stringify(repoPath('test/helpers/waitFor.js'))});
        await pollUntil({ what: 'the chips drawn', read: () => win.webContents.executeJavaScript("document.querySelectorAll('.embed-editor_selector-chip').length"), until: (count) => count > 0 });

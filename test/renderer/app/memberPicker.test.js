@@ -12,7 +12,7 @@
 // answers from a table (or from promises the test settles by hand, to order replies), and
 // drive it with key events and clicks on real timers. Element identity across renders shows
 // that the list and its rows were kept rather than remounted.
-import { test } from 'vite-plus/test';
+import { beforeEach, test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -63,7 +63,9 @@ const { createRoot } = require('react-dom/client');
 const card = require(output);
 
 const suggestion = (login, name) => ({ login, ...(name ? { name } : {}), avatarURL: 'https://avatars.githubusercontent.com/u/1?s=40', source: 'search' });
-const settle = (ms) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+// The picker debounces its search on a timer, so the clock is the test's: settle advances it exactly.
+beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }));
+const settle = (ms) => act(async () => vi.advanceTimersByTimeAsync(ms));
 
 let root;
 let role;

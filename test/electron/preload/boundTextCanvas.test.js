@@ -188,7 +188,7 @@ const escapeHTML = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;
      app.disableHardwareAcceleration();
      ipcMain.on('boot:read', (event) => { event.returnValue = undefined; });
      app.on('window-all-closed', () => app.quit());
-     const { waitFor } = require(${JSON.stringify(repoPath('test/helpers/waitFor.js'))});
+     const { FRAMES_DRAWN_EXPRESSION, waitFor } = require(${JSON.stringify(repoPath('test/helpers/waitFor.js'))});
      app.whenReady().then(async () => {
        const win = new BrowserWindow({
          show: false, width: 900, height: 750,
@@ -200,46 +200,62 @@ const escapeHTML = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;
        const frame = 'document.getElementById("canvas").contentWindow';
        const post = (message) => run(frame + '.postMessage(' + JSON.stringify(message) + ', "*")');
        await win.loadURL('http://127.0.0.1:${port}/host.html');
-       const answered = ${JSON.stringify(`new Promise((resolve) => {
-         const f = document.getElementById('canvas').contentWindow;
-         const heard = (event) => { if (event.data && event.data.type === 'test:pong') { removeEventListener('message', heard); resolve(true); } };
-         addEventListener('message', heard);
-         f.postMessage({ type: 'test:ping' }, '*');
-         setTimeout(() => { removeEventListener('message', heard); resolve(false); }, 250);
-       })`)};
        await waitFor({ what: 'the page loaded', read: () => run('document.getElementById("canvas").contentDocument.querySelectorAll("p").length'), until: (count) => count === 2 });
        await post({ type: 'avb:track', paths: ['0', '0.0', '1', '1.0'], scope: '', focus: '', focusOcc: 0 });
        await post(JSON.parse(fs.readFileSync(${JSON.stringify(catalogFile)}, 'utf8')));
-       await new Promise((resolve) => setTimeout(resolve, 600));
+       // The frame reports its text marks once it has taken the catalog.
+       await waitFor({ what: 'the frame to take the catalog', read: () => run('window.posts.filter((m) => m.type === "avb:text-marks").length'), until: (count) => count > 0 });
+       const received = (type) => waitFor({ what: 'the frame to post ' + type, read: () => run('window.posts.filter((m) => m.type === ' + JSON.stringify(type) + ').length'), until: (count) => count > 0 });
+       // Real input lands on what has been drawn, so the frame is drawn before the first click.
+       await run(FRAMES_DRAWN_EXPRESSION);
        const centre = (index) => run('(() => { const r = ' + frame + '.document.querySelectorAll("p")[' + index + '].getBoundingClientRect(); return { x: Math.round(r.left + 30), y: Math.round(r.top + r.height / 2) }; })()');
        const click = async (point, count) => {
          for (let n = 1; n <= count; n++) {
-           win.webContents.sendInputEvent({ type: 'mouseDown', x: point.x, y: point.y, button: 'left', clickCount: n });
-           win.webContents.sendInputEvent({ type: 'mouseUp', x: point.x, y: point.y, button: 'left', clickCount: n });
+           press(point, n);
          }
-         await new Promise((resolve) => setTimeout(resolve, 500));
        };
+       // A new page drops presses until it has settled, so an empty spot is pressed until the frame reports a click.
+       const press = (point, clickCount) => {
+         win.webContents.sendInputEvent({ type: 'mouseDown', x: point.x, y: point.y, button: 'left', clickCount });
+         win.webContents.sendInputEvent({ type: 'mouseUp', x: point.x, y: point.y, button: 'left', clickCount });
+       };
+       await waitFor({
+         what: 'the frame to hear a press',
+         read: () => {
+           press({ x: 700, y: 600 }, 1);
+           return run('window.posts.filter((m) => m.type === "avb:click-node").length');
+         },
+         until: (count) => count > 0,
+       });
+       await run('window.posts.length = 0');
        const posts = () => run('JSON.stringify(window.posts.filter((m) => /^avb:text/.test(m.type)))').then(JSON.parse);
        const out = {};
        // A double click on blocked text.
        await click(await centre(1), 2);
+       await received('avb:text-refused');
        out.afterBlocked = await posts();
        await run('window.posts.length = 0');
        // A single click only selects: no editor.
        await click(await centre(0), 1);
+       // The click is selected in the same handler that would open an editor.
+       await received('avb:click-node');
        out.afterSingle = await posts();
        // The double click on the bound text, then typing, then closing the editor.
        await click(await centre(0), 2);
+       await received('avb:text-active');
        out.afterDouble = await posts();
        win.webContents.focus();
        await win.webContents.insertText(' ADDED’s');
-       await new Promise((resolve) => setTimeout(resolve, 200));
+       await waitFor({ what: 'the typed words in the paragraph', read: () => run(frame + '.document.querySelectorAll("p")[0].textContent'), until: (text) => text.includes('ADDED') });
        await post({ type: 'avb:text-close', session: 'one', action: 'apply' });
-       await new Promise((resolve) => setTimeout(resolve, 500));
+       await received('avb:text-save');
        out.afterSave = await posts();
        out.paragraph = await run(frame + '.document.querySelectorAll("p")[0].textContent');
        console.log('RESULT ' + JSON.stringify(out));
        app.quit();
+     }).catch((error) => {
+       console.error(String(error));
+       app.exit(1);
      });`,
   );
   const environment = { ...process.env };

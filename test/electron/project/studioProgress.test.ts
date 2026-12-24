@@ -2,9 +2,8 @@
 // Method: real short Node processes exercise both streams, failure and timeout;
 // reporter snapshots verify batching, terminal cleanup, final flush and disposal.
 import assert from 'node:assert/strict';
-import { test } from 'vite-plus/test';
+import { test, vi } from 'vite-plus/test';
 import os from 'node:os';
-import { setTimeout as delay } from 'node:timers/promises';
 import { setToolPathHome } from '#dist/electron/lib/nodeTools.js';
 import { runStudioCommand } from '#dist/electron/project/studioCommand.js';
 import { createStudioProgress } from '#dist/electron/project/studioProgress.js';
@@ -52,14 +51,18 @@ test('excessive command output fails instead of buffering without a limit', asyn
   assert.equal(result.ok, false);
 });
 
-test('progress batches bounded output, flushes on stages and stops after close', async () => {
+test('progress batches bounded output, flushes on stages and stops after close', (context) => {
+  vi.useFakeTimers();
+  context.onTestFinished(() => {
+    vi.useRealTimers();
+  });
   const snapshots: StudioInstallProgress[] = [];
   const reporter = createStudioProgress({ projectPath: '/site', requestId: 'test-install' }, (progress) => snapshots.push(progress));
   reporter.update({ kind: 'stage', stage: 'dependencies' });
   reporter.update({ kind: 'output', text: '\u001b[32mInstalling\u001b[0m\n' });
   reporter.update({ kind: 'output', text: 'Packages\n' });
   assert.equal(snapshots.length, 1);
-  await delay(200);
+  vi.advanceTimersByTime(200);
   assert.equal(snapshots.length, 2);
   assert.equal(snapshots.at(-1)?.output, 'Installing\nPackages\n');
   reporter.update({ kind: 'output', text: 'x'.repeat(STUDIO_LOG_CHARS_MAX + 1) });
@@ -72,6 +75,6 @@ test('progress batches bounded output, flushes on stages and stops after close',
   assert.match(snapshots.at(-1)?.output ?? '', /Final diagnostic$/);
   reporter.update({ kind: 'stage', stage: 'complete' });
   reporter.close();
-  await delay(200);
+  vi.advanceTimersByTime(200);
   assert.equal(snapshots.length, count);
 });

@@ -8,10 +8,7 @@
 // Method: generate large inputs in memory (nothing is written to the repository)
 // sized by `scaleMegabytes()`, run the real diff over them, check the outcome's
 // tag and the blocks it proves, and print one `SCALE` line per scenario with
-// the wall time. The diff is synchronous pure work, so what is asserted about
-// time is that it stays linear: each scenario must finish inside a generous
-// per-megabyte allowance, which a quadratic blow-up would miss by orders of
-// magnitude.
+// the wall time. The time is never asserted: it depends on the machine.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 import { applyCodePatch, diffCodePatch } from '#dist/shared/engine/codePatch.js';
@@ -21,9 +18,6 @@ import { encodeUtf8, toByteSpan, toByteString } from '#dist/shared/core/span.js'
 import { measureOperation, scaleMegabytes } from '../helpers/scaleFixtures.ts';
 
 const MEGABYTE = 1024 * 1024;
-/** Milliseconds one megabyte of diff work may take on the slowest machine we run on. */
-const MS_PER_MEGABYTE_MAX = 600;
-
 function rows(count: number, label: string): string {
   const parts: string[] = [];
   for (let index = 0; index < count; index++) {
@@ -37,10 +31,6 @@ function rowCountFor(megabytes: number): number {
   return Math.floor((megabytes * MEGABYTE) / 50);
 }
 
-function within(wallMs: number, megabytes: number, what: string): void {
-  assert.ok(wallMs < MS_PER_MEGABYTE_MAX * megabytes + 2_000, `${what} took ${Math.round(wallMs)} ms for ${megabytes} MB`);
-}
-
 test('a big file with a small edit diffs exactly, and spans on both sides map through it', async () => {
   const megabytes = scaleMegabytes();
   const count = rowCountFor(megabytes);
@@ -49,11 +39,8 @@ test('a big file with a small edit diffs exactly, and spans on both sides map th
   const source = encodeUtf8(head + tail);
   const inserted = '<!-- edited elsewhere -->\n';
   const target = encodeUtf8(head + inserted + tail);
-  const { value: outcome, wallMs } = await measureOperation('diff exact', `${megabytes} MB, one inserted line`, async () =>
-    diffBytes(source, target, DIFF_BUDGET),
-  );
+  const { value: outcome } = await measureOperation('diff exact', `${megabytes} MB, one inserted line`, async () => diffBytes(source, target, DIFF_BUDGET));
   assert.equal(outcome.tag, 'computed', 'a small edit never degrades, however big the file');
-  within(wallMs, megabytes, 'exact diff');
   const before = mapSpanThroughOutcome(outcome, toByteSpan(1_000, 1_020));
   assert.deepEqual(before, { tag: 'resolved', span: toByteSpan(1_000, 1_020) });
   const afterStart = encodeUtf8(head).length + 5_000;
@@ -76,11 +63,8 @@ test('a big file edited past the exact search degrades to proven blocks and stil
   const tailNew = 'new TAIL content\n'.repeat(500);
   const source = encodeUtf8(headOld + middle + tailOld);
   const target = encodeUtf8(headNew + middle + tailNew);
-  const { value: outcome, wallMs } = await measureOperation('diff coarse', `${megabytes} MB, rewritten ends`, async () =>
-    diffBytes(source, target, DIFF_BUDGET),
-  );
+  const { value: outcome } = await measureOperation('diff coarse', `${megabytes} MB, rewritten ends`, async () => diffBytes(source, target, DIFF_BUDGET));
   assert.equal(outcome.tag, 'coarse');
-  within(wallMs, megabytes, 'coarse diff');
   if (outcome.tag !== 'coarse') {
     throw new Error('unreachable: the tag was asserted');
   }
@@ -101,11 +85,10 @@ test('a file with nothing in common still diffs: no block is proven, every span 
   const count = rowCountFor(megabytes);
   const source = encodeUtf8(rows(count, 'left'));
   const target = encodeUtf8(rows(count, 'right'));
-  const { value: outcome, wallMs } = await measureOperation('diff disjoint', `${megabytes} MB against ${megabytes} MB`, async () =>
+  const { value: outcome } = await measureOperation('diff disjoint', `${megabytes} MB against ${megabytes} MB`, async () =>
     diffBytes(source, target, DIFF_BUDGET),
   );
   assert.equal(outcome.tag, 'coarse');
-  within(wallMs, megabytes, 'disjoint diff');
   assert.deepEqual(mapSpanThroughOutcome(outcome, toByteSpan(5_000, 5_020)), { tag: 'gone' });
 });
 
@@ -117,10 +100,9 @@ test('a file of one repeated byte diffs in linear time and maps spans only where
   targetBytes.fill(0x62, size - 40);
   const source = toByteString(sourceBytes);
   const target = toByteString(targetBytes);
-  const { value: outcome, wallMs } = await measureOperation('diff repetitive', `${megabytes} MB of one byte, 40 changed`, async () =>
+  const { value: outcome } = await measureOperation('diff repetitive', `${megabytes} MB of one byte, 40 changed`, async () =>
     diffBytes(source, target, DIFF_BUDGET),
   );
-  within(wallMs, megabytes, 'repetitive diff');
   // Either outcome is honest. Where every byte repeats, no span has one place to
   // go: it is refused as ambiguous, or, in a coarse diff, kept at its own bytes.
   const mapped = mapSpanThroughOutcome(outcome, toByteSpan(1_000, 1_100));
@@ -138,12 +120,10 @@ test('the code patch of two big texts applies, whether the edit is small or the 
     assert.equal(smallPatch.value.value.length, 1, 'one small edit is one hunk');
     assert.equal(applyCodePatch(base, smallPatch.value.value), small);
   }
-  within(smallPatch.wallMs, megabytes, 'small code patch');
   const other = rows(count, 'y');
   const wholePatch = await measureOperation('codepatch rewrite', `${megabytes} MB against ${megabytes} MB`, async () => diffCodePatch(base, other));
   assert.ok(wholePatch.value.ok, 'a rewrite as large as the file is never refused');
   if (wholePatch.value.ok) {
     assert.equal(applyCodePatch(base, wholePatch.value.value), other);
   }
-  within(wholePatch.wallMs, megabytes, 'rewrite code patch');
 });

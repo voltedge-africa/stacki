@@ -15,6 +15,7 @@ import { AgentHost } from '#dist/electron/handlers/ai/agentHost.js';
 import { ChatStore } from '#dist/electron/handlers/ai/chatStore.js';
 import { parseAiEventsPush } from '#dist/shared/ipc/aiChat.js';
 import type { ChatEvent } from '#dist/shared/properties/ai/chatModel.js';
+import { waitFor } from '../../../helpers/waitFor.js';
 
 const FAKE_ADAPTER = path.resolve('test/fixtures/ai/fakeAdapter.mts');
 const noSnapshots = { snapshot: async () => undefined, changes: async () => [], blob: async () => undefined };
@@ -79,13 +80,7 @@ function scripted(answers: readonly (string | undefined | 'throw' | 'hang')[]): 
 }
 
 async function until(label: string, attemptsMax: number, condition: () => boolean): Promise<void> {
-  for (let attempt = 0; attempt < attemptsMax; attempt++) {
-    if (condition()) {
-      return;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 25));
-  }
-  assert.fail(`timed out waiting for ${label}`);
+  await waitFor({ what: label, read: condition, until: (holds) => holds, pollCountMax: attemptsMax, pollIntervalMs: 25 });
 }
 
 async function runTurn(reader: Reader, attemptsMax = 200): Promise<readonly ChatEvent[]> {
@@ -150,8 +145,7 @@ test('a branch name that looks like shell syntax is only data in the notice', as
 });
 
 test('a git that never answers cannot hold the end of the turn', async () => {
-  const started = Date.now();
+  // The turn's end is what is waited for, so a git read without a limit fails here at the wait's bound.
   const events = await runTurn(scripted(['main', 'hang']).read, 400);
   assert.equal(notices(events).length, 0);
-  assert.ok(Date.now() - started < 8_000, 'bounded by the read limit');
 });

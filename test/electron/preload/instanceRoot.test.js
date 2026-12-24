@@ -1,6 +1,6 @@
 // Where a component instance is named on the page.
 //
-//   node test/electron/preload/instanceRoot.test.js
+//   node node_modules/vite-plus/bin/vp test run test/electron/preload/instanceRoot.test.js
 //
 // The serializer hands a component the page's path for that instance as a prop,
 // and the component decides where its `...rest` ends up. A form field forwards
@@ -25,9 +25,12 @@
 // The built preload runs against a jsdom page with fixed boxes, and the outline
 // and click messages it posts are read back.
 
+import { test, vi } from 'vite-plus/test';
 const path = require('path');
 const Module = require('module');
 const { repoPath } = require('../../helpers/sources.js');
+
+const assert = require('node:assert/strict');
 
 const failures = [];
 let checked = 0;
@@ -46,7 +49,8 @@ const SECTION = 'src/components/Section.astro|';
 const LAYOUT = 'src/layouts/BaseLayout.astro|';
 const BUTTON = 'src/components/Button.astro|';
 
-(async () => {
+test('where an instance is named', async () => {
+  vi.useFakeTimers();
   const dom = new JSDOM(
     `<!doctype html><body class="page" data-avb-p="${LAYOUT}1.1">
       <main data-avb-p="${LAYOUT}1.1.2">
@@ -148,7 +152,7 @@ const BUTTON = 'src/components/Button.astro|';
   process.isMainFrame = false;
   require(PRELOAD);
   Module.prototype.require = realRequire;
-  await new Promise((resolve) => setTimeout(resolve, 60));
+  await vi.advanceTimersByTimeAsync(60);
 
   const query = (selector) => window.document.querySelector(selector);
   const carries = (element, nodePath) => (element.getAttribute('data-avb-p') || '').split(' ').includes(nodePath);
@@ -230,11 +234,6 @@ const BUTTON = 'src/components/Button.astro|';
     check('and a click inside it reaches what is inside it', message?.path === '0.2.0', JSON.stringify(message));
   }
 
-  if (failures.length) {
-    console.error(`\ninstance-root: ${failures.length} failed, ${checked - failures.length} passed\n`);
-    console.error(failures.join('\n') + '\n');
-    process.exit(1);
-  }
+  assert.deepEqual(failures, []);
   console.log(`instance-root: ${checked} passed  [where an instance is named]`);
-  process.exit(0);
-})();
+});

@@ -13,10 +13,15 @@
 import { chromium, type Frame, type Page } from 'playwright';
 import { build, type Plugin } from 'esbuild';
 import assert from 'node:assert/strict';
+import { waitFor } from '../../test/helpers/waitFor.js';
+
+// Resolves once the page has drawn two more frames, so what was sent to it has been handled and painted.
+const FRAMES_DRAWN = 'new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))';
 
 const ORIGIN = 'http://studio.test';
-// LINK_HOLD_MS in electron/preload/frameInteraction.ts, with room for the timer.
-const LINK_HOLD_WAIT_MS = 350 + 300;
+// LINK_HOLD_MS in electron/preload/frameInteraction.ts, with room for the timer. The page's clock
+// is Playwright's, so the test runs the hold out itself instead of waiting for it.
+const LINK_HOLD_PASSED_MS = 350 + 300;
 
 // The dev server's client is a bare URL import, and nothing here needs what it does.
 const silentHotClient: Plugin = {
@@ -113,6 +118,7 @@ try {
     const body = pathname === '/frame.html' ? FRAME_PAGE : pathname === '/about.html' ? ABOUT_PAGE : HOST_PAGE;
     return route.fulfill({ contentType: 'text/html', body });
   });
+  await page.clock.install();
   await page.goto(`${ORIGIN}/host.html`);
   await page.waitForSelector('#wrap[data-ready="true"]', { timeout: 5000 });
   const frame = page.frame({ url: /\/frame\.html/ });
@@ -124,7 +130,7 @@ try {
   // Select mode: the canvas keeps every click.
   await frame.click('#words');
   await frame.click('#menu');
-  await page.waitForTimeout(LINK_HOLD_WAIT_MS);
+  await runHold(page);
   assert.equal(await framePath(page), '/frame.html', 'Select mode keeps links inert');
   assert.equal(await frame.evaluate((): unknown => Reflect.get(window, 'opened')), 0, 'Select mode keeps page scripts quiet');
   assert.deepEqual(await selections(page), ['1', '0'], 'Select mode selects');
@@ -143,12 +149,12 @@ try {
     "Interact mode: the arrow over text, the pointer over what acts on a click (the page's own included), the I-beam in a field",
   );
   await frame.click('#menu');
-  await page.waitForTimeout(100); // The selection reaches the host as a message.
+  await waitFor({ what: 'the button to be selected', read: () => selections(page), until: (ids) => ids.length > 2 });
   assert.equal(await frame.evaluate((): unknown => Reflect.get(window, 'opened')), 1, "Interact mode runs the button's own listener");
   assert.deepEqual((await selections(page)).slice(2), ['0'], 'Interact mode still selects the button');
 
   await frame.dblclick('#words');
-  await page.waitForTimeout(LINK_HOLD_WAIT_MS);
+  await runHold(page);
   assert.equal(await framePath(page), '/frame.html', 'A double-click on a link stays on the page');
 
   // Another site: a new tab, never the canvas.
@@ -161,7 +167,7 @@ try {
     };
   });
   await frame.click('#github');
-  await page.waitForTimeout(LINK_HOLD_WAIT_MS);
+  await runHold(page);
   assert.equal(await framePath(page), '/frame.html', 'A link to another site leaves the canvas where it is');
   assert.deepEqual(
     await frame.evaluate((): unknown => Reflect.get(window, 'openedTabs')),
@@ -174,7 +180,7 @@ try {
   // real URL in a new tab, never the canvas. The host lists the pages (useCanvasInteraction).
   await post(page, { type: 'avb:site-pages', base: '', routes: ['/frame.html', '/about.html'] });
   await frame.click('#download');
-  await page.waitForTimeout(LINK_HOLD_WAIT_MS);
+  await runHold(page);
   assert.equal(await framePath(page), '/frame.html', 'A download route leaves the canvas where it is');
   assert.deepEqual(
     await frame.evaluate((): unknown => Reflect.get(window, 'openedTabs')),
@@ -187,24 +193,30 @@ try {
   const keysBefore = await studioKeys(page);
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowUp');
-  await page.waitForTimeout(100);
+  await waitFor({ what: 'both arrows at the editor', read: () => studioKeys(page), until: (keys) => keys.length >= keysBefore.length + 2 });
   assert.deepEqual((await studioKeys(page)).slice(keysBefore.length), ['ArrowDown', 'ArrowUp'], 'The arrows reach the editor');
   assert.equal(await frame.evaluate(() => window.scrollY), 0, 'and the page does not scroll');
   await frame.click('#field');
   const typedBefore = await studioKeys(page);
   await page.keyboard.press('ArrowLeft');
-  await page.waitForTimeout(100);
+  await frame.evaluate(FRAMES_DRAWN);
   assert.deepEqual((await studioKeys(page)).slice(typedBefore.length), [], 'A field keeps its arrows for the caret');
 
   // A page script sending the canvas elsewhere is cancelled before it starts.
-  await frame.evaluate(() => {
-    location.href = 'https://elsewhere.example/';
-  });
-  await page.waitForTimeout(300);
+  // The client's guard listens first, so a later listener sees whether it cancelled.
+  const cancelled = await frame.evaluate(
+    () =>
+      new Promise<boolean>((resolve) => {
+        const navigation = Reflect.get(window, 'navigation') as EventTarget;
+        navigation.addEventListener('navigate', (event) => queueMicrotask(() => resolve(event.defaultPrevented)), { once: true });
+        location.href = 'https://elsewhere.example/';
+      }),
+  );
+  assert.ok(cancelled, 'The navigation was cancelled');
   assert.equal(await framePath(page), '/frame.html', 'A script cannot take the canvas off the site');
 
   await frame.click('#words');
-  await page.waitForTimeout(100); // The selection reaches the host as a message.
+  await waitFor({ what: 'the link to be selected', read: () => selections(page), until: (ids) => ids.at(-1) === '1' });
   assert.equal((await selections(page)).at(-1), '1', 'Interact mode selects the link before it navigates');
   await page.waitForFunction(() => document.querySelector('iframe')?.contentWindow?.location.pathname === '/about.html', undefined, { timeout: 5000 });
   assert.equal(
@@ -215,14 +227,26 @@ try {
 
   // Studio learns the route and points the frame at the page it already shows, which does
   // not load it again: the ready message the page sent on arrival has to count.
-  await page.waitForTimeout(200);
+  await page.waitForFunction(() => {
+    const received: unknown = Reflect.get(window, 'received');
+    return (
+      Array.isArray(received) &&
+      received.some(
+        (message: unknown) =>
+          typeof message === 'object' &&
+          message !== null &&
+          Reflect.get(message, 'type') === 'studio:preview-ready' &&
+          String(Reflect.get(message, 'path')).includes('about.html'),
+      )
+    );
+  });
   await page.evaluate(() => {
     const setURL: unknown = Reflect.get(window, 'setURL');
     if (typeof setURL === 'function') {
       Reflect.apply(setURL, undefined, ['/about.html#avb-design']);
     }
   });
-  await page.waitForSelector('#wrap[data-ready="true"]', { timeout: 500 });
+  await page.waitForSelector('#wrap[data-ready="true"]', { timeout: 5000 });
 
   assert.deepEqual(errors, []);
   console.log('Studio interact mode selects on click, runs page scripts and follows links; select mode keeps them inert.');
@@ -232,7 +256,14 @@ try {
 
 async function post(page: Page, message: unknown): Promise<void> {
   await page.evaluate((data) => document.querySelector('iframe')?.contentWindow?.postMessage(data, '*'), message);
-  await page.waitForTimeout(50);
+  // The frame takes its messages before it draws again.
+  await page.evaluate(FRAMES_DRAWN);
+}
+
+/** Runs out the link hold, then lets what it started be drawn. */
+async function runHold(page: Page): Promise<void> {
+  await page.clock.runFor(LINK_HOLD_PASSED_MS);
+  await page.evaluate(FRAMES_DRAWN);
 }
 
 async function cursors(frame: Frame): Promise<Record<string, string>> {

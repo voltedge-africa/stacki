@@ -59,6 +59,7 @@ const fs = require('fs');
 const http = require('http');
 const path = require('path');
 const DIRECTORY = ${JSON.stringify(directory)};
+const { pollUntil } = require(${JSON.stringify(repoPath('test/helpers/waitFor.js'))});
 app.on('window-all-closed', () => {});
 ipcMain.on('boot:read', (event) => { event.returnValue = undefined; });
 const host = (page) => '<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/app.css"><style>html,body{margin:0}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}#overlay{position:fixed;inset:0;pointer-events:none}#overlay>*{position:absolute}</style></head><body><iframe src="/pages/' + page + '.html#avb-design"></iframe><div id="overlay"></div><script src="/host.js"></script></body></html>';
@@ -82,12 +83,11 @@ app.whenReady().then(async () => {
     // A window per page: each starts from a frame that has never been told what to track.
     const win = new BrowserWindow({ show: false, width: 900, height: 500, webPreferences: { preload: path.join(DIRECTORY, 'preload.js'), contextIsolation: true, nodeIntegration: false, nodeIntegrationInSubFrames: true } });
     await win.loadURL(origin + '/host/' + name + '?path=0.5');
-    let answer;
-    for (let attempt = 0; attempt < 100; attempt++) {
-      answer = await win.webContents.executeJavaScript('(() => { const o = document.querySelector(".node-outline"); const t = o && o.querySelector(".node-outline-tag"); const b = o && o.getBoundingClientRect(); const g = t && t.getBoundingClientRect(); return { host: window.collapsedHost, outline: b ? { x: b.x, y: b.y, w: b.width, h: b.height } : undefined, tag: g ? { w: g.width, h: g.height, text: t.textContent } : undefined, across: o ? { w: parseFloat(getComputedStyle(o, "::before").width) || 0, h: parseFloat(getComputedStyle(o, "::before").height) || 0 } : undefined, down: o ? { w: parseFloat(getComputedStyle(o, "::after").width) || 0, h: parseFloat(getComputedStyle(o, "::after").height) || 0 } : undefined, className: o ? o.className : undefined }; })()');
-      if (answer.outline) { break; }
-      await new Promise((resolve) => setTimeout(resolve, 50));
-    }
+    const { value: answer } = await pollUntil({
+      what: name + ' outline drawn',
+      read: () => win.webContents.executeJavaScript('(() => { const o = document.querySelector(".node-outline"); const t = o && o.querySelector(".node-outline-tag"); const b = o && o.getBoundingClientRect(); const g = t && t.getBoundingClientRect(); return { host: window.collapsedHost, outline: b ? { x: b.x, y: b.y, w: b.width, h: b.height } : undefined, tag: g ? { w: g.width, h: g.height, text: t.textContent } : undefined, across: o ? { w: parseFloat(getComputedStyle(o, "::before").width) || 0, h: parseFloat(getComputedStyle(o, "::before").height) || 0 } : undefined, down: o ? { w: parseFloat(getComputedStyle(o, "::after").width) || 0, h: parseFloat(getComputedStyle(o, "::after").height) || 0 } : undefined, className: o ? o.className : undefined }; })()'),
+      until: (seen) => seen.outline !== undefined,
+    });
     results[name] = answer;
     if (process.env.COLLAPSED_SHOT && name === 'collapsed-div') {
       fs.writeFileSync(process.env.COLLAPSED_SHOT, (await capturePageRetrying(win.webContents)).toPNG());

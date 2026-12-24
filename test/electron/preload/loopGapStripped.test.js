@@ -11,7 +11,7 @@
 // does), then read what click, hover and tracking report.
 const assert = require('node:assert/strict');
 const Module = require('node:module');
-import { test } from 'vite-plus/test';
+import { afterEach, test, vi } from 'vite-plus/test';
 const { JSDOM } = require('jsdom');
 const { repoPath } = require('../../helpers/sources.js');
 const { subtest } = require('../../helpers/subtest.js');
@@ -42,7 +42,12 @@ const BOXES = {
   m2: [160, 420, 100, 40],
 };
 
+// The frame's timers run on a clock the test turns, so nothing here waits on the machine's.
+const advance = (ms) => vi.advanceTimersByTimeAsync(ms);
+afterEach(() => vi.useRealTimers());
+
 async function openPage() {
+  vi.useFakeTimers();
   const dom = new JSDOM(PAGE, { url: 'http://localhost:4321/#avb-design', pretendToBeVisual: true });
   const { window } = dom;
   const measured = (name) => {
@@ -87,12 +92,12 @@ async function openPage() {
   } finally {
     Module.prototype.require = realRequire;
   }
-  await new Promise((resolve) => setTimeout(resolve, 60));
+  await advance(60);
   const post = async (data) => {
     const event = new window.MessageEvent('message', { data });
     Object.defineProperty(event, 'source', { value: window.parent });
     window.dispatchEvent(event);
-    await new Promise((resolve) => setTimeout(resolve, 40));
+    await advance(40);
   };
   await post({ type: 'avb:track', paths: ['0'], scope: '', focus: '', focusOcc: 0 });
   const fire = (type, reply, x, y) => {

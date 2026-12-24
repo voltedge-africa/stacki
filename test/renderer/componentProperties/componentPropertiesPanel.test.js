@@ -274,7 +274,7 @@ test('component properties lifecycle and controls', async () => {
       element.dispatchEvent(new window.Event('input', { bubbles: true }));
     });
   // An existing prop saves itself; closing its form saves what is pending, and the save takes a turn to land.
-  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
+  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
   const closeEditor = async () => {
     await act(async () => document.querySelector('[aria-label="Close property settings"]').click());
     await settle();

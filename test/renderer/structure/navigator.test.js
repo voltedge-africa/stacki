@@ -32,7 +32,8 @@ const check = (what, condition, detail) => {
     failures.push(`  ${what}${detail ? `\n    ${detail}` : ''}`);
   }
 };
-const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
+// One task boundary: queued effects and updates land before the next read.
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 const elementNode = (id, name, children = []) => ({
   id,
@@ -190,13 +191,13 @@ const WORDS = elementNode('words', 'p', [{ id: 'w-text', kind: 'expr', value: '{
           hasClipboard: false,
         }),
       );
-      await settle(20);
+      await settle();
     });
   // The header expands the remaining branches beyond the initially open root.
   const expandAll = async () =>
     act(async () => {
       container.querySelector('.panel-header button').click();
-      await settle(20);
+      await settle();
     });
 
   const defaultSection = elementNode('default-section', 'section', [elementNode('default-content', 'div')]);
@@ -280,7 +281,7 @@ const WORDS = elementNode('words', 'p', [{ id: 'w-text', kind: 'expr', value: '{
     await act(async () => {
       fire('dragover');
       fire('drop');
-      await settle(20);
+      await settle();
     });
     check('dropping on the condition is allowed', dropped.length === 1, JSON.stringify(dropped));
     check('and lands in the branch, which is where the markup lives', dropped[0]?.parentId === 'and-then', JSON.stringify(dropped[0]));
@@ -363,13 +364,13 @@ const WORDS = elementNode('words', 'p', [{ id: 'w-text', kind: 'expr', value: '{
             hasClipboard: false,
           }),
         );
-        await settle(10);
+        await settle();
       });
       // A separate turn: the key listener is an effect, and it only knows what
       // is selected once the render it belongs to has been committed.
       await act(async () => {
         dom.window.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key, bubbles: true }));
-        await settle(10);
+        await settle();
       });
       return selected[0];
     };
@@ -434,7 +435,7 @@ const WORDS = elementNode('words', 'p', [{ id: 'w-text', kind: 'expr', value: '{
           hasClipboard: false,
         }),
       );
-      await settle(20);
+      await settle();
     });
     const note = toastMessages();
     check('no inline error is appended', !container.querySelector('.code-note'));
@@ -498,7 +499,7 @@ const WORDS = elementNode('words', 'p', [{ id: 'w-text', kind: 'expr', value: '{
             hasClipboard: false,
           }),
         );
-        await settle(20);
+        await settle();
       });
     const ancestorScrolls = () => {
       const moved = [];

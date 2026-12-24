@@ -27,7 +27,8 @@ const path = require('node:path');
 const load = require('../../helpers/rendererModule');
 const { repoPath } = require('../../helpers/sources.js');
 
-const settle = (milliseconds = 0) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+// One task boundary: queued effects and updates land.
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 const { LIMITS } = load('shared/core/limits.ts');
 const { parseRegion } = load('src/features/style/model/css.ts');

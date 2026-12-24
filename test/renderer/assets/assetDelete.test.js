@@ -137,7 +137,8 @@ const check = (what, condition, detail) => {
   // The app mounts one of these for the whole window; the confirm resolves
   // through it, so a test that asks a question needs it too.
   const { AssetsPanel, ConfirmHost } = require(bundle);
-  const settle = (ms = 30) => new Promise((resolve) => setTimeout(resolve, ms));
+  // One task boundary: the fake bridge answers at once, so queued updates only need to land.
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
   const container = document.getElementById('root');
   const root = createRoot(container);
@@ -157,7 +158,7 @@ const check = (what, condition, detail) => {
           React.createElement(ConfirmHost),
         ),
       );
-      await settle(60);
+      await settle();
     });
   };
   await render({});
@@ -167,7 +168,7 @@ const check = (what, condition, detail) => {
   // the one holding the files.
   await act(async () => {
     container.querySelector('.asset-folder')?.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-    await settle(30);
+    await settle();
   });
 
   const tiles = () => [...container.querySelectorAll('.asset-tile')];
@@ -184,7 +185,7 @@ const check = (what, condition, detail) => {
     }
     await act(async () => {
       element.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-      await settle(20);
+      await settle();
     });
     return true;
   };
@@ -228,7 +229,7 @@ const check = (what, condition, detail) => {
     }
     await press(button, `a "${label}" button`);
     await act(async () => {
-      await settle(40);
+      await settle();
     });
     return true;
   };
@@ -307,7 +308,7 @@ const check = (what, condition, detail) => {
   await press(container.querySelector('[aria-label="Delete selected assets"]'));
   await answer('delete');
   await act(async () => {
-    await settle(60);
+    await settle();
   });
   check(
     'Delete removes SVG, font, video and text files',

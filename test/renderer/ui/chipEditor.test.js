@@ -330,7 +330,7 @@ test('the trigger reports the @ query only while the cursor is in it and the edi
     parent: host,
   });
   // The report waits for CodeMirror's measure phase, which runs on the next animation frame.
-  const frame = () => new Promise((resolve) => setTimeout(resolve, 60));
+  const frame = () => new Promise((resolve) => view.win.requestAnimationFrame(() => view.win.requestAnimationFrame(resolve)));
   await frame();
   assert.deepEqual(reports, [], 'nothing without focus');
   Object.defineProperty(view, 'hasFocus', { get: () => true });

@@ -3,7 +3,7 @@
 // as unwritten, and clear the selector's clip-path the moment it mounted; its
 // style lookup sees native class styles only, so the shape never loaded either.
 // Method: mount the real editor in jsdom with the panel's writers as spies and
-// a panel value of `inset(…)`, wait past the write throttle, then read what it
+// a panel value of `inset(…)`, wait until the editor has no timer pending (the write throttle among them), then read what it
 // wrote and what its code field shows; unmounting is the popover closing, and
 // what was written is read only after it. The negative space: a panel with no
 // clip-path opens on none and also writes nothing.
@@ -16,6 +16,28 @@ const { JSDOM } = require('jsdom');
 const { ROOT, repoPath } = require('../../helpers/sources');
 const React = require('react');
 const { act } = React;
+const { waitFor } = require('../../helpers/waitFor.js');
+
+// The editor runs its write throttle and selection read on one-shot window timers. Tracking
+// them lets a test wait until none is pending instead of guessing how long they take.
+function trackTimers(win) {
+  const pending = new Set();
+  const set = win.setTimeout.bind(win);
+  const clear = win.clearTimeout.bind(win);
+  win.setTimeout = (callback, ms, ...args) => {
+    const id = set(() => {
+      pending.delete(id);
+      callback(...args);
+    }, ms);
+    pending.add(id);
+    return id;
+  };
+  win.clearTimeout = (id) => {
+    pending.delete(id);
+    clear(id);
+  };
+  return pending;
+}
 
 function loadEditor() {
   const output = repoPath('node_modules/.stacki-test/clip-path-open.cjs');
@@ -65,6 +87,7 @@ async function open(initialValue) {
   };
   global.IS_REACT_ACT_ENVIRONMENT = true;
   const ClipPath = loadEditor();
+  const pendingTimers = trackTimers(dom.window);
   const { createRoot } = require('react-dom/client');
   const writes = [];
   const root = createRoot(document.getElementById('root'));
@@ -78,9 +101,14 @@ async function open(initialValue) {
       }),
     );
   });
-  // Past the editor's write throttle (60 ms) and its selection read.
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 300));
+  // Past the editor's write throttle and its selection read: none of its timers is pending.
+  await waitFor({
+    what: 'the editor timers to run',
+    read: async () => {
+      await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+      return pendingTimers.size;
+    },
+    until: (count) => count === 0,
   });
   const text = document.getElementById('root').textContent;
   await act(async () => root.unmount());

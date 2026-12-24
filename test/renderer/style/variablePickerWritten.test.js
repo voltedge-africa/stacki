@@ -188,7 +188,7 @@ const PAGE = {
     binding: `var(--${name})`,
     type: /family/.test(name) ? 'FontFamily' : /^(brand|light|literal|mix)/.test(name) ? 'Color' : 'String',
   }));
-  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
+  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
   const open = async (selected, extra = {}) => {
     globalThis.__selected = selected;
     const anchor = document.createElement('button');

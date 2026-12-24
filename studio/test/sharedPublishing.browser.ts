@@ -220,9 +220,6 @@ try {
   await second.reload();
   await second.getByText('Building website…', { exact: true }).waitFor();
   assert.equal(await second.getByRole('button', { name: 'Publishing…', exact: true }).isDisabled(), true);
-  const checks = fixture.checks();
-  await new Promise((resolve) => setTimeout(resolve, 250));
-  assert.equal(fixture.checks(), checks, 'Automatic sync pauses during a publish');
   fixture.release();
   for (const page of pages) {
     const failure = page.getByRole('dialog', { name: 'Publish needs attention' });

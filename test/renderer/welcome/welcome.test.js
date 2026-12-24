@@ -27,7 +27,8 @@ const check = (what, condition, detail) => {
     failures.push(`  ${what}${detail ? `\n    ${detail}` : ''}`);
   }
 };
-const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
+// One task boundary, so queued effects and the fake bridge's answers land.
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 const PIXEL = 'data:image/png;base64,' + 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk' + 'YAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
@@ -135,7 +136,7 @@ const PIXEL = 'data:image/png;base64,' + 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAA
           showToast: (message) => toasts.push(message),
         }),
       );
-      await settle(30);
+      await settle();
     });
 
   await mount();
@@ -223,13 +224,13 @@ const PIXEL = 'data:image/png;base64,' + 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAA
 
   await act(async () => {
     release?.();
-    await settle(30);
+    await settle();
   });
   check('then the one with no picture at all', asked[1] === '/p/never', JSON.stringify(asked));
 
   await act(async () => {
     release?.();
-    await settle(30);
+    await settle();
   });
   check('a project with no dependencies is never asked for', !asked.includes('/p/nodeps'), JSON.stringify(asked));
   check('so the queue ends', asked.length === 2, JSON.stringify(asked));
@@ -247,7 +248,7 @@ const PIXEL = 'data:image/png;base64,' + 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAA
     dom.window.avb.onCreateLog = () => () => {};
     await act(async () => {
       all('.actions button')[2].click();
-      await settle(40);
+      await settle();
     });
     check('choosing it asks where the site should go', asked);
     const wizard = dom.window.document.querySelector('.new-project-modal');
@@ -268,13 +269,13 @@ const PIXEL = 'data:image/png;base64,' + 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAA
     // Cancelling the folder dialog leaves the screen where it was.
     await act(async () => {
       wizard.querySelector('.modal-footer .ghost').click();
-      await settle(20);
+      await settle();
     });
     check('cancelling closes it', !dom.window.document.querySelector('.new-project-modal'));
     dom.window.avb.parentDialog = async () => ({ canceled: true });
     await act(async () => {
       all('.actions button')[2].click();
-      await settle(30);
+      await settle();
     });
     check('and cancelling the folder shows nothing', !dom.window.document.querySelector('.new-project-modal'));
   }
@@ -294,7 +295,7 @@ const PIXEL = 'data:image/png;base64,' + 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAA
     await act(async () => all('.actions button')[3].click());
     await act(async () => {
       all('[role=menuitem]')[0].click();
-      await settle(30);
+      await settle();
     });
     const wizard = dom.window.document.querySelector('.new-project-modal');
     check('the Astro wizard opens after the folder', /New Astro Project/.test(wizard?.textContent || ''), wizard?.textContent?.slice(0, 80));
@@ -327,7 +328,7 @@ const PIXEL = 'data:image/png;base64,' + 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAA
     check('picking pnpm shows it', trigger?.textContent === 'pnpm', trigger?.textContent);
     await act(async () => {
       create().click();
-      await settle(30);
+      await settle();
     });
     check('and the one chosen is sent with the site', created[0]?.packageManager === 'pnpm', JSON.stringify(created));
     check(
@@ -337,7 +338,7 @@ const PIXEL = 'data:image/png;base64,' + 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAA
     );
     await act(async () => {
       finish();
-      await settle(30);
+      await settle();
     });
     check(
       'creating sends the parent folder and the name, not a folder of its own',
@@ -355,7 +356,7 @@ const PIXEL = 'data:image/png;base64,' + 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAA
     // recents and all.
     await act(async () => {
       reactRoot.unmount();
-      await settle(10);
+      await settle();
     });
     reactRoot = createRoot(container);
     await act(async () => {
@@ -366,7 +367,7 @@ const PIXEL = 'data:image/png;base64,' + 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAA
           showToast: () => {},
         }),
       );
-      await settle(40);
+      await settle();
     });
     const buttons = all('.actions button');
     check('with no projects, starting from Lumos leads', buttons[2]?.classList.contains('primary'), buttons.map((button) => button.className).join(' | '));
@@ -382,7 +383,7 @@ const PIXEL = 'data:image/png;base64,' + 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAA
   };
   await act(async () => {
     reactRoot.unmount();
-    await settle(40);
+    await settle();
   });
   check('nothing carries on after the screen closes', stopped.length === 0, JSON.stringify(stopped));
 

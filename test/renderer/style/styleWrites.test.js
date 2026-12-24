@@ -23,6 +23,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { gesture, mountApp, nodeAt, select, tick } = require('../../helpers/appGestures.js');
+const { waitFor } = require('../../helpers/waitFor.js');
 
 const PAGE = [
   '---',
@@ -98,7 +99,14 @@ async function openCard(app) {
   const instance = find((node) => node.kind === 'component');
   await app.act(async () => {
     __panels.StructurePanel.onOpenComponent('Card', instance.node.id);
-    await new Promise((resolve) => setTimeout(resolve, 300));
+  });
+  await waitFor({
+    what: 'the Card component open',
+    read: async () => {
+      await app.act(tick);
+      return __panels.StructurePanel.pageState.model.nodes.some((node) => node.kind === 'element' && node.name === 'div');
+    },
+    until: (open) => open,
   });
   assert.equal(find((node) => node.kind === 'element').node.name, 'div', 'the Card is open');
 }

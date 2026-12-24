@@ -18,6 +18,7 @@
 const fs = require('fs');
 const path = require('path');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
+const { waitFor, waitForSteady } = require('../../helpers/waitFor.js');
 
 const failures = [];
 let checked = 0;
@@ -27,7 +28,6 @@ const check = (what, condition, detail) => {
     failures.push(`  ${what}${detail ? `\n    ${detail}` : ''}`);
   }
 };
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Two queries, neither of them used by `.plain` — and the reduced-motion one
 // written twice, once at the top level and once nested inside a rule.
@@ -241,13 +241,14 @@ const SHEET = `.card {
   global.IS_REACT_ACT_ENVIRONMENT = false;
   const host = dom.window.document.getElementById('root');
   createRoot(host).render(React.createElement(EmbedEditor));
-  await wait(700);
+  // Both stylesheets are read and the panel has stopped changing.
+  await waitForSteady({ what: 'the panel to show .plain', read: () => host.innerHTML, until: (html) => html.includes('plain') && html.includes('Base') });
 
   const domDocument = dom.window.document;
   const openList = async () => {
     const trigger = [...host.querySelectorAll('button')].find((button) => /Base/.test(button.textContent || ''));
     trigger?.click();
-    await wait(120);
+    await waitFor({ what: 'the query list to open', read: () => domDocument.querySelectorAll('.u-select-option').length, until: (count) => count > 0 });
   };
   const rows = () => [...domDocument.querySelectorAll('.u-select-option')];
   const rowText = () => rows().map((option) => (option.textContent || '').trim());
@@ -282,7 +283,11 @@ const SHEET = `.card {
   check('a query the file holds offers an edit control', !!pencil(motionRow), rowText().join(' | '));
 
   pencil(motionRow)?.click();
-  await wait(80);
+  await waitFor({
+    what: 'the query field to open in place of the list',
+    read: () => ({ rows: rows().length, field: host.querySelector('[aria-label="Query"]') !== null }),
+    until: (state) => state.rows === 0 && state.field,
+  });
   check('pressing it closes the list', rows().length === 0, `${rows().length} options still shown`);
   check(
     'and does not switch the panel into that query',
@@ -326,11 +331,14 @@ const SHEET = `.card {
     element.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
   };
   setValue(field, '@media (prefers-reduced-motion: no-preference) and (width > 20em)');
-  await wait(40);
-  const rename = [...host.querySelectorAll('button')].find((button) => /^Rename$/.test((button.textContent || '').trim()));
+  const rename = await waitFor({
+    what: 'the Rename button',
+    read: () => [...host.querySelectorAll('button')].find((button) => /^Rename$/.test((button.textContent || '').trim())),
+    until: (button) => button !== undefined && !button.disabled,
+  });
   check('the rename button is there', !!rename, host.textContent?.slice(0, 200));
   rename?.click();
-  await wait(400);
+  await waitForSteady({ what: 'the renamed query to be written', read: () => writes.length, until: (count) => count > 0 });
 
   check('the file is written once', writes.length === 1, `${writes.length} writes`);
   const written = writes[writes.length - 1] || '';

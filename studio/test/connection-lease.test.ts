@@ -3,24 +3,35 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { setTimeout as delay } from 'node:timers/promises';
 import { WebSocket, WebSocketServer, type RawData } from 'ws';
 import { maintainConnection } from '../src/features/collaboration/connectionLease';
 
 test('access refresh and heartbeats keep an authorized collaboration socket open', { timeout: 5000 }, async () => {
   const { server, client, socket } = await connectedPair();
   let pings = 0;
+  let checks = 0;
+  // Settled by the traffic itself once three access checks and two heartbeats have happened, or the socket closed.
+  let enough: () => void = () => {};
+  const traffic = new Promise<void>((resolve) => {
+    enough = () => {
+      if ((checks >= 3 && pings >= 2) || client.readyState !== WebSocket.OPEN) {
+        resolve();
+      }
+    };
+  });
+  client.on('close', () => enough());
   client.on('message', (data) => {
     if (data.toString() === JSON.stringify({ type: 'ping' })) {
       pings++;
       client.send(JSON.stringify({ type: 'pong' }));
+      enough();
     }
   });
-  let checks = 0;
   maintainConnection(
     socket,
     async () => {
       checks++;
+      enough();
       return true;
     },
     { checkEvery: 50, pingEvery: 500 },
@@ -28,10 +39,7 @@ test('access refresh and heartbeats keep an authorized collaboration socket open
   try {
     // Observe actual traffic instead of assuming heavily parallel tests can
     // service a 10 ms heartbeat or finish three checks within 150 ms.
-    while (checks < 3 || pings < 2) {
-      assert.equal(client.readyState, WebSocket.OPEN);
-      await delay(25);
-    }
+    await traffic;
     assert.ok(checks >= 3);
     assert.equal(client.readyState, WebSocket.OPEN);
     const message = new Promise<string>((resolve) => {

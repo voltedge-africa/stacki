@@ -15,13 +15,12 @@ const os = require('node:os');
 const path = require('node:path');
 import { afterAll, test } from 'vite-plus/test';
 const soak = require('../../helpers/e2e/soakProcesses.js');
+const { pollUntil } = require('../../helpers/waitFor.js');
 const { repoPath } = require('../../helpers/sources.js');
 
-const WAIT_MS_MAX = 10000;
 // This suite's own folder for fake runs: the reaper is pointed at it, never at the temp folder
 // where real soak runs (anyone's) live.
 const WITHIN = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'stacki-soak-reaper-test-'));
-const POLL_MS = 100;
 const spawned = [];
 // The real-process tests spawn, list and kill processes through PowerShell and taskkill on
 // Windows, which GitHub's Windows runners make slow and racy; the soak itself is opt-in, so
@@ -39,13 +38,8 @@ function alive(pid) {
 }
 
 async function waitUntil(condition) {
-  for (let waitedMs = 0; waitedMs < WAIT_MS_MAX; waitedMs += POLL_MS) {
-    if (condition()) {
-      return true;
-    }
-    await new Promise((resolve) => setTimeout(resolve, POLL_MS));
-  }
-  return condition();
+  const outcome = await pollUntil({ what: 'the process state', read: condition, until: (held) => held });
+  return outcome.kind === 'reached';
 }
 
 // A fake run directory with a registry naming `runnerPid`.
@@ -56,10 +50,10 @@ function fakeRun(runnerPid) {
 }
 
 // A Node child that sleeps, with `directory` on its command line like a soak child's.
-function sleeper(directory, env = {}) {
-  const child = childProcess.spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)', `${directory}/project/node_modules/astro/bin/astro.mjs`], {
+function sleeper(directory, env = {}, script = 'setInterval(() => {}, 1000)') {
+  const child = childProcess.spawn(process.execPath, ['-e', script, `${directory}/project/node_modules/astro/bin/astro.mjs`], {
     env: { ...process.env, ...env },
-    stdio: 'ignore',
+    stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
     detached: process.platform !== 'win32',
   });
   spawned.push(child.pid);
@@ -135,8 +129,15 @@ test('a child carrying the watchdog exits once its runner is gone', REAL_PROCESS
   const runner = childProcess.spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore' });
   spawned.push(runner.pid);
   const run = fakeRun(runner.pid);
-  const child = sleeper(run, { STACKI_SOAK_RUNNER_PID: String(runner.pid), NODE_OPTIONS: soak.watchdogOptions(undefined) });
-  await new Promise((resolve) => setTimeout(resolve, 1500));
+  // The child reports from a timer set after the watchdog's and due later than its one-second
+  // poll, so Node's timer order has run at least one poll by the time the report arrives.
+  const script = "setTimeout(() => process.send('polled'), 1500); setInterval(() => {}, 1000)";
+  const child = sleeper(run, { STACKI_SOAK_RUNNER_PID: String(runner.pid), NODE_OPTIONS: soak.watchdogOptions(undefined) }, script);
+  const reported = await new Promise((resolve) => {
+    child.once('message', resolve);
+    child.once('exit', () => resolve('exited'));
+  });
+  assert.equal(reported, 'polled', 'the child lived through a watchdog poll');
   assert.equal(alive(child.pid), true, 'it keeps running while the runner lives');
   runner.kill('SIGKILL');
   assert.ok(await waitUntil(() => !alive(child.pid)), 'it exits after the runner dies');

@@ -92,7 +92,7 @@ const check = (what, condition, detail) => {
   const { act } = React;
   const VariableConnect = require(bundlePath).default;
   const { LiveInput } = require(bundlePath);
-  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 30)));
+  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
   const mouse = (type, init = {}) => new dom.window.MouseEvent(type, { bubbles: true, cancelable: true, ...init });
 
   const ORIGINAL = 'var(--w-regular)';
@@ -114,7 +114,7 @@ const check = (what, condition, detail) => {
   const press = (target) => act(async () => target.dispatchEvent(mouse('mousedown')));
   const closed = async () => {
     for (let attempt = 0; attempt < 40 && open(); attempt += 1) {
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      await new Promise((resolve) => setTimeout(resolve, 0));
     }
     return !open();
   };

@@ -7,9 +7,9 @@
 //
 // Then the fields themselves, mounted in JSDOM and typed into: the slug
 // follows the name while the sync button is pressed, and once the pause has
-// passed both are saved; unpressed, the slug stays as it is; pressed again, it
+// passed (the test drives the save timer with fake timers) both are saved; unpressed, the slug stays as it is; pressed again, it
 // comes back in step. Opening a document writes nothing.
-import { test } from 'vite-plus/test';
+import { test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -139,17 +139,19 @@ async function type(input, value) {
     input.dispatchEvent(new window.Event('input', { bubbles: true }));
   });
 }
-const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 900)));
+// Runs the field's own save timer without spending real time on it.
+const passSavePause = () => act(() => vi.runAllTimersAsync());
 
 test('typing the name writes the slug while sync is pressed, and not after', async () => {
+  vi.useFakeTimers();
   const { root, saves } = await mount('mncedisi-hlatshwayo');
   try {
     assert.equal(button().getAttribute('aria-pressed'), 'true', 'a slug in step starts synced');
-    await settle();
+    await passSavePause();
     assert.deepEqual(saves, [], 'opening writes nothing');
     await type(inputs()[0], 'Pastor Mncedisi');
     assert.equal(inputs()[1].value, 'pastor-mncedisi');
-    await settle();
+    await passSavePause();
     assert.deepEqual(saves.sort(), [
       ['name', 'Pastor Mncedisi'],
       ['slug', { _type: 'slug', current: 'pastor-mncedisi' }],
@@ -162,6 +164,7 @@ test('typing the name writes the slug while sync is pressed, and not after', asy
     assert.equal(inputs()[1].value, 'mncedisi', 'synced again, it comes back in step');
   } finally {
     await act(async () => root.unmount());
+    vi.useRealTimers();
   }
 });
 

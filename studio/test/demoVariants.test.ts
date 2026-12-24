@@ -59,9 +59,14 @@ function harness() {
   const frame = {
     postMessage: (message: Record<string, unknown>) => posted.push(message),
   } as unknown as MessageEventSource;
-  const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
-  // Until `count` renders are recorded: a fixed pause is too short on a slow runner
-  // (GitHub's Windows runner rendered two of three in 20 ms). Bounded at 5 seconds.
+  // The render loop takes one task per option and these renders answer at once, so ten tasks
+  // run every render the requests here can queue.
+  const settle = async () => {
+    for (let task = 0; task < 10; task += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+  };
+  // Until `count` renders are recorded. Bounded.
   const rendersReach = async (count: number) => {
     for (let attempt = 0; attempt < 250 && rendered.length < count; attempt += 1) {
       await settle();

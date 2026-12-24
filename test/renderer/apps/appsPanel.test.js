@@ -30,7 +30,7 @@
 // broken row with its reason, and every other app still lists.
 // Method: the real panel and rail mounted in JSDOM with a stubbed `window.avb`,
 // driven by events, reading the DOM after each step.
-import { test } from 'vite-plus/test';
+import { beforeEach, test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const { assertSameElement } = require('../../helpers/domIdentity.js');
 const fs = require('node:fs');
@@ -117,11 +117,14 @@ async function mount(element) {
   document.body.appendChild(container);
   const root = createRoot(container);
   await act(async () => root.render(React.createElement(React.Fragment, {}, element, React.createElement(ConfirmHost))));
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+  await act(async () => vi.advanceTimersByTimeAsync(0));
   return { container, root };
 }
 
 const panel = (role = roles.ADMIN_VIEW) => React.createElement(AppsPanel, { projectPath: '/p', role, notify: () => {} });
+
+// Menus, popups and toasts move on timers, so the clock is the test's: each settle advances it exactly.
+beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }));
 
 test('loading shows skeleton rows under the heading', async () => {
   window.avb = { listApps: () => new Promise(() => {}) };
@@ -218,7 +221,7 @@ test('Build an app hands the prompt to the AI chat as an unsent draft, and copie
     assert.ok(item, label);
     await act(async () => item.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     // A menu runs its item after its closing motion.
-    await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+    await act(async () => vi.advanceTimersByTimeAsync(300));
   };
   const host = await mount(
     React.createElement(AppsPanel, { projectPath: '/p', role: roles.ADMIN_VIEW, notify: (message, kind) => notices.push({ message, kind }) }),
@@ -249,7 +252,7 @@ test('Build an app hands the prompt to the AI chat as an unsent draft, and copie
 
 test('each row’s ⋯ menu: Details, Share to GitHub…, Submit to marketplace and Remove app, as the role and source allow', async () => {
   const click = (element) => act(async () => element.dispatchEvent(new MouseEvent('click', { bubbles: true })));
-  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  const settle = () => act(async () => vi.advanceTimersByTimeAsync(300));
   const github = { kind: 'github', owner: 'octocat', repository: 'heat-map', asset: 'heat-map.zip', tag: 'v1.0.0' };
   const fromGitHub = summary('heat-map', 'Heat map', 'Clicks on the canvas');
   const apps = [
@@ -339,7 +342,7 @@ test('each row’s ⋯ menu: Details, Share to GitHub…, Submit to marketplace 
 
 test('a folder app the marketplace lists has no Share to GitHub and no Submit at all; its details say it is listed', async () => {
   const click = (element) => act(async () => element.dispatchEvent(new MouseEvent('click', { bubbles: true })));
-  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  const settle = () => act(async () => vi.advanceTimersByTimeAsync(300));
   const local = (id, name, manifestSource) => {
     const added = summary(id, name, 'Pin comments to elements');
     return {
@@ -447,7 +450,7 @@ test('a folder app the marketplace lists has no Share to GitHub and no Submit at
 
 test('an app’s details open in a popup from ⋯ → Details only, show each section, ask before Uninstall, and close on Escape', async () => {
   const click = (element) => act(async () => element.dispatchEvent(new MouseEvent('click', { bubbles: true })));
-  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  const settle = () => act(async () => vi.advanceTimersByTimeAsync(300));
   const github = { kind: 'github', owner: 'octocat', repository: 'heat-map', asset: 'heat-map.zip', tag: 'v1.0.0' };
   const base = summary('heat-map', 'Heat map', 'Clicks on the canvas');
   const app = {
@@ -555,7 +558,7 @@ test('an app’s details open in a popup from ⋯ → Details only, show each se
 
 test('Remove app asks first, from the row’s ⋯ menu and the details header’s alike', async () => {
   const click = (element) => act(async () => element.dispatchEvent(new MouseEvent('click', { bubbles: true })));
-  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  const settle = () => act(async () => vi.advanceTimersByTimeAsync(300));
   const removed = [];
   window.avb = {
     listApps: async () => ({ ok: true, value: [summary('heat-map', 'Heat map', 'Clicks on the canvas')] }),
@@ -603,7 +606,7 @@ test('an app with no author shows none, never "Unknown"; a non-admin sees no Uni
   const click = (element) => act(async () => element.dispatchEvent(new MouseEvent('click', { bubbles: true })));
   await click(viewer.container.querySelector('.apps-row [aria-label="Heat map options"]'));
   await click([...document.querySelectorAll('[role=menuitem]')].find((item) => item.textContent === 'Details'));
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  await act(async () => vi.advanceTimersByTimeAsync(300));
   const surface = document.querySelector('[aria-label="Heat map details"] .popup-surface');
   assert.doesNotMatch(surface.textContent, /Unknown/);
   const labels = [...surface.querySelectorAll('.apps-details-item-text')].map((label) => label.textContent);
@@ -749,7 +752,7 @@ test('the Marketplace tab lists approved apps, marks installed ones, and install
     },
   };
   const click = (element) => act(async () => element.dispatchEvent(new MouseEvent('click', { bubbles: true })));
-  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+  const settle = () => act(async () => vi.advanceTimersByTimeAsync(0));
   const admin = await mount(panel());
   const tab = [...admin.container.querySelectorAll('[role=tab]')].find((element) => element.textContent === 'Marketplace');
   assert.ok(tab, 'an admin has the Marketplace tab');
@@ -777,7 +780,7 @@ test('the Marketplace tab lists approved apps, marks installed ones, and install
   await act(async () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
   // The popup leaves with a motion, so it is gone only after that has run. The boolean keeps a failure readable:
   // a DOM node in a failed deepEqual message is inspected whole and can exhaust memory.
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  await act(async () => vi.advanceTimersByTimeAsync(300));
   assert.equal(document.querySelector('.apps-details-popup') === null, true, 'Escape closes it');
   assert.match(admin.container.querySelector('.apps-market-disclaimer').textContent, /Community apps, MIT licensed\. Stacki doesn’t review them/);
   await click(rows[1].querySelector('button.apps-button'));
@@ -786,7 +789,7 @@ test('the Marketplace tab lists approved apps, marks installed ones, and install
   assert.match(confirmation.textContent, /Stacki doesn’t review them; install apps you trust/);
   assert.deepEqual(installs, [], 'nothing installs before the confirmation');
   await click([...confirmation.querySelectorAll('button')].find((button) => button.textContent === 'Install'));
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  await act(async () => vi.advanceTimersByTimeAsync(300));
   assert.deepEqual(installs, [{ projectPath: '/p', id: 'alt-text', version: '0.3.0' }]);
   await act(async () => admin.root.unmount());
 
@@ -806,7 +809,7 @@ test('the Marketplace tab lists approved apps, marks installed ones, and install
 
 test('an unreadable marketplace is a calm state with Retry; an empty one invites a submission', async () => {
   const click = (element) => act(async () => element.dispatchEvent(new MouseEvent('click', { bubbles: true })));
-  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+  const settle = () => act(async () => vi.advanceTimersByTimeAsync(0));
   const openMarketplace = async (container) => {
     await click([...container.querySelectorAll('[role=tab]')].find((element) => element.textContent === 'Marketplace'));
     await settle();
@@ -894,7 +897,7 @@ test('a waiting update reads on its row and dots the rail; auto-update starts of
   const openDetails = (element) => act(async () => element.dispatchEvent(new MouseEvent('click', { bubbles: true })));
   await openDetails(container.querySelector('.apps-row [aria-label="Heat map options"]'));
   await openDetails([...document.querySelectorAll('[role=menuitem]')].find((item) => item.textContent === 'Details'));
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  await act(async () => vi.advanceTimersByTimeAsync(300));
   // The details open in a popup, which portals to <body>.
   const toggle = document.querySelector('[role=switch]');
   assert.equal(toggle.getAttribute('aria-checked'), 'false', 'auto-update is off by default');
@@ -906,7 +909,7 @@ test('a waiting update reads on its row and dots the rail; auto-update starts of
   const click = (element) => act(async () => element.dispatchEvent(new MouseEvent('click', { bubbles: true })));
   await click(viewer.container.querySelector('.apps-row [aria-label="Heat map options"]'));
   await click([...document.querySelectorAll('[role=menuitem]')].find((item) => item.textContent === 'Details'));
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  await act(async () => vi.advanceTimersByTimeAsync(300));
   assert.equal(document.querySelector('[role=switch]').disabled, true, 'only an admin switches auto-update');
   await act(async () => viewer.root.unmount());
 
@@ -949,7 +952,7 @@ test('Update installs from the row and the details and says so; a failure is sho
   const notify = (message, kind) => messages.push([kind, message]);
   const { container, root } = await mount(React.createElement(AppsPanel, { projectPath: '/p', role: roles.ADMIN_VIEW, notify }));
   const click = (element) => act(async () => element.dispatchEvent(new MouseEvent('click', { bubbles: true })));
-  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  const settle = () => act(async () => vi.advanceTimersByTimeAsync(300));
   // The row: the accent line, and the Refresh-icon button.
   assert.equal(container.querySelector('.apps-row-update').textContent, 'Update available · v1.1.0');
   assert.equal(container.querySelector('.apps-row-update').getAttribute('data-needs-ok'), 'false');
@@ -1026,7 +1029,7 @@ test('auto-update on: a version that asks for more reads "Update needs your OK" 
   const click = (element) => act(async () => element.dispatchEvent(new MouseEvent('click', { bubbles: true })));
   await click(row('Heat map').querySelector('[aria-label="Heat map options"]'));
   await click([...document.querySelectorAll('[role=menuitem]')].find((item) => item.textContent === 'Details'));
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  await act(async () => vi.advanceTimersByTimeAsync(300));
   const updates = document.querySelector('[aria-label="Heat map updates"]');
   assert.match(updates.textContent, /Update needs your OK · v1\.1\.0/);
   assert.equal(updates.querySelector('[role=switch]').getAttribute('aria-checked'), 'true');
@@ -1062,7 +1065,7 @@ test('rows say where each app lives, and draw no avatar without an author', asyn
   // A project of its own: the panel opens on the list it last read for a project
   // (installedAppsCache.ts), and the earlier tests read other apps under '/p'.
   const { container, root } = await mount(React.createElement(AppsPanel, { projectPath: '/places', role: roles.ADMIN_VIEW, notify: () => {}, renderAvatar }));
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+  await act(async () => vi.advanceTimersByTimeAsync(0));
   const rowOf = (name) => [...container.querySelectorAll('.apps-row')].find((row) => row.querySelector('.apps-row-title').textContent === name);
   const pills = (name) => [...rowOf(name).querySelectorAll('.apps-place-pill')].map((pill) => pill.textContent);
   // One origin pill per row: Marketplace when installed from it or listed in it, else GitHub, else Local.
@@ -1085,7 +1088,7 @@ test('rows say where each app lives, and draw no avatar without an author', asyn
   await act(async () =>
     [...document.querySelectorAll('[role=menuitem]')].find((item) => item.textContent === 'Details').dispatchEvent(new MouseEvent('click', { bubbles: true })),
   );
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  await act(async () => vi.advanceTimersByTimeAsync(300));
   const about = document.querySelector('.apps-details-popup');
   // The pills' explanations are the Stored in hint's sentence.
   assert.match(about.textContent, /Installed fromGitHub · v1\.0\.0/, 'the details still say where the app was installed from');

@@ -20,6 +20,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { app, BrowserWindow, protocol } = require('electron');
+const { pollUntil } = require('../../helpers/waitFor.js');
 
 const { APP_SCHEME, APP_SCHEME_PRIVILEGES, serveAppRequest } = require('#dist/electron/handlers/appsHandlers.js');
 const { serializeAppsLock } = require('#dist/shared/properties/apps.js');
@@ -104,14 +105,15 @@ function hostPage(directory, appURL) {
 }
 
 async function report(window) {
-  for (let attempt = 0; attempt < 100; attempt += 1) {
-    const title = window.webContents.getTitle();
-    if (title.startsWith('report:')) {
-      return JSON.parse(title.slice('report:'.length));
-    }
-    await new Promise((resolve) => setTimeout(resolve, 50));
+  const outcome = await pollUntil({
+    what: 'the app frame to report',
+    read: () => window.webContents.getTitle(),
+    until: (title) => title.startsWith('report:'),
+  });
+  if (outcome.kind === 'reached') {
+    return JSON.parse(outcome.value.slice('report:'.length));
   }
-  return { timedOut: window.webContents.getTitle() };
+  return { timedOut: outcome.value };
 }
 
 app.whenReady().then(async () => {

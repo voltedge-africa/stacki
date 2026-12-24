@@ -4,7 +4,7 @@
 // Method: mount the real SelectorPicker in jsdom and drive it with the mouse events the
 // app gets. jsdom has no layout, so each chip is given the widths a cut-off or a fitting
 // chip measures, and the tooltip's rect is set by hand to check where it is placed.
-import { afterAll, test } from 'vite-plus/test';
+import { afterAll, test, vi, afterEach, beforeEach } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -57,7 +57,9 @@ const panel = require(bundle);
 const LONG = 'section.faq {details {summary {&::after}}}';
 const SHORT = 'summary';
 const REST_MS = 500;
-const pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+// The tip's rest is a timer the test drives, so no case waits on the clock.
+beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }));
+afterEach(() => vi.useRealTimers());
 
 const chipOf = (text, fields = {}) =>
   panel.classifySelector({ text, specificity: [0, 0, 1], state: '', simple: false, fromComponent: false, key: `c:${text}`, ...fields });
@@ -96,7 +98,7 @@ async function mount(activeSelector = '', handlers = {}) {
 
 const tip = () => document.querySelector('[role="tooltip"]') ?? undefined;
 const hover = (chip) => act(async () => chip.dispatchEvent(new window.MouseEvent('mouseover', { bubbles: true })));
-const rest = () => act(() => pause(REST_MS + 50));
+const rest = () => act(() => vi.advanceTimersByTimeAsync(REST_MS + 50));
 
 test('a cut-off chip shows its whole selector as code after the usual rest', async () => {
   const { long, unmount } = await mount();

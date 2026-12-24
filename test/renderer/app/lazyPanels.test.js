@@ -20,6 +20,7 @@ const { planIntent } = require('#dist/shared/engine/planner.js');
 const { applySplices, inverseEdits } = require('#dist/shared/engine/splice.js');
 const { repoPath, stubPanels, stubSources } = require('../../helpers/sources.js');
 const { keptTabPassThrough } = require('../../helpers/appGestures.js');
+const { waitFor } = require('../../helpers/waitFor.js');
 
 // A visual edit request as main's handler applies it, on the fake's disk: the
 // real translation and planner, against the bytes it names (step 9 — every
@@ -62,7 +63,7 @@ const LAZY_PANELS = [
 ];
 const LAZY_IMPORT = /lazyPanel\(\(\) => import\('([^']+)'\)\)/g;
 const REAL_PREVIEW = new Set(['PreviewPane', 'CanvasView', 'DevOffline', 'PreviewOverlays', 'PreviewToolbar', 'PreviewSizeControls']);
-const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 test('all optional editors load without hiding the app or replacing its preview', async () => {
   const bundle = await buildApp();
@@ -157,13 +158,25 @@ async function checkCodePanel(context) {
     await __lazyPanels.CodePanel.onChange(changed, changed.indexOf('<h1>') + 2);
   });
   assert.equal(__lazyPanels.PropsPanel.node.name, 'h1', 'code selection reaches the inspector');
-  await context.act(() => new Promise((resolve) => setTimeout(resolve, 200)));
+  // The save is debounced: wait for what it leaves behind, letting React commit between reads.
+  const until = (what, done) =>
+    waitFor({
+      what,
+      read: async () => {
+        await context.act(async () => {});
+        return done();
+      },
+      until: Boolean,
+    });
+  await until('the typed code is saved and editing is enabled', () => context.bridge.disk() === changed && !document.querySelector('.property-saving-overlay'));
   assert.equal(context.bridge.codeSaves, 1, 'typed code is saved as a patch (step 8)');
   assert.equal(context.bridge.disk(), changed, 'the patch leaves exactly the typed text');
   assert.ok(document.querySelector('.property-saving-overlay') === null, 'visual edits are enabled');
-  await context.act(() => new Promise((resolve) => setTimeout(resolve, 200)));
   await context.act(() => __lazyPanels.PropsPanel.onSetContent('Visual edit'));
-  await context.act(() => new Promise((resolve) => setTimeout(resolve, 350)));
+  await until('the visual edit reaches disk and the code panel', () => {
+    const source = __lazyPanels.CodePanel.source;
+    return source.includes('<h1>Visual edit</h1>') && context.bridge.disk() === source;
+  });
   assert.match(__lazyPanels.CodePanel.source, /<h1>Visual edit<\/h1>/, 'visual edits serialize back into the code panel');
   const shown = __lazyPanels.CodePanel.source;
   assert.equal(context.bridge.disk(), shown, 'as the request left the disk');

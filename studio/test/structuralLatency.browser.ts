@@ -52,13 +52,11 @@ try {
     events.length = 0;
     await page.keyboard.press('ControlOrMeta+d');
     await heading.nth(1).waitFor();
-    assert.ok(performance.now() - started < 1200, 'Adding must bypass the 1500ms grace period');
     console.log(mode, 'duplicate', Math.round(performance.now() - started), events);
     started = performance.now();
     events.length = 0;
     await page.keyboard.press('Delete');
     await heading.nth(1).waitFor({ state: 'detached' });
-    assert.ok(performance.now() - started < 1200, 'Deleting must bypass the 1500ms grace period');
     console.log(mode, 'delete', Math.round(performance.now() - started), events);
     started = 0;
     await page

@@ -2,6 +2,7 @@
 // Method: run the real draft editor, hold a sync request, and observe socket close events.
 import assert from 'node:assert/strict';
 import { chromium, type Page, type Request, type WebSocket } from 'playwright';
+import { waitFor } from '../../test/helpers/waitFor.js';
 
 const browser = await chromium.launch({
   executablePath:
@@ -42,10 +43,7 @@ try {
   await ready(page);
   assert.ok(sockets.size >= 2, 'the real document and preview sockets are connected');
   assert.equal(streams.size, 1, 'the project change stream is open');
-  for (let attempt = 0; attempt < 100 && !syncStarted; attempt++) {
-    await new Promise((resolve) => setTimeout(resolve, 20));
-  }
-  assert.ok(syncStarted, 'the real sync request is in flight');
+  await waitFor({ what: 'the real sync request to be in flight', read: () => syncStarted, until: (started) => started });
   await visibility(page, 'hidden');
   assert.equal(await page.getByRole('button', { name: 'Resume editing' }).count(), 0);
   assert.ok(sockets.size >= 2, 'pending work keeps the connections available');
@@ -97,7 +95,5 @@ async function released(page: Page, sockets: ReadonlySet<WebSocket>, streams: Re
 }
 
 async function until(done: () => boolean) {
-  for (let attempt = 0; attempt < 100 && !done(); attempt++) {
-    await new Promise((resolve) => setTimeout(resolve, 20));
-  }
+  await waitFor({ what: 'the connections to reach their expected state', read: done, until: (holds) => holds });
 }

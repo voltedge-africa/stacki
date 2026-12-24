@@ -9,7 +9,7 @@
 // with the parent's postMessage captured and elementFromPoint pointed at the
 // element under test (jsdom lays nothing out). Assertions read only what the
 // frame posts, the same messages the editor parses.
-import { test } from 'vite-plus/test';
+import { afterEach, test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const Module = require('node:module');
 const { createHash } = require('node:crypto');
@@ -17,11 +17,14 @@ const { JSDOM } = require('jsdom');
 const { repoPath } = require('../../helpers/sources.js');
 const { canonicalManifest, manifestOf, stampComment, parsePreviewRender } = require('#dist/shared/page/previewToken.js');
 
-const settle = (ms = 80) => new Promise((resolve) => setTimeout(resolve, ms));
+// The frame's timers run on a clock the test turns, so nothing here waits on the machine's.
+const advance = (ms = 80) => vi.advanceTimersByTimeAsync(ms);
+afterEach(() => vi.useRealTimers());
 const page = { file: 'src/pages/index.astro', checksum: 'a'.repeat(64) };
 const other = { file: 'src/pages/about.astro', checksum: 'c'.repeat(64) };
 
 async function frame(html) {
+  vi.useFakeTimers();
   const dom = new JSDOM(html, { url: 'http://127.0.0.1:4321/#avb-design', pretendToBeVisual: true });
   const { window } = dom;
   const BOX = { x: 0, y: 0, width: 100, height: 20, left: 0, top: 0, right: 100, bottom: 20 };
@@ -63,14 +66,14 @@ async function frame(html) {
   } finally {
     Module.prototype.require = realRequire;
   }
-  await settle();
+  await advance();
   const fromApp = (data) => {
     const event = new window.MessageEvent('message', { data });
     Object.defineProperty(event, 'source', { value: window.parent });
     window.dispatchEvent(event);
   };
   fromApp({ type: 'avb:track', paths: ['0'], scope: '', focus: '', focusOcc: 0 });
-  await settle();
+  await advance();
   const pointAt = (element) => {
     window.document.elementFromPoint = () => element;
   };
@@ -90,7 +93,7 @@ test('a page whose markup arrives after the first look still hears clicks', asyn
   // Client code (or the first patch) fills the page in after the frame started.
   window.document.getElementById('app').innerHTML = '<!--avb-s:0--><h1 id="title">Hello</h1><!--avb-e:0-->';
   window.document.dispatchEvent(new window.CustomEvent('avb:morphed'));
-  await settle();
+  await advance();
   const title = window.document.getElementById('title');
   pointAt(title);
   title.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true, clientX: 5, clientY: 5 }));
@@ -124,7 +127,7 @@ test('a ClientRouter swap re-reads the markers and the stamps', async () => {
   // astro:transitions swaps the body in place; no document load happens.
   window.document.body.innerHTML = `<!--avb-s:0--><h2 id="about">About</h2><!--avb-e:0-->${stampComment(other)}`;
   window.document.dispatchEvent(new window.Event('astro:after-swap'));
-  await settle();
+  await advance();
   const second = of(sent, 'avb:render').at(-1);
   assert.equal(second.token, expectedToken([other]), 'the frame vouches for the page it now shows');
   const about = window.document.getElementById('about');
@@ -148,7 +151,7 @@ test('a resting pointer is hit-tested again once a changed page vouches for itse
   }
   window.document.body.appendChild(window.document.createComment(stampComment({ ...page, checksum: 'b'.repeat(64) }).slice(4, -3)));
   window.document.dispatchEvent(new window.CustomEvent('avb:morphed'));
-  await settle();
+  await advance();
   const rendered = of(sent, 'avb:render').at(-1);
   const hovers = of(sent, 'avb:hover-node');
   assert.ok(hovers.length > before, 'the hover is said again');

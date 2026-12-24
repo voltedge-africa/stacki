@@ -18,7 +18,8 @@ const esbuild = require('esbuild');
 const { repoPath } = require('../../helpers/sources.js');
 
 const buildDirectory = repoPath('node_modules/.stacki-test');
-const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
+// One task boundary: queued effects and updates land before the next read.
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 const bundle = async (entry, name) => {
   const outfile = path.join(buildDirectory, name);
@@ -129,12 +130,12 @@ async function checkNavigator(StructurePanel) {
         hasClipboard: false,
       }),
     );
-    await settle(20);
+    await settle();
   });
   // Open every remaining branch so each code row can be exercised.
   await act(async () => {
     container.querySelector('.panel-header button').click();
-    await settle(20);
+    await settle();
   });
   const doubleClick = async (row) => {
     assert.ok(row, 'the row to double-click is drawn');
@@ -142,7 +143,7 @@ async function checkNavigator(StructurePanel) {
     opened.component.length = 0;
     await act(async () => {
       row.dispatchEvent(new dom.window.MouseEvent('dblclick', { bubbles: true }));
-      await settle(10);
+      await settle();
     });
     return { code: [...opened.code], component: [...opened.component] };
   };

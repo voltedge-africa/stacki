@@ -11,6 +11,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { gesture, mountApp, select } = require('../../helpers/appGestures.js');
+const { waitFor } = require('../../helpers/waitFor.js');
 const { pageEditError } = require('#dist/electron/documents/pageRequests.js');
 const { createNodeDocumentActors } = require('#dist/electron/documents/documentActors.js');
 const { buildEdit } = require('#dist/electron/documents/editRequests.js');
@@ -60,15 +61,16 @@ async function fixture(context, build, beforeEdit = async () => {}) {
 const saved = (file) => fs.readFileSync(file, 'utf8') === SOURCE.replace('Before', 'After');
 const failureShown = () => /has not been saved/.test(document.body.textContent);
 
-async function waitForSave(app, ready, message) {
-  // Poll observable state with a fixed bound; runner speed must not determine correctness.
-  for (let attempt = 0; attempt < 100; attempt += 1) {
-    if (ready()) {
-      return;
-    }
-    await app.act(() => new Promise((resolve) => setTimeout(resolve, 20)));
-  }
-  assert.ok(ready(), message);
+// Waits on observable state, flushing React's updates between looks; runner speed must not decide correctness.
+async function waitForSave(app, ready, what) {
+  await waitFor({
+    what,
+    read: async () => {
+      await app.act(async () => {});
+      return ready();
+    },
+    until: Boolean,
+  });
 }
 
 test('an edit reaches disk after a brief file lock without another edit', async (context) => {
@@ -125,13 +127,20 @@ test('a failed save stays visible and Retry saves the retained edit', async (con
     }
     return open(file, ...rest);
   });
+  // Faked from before the failure, so the notice's own dismissal timer is one the test can run; time still passes by itself.
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true });
+  context.onTestFinished(() => {
+    vi.useRealTimers();
+  });
   await gesture(app, async () => __panels.PropsPanel.onSetContent('After'));
   await waitForSave(app, failureShown, 'exhausted retries expose the failed save');
   assert.equal(attempts, 4, 'automatic retries have a fixed bound');
   assert.equal(fs.readFileSync(file, 'utf8'), SOURCE);
   assert.match(document.body.textContent, /has not been saved/);
   // Ordinary errors disappear after five seconds. An unsaved edit must not.
-  await app.act(() => new Promise((resolve) => setTimeout(resolve, 5300)));
+  await app.act(async () => {
+    await vi.advanceTimersByTimeAsync(5300);
+  });
   assert.match(document.body.textContent, /has not been saved/);
   assert.equal(attempts, 4, 'no endless background retries');
   locked = false;

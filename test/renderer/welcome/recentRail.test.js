@@ -37,7 +37,8 @@ const check = (what, condition, detail) => {
     failures.push(`  ${what}${detail ? `\n    ${detail}` : ''}`);
   }
 };
-const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
+// One task boundary, so queued effects and the fake bridge's answers land.
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 (async () => {
   // 1. The component.
@@ -125,7 +126,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
   const reactRoot = createRoot(container);
   await act(async () => {
     reactRoot.render(React.createElement(WelcomeScreen, { onOpen: () => {}, showToast: () => {} }));
-    await settle(30);
+    await settle();
   });
 
   const railElement = container.querySelector('.recent-rail');
@@ -154,7 +155,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
   check('a stale thumbnail is being retaken', typeof releaseThumb === 'function');
   await act(async () => {
     releaseThumb?.();
-    await settle(30);
+    await settle();
   });
   check('the same rail element survives the re-render', container.querySelector('.recent-rail') === railElement);
   check('nothing in the screen ever writes the scroll position', scrollLeftWrites.length === 0, JSON.stringify(scrollLeftWrites));
@@ -178,7 +179,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
 
   await act(async () => {
     reactRoot.unmount();
-    await settle(10);
+    await settle();
   });
 
   // On macOS the screen asks for the overlay bar.
@@ -186,14 +187,14 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
   const macRoot = createRoot(container);
   await act(async () => {
     macRoot.render(React.createElement(WelcomeScreen, { onOpen: () => {}, showToast: () => {} }));
-    await settle(30);
+    await settle();
   });
   const macRail = container.querySelector('.recent-rail');
   check('on macOS the rail uses the overlay bar', macRail?.getAttribute('data-scrollbar') === 'overlay', macRail?.getAttribute('data-scrollbar'));
   check('which is hidden at rest', !macRail?.hasAttribute('data-scrolling'));
   await act(async () => {
     macRoot.unmount();
-    await settle(10);
+    await settle();
   });
 
   // The overlay's timing, on a bare rail with a short delay so the test does
@@ -210,17 +211,37 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
   Object.defineProperty(bare, 'clientHeight', { configurable: true, get: () => 110 });
   bare.getBoundingClientRect = () => ({ top: 0, bottom: 120, left: 0, right: 400, width: 400, height: 120 });
   const hideDelayMs = 40;
+  // The hide delay is a timer of the rail's own window: the test holds those timers and
+  // moves their clock itself.
+  const railTimers = new Map();
+  let railNowMs = 0;
+  let railTimerId = 0;
+  dom.window.setTimeout = (callback, delayMs) => {
+    railTimerId += 1;
+    railTimers.set(railTimerId, { callback, dueMs: railNowMs + delayMs });
+    return railTimerId;
+  };
+  dom.window.clearTimeout = (id) => railTimers.delete(id);
+  const advance = (ms) => {
+    railNowMs += ms;
+    for (const [id, timer] of [...railTimers]) {
+      if (timer.dueMs <= railNowMs) {
+        railTimers.delete(id);
+        timer.callback();
+      }
+    }
+  };
   const stop = watchRailEdges(bare, { scrollbar: 'overlay', hideDelayMs });
   const scrolling = () => bare.hasAttribute('data-scrolling');
   const pointer = (type, clientY, target = bare) => target.dispatchEvent(new dom.window.MouseEvent(type, { clientY, bubbles: true }));
   check('hidden before any scroll', !scrolling());
   bare.dispatchEvent(new dom.window.Event('scroll'));
   check('shown as soon as the rail scrolls', scrolling());
-  await settle(hideDelayMs / 2);
+  advance(hideDelayMs / 2);
   bare.dispatchEvent(new dom.window.Event('scroll'));
-  await settle(hideDelayMs / 2 + 10);
+  advance(hideDelayMs / 2 + 10);
   check('a further scroll restarts the delay', scrolling());
-  await settle(hideDelayMs);
+  advance(hideDelayMs);
   check('hidden once the delay passes with no scroll', !scrolling());
   pointer('pointermove', 60);
   check('the pointer over the cards does not show it', !scrolling());
@@ -230,7 +251,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
   check('and leaving hides it again', !scrolling());
   pointer('pointerdown', 115);
   bare.dispatchEvent(new dom.window.Event('scroll'));
-  await settle(hideDelayMs + 20);
+  advance(hideDelayMs + 20);
   pointer('pointerleave', 115);
   check('a thumb drag keeps it visible past the delay', scrolling());
   pointer('pointerup', 300, dom.window.document.body);

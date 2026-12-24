@@ -30,6 +30,7 @@ import {
 } from '#dist/electron/handlers/ai/agentSetup.js';
 import { stripTerminalCodes } from '#dist/electron/handlers/ai/terminalText.js';
 import type { SetupState } from '#dist/shared/ipc/aiChat.js';
+import { waitFor } from '../../../helpers/waitFor.js';
 
 interface FakeProcess {
   readonly command: string;
@@ -113,13 +114,7 @@ const CODEX_PAGE =
   'https://auth.openai.com/oauth/authorize?response_type=code&client_id=app_abc&redirect_uri=http%3A%2F%2Flocalhost%3A1455%2Fauth%2Fcallback&code_challenge=C&state=1';
 
 const until = async (label: string, condition: () => boolean) => {
-  for (let attempt = 0; attempt < 200; attempt++) {
-    if (condition()) {
-      return;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 5));
-  }
-  assert.fail(`timed out waiting for ${label}`);
+  await waitFor({ what: label, read: condition, until: (holds) => holds, pollIntervalMs: 5 });
 };
 
 test('not installed → installing → signed out, by the official installer', async () => {

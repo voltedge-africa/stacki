@@ -2,16 +2,19 @@
 // panel however it was written: an outside edit also reloads the page, and the app's
 // own save refreshes the panel without reloading what it just wrote.
 // Method: the real watcher runs on a scripted `fs.watch`, each event alone, so one
-// channel cannot stand in for another; debounces settle before the channels are read.
+// channel cannot stand in for another; debounces run on a test clock, turned before the channels are read.
 const assert = require('node:assert/strict');
-import { test } from 'vite-plus/test';
+import { test, vi } from 'vite-plus/test';
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { setTimeout: delay } = require('node:timers/promises');
 const { watchProject } = require('#dist/electron/project/projectWatcher.js');
 
 test('The panel hears a change to an Astro file, however it was written', async (context) => {
+  vi.useFakeTimers();
+  context.onTestFinished(() => {
+    vi.useRealTimers();
+  });
   const projectPath = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-astro-variable-watch-'));
   fs.mkdirSync(path.join(projectPath, 'src'));
   context.onTestFinished(() => fs.rmSync(projectPath, { recursive: true, force: true }));
@@ -34,7 +37,7 @@ test('The panel hears a change to an Astro file, however it was written', async 
   const channels = async (name) => {
     sent.length = 0;
     handlers.get('src')('change', name);
-    await delay(250);
+    await vi.advanceTimersByTimeAsync(250);
     return [...sent].filter((channel) => channel !== 'page:maybe-changed').sort();
   };
   assert.deepEqual(await channels('pages/theirs.astro'), ['css:changed', 'fs:changed'], 'an outside edit refreshes the page and the panel');

@@ -5,6 +5,7 @@ import { chromium, type Page } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { record } from '../src/shared/validation';
+import { waitFor } from '../../test/helpers/waitFor.js';
 
 const url = process.env['STUDIO_URL'] ?? 'http://127.0.0.1:4376/studio';
 assert.equal(new URL(url).hostname, '127.0.0.1', 'Run only against an isolated local draft');
@@ -113,14 +114,11 @@ async function stored() {
   return record(data[0]);
 }
 async function waitForSave() {
-  for (let attempt = 0; attempt < 50; attempt++) {
-    const data = await stored();
-    if (data['startDate'] === '2026-10-28T00:00:00.000Z' && data['day'] === '2028-02-29') {
-      return data;
-    }
-    await page.waitForTimeout(200);
-  }
-  assert.fail('Rich text and date changes must reach the stored collection within 10 seconds');
+  return waitFor({
+    what: 'the rich text and date changes to reach the stored collection',
+    read: stored,
+    until: (data) => data['startDate'] === '2026-10-28T00:00:00.000Z' && data['day'] === '2028-02-29',
+  });
 }
 async function openCollection(target: Page) {
   await target.getByRole('button', { name: 'Collections', exact: true }).click();
@@ -148,13 +146,9 @@ async function checkExternalUpdates(saved: Readonly<Record<string, unknown>>) {
 }
 
 async function waitForDescriptionSave() {
-  for (let attempt = 0; attempt < 50; attempt++) {
-    const data = await stored();
-    const description = data['description'];
-    if (typeof description === 'string' && /<(b|strong)>Updated description/.test(description)) {
-      return data;
-    }
-    await page.waitForTimeout(200);
-  }
-  assert.fail('Formatted HTML must reach the stored collection within 10 seconds');
+  return waitFor({
+    what: 'the formatted HTML to reach the stored collection',
+    read: stored,
+    until: (data) => typeof data['description'] === 'string' && /<(b|strong)>Updated description/.test(data['description']),
+  });
 }

@@ -253,9 +253,10 @@ async function mount() {
       const event = new dom.window.MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0 });
       Object.defineProperty(event, 'pointerId', { value: 1 });
       target.dispatchEvent(event);
-      await new Promise((resolve) => setTimeout(resolve, 30));
+      // Moves are applied on the next animation frame, asked for before this one.
+      await new Promise((resolve) => dom.window.requestAnimationFrame(resolve));
     });
-  const settle = (ms = 40) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
   return { dom, moves, clicks, pointer, settle, act, root, get: (id) => dom.window.document.getElementById(id) };
 }
 

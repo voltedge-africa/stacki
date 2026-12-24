@@ -9,7 +9,7 @@
 // handlers delegate to (electron/project/instructionFiles.ts), then drive the
 // watcher with a fake `fs.watch` that replays events.
 import assert from 'node:assert/strict';
-import { test } from 'vite-plus/test';
+import { test, vi } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -183,7 +183,11 @@ test('instructions of any size, number and depth are listed and read', (context)
   assert.equal(listing.files.filter((file) => file.path.startsWith('notes/')).length, 2_500);
 });
 
-test('the watcher announces Markdown and settings, and skips the app’s own writes', async () => {
+test('the watcher announces Markdown and settings, and skips the app’s own writes', async (context) => {
+  vi.useFakeTimers();
+  context.onTestFinished(() => {
+    vi.useRealTimers();
+  });
   const sent: unknown[] = [];
   const external: string[] = [];
   let listener: ((event: string, filename: unknown) => void) | undefined;
@@ -207,11 +211,11 @@ test('the watcher announces Markdown and settings, and skips the app’s own wri
   listener('change', path.join('node_modules', 'x', 'README.md'));
   listener('change', path.join('src', 'index.astro'));
   listener('change', path.join('.stacki', 'instructions.json'));
-  await new Promise((resolve) => setTimeout(resolve, 250));
+  await vi.advanceTimersByTimeAsync(250);
   assert.deepEqual(sent, [{ files: ['AGENTS.md', 'docs/guide.md', '.stacki/instructions.json'] }]);
   assert.equal(external.length, 3);
   listener('rename', undefined);
-  await new Promise((resolve) => setTimeout(resolve, 250));
+  await vi.advanceTimersByTimeAsync(250);
   assert.deepEqual(sent[1], { files: [] }, 'an unnamed change asks for a fresh listing');
   watcher.close();
   assert.equal(concerns('docs'), true, 'a folder may hold Markdown');

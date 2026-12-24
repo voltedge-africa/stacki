@@ -76,6 +76,7 @@ const fs = require('fs');
 const http = require('http');
 const path = require('path');
 const DIRECTORY = ${JSON.stringify(directory)};
+const { pollUntil } = require(${JSON.stringify(repoPath('test/helpers/waitFor.js'))});
 const SHOTS = process.env.CANVAS_DRAG_SHOTS || '';
 const STAGE_LEFT = 300;
 app.on('window-all-closed', () => {});
@@ -83,13 +84,10 @@ ipcMain.on('boot:read', (event) => { event.returnValue = undefined; });
 const HOST = '<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/app.css"><style>html,body{margin:0;background:#1e1e1e}' +
   'iframe{position:fixed;left:' + STAGE_LEFT + 'px;top:0;width:900px;height:640px;border:0}#ui{position:fixed;inset:0;pointer-events:none}#ui .left-panel{pointer-events:auto;background:var(--bg-panel,#222)}</style></head>' +
   '<body><iframe src="/page.html#avb-design"></iframe><div id="ui"></div><script src="/model.js"></script><script src="/host.js"></script></body></html>';
+// A bounded wait on the state itself: the value once it is truthy, or undefined so the checks below report what is missing.
 const poll = async (read, limit) => {
-  for (let attempt = 0; attempt < limit; attempt++) {
-    const value = await read();
-    if (value) { return value; }
-    await new Promise((resolve) => setTimeout(resolve, 20));
-  }
-  return undefined;
+  const outcome = await pollUntil({ what: 'canvas drag state', read, until: Boolean, pollCountMax: limit, pollIntervalMs: 20 });
+  return outcome.value || undefined;
 };
 app.whenReady().then(async () => {
   const server = http.createServer((request, response) => {

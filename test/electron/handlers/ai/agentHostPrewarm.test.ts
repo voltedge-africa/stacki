@@ -158,15 +158,22 @@ test('a focus starts one process and one empty session, and nothing anyone can s
 });
 
 test('rapid focus changes are one start, and a focus on a parked session starts nothing', async (context) => {
+  // The debounce runs on a clock the test moves. A start that is due is 'starting' as soon as its timer fires.
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  context.onTestFinished(() => {
+    vi.useRealTimers();
+  });
   const { host, project, count, spawned } = warmHost();
   context.onTestFinished(() => host.stopAll());
   const root = project('site');
   for (let focus = 0; focus < 5; focus++) {
     host.prewarm(root, 'codex', 'warm');
   }
+  vi.advanceTimersByTime(AI_LIMITS.prewarmDebounceMs);
   await settle('the parked session', () => host.prewarmPhase() === 'parked');
   host.prewarm(root, 'codex', 'warm');
-  await new Promise((resolve) => setTimeout(resolve, AI_LIMITS.prewarmDebounceMs + 100));
+  vi.advanceTimersByTime(AI_LIMITS.prewarmDebounceMs);
+  assert.equal(host.prewarmPhase(), 'parked', 'no second start began');
   assert.equal(spawned.length, 1, 'one spawn');
   assert.equal(count('session/new'), 1, 'one session');
 });
@@ -286,13 +293,18 @@ test('a failed start is silent and the first message starts the agent as usual',
 });
 
 test('no start when the app is in the background, the agent is not installed, or the project is not trusted', async (context) => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  context.onTestFinished(() => {
+    vi.useRealTimers();
+  });
   const lines = debugLines();
   let foreground = false;
   const background = warmHost({ foreground: () => foreground });
   context.onTestFinished(() => background.host.stopAll());
   const root = background.project('site');
   background.host.prewarm(root, 'codex', 'warm');
-  await new Promise((resolve) => setTimeout(resolve, AI_LIMITS.prewarmDebounceMs + 100));
+  vi.advanceTimersByTime(AI_LIMITS.prewarmDebounceMs);
+  assert.equal(background.host.prewarmPhase(), 'empty', 'hidden app');
   assert.equal(background.spawned.length, 0, 'hidden app');
   foreground = true;
   const missing = warmHost({ installed: false });
@@ -301,7 +313,9 @@ test('no start when the app is in the background, the agent is not installed, or
   const untrusted = warmHost();
   context.onTestFinished(() => untrusted.host.stopAll());
   untrusted.host.prewarm(fs.realpathSync(temporary('untrusted')), 'codex', 'warm');
-  await new Promise((resolve) => setTimeout(resolve, AI_LIMITS.prewarmDebounceMs + 100));
+  vi.advanceTimersByTime(AI_LIMITS.prewarmDebounceMs);
+  assert.equal(missing.host.prewarmPhase(), 'empty', 'not installed');
+  assert.equal(untrusted.host.prewarmPhase(), 'empty', 'not trusted');
   assert.equal(missing.spawned.length, 0, 'not installed');
   assert.equal(untrusted.spawned.length, 0, 'not trusted');
   const skips = lines().filter((line) => line.startsWith('[ai] prewarm skipped:'));
@@ -309,11 +323,16 @@ test('no start when the app is in the background, the agent is not installed, or
 });
 
 test('the process limit holds: starting early never goes past four, and a new process evicts the one used longest ago', async (context) => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  context.onTestFinished(() => {
+    vi.useRealTimers();
+  });
   const { host, store, project, spawned, count, events } = warmHost();
   context.onTestFinished(() => host.stopAll());
   const roots = ['a', 'b', 'c', 'd', 'e'].map((name) => project(name));
   for (const root of roots.slice(0, 4)) {
     host.prewarm(root, 'codex', 'warm');
+    vi.advanceTimersByTime(AI_LIMITS.prewarmDebounceMs);
     await settle('a start', () => host.prewarmPhase() === 'parked' && spawned.at(-1) === root);
   }
   const first = roots[0] ?? '';
@@ -322,7 +341,7 @@ test('the process limit holds: starting early never goes past four, and a new pr
   assert.equal(spawned.length, 4);
   assert.equal(alive(host, first), true);
   host.prewarm(fifth, 'codex', 'warm');
-  await new Promise((resolve) => setTimeout(resolve, AI_LIMITS.prewarmDebounceMs + 100));
+  vi.advanceTimersByTime(AI_LIMITS.prewarmDebounceMs);
   assert.equal(spawned.length, 4, 'a speculative start never evicts and never exceeds the limit');
   assert.equal(host.prewarmPhase(), 'parked', 'the last start is still parked');
   // A real message does evict: the least recently used idle process goes first.

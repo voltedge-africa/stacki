@@ -105,7 +105,7 @@ function setup() {
   return createRoot(document.getElementById('root'));
 }
 
-const settle = (ms = 20) => act(() => new Promise((resolve) => setTimeout(resolve, ms)));
+const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 0)));
 // The app's confirm dialog, once it is drawn: waited for, bounded (test/helpers/waitFor.js).
 const dialogShown = () =>
   act(() =>

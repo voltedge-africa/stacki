@@ -23,7 +23,8 @@ const check = (what, condition, detail) => {
     failures.push(`  ${what}${detail ? `\n    ${detail}` : ''}`);
   }
 };
-const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
+// One task boundary, so queued effects and the fake bridge's answers land.
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 // The value of --too-steep: a fluid clamp too long for one source line, written into the
 // sheet below as the single line it has always been.
@@ -191,7 +192,7 @@ const STYLESHEET = `/* =========================================================
           onRecordUndo: (cmd) => commands.push(cmd),
         }),
       );
-      await settle(40);
+      await settle();
     });
 
   // --- the :root group: a comment section and a family table ----------------
@@ -293,7 +294,7 @@ const STYLESHEET = `/* =========================================================
       // React synthesises enter/leave from the bubbling pair, so that is what a
       // pointer arriving actually looks like to it.
       steep.dispatchEvent(new dom.window.MouseEvent('mouseover', { bubbles: true }));
-      await settle(20);
+      await settle();
     });
     const tip = { textContent: toastMessages() };
     check('and showing it outside the scroller', !!tip, 'the message is inside the column');
@@ -306,7 +307,7 @@ const STYLESHEET = `/* =========================================================
           relatedTarget: dom.window.document.body,
         }),
       );
-      await settle(20);
+      await settle();
     });
     check('it goes away again', !dom.window.document.querySelector('body > .fluid-tip'));
     check(
@@ -344,7 +345,7 @@ const STYLESHEET = `/* =========================================================
       act(async () => {
         rich.textContent = text;
         rich.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
-        await settle(30);
+        await settle();
       });
 
     await type('40');
@@ -360,7 +361,7 @@ const STYLESHEET = `/* =========================================================
     // Long values are usually full of references, and a value with a reference
     // is drawn by the token editor with the real input hidden behind it. Wait
     // for that to happen, so the press lands where it lands in the app.
-    await act(async () => settle(400));
+    await act(async () => settle());
     // The one built out of variables — the fixture has other clamps now, and
     // this case is about the chips inside a long value.
     const long = all('input.var-input').find((node) => node.value.includes('var(--h1-min)'));
@@ -381,13 +382,13 @@ const STYLESHEET = `/* =========================================================
     // stopped where it is caught, or both open at once and fight for the space.
     await act(async () => {
       cell.querySelector('[data-chip]').dispatchEvent(new dom.window.MouseEvent('mousedown', { bubbles: true, cancelable: true }));
-      await settle(40);
+      await settle();
     });
     check('pressing its chip opens the value', !!dom.window.document.querySelector('.var-custom'));
     check('and not the variable picker as well', !dom.window.document.querySelector('.embed-editor_varpicker'));
     await act(async () => {
       dom.window.document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-      await settle(40);
+      await settle();
     });
     check('closed again', !dom.window.document.querySelector('.var-custom'));
     await act(async () => {
@@ -395,7 +396,7 @@ const STYLESHEET = `/* =========================================================
       // pointer — not the hidden input.
       const editor = cell.querySelector('.embed-editor_varconnect-editor') || long;
       editor.dispatchEvent(new dom.window.MouseEvent('mousedown', { bubbles: true }));
-      await settle(40);
+      await settle();
     });
     const box = dom.window.document.querySelector('.var-custom');
     check('pressing it opens the custom value editor', !!box);
@@ -404,7 +405,7 @@ const STYLESHEET = `/* =========================================================
     const area = box?.querySelector('.var-custom-input');
     check('with the whole value in it', area?.value === long.value, area?.value);
     // Every variable in the expression is a chip, not just the first one.
-    await act(async () => settle(300));
+    await act(async () => settle());
     const chips = [...box.querySelectorAll('[data-chip]')];
     check('every reference in it is a chip', chips.length === 3, `${chips.length} chips`);
     check(
@@ -424,7 +425,7 @@ const STYLESHEET = `/* =========================================================
       setter.call(area, 'clamp(2rem, 5vw, 5rem)');
       area.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
       area.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-      await settle(80);
+      await settle();
     });
     check('Enter saves it', fs.readFileSync(file, 'utf8').includes('--h1: clamp(2rem, 5vw, 5rem);'), fs.readFileSync(file, 'utf8').slice(200, 420));
     check('and closes the editor', !dom.window.document.querySelector('.var-custom'));
@@ -433,7 +434,7 @@ const STYLESHEET = `/* =========================================================
     const short = all('input.var-input').find((node) => node.value === '1');
     await act(async () => {
       short.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: '=', bubbles: true }));
-      await settle(40);
+      await settle();
     });
     check('pressing = opens it on a short value too', !!dom.window.document.querySelector('.var-custom'));
     // Opened to be edited, so the caret is already in it — and in the field
@@ -441,7 +442,7 @@ const STYLESHEET = `/* =========================================================
     const opened = dom.window.document.querySelector('.var-custom');
     // The focus is set a tick after the box mounts (see CustomValue), so let
     // that tick happen before asking where it went.
-    await act(async () => settle(40));
+    await act(async () => settle());
     check('and it arrives focused', opened?.contains(dom.window.document.activeElement), dom.window.document.activeElement?.className);
     check(
       'in the field, not the value carrier behind it',
@@ -476,7 +477,7 @@ const STYLESHEET = `/* =========================================================
         .pop();
       await act(async () => {
         other.querySelector('.embed-editor_varconnect-editor').dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: '=', bubbles: true }));
-        await settle(60);
+        await settle();
       });
       check(
         'opening another leaves only one open',
@@ -485,12 +486,12 @@ const STYLESHEET = `/* =========================================================
       );
       await act(async () => {
         dom.window.document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-        await settle(40);
+        await settle();
       });
     }
     await act(async () => {
       dom.window.document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-      await settle(40);
+      await settle();
     });
     check('and Escape closes it without writing', !dom.window.document.querySelector('.var-custom'));
     check('leaving the value alone', fs.readFileSync(file, 'utf8').includes('--h1-line-height: 1;'));
@@ -509,18 +510,18 @@ const STYLESHEET = `/* =========================================================
       Object.defineProperty(field, 'scrollWidth', { value: 260, configurable: true });
       await act(async () => {
         field.dispatchEvent(new dom.window.MouseEvent('mousedown', { bubbles: true }));
-        await settle(40);
+        await settle();
       });
       check('a value wider than its field opens, however short its text', !!dom.window.document.querySelector('.var-custom'));
       await act(async () => {
         dom.window.document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-        await settle(40);
+        await settle();
       });
       // And the reverse: one that fits is edited where it is.
       Object.defineProperty(field, 'scrollWidth', { value: 100, configurable: true });
       await act(async () => {
         field.dispatchEvent(new dom.window.MouseEvent('mousedown', { bubbles: true }));
-        await settle(40);
+        await settle();
       });
       check('a value that fits is edited in place', !dom.window.document.querySelector('.var-custom'));
     }
@@ -537,7 +538,7 @@ const STYLESHEET = `/* =========================================================
     check('a cell is a rich field', !!editor);
     await act(async () => {
       editor.focus();
-      await settle(40);
+      await settle();
     });
     check('focusing it leaves the focus there', dom.window.document.activeElement === editor, dom.window.document.activeElement?.className);
   }
@@ -576,7 +577,7 @@ const STYLESHEET = `/* =========================================================
     });
     await act(async () => {
       easeCell.querySelector('.var-ease').dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-      await settle(60);
+      await settle();
     });
     const modal = dom.window.document.querySelector('.embed-editor_ease-modal');
     check('pressing it opens the editor', !!modal);
@@ -608,7 +609,7 @@ const STYLESHEET = `/* =========================================================
       valueField.textContent = 'ease-in-out';
       valueField.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
       valueField.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-      await settle(80);
+      await settle();
     });
     check('typing a curve moves the editor to it', modal?.textContent.includes('Ease In Out'), modal?.textContent.slice(0, 120));
 
@@ -619,12 +620,12 @@ const STYLESHEET = `/* =========================================================
     check('the presets are there', !!preset, [...modal.querySelectorAll('button')].map((button) => button.getAttribute('data-tooltip')).join('|'));
     await act(async () => {
       preset.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-      await settle(60);
+      await settle();
     });
     check('picking one leaves the file alone for now', fs.readFileSync(file, 'utf8') === before);
     await act(async () => {
       dom.window.document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-      await settle(80);
+      await settle();
     });
     check(
       'closing it writes the new curve',
@@ -649,7 +650,7 @@ const STYLESHEET = `/* =========================================================
       cellShowing('linear')
         ?.querySelector('.var-ease')
         .dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-      await settle(60);
+      await settle();
     });
     {
       const box = dom.window.document.querySelector('.embed-editor_ease-modal');
@@ -663,7 +664,7 @@ const STYLESHEET = `/* =========================================================
     }
     await act(async () => {
       dom.window.document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-      await settle(60);
+      await settle();
     });
 
     // One curve at a time: the icon of another opens that one and closes this.
@@ -671,13 +672,13 @@ const STYLESHEET = `/* =========================================================
       cellShowing('cubic-bezier(0.36, 0, 0.66, -0.56)')
         ?.querySelector('.var-ease')
         .dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-      await settle(60);
+      await settle();
     });
     await act(async () => {
       cellShowing('linear')
         ?.querySelector('.var-ease')
         .dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-      await settle(60);
+      await settle();
     });
     check(
       'opening another curve leaves only one open',
@@ -691,7 +692,7 @@ const STYLESHEET = `/* =========================================================
     );
     await act(async () => {
       dom.window.document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-      await settle(60);
+      await settle();
     });
   }
 
@@ -706,7 +707,7 @@ const STYLESHEET = `/* =========================================================
       input.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
       input.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
       input.dispatchEvent(new dom.window.FocusEvent('focusout', { bubbles: true }));
-      await settle(80);
+      await settle();
     });
     const after = fs.readFileSync(file, 'utf8');
     check('the file has the new value', after.includes('--brand-500: #00ff00;'), after.slice(0, 300));
@@ -748,17 +749,17 @@ const STYLESHEET = `/* =========================================================
     // for the move once the press has re-rendered.
     await act(async () => {
       grip.dispatchEvent(new dom.window.MouseEvent('pointerdown', { bubbles: true, button: 0, clientY: 148 }));
-      await settle(10);
+      await settle();
     });
     await act(async () => {
       // Past the slop threshold first, so it counts as a drag and not a click.
       dom.window.dispatchEvent(new dom.window.MouseEvent('pointermove', { bubbles: true, clientY: 130 }));
       dom.window.dispatchEvent(new dom.window.MouseEvent('pointermove', { bubbles: true, clientY: 104 }));
-      await settle(10);
+      await settle();
     });
     await act(async () => {
       dom.window.dispatchEvent(new dom.window.MouseEvent('pointerup', { bubbles: true, clientY: 104 }));
-      await settle(90);
+      await settle();
     });
     const order = fs
       .readFileSync(file, 'utf8')
@@ -822,7 +823,7 @@ const STYLESHEET = `/* =========================================================
 
     await act(async () => {
       addRow.querySelector('.vars-add-btn').click();
-      await settle(30);
+      await settle();
     });
     const input = swatchTable.querySelector('.vars-add-field input');
     check('clicking it asks for a name', !!input);
@@ -832,7 +833,7 @@ const STYLESHEET = `/* =========================================================
       setter.call(input, 'mid-500');
       input.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
       input.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-      await settle(80);
+      await settle();
     });
 
     const written = fs.readFileSync(file, 'utf8');
@@ -867,7 +868,7 @@ const STYLESHEET = `/* =========================================================
   );
   check('a shared prefix becomes a section', texts('.vars-section').includes('selection'), texts('.vars-section').join());
   // The chip is the style panel's control, rendered inside the field.
-  await settle(400);
+  await settle();
   check(
     'a reference becomes a purple chip inside the field',
     all('.embed-editor_varconnect-token').length > 0,
@@ -887,7 +888,7 @@ const STYLESHEET = `/* =========================================================
     const setter = Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value').set;
     setter.call(search, 'selection');
     search.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
-    await settle(30);
+    await settle();
   });
   check('search narrows to matching rows', rowNames().join('|') === 'background|text', rowNames().join('|'));
 
@@ -903,7 +904,7 @@ const STYLESHEET = `/* =========================================================
     const setter = Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value').set;
     setter.call(search, '');
     search.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
-    await settle(30);
+    await settle();
   });
   await show(0);
   const clickName = async (label) => {
@@ -913,7 +914,7 @@ const STYLESHEET = `/* =========================================================
     }
     await act(async () => {
       button.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-      await settle(20);
+      await settle();
     });
     return find('.vars-name .vars-rename-input');
   };
@@ -929,7 +930,7 @@ const STYLESHEET = `/* =========================================================
       setter.call(input, text);
       input.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
       input.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
-      await settle(60);
+      await settle();
     });
   };
 
@@ -981,7 +982,7 @@ const STYLESHEET = `/* =========================================================
       }
       await act(async () => {
         dots.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-        await settle(20);
+        await settle();
       });
       return [...dom.window.document.querySelectorAll('.more-menu-item')];
     };
@@ -994,7 +995,7 @@ const STYLESHEET = `/* =========================================================
       }
       await act(async () => {
         items[at].dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-        await settle(80);
+        await settle();
       });
       return true;
     };
@@ -1019,7 +1020,7 @@ const STYLESHEET = `/* =========================================================
             cancelable: true,
           }),
         );
-        await settle(20);
+        await settle();
       });
     }
 
@@ -1069,7 +1070,7 @@ const STYLESHEET = `/* =========================================================
       }
       await act(async () => {
         dots.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-        await settle(20);
+        await settle();
       });
       return [...dom.window.document.querySelectorAll('.more-menu-item')];
     };
@@ -1081,7 +1082,7 @@ const STYLESHEET = `/* =========================================================
     if (items?.length >= 3) {
       await act(async () => {
         items[2].dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-        await settle(80);
+        await settle();
       });
     }
     check('deleting a group is recorded', commands.length === before + 1, `${commands.length - before} commands`);
@@ -1090,19 +1091,19 @@ const STYLESHEET = `/* =========================================================
 
     await act(async () => {
       await commands[commands.length - 1].undo();
-      await settle(60);
+      await settle();
     });
     check('undo brings the group back', fs.readFileSync(file, 'utf8') === was, fs.readFileSync(file, 'utf8').slice(0, 300));
     check('and the sheet shows it again', texts('.vars-section').includes('Curves'), texts('.vars-section').join('|'));
 
     await act(async () => {
       await commands[commands.length - 1].redo();
-      await settle(60);
+      await settle();
     });
     check('redo takes it away again', !fs.readFileSync(file, 'utf8').includes('/* Curves */'), fs.readFileSync(file, 'utf8').slice(0, 200));
     await act(async () => {
       await commands[commands.length - 1].undo();
-      await settle(60);
+      await settle();
     });
     check('and undo puts it back once more', fs.readFileSync(file, 'utf8') === was);
 
@@ -1122,25 +1123,25 @@ const STYLESHEET = `/* =========================================================
         await act(async () => {
           rich.textContent = 'ease-in';
           rich.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
-          await settle(20);
+          await settle();
           rich.dispatchEvent(new dom.window.FocusEvent('focusout', { bubbles: true }));
-          await settle(80);
+          await settle();
         });
         check('the value is written', fs.readFileSync(file, 'utf8').includes('ease-in'), fs.readFileSync(file, 'utf8').slice(0, 200));
         check('and editing a value is recorded', commands.length > valueBefore, `${commands.length - valueBefore} commands`);
         await act(async () => {
           await commands[commands.length - 1].undo();
-          await settle(60);
+          await settle();
         });
         check('undo puts the old value back', fs.readFileSync(file, 'utf8') === wasFile, fs.readFileSync(file, 'utf8').slice(0, 200));
         await act(async () => {
           await commands[commands.length - 1].redo();
-          await settle(60);
+          await settle();
         });
         check('and redo writes it again', fs.readFileSync(file, 'utf8').includes('ease-in'));
         await act(async () => {
           await commands[commands.length - 1].undo();
-          await settle(60);
+          await settle();
         });
       }
     }
@@ -1154,7 +1155,7 @@ const STYLESHEET = `/* =========================================================
       if (adder) {
         await act(async () => {
           adder.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-          await settle(20);
+          await settle();
         });
         await typeInto(find('.vars-add-field input'), 'extra');
         check('adding a variable is recorded', commands.length > addBefore, `${commands.length - addBefore} commands`);
@@ -1162,17 +1163,17 @@ const STYLESHEET = `/* =========================================================
         check('the recorded variable starts unset', /--[\w-]*extra: unset;/.test(added), added.slice(0, 300));
         await act(async () => {
           await commands[commands.length - 1].undo();
-          await settle(60);
+          await settle();
         });
         check('and undo takes it out again', fs.readFileSync(file, 'utf8') === wasFile, fs.readFileSync(file, 'utf8').slice(0, 300));
         await act(async () => {
           await commands[commands.length - 1].redo();
-          await settle(60);
+          await settle();
         });
         check('redo restores the variable with its unset value', fs.readFileSync(file, 'utf8') === added);
         await act(async () => {
           await commands[commands.length - 1].undo();
-          await settle(60);
+          await settle();
         });
       } else {
         check('there is a way to add a variable', false, 'no add row on the sheet');
@@ -1188,7 +1189,7 @@ const STYLESHEET = `/* =========================================================
     check('the file has the new name', fs.readFileSync(file, 'utf8').includes('--h1-gap'), fs.readFileSync(file, 'utf8').slice(0, 400));
     await act(async () => {
       await commands[commands.length - 1].undo();
-      await settle(60);
+      await settle();
     });
     const undone = fs.readFileSync(file, 'utf8');
     check('undoing a rename puts the old name back', undone.includes('--h1-margin-top') && !undone.includes('--h1-gap'), undone.slice(0, 400));
@@ -1203,7 +1204,7 @@ const STYLESHEET = `/* =========================================================
     if (heading) {
       await act(async () => {
         heading.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-        await settle(20);
+        await settle();
       });
       const field = find('.vars-section .vars-rename-input');
       check('it opens with the heading in it', field?.value === 'Swatches', field?.value);
@@ -1223,7 +1224,7 @@ const STYLESHEET = `/* =========================================================
     if (heading) {
       await act(async () => {
         heading.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-        await settle(20);
+        await settle();
       });
       const field = find('.vars-section .vars-rename-input');
       check('the heading opens a field too', !!field, container.innerHTML.slice(0, 120));
@@ -1277,16 +1278,16 @@ const STYLESHEET = `/* =========================================================
 
     await act(async () => {
       swatches.dispatchEvent(new dom.window.MouseEvent('pointerdown', { bubbles: true, button: 0, clientY: 106 }));
-      await settle(10);
+      await settle();
     });
     await act(async () => {
       dom.window.dispatchEvent(new dom.window.MouseEvent('pointermove', { bubbles: true, clientY: 150 }));
       dom.window.dispatchEvent(new dom.window.MouseEvent('pointermove', { bubbles: true, clientY: 260 }));
-      await settle(10);
+      await settle();
     });
     await act(async () => {
       dom.window.dispatchEvent(new dom.window.MouseEvent('pointerup', { bubbles: true, clientY: 260 }));
-      await settle(90);
+      await settle();
     });
 
     const written = fs.readFileSync(file, 'utf8');

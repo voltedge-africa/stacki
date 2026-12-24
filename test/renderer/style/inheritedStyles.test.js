@@ -105,7 +105,7 @@ test('computed inheritance fills style controls without authoring CSS', async ()
         ),
       ),
     );
-    await React.act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
+    await React.act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
   };
   const input = (label) => document.querySelector(`input[aria-label="${label}"]`);
   const wrapper = (label) => input(label).closest('.embed-editor_varconnect');
@@ -268,7 +268,7 @@ test('computed inheritance fills style controls without authoring CSS', async ()
     assert.ok(document.querySelector('.embed-editor_varconnect-hint') === null);
     assert.equal(input('Font family').placeholder, 'Unlisted Font, serif');
     assert.equal(input('Font weight').placeholder, '650');
-    await React.act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
+    await React.act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
     assert.equal(control('Right').getAttribute('aria-checked'), 'true', 'RTL start aligns right');
   } finally {
     await React.act(async () => root.unmount());

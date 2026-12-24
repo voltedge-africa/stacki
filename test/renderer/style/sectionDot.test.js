@@ -23,6 +23,7 @@
 const fs = require('fs');
 const path = require('path');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
+const { waitForSteady } = require('../../helpers/waitFor.js');
 
 const failures = [];
 let checked = 0;
@@ -116,7 +117,9 @@ const check = (what, condition, detail) => {
   const panel = document.createElement('div');
   document.body.appendChild(panel);
   const root = createRoot(panel);
-  const wait = (ms) => new Promise((resolve) => dom.window.setTimeout(resolve, ms));
+  // The panel drew its sections and stopped changing: two quiet snapshots in a row are not
+  // enough on a loaded machine, so the helper holds it for its steady span.
+  const quiet = (until = () => true) => waitForSteady({ what: 'the panel to go quiet', read: () => panel.innerHTML, until });
 
   const select = async (id) => {
     setHost({
@@ -129,19 +132,7 @@ const check = (what, condition, detail) => {
       pathOf: () => '0.1',
     });
     root.render(React.createElement(EmbedEditor));
-    // Poll for the panel to go quiet: a fixed sleep here was load-sensitive —
-    // 400ms passed when written and fails on the same machine a session later.
-    // Quiescence (two identical snapshots with the dot rendered) is the
-    // condition the checks actually need, for the orange case as much as blue.
-    let previous = '';
-    for (let tries = 0; tries < 100; tries++) {
-      await wait(50);
-      const html = panel.innerHTML;
-      if (html === previous && html.includes('section-dot')) {
-        return;
-      }
-      previous = html;
-    }
+    await quiet((html) => html.includes('section-dot'));
   };
 
   // The section by its title, and whether its header carries the dot.
@@ -158,7 +149,7 @@ const check = (what, condition, detail) => {
   const clickSection = async ({ label, shiftKey = false }) => {
     const button = sectionNamed(label)?.querySelector('.embed-editor_section-toggle');
     button?.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, shiftKey }));
-    await wait(120);
+    await quiet();
   };
 
   const dotOf = (label) => {
@@ -202,11 +193,11 @@ const check = (what, condition, detail) => {
   // the dot stands down.
   const toggle = sectionNamed('Flex/Grid Child').querySelector('.embed-editor_section-toggle');
   toggle.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-  await wait(120);
+  await quiet();
   check('and the section really opens', !collapsed('Flex/Grid Child'));
   check('opening it puts the dot away', dotOf('Flex/Grid Child') === 'none', dotOf('Flex/Grid Child'));
   toggle.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-  await wait(120);
+  await quiet();
   check('closing it brings the dot back', dotOf('Flex/Grid Child') === 'blue', dotOf('Flex/Grid Child'));
 
   // It sits at the right edge, beside the chevron — not next to the label.
@@ -225,11 +216,11 @@ const check = (what, condition, detail) => {
   // …and it really is reaching the element, or the case above proves nothing.
   const openIt = sectionNamed('Flex/Grid Child').querySelector('.embed-editor_section-toggle');
   openIt.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-  await wait(150);
+  await quiet();
   const body = sectionNamed('Flex/Grid Child')?.textContent ?? '';
   check('because the section is not empty for it', body.length > 'Flex/Grid Child'.length, body.slice(0, 120));
   openIt.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-  await wait(120);
+  await quiet();
 
   // A section nothing reaches at all carries no dot — otherwise every header has
   // one and the dot stops meaning anything.

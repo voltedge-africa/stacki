@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
-import { setTimeout as delay } from 'node:timers/promises';
+import { waitFor } from '../../helpers/waitFor.js';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 import { git, setToolPathHome } from '#dist/electron/lib/nodeTools.js';
@@ -50,11 +50,13 @@ test('failed build leaves Git untouched and duplicate starts share the job', asy
   assert.equal(started.kind, 'running');
   assert.deepEqual(publisher.start(root, 'all'), started);
   assert.throws(() => publisher.start('/other-project', 'all'), /Another project/);
-  let state = publisher.state(root);
-  for (let attempt = 0; attempt < 500 && state.kind === 'running'; attempt++) {
-    await delay(20);
-    state = publisher.state(root);
-  }
+  const state = await waitFor({
+    what: 'the publish finished',
+    read: () => publisher.state(root),
+    until: (seen) => seen.kind !== 'running',
+    pollCountMax: 500,
+    pollIntervalMs: 20,
+  });
   assert.equal(state.kind, 'failed');
   if (state.kind === 'failed') {
     assert.match(state.message, /npm failed/);

@@ -13,13 +13,15 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { repoPath } = require('../helpers/sources.js');
-const { waitFor: waitForState } = require('../helpers/waitFor.js');
+const { waitFor: waitForState, waitForSteady } = require('../helpers/waitFor.js');
 const { _electron: electron } = require(repoPath('studio/node_modules/playwright'));
 
 const SHOTS = path.resolve(process.argv[2] ?? path.join(os.tmpdir(), 'stacki-canvas-scroll-shots'));
 const SITE = repoPath('studio/test/fixtures/site');
 const WAIT_MS = 60_000;
 const POLLS_MAX = 600;
+// Equal reads of the scroll position that count as held.
+const HELD_POLL_COUNT = 16;
 
 function writeFixture(root) {
   const project = path.join(root, 'site');
@@ -60,7 +62,8 @@ async function menuItem(canvas, window, name) {
   const row = window.getByRole('menuitem', { name });
   for (let attempt = 0; attempt < 5; attempt++) {
     await button.click();
-    await window.waitForTimeout(400);
+    // The right click goes where the button rests, once the selection has finished moving the page.
+    await waitForSteady({ what: 'the button at rest', read: () => button.boundingBox(), until: (box) => box !== null });
     await button.click({ button: 'right' });
     if (
       await row.waitFor({ timeout: 3_000 }).then(
@@ -124,15 +127,14 @@ function electronEnvironment(bin) {
       const frame = pageFrame();
       assert.ok(frame, 'the page frame is there');
       await frame.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
-      // The frame keeps its scroll on the next animation frame; give it a few.
-      await window.waitForTimeout(300);
+      // The frame keeps its scroll on the next animation frame.
+      await frame.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
       return frame.evaluate(() => Math.round(window.scrollY));
     };
     const backAt = async (what, expected) => {
       await waitForState({ what, read: scrollY, until: (y) => Math.abs(y - expected) <= 1, pollCountMax: POLLS_MAX });
-      // Held, not passed through: nothing (a selection reveal, a late image) moves it afterwards.
-      await window.waitForTimeout(800);
-      const settled = await scrollY();
+      // Held, not passed through: nothing (a selection reveal, a late image) moves it while the helper watches.
+      const settled = await waitForSteady({ what: `${what}: the scroll holds`, read: scrollY, until: () => true, steadyPollCount: HELD_POLL_COUNT });
       assert.ok(Math.abs(settled - expected) <= 1, `${what}: ${settled} stays ${expected}`);
       return settled;
     };

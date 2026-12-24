@@ -75,7 +75,7 @@ esbuild.buildSync({
 });
 const apps = require(outfile);
 
-const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 const client = {
   id: 'client',
   name: 'Client',

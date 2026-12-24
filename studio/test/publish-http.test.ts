@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { Publisher, type PublishState } from '../src/features/publishing/publish';
 import { publishRoute } from '../src/features/publishing/publishRoutes';
 import { parsePublishState } from '../src/features/publishing/publishClient';
+import { waitFor } from '../../test/helpers/waitFor.js';
 
 test('publish HTTP returns a job before the commit finishes and duplicate starts share it', async () => {
   const root = await publishFixture();
@@ -62,11 +63,11 @@ test('publish HTTP returns a job before the commit finishes and duplicate starts
       assert.equal(current.id, first.id);
     }
     release();
-    let state: PublishState = first;
-    for (let attempt = 0; attempt < 100 && state.kind === 'building'; attempt++) {
-      await new Promise((resolve) => setTimeout(resolve, 10));
-      state = parsePublishState(await (await fetch(url)).json());
-    }
+    const state = await waitFor<PublishState>({
+      what: 'the publish to leave the building state',
+      read: async () => parsePublishState(await (await fetch(url)).json()),
+      until: (current) => current.kind !== 'building',
+    });
     assert.equal(state.kind, 'committed');
     assert.equal(state.deployment, 'live');
     assert.equal(state.id, first.id);

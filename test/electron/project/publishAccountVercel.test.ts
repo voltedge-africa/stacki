@@ -11,6 +11,7 @@ import path from 'node:path';
 import { PublishingAccount, vercelInstallArguments, vercelSignInURL } from '#dist/electron/project/publishAccount.js';
 import { setToolPathHome } from '#dist/electron/lib/nodeTools.js';
 import { parseSignInURL } from '#dist/shared/ipc/publishAccount.js';
+import { waitFor } from '../../helpers/waitFor.js';
 
 const id = '00000000-0000-4000-8000-000000000000';
 const request = { id, provider: 'vercel' as const };
@@ -42,13 +43,7 @@ function fakeCLI(context: TestContext, options: { readonly installed: boolean; r
 }
 
 async function until(kind: string, read: () => string): Promise<void> {
-  for (let tries = 0; tries < 200; tries++) {
-    if (read() === kind) {
-      return;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 10));
-  }
-  assert.fail(`never reached ${kind}`);
+  await waitFor({ what: kind, read, until: (seen) => seen === kind, pollIntervalMs: 10 });
 }
 
 test('a missing Vercel CLI installs, then sign-in offers the device page', async (context) => {

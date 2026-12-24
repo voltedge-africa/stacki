@@ -21,6 +21,7 @@
 const fs = require('fs');
 const path = require('path');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
+const { waitFor, waitForSteady } = require('../../helpers/waitFor.js');
 
 const failures = [];
 let checked = 0;
@@ -30,7 +31,6 @@ const check = (what, condition, detail) => {
     failures.push(`  ${what}${detail ? `\n    ${detail}` : ''}`);
   }
 };
-const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 // The picker measures its square; jsdom lays nothing out, so it is given one.
 const SIZE = 240;
@@ -155,10 +155,19 @@ const SHEETS = [
     document.body.appendChild(host);
     const root = createRoot(host);
     root.render(React.createElement(EmbedEditor));
-    await wait(800);
-    host.querySelector('.embed-editor_context-select .u-select-button')?.click();
-    await wait(120);
-    const rows = [...document.querySelectorAll('.u-select-option')];
+    const panelSteady = (what) => waitForSteady({ what, read: () => host.innerHTML, until: (html) => html.includes('button') });
+    await panelSteady('the panel to show the selected .button');
+    const trigger = await waitFor({
+      what: 'the context dropdown',
+      read: () => host.querySelector('.embed-editor_context-select .u-select-button'),
+      until: (button) => button !== null,
+    });
+    trigger.click();
+    const rows = await waitFor({
+      what: 'the context menu to open',
+      read: () => [...document.querySelectorAll('.u-select-option')],
+      until: (options) => options.length > 0,
+    });
     // Listed after a section label naming its wrapper (embed/contextGroups.ts).
     const headingOf = (row) => {
       for (let node = row.previousElementSibling; node !== null; node = node.previousElementSibling) {
@@ -170,17 +179,24 @@ const SHEETS = [
     };
     const nested = rows.find((row) => headingOf(row)?.querySelector('.u-select-heading-label')?.textContent === '.button');
     nested?.click();
-    await wait(300);
+    await panelSteady('the panel to show the picked query');
     const swatch = [...host.querySelectorAll('.u-color-swatch')].find((button) => button.getAttribute('aria-label') === 'all border color');
     swatch?.click();
-    await wait(60);
-    pointer('pointerdown', 0.8, 0.2, document.querySelector('.u-color-sb'));
-    await wait(60);
+    const square = await waitFor({ what: 'the color picker', read: () => document.querySelector('.u-color-sb'), until: (element) => element !== null });
+    pointer('pointerdown', 0.8, 0.2, square);
+    await waitFor({ what: 'the press to write live', read: () => writes.length, until: (count) => count > 0 });
+    const pressCount = writes.length;
     pointer('pointermove', 0.6, 0.3);
-    await wait(60);
+    await waitFor({ what: 'the drag to write live', read: () => writes.length, until: (count) => count > pressCount });
     const liveCount = writes.length;
     pointer('pointerup', 0.6, 0.3);
-    await wait(500);
+    // In the open component the release is a write of its own; on disk a release that repeats
+    // the last live value writes nothing more.
+    await waitForSteady({
+      what: 'the release to be written',
+      read: () => ({ count: writes.length, live: writes.at(-1)?.live }),
+      until: (last) => (open === 'component' ? last.live === false : last.count >= liveCount),
+    });
     root.unmount();
     host.remove();
     return { offered: nested !== undefined, writes, liveCount, rows: rows.map((row) => (row.textContent || '').trim()) };

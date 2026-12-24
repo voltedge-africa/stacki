@@ -2,6 +2,7 @@
 // Method: edit disposable Astro projects with native pointer/keyboard actions and check
 // source bytes, shared declarations, split wrappers, refusal and explicit span deletion.
 import assert from 'node:assert/strict';
+import { waitFor } from '../../test/helpers/waitFor.js';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, type Page, type FrameLocator } from 'playwright';
@@ -164,14 +165,7 @@ async function openText(frame: FrameLocator, selector: string) {
 }
 
 async function savedText(file: string, expected: string) {
-  for (let attempt = 0; attempt < 100; attempt++) {
-    const source = await readFile(file, 'utf8');
-    if (source.includes(expected)) {
-      return source;
-    }
-    await new Promise<void>((resolve) => setTimeout(resolve, 50));
-  }
-  throw new Error(`Saved source did not include ${expected}`);
+  return waitFor({ what: `the saved source to include ${expected}`, read: () => readFile(file, 'utf8'), until: (text) => text.includes(expected) });
 }
 
 async function checkFocusAndDismiss(page: Page, frame: FrameLocator, sourceFile: string) {

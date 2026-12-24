@@ -17,6 +17,7 @@ import { ChangeLedger } from '#dist/electron/handlers/ai/changeLedger.js';
 import { ChatStore } from '#dist/electron/handlers/ai/chatStore.js';
 import { toTurnId, type ChatEvent } from '#dist/shared/properties/ai/chatModel.js';
 import { parseAiEventsPush } from '#dist/shared/ipc/aiChat.js';
+import { waitFor } from '../../../helpers/waitFor.js';
 
 const FAKE_ADAPTER = path.resolve('test/fixtures/ai/fakeAdapter.mts');
 const FIRST_TREE = 'a'.repeat(40);
@@ -101,13 +102,7 @@ function ofKind<K extends ChatEvent['kind']>(events: readonly ChatEvent[], kind:
 }
 
 async function until(label: string, condition: () => boolean): Promise<void> {
-  for (let attempt = 0; attempt < 200; attempt++) {
-    if (condition()) {
-      return;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 25));
-  }
-  assert.fail(`timed out waiting for ${label}`);
+  await waitFor({ what: label, read: condition, until: (holds) => holds, pollIntervalMs: 25 });
 }
 
 /** Runs one editing turn, calling `atPermission` while the adapter waits to be allowed its edit. */

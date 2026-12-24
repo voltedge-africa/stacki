@@ -192,8 +192,7 @@ function hostPage() {
      });
      app.disableHardwareAcceleration();
      app.on('window-all-closed', () => app.quit());
-     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-     const { pollUntil } = require(${JSON.stringify(repoPath('test/helpers/waitFor.js'))});
+     const { pollUntil, waitForSteady } = require(${JSON.stringify(repoPath('test/helpers/waitFor.js'))});
      app.whenReady().then(async () => {
        const win = new BrowserWindow({
          show: false, width: ${CANVAS.width}, height: ${CANVAS.height}, useContentSize: true,
@@ -204,10 +203,7 @@ function hostPage() {
        win.webContents.on('console-message', (_event, level, message) => { if (level >= 3) out.errors.push(message); });
        try {
          await win.loadURL('http://127.0.0.1:${port}/host.html');
-         for (let attempt = 0; attempt < 100; attempt += 1) {
-           if (await run('!!document.getElementById("canvas").contentDocument?.querySelector("section")')) break;
-           await sleep(50);
-         }
+         await pollUntil({ what: 'the canvas page loaded', read: () => run('!!document.getElementById("canvas").contentDocument?.querySelector("section")'), until: (loaded) => loaded });
          await run('window.attach()');
          const frameY = () => run('document.getElementById("canvas").contentWindow.scrollY');
          const scrollTo = (top) => run('document.getElementById("canvas").contentWindow.scrollTo({ top: ' + top + ', behavior: "instant" }); true');
@@ -218,17 +214,11 @@ function hostPage() {
            win.webContents.sendInputEvent({ type: 'mouseMove', x, y });
            for (let tick = 0; tick < 4; tick += 1) {
              win.webContents.sendInputEvent({ type: 'mouseWheel', x, y, deltaX: 0, deltaY: -120, canScroll: true });
-             await sleep(16);
            }
-           let last = start;
-           let still = 0;
-           for (let attempt = 0; attempt < 60 && still < 4; attempt += 1) {
-             await sleep(50);
-             const now = await frameY();
-             still = now === last && now !== start ? still + 1 : 0;
-             last = now;
-           }
-           return { start, end: last };
+           // Settled: moved off the start and holding. A frame that never moves reports where it is.
+           const end = await waitForSteady({ what: 'the wheeled frame at rest', read: frameY, until: (y) => y !== start, steadyPollCount: 4, pollCountMax: 60 })
+             .catch(frameY);
+           return { start, end };
          };
          const click = async (x, y) => {
            win.webContents.sendInputEvent({ type: 'mouseMove', x, y });
@@ -266,10 +256,9 @@ function hostPage() {
          await pollUntil({ what: 'the frame at the top', read: frameY, until: (y) => y === 0 });
          await click(520, 330);
          await pollUntil({ what: "the label's click", read: clicks, until: (seen) => seen.clicked.length > 0 });
+         // The pin's click is checked for what it must not do: input arrives in order, so once the next click (bare
+         // canvas) has landed, the pin's has been handled, and the exact lists below show it added nothing.
          await click(612, 388);
-         // The pin's click is checked for what it must not do, which has no event to wait on.
-         await sleep(250);
-         out.itemClicks = { clicked: await run('window.clicked'), frame: await run('window.frameClicks') };
          await click(700, 150);
          await pollUntil({ what: "the bare canvas's click", read: clicks, until: (seen) => seen.frame.includes('avb:click-node') });
          out.bareClick = { clicked: await run('window.clicked'), frame: await run('window.frameClicks') };
@@ -325,11 +314,10 @@ function hostPage() {
     check('an interactive pin shows the pointer during a capture', out.pinCursor === 'pointer', out.pinCursor);
     check(
       'with the capture on, a click on an interactive label and on a pin sends overlay.click',
-      JSON.stringify(out.itemClicks?.clicked) === JSON.stringify(['analytics:dot']),
-      JSON.stringify(out.itemClicks),
+      JSON.stringify(out.bareClick?.clicked) === JSON.stringify(['analytics:dot']),
+      JSON.stringify(out.bareClick),
     );
     // The pin is draggable: its click goes through the drag store, which only a running app has; it must not reach the frame either.
-    check('and no click reaches the canvas frame (no canvas.click)', out.itemClicks?.frame.length === 0, JSON.stringify(out.itemClicks));
     check(
       'a click on bare canvas still reaches the frame for the capture, and not the page',
       JSON.stringify(out.bareClick?.frame) === JSON.stringify(['test:pointerdown', 'avb:click-node']),

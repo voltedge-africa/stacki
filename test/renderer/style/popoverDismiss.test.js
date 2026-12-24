@@ -17,6 +17,28 @@
 const fs = require('fs');
 const path = require('path');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
+const { waitFor } = require('../../helpers/waitFor.js');
+
+// A dismissal arms its click swallow on a one-shot window timer. Tracking
+// them lets a test wait until none is pending instead of guessing how long they take.
+function trackTimers(win) {
+  const pending = new Set();
+  const set = win.setTimeout.bind(win);
+  const clear = win.clearTimeout.bind(win);
+  win.setTimeout = (callback, ms, ...args) => {
+    const id = set(() => {
+      pending.delete(id);
+      callback(...args);
+    }, ms);
+    pending.add(id);
+    return id;
+  };
+  win.clearTimeout = (id) => {
+    pending.delete(id);
+    clear(id);
+  };
+  return pending;
+}
 
 const failures = [];
 let checked = 0;
@@ -26,7 +48,8 @@ const check = (what, condition, detail) => {
     failures.push(`  ${what}${detail ? `\n    ${detail}` : ''}`);
   }
 };
-const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
+// One task boundary: queued effects and updates land.
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 (async () => {
   const esbuild = require('esbuild');
@@ -53,6 +76,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
   const { JSDOM } = require('jsdom');
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { pretendToBeVisual: true });
   require('../../helpers/popupDom').installPopupDOM(dom.window);
+  const pendingTimers = trackTimers(dom.window);
   global.window = dom.window;
   global.document = dom.window.document;
   global.navigator = dom.window.navigator;
@@ -120,16 +144,16 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
     act(async () => {
       showing = true;
       paint();
-      await settle(10);
+      await settle();
     });
 
   // A press somewhere, and the click it becomes.
   const pressAndClick = async (element) => {
     await act(async () => {
       element.dispatchEvent(new dom.window.MouseEvent('mousedown', { bubbles: true }));
-      await settle(0);
+      await settle();
       element.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, cancelable: true }));
-      await settle(0);
+      await settle();
     });
   };
 
@@ -164,7 +188,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
   const inside = dom.window.document.querySelector('#inside');
   await act(async () => {
     inside.dispatchEvent(new dom.window.MouseEvent('mousedown', { bubbles: true }));
-    await settle(0);
+    await settle();
   });
   check('a press inside the editor leaves it open', closes === 0, `${closes} closes`);
 
@@ -179,7 +203,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
   const unregisterPicker = registerPopupLayer(picker, inside);
   await act(async () => {
     pickerList.dispatchEvent(new dom.window.Event('scroll'));
-    await settle(0);
+    await settle();
   });
   check('scrolling an owned popup leaves the editor open', closes === 0, `${closes} closes`);
   unregisterPicker();
@@ -189,7 +213,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
   // lands, another panel scrolling) is no reason to close: nothing it sits on moved.
   await act(async () => {
     events.dispatchEvent(new dom.window.Event('scroll'));
-    await settle(0);
+    await settle();
   });
   check('a scroll that moves nothing leaves the editor open', closes === 0, `${closes} closes`);
 
@@ -198,7 +222,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
   row.getBoundingClientRect = () => ({ ...rowBox, top: rowBox.top - 40, bottom: rowBox.bottom - 40, y: rowBox.y - 40 });
   await act(async () => {
     events.dispatchEvent(new dom.window.Event('scroll'));
-    await settle(0);
+    await settle();
   });
   check('scrolling outside still closes the editor', closes === 1, `${closes} closes`);
   delete row.getBoundingClientRect;
@@ -210,12 +234,20 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
   await open();
   await act(async () => {
     events.dispatchEvent(new dom.window.MouseEvent('mousedown', { bubbles: true }));
-    await settle(450);
+  });
+  // The swallow disarms itself on a timer: wait for it to have run.
+  await waitFor({
+    what: 'the window timers to run',
+    read: async () => {
+      await act(settle);
+      return pendingTimers.size;
+    },
+    until: (count) => count === 0,
   });
   pressed.length = 0;
   await act(async () => {
     events.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, cancelable: true }));
-    await settle(0);
+    await settle();
   });
   check('a press with no click does not swallow a later one', pressed.join(',') === 'events', `pressed: ${pressed.join(', ')}`);
 

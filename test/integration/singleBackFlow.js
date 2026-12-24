@@ -15,7 +15,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { repoPath } = require('../helpers/sources.js');
-const { waitFor: waitForState } = require('../helpers/waitFor.js');
+const { waitFor: waitForState, waitForSteady } = require('../helpers/waitFor.js');
 const { _electron: electron } = require(repoPath('studio/node_modules/playwright'));
 
 const SHOTS = path.resolve(process.argv[2] ?? path.join(os.tmpdir(), 'stacki-single-back-shots'));
@@ -59,7 +59,8 @@ async function menuItem(canvas, window, name) {
   const row = window.getByRole('menuitem', { name });
   for (let attempt = 0; attempt < 5; attempt++) {
     await button.click();
-    await window.waitForTimeout(400);
+    // The right click goes where the button rests, once the selection has finished moving the page.
+    await waitForSteady({ what: 'the button at rest', read: () => button.boundingBox(), until: (box) => box !== null });
     await button.click({ button: 'right' });
     if (
       await row.waitFor({ timeout: 3_000 }).then(

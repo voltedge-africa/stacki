@@ -88,11 +88,11 @@ async function mount() {
         hasClipboard: false,
       }),
     );
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await new Promise((resolve) => setTimeout(resolve, 0));
   });
   await act(async () => {
     container.querySelector('.panel-header button').click();
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await new Promise((resolve) => setTimeout(resolve, 0));
   });
   const transfer = { effectAllowed: '', dropEffect: '', types: ['avb/node'], setData() {}, getData: () => '' };
   const fire = async (target, type) => {

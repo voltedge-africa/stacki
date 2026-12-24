@@ -5,7 +5,7 @@ import { test, vi, type TestContext } from 'vite-plus/test';
 import { mkdtemp, mkdir, writeFile, rm, truncate, readdir } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
-import { setTimeout as delay } from 'node:timers/promises';
+import { waitFor } from '../../helpers/waitFor.js';
 import { git, setToolPathHome } from '#dist/electron/lib/nodeTools.js';
 import { DesktopPublisher } from '#dist/electron/project/publisher.js';
 import { createPublishSource, createPublishSnapshot } from '#dist/electron/project/publishSnapshot.js';
@@ -48,14 +48,13 @@ async function fixture(context: TestContext) {
 }
 
 async function waitForPublish(publisher: DesktopPublisher, root: string) {
-  for (let attempt = 0; attempt < 3000; attempt++) {
-    const state = publisher.state(root);
-    if (state.kind !== 'running') {
-      return state;
-    }
-    await delay(20);
-  }
-  assert.fail('Publishing did not finish in 60 seconds');
+  return waitFor({
+    what: 'the publish finished',
+    read: () => publisher.state(root),
+    until: (state) => state.kind !== 'running',
+    pollCountMax: 3000,
+    pollIntervalMs: 20,
+  });
 }
 
 for (const target of ['github', 'all'] as const) {

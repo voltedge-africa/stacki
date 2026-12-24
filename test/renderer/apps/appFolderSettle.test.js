@@ -13,7 +13,7 @@
 // (so they share the runtime and the dock slot) over a stubbed `window.avb` whose
 // folder the test rewrites and whose change notices the test sends; the frame's
 // reloads are counted from its `src` writes, and the DOM is read after each settle.
-import { test } from 'vite-plus/test';
+import { beforeEach, test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -210,7 +210,9 @@ function Harness() {
 }
 
 const settleMs = apps.APP_FOLDER_LIMITS.settleMs;
-const wait = (ms) => act(() => new Promise((resolve) => setTimeout(resolve, ms)));
+// The settle window is a timer, so the clock is the test's: wait advances it exactly.
+beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }));
+const wait = (ms) => act(() => vi.advanceTimersByTimeAsync(ms));
 const notice = () => act(() => host.listener({ folders: [APP_ID] }));
 const appWindow = () => document.querySelector('.apps-window');
 const banner = () => appWindow()?.querySelector('.apps-folder-error') ?? undefined;

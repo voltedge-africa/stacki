@@ -172,7 +172,7 @@ const LATER_PART_COUNT = 40;
     element.dispatchEvent(new dom.window.MouseEvent('mouseup', { bubbles: true }));
     element.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
   };
-  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
+  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
   const key = async (target, keyName) => {
     await act(async () => {
       target.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: keyName, bubbles: true, cancelable: true }));

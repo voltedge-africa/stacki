@@ -184,7 +184,7 @@ const supports = (property, value) => {
   same('the applied variable stays listed', kept, ['brand', 'pct']);
 
   // Through the field: the slot comes from the chip pressed.
-  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 30)));
+  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
   const host = document.createElement('div');
   document.body.appendChild(host);
   const root = createRoot(host);

@@ -6,7 +6,7 @@
 // Method: mount useCanvasInteraction in a small harness with a real <iframe>,
 // deliver the frame's messages as the preview clients send them, fire its load
 // event, and read what the hook did: the overlays cleared and the frame's src.
-import { test } from 'vite-plus/test';
+import { test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -34,6 +34,8 @@ const PAGE_URL = 'http://localhost:4321/demo/site/about/#avb-design';
 const ORIGIN = 'http://localhost:4321';
 
 async function mount(options) {
+  // The return to the open page waits on a timer of the app's own; the test advances it instead of sleeping.
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://studio.localhost/', pretendToBeVisual: true });
   for (const key of ['window', 'document', 'navigator', 'HTMLElement', 'Element', 'Node']) {
     global[key] = key === 'window' ? dom.window : dom.window[key];
@@ -77,10 +79,14 @@ async function mount(options) {
         listener();
       }
     });
-  const wait = (waitMs) => React.act(() => new Promise((resolve) => setTimeout(resolve, waitMs)));
+  const wait = (waitMs) =>
+    React.act(async () => {
+      await vi.advanceTimersByTimeAsync(waitMs);
+    });
   const close = async () => {
     await React.act(async () => root.unmount());
     dom.window.close();
+    vi.useRealTimers();
   };
   return { frame, cleared, send, load, wait, close, returnWaitMs: CANVAS_RETURN_WAIT_MS };
 }

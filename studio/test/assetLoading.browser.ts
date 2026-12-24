@@ -6,6 +6,7 @@ import { copyFile, mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { startStyleFixture } from './stylePanelFixture';
+import { waitFor } from '../../test/helpers/waitFor.js';
 
 const fixture = await startStyleFixture();
 const browser = await chromium.launch({
@@ -67,9 +68,7 @@ async function checkFonts(page: Page): Promise<void> {
   });
   await openAssets(page);
   assert.equal(await page.locator('.asset-crumbs .last').innerText(), 'images');
-  for (let attempt = 0; downloads === 0 && attempt < 100; attempt++) {
-    await page.waitForTimeout(20);
-  }
+  await waitFor({ what: 'the font to start loading', read: () => downloads, until: (count) => count > 0 });
   assert.equal(downloads, 1, 'Font starts loading while the images folder is still open');
   assert.equal(largeDownloads, 0, 'Large fonts must not be prefetched');
   release();

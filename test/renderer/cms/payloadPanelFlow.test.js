@@ -14,6 +14,7 @@ const { buildSync } = require('esbuild');
 const { JSDOM } = require('jsdom');
 const { repoPath } = require('../../helpers/sources.js');
 const { fakePayload, API_KEY } = require('../../helpers/fakePayload.js');
+const { waitFor } = require('../../helpers/waitFor.js');
 const { payloadRemoteService } = require('#dist/electron/content/payloadService.js');
 const { PayloadError, clearPayloadSessions } = require('#dist/electron/content/payloadClient.js');
 const { clearPayloadSchemas } = require('#dist/electron/content/payloadSchema.js');
@@ -58,17 +59,18 @@ subscribeErrorToasts(
 
 const CONNECTION = { kind: 'payload', id: '22222222-2222-4222-8222-222222222222', label: 'Payload' };
 const through = (value) => JSON.parse(JSON.stringify(value));
-const settle = (ms = 0) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
 let counter = 0;
 
-// Waits, within a bound, for the panel's async bridge answers to render. A fixed pause was too short when the
-// whole suite runs in parallel and the machine is loaded.
-async function settleUntil(found, limitMs = 5000) {
-  const stepMs = 25;
-  for (let waited = 0; waited < limitMs && !found(); waited += stepMs) {
-    await settle(stepMs);
-  }
-}
+// Waits, within the helper's bound, for the panel's async bridge answers to render, letting React commit between reads.
+const settleUntil = (found) =>
+  waitFor({
+    what: String(found),
+    read: async () => {
+      await act(async () => {});
+      return found();
+    },
+    until: Boolean,
+  });
 
 // A preload bridge whose every answer is the real provider's, as the main process would send it.
 function bridgeTo(service) {

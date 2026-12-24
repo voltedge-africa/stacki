@@ -117,6 +117,15 @@ function fakeAudio() {
     logLevel: 'silent',
   });
 
+  // The sound module reads performance.now for its floor between notes; the test
+  // moves that clock on itself instead of waiting for it.
+  const realNow = performance.now.bind(performance);
+  let clockAheadMs = 0;
+  performance.now = () => realNow() + clockAheadMs;
+  const passNoteFloor = () => {
+    clockAheadMs += 40;
+  };
+
   const audio = fakeAudio();
   global.window = { AudioContext: audio.AudioContext };
   const { clickNote, dragNote, endDragNotes, hoverNote, noteHzFor, noteToneFor, rowHzFor, setSoundEnabled, soundEnabled } = await import(
@@ -166,15 +175,15 @@ function fakeAudio() {
   // step is what decides.
   const before = audio.played.length;
   for (let i = 0; i < 5; i += 1) {
-    await new Promise((resolve) => setTimeout(resolve, 40));
+    passNoteFloor();
     dragNote(0.01 * i);
   }
   check('moving within a step does not sound again', audio.played.length === before, `${audio.played.length - before} extra notes`);
 
   // Crossing steps sounds each one, and coming back down sounds lower.
-  await new Promise((resolve) => setTimeout(resolve, 40));
+  passNoteFloor();
   dragNote(1);
-  await new Promise((resolve) => setTimeout(resolve, 40));
+  passNoteFloor();
   dragNote(0.5);
   check('crossing a step sounds it', audio.played.length === before + 2, JSON.stringify(audio.played));
   check(
@@ -200,9 +209,9 @@ function fakeAudio() {
 
   // Moving straight up, across no steps at all, is still a change worth hearing.
   endDragNotes();
-  await new Promise((resolve) => setTimeout(resolve, 40));
+  passNoteFloor();
   dragNote(0.5, 1);
-  await new Promise((resolve) => setTimeout(resolve, 40));
+  passNoteFloor();
   dragNote(0.5, 0);
   const [muted, struck] = audio.tones.slice(-2);
   check('moving up without moving across still sounds', audio.played.slice(-2)[0] === audio.played.slice(-1)[0], JSON.stringify(audio.played.slice(-2)));
@@ -214,7 +223,7 @@ function fakeAudio() {
   // floor has to do something. Played on purpose, since a test that never
   // reaches it cannot tell whether the floor is there.
   endDragNotes();
-  await new Promise((resolve) => setTimeout(resolve, 40));
+  passNoteFloor();
   dragNote(1, 1);
   const topMuted = audio.tones[audio.tones.length - 1];
   check('the highest note still speaks at the most muted end', topMuted.cutoff > noteHzFor(1), `${topMuted.cutoff} for a ${noteHzFor(1)}Hz note`);
@@ -234,18 +243,18 @@ function fakeAudio() {
   // --- off again ---------------------------------------------------------------
   setSoundEnabled(false);
   const quiet = audio.played.length;
-  await new Promise((resolve) => setTimeout(resolve, 40));
+  passNoteFloor();
   dragNote(0.9);
   check('switching it off stops it', audio.played.length === quiet, JSON.stringify(audio.played.slice(quiet)));
 
   // A drag that ends resets, so the next one sounds wherever it begins — even
   // if that is the step the last one finished on.
   setSoundEnabled(true);
-  await new Promise((resolve) => setTimeout(resolve, 40));
+  passNoteFloor();
   dragNote(0.5);
   const atRest = audio.played.length;
   endDragNotes();
-  await new Promise((resolve) => setTimeout(resolve, 40));
+  passNoteFloor();
   dragNote(0.5);
   check('a new drag sounds its first step', audio.played.length === atRest + 1);
 
@@ -342,15 +351,15 @@ function fakeAudio() {
   check('a row past the end is the last row, not something off the scale', rowHzFor(99, menu) === down[menu - 1] && rowHzFor(-4, menu) === down[0]);
 
   endDragNotes();
-  await new Promise((resolve) => setTimeout(resolve, 40));
+  passNoteFloor();
   const beforeRows = audio.played.length;
   hoverNote(2, menu);
   check('moving onto a row sounds it', audio.played.length === beforeRows + 1);
   check("at that row's pitch", audio.played[audio.played.length - 1] === rowHzFor(2, menu));
-  await new Promise((resolve) => setTimeout(resolve, 40));
+  passNoteFloor();
   hoverNote(2, menu);
   check('and staying on it says nothing more', audio.played.length === beforeRows + 1, `${audio.played.length - beforeRows} notes for one row`);
-  await new Promise((resolve) => setTimeout(resolve, 40));
+  passNoteFloor();
   hoverNote(5, menu);
   check(
     'moving further down goes deeper',
@@ -363,7 +372,7 @@ function fakeAudio() {
 
   setSoundEnabled(false);
   const quietRows = audio.played.length;
-  await new Promise((resolve) => setTimeout(resolve, 40));
+  passNoteFloor();
   hoverNote(0, menu);
   check('and rows are silent when the setting is off', audio.played.length === quietRows);
   setSoundEnabled(true);
@@ -470,6 +479,7 @@ function fakeAudio() {
       label,
     }));
     const fresh = () => options.map((option) => ({ ...option }));
+    let landWrite;
     const Panel = () => {
       const [tick, setTick] = React.useState(0);
       return React.createElement(
@@ -492,9 +502,10 @@ function fakeAudio() {
           value: '0',
           options: fresh(),
           onChange() {},
-          // The live write lands after the note floor and re-renders the panel.
+          // The live write lands after the note floor and re-renders the panel:
+          // the test holds it and releases it itself.
           onPreview() {
-            setTimeout(() => setTick((tick) => tick + 1), 45);
+            landWrite = () => setTick((tick) => tick + 1);
           },
           ariaLabel: 'Ratio',
         }),
@@ -518,9 +529,11 @@ function fakeAudio() {
     await act(async () => {
       rowEls[3].dispatchEvent(new view.window.MouseEvent('mouseover', { bubbles: true }));
     });
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 90));
-    });
+    // The preview runs on the next animation frame.
+    await act(() => new Promise((resolve) => view.window.requestAnimationFrame(() => view.window.requestAnimationFrame(resolve))));
+    check('the hovered row is previewed', landWrite !== undefined);
+    passNoteFloor();
+    await act(async () => landWrite?.());
     check('a row hovered once sounds once', heard.length === 1, JSON.stringify(heard));
     check('and not again when the panel re-renders under it', !(heard[1] === heard[0]), JSON.stringify(heard));
 

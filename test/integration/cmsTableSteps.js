@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const flow = require('./cmsTableFlow.js');
+const { waitFor, waitForSteady } = require('../helpers/waitFor.js');
 
 const shot = async (window, name) => {
   const file = path.join(flow.SHOTS, `${name}.png`);
@@ -27,7 +28,7 @@ async function openCollection(window, name) {
     await window.locator('.cms-items-view-toggle [aria-label="Table"]').click();
   }
   await window.locator('.cms-table-scroller').waitFor({ timeout: flow.WAIT_MS });
-  await window.waitForTimeout(300);
+  await waitForSteady({ what: 'the table’s columns drawn', read: () => headerNames(window), until: (names) => names.length > 0 });
 }
 
 const headerNames = (window) => window.$$eval('.cms-table-head [role="columnheader"]', (cells) => cells.map((cell) => cell.textContent.trim()).slice(1));
@@ -316,7 +317,7 @@ async function pinning(window) {
   await window.$eval('.cms-table-scroller', (scroller) => {
     scroller.scrollLeft = 600;
   });
-  await window.waitForTimeout(100);
+  await window.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
   const after = await pinned.boundingBox();
   assert.ok(Math.abs(after.x - before.x) < 1, `a pinned column stays put: ${before.x} → ${after.x}`);
   const slug = await window.locator('.cms-table-head [data-column="slug"]').boundingBox();
@@ -404,8 +405,11 @@ async function bigCollection(window, results) {
 // panels), checked there.
 async function phone(window) {
   await window.setViewportSize({ width: 900, height: 760 });
-  await window.waitForTimeout(300);
-  const labels = await window.$$eval('.cms-grid-bar-label', (spans) => spans.filter((span) => getComputedStyle(span).display !== 'none').length);
+  const labels = await waitFor({
+    what: 'the narrow view bar drops its words',
+    read: () => window.$$eval('.cms-grid-bar-label', (spans) => spans.filter((span) => getComputedStyle(span).display !== 'none').length),
+    until: (shown) => shown === 0,
+  });
   assert.equal(labels, 0, 'a narrow table shows the view bar as icons');
   await shot(window, '10-narrow-table');
   console.log('narrow table: ok');

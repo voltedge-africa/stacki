@@ -27,7 +27,8 @@ const check = (what, condition, detail) => {
     failures.push(`  ${what}${detail ? `\n    ${detail}` : ''}`);
   }
 };
-const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
+// One task boundary, so queued effects and the fake bridge's answers land.
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 const STYLESHEET = `:root {
   /* Swatches */
@@ -144,7 +145,7 @@ export { forgetHiddenVariables, hiddenVariablesStore, getHiddenVariables } from 
           onRecordUndo: () => {},
         }),
       );
-      await settle(60);
+      await settle();
     });
 
   await show();
@@ -183,7 +184,7 @@ export { forgetHiddenVariables, hiddenVariablesStore, getHiddenVariables } from 
       until: (value) => value === String(hidden),
     });
   const writtenOnce = async (before, what) => {
-    await settle(150);
+    await settle();
     check(`${what}: written once`, writes.length - before === 1, String(writes.length - before));
   };
 
@@ -347,7 +348,7 @@ export { forgetHiddenVariables, hiddenVariablesStore, getHiddenVariables } from 
         onRecordUndo: () => {},
       }),
     );
-    await settle(80);
+    await settle();
   });
   check(
     'a corrupt file is reported as a toast, with no paragraph in the panel',

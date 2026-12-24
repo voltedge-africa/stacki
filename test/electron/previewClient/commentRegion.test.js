@@ -27,11 +27,14 @@
 //                    page — and it TAGGED those elements, so the mistake
 //                    outlived the pass that made it.
 
+import { test, vi } from 'vite-plus/test';
 const fs = require('fs');
 const path = require('path');
 const Module = require('module');
 const { repoPath } = require('../../helpers/sources.js');
 const loadMorphModules = require('../../helpers/morphModules.js');
+
+const assert = require('node:assert/strict');
 
 const failures = [];
 let checked = 0;
@@ -41,7 +44,8 @@ const check = (what, condition, detail) => {
     failures.push(`  ${what}${detail ? `\n    ${detail}` : ''}`);
   }
 };
-const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
+// The frame's timers run on a clock the test turns, so nothing here waits on the machine's.
+const advance = (ms = 0) => vi.advanceTimersByTimeAsync(ms);
 
 // The footer, the way the compiler leaves it: the comment is gone and its
 // markers sit around the whitespace where it was.
@@ -53,7 +57,8 @@ const FOOTER = `
   <!--avb-s:0.2--><div class="site-footer_fine">© 2026</div><!--avb-e:0.2-->
 `;
 
-(async () => {
+test('anchors put back, regions read', async () => {
+  vi.useFakeTimers();
   // ── Putting the markers back ─────────────────────────────────────────────
   // syncAnchors runs in the page, against a live DOM whose blank text nodes
   // are not the server's.
@@ -134,7 +139,7 @@ const FOOTER = `
     process.isMainFrame = false;
     require(repoPath('dist/electron/preload/preload.js'));
     Module.prototype.require = realRequire;
-    await settle(60);
+    await advance(60);
 
     // Design mode, and tracking every path in the file.
     const send = (data) => {
@@ -144,7 +149,7 @@ const FOOTER = `
     };
     send({ type: 'avb:design', on: true });
     send({ type: 'avb:track', paths: ['0', '0.0', '0.1', '0.2'] });
-    await settle(20);
+    await advance(20);
 
     const fine = document.querySelector('.site-footer_fine');
     check(
@@ -155,7 +160,7 @@ const FOOTER = `
 
     sent.length = 0;
     fine.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }));
-    await settle(20);
+    await advance(20);
     const click = sent.filter((message) => message.type === 'avb:click-node').pop();
     check('a click on the fine print reports it', click?.path === '0.2', JSON.stringify(click));
 
@@ -167,22 +172,17 @@ const FOOTER = `
       '<!--avb-s:0.1-->' + // no close marker at all
       '<!--avb-s:0.2--><div class="site-footer_fine">© 2026</div><!--avb-e:0.2-->';
     document.dispatchEvent(new window.CustomEvent('avb:morphed'));
-    await settle(20);
+    await advance(20);
 
     const fine2 = document.querySelector('.site-footer_fine');
     check('a marker with no close claims nothing', !(fine2.getAttribute('data-avb-p') || '').split(' ').includes('0.1'), fine2.getAttribute('data-avb-p'));
     sent.length = 0;
     fine2.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }));
-    await settle(20);
+    await advance(20);
     const click2 = sent.filter((message) => message.type === 'avb:click-node').pop();
     check('so the click still reports the element that was clicked', click2?.path === '0.2', JSON.stringify(click2));
   }
 
-  if (failures.length) {
-    console.error(`\ncomment-region: ${failures.length} failed, ${checked - failures.length} passed\n`);
-    console.error(failures.join('\n') + '\n');
-    process.exit(1);
-  }
+  assert.deepEqual(failures, []);
   console.log(`comment-region: ${checked} passed  [anchors put back, regions read]`);
-  process.exit(0);
-})();
+});

@@ -1,21 +1,13 @@
 // Goal: project files become the guide's authority after legacy preference migration.
 // Method: run the real controller and IPC parsers against a bounded in-memory disk,
 // then exercise coalesced changes, independent editors, stale saves and reopening.
-import { test } from 'vite-plus/test';
+import { onTestFinished, test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
-const { setTimeout: delay } = require('node:timers/promises');
+const { waitFor } = require('../../helpers/waitFor.js');
 const loadRenderer = require('../../helpers/rendererModule');
 const { createGuideController } = loadRenderer('src/features/preview/guidePersistence.ts');
 
-async function until(predicate) {
-  for (let attempt = 0; attempt < 100; attempt += 1) {
-    if (predicate()) {
-      return;
-    }
-    await delay(10);
-  }
-  assert.fail('Guide controller did not reach the expected state within one second');
-}
+const until = (predicate) => waitFor({ what: 'the guide controller state', read: predicate, until: Boolean });
 
 test('guide migration, coalesced saves, and stale editor protection', async () => {
   let source;
@@ -94,16 +86,21 @@ for (const legacy of [JSON.parse('null'), undefined, '{broken', 'null', '[]', '4
         },
       },
     };
+    // Fake timers run the controller's save delay, so a save that should not happen has had its full chance.
+    vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     const states = [];
     const controller = createGuideController('/project', (state) => states.push(state));
     controller.reload();
-    await until(() => states.at(-1)?.loading === false);
-    // Let a save that should not happen have its chance to run.
-    await delay(50);
+    await vi.runAllTimersAsync();
+    assert.equal(states.at(-1)?.loading, false);
     assert.equal(writes.length, 0);
     assert.equal(source, undefined);
     controller.change((settings) => ({ ...settings, opacity: 0.15 }));
-    await until(() => writes.length === 1);
+    await vi.runAllTimersAsync();
+    assert.equal(writes.length, 1);
     assert.equal(writes[0].base, undefined);
     assert.equal(JSON.parse(source).settings.opacity, 0.15);
     controller.close();

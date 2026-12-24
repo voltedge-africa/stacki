@@ -7,12 +7,12 @@
 // Method: generate files under os.tmpdir (removed afterwards, never committed),
 // sized by `scaleMegabytes()`, and drive the real host (`DocumentActors` over
 // the real disk, projector and planner). `measureOperation` prints one `SCALE`
-// line per scenario with the wall time and the longest event-loop block. The
-// actor protocol is synchronous by design (every step of one intent runs to its
-// outcome), so a single big write is one block of its own length; what is
-// asserted is that the work is linear in the file, that nothing is refused or
-// cut, and that the work done on a timer (the refresh of outside changes)
-// yields between slices.
+// line per scenario with the wall time and the longest event-loop block; both are
+// printed for a person and never asserted, because they depend on the machine.
+// The actor protocol is synchronous by design (every step of one intent runs to
+// its outcome), so a single big write is one block of its own length; what is
+// asserted is that nothing is refused or cut, and that the work done on a timer
+// (the refresh of outside changes) runs in more than one slice.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'vite-plus/test';
@@ -30,12 +30,6 @@ import { toByteString } from '#dist/shared/core/span.js';
 import { measureOperation, scaleMegabytes } from '../../helpers/scaleFixtures.ts';
 
 const MEGABYTE = 1024 * 1024;
-/**
- * Milliseconds one megabyte of read, diff, write and verify may take on the slowest machine we run on. Absolute time is
- * machine-dependent, so it is held only on a soak run (STACKI_SOAK); the gate holds correctness and the printed SCALE lines.
- */
-const MS_PER_MEGABYTE_MAX = process.env['STACKI_SOAK'] === undefined ? Number.POSITIVE_INFINITY : 900;
-
 const sha256 = (text: string | Uint8Array) => toDigest(createHash('sha256').update(text).digest('hex'));
 
 function host() {
@@ -80,7 +74,6 @@ test('a file of tens of megabytes is read, rewritten as a small splice and writt
       documents.writeText(file, edited, sha256(text)),
     );
     assert.equal(measured.value.tag, 'applied', JSON.stringify(measured.value));
-    assert.ok(measured.wallMs < MS_PER_MEGABYTE_MAX * megabytes + 2_000, `${Math.round(measured.wallMs)} ms for ${megabytes} MB`);
     assert.equal(fs.readFileSync(file, 'utf8'), edited, 'every byte of the big file was written');
     assert.deepEqual(fs.readdirSync(root).sort(), ['.stacki', 'big.css'], 'no save file remains');
     // A second edit through the same actor, from the checksum the first returned.
@@ -105,7 +98,6 @@ test('a rewrite of the whole file, changed throughout, is applied whole and not 
     );
     assert.equal(measured.value.tag, 'applied');
     assert.equal(fs.readFileSync(file, 'utf8'), replaced);
-    assert.ok(measured.wallMs < MS_PER_MEGABYTE_MAX * megabytes + 2_000, `${Math.round(measured.wallMs)} ms for ${megabytes} MB`);
   });
 });
 
@@ -115,7 +107,6 @@ test('atomic writes take any size: replace and exclusive create of a very large 
     const bytes = toByteString(Buffer.from(stylesheet(megabytes, 'atomic'), 'utf8'));
     const created = await measureOperation('atomic create', `${megabytes} MB`, async () => createFileExclusive(path.join(root, 'created.css'), bytes));
     assert.equal(created.value.ok, true);
-    assert.ok(created.wallMs < MS_PER_MEGABYTE_MAX * megabytes + 2_000, `${Math.round(created.wallMs)} ms`);
     const target = path.join(root, 'replaced.css');
     fs.writeFileSync(target, 'old\n');
     const replaced = await measureOperation('atomic replace', `${megabytes} MB`, async () => replaceFileAtomic(target, bytes));

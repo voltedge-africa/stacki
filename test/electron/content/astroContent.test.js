@@ -11,6 +11,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { waitFor } = require('../../helpers/waitFor.js');
 const { astroSchemaFields, labelize, referencedCollections } = require('#dist/electron/content/astroRemoteSchema.js');
 const { addCollectionToConfig, createAstroCollection } = require('#dist/electron/content/astroCollectionConfig.js');
 const { astroRemoteService, documentId } = require('#dist/electron/content/astroRemoteService.js');
@@ -266,13 +267,29 @@ test('new entries are files the glob matches, and deletes trash them', async () 
 test('a glob collection lists its entries newest first, not by file name', async () => {
   // `untitled-2.md` sorts before `untitled.md` by name; created later, it and
   // `untitled-3.md` must come first. Creation time is real file-system time,
-  // so each entry is made a moment after the last.
+  // so each entry is made only once the file system's clock has passed the last one's.
   const root = project({ 'src/content/blog/untitled.md': '---\ntitle: First\n---\n' });
   const content = service(root, [BLOG]);
-  const pause = () => new Promise((resolve) => setTimeout(resolve, 20));
-  await pause();
+  // A probe file outside the collection reads the clock that stamps creation times.
+  const probe = path.join(root, 'clock-probe');
+  const born = (file) => fs.statSync(file).birthtimeMs || fs.statSync(file).mtimeMs;
+  const folder = path.join(root, 'src/content/blog');
+  const clockPastEntries = () => {
+    const last = Math.max(...fs.readdirSync(folder).map((name) => born(path.join(folder, name))));
+    return waitFor({
+      what: 'the file clock to pass the creation of the newest entry',
+      read: () => {
+        fs.rmSync(probe, { force: true });
+        fs.writeFileSync(probe, '');
+        return born(probe);
+      },
+      until: (time) => time > last,
+      pollIntervalMs: 5,
+    });
+  };
+  await clockPastEntries();
   const second = await content.create('blog');
-  await pause();
+  await clockPastEntries();
   const third = await content.create('blog');
   const listed = (await content.documents('blog')).documents.map((document) => document.id);
   assert.deepEqual(listed, [third.id, second.id, documentId('blog', 'untitled')]);

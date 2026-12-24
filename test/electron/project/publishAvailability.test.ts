@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test, vi, type TestContext } from 'vite-plus/test';
 import { mkdtemp, mkdir, writeFile, rm, truncate } from 'node:fs/promises';
-import { setTimeout as delay } from 'node:timers/promises';
+import { waitFor } from '../../helpers/waitFor.js';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 import { git, setToolPathHome } from '#dist/electron/lib/nodeTools.js';
@@ -42,14 +42,13 @@ async function fixture(context: TestContext) {
 }
 
 async function waitForPublish(publisher: DesktopPublisher, root: string) {
-  for (let attempt = 0; attempt < 500; attempt++) {
-    const state = publisher.state(root);
-    if (state.kind !== 'running') {
-      return state;
-    }
-    await delay(20);
-  }
-  assert.fail('Publish did not complete within ten seconds');
+  return waitFor({
+    what: 'the publish finished',
+    read: () => publisher.state(root),
+    until: (state) => state.kind !== 'running',
+    pollCountMax: 500,
+    pollIntervalMs: 20,
+  });
 }
 
 test('GitHub detects dirty and unpushed changes independently', async (context) => {

@@ -49,7 +49,7 @@ esbuild.buildSync({
 });
 const apps = require(outfile);
 
-const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 const summary = (manifest) => ({
   manifest: apps.parseAppManifest({ manifestVersion: 1, version: '1.0.0', entry: 'index.html', ...manifest }),
   lock: {

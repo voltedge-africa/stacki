@@ -24,7 +24,10 @@ const check = (what, condition, detail) => {
     failures.push(`  ${what}${detail ? `\n    ${detail}` : ''}`);
   }
 };
-const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
+// One task boundary: queued effects and updates land.
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+// The drag's canvas write is throttled to an animation frame: wait for the next one to be drawn.
+const nextFrame = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
 
 (async () => {
   const esbuild = require('esbuild');
@@ -144,7 +147,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
           ),
         ),
       );
-      await settle(10);
+      await settle();
     });
   };
 
@@ -156,14 +159,14 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
     const send = (type, x, y) =>
       act(async () => {
         element.dispatchEvent(new dom.window.MouseEvent(type, { bubbles: true, clientX: x, clientY: y, ...mods }));
-        await settle(0);
+        await settle();
       });
     await send('pointerdown', 100, 100);
     await send('pointermove', 100 + dx, 100 + dy);
     // A frame, so the throttled write to the canvas actually happens — releasing
     // in the same tick would cancel it, which no real drag does.
     await act(async () => {
-      await settle(20);
+      await nextFrame();
     });
     await send('pointerup', 100 + dx, 100 + dy);
     return committed;
@@ -209,7 +212,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
   out = await dragOn(number('top'), { dy: 0 });
   await act(async () => {
     number('top').dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, clientX: 100, clientY: 100 }));
-    await settle(0);
+    await settle();
   });
   check('pressing a number without moving opens the editor', props(out) === 'edit', JSON.stringify(out));
   check('and writes nothing', !out.some(([property]) => property.startsWith('padding')), JSON.stringify(out));
@@ -218,7 +221,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
   out = await dragOn(number('top'), { dy: -40 });
   await act(async () => {
     number('top').dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, clientX: 100, clientY: 60 }));
-    await settle(0);
+    await settle();
   });
   check('dragging a number does not also open the editor', !out.some(([property]) => property === 'edit'), JSON.stringify(out));
 
@@ -234,7 +237,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
         altKey: true,
       }),
     );
-    await settle(0);
+    await settle();
   });
   check(
     'alt-clicking a number still clears it',
@@ -279,12 +282,12 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
             ...options,
           }),
         );
-        await settle(0);
+        await settle();
       });
     const key = (type, options) =>
       act(async () => {
         dom.window.dispatchEvent(new dom.window.KeyboardEvent(type, { bubbles: true, ...options }));
-        await settle(20);
+        await nextFrame();
       });
 
     committed = [];
@@ -292,7 +295,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
     await send('pointerdown', { clientX: 100, clientY: 100 });
     await send('pointermove', { clientX: 100, clientY: 60 });
     await act(async () => {
-      await settle(20);
+      await nextFrame();
     }); // let the throttled write land
     check('a drag starts on the side it was pressed on', new Set(liveWrites.map(([prop]) => prop)).size === 1, JSON.stringify(liveWrites));
 
@@ -333,7 +336,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
           shiftKey: true,
         }),
       );
-      await settle(0);
+      await settle();
     });
     await act(async () => {
       element.dispatchEvent(
@@ -344,15 +347,15 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
           shiftKey: true,
         }),
       );
-      await settle(20);
+      await nextFrame();
     });
     await act(async () => {
       dom.window.dispatchEvent(new dom.window.KeyboardEvent('keyup', { bubbles: true, key: 'Shift', shiftKey: false }));
-      await settle(20);
+      await nextFrame();
     });
     await act(async () => {
       element.dispatchEvent(new dom.window.MouseEvent('pointerup', { bubbles: true, clientX: 100, clientY: 60 }));
-      await settle(0);
+      await settle();
     });
     check('a shift let go of before release writes only the dragged side', props(committed) === 'padding-top', props(committed));
   }
@@ -368,7 +371,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
       act(async () => {
         element.dispatchEvent(new dom.window.MouseEvent('pointerover', { bubbles: true, ...mods }));
         element.dispatchEvent(new dom.window.MouseEvent('pointerenter', { bubbles: false, ...mods }));
-        await settle(0);
+        await settle();
       });
     // React builds enter/leave out of the over/out pair, so that is what a
     // pointer actually leaving looks like.
@@ -380,12 +383,12 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
             relatedTarget: dom.window.document.body,
           }),
         );
-        await settle(0);
+        await settle();
       });
     const key = (type, mods) =>
       act(async () => {
         dom.window.dispatchEvent(new dom.window.KeyboardEvent(type, { bubbles: true, ...mods }));
-        await settle(0);
+        await settle();
       });
     const last = () => hovers[hovers.length - 1];
 
@@ -403,12 +406,12 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
 
     await act(async () => {
       greedy.dispatchEvent(new dom.window.KeyboardEvent('keydown', { bubbles: true, key: 'Shift', shiftKey: true }));
-      await settle(0);
+      await settle();
     });
     check('a key a field swallows still reaches the canvas', last()?.sides.length === 4, JSON.stringify(last()));
     await act(async () => {
       greedy.dispatchEvent(new dom.window.KeyboardEvent('keyup', { bubbles: true, key: 'Shift', shiftKey: false }));
-      await settle(0);
+      await settle();
     });
     greedy.remove();
 
@@ -436,17 +439,17 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
     // forwards what it heard; this is that arriving.
     await act(async () => {
       setModifiers({ shiftKey: true, altKey: false });
-      await settle(0);
+      await settle();
     });
     check('a shift pressed with the canvas focused reaches the panel', last()?.sides.length === 4, JSON.stringify(last()));
     await act(async () => {
       setModifiers({ shiftKey: false, altKey: true });
-      await settle(0);
+      await settle();
     });
     check('and swapping it for option, from there too', last()?.sides.slice().sort().join(' ') === 'bottom top', JSON.stringify(last()));
     await act(async () => {
       setModifiers({ shiftKey: false, altKey: false });
-      await settle(0);
+      await settle();
     });
     check('and releasing both goes back to the one side', last()?.sides.join(' ') === 'top', JSON.stringify(last()));
 
@@ -456,7 +459,7 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
     check('shift again', last()?.sides.length === 4, JSON.stringify(last()));
     await act(async () => {
       dom.window.dispatchEvent(new dom.window.Event('blur'));
-      await settle(0);
+      await settle();
     });
     check('and the window losing focus drops what it can no longer see', last()?.sides.join(' ') === 'top', JSON.stringify(last()));
 

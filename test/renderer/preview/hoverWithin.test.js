@@ -21,6 +21,7 @@
 const fs = require('fs');
 const path = require('path');
 const Module = require('module');
+const { waitFor } = require('../../helpers/waitFor.js');
 const { parsePreviewMessage } = require('../../helpers/rendererModule')('src/features/preview/previewMessages.ts');
 const { repoPath } = require('../../helpers/sources.js');
 
@@ -32,7 +33,8 @@ const check = (what, condition, detail) => {
     failures.push(`  ${what}${detail ? `\n    ${detail}` : ''}`);
   }
 };
-const settle = (ms = 40) => new Promise((resolve) => setTimeout(resolve, ms));
+// The next task, for what the preload queues behind a message.
+const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 (async () => {
   const { JSDOM } = require('jsdom');
@@ -125,7 +127,19 @@ const settle = (ms = 40) => new Promise((resolve) => setTimeout(resolve, ms));
   process.isMainFrame = false;
   require(repoPath('dist/electron/preload/preload.js'));
   Module.prototype.require = realRequire;
-  await settle(60);
+  // The preload consumes the marker comments as it walks them, once the document is parsed: none left means walked.
+  await waitFor({
+    what: 'the marker walk',
+    read: () => {
+      const walker = window.document.createTreeWalker(window.document, 128); // Comments only.
+      let left = 0;
+      while (walker.nextNode()) {
+        left += walker.currentNode.data.startsWith('avb-') ? 1 : 0;
+      }
+      return { state: window.document.readyState, left };
+    },
+    until: (seen) => seen.state === 'complete' && seen.left === 0,
+  });
 
   const post = (data) => {
     const event = new window.MessageEvent('message', { data });
@@ -134,7 +148,7 @@ const settle = (ms = 40) => new Promise((resolve) => setTimeout(resolve, ms));
   };
   post({ type: 'avb:design', on: true });
   post({ type: 'avb:track', paths: ['0'], scope: '', focus: '', focusOcc: 0 });
-  await settle(40);
+  await nextTask();
 
   // The pointer lands where it lands; what it is OVER is the browser's answer,
   // which in the gap above the component is the word.

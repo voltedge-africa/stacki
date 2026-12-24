@@ -8,6 +8,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { waitFor } = require('../../helpers/waitFor.js');
 const { CmsConnectionStore } = require('#dist/electron/content/cmsConnectionStore.js');
 const { SanityLogin } = require('#dist/electron/content/sanityLogin.js');
 const { cmsPreviewEnvironment } = require('#dist/electron/content/cmsPreviewEnvironment.js');
@@ -113,15 +114,11 @@ function fakeSanity(calls, { tokenStatus = 201 } = {}) {
 async function signIn(login, root, back = 'cli') {
   const id = '00000000-0000-4000-8000-000000000001';
   login.request(root, { action: 'start', id });
-  let state;
-  for (let tries = 0; tries < 50; tries++) {
-    state = login.request(root, { action: 'status', id });
-    if (state.kind === 'browser') {
-      break;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 10));
-  }
-  assert.equal(state.kind, 'browser');
+  const state = await waitFor({
+    what: 'the sign-in to wait on the browser',
+    read: () => login.request(root, { action: 'status', id }),
+    until: (status) => status.kind === 'browser',
+  });
   const page = new URL(state.url);
   assert.equal(page.origin + page.pathname, 'https://www.sanity.io/login');
   assert.equal(page.searchParams.get('type'), 'stampedToken');
@@ -140,15 +137,12 @@ async function signIn(login, root, back = 'cli') {
   return id;
 }
 
-async function until(login, root, id, kind) {
-  for (let tries = 0; tries < 100; tries++) {
-    const state = login.request(root, { action: 'status', id });
-    if (state.kind === kind || state.kind === 'failed') {
-      return state;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 10));
-  }
-  throw new Error(`never reached ${kind}`);
+function until(login, root, id, kind) {
+  return waitFor({
+    what: `the sign-in to reach ${kind}`,
+    read: () => login.request(root, { action: 'status', id }),
+    until: (state) => state.kind === kind || state.kind === 'failed',
+  });
 }
 
 test('signing in saves an Editor key for the chosen project and logs the login out', () =>
@@ -169,11 +163,11 @@ test('signing in saves an Editor key for the chosen project and logs the login o
       const done = await until(login, root, id, 'complete');
       assert.equal(done.kind, 'complete');
       assert.equal(store.secret(root, done.connection.id), 'editor-key-456');
-      await new Promise((resolve) => setTimeout(resolve, 20));
-      assert.ok(
-        calls.some((call) => call === 'POST /v2021-06-07/auth/logout'),
-        calls.join('\n'),
-      );
+      await waitFor({
+        what: 'the login to be logged out',
+        read: () => calls,
+        until: (seen) => seen.includes('POST /v2021-06-07/auth/logout'),
+      });
     } finally {
       globalThis.fetch = realFetch;
     }

@@ -11,6 +11,7 @@
 // bounded polls on that observable state, never fixed sleeps on the outcome.
 import { test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
+const { waitFor } = require('../../helpers/waitFor.js');
 const fs = require('node:fs');
 const path = require('node:path');
 const esbuild = require('esbuild');
@@ -36,7 +37,8 @@ esbuild.buildSync({
 
 const TOKEN_OLD = 'a'.repeat(64);
 const TOKEN_NEW = 'b'.repeat(64);
-const tick = () => new Promise((resolve) => setTimeout(resolve, 10));
+// The next task: what the frame's answer and the pane's animation frames need to land.
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 function installDOM() {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/', pretendToBeVisual: true });
@@ -127,16 +129,16 @@ async function mount(judge, { answers = true } = {}) {
       }
     }
   };
-  // Each poll is one act and a 10 ms tick; the default covers a few seconds.
-  const until = async (condition, what, pollsMax = 400) => {
-    for (let attempt = 0; attempt < pollsMax; attempt++) {
-      if (condition()) {
-        return;
-      }
-      await act(() => {});
-    }
-    assert.fail(`timed out waiting for ${what}`);
-  };
+  // Waits on observable state; each poll is one act, which flushes what the pane queued.
+  const until = (condition, what) =>
+    waitFor({
+      what,
+      read: async () => {
+        await act(() => {});
+        return condition();
+      },
+      until: Boolean,
+    });
   const close = async () => {
     await act(() => root.unmount());
     dom.window.close();
@@ -249,8 +251,8 @@ test('a click on a canvas that never answers is reloaded, then told once', async
   try {
     await pane.send({ type: 'avb:render', token: TOKEN_NEW, stamps: [] });
     await pane.send({ type: 'avb:click-node', path: '0.1', occurrence: 0, outside: false, x: 1, y: 1, token: TOKEN_OLD });
-    // Bounded by the ladder's own window (CANVAS_CLICK_LIMITS.retryWindowMs) plus its last look.
-    await pane.until(() => pane.seen.reloads === 1, 'the reload', 2_000);
+    // The ladder's own window (CANVAS_CLICK_LIMITS.retryWindowMs) and its last look end well inside the wait's bound.
+    await pane.until(() => pane.seen.reloads === 1, 'the reload');
     assert.deepEqual(pane.seen.selected, [], 'nothing is selected from a rendering no one vouched for');
     assert.deepEqual(pane.seen.notices, [], 'the reload is the recovery; nothing to say yet');
   } finally {

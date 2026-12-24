@@ -22,23 +22,29 @@ export function messagePrograms(text: string, system: OperatingSystem): readonly
   }
 }
 
-/** Shows the message with the first program there is, and settles once it is showing. The box outlives this process. */
+/**
+ * Shows the message, and settles once the person has closed it.
+ *
+ * Why it waits: a program that started has not shown anything yet. `zenity` without a usable display starts, and then ends
+ * with a failure, and so does `notify-send` where nothing takes notifications. Only how it ended says whether the person
+ * was told, and if not the next program is tried.
+ */
 export async function showMessage(text: string): Promise<void> {
   console.error(text);
   for (const call of messagePrograms(text, OPERATING_SYSTEM)) {
-    if (await starts(call)) {
+    if (await showsWith(call)) {
       return;
     }
   }
 }
 
-function starts(call: ProgramCall): Promise<boolean> {
+function showsWith(call: ProgramCall): Promise<boolean> {
   return new Promise((resolve) => {
-    const child = spawn(call.program, call.args, { detached: true, stdio: 'ignore', windowsHide: true });
+    // A box closed by its X was read as well. `zenity` calls that a failure unless it is told not to.
+    const environment = { ...process.env, ZENITY_ESC: '0' };
+    // In a group of its own, so that a signal to this program does not take the message off the screen.
+    const child = spawn(call.program, call.args, { detached: true, env: environment, stdio: 'ignore', windowsHide: true });
     child.once('error', () => resolve(false));
-    child.once('spawn', () => {
-      child.unref();
-      resolve(true);
-    });
+    child.once('exit', (code) => resolve(code === 0));
   });
 }

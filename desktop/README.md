@@ -54,7 +54,8 @@ From then on the server and the window look after each other:
 
 **The guard** is a program every system already has, blocked on reading a pipe whose other end only the server holds:
 `xargs` on macOS and Linux, `cmd` on Windows. The kernel closes the pipe when the server ends, in whatever way, and the
-guard then starts the launcher with `--after-server` to clean up. It costs 0.2 MB.
+guard then starts the launcher with `--after-server` to clean up. It costs 0.2 MB. The clean-up ends once the person has
+closed the message: a message program that starts and cannot show anything is noticed, and the next one is tried.
 
 ### Why the launcher does not stay
 

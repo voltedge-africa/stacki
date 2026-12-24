@@ -28,12 +28,12 @@ export class DesktopRun {
     const programs = path.join(this.folder, 'programs');
     fs.mkdirSync(programs);
     this.writeApp(this.app, '1.0.0');
+    const record = `require('node:fs').writeFileSync(${JSON.stringify(this.message)}, process.argv.slice(2).join(' '));`;
     const program = (file: string, code: string): void => fs.writeFileSync(file, `#!${process.execPath}\n${code}\n`, { mode: 0o755 });
-    program(path.join(programs, 'zenity'), `require('node:fs').writeFileSync(${JSON.stringify(this.message)}, process.argv.slice(2).join(' '));`);
-    program(
-      path.join(programs, 'osascript'),
-      `if (process.argv.includes('-l')) process.exit(1); require('node:fs').writeFileSync(${JSON.stringify(this.message)}, process.argv.slice(2).join(' '));`,
-    );
+    // `ZENITY_FAILS` is a desktop where it is installed and cannot open a window.
+    program(path.join(programs, 'zenity'), `if (process.env.ZENITY_FAILS !== undefined) process.exit(1); ${record}`);
+    program(path.join(programs, 'kdialog'), record);
+    program(path.join(programs, 'osascript'), `if (process.argv.includes('-l')) process.exit(1); ${record}`);
     onTestFinished(async () => {
       const instance = this.instance();
       for (const reference of instance === undefined ? [] : [instance.server, instance.shell]) {

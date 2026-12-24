@@ -49,7 +49,7 @@ export function segmentIndicatorStyle(box: SegmentBox | undefined): { readonly t
 
 interface SegmentIndicatorInput {
   readonly trackRef: RefObject<HTMLElement>;
-  readonly buttonsRef: MutableRefObject<Array<HTMLButtonElement | undefined>>;
+  readonly buttonsRef: MutableRefObject<Array<HTMLElement | undefined>>;
   /** -1 when nothing is selected; the indicator then hides. */
   readonly selectedIndex: number;
   /** Anything else that moves the buttons (their count, a width mode); a change re-measures. */

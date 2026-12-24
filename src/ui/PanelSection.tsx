@@ -3,6 +3,7 @@
 // (Secrets, MCP servers, Skills, Rules, Docs) through this, so they look and fold the same; the rows and
 // the empty line are the caller's. Sections are set apart by spacing, never by a border or a divider.
 import type { ReactNode } from 'react';
+import { Collapsible } from '@base-ui/react/collapsible';
 import { ChevronDownIcon, ChevronRightIcon } from './Icons';
 import './panelSection.css';
 
@@ -21,24 +22,23 @@ export interface PanelSectionProps {
 
 export function PanelSection({ id, title, icon, count, open, onToggle, actions, children }: PanelSectionProps) {
   return (
-    <section className="panel-block" data-panel-section={id} aria-label={title}>
+    <Collapsible.Root render={<section />} className="panel-block" data-panel-section={id} aria-label={title} open={open} onOpenChange={() => onToggle()}>
       <div className="panel-block-head">
-        <button type="button" className="panel-block-toggle" aria-expanded={open} onClick={onToggle}>
+        <Collapsible.Trigger className="panel-block-toggle">
           <span className="panel-block-chevron">{open ? <ChevronDownIcon size={10} /> : <ChevronRightIcon size={10} />}</span>
           <span className="panel-block-icon" aria-hidden="true">
             {icon}
           </span>
           <span className="panel-block-title">{title}</span>
           {count > 0 && <span className="panel-block-count">{count}</span>}
-        </button>
+        </Collapsible.Trigger>
         <div className="panel-block-actions">{actions}</div>
       </div>
-      {open && (
-        <div className="panel-block-body" role="tree" aria-label={title}>
-          {children}
-        </div>
-      )}
-    </section>
+      {/* A closed section's rows are not in the page at all. */}
+      <Collapsible.Panel className="panel-block-body" role="tree" aria-label={title}>
+        {children}
+      </Collapsible.Panel>
+    </Collapsible.Root>
   );
 }
 

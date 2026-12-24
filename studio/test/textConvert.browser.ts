@@ -8,7 +8,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { startStyleFixture } from './stylePanelFixture';
-import { waitFor } from '../../test/helpers/waitFor.js';
+import { waitFor } from '../../test/helpers/waitFor.mts';
 
 const CODE = '<code id="between">// npm install<br />import &#123; Pidgin &#125; from "x";<br /> to: "Dana",<br />&#125;);</code>';
 const LINES = `<section id="lines"><b>bold</b>

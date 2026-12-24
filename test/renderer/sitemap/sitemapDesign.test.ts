@@ -4,11 +4,10 @@
 // content, address added by hand; a kind the list does not know draws as a page), is named as the Pages panel names
 // it (falling back to its path when the panel does not know it), and is marked as built on each visit from the
 // scan; a search keeps the tree and cuts the text where it matched; and the built result's pill says how old it is.
-// Method: the pure helpers, bundled through the renderer's bundler (test/helpers/rendererModule.js), over hand-made
+// Method: the pure helpers, bundled through the renderer's bundler (test/helpers/rendererModule.ts), over hand-made
 // items, scans and replies, with a stand-in translator that returns the key and its parameters, so each assertion
 // names the words a screen would use. Invalid inputs (an empty path, a search that is not trimmed) must throw.
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
 import { test } from 'vite-plus/test';
 import type * as BuildStepModule from '../../../src/ui/seo/buildStep.ts';
 import type * as GeneratedModule from '../../../src/ui/seo/useGenerated.ts';
@@ -19,8 +18,9 @@ import type * as TreeModule from '../../../src/features/sitemap/sitemapTree.ts';
 import type { GeneratedReply, GeneratedResult } from '../../../shared/properties/seo/seoGenerated.ts';
 import type { ScanPage } from '../../../shared/properties/projectScan.ts';
 import type { PageItem } from '../../../src/features/sitemap/sitemapTree.ts';
+import loadRendererModule from '../../helpers/rendererModule.ts';
 
-const loadRenderer: unknown = createRequire(import.meta.url)('../../helpers/rendererModule.js');
+const loadRenderer: unknown = loadRendererModule;
 const isLoader = (value: unknown): value is (file: string) => unknown => typeof value === 'function';
 assert.ok(isLoader(loadRenderer));
 const has =

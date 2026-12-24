@@ -17,7 +17,7 @@ import { PackagesService } from '#dist/electron/project/packages/packagesService
 import { runCreateCommand } from '#dist/electron/project/starter.js';
 import type { PackageFilesState, PackagesChangeRequest, ScriptsChoice } from '#dist/shared/properties/packages/packagesContract.js';
 import { snapshotFolder, standInSite, type StandInLibrary } from '../../../helpers/packagesStandIn.ts';
-import { waitFor } from '../../../helpers/waitFor.js';
+import { waitFor } from '../../../helpers/waitFor.mts';
 
 const ALL = { packages: true, code: true };
 

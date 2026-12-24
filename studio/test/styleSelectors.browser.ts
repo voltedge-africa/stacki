@@ -2,7 +2,7 @@ import { chromium, type Page } from 'playwright';
 import assert from 'node:assert/strict';
 import { startStyleFixture } from './stylePanelFixture';
 import { mkdir } from 'node:fs/promises';
-import { waitFor, waitForSteady } from '../../test/helpers/waitFor.js';
+import { waitFor, waitForSteady } from '../../test/helpers/waitFor.mts';
 
 const fixture = await startStyleFixture();
 const browser = await chromium.launch({

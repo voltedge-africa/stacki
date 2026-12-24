@@ -28,7 +28,7 @@ import { readSiteModel } from '#dist/electron/project/seo/siteModel.js';
 import { routeMatcher } from '#dist/shared/properties/seo/sitemap/sitemapRoutes.js';
 import { parseSitemapFile } from '#dist/shared/properties/seo/sitemap/sitemapXml.js';
 import { longTemporaryFolder } from '../../../helpers/longTemporaryFolder.ts';
-import { pollUntil, waitFor } from '../../../helpers/waitFor.js';
+import { pollUntil, waitFor } from '../../../helpers/waitFor.mts';
 
 const STUDIO_MODULES = path.resolve('studio/node_modules');
 const ASTRO_BIN = path.join(STUDIO_MODULES, 'astro/bin/astro.mjs');

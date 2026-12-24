@@ -240,7 +240,7 @@ test/electron/<area>/               ← suites for electron/
 test/shared/<area>/                 ← suites for shared/
 test/scripts/<area>/                ← suites for scripts/
 test/helpers/                       ← harnesses
-test/simulator/, corpus/, fixtures/, integration/
+test/simulator/, corpus/, fixtures/
 ```
 
 The full table is the **Directory map** in [`docs/codebase.md`](codebase.md#directory-map).
@@ -372,8 +372,6 @@ assistant can hold in context. ESLint's `max-lines` now holds every source file 
   238 s on the development machine. Running one suite while you iterate
   (`npm test -- <suite>`) takes about 13 s instead of about 190 s, because it skips the clean
   build and the whole-tree checks. It is not a substitute for the full gate.
-- **Benchmarks** to measure before optimising: `npm run bench:canvas`, `bench:render`,
-  `bench:page-edit`.
 
 ---
 

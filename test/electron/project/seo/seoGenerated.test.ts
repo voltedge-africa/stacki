@@ -26,9 +26,9 @@ import { parseGeneratedReply, type GeneratedReply } from '#dist/shared/propertie
 import { parseSitemapFile } from '#dist/shared/properties/seo/sitemap/sitemapXml.js';
 import { measureSpeedFactor } from '../../../helpers/scaleFixtures.ts';
 import { projectContents, seoProject } from '../../../helpers/seoProject.ts';
-import { waitFor } from '../../../helpers/waitFor.js';
-import { hostsIn } from '../../../helpers/urlHosts.js';
-import { ownValue } from '../../../helpers/allowlist.js';
+import { waitFor } from '../../../helpers/waitFor.mts';
+import { hostsIn } from '../../../helpers/urlHosts.ts';
+import { ownValue } from '../../../helpers/allowlist.ts';
 
 type Route = (request: http.IncomingMessage, response: http.ServerResponse) => void;
 

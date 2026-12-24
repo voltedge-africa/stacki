@@ -95,7 +95,7 @@ them was on `main`. Instead:
   (`preloadImportFlag`); `capturePageRetrying`, never a raw `capturePage`; no bare `npm`/`npx` spawn
   without a shell. Also: `path.join` and both separators in assertions; delete
   `ELECTRON_RUN_AS_NODE`, never set it to `''`; bounded retries on `EBUSY`/`EPERM`/`ENOTEMPTY`; wait for
-  observable state with `pollUntil`/`waitFor` (`test/helpers/waitFor.js`), never a fixed sleep; no
+  observable state with `pollUntil`/`waitFor` (`test/helpers/waitFor.mts`), never a fixed sleep; no
   fonts, locale or timezone; pointer probes are macOS-only; no token-shaped literals.
 - Credentials: nobody pastes tokens into chat or code; `gh` must be signed in as `flowtricks`.
 - Release post failures: npm E404 is the trusted publisher (npmjs.com > create-stacki > Settings >

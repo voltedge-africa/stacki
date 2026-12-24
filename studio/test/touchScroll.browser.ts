@@ -17,7 +17,7 @@
 // Run: `STUDIO_URL=http://localhost:8787/ npx tsx test/touchScroll.browser.ts` from studio/.
 import assert from 'node:assert/strict';
 import { chromium, devices, webkit, type Browser, type Page } from 'playwright';
-import { waitForSteady } from '../../test/helpers/waitFor.js';
+import { waitForSteady } from '../../test/helpers/waitFor.mts';
 
 // Resolves once the page has drawn two more frames, so what was sent to it has been handled and painted.
 const FRAMES_DRAWN = 'new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))';

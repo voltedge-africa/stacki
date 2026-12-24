@@ -6,7 +6,7 @@ changed, and how to measure it again.
 
 ## How it is measured
 
-`test/integration/editLatency.js` drives the real app (main from `dist/electron`, renderer from a private
+`test/integration/editLatency.js` (deleted on 2026-12-24 with the other hand-run `.js` flows; git history keeps it) drove the real app (main from `dist/electron`, renderer from a private
 Vite server, the real Astro dev server, the real canvas) on a scratch copy of the Lumos fixture site, never a
 person's project. The app page is served as `localhost` so the canvas (`127.0.0.1`) runs in a process of its
 own, as it does in the packaged app (a `file://` page). Each action is real input: a Settings-panel dropdown
@@ -206,7 +206,9 @@ Remaining:
 
 ## Measuring again
 
-Build once (`bun run build:runtime`), then from the repository root:
+The measuring flow was deleted on 2026-12-24 ("no .js" under test/); to measure again, restore
+`test/integration/editLatency.js` and the `test/helpers/e2e/` soak helpers from git history. It ran as follows. Build
+once (`bun run build:runtime`), then from the repository root:
 
 ```bash
 env -u ELECTRON_RUN_AS_NODE node test/integration/editLatency.js --size large --cpu 4 --runs 6

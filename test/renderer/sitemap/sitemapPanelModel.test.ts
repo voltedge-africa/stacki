@@ -5,10 +5,9 @@
 // real build". The tabs count what is listed, missing and added, and keep the right pages; a search finds a page by
 // its name as well as its path; the rows a person opened are remembered, bounded, and a malformed memory is ignored.
 //
-// Method: the pure helpers, bundled through the renderer's bundler (test/helpers/rendererModule.js), over hand-made
+// Method: the pure helpers, bundled through the renderer's bundler (test/helpers/rendererModule.ts), over hand-made
 // replies and items. Invalid inputs (an empty key, a search that is not trimmed) must throw.
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
 import { test } from 'vite-plus/test';
 import type * as StatusModule from '../../../src/features/sitemap/sitemapStatus.ts';
 import type * as TabsModule from '../../../src/features/sitemap/sitemapTabs.ts';
@@ -16,9 +15,9 @@ import type * as OpenModule from '../../../src/features/sitemap/sitemapOpen.ts';
 import type * as TreeModule from '../../../src/features/sitemap/sitemapTree.ts';
 import type { GeneratedReply, GeneratedResult } from '../../../shared/properties/seo/seoGenerated.ts';
 import type { PageItem } from '../../../src/features/sitemap/sitemapTree.ts';
+import loadRendererModule from '../../helpers/rendererModule.ts';
 
-const require = createRequire(import.meta.url);
-const loadRenderer: unknown = require('../../helpers/rendererModule.js');
+const loadRenderer: unknown = loadRendererModule;
 const isLoader = (value: unknown): value is (file: string) => unknown => typeof value === 'function';
 assert.ok(isLoader(loadRenderer));
 const has =

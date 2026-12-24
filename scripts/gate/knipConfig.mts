@@ -144,34 +144,23 @@ const config = {
     // workflows (.github/workflows/) run them by path, and the build scripts load each other's output by path.
     'scripts/**/*.{ts,mts}',
     '.pi/extensions/**/*.ts',
-    // The suites, and the stand-alone runs beside them that are started with `node <file>` (their headers say so;
-    // several are package.json scripts): the integration flows and benches, and the simulator's benches.
+    // The suites, and the simulator's benches beside them, which are started with `node <file>` (their headers say so).
     'test/**/*.test.{ts,tsx,mts}',
-    'test/integration/*.js',
     'test/simulator/*.bench.ts',
     // The Vitest setup file every suite loads (scripts/gate/testConfig.mts `setupFiles`).
     'test/helpers/vitestSetup.mts',
     // Preloaded into every Electron process a suite starts, through NODE_OPTIONS (scripts/gate/testConfig.mts).
-    'test/helpers/hideDockPreload.js',
-    // Given to Electron as `-r` by the hand-run flows (repoPath('test/helpers/…') in test/integration/*Flow.js).
-    'test/helpers/hiddenFlowPreload.js',
-    'test/helpers/restFlowNetworkPreload.js',
-    // Electron's main script in the soak and the startup timeline (spawned by test/helpers/e2e/soakLaunch.js and
-    // test/integration/startupTimeline.js).
-    'test/helpers/e2e/electronEntry.js',
-    'test/helpers/e2e/startupEntry.js',
-    // Preloaded into every Node child of a soak run through NODE_OPTIONS (test/helpers/e2e/soakProcesses.js).
-    'test/helpers/e2e/soakWatchdog.js',
+    'test/helpers/hideDockPreload.mts',
     // Loaded by path inside a probe's generated code (test/renderer/cms/sheetSourceChromium.test.ts): the bundled
     // table host and the retrying screenshot helper.
     'test/helpers/readOnlyTableHost.tsx',
-    'test/helpers/capturePage.js',
+    'test/helpers/capturePage.mts',
     // Desktop files Studio names other than by a named or default import (studioUses()).
     ...STUDIO.entries,
   ],
   // The source roots. Agent worktrees (.claude/worktrees/, whole checkouts) and build output (dist/) fall outside
   // these patterns, and knip honours .gitignore, which lists both.
-  project: ['electron/**/*.{ts,tsx}', 'src/**/*.{ts,tsx}', 'shared/**/*.ts', 'scripts/**/*.{ts,mts}', '.pi/extensions/**/*.ts', 'test/**/*.{ts,tsx,mts,js}'],
+  project: ['electron/**/*.{ts,tsx}', 'src/**/*.{ts,tsx}', 'shared/**/*.ts', 'scripts/**/*.{ts,mts}', '.pi/extensions/**/*.ts', 'test/**/*.{ts,tsx,mts}'],
   ignore: [
     // Data, not code: the sample projects, pages and outputs the suites read. (test/corpus/ holds no file the
     // project patterns match.)

@@ -6,7 +6,15 @@
 // same treatment with small inputs.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
-import { dependencyViolations, isExempt, layoutUniquenessViolations, testMirrorViolations, normalizePath, scanFile } from '../../../scripts/policy/scan.mts';
+import {
+  dependencyViolations,
+  isExempt,
+  layoutUniquenessViolations,
+  testMirrorViolations,
+  testPlacementViolations,
+  normalizePath,
+  scanFile,
+} from '../../../scripts/policy/scan.mts';
 
 function rules(file: string, text: string): readonly string[] {
   return scanFile(file, text).map((violation) => violation.rule);
@@ -47,8 +55,8 @@ test('blanket lint suppressions are rejected; named ones pass', () => {
 
 test('test files open with a comment', () => {
   assert.deepEqual(rules('test/helpers/a.test.ts', '// Goal: …\nimport x from "y";'), []);
-  assert.deepEqual(rules('test/helpers/a.js', '#!/usr/bin/env node\n/* Goal */\nx();'), []);
-  assert.deepEqual(rules('test/helpers/a.js', '\n\n// Goal\nx();'), []);
+  assert.deepEqual(rules('test/helpers/a.ts', '#!/usr/bin/env node\n/* Goal */\nx();'), []);
+  assert.deepEqual(rules('test/helpers/a.ts', '\n\n// Goal\nx();'), []);
   assert.deepEqual(rules('test/shared/core/a.test.ts', 'import x from "y";'), ['test-header']);
   assert.deepEqual(rules('test/shared/core/a.test.ts', ''), ['test-header']);
   // Outside test/, no header is required.
@@ -154,15 +162,26 @@ test('test/ mirrors the source: suites in their area, helpers apart', () => {
     'test/renderer/style/selectorWell.test.ts',
     'test/electron/parse/roundtripCorpus.test.ts',
     'test/shared/core/span.test.ts',
-    'test/helpers/sources.js',
+    'test/helpers/sources.ts',
     'test/simulator/world.ts',
     'test/simulator/spike.bench.ts',
   ]) {
     assert.deepEqual(rules(file, header), [], file);
   }
-  for (const file of ['test/sampleSuite.test.ts', 'test/misc/sample.test.ts', 'test/renderer/sample.test.ts', 'test/renderer/style/harness.js']) {
+  for (const file of [
+    'test/sampleSuite.test.ts',
+    'test/misc/sample.test.ts',
+    'test/renderer/sample.test.ts',
+    'test/renderer/style/harness.ts',
+    'test/simulator/entry.mjs',
+  ]) {
     assert.deepEqual(rules(file, header), ['test-layout'], file);
   }
+  // A `.js` or `.cjs` name is no layout name either, so it fails both rules; fixtures keep their JavaScript.
+  for (const file of ['test/helpers/harness.js', 'test/helpers/preload.cjs']) {
+    assert.deepEqual(rules(file, header), ['layout-name', 'test-layout'], file);
+  }
+  assert.deepEqual(testPlacementViolations('test/fixtures/astroSite/astro.config.mjs'), []);
 });
 
 test('each mirror area names a source folder that exists', () => {

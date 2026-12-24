@@ -9,7 +9,7 @@ import { createIpcRegistrar } from '#dist/electron/lib/ipcRegistrar.js';
 import { DEFAULT_PUBLISH_CONFIG } from '#dist/shared/properties/publishConfig.js';
 import { record } from '#dist/shared/core/boundary.js';
 import { fakeLinkStore, publishSite, write } from '../../helpers/publishSite.ts';
-import { waitFor } from '../../helpers/waitFor.js';
+import { waitFor } from '../../helpers/waitFor.mts';
 
 const WAIT = `const fs = require('node:fs'); const wait = setInterval(() => { if (fs.existsSync(RELEASE)) { clearInterval(wait); process.exit(1); } }, 20);`;
 

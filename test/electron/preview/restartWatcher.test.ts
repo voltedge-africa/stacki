@@ -8,14 +8,14 @@
 // the watcher (its `watch` is wrapped), so "the watcher has seen the write" is a fact, not a wait; and the coalescing
 // timer is injected, so the test ends a burst itself. "Nothing more" is then exact: every event of the write has
 // reached the watcher and the burst is over, and nothing was sent. Arming is shown the same way: probe files the
-// watcher ignores are written until it is seen receiving them. Every wait is bounded (waitFor.js).
+// watcher ignores are written until it is seen receiving them. Every wait is bounded (waitFor.mts).
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { watchFolder, watchRestartTriggers, RESTART_WATCH_LIMITS } from '#dist/electron/preview/restartWatcher.js';
-import { waitFor } from '../../helpers/waitFor.js';
+import { waitFor } from '../../helpers/waitFor.mts';
 import type { DevProjectChange } from '#dist/shared/ipc/devServerControl.js';
 
 type Sent = DevProjectChange;

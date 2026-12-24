@@ -14,7 +14,7 @@ import { shippedLibraryFiles, type LibraryFiles } from '#dist/electron/lib/codeI
 import { createProjectIndex, type ProjectWatching } from '#dist/electron/lib/codeIntel/projectIndex.js';
 import { parseCodeIntelReply, type CodeCompletion, type CodeIntelQuery, type CodeIntelReply } from '#dist/shared/ipc/codeIntel.js';
 import { toExplorerPath } from '#dist/shared/ipc/fileExplorer.js';
-import waits from '../../helpers/waitFor.js';
+import waits from '../../helpers/waitFor.mts';
 
 const { waitFor } = waits;
 const repositoryPath = (relative: string): string => fileURLToPath(new URL(`../../../${relative}`, import.meta.url));

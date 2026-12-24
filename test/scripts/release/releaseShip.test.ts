@@ -19,7 +19,7 @@ import { PREFLIGHT_NEXT_STEP, type LocalGateProbe } from '../../../scripts/relea
 import { decideShip, failedRunIds, forecastText, parseRemoteTags, parseShipArguments, progressText, ship, type ShipFacts } from '../../../scripts/release/releaseShip.mts';
 import { REQUIRED_CHECK_JOBS, type RunEvidence } from '../../../scripts/release/releaseStatus.mts';
 import type { WriteRequest, WriteRunner } from '../../../scripts/release/releaseWrite.mts';
-import { urlsIn } from '../../helpers/urlHosts.js';
+import { urlsIn } from '../../helpers/urlHosts.ts';
 
 const HEAD = 'a'.repeat(40);
 const OLD = 'b'.repeat(40);

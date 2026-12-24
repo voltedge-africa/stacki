@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
-import { waitFor } from '../../helpers/waitFor.js';
+import { waitFor } from '../../helpers/waitFor.mts';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 import { git, setToolPathHome } from '#dist/electron/lib/nodeTools.js';

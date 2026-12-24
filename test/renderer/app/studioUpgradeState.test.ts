@@ -3,15 +3,15 @@
 // restore is offered only while an upgrade's backup is known.
 // Method: drive the pure reducer with event sequences: the happy path, failure then retry, restore and its
 // failure, ignored events in each state, and a check that arrives while an operation runs. The module is
-// bundled through the renderer's bundler (test/helpers/rendererModule.js), because renderer sources import
+// bundled through the renderer's bundler (test/helpers/rendererModule.ts), because renderer sources import
 // without file extensions and Node's own type stripping cannot resolve them; its types come from a type-only import.
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
 import { test } from 'vite-plus/test';
 import type * as UpgradeModule from '../../../src/features/studioSetup/upgradeState.ts';
 import type { UpgradeState } from '../../../src/features/studioSetup/upgradeState.ts';
+import loadRendererModule from '../../helpers/rendererModule.ts';
 
-const loadRenderer: unknown = createRequire(import.meta.url)('../../helpers/rendererModule.js');
+const loadRenderer: unknown = loadRendererModule;
 
 // The bundled renderer module, checked for each export this test calls.
 const isLoader = (value: unknown): value is (file: string) => unknown => typeof value === 'function';

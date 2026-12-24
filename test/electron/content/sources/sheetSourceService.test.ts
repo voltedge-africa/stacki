@@ -22,7 +22,7 @@ import { parseSourcePlan, parseSourceStep } from '#dist/shared/properties/cmsSou
 import { parseSheetPreview, parseSheetRefreshed, parseSheetStatus } from '#dist/shared/properties/cmsSources/sheet/sheetSourceContract.js';
 import { parseRemoteDocumentList } from '#dist/shared/properties/cmsRemote.js';
 import { scratchFolder, sheetFetch, startSheetServer } from '../../../helpers/sheetServer.ts';
-import { escapeRegExp } from '../../../helpers/codeLiteral.js';
+import { escapeRegExp } from '../../../helpers/codeLiteral.ts';
 
 const STUDIO_MODULES = path.resolve('studio/node_modules');
 const REAL = ['astro', 'rolldown'].every((name) => fs.existsSync(path.join(STUDIO_MODULES, name, 'package.json')));

@@ -8,7 +8,7 @@ import path from 'node:path';
 import { chromium, type FrameLocator, type Page } from 'playwright';
 import { startDesktopFixture } from './desktopFixture';
 import { startStyleFixture } from './stylePanelFixture';
-import { waitFor } from '../../test/helpers/waitFor.js';
+import { waitFor } from '../../test/helpers/waitFor.mts';
 
 const source = `---
 const heading = "Shared heading";

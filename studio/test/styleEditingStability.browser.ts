@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
-import { waitForSteady } from '../../test/helpers/waitFor.js';
+import { waitForSteady } from '../../test/helpers/waitFor.mts';
 import { record, string } from '../src/shared/validation';
 
 export async function checkEditingStability(page: Page) {

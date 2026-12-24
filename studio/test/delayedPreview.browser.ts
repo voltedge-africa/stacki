@@ -3,7 +3,7 @@
 // and cancel pending deliveries when the browser closes.
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
-import { waitFor } from '../../test/helpers/waitFor.js';
+import { waitFor } from '../../test/helpers/waitFor.mts';
 
 export async function delayPreviewRenders(page: Page) {
   const timers = new Set<ReturnType<typeof setTimeout>>();

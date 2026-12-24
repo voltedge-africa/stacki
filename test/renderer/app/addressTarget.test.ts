@@ -2,15 +2,15 @@
 // a bare path into the path alone, dropping query and hash, and names nothing for empty input; `addressTarget` picks
 // a page file of that path first, then a route an integration injected (`injectRoute()`), and otherwise reports no
 // match carrying the route. A trailing slash on either side is ignored, except that '/' stays the root.
-// Method: bundle the pure module through the renderer's bundler (test/helpers/rendererModule.js) and call it with
+// Method: bundle the pure module through the renderer's bundler (test/helpers/rendererModule.ts) and call it with
 // hand-picked addresses, pages and injected routes, valid and invalid.
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
 import { test } from 'vite-plus/test';
 import type * as AddressModule from '../../../src/app/state/addressTarget.ts';
 import type { WireInjectedRoute } from '../../../shared/ipc/ipcResults.ts';
+import loadRendererModule from '../../helpers/rendererModule.ts';
 
-const loadRenderer: unknown = createRequire(import.meta.url)('../../helpers/rendererModule.js');
+const loadRenderer: unknown = loadRendererModule;
 const isLoader = (value: unknown): value is (file: string) => unknown => typeof value === 'function';
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 const isAddress = (value: unknown): value is typeof AddressModule =>

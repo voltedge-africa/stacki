@@ -14,7 +14,7 @@ import * as path from 'node:path';
 import { test } from 'vite-plus/test';
 import { AgentSetup, readClaudeStatus, readCodexStatus, STATUS_RETRY_DELAYS_MS, type SetupDeps } from '#dist/electron/handlers/ai/agentSetup.js';
 import { parseSetupState, type SetupState } from '#dist/shared/ipc/aiChat.js';
-import { waitFor, waitForSteady } from '../../../helpers/waitFor.js';
+import { waitFor, waitForSteady } from '../../../helpers/waitFor.mts';
 
 /** What a test changes about the setup; the rest is the fake's. */
 type Overrides = {

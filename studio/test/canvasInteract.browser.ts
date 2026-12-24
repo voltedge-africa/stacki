@@ -12,7 +12,7 @@
 import { chromium, type Frame, type Page } from 'playwright';
 import { build, type Plugin } from 'esbuild';
 import assert from 'node:assert/strict';
-import { waitFor } from '../../test/helpers/waitFor.js';
+import { waitFor } from '../../test/helpers/waitFor.mts';
 
 // Resolves once the page has drawn two more frames, so what was sent to it has been handled and painted.
 const FRAMES_DRAWN = 'new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))';

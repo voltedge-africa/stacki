@@ -2,7 +2,7 @@
 // Method: run the real draft editor, hold a sync request, and observe socket close events.
 import assert from 'node:assert/strict';
 import { chromium, type Page, type Request, type WebSocket } from 'playwright';
-import { waitFor } from '../../test/helpers/waitFor.js';
+import { waitFor } from '../../test/helpers/waitFor.mts';
 
 const browser = await chromium.launch({
   executablePath:

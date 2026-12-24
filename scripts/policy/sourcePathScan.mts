@@ -76,7 +76,7 @@ const UNSCANNED_PREFIXES = ['test/fixtures/', 'test/corpus/'];
 // Files that hold these spellings as data (the move tool's test and the lint
 // rules' cases), and the helper that is the one place the root is found from
 // __dirname. This module holds them too, but it sits outside test/.
-const EXEMPT = new Set(['test/scripts/eslintPlugin/eslintPlugin.test.ts', 'test/scripts/move/moveSources.test.ts', 'test/helpers/sources.js']);
+const EXEMPT = new Set(['test/scripts/eslintPlugin/eslintPlugin.test.ts', 'test/scripts/move/moveSources.test.ts', 'test/helpers/sources.ts']);
 
 // Each spelling a rule names, and two that no rule may reject: checked on every
 // scan, so a pattern edited until it catches nothing crashes loudly instead of

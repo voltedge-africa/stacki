@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { waitFor } from '../../test/helpers/waitFor.js';
+import { waitFor } from '../../test/helpers/waitFor.mts';
 import { bakeSite } from '../src/features/bake/bakeDemo';
 
 const studio = fileURLToPath(new URL('../', import.meta.url));

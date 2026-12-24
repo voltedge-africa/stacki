@@ -2,7 +2,7 @@
 // Method: enter a real Astro component, click inside and outside it, and verify source
 // selection and iframe identity. Delay a save acknowledgment to check edits are kept.
 import assert from 'node:assert/strict';
-import { waitFor } from '../../test/helpers/waitFor.js';
+import { waitFor } from '../../test/helpers/waitFor.mts';
 import { chromium } from 'playwright';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';

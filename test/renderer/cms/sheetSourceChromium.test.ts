@@ -69,8 +69,8 @@ const path = require('path');
 const fs = require('fs');
 app.disableHardwareAcceleration();
 app.on('window-all-closed', () => app.quit());
-const { MOTION_SETTLED_EXPRESSION, pollUntil } = require(${JSON.stringify(path.resolve('test/helpers/waitFor.js'))});
-const { capturePageRetrying } = require(${JSON.stringify(path.resolve('test/helpers/capturePage.js'))});
+const { MOTION_SETTLED_EXPRESSION, pollUntil } = require(${JSON.stringify(path.resolve('test/helpers/waitFor.mts'))});
+const { capturePageRetrying } = require(${JSON.stringify(path.resolve('test/helpers/capturePage.mts'))});
 process.on('unhandledRejection', (error) => {
   console.error('probe failed: ' + String((error && error.stack) || error));
   app.exit(1);

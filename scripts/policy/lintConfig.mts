@@ -433,9 +433,9 @@ export const lintConfig: LintConfig = {
   ],
   overrides: [
     {
-      // The JavaScript left in the tree: a build hook or two and the test
-      // harnesses. No types, so only the syntax rules apply.
-      files: ['scripts/**/*.js', 'test/**/*.js'],
+      // The JavaScript left in the tree: a build hook or two (test/ holds none
+      // since 2026-12-24). No types, so only the syntax rules apply.
+      files: ['scripts/**/*.js'],
       rules: { curly: ['error', 'all'], ...STACKI_SYNTAX_RULES },
     },
     {

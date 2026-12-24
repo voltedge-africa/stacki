@@ -31,7 +31,7 @@ import type { AppStorageChange } from '#dist/shared/properties/appStorage.js';
 import { APP_METHODS, APP_RPC_LIMITS, optionalUndoLabel, parseAppPerson } from '#dist/shared/properties/appsRpc.js';
 import { createAppStorageStore, forgetAppStorage, localAppStorageDirectory } from '#dist/electron/project/appStorageStore.js';
 import { appPerson, appPersonId, normalizeRemote } from '#dist/electron/project/appPerson.js';
-import { waitFor } from '../../helpers/waitFor.js';
+import { waitFor } from '../../helpers/waitFor.mts';
 
 function project(): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-app-storage-'));

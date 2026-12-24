@@ -17,7 +17,7 @@ import { createTestSafeFetch, TEST_SEAMS_VARIABLE } from '#dist/electron/lib/saf
 import type { SafeFetchRequestInput } from '#dist/electron/lib/safeFetch/safeFetcher.js';
 import { PUBLIC_IPV4, PUBLIC_IPV6, startTestServer, testFetch } from '../../../helpers/safeFetchServer.ts';
 import { measureSpeedFactor } from '../../../helpers/scaleFixtures.ts';
-import { waitFor } from '../../../helpers/waitFor.js';
+import { waitFor } from '../../../helpers/waitFor.mts';
 
 const json = (body: unknown) => JSON.stringify(body);
 

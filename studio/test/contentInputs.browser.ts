@@ -5,7 +5,7 @@ import { chromium, type Page } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { record } from '../src/shared/validation';
-import { waitFor } from '../../test/helpers/waitFor.js';
+import { waitFor } from '../../test/helpers/waitFor.mts';
 
 const url = process.env['STUDIO_URL'] ?? 'http://127.0.0.1:4376/studio';
 assert.equal(new URL(url).hostname, '127.0.0.1', 'Run only against an isolated local draft');

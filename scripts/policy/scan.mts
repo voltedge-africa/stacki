@@ -51,7 +51,7 @@ const LAYOUT_FOLDER = /^[a-z][A-Za-z0-9]*$/;
 const LAYOUT_NAMES = [
   /^[a-z][A-Za-z0-9]*(?:\.d)?\.ts$/, // A module, or a declaration file.
   /^[a-z][A-Za-z0-9]*\.test\.ts$/, // A suite: typed only, since the untyped `.js` suites were deleted (2026-12-24).
-  /^[a-z][A-Za-z0-9]*(?:\.(?:bench|entry))?\.(?:js|ts)$/, // A bench, an entry, a helper.
+  /^[a-z][A-Za-z0-9]*(?:\.(?:bench|entry))?\.ts$/, // A bench, an entry, a helper: typed, since the last `.js` ones under test/ went (2026-12-24).
   /^README\.md$/, // A folder's guide.
   /^[a-z][A-Za-z0-9]*\.m[jt]s$/, // A module Node runs as written (a worker, a script).
   /^[a-z][A-Za-z0-9]*\.json$/, // Data a script reads (the move manifest).
@@ -113,10 +113,14 @@ export function layoutNameViolations(file: string): readonly Violation[] {
 
 // test/ mirrors the source (docs/codebase.md): suites for a source folder sit
 // in test/<root>/<area>/, and only suites do; helpers have their own folder.
-const TEST_FOLDERS = new Set(['corpus', 'electron', 'fixtures', 'helpers', 'integration', 'renderer', 'scripts', 'shared', 'simulator']);
+const TEST_FOLDERS = new Set(['corpus', 'electron', 'fixtures', 'helpers', 'renderer', 'scripts', 'shared', 'simulator']);
 const TEST_MIRRORS = new Set(['electron', 'renderer', 'scripts', 'shared']);
 // Typed suites only: a `.test.js` file is no longer a suite anywhere in the repository.
 const SUITE = /\.test\.ts$/;
+// Test code is TypeScript (owner ruling, 2026-12-24: "no .js"): suites, helpers, preloads and entries alike. Only the
+// project data in fixtures/ and corpus/ keeps the names its own tools need (an Astro project's astro.config.mjs).
+const TEST_DATA_FOLDERS = new Set(['corpus', 'fixtures']);
+const JAVASCRIPT_EXTENSIONS = new Set(['.cjs', '.js', '.jsx', '.mjs']);
 
 export function testPlacementViolations(file: string): readonly Violation[] {
   const parts = file.split('/');
@@ -131,6 +135,9 @@ export function testPlacementViolations(file: string): readonly Violation[] {
   if (!TEST_FOLDERS.has(top)) {
     const known = [...TEST_FOLDERS].join(', ');
     return [placement(file, `test/${top}/ is not a test folder (${known}).`)];
+  }
+  if (!TEST_DATA_FOLDERS.has(top) && JAVASCRIPT_EXTENSIONS.has(path.posix.extname(file))) {
+    return [placement(file, 'Test code is TypeScript (.ts, .tsx or .mts), never .js, .cjs, .mjs or .jsx; only fixtures/ and corpus/ hold JavaScript.')];
   }
   if (!TEST_MIRRORS.has(top) || !CODE_EXTENSIONS.has(path.posix.extname(file))) {
     return [];

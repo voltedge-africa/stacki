@@ -5,7 +5,7 @@ import { test, vi, type TestContext } from 'vite-plus/test';
 import { mkdtemp, mkdir, writeFile, rm, truncate, readdir } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
-import { waitFor } from '../../helpers/waitFor.js';
+import { waitFor } from '../../helpers/waitFor.mts';
 import { git, setToolPathHome } from '#dist/electron/lib/nodeTools.js';
 import { DesktopPublisher } from '#dist/electron/project/publisher.js';
 import { createPublishSource, createPublishSnapshot } from '#dist/electron/project/publishSnapshot.js';

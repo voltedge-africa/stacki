@@ -36,7 +36,7 @@ import { parseClaudeApiKey, type ClaudeApiKey } from '#dist/shared/properties/ai
 import { toRecord } from '#dist/shared/core/record.js';
 import { parseSetupState, type SetupState } from '#dist/shared/ipc/aiChat.js';
 import { parseClaudeSessionSignal, type ClaudeBillingSignal } from '#dist/shared/properties/ai/claudeBilling.js';
-import { waitFor } from '../../../helpers/waitFor.js';
+import { waitFor } from '../../../helpers/waitFor.mts';
 
 // Skipped on Windows: the fake CLI is a /bin/sh script.
 const posix = { skip: process.platform === 'win32' };

@@ -27,7 +27,7 @@ import { DependencyInstalls } from '#dist/electron/project/dependencies/dependen
 import { RUN_CANCELLED, runCreateCommand } from '#dist/electron/project/starter.js';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
 import { alive, startedTree } from '../../helpers/processTree.ts';
-import { waitFor } from '../../helpers/waitFor.js';
+import { waitFor } from '../../helpers/waitFor.mts';
 
 // Records both ids once the grandchild refuses SIGTERM too.
 const GRANDCHILD = `

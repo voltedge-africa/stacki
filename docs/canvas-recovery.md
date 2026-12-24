@@ -93,7 +93,7 @@ Everything above needs the dev server to send something. These send nothing:
   the port it left. Before, a server that had started on the next port (its own was taken) came back on its
   own port and was reported as ended: "Preview is offline" (v1.4.17 to v1.4.21).
 
-## Measured (generated fixture, real Astro dev server, `bun run integration:recovery`)
+## Measured (generated fixture, real Astro dev server; the hand-run flow, test/integration/canvasRecovery.js, was deleted on 2026-12-24 with the other hand-run `.js` flows; git history keeps it)
 
 | Fix | Healthy canvas after the fix |
 |---|---|
@@ -104,7 +104,4 @@ Everything above needs the dev server to send something. These send nothing:
 
 ## Guard tests
 
-- `test/integration/canvasRecovery.js`: real dev server, scenarios a to e.
 - `test/shared/ipc/previewHealth.test.ts`: a marked page is not "truncated".
-- `test/integration/styleDelete.js` (`bun run integration:style-delete`): real dev server and preload;
-  deletes, undoes, and the overlay's recovery.

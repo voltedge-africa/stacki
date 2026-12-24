@@ -13,7 +13,7 @@ import { EventEmitter } from 'node:events';
 import * as path from 'node:path';
 import type * as fs from 'node:fs';
 import { buildProject, removeProject } from '../../helpers/projectFixtures.ts';
-import { waitFor } from '../../helpers/waitFor.js';
+import { waitFor } from '../../helpers/waitFor.mts';
 import { watchProject } from '#dist/electron/project/projectWatcher.js';
 
 class FakeWatcher extends EventEmitter {

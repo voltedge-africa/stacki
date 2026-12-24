@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import type { TestContext } from 'vite-plus/test';
-import { waitFor } from './waitFor.js';
+import { waitFor } from './waitFor.mts';
 import { git, setToolPathHome } from '#dist/electron/lib/nodeTools.js';
 import type { DesktopPublisher } from '#dist/electron/project/publisher.js';
 import { DeployLinkStore } from '#dist/electron/project/deployLinkStore.js';

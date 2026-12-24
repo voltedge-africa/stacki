@@ -133,6 +133,3 @@ of `previewSupportFiles()`.
 
 - `test/shared/properties/canvasPageContext.test.ts`: the parser, its bounds and the reply.
 - `test/shared/properties/canvasPageAssets.test.ts`: the stylesheet, definition, script and property parsers.
-- `test/integration/canvasPageStylesFlow.js` (outside the gate): the same through the real app and dev server.
-- `test/integration/singleBackFlow.js` (outside the gate): the canvas's Button computes the same font, colors, radius
-  and padding as the page's, and the title bar shows one way back at a time.

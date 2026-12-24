@@ -9,7 +9,7 @@ import { linkedPublishProject } from '../vendor/stacki/electron/project/publishL
 import { parsePublishSource } from '../vendor/stacki/shared/properties/publishConfig';
 import { readMetadataSource } from '../src/features/settings/projectMetadata';
 import { sharedPublishingFixture } from './sharedPublishingFixture';
-import { waitFor } from '../../test/helpers/waitFor.js';
+import { waitFor } from '../../test/helpers/waitFor.mts';
 
 const fixture = await sharedPublishingFixture();
 const browser = await chromium.launch({

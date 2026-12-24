@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { Publisher, type PublishState } from '../src/features/publishing/publish';
 import { publishRoute } from '../src/features/publishing/publishRoutes';
 import { parsePublishState } from '../src/features/publishing/publishClient';
-import { waitFor } from '../../test/helpers/waitFor.js';
+import { waitFor } from '../../test/helpers/waitFor.mts';
 
 test('publish HTTP returns a job before the commit finishes and duplicate starts share it', async () => {
   const root = await publishFixture();

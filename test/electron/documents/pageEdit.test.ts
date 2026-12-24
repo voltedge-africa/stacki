@@ -24,7 +24,7 @@ import { parsePageDiskRead, parsePageEditResult, type PageDiskRead } from '#dist
 import { parsePageNode, type PageNode } from '#dist/shared/page/pageNode.js';
 import { toByteSpan, toUtf16Span } from '#dist/shared/core/span.js';
 import { wrappedTextHunk } from '#dist/shared/engine/planText.js';
-import { waitFor, waitForSteady } from '../../helpers/waitFor.js';
+import { waitFor, waitForSteady } from '../../helpers/waitFor.mts';
 
 // Null as a boundary receives it, parsed from JSON: inputs may hold it; our values never do.
 const jsonNull: unknown = JSON.parse('null');

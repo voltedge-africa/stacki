@@ -29,7 +29,7 @@ import {
 } from '#dist/shared/properties/pasteImport.js';
 import { parseCanvasTextEvent, parseRichImageReply } from '#dist/shared/properties/canvasText.js';
 import { PUBLIC_IPV4, startTestServer, testFetch } from '../../helpers/safeFetchServer.ts';
-import { ownValue } from '../../helpers/allowlist.js';
+import { ownValue } from '../../helpers/allowlist.ts';
 
 function png(shade: number): Buffer {
   const chunk = (type: string, data: Buffer) => {

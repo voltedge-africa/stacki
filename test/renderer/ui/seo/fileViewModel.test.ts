@@ -3,15 +3,15 @@
 // file at its first lines, as an untouched prefix, saying how many lines there are. A missing result is shown as no
 // file at all, never an empty one.
 // Method: the pure helpers (src/ui/seo/fileViewModel.ts), bundled through the renderer's bundler
-// (test/helpers/rendererModule.js), over hand-made results: valid ones, the cap's boundaries (exactly at, one over,
+// (test/helpers/rendererModule.ts), over hand-made results: valid ones, the cap's boundaries (exactly at, one over,
 // a closing newline), multi-byte text, and a picked file that disappears.
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
 import { test } from 'vite-plus/test';
 import type * as ViewModule from '../../../../src/ui/seo/fileViewModel.ts';
 import type { GeneratedResult } from '../../../../shared/properties/seo/seoGenerated.ts';
+import loadRendererModule from '../../../helpers/rendererModule.ts';
 
-const loadRenderer: unknown = createRequire(import.meta.url)('../../../helpers/rendererModule.js');
+const loadRenderer: unknown = loadRendererModule;
 const isLoader = (value: unknown): value is (file: string) => unknown => typeof value === 'function';
 assert.ok(isLoader(loadRenderer));
 const isView = (value: unknown): value is typeof ViewModule =>

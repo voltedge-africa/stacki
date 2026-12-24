@@ -4,16 +4,16 @@
 // Method: two layers. (1) A source scan of test/ and scripts/ rejects a window created with
 // `show: true` and a call to `showInactive` or `app.focus`, unless test/helpers/visibleWindowAllowlist.json
 // names the file with a reason (an entry that no longer matches fails, so none outlives its cause).
-// (2) `installWindowHiding` (test/helpers/hideWindows.js, loaded by every gate Electron process) is run
+// (2) `installWindowHiding` (test/helpers/hideWindows.mts, loaded by every gate Electron process) is run
 // against a fake electron: every created window becomes transparent and click-through, show and
 // showInactive move it beyond the display and never activate it, focus does nothing, and installing
 // twice patches once. Negative space: the scanner is tested on matching and non-matching text.
 // No timing is involved: everything is synchronous.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import { test } from 'vite-plus/test';
+import * as hideWindowsModule from '../../helpers/hideWindows.mts';
 
 const REPOSITORY = process.cwd();
 const SCAN_ROOTS = ['test', 'scripts'] as const;
@@ -26,7 +26,7 @@ const FORBIDDEN: ReadonlyArray<{ readonly name: string; readonly pattern: RegExp
   { name: 'app focus stealing', pattern: new RegExp('app\\.' + 'focus\\(') },
 ];
 const SELF = 'test/renderer/ui/testWindowsHidden.test.ts';
-const HELPER = 'test/helpers/hideWindows.js';
+const HELPER = 'test/helpers/hideWindows.mts';
 
 function findViolations(text: string): readonly string[] {
   return FORBIDDEN.filter((rule) => rule.pattern.test(text)).map((rule) => rule.name);
@@ -155,8 +155,7 @@ function fakeElectron() {
 }
 
 test('installWindowHiding hides, parks and never activates a window', () => {
-  const require = createRequire(import.meta.url);
-  const helper: unknown = require(path.join(REPOSITORY, HELPER));
+  const helper: unknown = hideWindowsModule;
   assert(typeof helper === 'object', 'hideWindows exports an object');
   assert(helper !== null, 'hideWindows exports an object, not null');
   const installFunction: unknown = Reflect.get(helper, 'installWindowHiding');

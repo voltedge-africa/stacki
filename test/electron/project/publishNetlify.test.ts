@@ -24,7 +24,7 @@ import { DEFAULT_PUBLISH_CONFIG, parsePublishConfig, type PublishConfig } from '
 import { parseNetlifySiteRequest, parseNetlifySiteResult } from '#dist/shared/properties/publishNetlify.js';
 import { parseDiscoveryRequest, parsePublishDiscovery } from '#dist/shared/properties/publishDiscovery.js';
 import { findMissingPublishField } from '#dist/shared/properties/publishMissing.js';
-import { waitFor, waitForSteady } from '../../helpers/waitFor.js';
+import { waitFor, waitForSteady } from '../../helpers/waitFor.mts';
 import { FAKE_SECRET, FAKE_SITE, installFakeNetlify, type FakeNetlifyChanges, type FakeNetlifyScenario } from '../../helpers/fakeNetlifyCLI.ts';
 
 const request = { id: '00000000-0000-4000-8000-000000000000', provider: 'netlify' as const };

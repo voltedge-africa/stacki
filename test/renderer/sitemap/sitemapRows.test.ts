@@ -4,17 +4,17 @@
 // parser, bad files counted and left out; and the editor shows the best result there is, a last build only when
 // picked or when nothing else can be shown.
 // Method: the pure row builders and the result choice, bundled through the renderer's bundler
-// (test/helpers/rendererModule.js), over hand-made views and replies with a stand-in translator that returns the
+// (test/helpers/rendererModule.ts), over hand-made views and replies with a stand-in translator that returns the
 // key and its parameters, so each assertion names the words the row will use.
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
 import { test } from 'vite-plus/test';
 import type * as RowsModule from '../../../src/features/sitemap/sitemapRows.ts';
 import type * as ChoiceModule from '../../../src/ui/seo/generatedChoice.ts';
 import type { IntegrationView } from '../../../shared/properties/seo/seoContract.ts';
 import type { GeneratedReply, GeneratedResult } from '../../../shared/properties/seo/seoGenerated.ts';
+import loadRendererModule from '../../helpers/rendererModule.ts';
 
-const loadRenderer: unknown = createRequire(import.meta.url)('../../helpers/rendererModule.js');
+const loadRenderer: unknown = loadRendererModule;
 const isLoader = (value: unknown): value is (file: string) => unknown => typeof value === 'function';
 assert.ok(isLoader(loadRenderer));
 const isRows = (value: unknown): value is typeof RowsModule => typeof value === 'object' && value !== null && 'previewItems' in value && 'resultItems' in value;

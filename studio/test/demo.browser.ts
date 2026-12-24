@@ -10,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { chromium, type FrameLocator, type Page } from 'playwright';
 import { bakeFixture, makeProject, serveDemo } from './demoFixture';
-import { waitFor, waitForSteady } from '../../test/helpers/waitFor.js';
+import { waitFor, waitForSteady } from '../../test/helpers/waitFor.mts';
 
 // Resolves once the page has drawn two more frames, so what was sent to it has been handled and painted.
 const FRAMES_DRAWN = 'new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))';

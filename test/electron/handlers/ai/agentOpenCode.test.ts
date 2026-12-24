@@ -20,7 +20,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { spawn } from 'node:child_process';
 import { test } from 'vite-plus/test';
-import { waitFor } from '../../../helpers/waitFor.js';
+import { waitFor } from '../../../helpers/waitFor.mts';
 import { AgentHost } from '#dist/electron/handlers/ai/agentHost.js';
 import { agentLaunch, askModeOf, NATIVE_AGENTS } from '#dist/electron/handlers/ai/agentRegistry.js';
 import { AGENT_SETUP, AgentSetup, readOpenCodeStatus } from '#dist/electron/handlers/ai/agentSetup.js';
@@ -41,7 +41,7 @@ function standInCli(bin: string): void {
   fs.writeFileSync(path.join(bin, process.platform === 'win32' ? 'opencode.cmd' : 'opencode'), '#!/bin/sh\n', { mode: 0o755 });
 }
 
-/** Waits on the state the test reads (waitFor.js polls it, bounded), never a fixed pause. */
+/** Waits on the state the test reads (waitFor.mts polls it, bounded), never a fixed pause. */
 async function until(label: string, condition: () => boolean): Promise<void> {
   await waitFor({ what: label, read: condition, until: (held: boolean) => held });
 }

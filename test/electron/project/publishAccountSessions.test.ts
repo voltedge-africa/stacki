@@ -17,7 +17,7 @@ import type { AccountProvider, AccountState } from '#dist/shared/ipc/publishAcco
 import { installFakeNetlify, type FakeNetlifyChanges } from '../../helpers/fakeNetlifyCLI.ts';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
 import { alive, startedTree } from '../../helpers/processTree.ts';
-import { waitFor } from '../../helpers/waitFor.js';
+import { waitFor } from '../../helpers/waitFor.mts';
 
 const id = '00000000-0000-4000-8000-000000000000';
 const deviceURL = 'https://vercel.com/oauth/device?user_code=ABCD-EFGH';

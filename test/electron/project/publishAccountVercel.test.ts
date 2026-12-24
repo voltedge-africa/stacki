@@ -11,7 +11,7 @@ import path from 'node:path';
 import { PublishingAccount, vercelInstallArguments, vercelSignInURL } from '#dist/electron/project/publishAccount.js';
 import { setToolPathHome } from '#dist/electron/lib/nodeTools.js';
 import { parseSignInURL } from '#dist/shared/ipc/publishAccount.js';
-import { waitFor } from '../../helpers/waitFor.js';
+import { waitFor } from '../../helpers/waitFor.mts';
 
 const id = '00000000-0000-4000-8000-000000000000';
 const request = { id, provider: 'vercel' as const };

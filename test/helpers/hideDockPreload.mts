@@ -15,46 +15,68 @@
 // binary's path (and Node caches it, so a later require would get the path too). One `setImmediate`
 // later the built-in is installed, and that is still before `app` is ready and any window opens.
 // Everywhere else (plain Node, renderer and helper processes, Windows, Linux) this does nothing.
+//
+// Why `.mts`: Node runs this file itself, with its type stripping, as an ES module that `--require` loads (require of
+// an ES module), in plain Node and in Electron's own Node (24.x strips types too). The `.mts` name says it is an ES
+// module; as `.ts` in a package with no "type", Node would guess, and print a warning on every process's stderr. So
+// the syntax stays erasable, and `electron` is required through createRequire, one turn later, as the deferral above
+// says.
 
-'use strict';
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { installWindowHiding } from './hideWindows.mts';
 
-function hideDock() {
-  const electron = require('electron');
-  // Loud on purpose: a probe that silently kept its Dock tile is the failure this file exists to end.
-  if (typeof electron !== 'object' || electron.app === undefined || electron.app.dock === undefined) {
-    throw new Error('hideDockPreload: the electron built-in is not installed one turn after startup');
-  }
-  electron.app.dock.hide();
+const require = createRequire(import.meta.url);
+
+// The electron built-in, read as what it is to this file: a value to narrow, not a typed import.
+function electronBuiltIn(): object | undefined {
+  const electron: unknown = require('electron');
+  return typeof electron === 'object' && electron !== null ? electron : undefined;
 }
 
-// Test windows stay off the person's screen too (hideWindows.js says how); this runs on every platform.
-function hideWindows() {
-  const electron = require('electron');
-  if (typeof electron !== 'object' || electron.app === undefined) {
+// One property of an Electron value, or undefined: the built-in's members are objects and classes (Menu is a class).
+function propertyOf(value: unknown, name: string): unknown {
+  const readable = (typeof value === 'object' && value !== null) || typeof value === 'function';
+  return readable ? Reflect.get(value, name) : undefined;
+}
+
+function hideDock(): void {
+  const dock = propertyOf(propertyOf(electronBuiltIn(), 'app'), 'dock');
+  const hide = propertyOf(dock, 'hide');
+  // Loud on purpose: a probe that silently kept its Dock tile is the failure this file exists to end.
+  if (typeof hide !== 'function') {
     throw new Error('hideDockPreload: the electron built-in is not installed one turn after startup');
   }
-  require('./hideWindows.js').installWindowHiding(electron);
+  Reflect.apply(hide, dock, []);
+}
+
+// Test windows stay off the person's screen too (hideWindows.mts says how); this runs on every platform.
+function hideWindows(): void {
+  const electron = electronBuiltIn();
+  if (electron === undefined || Reflect.get(electron, 'app') === undefined) {
+    throw new Error('hideDockPreload: the electron built-in is not installed one turn after startup');
+  }
+  installWindowHiding(electron);
 }
 
 // A test run never touches the person's login keychain or their app data. Without the mock keychain macOS puts up
 // "Keychain Not Found" or asks for the "Electron Key" while a run is going: Chromium's safe storage gets an in-memory
 // key instead. A probe that names no user-data folder gets a temporary one, removed when it exits, so no probe shares
 // (or writes) the folder under the person's Application Support. Both are set before `app` is ready. This runs after
-// the entry script's own first pass, so a userData path the entry has already set (the soak's) is left alone.
-function isolateProfile() {
-  const electron = require('electron');
-  if (typeof electron !== 'object' || electron.app === undefined || electron.app.commandLine === undefined) {
+// the entry script's own first pass, so a userData path the entry has already set is left alone.
+function isolateProfile(): void {
+  const app = propertyOf(electronBuiltIn(), 'app');
+  if (!isProfileApp(app)) {
     throw new Error('hideDockPreload: the electron built-in is not installed one turn after startup');
   }
-  const { app } = electron;
   app.commandLine.appendSwitch('use-mock-keychain');
-  const path = require('node:path');
   const untouched = app.getPath('userData') === path.join(app.getPath('appData'), app.getName());
   if (app.commandLine.hasSwitch('user-data-dir') || !untouched) {
     return;
   }
-  const fs = require('node:fs');
-  const directory = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'stacki-test-profile-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-test-profile-'));
   app.setPath('userData', directory);
   process.once('exit', () => {
     try {
@@ -69,13 +91,27 @@ function isolateProfile() {
 // into the window a moment after it opens: the page shrinks by its height, and the app closes an open menu on a resize, so a
 // probe that had just opened one found it gone. It failed four suites in one gate run and about half the runs of two others.
 // The real app builds its own menu later, which replaces this.
-function removeDefaultMenu() {
-  const electron = require('electron');
-  if (typeof electron !== 'object' || electron.Menu === undefined) {
+function removeDefaultMenu(): void {
+  const menu = propertyOf(electronBuiltIn(), 'Menu');
+  const setApplicationMenu = propertyOf(menu, 'setApplicationMenu');
+  if (typeof setApplicationMenu !== 'function') {
     throw new Error('hideDockPreload: the electron built-in is not installed one turn after startup');
   }
   // eslint-disable-next-line stacki/no-null -- Electron spells "no menu" as null.
-  electron.Menu.setApplicationMenu(null);
+  Reflect.apply(setApplicationMenu, menu, [null]);
+}
+
+// What isolating the profile uses of Electron's `app`.
+interface ProfileApp {
+  readonly commandLine: { appendSwitch(name: string): void; hasSwitch(name: string): boolean };
+  getPath(name: 'userData' | 'appData'): string;
+  getName(): string;
+  setPath(name: 'userData', value: string): void;
+}
+
+// Electron's `app`, once the built-in is installed: it has a command line.
+function isProfileApp(app: unknown): app is ProfileApp {
+  return typeof app === 'object' && app !== null && Reflect.get(app, 'commandLine') !== undefined;
 }
 
 // Only Electron's main process on macOS has a Dock tile; every other process stops here.

@@ -11,7 +11,29 @@
 // `executeJavaScript` round trip); `until` decides whether the observed value is
 // the awaited state. Neither runs more than `pollCountMax` times.
 
-const WAIT_LIMITS = Object.freeze({
+/** What a wait reads, what it waits for, and its bound. */
+export interface WaitOptions<T> {
+  readonly what: string;
+  readonly read: () => T | Promise<T>;
+  readonly until: (value: T) => boolean;
+  readonly pollCountMax?: number;
+  readonly pollIntervalMs?: number;
+}
+
+/** The last value observed, and whether `until` held for it within the polls. */
+export interface PollOutcome<T> {
+  readonly kind: 'reached' | 'timedOut';
+  readonly value: T;
+  readonly pollCount: number;
+}
+
+/** A wait that must also stay put: how many equal polls count as steady, and the clock (a parameter, for a test). */
+export interface SteadyOptions<T> extends WaitOptions<T> {
+  readonly steadyPollCount?: number;
+  readonly now?: () => number;
+}
+
+export const WAIT_LIMITS = Object.freeze({
   // 50 ms keeps the wait responsive without spinning a contended CPU.
   pollIntervalMs: 50,
   // 200 polls of 50 ms is ten seconds: an order of magnitude past the slowest
@@ -26,36 +48,42 @@ const WAIT_LIMITS = Object.freeze({
 // once no popup is in its opening phase and no finite CSS animation or transition is still
 // running. Popups scale open (popup.css), so a size read mid-motion is a few percent short on
 // a slow runner. Infinite animations (spinners, skeletons) are ignored, or it would never hold.
-const MOTION_SETTLED_EXPRESSION = `(document.querySelector('[data-popup-phase="opening"]') === null &&
+export const MOTION_SETTLED_EXPRESSION = `(document.querySelector('[data-popup-phase="opening"]') === null &&
   document.getAnimations().every((animation) => animation.playState !== 'running' || animation.effect === null || animation.effect.getTiming().iterations === Infinity))`;
 
 // A page expression for Electron probes: resolves once the page has drawn two more frames, so a read after it sees what the
 // last commit laid out. A window can go hundreds of milliseconds without a frame on a loaded machine, and every poll in
 // that gap reads the same half-finished layout: equal values then prove only that nothing was drawn, not that it settled.
-const FRAMES_DRAWN_EXPRESSION = 'new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))';
+export const FRAMES_DRAWN_EXPRESSION = 'new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))';
 
-const pause = (durationMs) => new Promise((resolve) => setTimeout(resolve, durationMs));
+const pause = (durationMs: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, durationMs));
 
-const describeObserved = (value) => {
+export const describeObserved = (value: unknown): string => {
   try {
-    const text = JSON.stringify(value);
+    // JSON.stringify is typed as returning a string, but gives undefined for a function, a symbol or undefined.
+    const text: string | undefined = JSON.stringify(value);
     return text === undefined ? String(value) : text.slice(0, 2000);
-  } catch (error) {
+  } catch (error: unknown) {
     return `<unserializable: ${String(error)}>`;
   }
 };
 
-const assertWaitOptions = (options) => {
-  if (typeof options !== 'object' || options === null) {
+function assertWaitOptions<T>(options: WaitOptions<T>): { readonly pollCountMax: number; readonly pollIntervalMs: number } {
+  // A JavaScript caller (a probe's generated code) can still pass anything; the checks stay for it.
+  const given: unknown = options;
+  if (typeof given !== 'object' || given === null) {
     throw new Error('Assertion failed: waitFor takes an options object');
   }
-  if (typeof options.what !== 'string' || options.what.length === 0) {
+  const what: unknown = options.what;
+  if (typeof what !== 'string' || what.length === 0) {
     throw new Error('Assertion failed: waitFor needs `what`, the state it waits for, for its failure message');
   }
-  if (typeof options.read !== 'function') {
+  const read: unknown = options.read;
+  if (typeof read !== 'function') {
     throw new Error(`Assertion failed: waitFor(${options.what}) needs a \`read\` function`);
   }
-  if (typeof options.until !== 'function') {
+  const until: unknown = options.until;
+  if (typeof until !== 'function') {
     throw new Error(`Assertion failed: waitFor(${options.what}) needs an \`until\` predicate`);
   }
   const pollCountMax = options.pollCountMax ?? WAIT_LIMITS.pollCountMax;
@@ -67,7 +95,7 @@ const assertWaitOptions = (options) => {
     throw new Error(`Assertion failed: waitFor(${options.what}) pollIntervalMs must be a positive integer`);
   }
   return { pollCountMax, pollIntervalMs };
-};
+}
 
 /**
  * Polls `read` until `until(value)` holds, at most `pollCountMax` times.
@@ -75,7 +103,7 @@ const assertWaitOptions = (options) => {
  * the value being the last one observed either way, so a caller that collects
  * failures can report it instead of stopping at the first.
  */
-async function pollUntil(options) {
+export async function pollUntil<T>(options: WaitOptions<T>): Promise<PollOutcome<T>> {
   const { pollCountMax, pollIntervalMs } = assertWaitOptions(options);
   let value = await options.read();
   let pollCount = 1;
@@ -97,7 +125,7 @@ async function pollUntil(options) {
  * Polls like `pollUntil` and returns the value once `until` holds; otherwise
  * throws, naming `what` was awaited, the bound, and the last observed value.
  */
-async function waitFor(options) {
+export async function waitFor<T>(options: WaitOptions<T>): Promise<T> {
   const outcome = await pollUntil(options);
   switch (outcome.kind) {
     case 'reached':
@@ -130,18 +158,19 @@ async function waitFor(options) {
  * and 47035380798). Quiet is a span of time; the poll count only stands for it on a fast machine.
  * `now` is the clock, a parameter so the slow runner can be simulated.
  */
-async function waitForSteady(options) {
+export async function waitForSteady<T>(options: SteadyOptions<T>): Promise<T> {
   const steadyPollCount = options.steadyPollCount ?? WAIT_LIMITS.steadyPollCount;
   if (!Number.isSafeInteger(steadyPollCount) || steadyPollCount < 2) {
     throw new Error(`Assertion failed: waitForSteady(${options.what}) steadyPollCount must be an integer of at least 2`);
   }
   const now = options.now ?? Date.now;
-  if (typeof now !== 'function') {
+  const clock: unknown = now;
+  if (typeof clock !== 'function') {
     throw new Error(`Assertion failed: waitForSteady(${options.what}) \`now\` must be a clock function`);
   }
   const { pollIntervalMs } = assertWaitOptions(options);
   const steadyMs = (steadyPollCount - 1) * pollIntervalMs;
-  let previous;
+  let previous: string | undefined;
   let steady = 0;
   let steadySinceMs = 0;
   const outcome = await pollUntil({
@@ -173,4 +202,6 @@ async function waitForSteady(options) {
   );
 }
 
-module.exports = { FRAMES_DRAWN_EXPRESSION, MOTION_SETTLED_EXPRESSION, WAIT_LIMITS, describeObserved, pollUntil, waitFor, waitForSteady };
+// The default export is the whole module as one object, as a suite that writes `waits.waitFor` reads it.
+const waits = { FRAMES_DRAWN_EXPRESSION, MOTION_SETTLED_EXPRESSION, WAIT_LIMITS, describeObserved, pollUntil, waitFor, waitForSteady };
+export default waits;

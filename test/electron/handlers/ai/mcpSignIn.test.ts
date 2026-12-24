@@ -25,7 +25,7 @@ import {
 import { signInServers } from '#dist/electron/handlers/ai/aiHandlers.js';
 import { checkDesignFence, lowerDesignFence, raiseDesignFence } from '#dist/electron/lib/designMode/designFence.js';
 import { parseMcpAuthPush, parseMcpAuthReply, parseMcpAuthRequest, type McpAuthEntry, type McpAuthNotice } from '#dist/shared/properties/mcp.js';
-import { waitFor } from '../../../helpers/waitFor.js';
+import { waitFor } from '../../../helpers/waitFor.mts';
 
 // Skipped on Windows: the fake CLI is a script run by its #! line.
 const posix = { skip: process.platform === 'win32' };

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { record, string } from '../src/shared/validation';
 import { flatten, nodesOf } from '../src/features/source/source';
 import { setAttributes } from '../src/features/settings/settingsEdits';
-import { waitFor, waitForSteady } from '../../test/helpers/waitFor.js';
+import { waitFor, waitForSteady } from '../../test/helpers/waitFor.mts';
 const browser = await chromium.launch({
   executablePath: process.env['CHROME_PATH'] ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   headless: true,

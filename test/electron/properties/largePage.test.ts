@@ -27,7 +27,7 @@ import path from 'node:path';
 import { test } from 'vite-plus/test';
 import { performance } from 'node:perf_hooks';
 import { transform } from '@astrojs/compiler-rs';
-import { waitForSteady } from '../../helpers/waitFor.js';
+import { waitForSteady } from '../../helpers/waitFor.mts';
 import { planComponentReferences } from '#dist/electron/handlers/componentRemovalPlan.js';
 import { markSourceFile } from '#dist/electron/previewServer/previewMarkers.js';
 import { propertyReadLines } from '#dist/electron/properties/propertyReads.js';

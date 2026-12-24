@@ -7,7 +7,7 @@
 // save timer, firstStylesPanel), or it held a measured duration to an absolute number of
 // milliseconds (`largeMs < 16`, `astroEditorScale` 278 ms > 250 ms). Both pass wherever the
 // machine is fast and fail wherever it is not, so they cannot be fixed by retrying. The cure is
-// known and has helpers: wait on the observable state (test/helpers/waitFor.js), drive the
+// known and has helpers: wait on the observable state (test/helpers/waitFor.mts), drive the
 // timing yourself (a held save the test releases), count operations, or scale a bound by a
 // calibration measured in the same run (test/helpers/scaleFixtures.ts).
 //
@@ -25,7 +25,7 @@
 //                 literal compared above one, or `performance.now()` / `Date.now()` compared
 //                 below a number literal.
 //
-// Files: test/** and studio/test/** (.js, .ts, .mjs, .cjs, .tsx) that git tracks or would add,
+// Files: test/** and studio/test/** (.js, .ts, .mts, .mjs, .cjs, .tsx) that git tracks or would add,
 // without fixtures and corpora (sample projects, not test code).
 //
 // The allowlist (scripts/gate/testTimingAllowlist.json) holds, per file and rule, how many such
@@ -250,7 +250,7 @@ export function judgeTestTiming(found: ReadonlyMap<string, readonly TestTimingFi
 function remedy(rule: TestTimingRule): string {
   switch (rule) {
     case 'fixed-pause':
-      return 'Wait on the state the test reads (test/helpers/waitFor.js waitFor, waitForSteady) or drive the timing (a held save the test releases), never a fixed pause.';
+      return 'Wait on the state the test reads (test/helpers/waitFor.mts waitFor, waitForSteady) or drive the timing (a held save the test releases), never a fixed pause.';
     case 'absolute-ms':
       return 'Count operations, compare two sizes measured in the same run, or scale the bound by measureSpeedFactor (test/helpers/scaleFixtures.ts), never an absolute number of milliseconds.';
     default: {
@@ -266,7 +266,7 @@ function assert(condition: unknown, message: string): asserts condition {
   }
 }
 
-const SCANNED_EXTENSION = /\.(?:js|ts|mjs|cjs|tsx)$/;
+const SCANNED_EXTENSION = /\.(?:js|ts|mts|mjs|cjs|tsx)$/;
 const SKIPPED_PATH = /^(?:test\/(?:fixtures|corpus)\/|studio\/test\/fixtures\/)|\/node_modules\//;
 
 /** The test files to scan: tracked or addable under test/ and studio/test/, without sample projects. */

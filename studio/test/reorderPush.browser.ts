@@ -2,7 +2,7 @@
 // Method: render a real Astro component slower than the old fallback threshold,
 // perform native drags, then hold HTTP to check push supersession and undo.
 import assert from 'node:assert/strict';
-import { waitFor, waitForSteady } from '../../test/helpers/waitFor.js';
+import { waitFor, waitForSteady } from '../../test/helpers/waitFor.mts';
 import { chromium, type Page, type Request } from 'playwright';
 import { startStyleFixture } from './stylePanelFixture';
 

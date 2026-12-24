@@ -23,7 +23,7 @@ import type { FontChangeRequest } from '#dist/shared/properties/fonts/fontChange
 import type { FontPlan, FontsResult, FontsState } from '#dist/shared/properties/fonts/fontsContract.js';
 import { woff2 } from '../../../helpers/fontFiles.ts';
 import { testFontService } from '../../../helpers/fontServiceHost.ts';
-import { waitFor } from '../../../helpers/waitFor.js';
+import { waitFor } from '../../../helpers/waitFor.mts';
 
 const ALL = { fonts: true, code: true, assets: true };
 

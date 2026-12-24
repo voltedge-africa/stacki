@@ -9,19 +9,18 @@ bun run test queryCache                     # one suite, by name (case and dashe
 bun run test simulator/                     # every suite under a folder: run the folders you touched while working
 bun run test --list                         # the suites the gate runs
 bun run performance:report d9f9c05      # compare preview diff with the pre-refactor checkpoint
-bun run integration:dev                    # real Electron/Astro lifecycle smoke test
 ```
 
 The gate runs every file named `*.test.ts` under `test/`
 (`scripts/gate/testDiscovery.ts`) under Vitest, each in a process of its own,
-outside `fixtures/`, `corpus/`, `helpers/` and `integration/`. A new test is in
+outside `fixtures/`, `corpus/` and `helpers/`. A new test is in
 the gate the moment it exists; there is no list to add it to. The few suites
 that need a different runner, Node flags or to run alone say so in
 `scripts/gate/testSuites.ts`, keyed by path. Suites mirror the source: the
 suites for `src/features/style/` are in `renderer/style/`, for
 `electron/parse/` in `electron/parse/`, and so on (the policy scan holds the
 mirror, and that only suites sit in it). Harnesses live in `helpers/`, and
-`helpers/sources.js` is how a test names a repository file (the policy scan
+`helpers/sources.ts` is how a test names a repository file (the policy scan
 holds the spelling, `scripts/policy/sourcePathScan.mts`).
 
 A suite imports `test` (and `vi`, `onTestFinished`, `beforeAll`…) from
@@ -55,12 +54,9 @@ the pre-registered thresholds. It measures and asserts no threshold, so it is
 not in the gate. `STACKI_SPIKE_SEEDS`, `STACKI_SPIKE_SAMPLES` and
 `STACKI_SPIKE_KEYSTROKES` change the sample counts.
 
-The optional `integration:dev` test installs a pinned Astro version into a temporary
-project and starts real Electron and Astro processes. It needs network access on
-the first install and uses isolated app data; it does not modify an existing site.
-The ordinary gate stays offline. Several older content tests use an optional
-external project and report a skip if it is absent; the standalone lifecycle and
-content worker regressions still run.
+The gate stays offline. Several older content tests use an optional
+external project and report a skip if it is absent; the content worker
+regressions still run.
 
 ## The round-trip gate
 

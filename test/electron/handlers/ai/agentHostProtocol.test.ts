@@ -29,7 +29,7 @@ import { parseAiEventsPush } from '#dist/shared/ipc/aiChat.js';
 import { applyRemember, NO_REMEMBERED_SETTINGS, serializeRememberedSettings } from '#dist/shared/properties/ai/rememberedSettings.js';
 import { toChatId, type ChatEvent, type ChatId } from '#dist/shared/properties/ai/chatModel.js';
 import type { AgentId } from '#dist/shared/properties/ai/agentIds.js';
-import { waitFor } from '../../../helpers/waitFor.js';
+import { waitFor } from '../../../helpers/waitFor.mts';
 
 const FAKE_ADAPTER = path.resolve('test/fixtures/ai/fakeAdapter.mts');
 

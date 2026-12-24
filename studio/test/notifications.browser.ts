@@ -5,7 +5,7 @@ import { chromium, type Page, type Locator } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir, writeFile, rm } from 'node:fs/promises';
 import path from 'node:path';
-import { waitFor, waitForSteady } from '../../test/helpers/waitFor.js';
+import { waitFor, waitForSteady } from '../../test/helpers/waitFor.mts';
 
 const workspace = process.env['STUDIO_NOTIFICATION_WORKSPACE'];
 assert.ok(workspace, 'Set STUDIO_NOTIFICATION_WORKSPACE to the running scratch draft');

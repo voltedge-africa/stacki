@@ -1,7 +1,7 @@
 // Loaded into every Vitest suite before it (scripts/gate/testConfig.mts). A test that fakes a timer or
 // spies on a method gives it back when it ends, so the next test in the file starts on the real one.
 import { afterEach, vi } from 'vite-plus/test';
-import './browserGlobals.js';
+import './browserGlobals.ts';
 
 // Vitest describes itself to the code under test through the environment, and every process a suite
 // starts inherits it: an Astro build would see NODE_ENV=test, and the app would think a test owned it.

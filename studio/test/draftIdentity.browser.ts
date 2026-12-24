@@ -23,7 +23,7 @@ const PAGE_FILE = 'src/pages/index.astro';
 const SCREENSHOTS = path.resolve('test-results/draft-identity');
 // A walk over the fixture's own state folder; ten times above anything it holds, only so a broken folder cannot loop.
 const STATE_ENTRIES_MAX = 10_000;
-// The compositor's transient refusal and how often it is retried, as test/helpers/capturePage.js states them (that CommonJS
+// The compositor's transient refusal and how often it is retried, as test/helpers/capturePage.mts states them (that CommonJS
 // helper cannot run in Electron's main process, where this capture happens).
 const CAPTURE_REFUSAL = 'UnknownVizError';
 const CAPTURE_ATTEMPTS_MAX = 3;

@@ -37,7 +37,7 @@ import {
   scrubSecrets,
   sweepSandboxes,
 } from '#dist/electron/handlers/designMode/designSandbox.js';
-import waits from '../../../helpers/waitFor.js';
+import waits from '../../../helpers/waitFor.mts';
 
 const WAIT = { polls: 600, pollMs: 100 } as const;
 

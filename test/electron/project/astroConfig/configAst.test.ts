@@ -8,7 +8,7 @@ import { test } from 'vite-plus/test';
 import { integrationCalls, readConfigTree, settingOf } from '#dist/electron/project/astroConfig/configAst.js';
 import { addIntegration } from '#dist/electron/project/astroConfig/configEdit.js';
 import { connectSitemap, setConfigAddresses, setSitemapOption } from '#dist/electron/project/seo/sitemapConfigEdit.js';
-import { hostsIn } from '../../../helpers/urlHosts.js';
+import { hostsIn } from '../../../helpers/urlHosts.ts';
 import { measureSpeedFactor } from '../../../helpers/scaleFixtures.ts';
 
 function tree(text: string) {

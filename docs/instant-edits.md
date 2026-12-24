@@ -105,8 +105,8 @@ paths (a project under a symlinked folder, such as macOS `/var`, is the same pro
 ## Latency (generated fixture, real main process and dev server, 20 runs per row)
 
 First visual change is the real preload in real Chromium:
-message received to first DOM mutation, about 1 ms for every row. Reconciled is `npm run bench:insert`:
-write began to the rendered node on the canvas, median / worst ms.
+message received to first DOM mutation, about 1 ms for every row. Reconciled (measured by the insert benchmark,
+test/integration/insertLatency.bench.js, since deleted on 2026-12-24): write began to the rendered node on the canvas, median / worst ms.
 
 | Action | First visual change | Reconciled, before | Reconciled, after |
 |---|---|---|---|
@@ -135,7 +135,6 @@ undo and redo start after the app's revert call returns, tens of milliseconds at
 
 ## Measuring
 
-`npm run bench:insert` starts the real main process and the real dev server on a generated project.
 `shared/core/stageTrace.ts` is the trace helper (off by default, free when off); the app uses it from
 `src/lib/editTrace.ts` (`localStorage.setItem('stacki.trace', 'edits')`, then `stackiEditTrace()`).
 

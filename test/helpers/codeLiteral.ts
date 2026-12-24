@@ -12,14 +12,12 @@
 // exactly what the input meant — a literal that evaluates to the same value,
 // a pattern that matches the text literally, markup minus its tags — so a
 // suite that switches to it keeps identical assertions.
-'use strict';
-
 // JSON.stringify leaves these characters as they are, and each can break the
 // code the literal lands in: `<` and `>` can close an HTML <script> or comment
 // around it, `/` can end one too (`</script>`), and the two Unicode line
 // separators end a line in JavaScript before ES2019 and in some tooling still.
 const UNSAFE_LITERAL_CHARACTERS = /[<>/\u2028\u2029]/g;
-const LITERAL_ESCAPES = {
+const LITERAL_ESCAPES: Readonly<Record<string, string>> = {
   '<': '\\u003C',
   '>': '\\u003E',
   '/': '\\u002F',
@@ -41,12 +39,13 @@ const STRIP_PASS_COUNT_MAX = 64;
  * A JavaScript expression that evaluates to `value`: JSON.stringify, with the
  * characters it leaves alone that could end the surrounding script escaped.
  */
-function jsLiteral(value) {
-  const json = JSON.stringify(value);
+export function jsLiteral(value: unknown): string {
+  // JSON.stringify is typed as returning a string, but gives undefined for a function, a symbol or undefined.
+  const json: unknown = JSON.stringify(value);
   if (typeof json !== 'string') {
     throw new Error(`jsLiteral: ${typeof value} has no JSON form`);
   }
-  const literal = json.replace(UNSAFE_LITERAL_CHARACTERS, (character) => LITERAL_ESCAPES[character]);
+  const literal = json.replace(UNSAFE_LITERAL_CHARACTERS, (character) => LITERAL_ESCAPES[character] ?? character);
   // `search` ignores the global flag's lastIndex, unlike `test`.
   if (literal.search(UNSAFE_LITERAL_CHARACTERS) !== -1) {
     throw new Error('jsLiteral: an unsafe character survived escaping');
@@ -55,18 +54,20 @@ function jsLiteral(value) {
 }
 
 /** `text` with every regular-expression metacharacter escaped, for `new RegExp`. */
-function escapeRegExp(text) {
-  if (typeof text !== 'string') {
-    throw new Error(`escapeRegExp: expected a string, got ${typeof text}`);
+export function escapeRegExp(text: string): string {
+  // A JavaScript caller can still pass anything; the check stays for it.
+  const given: unknown = text;
+  if (typeof given !== 'string') {
+    throw new Error(`escapeRegExp: expected a string, got ${typeof given}`);
   }
-  return text.replace(REGEXP_SPECIAL_CHARACTERS, '\\$&');
+  return given.replace(REGEXP_SPECIAL_CHARACTERS, '\\$&');
 }
 
 /**
  * `markup` with every match of `pattern` (a global RegExp) removed, repeated
  * until a pass removes nothing, so removal cannot assemble a new match.
  */
-function removeAll(markup, pattern) {
+export function removeAll(markup: string, pattern: RegExp): string {
   if (!pattern.global) {
     throw new Error('removeAll: the pattern must be global');
   }
@@ -82,7 +83,7 @@ function removeAll(markup, pattern) {
 }
 
 /** The text of `markup`: tags removed until none is left. */
-function stripTags(markup) {
+export function stripTags(markup: string): string {
   return removeAll(markup, /<[^>]*>/g);
 }
 
@@ -91,8 +92,6 @@ function stripTags(markup) {
  * HTML escaper writes decoded, `&amp;` last so `&amp;lt;` reads as `&lt;`
  * rather than being decoded twice into `<`.
  */
-function markupText(markup) {
+export function markupText(markup: string): string {
   return stripTags(markup).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 }
-
-module.exports = { escapeRegExp, jsLiteral, markupText, removeAll, stripTags };

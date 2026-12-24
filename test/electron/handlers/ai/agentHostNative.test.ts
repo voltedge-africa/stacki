@@ -14,7 +14,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { spawn } from 'node:child_process';
 import { test } from 'vite-plus/test';
-import { waitFor } from '../../../helpers/waitFor.js';
+import { waitFor } from '../../../helpers/waitFor.mts';
 import { AgentHost } from '#dist/electron/handlers/ai/agentHost.js';
 import { geminiDefaultsPath, geminiDefaultsText } from '#dist/electron/handlers/ai/agentInstructions.js';
 import { ChatStore } from '#dist/electron/handlers/ai/chatStore.js';
@@ -134,7 +134,7 @@ function ofKind<K extends ChatEvent['kind']>(events: readonly ChatEvent[], kind:
   return events.filter((event): event is Extract<ChatEvent, { readonly kind: K }> => event.kind === kind);
 }
 
-/** Waits on the state the test reads (waitFor.js polls it, bounded), never a fixed pause. */
+/** Waits on the state the test reads (waitFor.mts polls it, bounded), never a fixed pause. */
 async function until(label: string, condition: () => boolean): Promise<void> {
   await waitFor({ what: label, read: condition, until: (held: boolean) => held });
 }

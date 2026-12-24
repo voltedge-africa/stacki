@@ -2,7 +2,7 @@
 // Method: hold real component-usage responses in a disposable Astro fixture, change
 // its source, and verify cached counts until the fresh response is released.
 import assert from 'node:assert/strict';
-import { waitFor } from '../../test/helpers/waitFor.js';
+import { waitFor } from '../../test/helpers/waitFor.mts';
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright';

@@ -17,7 +17,7 @@ import { DEFAULT_PUBLISH_CONFIG, PUBLISH_LIMITS } from '#dist/shared/properties/
 import { FAKE_SITE, installFakeNetlify } from '../../helpers/fakeNetlifyCLI.ts';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
 import { alive, startedTree } from '../../helpers/processTree.ts';
-import { waitFor } from '../../helpers/waitFor.js';
+import { waitFor } from '../../helpers/waitFor.mts';
 
 setToolPathHome(os.homedir());
 

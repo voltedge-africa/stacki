@@ -66,8 +66,8 @@ export const SCAN_RULES: readonly ScanRule[] = [
     id: 'raw-capture-page',
     pattern: /\.capturePage\(/,
     except: /capturePageRetrying/,
-    applies: (file) => isTest(file) && file !== 'test/helpers/capturePage.js',
-    instead: 'capturePageRetrying(contents, ...) (test/helpers/capturePage.js)',
+    applies: (file) => isTest(file) && file !== 'test/helpers/capturePage.mts',
+    instead: 'capturePageRetrying(contents, ...) (test/helpers/capturePage.mts)',
   },
   {
     // Windows has no `npm` executable, only `npm.cmd`: a spawn without a shell fails with ENOENT there.

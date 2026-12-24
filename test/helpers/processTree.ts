@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import * as fs from 'node:fs';
-import { waitFor } from './waitFor.js';
+import { waitFor } from './waitFor.mts';
 
 // Whether the process still runs. On macOS and Linux an ended process stays a zombie until its parent collects its
 // exit status, and signal 0 still reaches a zombie. An orphaned grandchild is collected by the system's init process,

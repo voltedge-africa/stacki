@@ -30,7 +30,7 @@ import {
 } from '#dist/electron/handlers/ai/agentSetup.js';
 import { stripTerminalCodes } from '#dist/electron/handlers/ai/terminalText.js';
 import type { SetupState } from '#dist/shared/ipc/aiChat.js';
-import { waitFor } from '../../../helpers/waitFor.js';
+import { waitFor } from '../../../helpers/waitFor.mts';
 
 interface FakeProcess {
   readonly command: string;

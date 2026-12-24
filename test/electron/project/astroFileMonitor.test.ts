@@ -6,7 +6,7 @@ import { test, vi } from 'vite-plus/test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { waitFor } from '../../helpers/waitFor.js';
+import { waitFor } from '../../helpers/waitFor.mts';
 import { createAstroFileMonitor } from '#dist/electron/project/astroFileMonitor.js';
 import { watchProject } from '#dist/electron/project/projectWatcher.js';
 import { list, pathText, record } from '#dist/shared/core/boundary.js';

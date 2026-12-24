@@ -2,7 +2,7 @@
 // Method: edit disposable Astro projects with native pointer/keyboard actions and check
 // source bytes, shared declarations, split wrappers, refusal and explicit span deletion.
 import assert from 'node:assert/strict';
-import { waitFor } from '../../test/helpers/waitFor.js';
+import { waitFor } from '../../test/helpers/waitFor.mts';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, type Page, type FrameLocator } from 'playwright';

@@ -17,7 +17,7 @@ import { ChangeLedger } from '#dist/electron/handlers/ai/changeLedger.js';
 import { ChatStore } from '#dist/electron/handlers/ai/chatStore.js';
 import { toTurnId, type ChatEvent } from '#dist/shared/properties/ai/chatModel.js';
 import { parseAiEventsPush } from '#dist/shared/ipc/aiChat.js';
-import { waitFor } from '../../../helpers/waitFor.js';
+import { waitFor } from '../../../helpers/waitFor.mts';
 
 const FAKE_ADAPTER = path.resolve('test/fixtures/ai/fakeAdapter.mts');
 const FIRST_TREE = 'a'.repeat(40);

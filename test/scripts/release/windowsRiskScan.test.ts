@@ -41,7 +41,7 @@ test('import flag: a raw path after --import, not a file URL', () => {
 test('capturePage: a raw capture in a test, not the retrying helper or the helper itself', () => {
   assert.deepEqual(rules('test/renderer/x.test.js', 'const image = await contents.capturePage();'), ['raw-capture-page']);
   assert.deepEqual(rules('test/renderer/x.test.js', 'const image = await capturePageRetrying(contents);'), []);
-  assert.deepEqual(rules('test/helpers/capturePage.js', 'return contents.capturePage(...args);'), []);
+  assert.deepEqual(rules('test/helpers/capturePage.mts', 'return contents.capturePage(...args);'), []);
   assert.deepEqual(rules('electron/app/screenshot.ts', 'const image = await contents.capturePage();'), [], 'app code is not a test probe');
 });
 

@@ -5,10 +5,9 @@
 // address typed into "Other addresses" is parsed once: a path or a full address on the site's origin, bounded, and
 // not already listed.
 // Method: the pure modules (sitemapHiding.ts, sitemapTree.ts, sitemapAddress.ts, sitemapRows.ts, the View file
-// result choice), bundled through the renderer's bundler (test/helpers/rendererModule.js), over hand-made pages and
+// result choice), bundled through the renderer's bundler (test/helpers/rendererModule.ts), over hand-made pages and
 // views; valid inputs, each refusal, and valid data as it becomes invalid.
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
 import { test } from 'vite-plus/test';
 import type * as HidingModule from '../../../src/features/sitemap/sitemapHiding.ts';
 import type * as TreeModule from '../../../src/features/sitemap/sitemapTree.ts';
@@ -16,8 +15,9 @@ import type * as AddressModule from '../../../src/features/sitemap/sitemapAddres
 import type * as RowsModule from '../../../src/features/sitemap/sitemapRows.ts';
 import type { PageItem } from '../../../src/features/sitemap/sitemapTree.ts';
 import type { IntegrationView } from '../../../shared/properties/seo/seoContract.ts';
+import loadRendererModule from '../../helpers/rendererModule.ts';
 
-const loadRenderer: unknown = createRequire(import.meta.url)('../../helpers/rendererModule.js');
+const loadRenderer: unknown = loadRendererModule;
 const isLoader = (value: unknown): value is (file: string) => unknown => typeof value === 'function';
 assert.ok(isLoader(loadRenderer));
 const has =

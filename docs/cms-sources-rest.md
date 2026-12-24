@@ -129,4 +129,3 @@ local addresses when the source is added (decision 6: local and http sources are
 | `…/rest/restSourceContract.test.ts` | Every request and answer, each bad shape; snapshot files |
 | `…/rest/restLoaderParity.test.ts` | Loader vs Stacki on a corpus and 2,000 seeded replies; limits; descriptor; redirects; content types; 401; size; missing and `PUBLIC_` keys; last good via store and snapshot; no data fails; strict TypeScript |
 | `test/electron/content/sources/rest/restSourceService.test.ts` | The local HTTPS API through safeFetch's seams: lists, nested, query and header keys, 401 without echo, web page, oversize, too deep, slow, other host refused, same host followed, 6,000 items; add/list/refresh/stale/edit/remove; key never in project files, logs or refusals |
-| `test/integration/restSourceFlow.js` | The built app: step, field mapping, review, table with Refresh and its stale state (screenshots; outside the gate) |

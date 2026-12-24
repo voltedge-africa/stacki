@@ -10,22 +10,21 @@
 // inherited names are never found; `oneOf` returns the declared value equal to
 // the requested one, never the requested text itself, so what is echoed back
 // is always the test's own string.
-'use strict';
-
 /** The record's own value at `key`, or undefined: never an inherited property. */
-function ownValue(record, key) {
-  if (typeof record !== 'object' || record === null) {
+export function ownValue<T>(record: Readonly<Record<string, T>>, key: string): T | undefined {
+  // A JavaScript caller can still pass anything; the check stays for it.
+  const given: unknown = record;
+  if (typeof given !== 'object' || given === null) {
     throw new Error('ownValue: expected a record');
   }
   return new Map(Object.entries(record)).get(key);
 }
 
 /** The entry of `allowed` equal to `value`, or undefined when there is none. */
-function oneOf(allowed, value) {
-  if (!Array.isArray(allowed)) {
+export function oneOf<T>(allowed: readonly T[], value: unknown): T | undefined {
+  const given: unknown = allowed;
+  if (!Array.isArray(given)) {
     throw new Error('oneOf: expected an array of allowed values');
   }
   return allowed.find((each) => each === value);
 }
-
-module.exports = { oneOf, ownValue };

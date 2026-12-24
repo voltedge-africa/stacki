@@ -40,9 +40,8 @@ a project picked from the menu, a recent project.
 
 ## Budgets (opt-in, never asserted in CI)
 
-Measure with `node test/integration/startupTimeline.js --dist <root> --label <name> [--mode project|welcome] [--runs N]`
-(a copy of the fixture site, an isolated user-data folder, the bundled renderer loaded from disk; `<root>` holds
-`dist/{electron,shared,resources,renderer}` and `node_modules`). Numbers are milliseconds since the process began.
+These were measured with `test/integration/startupTimeline.js` (a copy of the fixture site, an isolated user-data
+folder, the bundled renderer loaded from disk), which was deleted on 2026-12-24 with the other hand-run `.js` flows; git history keeps it. Numbers are milliseconds since the process began.
 
 | Milestone | Budget (dev machine) |
 | --- | --- |
@@ -54,8 +53,6 @@ Measure with `node test/integration/startupTimeline.js --dist <root> --label <na
 
 - Main: `[startup] appReady=… windowCreated=… windowShown=… rendererLoaded=…` (debug line).
 - Renderer: marks `stacki:html-parsed`, `stacki:shell-painted`, `stacki:interactive`, `stacki:project-ready`.
-- `startupTimeline.js` adds every IPC handler's start and end, the slowest `require`s, resource sizes, long tasks, and
-  the moments the canvas frame loaded.
 
 ## Not done yet
 

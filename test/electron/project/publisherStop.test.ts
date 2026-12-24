@@ -20,7 +20,7 @@ import { DEFAULT_PUBLISH_CONFIG } from '#dist/shared/properties/publishConfig.js
 import { parseBackgroundPublish, parsePublishRunId, type DesktopPublishState, type PublishRunId } from '#dist/shared/properties/publishState.js';
 import { mainHarness } from '../../helpers/mainHarness.ts';
 import { fakeLinkStore, finished, publishSite, REPOSITORY_URL, scriptsRun, write } from '../../helpers/publishSite.ts';
-import { waitFor } from '../../helpers/waitFor.js';
+import { waitFor } from '../../helpers/waitFor.mts';
 
 const SCRIPTED = { ...DEFAULT_PUBLISH_CONFIG, customHosting: { deploy: 'script', script: 'ship' } };
 const LINKED = { ...DEFAULT_PUBLISH_CONFIG, customHosting: { deploy: 'link' } };

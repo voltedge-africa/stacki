@@ -1,6 +1,6 @@
 // Which tests the gate runs, found by name rather than listed by hand: every
-// `*.test.ts` under test/, outside the fixtures, the corpus,
-// the integration suite and the helpers. A new test file is in the gate the
+// `*.test.ts` under test/, outside the fixtures, the corpus
+// and the helpers. A new test file is in the gate the
 // moment it exists; there is no second list to forget to update. The few
 // suites that need something unusual say so in testSuites.ts.
 
@@ -19,7 +19,7 @@ export const DISCOVERY_LIMITS = {
 } as const satisfies Record<string, number>;
 
 // Folders below test/ that hold inputs and support, never suites.
-const NOT_SUITES = new Set(['corpus', 'fixtures', 'helpers', 'integration']);
+const NOT_SUITES = new Set(['corpus', 'fixtures', 'helpers']);
 const TEST_FILE = /\.test\.ts$/;
 
 export interface Suite {

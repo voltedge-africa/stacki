@@ -14,7 +14,7 @@ import { setToolPathHome } from '#dist/electron/lib/nodeTools.js';
 import { killAllProcessesNow, processesRunning, stopAllProcesses } from '#dist/electron/lib/processRunner.js';
 import { runPublishGit } from '#dist/electron/project/publishGitCommand.js';
 import { alive } from '../../helpers/processTree.ts';
-import { waitFor } from '../../helpers/waitFor.js';
+import { waitFor } from '../../helpers/waitFor.mts';
 
 setToolPathHome(os.homedir());
 

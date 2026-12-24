@@ -13,11 +13,11 @@ import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { createRequire } from 'node:module';
 import { mainHarness } from '../../helpers/mainHarness.ts';
 import { parseScanResult } from '#dist/shared/properties/projectScan.js';
 import { parsePage } from '#dist/electron/parse/astroParser.js';
 import type { ScanComponent } from '#dist/shared/properties/projectScan.js';
+import loadRendererModule from '../../helpers/rendererModule.ts';
 
 interface FileInstances {
   readonly file: string;
@@ -30,7 +30,7 @@ interface LiveCounts {
   ) => FileInstances | undefined;
 }
 
-const loadRenderer: unknown = createRequire(import.meta.url)('../../helpers/rendererModule.js');
+const loadRenderer: unknown = loadRendererModule;
 
 // The bundled renderer module, checked for the one export this test calls.
 const isLoader = (value: unknown): value is (file: string) => unknown => typeof value === 'function';

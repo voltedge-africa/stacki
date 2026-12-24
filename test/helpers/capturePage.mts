@@ -8,37 +8,58 @@
 // window is invalidated, then two animation frames pass) and copies again. Only that error is retried, at most
 // CAPTURE_LIMITS.attemptsMax times in all; any other error, or the last refusal, is thrown as it came.
 
-const CAPTURE_LIMITS = Object.freeze({
+export const CAPTURE_LIMITS = Object.freeze({
   // Three attempts: the product's one retry has held for every cold capture seen; a third covers a frame that was
   // itself still in flight when the retry asked for it.
   attemptsMax: 3,
 });
 
-const TRANSIENT_CAPTURE_ERROR = 'UnknownVizError';
+export const TRANSIENT_CAPTURE_ERROR = 'UnknownVizError';
 
-const isTransientCaptureError = (error) => String(error && error.message !== undefined ? error.message : error).includes(TRANSIENT_CAPTURE_ERROR);
+export const isTransientCaptureError = (error: unknown): boolean => String(messageOf(error)).includes(TRANSIENT_CAPTURE_ERROR);
+
+/**
+ * What a capture needs of an Electron webContents; a stand-in in a test provides the same. Method syntax on purpose:
+ * Electron's own `capturePage(rect?, options?)` takes narrower arguments than these and must still fit.
+ */
+export interface CaptureContents<Image> {
+  capturePage(...args: readonly unknown[]): Promise<Image>;
+  executeJavaScript(code: string): Promise<unknown>;
+  isOffscreen?(): boolean;
+  invalidate?(): void;
+}
+
+// The message of anything thrown that has one (an Error, or a stand-in's `{ message }`), else the thrown value itself.
+function messageOf(error: unknown): unknown {
+  if (typeof error === 'object' && error !== null && 'message' in error && error.message !== undefined) {
+    return error.message;
+  }
+  return error;
+}
 
 /** Waits until the page has drawn a new frame: invalidated when it renders offscreen, then two animation frames. */
-async function freshFrame(contents) {
+export async function freshFrame(contents: Omit<CaptureContents<unknown>, 'capturePage'>): Promise<void> {
   if (typeof contents.isOffscreen === 'function' && contents.isOffscreen()) {
-    contents.invalidate();
+    contents.invalidate?.();
   }
   await contents.executeJavaScript('new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
 }
 
 /** `contents.capturePage(...args)`, retried on the compositor's transient refusal; a stand-in contents replays it in a test. */
-async function capturePageRetrying(contents, ...args) {
-  if (contents === null || typeof contents !== 'object' || typeof contents.capturePage !== 'function') {
+export async function capturePageRetrying<Image>(contents: CaptureContents<Image>, ...args: readonly unknown[]): Promise<Image> {
+  // A JavaScript caller (a probe's generated code) can still pass anything; the check stays for it.
+  const given: unknown = contents;
+  if (given === null || typeof given !== 'object' || typeof contents.capturePage !== 'function') {
     throw new Error('Assertion failed: capturePageRetrying needs a webContents');
   }
-  let refusal;
+  let refusal: unknown;
   for (let attempt = 1; attempt <= CAPTURE_LIMITS.attemptsMax; attempt += 1) {
     if (attempt > 1) {
       await freshFrame(contents);
     }
     try {
       return await contents.capturePage(...args);
-    } catch (error) {
+    } catch (error: unknown) {
       if (!isTransientCaptureError(error)) {
         throw error;
       }
@@ -47,5 +68,3 @@ async function capturePageRetrying(contents, ...args) {
   }
   throw refusal;
 }
-
-module.exports = { CAPTURE_LIMITS, TRANSIENT_CAPTURE_ERROR, capturePageRetrying, freshFrame, isTransientCaptureError };

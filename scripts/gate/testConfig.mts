@@ -91,8 +91,8 @@ export function testConfig(environment: NodeJS.ProcessEnv): TestOptions {
       hookTimeout: pool.POOL_LIMITS.commandMsMax,
       server: { deps: { external: [/^(?!.*\.test\.ts(?:\?|$))/] } },
       env: {
-        // Every Electron process a suite starts stays out of the Dock and off the screen (hideDockPreload.js).
-        NODE_OPTIONS: pool.withDockPreload(environment['NODE_OPTIONS'], path.join(ROOT, 'test', 'helpers', 'hideDockPreload.js')),
+        // Every Electron process a suite starts stays out of the Dock and off the screen (hideDockPreload.mts).
+        NODE_OPTIONS: pool.withDockPreload(environment['NODE_OPTIONS'], path.join(ROOT, 'test', 'helpers', 'hideDockPreload.mts')),
         PATH: `${path.join(ROOT, 'node_modules', '.bin')}${path.delimiter}${environment['PATH'] ?? ''}`,
       },
     },

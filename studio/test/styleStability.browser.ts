@@ -3,7 +3,7 @@ import { checkEditingStability } from './styleEditingStability.browser';
 import { startStyleFixture } from './stylePanelFixture';
 import { record, string } from '../src/shared/validation';
 import assert from 'node:assert/strict';
-import { waitFor, waitForSteady } from '../../test/helpers/waitFor.js';
+import { waitFor, waitForSteady } from '../../test/helpers/waitFor.mts';
 
 const fixture = await startStyleFixture();
 const browser = await chromium.launch({

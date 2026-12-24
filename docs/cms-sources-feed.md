@@ -95,7 +95,6 @@ The limit, the "Not updated" state and the saved-copy fallback are shared by eve
 | `test/electron/content/sources/feed/feedSourceService.test.ts` | Local HTTPS server through safeFetch's seams: preview, discovery, redirect, oversize, slow, wrong type, private addresses, add/list/refresh/replace/remove with undo, Studio without network |
 | `…/feed/feedConfigPatch.test.ts` | Golden config texts and refusals |
 | `…/feed/feedSourceBuild.test.ts` | Real `astro build` on 7 (and 5/6 via `STACKI_ASTRO_NODE_MODULES`): posts match the table, 304, warm cache, snapshot, failure |
-| `test/integration/feedSourceFlow.js` (outside the gate) | The built app end to end with screenshots; safeFetch is swapped for a fixture stand-in in the main process |
 
 ## Not built (v1)
 

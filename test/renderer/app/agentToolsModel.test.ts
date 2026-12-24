@@ -6,15 +6,15 @@
 // offered whole under Claude Code's normalized name. Round trip: an existing agent's tools, names the catalogue does not
 // know included, become chips and are written back unchanged, through the generated Claude file and its frontmatter.
 // Codex: the generated Codex file never carries the tools, whatever the picker chose.
-// Method: bundle the pure modules through the renderer's bundler (test/helpers/rendererModule.js) and call them with
+// Method: bundle the pure modules through the renderer's bundler (test/helpers/rendererModule.ts) and call them with
 // hand-picked selections, valid and invalid; the frontmatter is read back with the same YAML reader main uses.
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
 import { test } from 'vite-plus/test';
 import * as YAML from 'yaml';
 import type * as CatalogModule from '../../../src/app/settings/agentTools/agentToolCatalog.ts';
 import type * as ToolsModule from '../../../src/app/settings/agentTools/agentToolsModel.ts';
 import type * as SettingsModule from '../../../src/app/settings/agentsSettingsModel.ts';
+import loadRendererModule from '../../helpers/rendererModule.ts';
 import {
   agentFieldProblems,
   claudeAgentMeta,
@@ -26,7 +26,7 @@ import {
   agentSourceText,
 } from '#dist/shared/properties/projectAgents.js';
 
-const loadRenderer: unknown = createRequire(import.meta.url)('../../helpers/rendererModule.js');
+const loadRenderer: unknown = loadRendererModule;
 const isLoader = (value: unknown): value is (file: string) => unknown => typeof value === 'function';
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 const isCatalog = (value: unknown): value is typeof CatalogModule => isRecord(value) && typeof value['serverChoices'] === 'function';

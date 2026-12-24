@@ -11,7 +11,7 @@
 // or Italic lit, and pressing it must take the markup off again, the only way to unbold on the
 // canvas.
 import assert from 'node:assert/strict';
-import { waitFor } from '../../test/helpers/waitFor.js';
+import { waitFor } from '../../test/helpers/waitFor.mts';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, type FrameLocator, type Page } from 'playwright';

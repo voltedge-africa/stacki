@@ -151,7 +151,6 @@ export const messages = {
   'ui.htmlToolbar.textStyle': 'Metin stili',
   'ui.htmlToolbar.underline': 'Altı çizili',
   'ui.htmlToolbar.undo': 'Geri al',
-  'ui.infoLabel.about': '{label} hakkında',
   'ui.inlineHtml.reshaped':
     'Bu metin, bu öğenin içine konamayan paragraflar, bir liste veya başka bloklar içeriyordu. Kelime satırları olarak gösteriliyor ve düzenlediğinizde bu şekilde kaydedilecek.',
   'ui.loading': 'Yükleniyor',

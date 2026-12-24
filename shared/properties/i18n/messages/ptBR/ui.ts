@@ -151,7 +151,6 @@ export const messages = {
   'ui.htmlToolbar.textStyle': 'Estilo do texto',
   'ui.htmlToolbar.underline': 'Sublinhado',
   'ui.htmlToolbar.undo': 'Desfazer',
-  'ui.infoLabel.about': 'Sobre {label}',
   'ui.inlineHtml.reshaped':
     'Este texto tinha parágrafos, uma lista ou outros blocos que não cabem dentro deste elemento. Ele é mostrado como linhas de palavras e será salvo assim quando você o editar.',
   'ui.loading': 'Carregando',

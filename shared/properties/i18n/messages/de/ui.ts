@@ -151,7 +151,6 @@ export const messages = {
   'ui.htmlToolbar.textStyle': 'Textformat',
   'ui.htmlToolbar.underline': 'Unterstrichen',
   'ui.htmlToolbar.undo': 'Rückgängig',
-  'ui.infoLabel.about': 'Info zu {label}',
   'ui.inlineHtml.reshaped':
     'Dieser Text enthielt Absätze, eine Liste oder andere Blöcke, die nicht in dieses Element passen. Er wird als Zeilen aus Wörtern angezeigt und nach der Bearbeitung so gespeichert.',
   'ui.loading': 'Lädt',

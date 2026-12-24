@@ -3520,7 +3520,7 @@ before timings shows no durations), a compaction is one item per id that only mo
 to a final state (with the usage before and the first usage after, derived), and `activeTasks` lists the
 open tool calls that are subagents, run in the background or outlived their turn (the protocol's
 background-task data is not sent to Stacki). `chatStatus.ts` holds the pure wording (ring tone, durations,
-the running-turn line, the activity headline) and `moveInList.ts` the optimistic reorder. All
+the running-turn line, the activity headline). Both are
 property-tested. "Fix with AI" (`src/lib/agentTasks.ts`) reaches the panel first
 (`aiAgentTask.ts`, priority 20, above the terminal's 10): a new chat with the task's prompt, sent at
 once when the project is trusted and the agent ready, otherwise left in the composer. A task with

@@ -165,7 +165,6 @@ export const messages = {
   'ui.htmlToolbar.textStyle': 'نمط النص',
   'ui.htmlToolbar.underline': 'تسطير',
   'ui.htmlToolbar.undo': 'تراجع',
-  'ui.infoLabel.about': 'حول {label}',
   'ui.inlineHtml.reshaped':
     'كان هذا النص يحتوي على فقرات أو قائمة أو كتل أخرى لا يمكن وضعها داخل هذا العنصر. يظهر الآن كأسطر من الكلمات، ويُحفظ بهذه الصورة بعد تعديله.',
   'ui.loading': 'جارٍ التحميل',

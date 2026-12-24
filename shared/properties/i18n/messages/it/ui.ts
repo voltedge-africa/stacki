@@ -151,7 +151,6 @@ export const messages = {
   'ui.htmlToolbar.textStyle': 'Stile del testo',
   'ui.htmlToolbar.underline': 'Sottolineato',
   'ui.htmlToolbar.undo': 'Annulla',
-  'ui.infoLabel.about': 'Informazioni su {label}',
   'ui.inlineHtml.reshaped':
     'Questo testo conteneva paragrafi, un elenco o altri blocchi che non possono stare dentro questo elemento. Viene mostrato come righe di parole e verrà salvato così dopo la modifica.',
   'ui.loading': 'Caricamento',

@@ -64,9 +64,6 @@ async function preserveIgnoredPaths(projectPath: string): Promise<void> {
   // The whole repository (`:/`), by paths from its root: a stash takes in every folder, not only the project's own.
   const { stdout } = await git(projectPath, ['ls-files', '--others', '--ignored', '--exclude-standard', '--directory', '--full-name', '-z', '--', ':/']);
   const paths = stdout.split('\0').filter(Boolean);
-  if (paths.length > 4096) {
-    throw new Error('Too many ignored paths to preserve while switching branches');
-  }
   // Shared Stacki metadata must remain versioned; only its known generated
   // directories belong in the local exclusions maintained by ensureExcluded.
   const metadata = `${await projectPrefix(git, projectPath)}.stacki/`;

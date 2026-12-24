@@ -148,10 +148,12 @@ test('Inherited exclusions match literal paths and preserve authored metadata', 
   for (const entry of ['', '/outside', '../outside', 'line\nbreak', 'x'.repeat(4097)]) {
     assert.throws(() => ensureExcluded(directory, { ignoredPaths: [entry] }));
   }
-  assert.equal(ensureExcluded(directory, { ignoredPaths: Array(4097).fill('cache/') }), false);
+  // Neither many entries nor a large exclude file is refused, and what was there stays.
   await fs.writeFile(file, 'x'.repeat(1_000_001));
-  assert.equal(ensureExcluded(directory, { ignoredPaths }), false);
-  assert.equal((await fs.stat(file)).size, 1_000_001);
+  assert.equal(ensureExcluded(directory, { ignoredPaths: Array(4097).fill('cache/') }), true);
+  const grown = await fs.readFile(file, 'utf8');
+  assert.ok(grown.startsWith(`${'x'.repeat(1_000_001)}\n`));
+  assert.equal(grown.split('\n').filter((line) => line === '/cache/').length, 1);
 });
 
 test('Failed switch restores the original edits and staging', async (context) => {

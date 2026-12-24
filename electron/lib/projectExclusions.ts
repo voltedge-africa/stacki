@@ -13,12 +13,10 @@ const PARENT_FOLDERS_MAX = 64;
  * the app reads — and the first thing they would do is commit it.
  *
  * The project may be a folder of a larger repository (a monorepo). `ignoredPaths` are from the repository's root, as the exclude
- * file reads them.
+ * file reads them. There is one for every generated file or folder in the user's project, so neither their number nor the size of the
+ * exclude file is capped.
  */
 export function ensureExcluded(projectPath: string, options: { readonly ignoredPaths: readonly string[] } = { ignoredPaths: [] }): boolean {
-  if (options.ignoredPaths.length > 4096) {
-    return false;
-  }
   const inherited = options.ignoredPaths.map(ignoredPathPattern);
   const root = repositoryRootOf(projectPath);
   if (root === undefined) {
@@ -54,9 +52,6 @@ export function ensureExcluded(projectPath: string, options: { readonly ignoredP
   try {
     fs.mkdirSync(infoDirectory, { recursive: true });
     const file = path.join(infoDirectory, 'exclude');
-    if (fs.existsSync(file) && fs.statSync(file).size > 1_000_000) {
-      return false;
-    }
     const previous = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
     // Retire the old blanket exclusion so shared project settings reach Git and Studio.
     const current = previous
@@ -70,9 +65,6 @@ export function ensureExcluded(projectPath: string, options: { readonly ignoredP
     }
     const sep = current && !current.endsWith('\n') ? '\n' : '';
     const next = missing.length === 0 ? current : current + sep + '# Stacki local generated files.\n' + missing.join('\n') + '\n';
-    if (Buffer.byteLength(next) > 1_000_000) {
-      return false;
-    }
     fs.writeFileSync(file, next);
     return true;
   } catch {

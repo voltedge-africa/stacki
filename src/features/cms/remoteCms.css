@@ -1070,7 +1070,7 @@
   color: var(--text-dim);
 }
 .remote-cms-column-menu {
-  max-height: min(420px, 70vh);
+  max-height: min(420px, 70vh, var(--available-height));
   overflow-y: auto;
   scrollbar-gutter: stable;
 }

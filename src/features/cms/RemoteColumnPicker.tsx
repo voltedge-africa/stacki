@@ -3,9 +3,10 @@
 // come from the collection's template (its fields with no values), read once
 // when the menu first opens.
 import { ErrorToast } from '../../ui/ErrorToast';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
+import { Menu as BaseMenu } from '@base-ui/react/menu';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
-import Popup from '../../ui/Popup';
+import { MenuShell } from '../../ui/Menu';
 import { SkeletonRows } from '../../ui/Skeleton';
 import { CheckIcon, PinIcon } from '../../ui/Icons';
 import { remoteTemplate } from '../../ipc/remoteSource';
@@ -17,6 +18,8 @@ type Fields =
   | { readonly kind: 'ready'; readonly fields: readonly RemoteColumn[] }
   | { readonly kind: 'failed'; readonly message: string };
 
+const UNDER_THE_PIN = { side: 'bottom', align: 'end', sideOffset: 6 } as const;
+
 export function RemoteColumnPicker(props: {
   readonly projectPath: string;
   readonly selection: RemoteCmsSelection;
@@ -25,7 +28,7 @@ export function RemoteColumnPicker(props: {
 }) {
   const translate = useTranslate();
   const translateDescribed = useTranslateDescribed();
-  const button = useRef<HTMLButtonElement>(null);
+  const [button, setButton] = useState<HTMLButtonElement | undefined>(undefined);
   const [open, setOpen] = useState(false);
   const [fields, setFields] = useState<Fields | undefined>(undefined);
   const show = () => {
@@ -42,15 +45,15 @@ export function RemoteColumnPicker(props: {
   // Toggled in the order the fields come, so the columns keep the schema's order.
   const toggle = (field: RemoteColumn, all: readonly RemoteColumn[]) =>
     props.onColumns(all.filter((each) => (each.name === field.name ? !chosen.has(each.name) : chosen.has(each.name))));
-  const rect = button.current?.getBoundingClientRect();
   return (
     <>
       <button
-        ref={button}
+        ref={(element) => setButton(element ?? undefined)}
         type="button"
         className="ghost remote-cms-pin"
         data-tooltip={translate('cmsRemote.columns.choose')}
         aria-label={translate('cmsRemote.columns.choose')}
+        aria-haspopup="menu"
         aria-expanded={open}
         onClick={(event) => {
           event.stopPropagation();
@@ -59,18 +62,16 @@ export function RemoteColumnPicker(props: {
       >
         <PinIcon size={13} />
       </button>
-      {open && rect && (
-        <Popup
-          mode="popover"
-          anchor={button.current ?? undefined}
-          onClose={() => setOpen(false)}
-          className="more-menu remote-cms-column-menu"
-          role="menu"
-          style={{ position: 'fixed', top: rect.bottom + 6, right: window.innerWidth - rect.right }}
-        >
-          <ColumnMenu fields={fields} chosen={chosen} onToggle={toggle} />
-        </Popup>
-      )}
+      <MenuShell
+        open={open}
+        anchor={button}
+        placement={UNDER_THE_PIN}
+        label={translate('cmsRemote.columns.choose')}
+        onClose={() => setOpen(false)}
+        className="more-menu remote-cms-column-menu"
+      >
+        {() => <ColumnMenu fields={fields} chosen={chosen} onToggle={toggle} />}
+      </MenuShell>
     </>
   );
 }
@@ -101,9 +102,12 @@ function ColumnMenu(props: {
     return <p className="remote-cms-empty">{translate('cmsRemote.columns.none')}</p>;
   }
   return fields.fields.map((field) => (
-    <button
+    <BaseMenu.Item
       key={field.name}
-      type="button"
+      nativeButton
+      render={<button type="button" />}
+      label={field.title}
+      closeOnClick={false}
       role="menuitemcheckbox"
       aria-checked={props.chosen.has(field.name)}
       className="more-menu-item"
@@ -111,6 +115,6 @@ function ColumnMenu(props: {
     >
       {field.title}
       <span className="remote-cms-column-check">{props.chosen.has(field.name) && <CheckIcon size={12} />}</span>
-    </button>
+    </BaseMenu.Item>
   ));
 }

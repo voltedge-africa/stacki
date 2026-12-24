@@ -230,22 +230,24 @@ test('of many launches at once over a stale lock, exactly one holds it', async (
 });
 
 test('a launch waits for another’s takeover to end, and does not wait for one that was cut off long ago', async (context) => {
-  const userData = profile(context);
   const { address } = await listen(context);
-  const takeover = path.join(userData, 'instance.takeover');
-  fs.mkdirSync(takeover);
-  fs.writeFileSync(lockFile(userData), 'left half written');
-  const claiming = claimInstance({ userData, address });
-  fs.rmdirSync(takeover);
-  assert.equal((await claiming).kind, 'held');
-
-  fs.writeFileSync(lockFile(userData), 'left half written');
-  fs.mkdirSync(takeover);
-  fs.utimesSync(takeover, 1, 1);
-  const started = performance.now();
-  assert.equal((await claimInstance({ userData, address })).kind, 'held');
-  assert.equal(performance.now() - started < 5_000, true);
-  assert.equal(fs.existsSync(takeover), false);
+  const underTakeover = (): { readonly userData: string; readonly takeover: string } => {
+    const userData = profile(context);
+    fs.writeFileSync(lockFile(userData), 'left half written');
+    fs.mkdirSync(path.join(userData, 'instance.takeover'));
+    return { userData, takeover: path.join(userData, 'instance.takeover') };
+  };
+  const fresh = underTakeover();
+  const abandoned = underTakeover();
+  fs.utimesSync(abandoned.takeover, 1, 1);
+  const waiting = claimInstance({ userData: fresh.userData, address }).then((claim) => ({ from: 'fresh', kind: claim.kind }));
+  const claiming = claimInstance({ userData: abandoned.userData, address }).then((claim) => ({ from: 'abandoned', kind: claim.kind }));
+  // Started second and done first: the other is still waiting for a takeover that has not ended.
+  assert.deepEqual(await Promise.race([waiting, claiming]), { from: 'abandoned', kind: 'held' });
+  assert.equal(fs.existsSync(abandoned.takeover), false);
+  assert.equal(fs.existsSync(fresh.takeover), true);
+  fs.rmdirSync(fresh.takeover);
+  assert.deepEqual(await waiting, { from: 'fresh', kind: 'held' });
 });
 
 test('only a program that can read the lock is answered as one', async (context) => {

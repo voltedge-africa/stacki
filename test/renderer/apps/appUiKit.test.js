@@ -104,7 +104,12 @@ function rules(css) {
       return;
     }
     const body = [];
-    rule.walkDecls((declaration) => body.push(`${declaration.prop}: ${declaration.value.replace(/\s+/g, ' ')}${declaration.important ? ' !important' : ''}`));
+    // The bundler breaks a long gradient after its opening bracket: spacing, not a change.
+    rule.walkDecls((declaration) =>
+      body.push(
+        `${declaration.prop}: ${declaration.value.replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/ \)/g, ')')}${declaration.important ? ' !important' : ''}`,
+      ),
+    );
     const media = rule.parent.type === 'atrule' && rule.parent.name !== 'scope' ? `@${rule.parent.name} ${rule.parent.params} ` : '';
     // The bundler drops the quotes around an attribute value that needs none (`[aria-checked=true]`): spelling, not a change.
     const selectors = rule.selectors.map((selector) => selector.replace(/\s+/g, ' ').replace(/=(['"])([\w-]+)\1\]/g, '=$2]'));

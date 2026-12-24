@@ -34,6 +34,7 @@ import { calendarValue } from '../../ui/dateFieldModel';
 import SegSwitch from '../../ui/SegSwitch';
 import StyleEditor from './StyleEditor';
 import { ChevronDownIcon } from '../../ui/Icons';
+import ColorPicker from '../../ui/ColorPicker';
 import {
   type AssetContext,
   type AssetImportFieldProps,
@@ -45,7 +46,7 @@ import {
   numberStepped,
   numberTyped,
   isColorText,
-  hexOfColor,
+  markColorDrag,
 } from './propFieldModel';
 import { codeRowValue, objectSeed, optionAttr, optionValue, previewsOptions } from './propKinds';
 import { itemShapeOf } from './listItemShape';
@@ -639,38 +640,52 @@ export function CodeControl({ state }: { readonly state: PropControlState }) {
     </div>
   );
 }
-// A color held as text: a swatch that opens the system color picker, and the
-// text beside it, typed freely. The style panel's own picker sits in another
-// feature this one may not import (scripts/policy/lintConfig.mts featureEdges), so the
-// swatch is the platform's. Unset, both show the component's default, dimmed,
-// and nothing is written until a color is picked or typed.
+// A color held as text: a swatch that opens the app's color picker (src/ui/ColorPicker.tsx), and the text beside it,
+// typed freely. Unset, both show the component's default, dimmed, and nothing is written until a color is picked or
+// typed. A variable is a color of the page, not of this panel, so the swatch shows it as unknown.
 export function ColorControl({ state }: { readonly state: PropControlState }) {
   const translate = useTranslate();
   const { field, value, onChange, name, placeholderFor, label } = state;
   const text = attrText(value) ?? '';
   const fallback = placeholderFor(field);
-  const shown = text === '' ? fallback : text;
-  // A variable names a color of the page, not of this panel: painting it here
-  // would paint Stacki's own token, so the swatch shows it as unknown.
+  const picking = useColorPicking((color, phase) => onChange({ type: 'string', value: color }, phase === 'settled' ? true : undefined));
+  // While a drag runs the swatch and the text show the color under the pointer: a host that holds the stream (the
+  // component canvas) gives the panel its value only when the drag settles.
+  const own = picking.live ?? text;
+  const shown = own === '' ? fallback : own;
+  // Painting a variable here would paint Stacki's own token.
   const paint = isColorText(shown) && !shown.trim().startsWith('var(') ? shown.trim() : undefined;
-  const committed = useColorCommit((color) => onChange({ type: 'string', value: color }, true));
+  const chooseColor = translate('props.field.chooseColor', { name });
   return (
     <div className="props-field">
       {label}
-      <div className={`prop-color${text === '' ? ' is-default' : ''}`}>
-        <span className={`prop-color-swatch${paint === undefined ? ' is-unknown' : ''}`}>
+      <div className={`prop-color${own === '' ? ' is-default' : ''}`}>
+        <button
+          ref={picking.swatch}
+          type="button"
+          className={`prop-color-swatch${paint === undefined ? ' is-unknown' : ''}`}
+          aria-label={chooseColor}
+          data-tooltip={chooseColor}
+          aria-haspopup="dialog"
+          aria-expanded={picking.anchor !== undefined}
+          onClick={picking.toggle}
+        >
           <span className="prop-color-fill" style={paint === undefined ? undefined : { background: paint }} />
-          <input
-            ref={committed}
-            type="color"
-            aria-label={translate('props.field.chooseColor', { name })}
-            value={hexOfColor(shown) ?? '#000000'}
-            // A drag through the picker is one stream of edits, saved as one step.
-            onChange={(event) => onChange({ type: 'string', value: event.target.value })}
+        </button>
+        {picking.anchor !== undefined && (
+          <ColorPicker
+            // The picker opens on the color the swatch shows; a default is only shown, never written until a color is
+            // chosen, and a variable opens it on no color.
+            value={own === '' ? '' : (paint ?? '')}
+            fallback={own === '' ? paint : undefined}
+            anchor={picking.anchor}
+            trigger={picking.swatch.current ?? undefined}
+            onChange={(color, live) => picking.report(color, live ? 'live' : 'settled')}
+            onClose={picking.close}
           />
-        </span>
+        )}
         <input
-          value={text}
+          value={own}
           placeholder={fallback || '#000000'}
           spellCheck={false}
           aria-label={name}
@@ -681,23 +696,39 @@ export function ColorControl({ state }: { readonly state: PropControlState }) {
   );
 }
 
-// The color the platform's picker settles on: its input's `change`, which React does not tell apart from each color
-// the picker passes through (`input`). Sent as an immediate write, so a host that holds a drag's stream (the component
-// canvas) saves it then; a page has already written the same color with the stream.
-function useColorCommit(commit: (color: string) => void): React.RefObject<HTMLInputElement> {
-  const input = useRef<HTMLInputElement>(null);
-  const latest = useRef(commit);
-  latest.current = commit;
-  useEffect(() => {
-    const element = input.current;
-    if (element === null) {
-      return undefined;
+// The swatch's picker: whether it is open (and where), and the colors it reports. A drag reports each color it passes
+// through (`live`) and then the one it settles on. Each live color is a plain write, as typing is; the settled one is
+// an immediate write, so a host that holds a drag's stream (the component canvas) saves it then, and a page has
+// already written the same color with the stream. The swatch carries the drag mark between the two (markColorDrag, propFieldModel.ts).
+function useColorPicking(write: (color: string, phase: 'live' | 'settled') => void) {
+  const swatch = useRef<HTMLButtonElement>(null);
+  const [anchor, setAnchor] = useState<DOMRect | undefined>(undefined);
+  const [live, setLive] = useState<string | undefined>(undefined);
+  const settle = (): void => {
+    if (swatch.current !== null) {
+      markColorDrag(swatch.current, 'settled');
     }
-    const settle = (): void => latest.current(element.value);
-    element.addEventListener('change', settle);
-    return () => element.removeEventListener('change', settle);
-  }, []);
-  return input;
+    setLive(undefined);
+  };
+  const report = (color: string, phase: 'live' | 'settled'): void => {
+    if (phase === 'live') {
+      if (swatch.current !== null) {
+        markColorDrag(swatch.current, 'live');
+      }
+      setLive(color);
+      write(color, 'live');
+    } else {
+      settle();
+      write(color, 'settled');
+    }
+  };
+  // A second press on the swatch closes the picker: the picker leaves its trigger out of its outside-press close.
+  const toggle = (): void => setAnchor((open) => (open === undefined ? swatch.current?.getBoundingClientRect() : undefined));
+  const close = (): void => {
+    settle();
+    setAnchor(undefined);
+  };
+  return { swatch, anchor, live, toggle, report, close };
 }
 
 // A collection entry, a Date, and a type no control fills (TypedValueControls.tsx).

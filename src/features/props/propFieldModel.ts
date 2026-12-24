@@ -455,6 +455,34 @@ export function isColorField(field: FieldDefinition): boolean {
   }
   return typeof field.default === 'string' && isColorText(field.default);
 }
+
+// Whether a color prop's picker is in the middle of a drag.
+//
+// A drag through the picker (the saturation square, the hue or alpha bar) is a stream of writes and then one settled
+// write when the pointer lets go (ColorControl in PropControls.tsx). The page applies each write as it comes. The
+// component canvas draws the stream on its frames and saves only the settled color, so it has to tell a write in the
+// stream from an ordinary edit of the field, and both arrive without `immediate`. The swatch says so on itself while
+// the drag runs: set before the first write of the stream, removed before the settled one.
+//
+// An attribute on the swatch rather than module state, so it belongs to the one control that is dragging, goes when
+// that control unmounts, and can be read where the write arrives (src/app/shell/canvasFrameSettings.tsx).
+
+/** The attribute a color prop's swatch carries while its picker is dragged. */
+export const COLOR_DRAG_ATTRIBUTE = 'data-color-drag';
+
+/** Mark a swatch as dragging (a stream of live colors is coming) or as settled. */
+export function markColorDrag(swatch: HTMLElement, phase: 'live' | 'settled'): void {
+  if (phase === 'live') {
+    swatch.setAttribute(COLOR_DRAG_ATTRIBUTE, 'live');
+  } else {
+    swatch.removeAttribute(COLOR_DRAG_ATTRIBUTE);
+  }
+}
+
+/** Whether a color prop's picker in this document is mid-drag: the write arriving now is one of its live colors. */
+export function colorDragging(root: ParentNode): boolean {
+  return root.querySelector(`.props-field [${COLOR_DRAG_ATTRIBUTE}]`) !== null;
+}
 export function propFieldActions(state: ReturnType<typeof usePropFieldModel>) {
   const { translate, setMenuPosition, onChange, setCustom, value, field, isSet, showExpr, required, resetPlan } = state;
   const reset = () => {
@@ -685,16 +713,4 @@ export function numberStepped(field: FieldDefinition, base: number, direction: 1
   const stepped = bounded ? clamp(next) : next;
   assert(!bounded || allows(stepped), 'numberStepped: a step lands inside the range');
   return String(stepped);
-}
-
-/** A color as the six-digit hex the platform picker takes, or undefined when it is not a hex color. */
-export function hexOfColor(text: string): string | undefined {
-  const match = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(text.trim()) ?? undefined;
-  const digits = match?.[1];
-  if (digits === undefined) {
-    return undefined;
-  }
-  const full = digits.length <= 4 ? [...digits.slice(0, 3)].map((digit) => digit + digit).join('') : digits.slice(0, 6);
-  assert(full.length === 6, 'hexOfColor: six digits');
-  return `#${full.toLowerCase()}`;
 }

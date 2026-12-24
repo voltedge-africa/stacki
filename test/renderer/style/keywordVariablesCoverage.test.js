@@ -207,10 +207,6 @@ const REGISTRY = {
       ['shape fit mode', 'exempt', 'a mode of the shape editor'],
     ],
   },
-  'components/ColorPicker.tsx': {
-    counts: { input: 1 },
-    controls: [['hex text inside the color picker', 'exempt', 'the picker of a field that takes variables']],
-  },
   'components/LiveInput.tsx': { counts: { input: 1 }, controls: [['the shared value field', 'variable']] },
   'components/SelectViews.tsx': { counts: { input: 1 }, controls: [['dropdown search', 'exempt', 'searches the list; not a value']] },
   'embed/AddProperty.tsx': { counts: { input: 2, textarea: 1 }, controls: [['Other properties rows', 'variable']] },

@@ -558,7 +558,7 @@ function fakeAudio() {
   }
 
   // --- the wiring --------------------------------------------------------------
-  const picker = fs.readFileSync(repoPath('src/features/style/components/ColorPicker.tsx'), 'utf8');
+  const picker = fs.readFileSync(repoPath('src/ui/ColorPicker.tsx'), 'utf8');
   check('the color drag plays the note', /if \(phase === 'live'\) \{\s*dragNote\(fx, tall \? fy : undefined\)/.test(picker));
   check('and releasing ends the run', /endDragNotes\(\)/.test(picker));
   // The square is a surface to drag around in; the bars are a few pixels high,

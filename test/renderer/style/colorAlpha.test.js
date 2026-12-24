@@ -36,7 +36,7 @@ const SIZE = 240;
   const buildDirectory = repoPath('node_modules/.stacki-test');
   fs.mkdirSync(buildDirectory, { recursive: true });
   const entry = path.join(buildDirectory, 'color-alpha.entry.jsx');
-  fs.writeFileSync(entry, `export { default as ColorPicker } from ${JSON.stringify(repoPath('src/features/style/components/ColorPicker.tsx'))};\n`);
+  fs.writeFileSync(entry, `export { default as ColorPicker } from ${JSON.stringify(repoPath('src/ui/ColorPicker.tsx'))};\n`);
   const out = path.join(buildDirectory, 'color-alpha.bundle.js');
   await esbuild.build({
     entryPoints: [entry],
@@ -311,7 +311,7 @@ const SIZE = 240;
   check('but a native write still is, where the API demands it', /const nativeSetOrFallback[\s\S]{0,200}hslaToRgba/.test(editor));
 
   // --- the hex field ------------------------------------------------------------
-  const css = fs.readFileSync(repoPath('src/features/style/utilities.css'), 'utf8');
+  const css = fs.readFileSync(repoPath('src/ui/colorPicker.css'), 'utf8');
   const wide = css.slice(css.indexOf('.u-color-field.is-wide .u-color-field-input'));
   check(
     'the hex field has room at the edge its text starts from',

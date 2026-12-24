@@ -144,6 +144,13 @@ async function mount(props) {
 
 const button = (text) => [...document.querySelectorAll('.date-time-popover button')].find((element) => element.textContent.trim() === text);
 const click = (element) => act(async () => element.click());
+// The popup plays its exit before it leaves; the bound only ends a wait that will never succeed.
+const CLOSE_TURNS_MAX = 100;
+async function closed() {
+  for (let turn = 0; turn < CLOSE_TURNS_MAX && document.querySelector('.date-time-popover') !== null; turn += 1) {
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
+  }
+}
 
 test('a date-time is picked day first, then hour, minute and half of the day', async () => {
   const { root, changes } = await mount({
@@ -167,7 +174,12 @@ test('a date-time is picked day first, then hour, minute and half of the day', a
     await click(button('AM'));
     assert.equal(changes.at(-1), '2026-09-06T08:30');
     assert.equal(document.querySelector('.date-time-control input').value, '09/06/2026 08:30 AM');
+    assert.ok(
+      document.querySelector('.date-time-picker .date-time-popover') === null,
+      'the calendar is drawn in the popup layer, where no scrolling panel clips it',
+    );
     await act(async () => document.querySelector('.date-time-picker').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+    await closed();
     assert.ok(document.querySelector('.date-time-popover') === null, 'Escape closes it');
   } finally {
     await act(async () => root.unmount());

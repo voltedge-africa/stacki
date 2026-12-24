@@ -24,7 +24,6 @@
   width: 14px;
   height: 14px;
   margin: 0;
-  accent-color: var(--accent);
   pointer-events: none;
 }
 .page-select-folder-toggle {

@@ -12,6 +12,7 @@ import { LIMITS } from '../../../shared/core/limits';
 import { CloseIcon, ChevronDownIcon, ChevronRightIcon } from '../../ui/Icons';
 import ListFieldRow from '../../ui/ListFieldRow';
 import { dropEdgeOf } from '../../ui/DropLine';
+import { hasOwnedPopup, inOwnedPopup } from '../../ui/popupOwnership';
 import type { PickedAsset } from '../../ui/AssetField';
 import { allowDragEffect } from '../../editor/dragState';
 import { arrayItems, arrayText, blankLike, moveItem, nestedItems } from './arrayValue';
@@ -112,7 +113,7 @@ function ItemEditor({
   const ref = useListEditorDismiss(trigger, onClose);
 
   useEffect(() => {
-    const first = ref.current?.querySelector<HTMLInputElement>('input:not([type="color"]), .bind-input, .cm-content');
+    const first = ref.current?.querySelector<HTMLInputElement>('input, .bind-input, .cm-content');
     first?.focus();
     if (first?.tagName === 'INPUT') {
       first.select();
@@ -188,6 +189,11 @@ function ItemEditor({
 function closeOnEnter(event: React.KeyboardEvent<HTMLDivElement>, onClose: () => void): void {
   const ElementType = event.currentTarget.ownerDocument.defaultView?.Element;
   if (event.key !== 'Enter' || ElementType === undefined || !(event.target instanceof ElementType)) {
+    return;
+  }
+  // A popup the item opened (the color picker) is portaled out of the editor, but React still bubbles its keys here:
+  // Enter in one of its fields is that popup's, and leaves the item open.
+  if (!event.currentTarget.contains(event.target)) {
     return;
   }
   if (event.target.closest('.bind-menu, .cm-editor') === null) {
@@ -381,13 +387,19 @@ function useListEditorDismiss(trigger: HTMLElement, onClose: () => void) {
         return;
       }
       const NodeType = ref.current?.ownerDocument.defaultView?.Node;
-      if (NodeType && event.target instanceof NodeType && !ref.current?.contains(event.target)) {
-        onClose();
+      if (!NodeType || !(event.target instanceof NodeType) || ref.current?.contains(event.target)) {
+        return;
       }
+      // A popup one of the item's fields opened (the color picker, a dropdown's menu) is portaled out of the editor;
+      // a press in it is a press in the item.
+      if (inOwnedPopup(event.target, ref.current ?? undefined)) {
+        return;
+      }
+      onClose();
     };
     const onKey = (event: KeyboardEvent) => {
-      // A field's data picker takes its own Escape, and the item stays open under it.
-      if (event.key === 'Escape' && !ref.current?.querySelector('.bind-menu')) {
+      // A field's data picker takes its own Escape, and so does a popup a field opened: the item stays open under it.
+      if (event.key === 'Escape' && !ref.current?.querySelector('.bind-menu') && !hasOwnedPopup(ref.current ?? undefined)) {
         event.stopPropagation();
         onClose();
       }

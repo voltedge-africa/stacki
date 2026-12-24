@@ -1,10 +1,11 @@
-import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { useTranslate } from '../lib/i18n/useTranslate';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import Popup from '../../../ui/Popup';
-import { colorMode, formatColor, formatHex, hsvaToRgba, parseColor, rgbaToHsl, rgbaToHsva, type ColorMode, type HSVA, type RGBA } from '../model/colorSpace';
-import { dragNote, endDragNotes } from '../../../ui/sound';
+import Popup from './Popup';
+import { colorMode, formatColor, formatHex, hsvaToRgba, parseColor, rgbaToHsl, rgbaToHsva, type ColorMode, type HSVA, type RGBA } from '../lib/colorSpace';
+import { dragNote, endDragNotes } from './sound';
 import type { CSSProperties, RefObject } from 'react';
-import { commitInPlace } from '../model/commitStyleInPlace';
+import { commitInPlace } from './commitInPlace';
+import './colorPicker.css';
 
 type EyeDropperConstructor = new () => { open: () => Promise<{ sRGBHex: string }> };
 
@@ -23,9 +24,15 @@ function readEyeDropper(): EyeDropperConstructor | undefined {
 // anchored under the swatch that opened it, so it clears the panel and any scroll.
 // HSVA is the canonical internal state; output notation follows the input's (hex /
 // rgb / hsl), with alpha forcing the alpha form.
+//
+// Shared by the Style panel and the Props panel, so it lives here and brings its own
+// stylesheet (colorPicker.css): it looks the same wherever it opens, whether or not
+// the Style panel's stylesheets are loaded.
 
 type Props = {
   value: string;
+  /** The color in effect while `value` is empty (a prop's default): the picker opens on it, and writes nothing until one is chosen. */
+  fallback?: string | undefined;
   anchor: DOMRect;
   /** The swatch that opened the picker — excluded from the outside-close so clicking
    *  it again toggles closed instead of closing-then-reopening. */
@@ -91,7 +98,7 @@ function Field({ label, value, onChange, wide }: { label: string; value: string;
   return (
     <label className={`u-color-field ${wide ? 'is-wide' : ''}`}>
       <input
-        className="u-input u-color-field-input"
+        className="u-color-field-input"
         value={text}
         spellCheck={false}
         onChange={(event) => {
@@ -139,11 +146,12 @@ const EyedropperIcon = () => (
   </svg>
 );
 
-export default function ColorPicker({ value, anchor, trigger, onChange, onClose }: Props) {
+export default function ColorPicker({ value, fallback = '', anchor, trigger, onChange, onClose }: Props) {
   const translate = useTranslate();
-  const initial = useRef<RGBA>(parseColor(value) ?? { r: 0, g: 0, b: 0, a: value.trim() ? 1 : 0 });
+  const opened = value.trim() ? value : fallback;
+  const initial = useRef<RGBA>(parseColor(opened) ?? { r: 0, g: 0, b: 0, a: opened.trim() ? 1 : 0 });
   const [hsva, setHsva] = useState<HSVA>(() => rgbaToHsva(initial.current));
-  const notation = useNotation(value, hsva, onChange);
+  const notation = useNotation({ value, opened }, hsva, onChange);
   const rootRef = useRef<HTMLDivElement>(null);
   const position = usePickerPosition(rootRef, anchor);
   const alpha = useAlphaChoice();
@@ -225,11 +233,11 @@ type AlphaChoice = ReturnType<typeof useAlphaChoice>;
 // Hex doesn't belong in the pill's cycle: it isn't a third kind of channel,
 // it is R/G/B spelled differently, and it has a label of its own sitting right
 // beside them.
-function useNotation(value: string, hsva: HSVA, onChange: Props['onChange']) {
-  const [channel, setChannel] = useState<'rgb' | 'hsl'>(() => (colorMode(value) === 'hsl' ? 'hsl' : 'rgb'));
+function useNotation({ value, opened }: { readonly value: string; readonly opened: string }, hsva: HSVA, onChange: Props['onChange']) {
+  const [channel, setChannel] = useState<'rgb' | 'hsl'>(() => (colorMode(opened) === 'hsl' ? 'hsl' : 'rgb'));
   // Nothing set yet is no notation to preserve, and a color written for the
   // first time should come out the way this panel has always written one.
-  const [asHex, setAsHex] = useState(() => !!value.trim() && colorMode(value) === 'hex');
+  const [asHex, setAsHex] = useState(() => !!opened.trim() && colorMode(opened) === 'hex');
   // What a write is formatted as.
   const mode: ColorMode = asHex ? 'hex' : channel;
   // Choosing a notation rewrites the declaration in it. Without that the toggle

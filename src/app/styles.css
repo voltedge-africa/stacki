@@ -4926,25 +4926,39 @@ body > .embed-editor_provenance {
 .prop-required.missing {
   color: var(--danger-text);
 }
-/* A color prop: the swatch opens the system picker (the native input fills
-   it, invisible), and the text beside it holds any CSS color or token. */
+/* A color prop: the swatch is a button that opens the app's color picker
+   (src/ui/ColorPicker.tsx), and the text beside it holds any CSS color or token. */
 .prop-color {
   display: flex;
   align-items: center;
   gap: 6px;
 }
+/* The swatch's own ground: the checkerboard under a translucent color, or the field's fill under a variable it cannot
+   paint. A custom property, so the hover rule below restates the same ground. */
 .prop-color-swatch {
+  --prop-color-ground: repeating-conic-gradient(#808080 0% 25%, #a0a0a0 0% 50%) 50% / 10px 10px;
   position: relative;
   flex: none;
   width: 28px;
   height: 28px;
+  padding: 0;
+  border: 0;
   border-radius: 6px;
   overflow: hidden;
-  background: repeating-conic-gradient(#808080 0% 25%, #a0a0a0 0% 50%) 50% / 10px 10px;
+  background: var(--prop-color-ground);
   cursor: pointer;
 }
 .prop-color-swatch.is-unknown {
-  background: var(--bg-input);
+  --prop-color-ground: var(--bg-input);
+}
+/* The fill is the color, so it reads the same under the pointer: the app's button hover wash (src/ui/controls.css)
+   would paint over the ground. Written through the row to outweigh it. */
+.prop-color .prop-color-swatch:hover:not(:disabled) {
+  background: var(--prop-color-ground);
+}
+.prop-color-swatch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 .prop-color.is-default .prop-color-fill {
   opacity: 0.55;
@@ -4952,15 +4966,6 @@ body > .embed-editor_provenance {
 .prop-color-fill {
   position: absolute;
   inset: 0;
-}
-.prop-color-swatch > input[type='color'] {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  opacity: 0;
-  cursor: pointer;
 }
 
 /* The `{}` button (src/ui/CodeBraceButton.tsx), every one in the app: the
@@ -8015,14 +8020,6 @@ body:has(#stacki-canvas-text-editor[data-shared='variable']) .node-outline.sel .
   align-items: center;
   gap: 6px;
 }
-.cms-color input[type='color'] {
-  width: 34px;
-  height: 30px;
-  padding: 2px;
-  flex-shrink: 0;
-  background: var(--bg-input);
-  cursor: pointer;
-}
 
 /* Dynamic-route entry picker in the top bar. A [slug] page has no single URL,
    so the canvas renders one of getStaticPaths' entries and this says which. */
@@ -10933,11 +10930,15 @@ viewBox='0 0 16 16' fill='none' stroke='%23999999' stroke-width='1.5'%3E\
   align-items: center;
   font-size: 12px;
 }
-.asset-select {
+/* Over a picture, so the clear box is a dark fill with a light edge that reads on any image. Two classes, to outweigh
+   `.asset-tile input`, which is written for the rename field. */
+.asset-tile .asset-select {
+  --native-check-fill: rgba(0, 0, 0, 0.55);
+  --native-check-fill-hover: rgba(0, 0, 0, 0.75);
   width: 16px;
   height: 16px;
   margin: 0;
-  accent-color: var(--accent);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45);
   position: absolute;
   top: 8px;
   inset-inline-start: 8px;
@@ -10966,10 +10967,7 @@ viewBox='0 0 16 16' fill='none' stroke='%23999999' stroke-width='1.5'%3E\
   font-size: 11px;
 }
 .asset-select-all {
-  width: 14px;
-  height: 14px;
   flex: none;
-  accent-color: var(--accent);
 }
 .asset-selectable {
   border: 2px solid transparent;
@@ -11019,7 +11017,6 @@ viewBox='0 0 16 16' fill='none' stroke='%23999999' stroke-width='1.5'%3E\
 .asset-compression-dialog input[type='radio'] {
   width: 16px;
   height: 16px;
-  accent-color: var(--accent);
 }
 
 .panel-header .asset-select-link {

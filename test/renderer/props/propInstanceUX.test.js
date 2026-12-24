@@ -29,7 +29,7 @@ fs.writeFileSync(
   entry,
   [
     `export { default as PropsPanel } from ${JSON.stringify(repoPath('src/features/props/PropsPanel.tsx'))};`,
-    `export { isRequiredField, isColorField, isColorText, hexOfColor, fieldDeprecation } from ${JSON.stringify(repoPath('src/features/props/propFieldModel.ts'))};`,
+    `export { isRequiredField, isColorField, isColorText, fieldDeprecation } from ${JSON.stringify(repoPath('src/features/props/propFieldModel.ts'))};`,
     `export { fieldTooltip } from ${JSON.stringify(repoPath('src/editor/propDocumentation.ts'))};`,
   ].join('\n'),
 );
@@ -63,6 +63,9 @@ global.ResizeObserver = dom.window.ResizeObserver = class {
 dom.window.Range.prototype.getBoundingClientRect = () => new dom.window.DOMRect();
 dom.window.Range.prototype.getClientRects = () => [];
 dom.window.HTMLElement.prototype.scrollIntoView = () => {};
+// The picker parses colors with a canvas when there is one; jsdom has none, so its own parser is used.
+// eslint-disable-next-line stacki/no-null -- Stubs the platform getContext, which answers null.
+dom.window.HTMLCanvasElement.prototype.getContext = () => null;
 const React = require('react');
 const { createRoot } = require('react-dom/client');
 const { act } = React;
@@ -144,6 +147,36 @@ function typeInto(input, text) {
     setter.call(input, text);
     input.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
   });
+}
+// A whole press, down to click: the picker's outside-press close listens to the press down, so a swatch that did not
+// leave its own picker out of it would close the picker there and open it again on the click.
+function press(element) {
+  act(() => {
+    for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) {
+      element.dispatchEvent(new dom.window.MouseEvent(type, { bubbles: true, cancelable: true }));
+    }
+  });
+}
+// A pointer event at a point: jsdom has no PointerEvent, and the picker reads only the coordinates.
+function pointer(target, type, clientX, clientY) {
+  act(() => {
+    target.dispatchEvent(new dom.window.MouseEvent(type, { bubbles: true, cancelable: true, clientX, clientY }));
+  });
+}
+// A field of the open color picker, by its label, opening the picker from the color field first when it is closed.
+function colorPickerField(name, colorField) {
+  if (document.querySelector('.u-color-picker') === null) {
+    press(colorField.querySelector('.prop-color-swatch'));
+  }
+  const input = document.querySelector(`.u-color-picker input[aria-label="${name}"]`);
+  assert.ok(input, `the picker has a ${name} field`);
+  return input;
+}
+function closeColorPicker(colorField) {
+  if (document.querySelector('.u-color-picker') !== null) {
+    press(colorField.querySelector('.prop-color-swatch'));
+  }
+  assert.equal(document.querySelector('.u-color-picker') ?? undefined, undefined, 'the picker closed');
 }
 
 test('a required prop carries a marker, and a note while the instance leaves it out', () => {
@@ -312,24 +345,80 @@ test('a color prop gets a swatch and text, and both write what is chosen', () =>
   ];
   const panel = mount(schema);
   const color = field('color');
-  const swatch = color.querySelector('.prop-color input[type="color"]');
-  const text = color.querySelector('.prop-color input:not([type="color"])');
-  assert.ok(swatch, 'a color prop has a swatch');
-  assert.equal(swatch.value, '#ff3366', 'the swatch starts at the default');
+  const swatch = color.querySelector('.prop-color button.prop-color-swatch');
+  const text = color.querySelector('.prop-color input');
+  assert.ok(swatch, 'a color prop has a swatch, and it is a button');
+  assert.equal(document.querySelector('input[type="color"]') ?? undefined, undefined, 'the platform picker is gone');
+  assert.equal(swatch.getAttribute('aria-label'), 'Choose the color for color');
+  assert.equal(swatch.getAttribute('data-tooltip'), 'Choose the color for color', 'the app draws its tip');
+  assert.equal(swatch.hasAttribute('title'), false, 'never the platform tip');
+  assert.equal(color.querySelector('.prop-color-fill').style.background, 'rgb(255, 51, 102)', 'the swatch starts at the default');
   assert.equal(text.value, '', 'the default is not written');
   assert.equal(text.getAttribute('placeholder'), '#ff3366');
   assert.ok(color.querySelector('.prop-color').classList.contains('is-default'), 'the default is shown dimmed');
   assert.deepEqual(panel.writes, []);
   typeInto(text, '#00aa55');
   assert.deepEqual(panel.values.color, { type: 'string', value: '#00aa55' }, 'typed text is written as a string');
-  assert.equal(field('color').querySelector('.prop-color input:not([type="color"])').value, '#00aa55', 'and reads back');
+  assert.equal(field('color').querySelector('.prop-color input').value, '#00aa55', 'and reads back');
   assert.equal(field('color').querySelector('.prop-color-fill').style.background, 'rgb(0, 170, 85)', 'the swatch paints it');
-  typeInto(field('color').querySelector('input[type="color"]'), '#123456');
+  typeInto(colorPickerField('HEX', field('color')), '#123456');
   assert.deepEqual(panel.values.color, { type: 'string', value: '#123456' }, 'a picked color is written the same way');
-  typeInto(field('color').querySelector('.prop-color input:not([type="color"])'), '');
+  assert.equal(panel.writes.at(-1).immediate, true, 'and is settled at once: it is no drag');
+  closeColorPicker(field('color'));
+  typeInto(field('color').querySelector('.prop-color input'), '');
   assert.equal(panel.values.color, undefined, 'clearing the text unsets the prop');
   assert.ok(field('tone').querySelector('.prop-color'), '`@format color` makes a color control whatever the name');
   assert.equal(one(field('background'), '.prop-color'), undefined, 'a word default is text');
+  act(() => root.render(React.createElement(React.Fragment)));
+});
+
+test('the swatch opens the app picker, a second press closes it, and opening writes nothing', () => {
+  const panel = mount([{ name: 'color', type: 'string', optional: true, default: '#ff3366' }]);
+  const swatch = field('color').querySelector('.prop-color-swatch');
+  assert.equal(swatch.getAttribute('aria-expanded'), 'false');
+  assert.equal(document.querySelector('.u-color-picker') ?? undefined, undefined, 'closed until pressed');
+  press(swatch);
+  assert.ok(document.querySelector('.u-color-picker'), 'pressing the swatch opens the picker');
+  assert.equal(swatch.getAttribute('aria-expanded'), 'true');
+  assert.equal(colorPickerField('HEX', field('color')).value, '#ff3366', 'the picker opens on the color the swatch shows');
+  assert.deepEqual(panel.writes, [], 'opening it writes nothing');
+  for (const notation of document.querySelectorAll('.u-color-picker button.u-color-mode')) {
+    press(notation);
+  }
+  assert.deepEqual(panel.writes, [], 'nor does choosing how a color is written while none is set');
+  press(swatch);
+  assert.equal(document.querySelector('.u-color-picker') ?? undefined, undefined, 'a second press closes it');
+  assert.equal(swatch.getAttribute('aria-expanded'), 'false');
+  assert.deepEqual(panel.writes, [], 'and so does closing it');
+  act(() => root.render(React.createElement(React.Fragment)));
+});
+
+test('a drag through the picker is a stream of plain writes and one settled write', () => {
+  const panel = mount([{ name: 'color', type: 'string', optional: true, default: '#ff3366' }]);
+  const swatch = field('color').querySelector('.prop-color-swatch');
+  press(swatch);
+  const square = document.querySelector('.u-color-sb');
+  assert.ok(square, 'the saturation square is there to drag');
+  square.getBoundingClientRect = () => new dom.window.DOMRect(0, 0, 200, 200);
+  pointer(square, 'pointerdown', 20, 20);
+  assert.equal(swatch.getAttribute('data-color-drag'), 'live', 'the swatch says a drag is running');
+  pointer(dom.window, 'pointermove', 100, 60);
+  pointer(dom.window, 'pointermove', 160, 100);
+  const stream = panel.writes.slice();
+  assert.ok(stream.length >= 3, `each step is written: ${JSON.stringify(stream)}`);
+  assert.ok(
+    stream.every((write) => write.immediate !== true),
+    'no step of the stream is settled',
+  );
+  const lastLive = stream.at(-1).value;
+  assert.equal(field('color').querySelector('.prop-color input').value, lastLive.value, 'the field follows the drag');
+  assert.equal(field('color').querySelector('.prop-color').classList.contains('is-default'), false, 'and stops looking like the default');
+  pointer(dom.window, 'pointerup', 160, 100);
+  assert.equal(panel.writes.length, stream.length + 1, 'letting go writes once more');
+  assert.deepEqual(panel.writes.at(-1), { name: 'color', value: lastLive, immediate: true }, 'the settled color, immediate');
+  assert.equal(swatch.hasAttribute('data-color-drag'), false, 'and the drag mark is gone before it');
+  pointer(dom.window, 'pointermove', 10, 10);
+  assert.equal(panel.writes.length, stream.length + 1, 'a move after the release writes nothing');
   act(() => root.render(React.createElement(React.Fragment)));
 });
 
@@ -338,7 +427,7 @@ test('a color typed as a token keeps its text, and the swatch does not paint the
   mount(schema, { accentColor: { type: 'string', value: 'var(--accent)' } });
   const control = field('accentColor').querySelector('.prop-color');
   assert.ok(control);
-  assert.equal(control.querySelector('input:not([type="color"])').value, 'var(--accent)');
+  assert.equal(control.querySelector('input').value, 'var(--accent)');
   assert.ok(control.querySelector('.prop-color-swatch').classList.contains('is-unknown'));
   assert.equal(control.querySelector('.prop-color-fill').getAttribute('style') ?? undefined, undefined);
   act(() => root.render(React.createElement(React.Fragment)));
@@ -357,9 +446,6 @@ test('color detection holds names, formats and values apart', () => {
   assert.equal(ux.isColorText('#abcde'), false);
   assert.equal(ux.isColorText('var(--x, #fff)'), true);
   assert.equal(ux.isColorText('url(x)'), false);
-  assert.equal(ux.hexOfColor('#ABC'), '#aabbcc');
-  assert.equal(ux.hexOfColor('#11223344'), '#112233');
-  assert.equal(ux.hexOfColor('rgb(1, 2, 3)'), undefined);
 });
 
 afterAll(() => {

@@ -168,6 +168,10 @@
   color: var(--text);
   font: inherit;
 }
+/* A date's field stands level with the dropdowns beside it; elsewhere it is a taller form field. */
+.cms-grid-panel-row .date-time-control {
+  min-height: 30px;
+}
 .cms-grid-panel-actions {
   display: inline-flex;
   gap: 2px;

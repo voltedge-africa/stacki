@@ -3,6 +3,7 @@
 
 import { useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
+import DateTimePicker from '../../ui/DateTimePicker';
 import Dropdown from '../../ui/Dropdown';
 import { useLocale, useTranslate } from '../../lib/i18n/useTranslate';
 import {
@@ -529,7 +530,7 @@ function ValueRow(props: {
       />
     );
   } else if (operator === 'before' || operator === 'after') {
-    control = <input type="date" value={draft.value} onChange={(event) => props.onCommit(event.target.value)} />;
+    control = <DateTimePicker mode="date" label={translate('props.loop.value')} value={draft.value} onChange={props.onCommit} />;
   } else {
     const numeric = kind === 'number' || operator === 'greater' || operator === 'less' || operator === 'atLeast' || operator === 'atMost';
     control = (

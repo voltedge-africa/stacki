@@ -16,7 +16,7 @@ import { blankLayer, parseLayers, serializeLayers, type BgLayer, type LayerKind 
 import { openAfterRemoval } from '../model/fieldHooks';
 import { displayOf } from '../model/styleDisplay';
 import { ClipPathEditor } from '../ClipPathRow';
-import ColorPicker from '../components/ColorPicker';
+import ColorPicker from '../../../ui/ColorPicker';
 import EasingEditor from '../EasingEditor';
 import { EffLabel, type Props as StyleRowProps } from '../EffectsKit';
 import GradientEditor from '../GradientEditor';

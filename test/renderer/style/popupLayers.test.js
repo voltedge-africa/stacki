@@ -84,7 +84,7 @@ const check = (what, condition, detail) => {
     check(`${what} asks before closing on a press`, /<Popup/.test(source), file);
   }
   const pickers = {
-    'src/features/style/components/ColorPicker.tsx': 'the color picker',
+    'src/ui/ColorPicker.tsx': 'the color picker',
     'src/features/style/VariablePicker.tsx': 'the variable picker',
   };
   for (const [file, what] of Object.entries(pickers)) {

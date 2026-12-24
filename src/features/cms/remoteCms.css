@@ -1567,7 +1567,6 @@
 .remote-cms-video-progress progress {
   width: 100%;
   height: 4px;
-  accent-color: var(--accent);
 }
 .remote-cms-video-link {
   max-width: 320px;

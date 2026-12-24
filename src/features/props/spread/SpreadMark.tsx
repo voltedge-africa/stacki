@@ -30,7 +30,7 @@ export function SpreadChip({ view, field }: { readonly view: SpreadView | undefi
 }
 
 // What a press on the chip's part of the field goes into: the box that takes typing, or the dropdown it opens.
-const ENTERABLE = 'input:not([type="color"]), textarea, [contenteditable="true"], button.dd-trigger';
+const ENTERABLE = 'input, textarea, [contenteditable="true"], button.dd-trigger';
 
 function enterControl(slot: HTMLElement): void {
   // Bounded by the field's own children.

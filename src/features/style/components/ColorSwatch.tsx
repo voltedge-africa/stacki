@@ -1,6 +1,6 @@
 import { useTranslate } from '../../../lib/i18n/useTranslate';
 import { useRef, useState } from 'react';
-import ColorPicker from './ColorPicker';
+import ColorPicker from '../../../ui/ColorPicker';
 import { useResolvedColor } from '../model/computedColor';
 import { useLiveColor } from '../model/liveColor';
 import { parseImportant } from '../model/styleDisplay';

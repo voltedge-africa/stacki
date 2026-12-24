@@ -33,7 +33,7 @@
   padding-inline-end: 28px;
 }
 .ui-search.clearable input::-webkit-search-cancel-button {
-  appearance: none;
+  display: none;
 }
 .ui-search-clear {
   position: absolute;

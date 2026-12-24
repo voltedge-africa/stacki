@@ -62,10 +62,8 @@
 }
 
 .date-time-popover {
-  position: absolute;
-  top: calc(100% + 6px);
-  inset-inline-start: 0;
-  z-index: 60;
+  position: fixed; /* placed under its field by DateTimePicker.tsx */
+  z-index: 60; /* raised above the panel its field sits in by Popup.tsx */
   width: min(296px, calc(100vw - 32px));
   border-radius: 10px;
   background: #242424;

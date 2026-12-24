@@ -663,7 +663,7 @@ the value cache's selection and history invalidation and never becomes editable 
   never dispatching anything to the page (docs/canvas-click.md).
 - `avb:click-node`, `avb:open-node` and `avb:context-node` carry `pressedAtMs`, the input
   event's own time on the clock both windows share (`performance.timeOrigin + event.timeStamp`).
-  A popover (`popupDismiss.ts` `isCanvasPressMessage`, `useDismiss`, the variable picker's
+  A popover (`popupDismiss.ts` `isCanvasPressMessage`, the variable picker's
   `pickerExit`) closes on a canvas press only when it was made after the popover opened and is
   not a `replay`: a freshly reloaded page posts its click late, and the click ladder's replay is
   the same press answered again, so either used to close what the person had opened since (soak

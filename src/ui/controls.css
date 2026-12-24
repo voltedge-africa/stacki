@@ -90,14 +90,166 @@ textarea {
    made the panel twitch on the way past. Focus is where a field changes — see
    below. (This used to paint every input, the style panel's included, which is
    why the panel's fields flickered on the way to a control.) */
-input:focus,
+/* A checkbox or radio keeps its own fill when focused: the accent, when it is chosen. */
+input:where(:not([type='checkbox'], [type='radio'])):focus,
 textarea:focus {
   border-color: var(--accent);
   background: var(--bg-input);
 }
-input[type='checkbox'] {
-  width: auto;
-  accent-color: var(--accent);
+/* Native controls, drawn by the app. The element underneath stays the browser's own, for its keyboard, label, form and
+   screen reader behaviour; its look never shows, because the operating system's drawing cannot follow this theme.
+   Two weights, on purpose. Size sits in `:where()`, so any class may choose its own. Paint is heavier than a container's
+   `.some-dialog input` rule: those are written for text fields, and a native checkbox used to ignore them. A native
+   input with the switch role draws itself (publishing.css). */
+input:where([type='checkbox'], [type='radio']) {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+input[type='checkbox']:not([role='switch']),
+input[type='radio']:not([role='switch']) {
+  appearance: none;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: var(--native-check-fill, rgba(255, 255, 255, 0.14)) center / 100% 100% no-repeat;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+input[type='radio']:not([role='switch']) {
+  border-radius: 50%;
+}
+input[type='checkbox']:not([role='switch']):hover:where(:not(:disabled)),
+input[type='radio']:not([role='switch']):hover:where(:not(:disabled)) {
+  background-color: var(--native-check-fill-hover, rgba(255, 255, 255, 0.22));
+}
+input[type='checkbox']:not([role='switch']):checked,
+input[type='radio']:not([role='switch']):checked {
+  background-color: var(--accent);
+}
+input[type='checkbox']:not([role='switch']):checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23fff' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 7.25 6 9.75l4.5-5.25'/%3E%3C/svg%3E");
+}
+input[type='radio']:not([role='switch']):checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Ccircle cx='7' cy='7' r='3' fill='%23fff'/%3E%3C/svg%3E");
+}
+/* Some of what the box covers is chosen: a dash. After `:checked`, because a box can be both and reads as partial. */
+input[type='checkbox']:not([role='switch']):indeterminate {
+  background-color: var(--accent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' stroke='%23fff' stroke-width='1.75' stroke-linecap='round'%3E%3Cpath d='M4 7h6'/%3E%3C/svg%3E");
+}
+input[type='checkbox']:not([role='switch']):disabled,
+input[type='radio']:not([role='switch']):disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+input:where([type='checkbox'], [type='radio']):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+/* A person who asked the system for its own high contrast colors gets the system's control: fills are dropped there, and
+   a box drawn only as a fill would vanish. */
+@media (forced-colors: active) {
+  input[type='checkbox']:not([role='switch']),
+  input[type='radio']:not([role='switch']) {
+    appearance: auto;
+  }
+}
+/* A number field is a text field: no arrows from the browser. The arrow keys still step it. */
+input[type='number'] {
+  appearance: textfield;
+}
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+/* The clear cross of a search field, in the app's own drawing. SearchField hides it where it draws its own button. */
+input[type='search'] {
+  appearance: none;
+}
+input[type='search']::-webkit-search-decoration {
+  appearance: none;
+}
+input[type='search']::-webkit-search-cancel-button {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' stroke='%23b8b8b8' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='m4 4 6 6m0-6-6 6'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  cursor: pointer;
+}
+/* The button inside a native file field, as the base button above. */
+::file-selector-button {
+  margin-inline-end: 8px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--bg-input);
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+/* Autofill (Studio runs in the person's browser) keeps the field's own colors: a browser paints its fill with a
+   background no author rule can replace, so the fill is held off and the text color set through its own property. */
+input:-webkit-autofill,
+textarea:-webkit-autofill {
+  -webkit-text-fill-color: var(--text);
+  caret-color: var(--text);
+  transition: background-color 100000s step-end;
+}
+/* Progress: a pill track with the accent in it. An unknown amount is a sweep of it, so it never reads as
+   nearly done. */
+progress {
+  appearance: none;
+  height: 6px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: var(--bg-active);
+}
+progress::-webkit-progress-bar {
+  background: transparent;
+}
+progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--accent);
+}
+progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--accent);
+}
+progress:where(:indeterminate) {
+  background-image: linear-gradient(90deg, var(--bg-active) 30%, var(--accent) 50%, var(--bg-active) 70%);
+  background-size: 200% 100%;
+  animation: ui-progress-sweep 1.4s linear infinite;
+}
+@keyframes ui-progress-sweep {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  progress:where(:indeterminate) {
+    animation: none;
+  }
+}
+/* A disclosure's arrow is the app's chevron. It stays a list marker, so a summary keeps its layout, and one that draws
+   its own icon removes this with `list-style: none`. */
+summary {
+  list-style: inside
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23989898' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 3 3 3-3 3'/%3E%3C/svg%3E");
+}
+:where(:root[dir='rtl']) summary {
+  list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23989898' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7.5 3-3 3 3 3'/%3E%3C/svg%3E");
+}
+:where(details[open]) > summary {
+  list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23989898' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E");
 }
 
 /* Focus, in this app's color.

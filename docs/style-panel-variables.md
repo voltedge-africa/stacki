@@ -35,7 +35,11 @@ How it is built:
 (with the same counts), so a new input cannot ship without this decision.
 `test/renderer/style/keywordVariables.test.js` drives the converted keyword controls.
 
-Totals: 53 files, 77 controls: 30 took variables before, 26 converted, 21 exempt (not a CSS value, or one facet of a compound value whose own field takes variables).
+Totals: 52 files, 76 controls: 30 took variables before, 26 converted, 20 exempt (not a CSS value, or one facet of a compound value whose own field takes variables).
+
+The color picker is not in the scan: it moved to `src/ui/ColorPicker.tsx` when the Props panel began to open it
+too. Its fields edit the one color it was opened for, the picker of a field that takes variables, so none of them
+takes a variable of its own.
 
 | File | Control (property) | Takes variables | Why not |
 | --- | --- | --- | --- |
@@ -109,7 +113,6 @@ Totals: 53 files, 77 controls: 30 took variables before, 26 converted, 21 exempt
 | `VariablePicker.tsx` | picker search | No | searches the list; not a value |
 | `clipPath/ClipPathView.tsx` | clip-path variable field | Yes (before) |  |
 | `clipPath/ClipPathView.tsx` | shape fit mode | No | a mode of the shape editor |
-| `components/ColorPicker.tsx` | hex text inside the color picker | No | the picker of a field that takes variables |
 | `components/LiveInput.tsx` | the shared value field | Yes (before) |  |
 | `components/SelectViews.tsx` | dropdown search | No | searches the list; not a value |
 | `embed/AddProperty.tsx` | Other properties rows | Yes (before) |  |

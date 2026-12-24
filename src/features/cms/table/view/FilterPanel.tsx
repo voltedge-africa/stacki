@@ -3,6 +3,7 @@
 // picked from the field's choices, or several picked for "has any of". Changes apply as they are made.
 import { type CmsView, type CmsViewCondition, type CmsViewConjunction, type CmsViewOperator } from '../../../../../shared/properties/cmsViews';
 import { useTranslate } from '../../../../lib/i18n/useTranslate';
+import DateTimePicker from '../../../../ui/DateTimePicker';
 import Dropdown from '../../../../ui/Dropdown';
 import MultiSelect from '../../../../ui/MultiSelect';
 import { CloseIcon, PlusIcon } from '../../../../ui/Icons';
@@ -176,11 +177,13 @@ function ConditionValue(props: {
       />
     );
   }
-  const date = column.kind === 'date';
+  if (column.kind === 'date') {
+    return <DateTimePicker mode="date" label={label} value={condition.value[0] ?? ''} onChange={(value) => props.onChange(value === '' ? [] : [value])} />;
+  }
   return (
     <input
       className="cms-grid-value-input"
-      type={date ? 'date' : 'text'}
+      type="text"
       inputMode={column.kind === 'number' ? 'decimal' : 'text'}
       value={condition.value[0] ?? ''}
       aria-label={label}

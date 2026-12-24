@@ -3,13 +3,15 @@
 // colors and layout, and cannot be styled to sit with the rest of the editor.
 //
 // The field shows the value as text (08/16/2026 08:30 AM), which can be typed
-// over; the button opens a calendar under it. For a date-time, a Date and a
+// over; the button opens a calendar under it, in the app's popup layer, so a panel
+// that scrolls or clips (a filter panel, a settings list) never cuts it off. For a date-time, a Date and a
 // Time tab share the popover, as Sanity Studio's picker does: picking a day
 // moves on to the time, picked from an hour grid, a five-minute grid and AM/PM.
 // The model (dateTimePickerModel.ts) holds every rule; this file draws it.
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon } from './Icons';
-import useDismiss from './useDismiss';
+import Popup from './Popup';
 import {
   CLOCK_HOURS,
   CLOCK_MINUTES,
@@ -49,13 +51,12 @@ const NOON = 12;
 
 export default function DateTimePicker(props: Props) {
   const { mode, value } = props;
-  const root = useRef<HTMLDivElement>(null);
+  const [root, setRoot] = useState<HTMLDivElement | undefined>(undefined);
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<Tab>('date');
   const [draft, setDraft] = useState<string | undefined>(undefined);
   const picked = pickedOf(mode, value);
   const [shown, setShown] = useState<CalendarMonth>(() => monthOf(picked?.day ?? today()));
-  useDismiss(root, { active: open }, () => setOpen(false));
   const commit = (next: string) => {
     setDraft(undefined);
     if (next !== value) {
@@ -78,19 +79,66 @@ export default function DateTimePicker(props: Props) {
     setOpen(!open);
   };
   return (
-    <div ref={root} className="date-time-picker" onKeyDown={(event) => event.key === 'Escape' && open && setOpen(false)}>
+    <div ref={(element) => setRoot(element ?? undefined)} className="date-time-picker">
       <PickerControl {...props} draft={draft} open={open} onDraft={setDraft} onCommit={commit} onToggle={toggle} />
-      {open && (
-        <div className="date-time-popover" role="dialog" aria-label={props.label}>
+      {open && root !== undefined && (
+        <PickerPopover anchor={root} label={props.label} tab={tab} onClose={() => setOpen(false)}>
           {tab === 'date' ? (
             <CalendarPane shown={shown} selected={picked?.day} onShow={setShown} onPick={pickDay} />
           ) : (
             <TimePane picked={picked} onPick={pickTime} />
           )}
           {mode === 'datetime' && <PickerTabs tab={tab} onTab={setTab} />}
-        </div>
+        </PickerPopover>
       )}
     </div>
+  );
+}
+
+// The room kept between the calendar and its field, and between it and the window's edges.
+const POPOVER_GAP_PX = 6;
+const POPOVER_EDGE_PX = 8;
+
+// The calendar's surface: under its field, or above it when only there is room, lined up with the field's reading start.
+// Placed again when the tab changes, because the two panes are not the same height.
+function PickerPopover(props: {
+  readonly anchor: HTMLElement;
+  readonly label: string;
+  readonly tab: Tab;
+  readonly onClose: () => void;
+  readonly children: ReactNode;
+}) {
+  const surface = useRef<HTMLDivElement>(null);
+  const [place, setPlace] = useState<Pick<CSSProperties, 'left' | 'top'> | undefined>(undefined);
+  const { anchor, tab } = props;
+  useLayoutEffect(() => {
+    const element = surface.current;
+    if (element === null) {
+      return;
+    }
+    const field = anchor.getBoundingClientRect();
+    const start = window.getComputedStyle(anchor).direction === 'rtl' ? field.right - element.offsetWidth : field.left;
+    const leftMax = Math.max(POPOVER_EDGE_PX, window.innerWidth - element.offsetWidth - POPOVER_EDGE_PX);
+    const below = field.bottom + POPOVER_GAP_PX;
+    const above = field.top - element.offsetHeight - POPOVER_GAP_PX;
+    const fitsBelow = below + element.offsetHeight <= window.innerHeight - POPOVER_EDGE_PX;
+    const topMax = Math.max(POPOVER_EDGE_PX, window.innerHeight - element.offsetHeight - POPOVER_EDGE_PX);
+    const top = !fitsBelow && above >= POPOVER_EDGE_PX ? above : Math.min(below, topMax);
+    setPlace({ left: Math.min(Math.max(start, POPOVER_EDGE_PX), leftMax), top });
+  }, [anchor, tab]);
+  return (
+    <Popup
+      ref={surface}
+      mode="popover"
+      role="dialog"
+      label={props.label}
+      anchor={anchor}
+      onClose={props.onClose}
+      className="date-time-popover"
+      style={place ?? { visibility: 'hidden' }}
+    >
+      {props.children}
+    </Popup>
   );
 }
 

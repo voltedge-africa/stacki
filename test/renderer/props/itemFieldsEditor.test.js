@@ -4,7 +4,8 @@
 // that hold one value); lets a List or a Group hold fields of its own, added
 // and removed in an indented block, down to the depth bound; and the default
 // items editor shows each new kind with its own control and a nested list or
-// group as a collapsible sub-editor.
+// group as a collapsible sub-editor; and a color in an item opens the app's
+// picker, which the item treats as part of itself.
 //
 // Method: ItemFieldsEditor and ListDefaultField rendered in jsdom with React
 // from the app's own bundle, wrapped in a small host that keeps the shape in
@@ -61,6 +62,9 @@ global.ResizeObserver = dom.window.ResizeObserver = class {
   disconnect() {}
 };
 dom.window.HTMLElement.prototype.scrollIntoView = () => {};
+// The color picker parses colors with a canvas when there is one; jsdom has none, so its own parser is used.
+// eslint-disable-next-line stacki/no-null -- Stubs the platform getContext, which answers null.
+dom.window.HTMLCanvasElement.prototype.getContext = () => null;
 dom.window.Range.prototype.getBoundingClientRect = () => new dom.window.DOMRect();
 dom.window.Range.prototype.getClientRects = () => [];
 installPopupDOM(dom.window);
@@ -70,6 +74,16 @@ const { createRoot } = require('react-dom/client');
 const modules = require(output);
 
 const click = (element) => act(async () => element.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true })));
+// A whole press, down to click, for controls whose popups close on the press down.
+const press = (element) =>
+  act(async () => {
+    for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) {
+      element.dispatchEvent(new dom.window.MouseEvent(type, { bubbles: true, cancelable: true }));
+    }
+  });
+// A pointer event at a point: jsdom has no PointerEvent, and the color picker reads only the coordinates.
+const pointer = (target, type, clientX, clientY) =>
+  act(async () => target.dispatchEvent(new dom.window.MouseEvent(type, { bubbles: true, cancelable: true, clientX, clientY })));
 const typeInto = (input, value) =>
   act(async () => {
     Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), 'value').set.call(input, value);
@@ -221,7 +235,9 @@ test('the default items editor shows each new kind with its own control, and a n
   await click(rows[0].querySelector('button, .list-field-text') ?? rows[0]);
   const popup = document.querySelector('.list-item-editor');
   assert.ok(popup, 'the item opens');
-  assert.ok(popup.querySelector('.prop-color input[type="color"]'), 'a color has a swatch');
+  assert.ok(popup.querySelector('.prop-color button.prop-color-swatch'), 'a color has a swatch');
+  assert.equal(popup.querySelector('input[type="color"]') ?? undefined, undefined, 'drawn by the app, not the platform');
+  assert.equal(popup.querySelector('.prop-color input').value, '#ff0000', 'beside the color as text');
   assert.ok(popup.querySelector('select, .dd-trigger'), 'an option is a dropdown');
   assert.equal(popup.querySelector('input[type="email"]')?.value, 'a@b.c', 'an email is an email box');
   // The nested list is collapsed until opened.
@@ -237,5 +253,51 @@ test('the default items editor shows each new kind with its own control, and a n
   assert.equal(nested.querySelectorAll('.list-field-row').length, 1);
   await click(nested.querySelector('.list-field-add'));
   assert.ok(document.querySelectorAll('.list-item-editor').length >= 2, 'adding opens the nested item');
+  await clear();
+});
+
+test('a color in an item opens the app picker, and working in the picker leaves the item open', async () => {
+  // The color first, so the item's first focusable control is its swatch: focus still goes to the text.
+  const fields = [{ name: 'tint', kind: 'color' }, text('title')];
+  const changes = [];
+  await draw(
+    React.createElement(modules.ListDefaultField, {
+      fields,
+      code: '[{ tint: "#ff0000", title: "One" }]',
+      projectPath: undefined,
+      onChange: (next) => changes.push(next),
+    }),
+  );
+  const row = document.querySelector('[aria-label="Default items"] .list-field-row');
+  await click(row.querySelector('button, .list-field-text') ?? row);
+  const popup = document.querySelector('.list-item-editor');
+  assert.ok(popup, 'the item opens');
+  const swatch = popup.querySelector('.prop-color-swatch');
+  assert.equal(document.activeElement, popup.querySelector('.prop-color input'), 'the item focuses the color text, not its swatch');
+  await press(swatch);
+  const picker = document.querySelector('.u-color-picker');
+  assert.ok(picker, 'the swatch opens the picker');
+  assert.equal(popup.contains(picker), false, 'portaled out of the item');
+  // A drag in the square: a press outside the item's own box, inside the popup its field opened.
+  const square = picker.querySelector('.u-color-sb');
+  square.getBoundingClientRect = () => new dom.window.DOMRect(0, 0, 200, 200);
+  await pointer(square, 'pointerdown', 100, 100);
+  await pointer(dom.window, 'pointerup', 100, 100);
+  assert.ok(document.querySelector('.list-item-editor'), 'pressing in the picker leaves the item open');
+  assert.ok(changes.length > 0, 'and the drag is written');
+  assert.ok(!changes.at(-1).includes('#ff0000'), `the picked color replaced the old one: ${changes.at(-1)}`);
+  // Enter in a picker field is the picker's; the item stays.
+  const hex = picker.querySelector('input[aria-label="HEX"]');
+  await act(async () => hex.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
+  assert.ok(document.querySelector('.list-item-editor'), 'Enter in the picker leaves the item open');
+  // Escape closes the picker first, and only the next one the item.
+  await act(async () => hex.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+  assert.equal(document.querySelector('.u-color-picker') ?? undefined, undefined, 'Escape closes the picker');
+  assert.ok(document.querySelector('.list-item-editor'), 'and leaves the item open');
+  await press(swatch);
+  assert.ok(document.querySelector('.u-color-picker'), 'the swatch opens it again');
+  await press(swatch);
+  assert.equal(document.querySelector('.u-color-picker') ?? undefined, undefined, 'and a second press closes it');
+  assert.ok(document.querySelector('.list-item-editor'), 'pressing the swatch is a press inside the item');
   await clear();
 });

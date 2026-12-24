@@ -51,7 +51,7 @@ import {
   type GivenSource,
 } from '../model/canvasPanelValues';
 import type { FieldDefinition, PropValues } from '../../features/props/propRules';
-import { isColorField } from '../../features/props/propFieldModel';
+import { colorDragging, isColorField } from '../../features/props/propFieldModel';
 import type { PropsPanelProps } from '../../features/props/propsPanelTypes';
 import { richTextNodes, richTextView } from '../../features/props/richTextContent';
 import { CANVAS_FRAME_TAG, CANVAS_GROUP_TAG, canvasBoxLabel } from '../../features/preview/componentCanvas/canvasPage';
@@ -416,11 +416,16 @@ function withDrafts(props: Readonly<Record<string, Attr>>, drafts: UnfinishedCod
   return emptied === undefined ? held : Object.fromEntries(Object.entries(held).filter(([name]) => name !== emptied));
 }
 
-// Whether a color field's picker is what is writing: its swatch (the platform's color input) has the focus while its
-// picker is open, and it sends each color it passes through before the one it settles on.
+// Whether a color field's picker is what is writing: its swatch carries the drag mark from the first color a drag
+// passes through until the one it settles on (colorDragging, features/props/propFieldModel.ts).
 function draggingColor(field: FieldDefinition | undefined): boolean {
-  const active = document.activeElement;
-  return field !== undefined && isColorField(field) && active instanceof HTMLInputElement && active.type === 'color' && active.closest('.props-field') !== null;
+  if (field === undefined) {
+    return false;
+  }
+  if (!isColorField(field)) {
+    return false;
+  }
+  return colorDragging(document);
 }
 
 // Whether a text field of the Settings panel has the keyboard: an emptying write then comes from typing.

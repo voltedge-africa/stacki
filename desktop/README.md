@@ -215,7 +215,9 @@ Each was seen in 6.11.0 on Linux, or read in its source.
 - **`os.open` and `newWindowPolicy: "browser"` build a shell command from an address**, so a link in the edited site
   could run a program. Neither is used, and `nativeAllowList` has no method that runs commands or reads files.
 - **On Linux it calls GTK from the wrong thread.** Calls sent back to back, or while the window appears, crashed it. The
-  bridge leaves 50 ms between calls and leaves a new window alone until it has settled. Keep calls few.
+  bridge leaves 50 ms between calls and leaves a new window alone until it has settled. Keep calls few. `app.exit` has the
+  same fault (one close in about seventy crashed), so on Linux the window is ended by SIGTERM, which Neutralino answers
+  by leaving at once.
 - **On GNOME a window that starts hidden stays invisible for good**, while every question about it is answered as if it
   were there. So on Linux it starts visible with a transparent inside.
 - **A close click needs an answer** (`exitProcessOnClose: false`), which is why a dead server's window has to be ended

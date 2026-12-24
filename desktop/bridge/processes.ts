@@ -53,6 +53,19 @@ export function isRunning(reference: ProcessReference): boolean {
   return startedAt !== undefined && startedAt === reference.startedAt;
 }
 
+/** Asks this one process to end, and leaves its group alone: a webview's helpers end by themselves, once they have saved. */
+export function askToEnd(reference: ProcessReference): void {
+  if (isRunning(reference)) {
+    signal(reference.pid, 'SIGTERM');
+  }
+}
+
+/** Whether nothing of the process and its group is left, waited for up to `durationMsMax`. */
+export async function groupEndsWithin(reference: ProcessReference, durationMsMax: number): Promise<boolean> {
+  // Windows has no groups; there the process itself is what can be asked about.
+  return await hasEnded(OPERATING_SYSTEM === 'windows' ? reference.pid : -reference.pid, durationMsMax);
+}
+
 /** Ends the process and everything in its group: asked first, killed after a grace. Settles when none of it is left. */
 export async function stopProcessGroup(reference: ProcessReference): Promise<void> {
   if (OPERATING_SYSTEM === 'windows') {

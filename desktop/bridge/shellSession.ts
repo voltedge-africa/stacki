@@ -18,8 +18,6 @@ import { startsHidden, writeWindowState, type WindowState } from './windowState.
 
 /** How long the window stays hidden for a page that never says it has drawn. A failed page must be seen, not waited for. */
 export const FIRST_FRAME_MS_MAX = 5_000;
-const MAXIMIZE_ATTEMPTS_MAX = 5;
-const MAXIMIZE_ANSWER_MS = 150;
 
 export interface ShellSessionOptions {
   /** The server's standard input. */
@@ -133,7 +131,7 @@ export function startShellSession(options: ShellSessionOptions): ShellSession {
       await Promise.race([drawn, new Promise((resolve) => setTimeout(resolve, FIRST_FRAME_MS_MAX).unref())]);
       await bridge.window.show();
     } else if (address.window.maximized) {
-      await maximize(bridge);
+      await bridge.window.maximize();
     }
   };
   const attaching = attach();
@@ -161,18 +159,6 @@ export function startShellSession(options: ShellSessionOptions): ShellSession {
       }
     },
   };
-}
-
-/** Asks until it holds: a window manager that is still busy with the new window lets the request go by. */
-async function maximize(bridge: ShellBridge): Promise<void> {
-  for (let attempt = 0; attempt < MAXIMIZE_ATTEMPTS_MAX; attempt += 1) {
-    await bridge.window.maximize();
-    await new Promise((resolve) => setTimeout(resolve, MAXIMIZE_ANSWER_MS));
-    const maximized = await bridge.window.isMaximized();
-    if (!maximized.ok || maximized.value) {
-      return;
-    }
-  }
 }
 
 /** The first line of the server's standard input; undefined when it ends without one, or with something else. */

@@ -5,7 +5,8 @@
 // caller then uses the browser's own answer (an in-app folder browser, an upload) and needs no other check.
 
 import type { ProcessReference } from './processes.ts';
-import { isRunning, stopProcessGroup } from './processes.ts';
+import { askToEnd, groupEndsWithin, stopProcessGroup } from './processes.ts';
+import { OPERATING_SYSTEM } from './operatingSystem.ts';
 import { openExternalUrl, showInFileManager } from './externalPrograms.ts';
 import type { ShellConnection } from './shellConnection.ts';
 import type { ShellEvent, TrayItem } from './shellMessages.ts';
@@ -92,9 +93,9 @@ const DETACHED = failure({ kind: 'detached' } as const);
 const TRAY_ICON = '/icon.png';
 /** How long the window gets to close by itself. A dialog left open keeps Neutralino from hearing that it should. */
 const QUIT_MS_MAX = 1_500;
-const QUIT_POLL_MS = 20;
-const RESIZE_ATTEMPTS_MAX = 5;
-const RESIZE_ANSWER_MS = 150;
+/** How often a change is asked for that the window manager can let go by, and how long it gets to happen. */
+const CHANGE_ATTEMPTS_MAX = 8;
+const CHANGE_ANSWER_MS = 150;
 
 const pause = (durationMs: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, durationMs));
 
@@ -126,19 +127,43 @@ export function createShellBridge(events: ShellEvents, current: () => AttachedSh
   const read = async <T>(method: string, guard: (value: unknown) => value is T): Promise<ShellResult<T>> => checked(await ask(method), method, guard);
 
   /**
-   * Asks again until the window has the size. A size asked for while the window is still leaving the maximized state is
-   * dropped without a word, and on a busy computer that takes a while. A window manager may also refuse it for good, as
-   * tiling ones do, and that is its right: so the asking ends, and ends well.
+   * Asks until it holds. The window manager makes the change some time later, and lets it go by while it is busy with a
+   * new window; a size that is asked for before the change is made would be undone by it. A window manager may also refuse
+   * for good, as tiling ones do, and that is its right: so the asking ends, and ends well.
+   */
+  const setMaximized = async (wanted: 'on' | 'off'): Promise<ShellResult<undefined>> => {
+    let changed: ShellResult<undefined> = success(undefined);
+    for (let attempt = 0; attempt < CHANGE_ATTEMPTS_MAX && changed.ok; attempt += 1) {
+      changed = await tell(wanted === 'on' ? 'window.maximize' : 'window.unmaximize');
+      await pause(CHANGE_ANSWER_MS);
+      const now = await read('window.isMaximized', isFlag);
+      if (!now.ok || now.value === (wanted === 'on')) {
+        return changed;
+      }
+    }
+    return changed;
+  };
+
+  /**
+   * Asks until the window has the size, for the same reasons. GTK sends the window manager nothing for a size equal to the
+   * last one it sent, even when that one was undone since, so a repeat goes by way of a size one pixel off.
    */
   const resize = async (size: { readonly width: number; readonly height: number }): Promise<ShellResult<undefined>> => {
     let resized = await tell('window.setSize', size);
-    for (let attempt = 1; attempt < RESIZE_ATTEMPTS_MAX && resized.ok; attempt += 1) {
-      await pause(RESIZE_ANSWER_MS);
+    let heldCount = 0;
+    for (let attempt = 1; attempt < CHANGE_ATTEMPTS_MAX && resized.ok; attempt += 1) {
+      await pause(CHANGE_ANSWER_MS);
       const now = await ask('window.getSize');
-      if (!now.ok || (isRecord(now.value) && now.value['width'] === size.width && now.value['height'] === size.height)) {
+      const held = now.ok && isRecord(now.value) && now.value['width'] === size.width && now.value['height'] === size.height;
+      heldCount = held ? heldCount + 1 : 0;
+      // Seen twice: a window manager that is late can still undo it after the first look.
+      if (!now.ok || heldCount === 2) {
         return resized;
       }
-      resized = await tell('window.setSize', size);
+      if (!held) {
+        await tell('window.setSize', { ...size, width: size.width + 1 });
+        resized = await tell('window.setSize', size);
+      }
     }
     return resized;
   };
@@ -159,8 +184,8 @@ export function createShellBridge(events: ShellEvents, current: () => AttachedSh
     window: {
       show: () => tell('window.show'),
       minimize: () => tell('window.minimize'),
-      maximize: () => tell('window.maximize'),
-      unmaximize: () => tell('window.unmaximize'),
+      maximize: () => setMaximized('on'),
+      unmaximize: () => setMaximized('off'),
       isMaximized: () => read('window.isMaximized', isFlag),
       setFullScreen: (state) => tell(state === 'on' ? 'window.setFullScreen' : 'window.exitFullScreen'),
       isFullScreen: () => read('window.isFullScreen', isFlag),
@@ -204,13 +229,16 @@ export function createShellBridge(events: ShellEvents, current: () => AttachedSh
 }
 
 async function quitShell(shell: AttachedShell): Promise<void> {
-  // Not through the line of calls: a call that is waiting for a person would hold it up.
-  shell.connection.post('app.exit', { code: 0 });
-  const deadlineMs = performance.now() + QUIT_MS_MAX;
-  while (isRunning(shell.process) && performance.now() < deadlineMs) {
-    await pause(QUIT_POLL_MS);
+  if (OPERATING_SYSTEM === 'linux') {
+    // Not `app.exit`, which takes GTK apart on one thread while another still uses it: one close in about seventy ended
+    // in a crash report. Neutralino's answer to this signal is to leave at once.
+    askToEnd(shell.process);
+  } else {
+    // Not through the line of calls: one that is waiting for a person would hold it up.
+    shell.connection.post('app.exit', { code: 0 });
   }
-  // Also after a window that closed by itself: a dialog's program is in the shell's group and would stay on the screen.
+  await groupEndsWithin(shell.process, QUIT_MS_MAX);
+  // A dialog's program is in the group too, and does not end with the window it belongs to.
   await stopProcessGroup(shell.process);
 }
 

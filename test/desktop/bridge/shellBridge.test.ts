@@ -89,15 +89,17 @@ test('the window, the clipboard and the tray use only methods the configuration 
   assert.deepEqual(resized?.data, { width: 1100, height: 700, minWidth: 1024, minHeight: 640 }, 'the minimum goes with every size, or Neutralino forgets it');
 });
 
-test('a size that was dropped is asked for again', async () => {
-  let asked = 0;
+test('a size that was undone is asked for again, by way of another one', async () => {
+  const asked: unknown[] = [];
   const { bridge } = await attach((call) => {
-    asked += call.method === 'window.setSize' ? 1 : 0;
-    // The first request came while the window was still leaving the maximized state.
-    return call.method === 'window.getSize' ? { width: asked > 1 ? 1100 : 1920, height: asked > 1 ? 700 : 1051 } : undefined;
+    if (call.method === 'window.setSize') {
+      asked.push(Reflect.get(Object(call.data), 'width'));
+    }
+    // The first request was undone by the window manager, which was still ending the maximized state.
+    return call.method === 'window.getSize' ? { width: asked.length > 1 ? 1100 : 1440, height: asked.length > 1 ? 700 : 900 } : undefined;
   });
   assert.ok((await bridge.window.setBounds({ x: 0, y: 0, width: 1100, height: 700 })).ok);
-  assert.equal(asked, 2);
+  assert.deepEqual(asked, [1100, 1101, 1100]);
 });
 
 test('a method outside the allow list is refused as a value', async () => {

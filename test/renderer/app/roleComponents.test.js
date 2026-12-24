@@ -202,5 +202,14 @@ test('a project with thousands of components draws a window of rows, and the tre
   await openComponents('Client');
   await click(section('Client').querySelector('button[aria-label="Open or close group0"]'));
   assert.ok(section('Client').querySelectorAll('[role="treeitem"]').length <= 30, 'only a window of the rows is in the page');
+  // The switch with the focus stays in the page while the tree is scrolled away from it.
+  const list = section('Client').querySelector('[role="tree"]');
+  const check = list.querySelector('button[role="checkbox"]');
+  await act(async () => check.focus());
+  await act(async () => {
+    list.scrollTop = all.length * 32;
+    list.dispatchEvent(new window.Event('scroll'));
+  });
+  assert.ok(check.isConnected, 'the focused switch is still drawn');
   await unmount();
 });

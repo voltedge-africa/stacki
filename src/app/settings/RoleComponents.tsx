@@ -8,8 +8,7 @@
 //
 // The tree is drawn as a window over its rows (fixed row height), so thousands of components cost a screenful
 // of elements per frame. Changes save at once through the card's actions (RolesSettings.tsx).
-import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { assert } from '../../../shared/core/assert';
+import { useCallback, useMemo, useState } from 'react';
 import {
   missingComponentRules,
   type ComponentDecision,
@@ -21,6 +20,7 @@ import type { ProjectRole } from '../../../shared/properties/projectRoles';
 import Dropdown from '../../ui/Dropdown';
 import { ChevronRightIcon, CloseIcon, ElementComponentIcon, FolderIcon } from '../../ui/Icons';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { rowIndexOf, useElement, useWindowedList } from '../../ui/useWindowedList';
 import type { Translator } from '../../../shared/properties/i18n/messageRef';
 import { buildComponentTree, flattenRows, initialOpenFolders, type ComponentTreeRow, type FolderState } from './componentTree';
 
@@ -28,10 +28,8 @@ import { buildComponentTree, flattenRows, initialOpenFolders, type ComponentTree
 export const COMPONENT_ROW_HEIGHT = 32;
 /** Rows drawn above and below what shows, so a fast scroll never reveals a gap. */
 const OVERSCAN_ROWS = 6;
-/** The tree's height in rows before it is measured, and its smallest window. */
+/** The tree's height in rows before it is measured. */
 const VIEWPORT_ROWS = 12;
-/** The tallest window drawn: a tree stretched past this many rows (a 2,000px dialog) draws no more. */
-const VIEWPORT_ROWS_MAX = 64;
 
 export interface RoleComponentsActions {
   readonly setVisibility: (target: ComponentTarget, state: ComponentState) => void;
@@ -96,51 +94,50 @@ function ComponentRows(props: {
   readonly actions: RoleComponentsActions;
 }) {
   const translate = useTranslate();
-  const [scrollTop, setScrollTop] = useState(0);
-  const { rows } = props;
-  const [viewportRows, area] = useViewportRows(rows.length === 0 ? 'empty' : 'drawn');
+  const { rows, editable, actions, toggleFolder } = props;
+  const [area, areaRef] = useElement<HTMLDivElement>();
+  // The row the focus is in stays drawn when it is scrolled away from, so the focus is not lost with it.
+  const [focused, setFocused] = useState<number | undefined>(undefined);
+  const rowKey = useCallback(
+    (index: number) => {
+      const row = rows[index];
+      return row === undefined ? index : `${row.kind}:${row.path}`;
+    },
+    [rows],
+  );
+  const windowed = useWindowedList({
+    count: rows.length,
+    rowSizePx: COMPONENT_ROW_HEIGHT,
+    rowKey,
+    scroller: area,
+    list: undefined,
+    overscan: OVERSCAN_ROWS,
+    wholeUpTo: 0,
+    fallbackViewPx: VIEWPORT_ROWS * COMPONENT_ROW_HEIGHT,
+    pinned: [focused],
+  });
   if (rows.length === 0) {
     return (
       <p className="app-role-components-empty">{translate(props.empty === 'none' ? 'settings.roles.components.none' : 'settings.roles.components.noMatch')}</p>
     );
   }
-  const first = Math.max(0, Math.floor(scrollTop / COMPONENT_ROW_HEIGHT) - OVERSCAN_ROWS);
-  const last = Math.min(rows.length, Math.ceil((scrollTop + viewportRows * COMPONENT_ROW_HEIGHT) / COMPONENT_ROW_HEIGHT) + OVERSCAN_ROWS);
-  assert(last - first <= viewportRows + 2 * OVERSCAN_ROWS + 1, 'The window draws a bounded number of rows');
   return (
-    <div ref={area} className="app-role-components-tree" role="tree" onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}>
-      <div style={{ height: rows.length * COMPONENT_ROW_HEIGHT, position: 'relative' }}>
-        {rows.slice(first, last).map((row, offset) => (
-          <TreeRow key={`${row.kind}:${row.path}`} row={row} top={(first + offset) * COMPONENT_ROW_HEIGHT} {...props} />
-        ))}
+    <div ref={areaRef} className="app-role-components-tree" role="tree" onFocus={(event) => setFocused(rowIndexOf(event.target))}>
+      <div style={{ height: windowed.totalPx, position: 'relative' }}>
+        {windowed.rows.map((drawn) => {
+          const row = rows[drawn.index];
+          return row === undefined ? undefined : (
+            <TreeRow key={drawn.key} row={row} index={drawn.index} top={drawn.startPx} editable={editable} toggleFolder={toggleFolder} actions={actions} />
+          );
+        })}
       </div>
     </div>
   );
 }
 
-// How many rows the tree shows: it fills the dialog (roles.css), so its height is measured, within the bounds above.
-// `tree` names whether the tree is drawn, so the measure starts again when a search brings it back.
-function useViewportRows(tree: 'drawn' | 'empty'): readonly [number, RefObject<HTMLDivElement>] {
-  const [count, setCount] = useState(VIEWPORT_ROWS);
-  const area = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const element = area.current;
-    if (!element || typeof ResizeObserver === 'undefined') {
-      return undefined;
-    }
-    const observer = new ResizeObserver(() => {
-      const rows = Math.ceil(element.clientHeight / COMPONENT_ROW_HEIGHT);
-      setCount(Math.min(VIEWPORT_ROWS_MAX, Math.max(VIEWPORT_ROWS, rows)));
-    });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [tree]);
-  assert(count >= VIEWPORT_ROWS, 'The window is never smaller than its first draw');
-  return [count, area];
-}
-
 function TreeRow(props: {
   readonly row: ComponentTreeRow;
+  readonly index: number;
   readonly top: number;
   readonly editable: boolean;
   readonly toggleFolder: (path: string) => void;
@@ -157,6 +154,7 @@ function TreeRow(props: {
     <div
       className="app-role-components-row"
       role="treeitem"
+      data-index={props.index}
       aria-level={row.depth + 1}
       aria-expanded={row.kind === 'folder' ? row.disclosure === 'open' : undefined}
       style={{ top: props.top, paddingInlineStart: 8 + row.depth * 16 }}

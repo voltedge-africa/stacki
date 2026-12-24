@@ -74,6 +74,7 @@ for (const startup of ['ready', 'failed', 'disposed']) {
     global.requestAnimationFrame = frames.request;
     global.cancelAnimationFrame = frames.cancel;
     global.ResizeObserver = class {
+      unobserve() {}
       observe() {}
       disconnect() {}
     };

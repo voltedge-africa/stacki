@@ -42,6 +42,7 @@ for (const name of ['document', 'HTMLElement', 'HTMLInputElement', 'HTMLTextArea
 }
 global.IS_REACT_ACT_ENVIRONMENT = true;
 global.ResizeObserver = class {
+  unobserve() {}
   observe() {}
   disconnect() {}
 };

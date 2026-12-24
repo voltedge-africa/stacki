@@ -119,6 +119,7 @@ const check = (what, condition, detail) => {
   global.requestAnimationFrame = (callback) => setTimeout(callback, 0);
   global.cancelAnimationFrame = clearTimeout;
   global.ResizeObserver = class {
+    unobserve() {}
     observe() {}
     disconnect() {}
   };

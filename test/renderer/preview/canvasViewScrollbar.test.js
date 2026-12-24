@@ -53,6 +53,7 @@ function installDOM() {
   global.requestAnimationFrame = (callback) => setTimeout(() => callback(performance.now()), 0);
   global.cancelAnimationFrame = (id) => clearTimeout(id);
   global.ResizeObserver = class {
+    unobserve() {}
     observe() {}
     disconnect() {}
   };

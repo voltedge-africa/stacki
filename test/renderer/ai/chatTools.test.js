@@ -65,6 +65,7 @@ global.requestAnimationFrame = dom.window.requestAnimationFrame;
 global.cancelAnimationFrame = (handle) => clearTimeout(handle);
 dom.window.cancelAnimationFrame = global.cancelAnimationFrame;
 global.ResizeObserver = class {
+  unobserve() {}
   observe() {}
   disconnect() {}
 };

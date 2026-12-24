@@ -95,6 +95,7 @@ const SEG = (TRACK - PAD * 2) / 4;
   // The component keeps the pill in step with layout through one of these; the
   // bundle reads it off the global, which jsdom doesn't provide.
   global.ResizeObserver = class {
+    unobserve() {}
     observe() {}
     disconnect() {}
   };

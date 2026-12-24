@@ -69,6 +69,7 @@ const SIZE = 240;
   global.cancelAnimationFrame = dom.window.cancelAnimationFrame.bind(dom.window);
   global.MutationObserver = dom.window.MutationObserver;
   global.ResizeObserver = class {
+    unobserve() {}
     observe() {}
     disconnect() {}
   };

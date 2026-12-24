@@ -214,6 +214,7 @@ function installDOM() {
   global.cancelAnimationFrame = clearTimeout;
   global.CSS = { supports: () => true };
   global.ResizeObserver = class {
+    unobserve() {}
     observe() {}
     disconnect() {}
   };

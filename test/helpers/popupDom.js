@@ -1,6 +1,7 @@
 // Goal: give component tests the browser APIs used by the shared popup.
 // Methodology: emulate native dialog visibility/focus in jsdom and request reduced
 // motion; popup.test.js separately exercises real animation timing and nested dismissal.
+require('./browserGlobals.js');
 exports.installPopupDOM = (window) => {
   window.HTMLDialogElement.prototype.showModal = function () {
     this.open = true;

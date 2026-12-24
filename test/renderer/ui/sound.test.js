@@ -438,6 +438,7 @@ function fakeAudio() {
     global.IS_REACT_ACT_ENVIRONMENT = true;
     global.MutationObserver = view.window.MutationObserver;
     global.ResizeObserver = class {
+      unobserve() {}
       observe() {}
       disconnect() {}
     };

@@ -53,6 +53,7 @@ global.requestAnimationFrame = (callback) => setTimeout(callback, 0);
 global.cancelAnimationFrame = clearTimeout;
 global.IS_REACT_ACT_ENVIRONMENT = true;
 global.ResizeObserver = class {
+  unobserve() {}
   observe() {}
   disconnect() {}
 };

@@ -91,6 +91,7 @@ async function mountApp(root, files, build, options = {}) {
   global.requestAnimationFrame = (callback) => setTimeout(callback, 0);
   global.cancelAnimationFrame = clearTimeout;
   global.ResizeObserver = class {
+    unobserve() {}
     observe() {}
     disconnect() {}
   };

@@ -71,6 +71,7 @@ test('the canvas follows a panel drag live and renders the fluid frame once, on 
     constructor(callback) {
       this.callback = callback;
     }
+    unobserve() {}
     observe() {
       observers.add(this);
     }

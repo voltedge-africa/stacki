@@ -92,6 +92,7 @@ test('out-of-order page reads and external reads cannot replace the current edit
   global.requestAnimationFrame = (callback) => setTimeout(callback, 0);
   global.cancelAnimationFrame = clearTimeout;
   global.ResizeObserver = class {
+    unobserve() {}
     observe() {}
     disconnect() {}
   };

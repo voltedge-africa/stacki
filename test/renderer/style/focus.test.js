@@ -58,6 +58,7 @@ const check = (what, condition, detail) => {
   global.IS_REACT_ACT_ENVIRONMENT = true;
   global.MutationObserver = dom.window.MutationObserver;
   global.ResizeObserver = class {
+    unobserve() {}
     observe() {}
     disconnect() {}
   };

@@ -104,6 +104,7 @@ global.ResizeObserver = class {
   constructor(callback) {
     this.callback = callback;
   }
+  unobserve() {}
   observe() {
     observers.add(this);
   }

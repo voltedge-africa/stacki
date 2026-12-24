@@ -47,6 +47,7 @@ test('overflowed toolbar controls render unchanged inside the More popover', asy
   });
   window.matchMedia = global.matchMedia;
   global.ResizeObserver = window.ResizeObserver = class {
+    unobserve() {}
     observe() {}
     disconnect() {}
   };

@@ -47,6 +47,7 @@ global.ResizeObserver = class {
   constructor(callback) {
     resized = callback;
   }
+  unobserve() {}
   observe() {}
   disconnect() {}
 };

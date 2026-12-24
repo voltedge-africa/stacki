@@ -67,6 +67,7 @@ function setup() {
   window.HTMLElement.prototype.scrollIntoView = () => undefined;
   global.matchMedia = window.matchMedia;
   global.ResizeObserver = window.ResizeObserver = class {
+    unobserve() {}
     observe() {}
     disconnect() {}
   };

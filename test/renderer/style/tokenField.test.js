@@ -52,6 +52,7 @@ const check = (what, condition, detail) => {
   global.document = dom.window.document;
   global.MutationObserver = dom.window.MutationObserver;
   global.ResizeObserver = class {
+    unobserve() {}
     observe() {}
     disconnect() {}
   };

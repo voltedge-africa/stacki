@@ -53,6 +53,7 @@ function fakeObservers(dom) {
       this.elements = new Set();
       resize.push(this);
     }
+    unobserve() {}
     observe(element) {
       this.elements.add(element);
     }

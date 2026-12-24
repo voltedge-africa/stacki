@@ -1261,8 +1261,10 @@ adapter-surface ratchet, and then every test suite: each
 Generated JavaScript belongs only in `dist/`; source folders must contain
 TypeScript and source assets.
 
-The builds run in order; the static checks then run side by side, and the
-suites run under Vitest in a bounded pool (`scripts/gate/testConfig.mts`, default one fewer
+The builds run in order; the static checks then run side by side. Studio's
+verify, the longest, keeps running beside the suites, which start once the short
+checks pass; the timing suites that run alone wait for it (`scripts/gate/runTests.ts`).
+The suites run under Vitest in a bounded pool (`scripts/gate/testConfig.mts`, default one fewer
 than the CPUs, `bun run test --jobs=<n>` to change it, `--jobs=1` for a serial
 run). A passing suite prints one line; a failing one prints its full output.
 The suites that measure timing, depend on read ordering, or drive a real

@@ -1,6 +1,14 @@
 #!/usr/bin/env node
 // The gate: builds, static checks, then every test suite under test/.
 //
+// The full gate's order: the builds; then Studio's verify starts and runs beside everything after it,
+// because it is the longest step (about six minutes) and nothing in the suites reads what it checks;
+// the short desktop checks run beside it, and a failure among them stops the gate before the suites;
+// then the pool and window suites, still beside Studio's verify; then the gate waits for Studio's
+// verify, because the `alone` suites measure timing and must have nothing beside them; then those.
+// The gate passes only if every check and every suite passed. The checks-only runs (`--checks=…`)
+// keep the plain order: every chosen check side by side, then stop.
+//
 //   bun run test                         everything: the full gate CI runs
 //   bun run test hoverCost electron/  suites by name, or every suite under a folder
 //   bun run test --list               the suites, without running them
@@ -278,26 +286,74 @@ function checksFor(part: ChecksPart | undefined): readonly TestCommand[] {
 }
 
 const names = selected.map((suite) => suite.name);
+// The checks that run beside the suites in a full run (Studio's verify): their names while they run,
+// emptied when they settle, so every early exit can say what it stopped unjudged.
+let besideChecksRunning: readonly string[] = [];
+// Their outcomes, once started; awaited before the `alone` suites and judged in `summarize`.
+let besideChecks: Promise<readonly TestOutcome[]> | undefined;
+// The names of the beside checks that failed, filled when they settle.
+const checkFailures: string[] = [];
 process.on('SIGINT', () => {
-  // Vitest is in this process's group, so the terminal has already told it to stop.
+  // Vitest is in this process's group, so the terminal has already told it to stop. The checks run
+  // in groups of their own (testPool.ts), so they are stopped here, Studio's verify among them.
+  noteBesideChecksStopped();
   stopTestPool();
   process.exit(130);
 });
 let testsStartedMs = Date.now();
-// Every check's output is shown (lint warnings included); any failure stops the
-// gate before the tests, as a failed build does.
-async function runStaticChecks(): Promise<void> {
-  const chosen = checksFor(checksPart);
-  const options = { cwd: root, environment, jobs: Math.min(jobs, chosen.length) };
-  const outcomes = await runTestPool(chosen, options, (outcome) => {
-    const seconds = (outcome.durationMs / 1000).toFixed(1);
-    console.log(`\n[gate] ${outcome.name} ${outcome.passed ? 'done' : 'FAILED'} in ${seconds}s`);
-    console.log(outcome.output);
-  });
+
+// A check's output is shown when it finishes (lint warnings included), so checks running side by
+// side, and Studio's verify finishing among the suites, never interleave line by line.
+function reportCheck(outcome: TestOutcome): void {
+  const seconds = (outcome.durationMs / 1000).toFixed(1);
+  console.log(`\n[gate] ${outcome.name} ${outcome.passed ? 'done' : 'FAILED'} in ${seconds}s`);
+  console.log(outcome.output);
+}
+
+// Any failure stops the gate before the tests, as a failed build does. Leaving through
+// `flushAndExit` stops a beside check still running too: the pool's exit handler kills every group
+// it started (testPool.ts), so no Studio process outlives the gate.
+async function runStaticChecks(chosen: readonly TestCommand[], checkJobs: number): Promise<void> {
+  const options = { cwd: root, environment, jobs: Math.max(1, Math.min(checkJobs, chosen.length)) };
+  const outcomes = await runTestPool(chosen, options, reportCheck);
   const failures = outcomes.filter((outcome) => !outcome.passed);
   if (failures.length > 0) {
     console.error(`\nStatic gate failed: ${failures.map((outcome) => outcome.name).join(', ')}`);
+    noteBesideChecksStopped();
     await flushAndExit(1);
+  }
+}
+
+// Start the checks that run beside the suites. One job slot each: Studio's verify is one command,
+// and it holds its slot until it settles, so the desktop checks and the pool suites start with one
+// fewer job while it may still run (see `runSuites`). Its time and memory bounds are its own
+// (`studioVerifyMsMax`, `staticCheckRssBytesMax`), as before.
+function startBesideChecks(chosen: readonly TestCommand[]): void {
+  besideChecksRunning = chosen.map((check) => check.name);
+  const options = { cwd: root, environment, jobs: Math.max(1, chosen.length) };
+  const chosenNames = besideChecksRunning;
+  besideChecks = runTestPool(chosen, options, reportCheck).then(
+    (outcomes) => {
+      besideChecksRunning = [];
+      checkFailures.push(...outcomes.filter((outcome) => !outcome.passed).map((outcome) => outcome.name));
+      return outcomes;
+    },
+    // The pool refuses a command before spawning it (a bad bound). Nothing awaits this promise until the
+    // `alone` suites, so the refusal is recorded here as a failed check rather than left unhandled.
+    (error: unknown) => {
+      besideChecksRunning = [];
+      console.error(error);
+      checkFailures.push(...chosenNames);
+      return [];
+    },
+  );
+}
+
+// Said on every early exit while a beside check runs, so a check killed unjudged is never mistaken
+// for one that passed.
+function noteBesideChecksStopped(): void {
+  if (besideChecksRunning.length > 0) {
+    console.error(`[gate] Stopped before it finished, so not judged: ${besideChecksRunning.join(', ')}`);
   }
 }
 
@@ -354,8 +410,17 @@ async function runGate(): Promise<readonly SuiteOutcome[]> {
   const buildsStartedMs = Date.now();
   await runBuilds();
   console.log(`\n[gate] builds done in ${((Date.now() - buildsStartedMs) / 1000).toFixed(1)}s`);
-  if (plan.staticChecks === 'run') {
-    await runStaticChecks();
+  if (plan.staticChecks === 'run' && checksOnly) {
+    // CI's checks-only jobs end after their checks, so nothing waits on them: they run side by side, as before.
+    await runStaticChecks(checksFor(checksPart), jobs);
+  } else if (plan.staticChecks === 'run') {
+    // The full gate: Studio's verify starts now and runs beside the rest (the header says why); the
+    // desktop checks take the slots it leaves, and a failure among them stops the gate before the suites.
+    // A Studio failure, even one that comes before the suites start, stops nothing: it fails the gate in
+    // `summarize`, after the suites have given their result too.
+    const beside = checksFor('checks-studio');
+    startBesideChecks(beside);
+    await runStaticChecks(checksFor('checks-desktop'), jobs - beside.length);
   } else if (shard !== undefined) {
     console.log(`\n[gate] Shard ${shard.index}/${shard.count}: the static checks run in their own jobs (--checks=desktop and --checks=studio).`);
   }
@@ -382,9 +447,21 @@ async function runGate(): Promise<readonly SuiteOutcome[]> {
 // time on their own. `--jobs` stays the total of suites at once: the pool takes what the window suites
 // leave. Each run prints each suite's line as it finishes (gateReporter.mts) and writes its outcomes in a
 // folder of its own (testRun.ts), merged here.
+//
+// In a full run Studio's verify may still be running: the pool gives up one job per beside check for its
+// whole run, because a Vitest run's worker count is fixed when it starts and cannot grow back when Studio
+// finishes. The pool keeps at least one job, so `--jobs` at or below the window jobs plus one runs one
+// more process than asked while Studio runs. A suite that fails does not stop Studio's verify: the gate
+// waits for it (its verdict is part of the result, and `alone` needs it finished), and a Studio failure
+// does not stop the suites, so both results are reported.
 async function runSuites(): Promise<readonly SuiteOutcome[]> {
-  const poolJobs = Math.max(1, jobs - electronJobs);
+  const poolJobs = Math.max(1, jobs - electronJobs - besideChecksRunning.length);
   const [pool, electron] = await Promise.all([runVitest(['pool'], poolJobs), runVitest(['electron'], electronJobs)]);
+  if (besideChecksRunning.length > 0) {
+    console.log(`\n[gate] Waiting for ${besideChecksRunning.join(', ')} before the suites that run alone.`);
+  }
+  // The `alone` suites measure timing, so Studio's verify must have settled before they start.
+  await besideChecks;
   const alone = await runVitest(['alone'], 1);
   const outcomes = outcomesFor(names, [...pool.outcomes, ...electron.outcomes, ...alone.outcomes]);
   // Vitest can fail for a reason no suite carries (its config, a global setup): that is a failed run too.
@@ -459,8 +536,13 @@ function summarize(outcomes: readonly SuiteOutcome[]): void {
   if (toleratedFailures.length > 0) {
     console.error(`\nQuarantined, so tolerated (scripts/gate/quarantine.json): ${toleratedFailures.join(', ')}`);
   }
+  // A check that ran beside the suites is never quarantined or flaky: its failure fails the gate. Its
+  // output was printed when it finished, among the suites' lines.
+  if (checkFailures.length > 0) {
+    console.error(`\nStatic gate failed: ${checkFailures.join(', ')} (its output is above, where it finished)`);
+  }
   // A flaky suite passes most runs, so a pass says nothing; the expiry is what ends a quarantine.
-  process.exitCode = unexpected.length > 0 ? 1 : 0;
+  process.exitCode = unexpected.length > 0 || checkFailures.length > 0 ? 1 : 0;
   if (process.exitCode === 0) {
     recordPass();
   }
@@ -483,5 +565,6 @@ function recordPass(): void {
 
 runGate().then(summarize, async (error: unknown) => {
   console.error(error);
+  noteBesideChecksStopped();
   await flushAndExit(1);
 });

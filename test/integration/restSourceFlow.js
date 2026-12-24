@@ -134,7 +134,7 @@ async function run() {
   try {
     await window.click('button[aria-label^="CMS ("]');
     await window.getByText('Content Collections', { exact: true }).first().click();
-    await window.locator('button[title="Add source"]').click();
+    await window.locator('button[aria-label="Add source"]').click();
     await window.getByRole('menuitem', { name: /API \(JSON link\)/ }).waitFor({ timeout: flow.WAIT_MS });
     await shot(window, '1-add-source-menu');
     await window.getByRole('menuitem', { name: /API \(JSON link\)/ }).click();
@@ -165,16 +165,16 @@ async function run() {
     if ((await window.locator('.cms-table-view').count()) === 0) {
       await window.locator('.cms-items-view-toggle [aria-label="Table"]').click();
     }
-    await window.locator('.cms-source-refresh').waitFor({ timeout: flow.WAIT_MS });
-    await window.locator('.cms-source-refresh').hover();
+    await window.locator('.cms-source-refresh[aria-label^="Refresh"]').waitFor({ timeout: flow.WAIT_MS });
+    await window.locator('.cms-source-refresh[aria-label^="Refresh"]').hover();
     await shot(window, '6-table-read-only-refresh');
     assert.equal((await window.content()).includes(KEY), false, 'the table never shows the key');
     // The API goes down: after the 30 s floor, Refresh fails, keeps the rows and turns stale with a toast.
     state.up = false;
     await window.waitForTimeout(31_000);
-    await window.locator('.cms-source-refresh').click();
+    await window.locator('.cms-source-refresh[aria-label^="Refresh"]').click();
     await window.locator('.cms-source-refresh.is-stale').waitFor({ timeout: flow.WAIT_MS });
-    await window.locator('.cms-source-refresh').hover();
+    await window.locator('.cms-source-refresh[aria-label^="Refresh"]').hover();
     await shot(window, '7-table-stale');
     assert.equal((await window.content()).includes(KEY), false);
     console.log('rest source flow: passed');

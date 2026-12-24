@@ -93,7 +93,7 @@ async function run() {
     await standInInternet(app);
     await window.click('button[aria-label^="CMS ("]');
     await window.getByText('Content Collections', { exact: true }).first().click();
-    await window.locator('button[title="Add source"]').click();
+    await window.locator('button[aria-label="Add source"]').click();
     await window.getByRole('menuitem', { name: /Blog or news feed \(RSS\)/ }).waitFor({ timeout: flow.WAIT_MS });
     await shot(window, '1-add-source-menu');
     await window.getByRole('menuitem', { name: /Blog or news feed \(RSS\)/ }).click();
@@ -123,14 +123,14 @@ async function run() {
       await window.locator('.cms-items-view-toggle [aria-label="Table"]').click();
     }
     await window.locator('.cms-table-scroller').waitFor({ timeout: flow.WAIT_MS });
-    await window.locator('.cms-source-refresh').waitFor({ timeout: flow.WAIT_MS });
+    await window.locator('.cms-source-refresh[aria-label^="Refresh"]').waitFor({ timeout: flow.WAIT_MS });
     await flow.waitFor({
       what: 'the posts in the table',
       read: () => window.locator('.cms-table-row:not(.cms-table-head):not(.cms-table-group)').count(),
       until: (count) => count >= 3,
     });
     await shot(window, '6-feed-table');
-    await window.locator('.cms-source-menu').click();
+    await window.getByRole('button', { name: 'Source options', exact: true }).click();
     await window.getByRole('menuitem', { name: 'Open feed in browser' }).waitFor({ timeout: flow.WAIT_MS });
     await shot(window, '7-feed-menu');
     await window.keyboard.press('Escape');

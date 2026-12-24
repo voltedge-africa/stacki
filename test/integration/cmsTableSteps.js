@@ -133,7 +133,11 @@ async function longText(window, project) {
   await box.waitFor({ timeout: flow.WAIT_MS });
   assert.equal(await popupDialogsOpen(window), 0, 'no modal dialog opens');
   const cellBox = await target.boundingBox();
-  const panelBox = await window.locator('.cms-grid-longtext').boundingBox();
+  // The box is measured where it comes to rest, not part way through the popup's entrance (popup.css).
+  const panel = window.locator('.cms-grid-longtext[data-popup-phase="open"]');
+  await panel.waitFor({ timeout: flow.WAIT_MS });
+  await panel.evaluate((element) => Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished)));
+  const panelBox = await panel.boundingBox();
   await shot(window, '02-long-text-in-place');
   assert.ok(Math.abs(panelBox.x - cellBox.x) < 2 && Math.abs(panelBox.y - cellBox.y) < 2, `the box sits on the cell: ${JSON.stringify({ cellBox, panelBox })}`);
   assert.ok(panelBox.height > cellBox.height * 2, 'the box grows over the cells below');
@@ -174,7 +178,7 @@ async function anchoredEditors(window, project) {
     const target = cell(window, 0, key);
     await target.dblclick();
     const panel = window.locator('.cms-grid-draft');
-    await panel.waitFor({ timeout: flow.WAIT_MS });
+    await window.locator('.cms-grid-draft[data-popup-phase="open"]').waitFor({ timeout: flow.WAIT_MS });
     assert.equal(await popupDialogsOpen(window), 0, `${key}: no modal dialog`);
     const cellBox = await target.boundingBox();
     const panelBox = await panel.boundingBox();

@@ -36,7 +36,7 @@ async function run() {
     await window.click('button[aria-label^="CMS ("]');
     await window.getByText('Content Collections', { exact: true }).first().click();
     // The Add source menu: a plain collection, then the CSV source with its icon and line.
-    await window.locator('button[title="Add source"]').click();
+    await window.locator('button[aria-label="Add source"]').click();
     await window.getByRole('menuitem', { name: /Spreadsheet file \(CSV\)/ }).waitFor({ timeout: flow.WAIT_MS });
     await shot(window, '1-add-source-menu');
     await window.getByRole('menuitem', { name: /Spreadsheet file \(CSV\)/ }).click();

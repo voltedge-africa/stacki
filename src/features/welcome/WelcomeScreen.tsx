@@ -5,7 +5,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { chooseSiteFolder, chooseStarterParent, listRecentProjects, refreshRecentThumbnail, removeRecentProject, type RecentProject } from './welcomeBridge';
 import { AstroIcon, CloseIcon, FolderIcon, GitHubIcon, LayersIcon, LumosIcon } from '../../ui/Icons';
 import StackiLogo from './StackiLogo';
-import WelcomeShaderBackground from './WelcomeShaderBackground';
+import WelcomeBackground from './WelcomeBackground';
 import { railScrollbarFor, watchRailEdges } from './recentRail';
 import { currentDesktopPlatform } from '../../lib/shortcutLabel';
 import { AstroCopyDialog, CloneRepositoryModal, GitHubStartDialog, NewProjectWizard, StarterWizard } from './welcomeDialogs';
@@ -34,7 +34,7 @@ export default function WelcomeScreen({ onOpen, showToast }: WelcomeScreenProps)
 
   return (
     <div className="welcome">
-      <WelcomeShaderBackground />
+      <WelcomeBackground />
       <WelcomeHero
         hasRecents={recent.projects.length > 0}
         error={error}

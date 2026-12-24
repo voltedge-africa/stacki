@@ -1,24 +1,22 @@
 // Real-time WebGL backdrop for the start screen: the launch reel's flowing violet
 // noise, drawn on a full-screen triangle. The reel advanced time by frame number;
 // here requestAnimationFrame supplies elapsed wall time at the same visual speed.
-// Reduced motion or modest hardware gets one still frame. When WebGL is refused
-// or lost the canvas stays hidden over .welcome-bg's static gradient, which
-// approximates that still frame.
+// Mounted only where it may move (WelcomeBackground.tsx), and unmounted when that
+// changes, which lets go of its context. When WebGL is refused or lost the canvas
+// stays hidden over the static gradient behind it.
 import { useEffect, useRef } from 'react';
 import { assert } from '../../../shared/core/assert';
-import { welcomeDrawingSize, welcomeFrames, welcomeMotionAllowed } from './welcomeMotion';
+import { welcomeDrawingSize, welcomeFrames } from './welcomeMotion';
 import {
   SHADER_FRAGMENT_SOURCE,
-  SHADER_LIMITS,
   SHADER_VERTEX_SOURCE,
-  welcomeShaderMotion,
   welcomeShaderPixelRatio,
   welcomeShaderSeconds,
   welcomeShaderSurface,
   type WelcomeShaderContext,
 } from './welcomeShader';
 
-export default function WelcomeShaderBackground() {
+export default function WelcomeShaderCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -44,38 +42,22 @@ export default function WelcomeShaderBackground() {
       shaderShow(canvas, 'refused');
       return;
     }
-    // A missing matchMedia gives no answer about motion; stillness is the safe reading.
-    const motion = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : undefined;
-    const memoryGB = 'deviceMemory' in navigator ? navigator.deviceMemory : undefined;
-    const hardwareAllowed = welcomeMotionAllowed(navigator.hardwareConcurrency, memoryGB);
-    let stop: (() => void) | undefined;
-    const update = (): void => {
-      stop?.();
-      stop = undefined;
-      const mode = welcomeShaderMotion({ reducedMotion: motion ? motion.matches : true, hardwareAllowed });
-      stop = mode === 'animated' ? shaderAnimate(canvas, gl, resources) : shaderStill(canvas, gl, resources);
-    };
+    const stop = shaderAnimate(canvas, gl, resources);
     const contextLost = (): void => {
-      stop?.();
-      stop = undefined;
+      stop();
       shaderShow(canvas, 'lost');
     };
-    motion?.addEventListener('change', update);
     canvas.addEventListener('webglcontextlost', contextLost);
-    update();
     return () => {
-      stop?.();
-      motion?.removeEventListener('change', update);
+      stop();
       canvas.removeEventListener('webglcontextlost', contextLost);
       gl.deleteBuffer(resources.buffer);
       gl.deleteProgram(resources.program);
+      // The canvas goes, but its context would keep its memory until the next collection.
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
   }, []);
-  return (
-    <div className="welcome-bg" aria-hidden="true">
-      <canvas ref={canvasRef} className="welcome-bg-canvas" style={{ visibility: 'hidden' }} />
-    </div>
-  );
+  return <canvas ref={canvasRef} className="welcome-bg-canvas" style={{ visibility: 'hidden' }} />;
 }
 
 // The one place the canvas is shown or hidden, from the pure surface decision.
@@ -162,7 +144,7 @@ function shaderCompile(gl: WebGLRenderingContext, type: number, source: string):
 // drawing buffer is the one mutation this backdrop makes to its element.
 function shaderDrawer(canvasElement: HTMLCanvasElement, gl: WebGLRenderingContext, resources: ShaderResources): (seconds: number) => void {
   return (seconds) => {
-    assert(Number.isFinite(seconds), 'WelcomeShaderBackground: shader time must be finite');
+    assert(Number.isFinite(seconds), 'WelcomeShaderCanvas: shader time must be finite');
     const ratio = welcomeShaderPixelRatio(window.devicePixelRatio);
     // The ratio is capped first, then the shared welcome budget bounds total pixels.
     const { width, height } = welcomeDrawingSize(canvasElement.clientWidth * ratio, canvasElement.clientHeight * ratio);
@@ -184,13 +166,4 @@ function shaderAnimate(canvas: HTMLCanvasElement, gl: WebGLRenderingContext, res
   const draw = shaderDrawer(canvas, gl, resources);
   const startMs = performance.now();
   return welcomeFrames((now) => draw(welcomeShaderSeconds(now - startMs)));
-}
-
-// One frame, redrawn only when a resize clears the drawing buffer.
-function shaderStill(canvas: HTMLCanvasElement, gl: WebGLRenderingContext, resources: ShaderResources): () => void {
-  const drawFrame = shaderDrawer(canvas, gl, resources);
-  const draw = (): void => drawFrame(SHADER_LIMITS.secondsStill);
-  window.addEventListener('resize', draw);
-  draw();
-  return () => window.removeEventListener('resize', draw);
 }

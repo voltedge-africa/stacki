@@ -37,8 +37,12 @@ export default function useListReorder({ count, onMove, disabled = false }: Reor
     setFrom(undefined);
     setTo(undefined);
   }, []);
+  // The gap the pointer is over: before the first row whose middle is below it, else after the last row. A list that
+  // draws only the rows in view leaves indexes without an element, so a pointer in the space those leave drops after
+  // the row above the space, never at an end of the list that is not on screen. With every row drawn there is no space.
   const indexAt = useCallback(
     (clientY: number): number => {
+      let above: number | undefined;
       for (let index = 0; index < count; index++) {
         const element = rows.current[index];
         if (!element) {
@@ -46,10 +50,12 @@ export default function useListReorder({ count, onMove, disabled = false }: Reor
         }
         const rectangle = element.getBoundingClientRect();
         if (clientY < rectangle.top + rectangle.height / 2) {
-          return index;
+          const inSpace = above !== undefined && above + 1 < index && clientY < rectangle.top;
+          return inSpace && above !== undefined ? above + 1 : index;
         }
+        above = index;
       }
-      return count;
+      return above === undefined ? count : above + 1;
     },
     [count],
   );

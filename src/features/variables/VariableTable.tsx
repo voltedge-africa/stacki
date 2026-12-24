@@ -1,5 +1,6 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { VariableBlock, VariableCell, VariableGroup } from '../../ipc/variablesBridge';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useElement, useWindowedList } from '../../ui/useWindowedList';
+import type { VariableBlock, VariableCell, VariableGroup, VariableRow } from '../../ipc/variablesBridge';
 import type { WireColumn } from '../../../shared/ipc/ipcResults';
 import type { VariableCellProps } from './VariableCell';
 import type { VariableSlot, VariableRename, SlotOffset } from './variableRows';
@@ -69,10 +70,25 @@ interface TableProps extends SheetActions {
   };
   readonly scrollLanes: ScrollLanes;
   readonly rowsDrag: Reorder;
+  /** The slots drawn (buildSheetSlots): this table's rows among them are drawn, the others stand as space. */
+  readonly drawn: ReadonlySet<number>;
+  /** Told the name of a row the person presses or focuses: it may hold something typed, so it stays drawn. */
+  readonly onTouch: (name: string) => void;
   readonly slotOffset?: number;
   readonly showHead?: boolean;
 }
 const SAVE_ON = ['Enter', 'Tab'];
+// What the sheet's lines measure (styles.css): a row, a group's title, a matrix's column heads and a group's "New
+// variable" line with the space under the group. Only which rows to draw is worked out from these; the sheet is laid
+// out by the stylesheet, and every group keeps its heading and last line.
+const SHEET_ROW_PX = 30;
+const SHEET_TITLE_PX = 30;
+const SHEET_COLUMN_HEAD_PX = 34;
+const SHEET_END_PX = 52;
+// A sheet of no more lines than this draws whole.
+const SHEET_WHOLE_UP_TO_LINES = 150;
+const SHEET_OVERSCAN_LINES = 12;
+const SHEET_FALLBACK_VIEW_PX = 800;
 
 // The sheet's handlers report a refused edit themselves (a toast, then a
 // reload); what reaches here is an edit that could not be attempted at all.
@@ -242,6 +258,7 @@ function useSheet(props: SheetProps) {
   const scroll = useVariableSheetScroll(blocks, group.columns.length);
   const scrollSync = scroll.sync;
   const scrollLanes = scroll.lanes;
+  const sheetWindow = useSheetWindow(scroll.bodyRef, slots, rowsDrag.dragIndex);
 
   // The column headings name the selector's modes, not any one group's rows, so
   // they are the sheet's rather than the first table's. Written here, they stay
@@ -277,6 +294,7 @@ function useSheet(props: SheetProps) {
     slots,
     slotOffsets,
     rowsDrag,
+    sheetWindow,
     scroll,
     scrollSync,
     scrollLanes,
@@ -292,11 +310,13 @@ export default function Sheet(props: SheetProps) {
 function SheetView({ state }: { readonly state: ReturnType<typeof useSheet> }) {
   const translate = useTranslate();
   const { blocks, group, onSave, onAdd, onRename, onRetitle, onDuplicateSection, onDeleteSection, fluidOf, onDraft, visibility } = state;
-  const { slotOffsets, rowsDrag, scrollLanes } = state;
+  const { slotOffsets, rowsDrag, scrollLanes, sheetWindow } = state;
   return (
     <div className="vars-sheet">
       <div className="cms-detail-body vars-body" ref={state.scroll.bodyRef}>
         <SheetHeader state={state} />
+        {/* Where the groups start under the column headings. */}
+        <div ref={sheetWindow.startRef} aria-hidden="true" />
         {blocks.map((block, index) => (
           <Table
             key={index}
@@ -313,6 +333,8 @@ function SheetView({ state }: { readonly state: ReturnType<typeof useSheet> }) {
             onDuplicateSection={onDuplicateSection}
             onDeleteSection={onDeleteSection}
             rowsDrag={rowsDrag}
+            drawn={sheetWindow.drawn}
+            onTouch={sheetWindow.touch}
             slotOffset={sheetOffset(slotOffsets, index).rows}
             fluidOf={fluidOf}
             onDraft={onDraft}
@@ -328,6 +350,87 @@ function SheetView({ state }: { readonly state: ReturnType<typeof useSheet> }) {
       <VariableScrollBar scroll={state.scroll} />
     </div>
   );
+}
+
+// Which of the sheet's lines are drawn. A row that was pressed or focused stays drawn until the sheet closes, however
+// far it is scrolled away: its field, its open editor or its rename box may hold what is not yet written, and unmounting
+// it would lose that. A dragged row stays too.
+function useSheetWindow(bodyRef: React.RefObject<HTMLDivElement>, slots: readonly VariableSlot[], dragIndex: number | undefined) {
+  const [body, attachBody] = useElement<HTMLDivElement>();
+  useLayoutEffect(() => attachBody(bodyRef.current), [attachBody, bodyRef]);
+  const [start, startRef] = useElement<HTMLDivElement>();
+  const [touched, setTouched] = useState<ReadonlySet<string>>(() => new Set());
+  const touch = useCallback((name: string) => setTouched((current) => (current.has(name) ? current : new Set(current).add(name))), []);
+  const slotSizePx = useCallback((index: number) => slotHeightPx(slots, index), [slots]);
+  const pinned = useMemo(
+    () => slots.flatMap((slot, index) => (slot.kind === 'row' && touched.has(slot.row.name || slot.row.label) ? [index] : [])),
+    [slots, touched],
+  );
+  const windowed = useWindowedList({
+    count: slots.length,
+    rowSizePx: slotSizePx,
+    rowKey: slotKey,
+    scroller: body,
+    list: start,
+    overscan: SHEET_OVERSCAN_LINES,
+    wholeUpTo: SHEET_WHOLE_UP_TO_LINES,
+    fallbackViewPx: SHEET_FALLBACK_VIEW_PX,
+    pinned: [...pinned, dragIndex],
+  });
+  const drawn = new Set(windowed.rows.map((row) => row.index));
+  return { drawn, touch, startRef };
+}
+
+// Every line's height is known, so a slot is known by its place.
+function slotKey(index: number): number {
+  return index;
+}
+
+// A slot's height: a matrix's column heads are counted with its first slot.
+function slotHeightPx(slots: readonly VariableSlot[], index: number): number {
+  const slot = slots[index];
+  assert(slot !== undefined, 'Variable table: a slot to size');
+  const first = slots[index - 1]?.bi !== slot.bi;
+  const columnHeadPx = first && slot.block.kind === 'matrix' ? SHEET_COLUMN_HEAD_PX : 0;
+  const { kind } = slot;
+  switch (kind) {
+    case 'heading':
+      return SHEET_TITLE_PX + columnHeadPx;
+    case 'row':
+      return SHEET_ROW_PX + columnHeadPx;
+    case 'end':
+      return SHEET_END_PX + columnHeadPx;
+    default: {
+      const exhaustive: never = kind;
+      return exhaustive;
+    }
+  }
+}
+
+// A table's rows: those drawn, and for each run of the others one space as tall as they are.
+function rowsAndSpaces(
+  block: VariableBlock,
+  { drawn, slotOffset }: { readonly drawn: ReadonlySet<number>; readonly slotOffset: number },
+  render: { readonly row: (row: VariableRow, index: number) => React.ReactNode; readonly space: (key: string, heightPx: number) => React.ReactNode },
+): React.ReactNode[] {
+  const lines: React.ReactNode[] = [];
+  let left = 0;
+  const space = (before: number): void => {
+    if (left > 0) {
+      lines.push(render.space(`space:${before}`, left * SHEET_ROW_PX));
+      left = 0;
+    }
+  };
+  block.rows.forEach((row, index) => {
+    if (drawn.has(slotOffset + index)) {
+      space(index);
+      lines.push(render.row(row, index));
+    } else {
+      left += 1;
+    }
+  });
+  space(block.rows.length);
+  return lines;
 }
 
 function useNewVariable(props: NewVariableProps) {
@@ -669,32 +772,42 @@ function TableRowNames({ state }: { readonly state: ReturnType<typeof useVariabl
   const { block, onRename, labelTemplate, reorder, rowProps } = state;
   return (
     <>
-      {block.rows.map((row, index) => (
-        <div
-          key={row.name || row.label}
-          style={{ gridTemplateColumns: labelTemplate }}
-          // The row is what gets measured and dragged; the hook already leaves
-          // fields and buttons inside it alone, so a drag can start anywhere on
-          // the label that is not one.
-          {...reorder.rowProps(index)}
-          {...rowProps(index)}
-        >
-          <span className="vars-grip" data-tooltip={translate('variables.dragToReorder')} aria-label={translate('variables.dragToReorder')}>
-            <DragIcon size={11} />
-          </span>
-          <VariableNameCell title={row.name || row.label}>
-            <VariableTypeIcon kind={row.cells.find((cell) => cell !== undefined)?.kind ?? ''} />
-            <EditableName
-              className="vars-name-text"
-              value={row.label}
-              title={row.name || row.label}
-              onRename={(next) => onRename?.(rowRenames(block, row, next))}
-            />
-          </VariableNameCell>
-        </div>
-      ))}
+      {rowsAndSpaces(block, state, {
+        space: (key, heightPx) => <div key={key} aria-hidden="true" style={{ height: heightPx }} />,
+        row: (row, index) => (
+          <div
+            key={row.name || row.label}
+            style={{ gridTemplateColumns: labelTemplate }}
+            // The row is what gets measured and dragged; the hook already leaves
+            // fields and buttons inside it alone, so a drag can start anywhere on
+            // the label that is not one.
+            {...reorder.rowProps(index)}
+            {...rowProps(index)}
+            {...touching(state, row)}
+          >
+            <span className="vars-grip" data-tooltip={translate('variables.dragToReorder')} aria-label={translate('variables.dragToReorder')}>
+              <DragIcon size={11} />
+            </span>
+            <VariableNameCell title={row.name || row.label}>
+              <VariableTypeIcon kind={row.cells.find((cell) => cell !== undefined)?.kind ?? ''} />
+              <EditableName
+                className="vars-name-text"
+                value={row.label}
+                title={row.name || row.label}
+                onRename={(next) => onRename?.(rowRenames(block, row, next))}
+              />
+            </VariableNameCell>
+          </div>
+        ),
+      })}
     </>
   );
+}
+
+// A press or the focus anywhere in a row, a popover it opened included (React carries their events up to the row).
+function touching(state: { readonly onTouch: (name: string) => void }, row: VariableRow) {
+  const touch = (): void => state.onTouch(row.name || row.label);
+  return { onFocusCapture: touch, onPointerDownCapture: touch };
 }
 
 function TableScrollHead({ state }: { readonly state: ReturnType<typeof useVariableTable> }) {
@@ -734,15 +847,26 @@ function TableScrollRows({ state }: { readonly state: ReturnType<typeof useVaria
         scrollSync.broadcast(event.currentTarget, scrollLeft);
       }}
     >
-      {block.rows.map((row, index) => (
-        <div key={row.name || row.label} style={{ gridTemplateColumns: valueTemplate }} {...rowProps(index)}>
-          {columns.map((column, at) => (
-            <ValueCellHost key={column.id} cell={row.cells[at]} visibility={visibility}>
-              <Cell cell={row.cells[at]} onSave={onSave} fluidOf={fluidOf} onDraft={onDraft} />
-            </ValueCellHost>
-          ))}
-        </div>
-      ))}
+      {rowsAndSpaces(block, state, {
+        // The space keeps the columns' width, so the strip stays scrolled where it was with no row drawn in it.
+        space: (key, heightPx) => (
+          <div
+            key={key}
+            className="vars-row vars-space"
+            aria-hidden="true"
+            style={{ gridTemplateColumns: valueTemplate, height: heightPx, minHeight: 0, paddingBlock: 0 }}
+          />
+        ),
+        row: (row, index) => (
+          <div key={row.name || row.label} style={{ gridTemplateColumns: valueTemplate }} {...rowProps(index)} {...touching(state, row)}>
+            {columns.map((column, at) => (
+              <ValueCellHost key={column.id} cell={row.cells[at]} visibility={visibility}>
+                <Cell cell={row.cells[at]} onSave={onSave} fluidOf={fluidOf} onDraft={onDraft} />
+              </ValueCellHost>
+            ))}
+          </div>
+        ),
+      })}
     </div>
   );
 }

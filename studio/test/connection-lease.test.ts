@@ -112,25 +112,27 @@ test(
   },
 );
 
+// The clock is the test's: with real timers, one stall of three intervals on a loaded machine
+// drops a healthy peer. Each tick sends one ping and waits for the reply to reach the server.
 test(
   'Vite ping messages renew the lease without a document-style pong response',
   {
     timeout: 5000,
   },
-  async () => {
+  async (context) => {
     const { server, client, socket } = await connectedPair();
-    let pings = 0;
-    client.on('message', () => {
-      pings++;
-      client.send(JSON.stringify({ type: 'ping' }));
-    });
+    client.on('message', () => client.send(JSON.stringify({ type: 'ping' })));
+    context.mock.timers.enable({ apis: ['Date', 'setInterval'] });
     try {
       maintainConnection(socket, undefined, { pingEvery: 100 });
-      const deadline = Date.now() + 3000;
-      while (pings < 5 && Date.now() < deadline) {
-        await delay(25);
+      // Ten intervals are more than three times the initial lease of three.
+      for (let interval = 1; interval <= 10; interval++) {
+        const reply = once(socket, 'message');
+        context.mock.timers.tick(100);
+        // A dropped socket sends no ping, so fail here instead of waiting for a reply.
+        assert.equal(socket.readyState, WebSocket.OPEN, `preview traffic keeps the lease at interval ${interval}`);
+        await reply;
       }
-      assert.ok(pings >= 5, 'preview traffic survives beyond the initial lease');
       assert.equal(client.readyState, WebSocket.OPEN);
     } finally {
       client.terminate();

@@ -2,6 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, lazyPlugins, type Plugin } from 'vite-plus';
 import react from '@vitejs/plugin-react';
+import { asciiChunks } from './scripts/build/asciiChunks.mts';
 import { messageCatalogs } from './scripts/build/messageCatalogs.mts';
 import { withContentSecurityPolicy } from './scripts/build/rendererCsp.mts';
 import { runTasks } from './scripts/gate/runTasks.mts';
@@ -34,7 +35,7 @@ export default defineConfig({
   // Only for a test run (Vitest sets VITEST before it reads this file): it lists every suite, from the built scripts.
   ...(process.env['VITEST'] === undefined ? {} : { test: testConfig(process.env) }),
   // Lazy, so the Vite+ commands that only read settings from this file (`vp run`, `vp install`) load no plugin.
-  plugins: lazyPlugins(() => [react(), messageCatalogs, rendererContentSecurityPolicy]),
+  plugins: lazyPlugins(() => [react(), messageCatalogs, asciiChunks, rendererContentSecurityPolicy]),
   base: './',
   server: {
     port: 49653,

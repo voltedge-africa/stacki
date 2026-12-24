@@ -10,6 +10,9 @@ state, the shell, the canvas) loads when a project is chosen, Settings when it i
 it is shown (`src/features/welcome/welcomeDialogs.ts`). Nothing is fetched ahead of time there: whoever only looks at the start
 screen never pays for the editor. `scripts/reports/clientWeight.mts` holds it to a budget.
 
+**Scripts are written in ASCII** unless they are mostly text in another script (`scripts/build/asciiChunks.mts`): one wide character makes a
+browser keep the whole file at two bytes per character.
+
 ## The path, in order
 
 | Step | Where | Held by |

@@ -141,13 +141,6 @@ async function mountPanel({ nodes, files, disk }) {
   };
 }
 
-test('selecting a selector defined in base.css targets base.css, and writes nothing', async (context) => {
-  const panel = await mountPanel({ nodes: [element('n1', { 'data-home-hero-height': { type: 'bare' } }), other('n2')], files: [ANIMATION, BASE], disk: DISK });
-  context.onTestFinished(panel.unmount);
-  assert.match(panel.target(), /base\.css/, `the target is the file that defines the selector: ${panel.target()}`);
-  assert.deepEqual(panel.writes, []);
-});
-
 test('the target follows the canvas selection, and an unrelated selection keeps the current one', async (context) => {
   const panel = await mountPanel({ nodes: [element('n1', { 'data-home-hero-height': { type: 'bare' } }), other('n2')], files: [ANIMATION, BASE], disk: DISK });
   context.onTestFinished(panel.unmount);

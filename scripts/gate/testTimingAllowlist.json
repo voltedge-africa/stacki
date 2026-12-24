@@ -1891,7 +1891,7 @@
     {
       "file": "test/renderer/style/resetUndo.test.js",
       "rule": "fixed-pause",
-      "count": 19,
+      "count": 18,
       "reason": "Predates the test-timing scan (2026-11-19); replace each fixed pause with a wait on the state it reads, or a timing the test drives (docs/test-timing-audit.md).",
       "added": "2026-11-19",
       "expires": "2027-05-18"
@@ -1922,14 +1922,6 @@
     },
     {
       "file": "test/renderer/style/selectionFirstPaint.test.js",
-      "rule": "fixed-pause",
-      "count": 7,
-      "reason": "Predates the test-timing scan (2026-11-19); replace each fixed pause with a wait on the state it reads, or a timing the test drives (docs/test-timing-audit.md).",
-      "added": "2026-11-19",
-      "expires": "2027-05-18"
-    },
-    {
-      "file": "test/renderer/style/selectionPureRead.test.js",
       "rule": "fixed-pause",
       "count": 7,
       "reason": "Predates the test-timing scan (2026-11-19); replace each fixed pause with a wait on the state it reads, or a timing the test drives (docs/test-timing-audit.md).",

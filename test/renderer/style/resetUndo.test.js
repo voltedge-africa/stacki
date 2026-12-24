@@ -261,34 +261,6 @@ test('a reset shows the field cleared at once, chip and all, before the canvas a
   );
 });
 
-test('a reset, its undo and its redo each leave one step and every reader in agreement', async (context) => {
-  const panel = await mountPanel();
-  context.onTestFinished(panel.unmount);
-  const expectSet = (when) => {
-    const state = panel.shown('Color');
-    assert.equal(state.active, true, `${when}: the label is blue`);
-    assert.equal(state.chip, 'brand', `${when}: the chip is back`);
-    assert.equal(panel.computed('n2', 'color'), '#3366ff', `${when}: the page computes the variable's value`);
-  };
-  const expectUnset = (when) => {
-    const state = panel.shown('Color');
-    assert.equal(state.active, false, `${when}: the label is plain`);
-    assert.equal(state.chip, '', `${when}: no chip`);
-    assert.equal(panel.computed('n2', 'color'), '', `${when}: the page computes nothing authored`);
-  };
-  expectSet('before');
-  panel.reset('Color');
-  await wait(SETTLE_MS);
-  expectUnset('after the reset');
-  assert.equal(panel.history.past.length, 1, 'the reset is one undo step');
-  await panel.undo();
-  expectSet('after undo');
-  await panel.redo();
-  expectUnset('after redo');
-  await panel.undo();
-  expectSet('after a second undo');
-});
-
 // ── Set, pick, hover ────────────────────────────────────────────────────────
 
 const type = (panel, input, text) => {

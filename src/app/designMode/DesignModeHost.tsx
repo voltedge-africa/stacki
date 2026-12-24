@@ -1,6 +1,6 @@
 // Design mode (experimental; docs/design-mode/REMOVE.md lists how to take it out): where it meets the app.
 //
-// The app mounts this once (src/app/shell/AppShell.tsx, one marked line). It registers the "Design mode" button of the
+// The app mounts this once it is wanted (DesignModeGate.tsx, which src/app/shell/AppShell.tsx mounts). It registers the "Design mode" button of the
 // AI panel's header (src/features/ai/panelModes.ts). Turning it on copies the project into a sandbox in
 // main and opens the copy (designActions.ts); from then on the window is the normal editor, every panel working on
 // the copy, with three differences this module makes: its pan and zoom canvas of frames over the preview
@@ -19,7 +19,8 @@ import { brush } from '../../ui/central/centralGeometry';
 import PanelBoundary from '../../ui/PanelBoundary';
 import { designModeAvailable, type DesignSessionState } from '../../../shared/ipc/designSession';
 import { designSession } from './designBridge';
-import { DESIGN_NOTICE_KEY, cancelDesignMode, enterDesignMode, exitDesignMode, type DesignHostSource, type DesignNotice } from './designActions';
+import { takeDesignNotice, type DesignNotice } from './designNotice';
+import { cancelDesignMode, enterDesignMode, exitDesignMode, type DesignHostSource } from './designActions';
 import { installState, type DesignOpsContext } from './designFrameOps';
 import { useReturnToPage } from './designReturn';
 import { setAiHold } from '../../features/ai/aiHold';
@@ -48,12 +49,12 @@ export function DesignModeHost({ app }: { readonly app: ShellView }) {
   }
   return (
     <PanelBoundary name="Design mode" label={words('mode.name')}>
-      <DesignModeGate app={app} />
+      <DesignModeSession app={app} />
     </PanelBoundary>
   );
 }
 
-function DesignModeGate({ app }: { readonly app: ShellView }) {
+function DesignModeSession({ app }: { readonly app: ShellView }) {
   const view = useDesignView();
   const words = useDesignWords();
   const { locale } = useLocale();
@@ -144,7 +145,7 @@ function useSessionOnOpen(projectPath: string, latest: { readonly current: { rea
         return;
       }
       const { app, words } = latest.current;
-      const notice = takeNotice();
+      const notice = takeDesignNotice();
       if (reply.state.kind === 'on' && reply.state.liveRoot === projectPath) {
         applyDesignRole(words('mode.name'));
         setInlineDefault('inline');
@@ -200,14 +201,4 @@ async function announceLeft(app: DesignHostSource, words: DesignWords, notice: D
   app.setLeftTab('ai');
   const drafted = await draftHandoff(app.project.path, taken.handoff);
   app.showToast(words(drafted ? 'toast.sent' : 'toast.chatFailed'), drafted ? 'success' : 'error');
-}
-
-function takeNotice(): DesignNotice | undefined {
-  try {
-    const notice = sessionStorage.getItem(DESIGN_NOTICE_KEY);
-    sessionStorage.removeItem(DESIGN_NOTICE_KEY);
-    return notice === 'entered' || notice === 'left' || notice === 'sent' ? notice : undefined;
-  } catch {
-    return undefined;
-  }
 }

@@ -6,7 +6,7 @@ import { useMemo, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { useCodeLines } from '../../ui/CodeBlock';
-import { languageFor } from '../../ui/codeHighlight';
+import { languageFor } from '../../ui/codeLines';
 import { DiffCode } from '../../ui/DiffCode';
 import { wordRangesByRow } from '../../ui/diffWords';
 import { ChevronDownIcon, ChevronUpIcon, CloseIcon, ResetIcon } from '../../ui/Icons';

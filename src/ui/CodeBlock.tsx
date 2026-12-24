@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { assert } from '../../shared/core/assert';
 import { LIMITS } from '../../shared/core/limits';
-import { astroCodeLineBatches, astroCodeLinesNow } from './astroHighlight';
-import { codeLineBatches, codeTokenLines, languageFor, plainCodeLines, type CodeLanguage, type CodeLine } from './codeHighlight';
+import { languageFor, plainCodeLines, type CodeLanguage, type CodeLine } from './codeLines';
 import './codeBlock.css';
 
 // Code, shown rather than edited.
@@ -14,6 +13,21 @@ import './codeBlock.css';
 //
 // The elements are a plain <pre> and <code> holding colored spans, so a call
 // site's own class sets size, scroll and wrap as it would for any other text.
+
+/** The grammars, once the first code has asked for them: five parsers and Astro's, which no screen needs before it shows code. */
+interface Highlighter {
+  readonly grammars: typeof import('./codeHighlight');
+  readonly astro: typeof import('./astroHighlight');
+}
+let highlighter: Highlighter | undefined;
+
+async function loadHighlighter(): Promise<Highlighter> {
+  if (highlighter === undefined) {
+    const [grammars, astro] = await Promise.all([import('./codeHighlight'), import('./astroHighlight')]);
+    highlighter = { grammars, astro };
+  }
+  return highlighter;
+}
 
 interface CodeProps {
   readonly text: string;
@@ -63,8 +77,8 @@ export function CodeTokens({ line }: { readonly line: CodeLine | undefined }) {
 }
 
 /**
- * The text as colored lines. Astro's grammar loads on demand: once loaded (the
- * app fetches it when a project opens) the first paint is colored; before
+ * The text as colored lines. The grammars load on demand, Astro's apart from the
+ * others: once loaded the first paint is colored; before
  * that the text is plain until the lines arrive. Text longer than one slice is
  * colored the same way, top first: it shows plain at once, then the colored
  * top grows over it in batches, each of bounded work, so text of any length
@@ -72,12 +86,15 @@ export function CodeTokens({ line }: { readonly line: CodeLine | undefined }) {
  */
 export function useCodeLines(text: string, language: CodeLanguage | undefined): readonly CodeLine[] {
   const [grown, setGrown] = useState<{ readonly text: string; readonly language: CodeLanguage | undefined; readonly lines: readonly CodeLine[] }>();
-  // Undefined only for Astro text whose grammar is still loading, and for text longer than a slice.
+  // Undefined only for text whose grammar is still loading, and for text longer than a slice.
   const now = useMemo(() => {
     if (text.length > LIMITS.syntaxHighlightSliceCharsMax) {
       return undefined;
     }
-    return language === 'astro' ? astroCodeLinesNow(text) : codeTokenLines(text, language);
+    if (language === undefined) {
+      return plainCodeLines(text);
+    }
+    return language === 'astro' ? highlighter?.astro.astroCodeLinesNow(text) : highlighter?.grammars.codeTokenLines(text, language);
   }, [text, language]);
   const plain = useMemo(() => plainCodeLines(text), [text]);
   useEffect(() => {
@@ -113,7 +130,8 @@ async function colorInBatches(
   publish: (lines: readonly CodeLine[]) => void,
 ): Promise<void> {
   const { plain, signal } = context;
-  const batches = language === 'astro' ? astroCodeLineBatches(text) : codeLineBatches(text, language);
+  const { grammars, astro } = await loadHighlighter();
+  const batches = language === 'astro' ? astro.astroCodeLineBatches(text) : grammars.codeLineBatches(text, language);
   const colored: CodeLine[] = [];
   let publishAt = 1;
   for await (const batch of batches) {

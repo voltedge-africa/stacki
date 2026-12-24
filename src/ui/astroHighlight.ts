@@ -9,7 +9,7 @@ import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { Decoration, EditorView, ViewPlugin, type DecorationSet, type ViewUpdate } from '@codemirror/view';
 import { LIMITS } from '../../shared/core/limits';
 import { assert } from '../../shared/core/assert';
-import type { CodeLine, CodeTokenStyle } from './codeHighlight';
+import type { CodeLine, CodeTokenStyle } from './codeLines';
 import { lineSlices, nextDocumentLineSlice, yieldToEventLoop } from './codeSlices';
 
 const highlightDelayMs = 60;

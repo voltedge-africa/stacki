@@ -19,7 +19,7 @@ import { assert } from '../../shared/core/assert';
 import { LIMITS, PLATFORM_LIMITS } from '../../shared/core/limits';
 import { parseLoopHead, loopSourcePath } from '../../shared/page/loopSource';
 import { identifierMentionSource } from '../../shared/page/identifierMention';
-import { encodeYamlScalar, findYamlValue, isYamlQuote, lineAt, type YamlQuote } from './boundTextYaml';
+import { isYamlQuote, lineAt, type YamlQuote } from './boundTextYamlQuotes';
 
 export const BOUND_TEXT_LIMITS = {
   /** Names followed on the way to a literal (a const that names a const, a re-export). */
@@ -857,6 +857,9 @@ function yamlParser(unit: Unit, callee: SyntaxNode): boolean {
   return spec !== undefined && YAML_PARSERS[spec] === method;
 }
 
+// The reader of YAML files, once a page's text has come from one: most pages' texts never do, and it is a parser.
+let yamlText: typeof import('./boundTextYaml') | undefined;
+
 // A YAML file the unit reads, walked by `steps` to one scalar (boundTextYaml.ts).
 async function yamlData(context: Context, from: Unit, spec: string, steps: readonly Step[], want: Want): Promise<Found> {
   context.hops++;
@@ -867,7 +870,8 @@ async function yamlData(context: Context, from: Unit, spec: string, steps: reado
   if (read === undefined || !YAML_FILE.test(read.file)) {
     return blocked('unsupported', from.file, `${spec} is not a YAML file of this project.`);
   }
-  const found = findYamlValue(read.text, steps, want);
+  yamlText ??= await import('./boundTextYaml');
+  const found = yamlText.findYamlValue(read.text, steps, want);
   switch (found.kind) {
     case 'site': {
       assert(read.text.slice(found.start, found.end) === found.raw, 'A YAML site spans exactly its scalar');
@@ -1216,7 +1220,8 @@ export function encodeStringLiteral(value: string, quote: StringQuote): string {
     return JSON.stringify(value);
   }
   if (isYamlQuote(quote)) {
-    return encodeYamlScalar(value, quote);
+    assert(yamlText !== undefined, 'encodeStringLiteral: a YAML spelling was read from a YAML file');
+    return yamlText.encodeYamlScalar(value, quote);
   }
   let out = '';
   for (const character of value) {

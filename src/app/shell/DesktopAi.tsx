@@ -22,7 +22,6 @@ import { mentionIndexSource } from './aiMentionIndex';
 import { setMentionIndexSource } from '../../features/ai/mentions/projectMentions';
 // Lends the Properties panel's prop field to the composer's component-chip popover.
 import './aiMemberField';
-import MergeConflictModal from '../../features/git/MergeConflictModal';
 import { requestTerminalTab } from '../../features/terminal/terminalAgent';
 import { openExternalURL } from '../../ipc/appBridge';
 import { registerAgentTaskHandler } from '../../lib/agentTasks';
@@ -33,7 +32,7 @@ import { shouldEscapeExpanded } from '../../lib/panelExpansion';
 import { useAiScreenshotSource } from './aiScreenshotSource';
 import DockableWindow, { type WindowMode } from '../../ui/DockableWindow';
 import { readWindowMode, storeWindowMode } from '../../ui/windowPreferences';
-import { AiPanel } from '../appPanels';
+import { AiPanel, MergeConflictModal } from '../appPanels';
 import type { PanelExpansion } from '../../features/ai/sessions/ChatHeader';
 import type { ShellView } from '../App';
 

@@ -5,7 +5,8 @@
 // and an unedited code block keeps its bytes. The colors are the app's one code
 // palette (codeHighlight.ts). A runtime without the API (jsdom) shows plain code.
 import { assert } from '../../../shared/core/assert';
-import { CODE_TOKEN_RULES, codeTokenLines, languageNamed, type CodeTokenStyle } from '../../ui/codeHighlight';
+import { languageNamed, type CodeTokenStyle } from '../../ui/codeLines';
+import { CODE_TOKEN_RULES, codeTokenLines } from '../../ui/codeHighlight';
 
 /** Code blocks colored per pass; a document past it shows the rest plain. */
 const BLOCKS_MAX = 200;

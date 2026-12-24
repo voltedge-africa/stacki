@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import StackiCodePanel from '../../../vendor/stacki/src/features/code/CodePanel';
 import CodeEditor from '../../../vendor/stacki/src/ui/CodeEditor';
-import { languageFor } from '../../../vendor/stacki/src/ui/codeHighlight';
+import { languageFor } from '../../../vendor/stacki/src/ui/codeLines';
 import { useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
 import { parsePageModel } from '../../../vendor/stacki/shared/page/pageNode';
 import { parsePage } from '../source/source';

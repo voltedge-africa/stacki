@@ -184,7 +184,8 @@ No suite runs them in the real app since 2026-12-24.
    - `test/renderer/app/designMode/`
    - `test/electron/handlers/designMode/`
 2. Revert these lines, each marked `Design mode (experimental)`:
-   - `src/app/shell/AppShell.tsx`: the `import { DesignModeHost } …` line and the `<DesignModeHost app={app} />` line.
+   - `src/app/shell/AppShell.tsx`: the `import { DesignModeGate } …` line and the `<DesignModeGate app={app} />` line.
+   - `src/app/appPanels.ts`: the `DesignModeHost` entry and its type import.
    - `electron/main.ts`: the two imports (`registerDesignModeHandlers`, `designFenceState`), the
      `registerDesignModeHandlers(…)` line, and in `relaunchApp` the two `fence` lines, back to
      `fs.writeFileSync(reopenFile(), JSON.stringify({ path: openProjectRoot }), 'utf8');`.

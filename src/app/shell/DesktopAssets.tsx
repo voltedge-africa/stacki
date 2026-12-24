@@ -10,7 +10,7 @@
 // opening Assets again finds it expanded. Whether Assets fills the editor is remembered per project
 // (src/lib/panelExpansion.ts), so a project reopened on Assets shows it the way it was left. One place at a time:
 // while it covers the editor the left panel never also draws it, so two panels never answer the same keys.
-import AssetsPanel from '../../features/assets/AssetsPanel';
+import { AssetsPanel } from '../appPanels';
 import { assert } from '../../../shared/core/assert';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { setPanelExpanded, usePanelExpanded, type ExpandablePanel } from '../../lib/panelExpansion';

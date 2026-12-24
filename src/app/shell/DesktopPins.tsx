@@ -23,8 +23,7 @@ import { describeNode } from '../../ui/navigatorLabel';
 import { reportErrorToast } from '../../ui/errorNotices';
 import { registerPanelMode } from '../../features/ai/panelModes';
 import { COMMENT_PANEL_MODE } from '../../features/ai/pins/commentMode';
-import { PinBar } from '../../features/ai/pins/PinBar';
-import { PinOverlay, type PlacedPin } from '../../features/ai/pins/PinOverlay';
+import type { PlacedPin } from '../../features/ai/pins/PinOverlay';
 import { cropRect, normalizedWords, pointInBox, resolveAnchor, type CanvasBox, type CanvasNow } from '../../features/ai/pins/pinModel';
 import {
   capturePinCrop,
@@ -47,6 +46,7 @@ import {
 import { setPanelMode } from '../../features/ai/panelModes';
 import { COMMENT_MODE_ID } from '../../features/ai/pins/commentMode';
 import { trailOf } from '../model/pageGestures';
+import { PinBar, PinOverlay } from '../appPanels';
 import type { ShellView } from '../App';
 import { useAiAvailable } from './DesktopAi';
 import { selectFromPanel } from './panelSelection';
@@ -182,9 +182,14 @@ export function usePinCanvas(app: ShellView): {
     }
     setDetachedPins(resolved.detached);
   }, [resolved]);
-  const trackPaths = useMemo(() => (pins.mode === 'on' ? [...new Set(resolved.placed.map((entry) => entry.path))] : []), [pins.mode, resolved.placed]);
+  // The markers and the bar show in comment mode only, and their code loads the first time it is on.
+  const isOn = pins.mode === 'on';
+  const trackPaths = useMemo(() => (isOn ? [...new Set(resolved.placed.map((entry) => entry.path))] : []), [isOn, resolved.placed]);
   const overlay = (frame: CanvasFrame): ReactNode => {
     lastFrame = frame;
+    if (!isOn) {
+      return undefined;
+    }
     return (
       <PinOverlay
         rects={frame.rects}
@@ -199,7 +204,7 @@ export function usePinCanvas(app: ShellView): {
       />
     );
   };
-  return { trackPaths, overlay, bar: <PinBar /> };
+  return { trackPaths, overlay, bar: isOn ? <PinBar /> : undefined };
 }
 
 // ---------------------------------------------------------------------------

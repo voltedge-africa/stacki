@@ -1,13 +1,15 @@
-// Readies the left-rail panels after a project opens, so the first open of each
-// paints its finished content in its first frame.
+// Readies the left-rail panels' data after a project opens, so the first open of
+// each paints its finished content.
 //
-// Why: the first open of a panel in a session used to flicker. A lazy panel
-// committed an empty frame while React.lazy resolved its chunk (lazyPanel.tsx),
-// and a panel whose data is cached per project (usePanelData) painted its
-// loading skeleton until its first read came back, then swapped in the list.
-// The Code panel painted Astro source grey until the grammar loaded. Later
-// opens were fine because by then the chunk, the cache and the grammar were
-// all warm. This warms them ahead of the first open instead.
+// Why: a panel whose data is cached per project (usePanelData) painted its
+// loading skeleton on its first open until its first read came back, then swapped
+// in the list. Later opens were fine because by then the cache was warm. This
+// warms it ahead of the first open instead.
+//
+// Data only, never code. The pass used to fetch every panel's chunk and the Astro
+// grammar too, 2 MB of JavaScript parsed in every session for panels most of them
+// never open. A chunk comes from this computer in milliseconds when its panel is
+// opened (appPanels.ts); what a panel waits on is main reading the project.
 //
 // A second open must not flicker either. Panels unmount when another one opens
 // (they are not kept mounted hidden: see LeftPanel in AppShell.tsx for why), so
@@ -21,10 +23,8 @@
 // project cancels the rest.
 //
 // Desktop (AppShell.tsx) and Studio (its Editor.tsx, which vendors this file) both
-// run it. The panel chunks are the host's own (Desktop's lazy panels live in
-// src/app/appPanels.ts), so the host passes how to preload them, and the reads
-// of panels only one host has (Desktop's Instructions and Apps).
-import { prefetchAstroHighlighter } from '../../ui/astroHighlight';
+// run it. The host passes the reads of panels only it has (Desktop's Instructions
+// and Apps; Studio's Astro grammar, which it fetches over the network).
 import { prewarmVariables } from '../../features/variables/variableCache';
 import { prewarmCmsCatalog, prewarmCmsConnections } from '../../features/cms/cmsCatalog';
 import { prewarmAssetListing } from '../../features/assets/assetListingCache';
@@ -37,28 +37,23 @@ import { assert } from '../../../shared/core/assert';
 const PREFETCH_DELAY_MS = 1_500;
 /** The host's own panel reads in one pass: Desktop has four. */
 export const PREFETCH_HOST_READS_MAX = 6;
-/** The chunks, the grammar, four shared panel reads and the host's: one pass never does more. */
-const PREFETCH_STEPS_MAX = 6 + PREFETCH_HOST_READS_MAX;
+/** Four shared panel reads and the host's: one pass never does more. */
+const PREFETCH_STEPS_MAX = 4 + PREFETCH_HOST_READS_MAX;
 
 export interface PanelPrefetch {
   /** The key the panels read the project under: Desktop's folder path, Studio's `studio`. */
   readonly projectPath: string;
-  /** Fetches the host's lazy panel chunks; undefined for a host whose panels are in its main bundle. */
-  readonly preloadChunks: (() => Promise<void>) | undefined;
   /** The first reads of panels only this host has, each into the cache its panel opens on. */
   readonly hostReads: ReadonlyArray<() => Promise<void>>;
 }
 
-/** Fetches the panel chunks, the Astro grammar and the panels' first reads. Returns a cancel. */
-export function prefetchPanels({ projectPath, preloadChunks, hostReads }: PanelPrefetch): () => void {
+/** Makes the panels' first reads. Returns a cancel. */
+export function prefetchPanels({ projectPath, hostReads }: PanelPrefetch): () => void {
   assert(projectPath.length > 0, 'prefetchPanels: a project is open');
   assert(hostReads.length <= PREFETCH_HOST_READS_MAX, 'prefetchPanels: the host reads are bounded');
   // Each step is its own read; a step that fails leaves its panel to read, and
-  // report, for itself when it opens. The chunks come first: a panel's chunk is
-  // what its first open waits on longest.
+  // report, for itself when it opens.
   const steps: ReadonlyArray<() => Promise<void>> = [
-    ...(preloadChunks === undefined ? [] : [preloadChunks]),
-    prefetchAstroHighlighter,
     () => prewarmVariables(projectPath),
     () => prewarmAssetListing(projectPath),
     () => prewarmCmsCatalog(projectPath),

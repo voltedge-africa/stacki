@@ -19,3 +19,17 @@
 ## Risks
 
 - macOS and Windows code paths cannot be run on the Linux workstation.
+
+## Found while building (2026-12-24)
+
+- `secret-tool` is often not installed on Ubuntu-family systems although the keyring is: the
+  Linux package must depend on `libsecret-tools`, or a small D-Bus client replaces the CLI.
+- Electron-sealed secrets could be opened without Electron (Chromium's format is public and its
+  key sits in the same keyring). Connect-again stays the plan; reading old values is an option
+  if the owner wants no reconnecting.
+- `app.getPath('documents')` (where new projects are created) has no replacement yet: `server-core` wiring must add it.
+- `electron/host` needs an entry in `ELECTRON_AREAS` (scripts/policy/lintConfig.mts) to import from `electron/lib`.
+- Wiring decisions taken by the orchestrator: deploy links and the Claude key keep today's rule
+  (`keyFile: 'refused'`) until the keyring dependency is settled; macOS uses Finder for the bin
+  so "Put Back" works, accepting the one-time permission prompt.
+- macOS and Windows paths are written and not run.

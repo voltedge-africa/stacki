@@ -346,19 +346,25 @@ const ELECTRON_AREAS = {
   outside: ['shared'],
   areas: {
     main: ['*'],
-    lib: [],
+    // The platform as the services see it (host/platformHost.ts, host/channelRegistry.ts) and what fulfils it for
+    // Electron and for plain Node. A floor: it reaches no other area, so every area below may name its types.
+    host: [],
+    // The services: everything main.ts wired before the thin-client split (core/appServices.ts). Like main, they
+    // reach every area; only an entry (main.ts, serve.ts) reaches them.
+    core: ['*'],
+    lib: ['host'],
     parse: ['lib'],
     documents: ['lib', 'parse'],
     content: ['lib', 'documents'],
-    project: ['lib', 'documents'],
+    project: ['lib', 'documents', 'host'],
     git: ['lib', 'documents'],
-    terminal: ['lib'],
+    terminal: ['lib', 'host'],
     properties: ['lib', 'parse', 'documents', 'content'],
     preview: ['lib', 'git'],
-    app: ['lib', 'content'],
+    app: ['lib', 'content', 'host'],
     // The IPC handler modules main.ts registers, and the helpers only they use:
     // they reach what main.ts itself reaches, so a handler moves out unchanged.
-    handlers: ['lib', 'parse', 'documents', 'content', 'project', 'git', 'properties', 'preview', 'app', 'previewServer'],
+    handlers: ['lib', 'parse', 'documents', 'content', 'project', 'git', 'properties', 'preview', 'app', 'previewServer', 'host'],
     previewServer: ['parse'],
     previewClient: [],
     preload: [],

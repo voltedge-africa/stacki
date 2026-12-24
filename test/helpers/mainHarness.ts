@@ -26,10 +26,11 @@ export function mainHarness(userData: string, sourcePath?: string, entryPath = p
   const helpers: Record<string, unknown> = {};
   vm.runInNewContext(
     source +
-      // The helpers tests drive by name: main.js's own, plus those it now
-      // imports from area modules, read from the build this main.js belongs to.
-      '\nObject.assign(helpers, { readSettings, readRecents, stopWatchingProject, ' +
-      'writeMarkerConfig: (projectPath) => devServers.writeMarkerConfig(projectPath), ' +
+      // The helpers tests drive by name: the services main.js makes (electron/core/appServices.ts), plus
+      // those of area modules, read from the build this main.js belongs to.
+      '\nObject.assign(helpers, { readSettings: services.readSettings, readRecents: services.readRecents, ' +
+      'stopWatchingProject: services.stopWatchingProject, ' +
+      'writeMarkerConfig: (projectPath) => services.devServers.writeMarkerConfig(projectPath), ' +
       "findFreePort: require('./lib/nodeTools.js').findFreePort, " +
       "imageSizeOf: require('./project/assetFiles.js').imageSizeOf, " +
       "satisfiesRange: require('./preview/devServerChecks.js').satisfiesRange });",

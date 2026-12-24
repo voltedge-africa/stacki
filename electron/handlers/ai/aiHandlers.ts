@@ -17,7 +17,7 @@ import { sameFilesystemPath } from '../../lib/platform';
 import { LoginShellSettings } from '../../lib/loginShellSettings';
 import { buildShellEnv } from '../../lib/shellEnvironment';
 import type { MainHost } from '../mainHost';
-import type { AppIpc } from '../../lib/ipcSenders';
+import type { ChannelRegistry } from '../../host/channelRegistry';
 import { AgentHost, NEW_CHAT_TITLE, type AgentHostDeps } from './agentHost';
 import { AgentSetup } from './agentSetup';
 import type { ClaudeBillingStore } from './claudeBillingStore';
@@ -352,19 +352,28 @@ export function registerAiHandlers(host: Pick<MainHost, 'ipcMain' | 'openProject
   });
   host.ipcMain.handle('ai:mentions', async (_event, input) => ok(await mentions.search(open(input.projectPath), input.query, input.kinds)));
   // The sender's own window only: a renderer can photograph what it already shows, never another window.
+  // A page the platform cannot reach into (a browser tab) has no photograph to give: the expected failure.
   host.ipcMain.handle('ai:screenshot', (event, input) => {
     open(input.projectPath);
-    return captureScreenshot(event.sender, cssRectToWindow(input.rect, event.sender.getZoomFactor()));
+    const page = event.sender;
+    if (page === undefined) {
+      return err({ code: 'invalid', ...described('ai.screenshot.failed') });
+    }
+    return captureScreenshot(page, cssRectToWindow(input.rect, page.getZoomFactor()));
   });
   // A recording of the sender's own window, held in memory only; a closing window frees it.
   host.ipcMain.handle('ai:record', (event, input) => {
     open(input.projectPath);
-    if (input.action.kind === 'start') {
-      event.sender.once('destroyed', () => recorder.release());
+    const page = event.sender;
+    if (page === undefined) {
+      return err({ code: 'invalid', ...described('ai.record.failed') });
     }
-    const action = input.action.kind === 'start' ? { ...input.action, rect: cssRectToWindow(input.action.rect, event.sender.getZoomFactor()) } : input.action;
+    if (input.action.kind === 'start') {
+      page.once('destroyed', () => recorder.release());
+    }
+    const action = input.action.kind === 'start' ? { ...input.action, rect: cssRectToWindow(input.action.rect, page.getZoomFactor()) } : input.action;
     return recorder.act(action, {
-      capture: (rect) => event.sender.capturePage(rect, { stayHidden: false, stayAwake: false }),
+      capture: (rect) => page.capturePage(rect, { stayHidden: false, stayAwake: false }),
       visible: options.isForeground ?? (() => true),
     });
   });
@@ -449,7 +458,7 @@ function sameProject(root: string, projectPath: string): boolean {
 }
 
 /** `ai:ack`: a one-way send, parsed before it reaches the event pump. */
-export function registerAiSendChannels(ipcMain: Pick<AppIpc, 'on'>, agents: () => AgentHost): void {
+export function registerAiSendChannels(ipcMain: Pick<ChannelRegistry, 'on'>, agents: () => AgentHost): void {
   ipcMain.on('ai:ack', (_event: unknown, input: unknown) => {
     const payload = parseSendPayload('ai:ack', input);
     if (payload !== undefined) {

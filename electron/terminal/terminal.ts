@@ -1,5 +1,5 @@
 import { createIpcRegistrar } from '../lib/ipcRegistrar';
-import type { AppIpc } from '../lib/ipcSenders';
+import type { ChannelRegistry } from '../host/channelRegistry';
 
 import path from 'node:path';
 import os from 'node:os';
@@ -252,7 +252,7 @@ function parseSendPayload<T>(channel: string, input: unknown, parse: (input: unk
 type Send = IpcEventSend;
 
 /**
- * @param ipcMain     main's guarded `ipcMain`: a shell answers only the app's own window (lib/ipcSenders.ts)
+ * @param ipcMain     the channel registry, which decides who may call: a shell answers only the editor's own page
  * @param send        (channel, payload) => void — posts to the renderer
  * @param projectRoot () => string|undefined — the open project, for the cwd check
  */
@@ -261,7 +261,7 @@ function registerTerminalHandlers({
   send,
   projectRoot,
 }: {
-  readonly ipcMain: AppIpc;
+  readonly ipcMain: Pick<ChannelRegistry, 'handle' | 'on'>;
   readonly send: Send;
   readonly projectRoot: () => string | undefined;
 }): void {

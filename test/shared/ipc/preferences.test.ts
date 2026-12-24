@@ -5,7 +5,7 @@ import { test } from 'vite-plus/test';
 import { parsePreferenceName, parsePreferences, parsePreferenceResult } from '#dist/shared/ipc/preferences.js';
 
 test('desktop preference replies require boolean values and save status', () => {
-  // Main always sends every preference, appsPersonHidden included (electron/main.ts), so none is optional here.
+  // Main always sends every preference, appsPersonHidden included (electron/core/appServices.ts), so none is optional here.
   const preferences = {
     sound: true,
     usageCountsEnabled: false,

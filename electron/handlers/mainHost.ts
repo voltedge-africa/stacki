@@ -1,12 +1,12 @@
-// What the IPC handler modules use of main.ts: the registrar, the window's
-// channel and dialogs, the open project, and the document actors. main.ts owns
-// all of it (it holds the window and the module-level state), builds one host,
-// and hands each module the part it declares as a Pick of this interface.
+// What the IPC handler modules use of the services: the registrar, the page's
+// channel and dialogs, the open project, and the document actors. The services
+// (core/appServices.ts) own all of it, build one host, and hand each module the
+// part it declares as a Pick of this interface.
 //
-// Handler modules never import electron's values: the main harness
-// (test/helpers/mainHarness.ts) replaces electron for main.js alone, so a
-// module that imported it would reach the real one.
-import type { OpenDialogOptions, OpenDialogReturnValue } from 'electron';
+// Handler modules never import Electron, values or types: what they need of the
+// platform is said in host/platformHost.ts, so they run the same under Electron
+// and under the headless server.
+import type { OpenDialogOptions, OpenDialogResult, PlatformClipboard, PlatformShell } from '../host/platformHost';
 import type { DocumentActors } from '../documents/documentActors';
 import type { createIpcRegistrar } from '../lib/ipcRegistrar';
 import type { IpcEventSend } from '../../shared/ipc/ipcEvents';
@@ -15,7 +15,7 @@ export interface MainHost {
   readonly ipcMain: { readonly handle: ReturnType<typeof createIpcRegistrar> };
   /** Resolves a path and throws unless it is inside the open project. */
   readonly assertInProject: (filePath: string) => string;
-  readonly clipboard: Pick<Electron.Clipboard, 'writeText'>;
+  readonly clipboard: PlatformClipboard;
   readonly documents: DocumentActors;
   /** The app changed a project file; the canvas may need to hear of it. */
   readonly noteAppWrite: (file?: string) => void;
@@ -28,6 +28,6 @@ export interface MainHost {
   /** Pushes to the page, when one is listening: a channel of the event registry and its payload (shared/ipc/ipcEvents.ts). */
   readonly send: IpcEventSend;
   /** Moves deleted files to the bin, where they can be got back from, shows a file in the file manager, and opens a web page. */
-  readonly shell: Pick<Electron.Shell, 'trashItem' | 'showItemInFolder' | 'openExternal'>;
-  readonly showOpenDialog: (options: OpenDialogOptions) => Promise<OpenDialogReturnValue>;
+  readonly shell: Pick<PlatformShell, 'trashItem' | 'showItemInFolder' | 'openExternal'>;
+  readonly showOpenDialog: (options: OpenDialogOptions) => Promise<OpenDialogResult>;
 }

@@ -8,7 +8,7 @@
 //
 // The window comes from main.ts through `openWindow`: handler modules import
 // electron for its types alone (handlers/mainHost.ts says why).
-import type { BrowserWindow, BrowserWindowConstructorOptions } from 'electron';
+import type { MeasureWindow, MeasureWindowOptions } from '../host/platformHost';
 import { MEASUREMENT_LIMITS } from '../../shared/page/auditPerformance';
 
 const SETTLE_MS = 2_500;
@@ -96,7 +96,7 @@ const MEASURE = `(async () => {
 })()`;
 
 /** Makes the hidden window a measurement runs in. */
-export type OpenMeasureWindow = (options: BrowserWindowConstructorOptions) => BrowserWindow;
+export type OpenMeasureWindow = (options: MeasureWindowOptions) => MeasureWindow;
 
 /** One route measured; the report is plain data, or a message when the page would not load. */
 export async function measurePage(

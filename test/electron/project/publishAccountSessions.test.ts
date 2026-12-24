@@ -3,7 +3,7 @@
 // ends the sign-in so another can start, and quitting ends it.
 // Method: the real session manager. Netlify runs the stand-in CLI; Vercel runs Node scripts through the injected
 // launcher. Quitting is the `exit` listener the session registers on this process, taken and called directly; closing
-// a project is what `project:close` calls (electron/main.ts).
+// a project is what `project:close` calls (electron/core/appServices.ts).
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { rmSync, writeFileSync } from 'node:fs';

@@ -14,7 +14,7 @@
 // person chose to hide their details (Settings, Privacy), main answers the id
 // only, so no detail ever reaches the renderer's app layer.
 import fs from 'node:fs';
-import type { NativeImage } from 'electron';
+import type { CapturedImage } from '../host/platformHost';
 import path from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { assert } from '../../shared/core/assert';
@@ -112,9 +112,15 @@ export function registerAppDataHandlers(host: Pick<MainHost, 'ipcMain' | 'assert
   });
   ipcMain.handle('apps:hostVersion', () => ({ version: options.version() }));
   // `canvas.snapshot` (docs/apps.md): the sender's own window, cropped to the element the renderer measured.
+  // A page the platform cannot reach into (a browser tab) has no photograph to give: the expected failure.
   ipcMain.handle('apps:canvasSnapshot', async (event, input) => {
     try {
-      const image = await event.sender.capturePage(input.rect, { stayHidden: false, stayAwake: false });
+      const page = event.sender;
+      if (page === undefined) {
+        // i18n-ignore: the headless server's stand-in; the app that asked receives it as its call's failure.
+        return { ok: false, ...appsFailure(new Error('canvas.snapshot needs the desktop app: this page cannot be photographed')) };
+      }
+      const image = await page.capturePage(input.rect, { stayHidden: false, stayAwake: false });
       return { ok: true, value: snapshotPNG(image, input.widthMax) };
     } catch (error: unknown) {
       if (error instanceof Error && error.message.startsWith('Assertion failed')) {
@@ -132,7 +138,7 @@ const SNAPSHOT_WIDTH_MIN = 16;
 const SNAPSHOT_SHRINKS_MAX = 6;
 
 // The capture as a PNG data URL, no wider than `widthMax` and within the byte bound: a busy element is halved until it fits.
-function snapshotPNG(image: NativeImage, widthMax: number): { readonly url: string; readonly width: number; readonly height: number } {
+function snapshotPNG(image: CapturedImage, widthMax: number): { readonly url: string; readonly width: number; readonly height: number } {
   assert(widthMax >= 1, 'A snapshot is at least a pixel wide');
   let current = image.getSize().width > widthMax ? image.resize({ width: widthMax, quality: 'good' }) : image;
   for (let shrink = 0; shrink < SNAPSHOT_SHRINKS_MAX; shrink += 1) {

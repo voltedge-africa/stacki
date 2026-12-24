@@ -10,13 +10,20 @@ import { translateMain } from '../lib/mainLocale';
 const RENDER_TIMEOUT_MS = 15_000;
 
 export interface AuditHandlerOptions {
-  /** Makes the hidden measurement window; main.ts owns electron's values. */
-  readonly openMeasureWindow: OpenMeasureWindow;
+  /** Makes the hidden measurement window (PlatformCapture.openMeasureWindow). Absent where the platform has no page to measure in. */
+  readonly openMeasureWindow: OpenMeasureWindow | undefined;
 }
 
 export function registerAuditHandlers(host: Pick<MainHost, 'ipcMain'>, options: AuditHandlerOptions): void {
   // Performance: the route in a hidden window of its own (auditMeasure.ts).
-  host.ipcMain.handle('audit:measure', async (_event, input) => measurePage(new URL(input.route, input.devUrl).href, options.openMeasureWindow));
+  host.ipcMain.handle('audit:measure', async (_event, input) => {
+    const openWindow = options.openMeasureWindow;
+    if (openWindow === undefined) {
+      // i18n-ignore: the headless server's stand-in until it measures in a browser of its own (docs/plans/thin-client.md).
+      return { ok: false as const, message: 'Field measurements need the desktop app: this server has no page to measure in yet.' };
+    }
+    return measurePage(new URL(input.route, input.devUrl).href, openWindow);
+  });
   host.ipcMain.handle('audit:render', async (_event, input) => {
     const url = new URL(input.route, input.devUrl);
     try {

@@ -1,6 +1,6 @@
 // The reading process as the app runs it: an Electron utility process with its own heap limit, so a hostile
 // font file ends only that process (fontReader.ts). Electron's value is passed in, so this loads wherever tested.
-import type { ForkOptions } from 'electron';
+import type { UtilityForkOptions } from '../../host/platformHost';
 import { FONT_LIMITS } from '../../../shared/properties/fonts/fontLimits';
 import { READER_SCRIPT, type ReaderChild } from './fontReader';
 
@@ -12,7 +12,7 @@ interface UtilityProcess {
 }
 
 export interface Utility {
-  readonly fork: (module: string, args: string[], options: ForkOptions) => UtilityProcess;
+  readonly fork: (module: string, args: string[], options: UtilityForkOptions) => UtilityProcess;
 }
 
 export function utilityReaderChild(utility: Utility): ReaderChild {

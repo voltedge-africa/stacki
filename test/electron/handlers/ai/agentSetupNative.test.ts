@@ -347,7 +347,7 @@ test('a cancelled Gemini sign-in ends everything the CLI started', posix, async 
   await ended([signIn.processId, signIn.browser]);
 });
 
-// `project:close` and quitting do both: the AI services stop, and the runner stops what is under way (electron/main.ts).
+// `project:close` and quitting do both: the AI services stop, and the runner stops what is under way (electron/core/appServices.ts).
 test('a closed project or a quit ends everything a Gemini sign-in started', posix, async (context) => {
   for (const stop of [(setup: AgentSetup) => setup.stopAll(), () => void stopAllProcesses()]) {
     const signIn = await geminiWithBrowser(context, 'waits');

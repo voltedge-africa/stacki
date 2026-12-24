@@ -5,6 +5,7 @@
 // window runs the previewed site's or the app's code, so a message from one is
 // refused before its payload is read, whatever it claims to be.
 import type { IpcMain, IpcMainEvent, IpcMainInvokeEvent, WebContents } from 'electron';
+import type { ChannelRegistry } from '../host/channelRegistry';
 
 type SenderEvent = Pick<IpcMainInvokeEvent, 'sender' | 'processId' | 'frameId'>;
 
@@ -23,28 +24,24 @@ export function isAppWindowSender(event: SenderEvent, contents: WebContents | un
   return event.processId === top.processId && event.frameId === top.routingId;
 }
 
-/** `ipcMain` as handler modules register on it. */
-export interface AppIpc {
-  readonly handle: IpcMain['handle'];
-  readonly on: (channel: string, listener: (event: IpcMainEvent, ...args: unknown[]) => void) => void;
-}
-
-/** The native `ipcMain` behind the guard: an invoke from anyone but the app's window is rejected, a one-way message dropped. */
-export function guardIpcSenders(ipcMain: Pick<IpcMain, 'handle' | 'on'>, fromAppWindow: AppWindowCheck): AppIpc {
+/**
+ * The native `ipcMain` behind the guard, as the registry the services register on (host/channelRegistry.ts): an
+ * invoke from anyone but the app's window is rejected, a one-way message dropped. A channel carries one value.
+ */
+export function guardIpcSenders(ipcMain: Pick<IpcMain, 'handle' | 'on'>, fromAppWindow: AppWindowCheck): Pick<ChannelRegistry, 'handle' | 'on'> {
   return {
     handle: (channel, listener) => {
-      ipcMain.handle(channel, (event: IpcMainInvokeEvent, ...args: unknown[]) => {
+      ipcMain.handle(channel, (event: IpcMainInvokeEvent, input: unknown) => {
         if (!fromAppWindow(event)) {
           throw new Error(`Refused: ${channel} answers only Stacki’s own window`); // i18n-ignore: only a frame that should not be asking sees it.
         }
-        const answer: unknown = listener(event, ...args);
-        return answer;
+        return listener(event, input);
       });
     },
     on: (channel, listener) => {
-      ipcMain.on(channel, (event: IpcMainEvent, ...args: unknown[]) => {
+      ipcMain.on(channel, (event: IpcMainEvent, input: unknown) => {
         if (fromAppWindow(event)) {
-          listener(event, ...args);
+          listener(event, input);
         } else {
           console.warn(`[ipc] ${channel}: dropped a message from a frame that is not Stacki’s window`);
         }

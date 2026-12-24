@@ -7,7 +7,8 @@
 // advice text from shared/ against known-good and malformed replies.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
-import { microphoneStatus, narrowStatus, openMicrophoneSettings, requestMicrophone, type MicrophoneSystem } from '#dist/electron/app/microphoneAccess.js';
+import { microphoneStatus, narrowStatus, openMicrophoneSettings, requestMicrophone } from '#dist/electron/app/microphoneAccess.js';
+import type { MicrophoneSystem } from '#dist/electron/host/platformHost.js';
 import { MICROPHONE_SETTINGS_URL, microphoneAdvice, parseMicrophoneOpened, parseMicrophoneReport } from '#dist/shared/properties/microphone.js';
 
 function fakeSystem(status: string, overrides: Partial<Pick<MicrophoneSystem, 'platform' | 'appName'>> & { readonly allowOnPrompt?: boolean } = {}) {

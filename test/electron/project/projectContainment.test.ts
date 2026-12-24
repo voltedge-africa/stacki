@@ -89,7 +89,7 @@ test('Fonts reads a project opened through a link, and refuses a path outside it
           },
         }),
       },
-      // The app's own guard (electron/main.ts assertInProject) for a project opened by the link.
+      // The app's own guard (electron/core/appServices.ts assertInProject) for a project opened by the link.
       assertInProject: (file: string) => {
         if (!isInsideProject(roots, file, SYSTEM)) {
           throw new Error('Refusing to touch a file outside the open project.');

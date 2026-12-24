@@ -2,21 +2,12 @@
 // application and caches a refusal, so the question is asked here, where `systemPreferences`
 // lives, and the answer travels to the panel as a MicrophoneReport.
 //
-// The seam is `MicrophoneSystem`: electron's `systemPreferences`, `shell` and `app` behind
+// The seam is `MicrophoneSystem` (host/platformHost.ts): electron's `systemPreferences`, `shell` and `app` behind
 // four functions, so each branch (granted, not determined, denied, restricted) is tested
 // without a window or a real permission.
 import { assert } from '../../shared/core/assert';
+import type { MicrophoneSystem } from '../host/platformHost';
 import { MICROPHONE_SETTINGS_URL, MICROPHONE_STATUSES, type MicrophoneReport, type MicrophoneStatus } from '../../shared/properties/microphone';
-
-export interface MicrophoneSystem {
-  readonly platform: NodeJS.Platform;
-  /** The application's own name, as the system lists it under Privacy & Security. */
-  readonly appName: string;
-  readonly mediaAccessStatus: () => string;
-  /** Shows the system's prompt; resolves true when the person allowed it. */
-  readonly askForAccess: () => Promise<boolean>;
-  readonly openExternal: (url: string) => Promise<void>;
-}
 
 /** What the system said, narrowed to a status Stacki knows; anything else is 'unknown'. */
 export function narrowStatus(text: string): MicrophoneStatus {

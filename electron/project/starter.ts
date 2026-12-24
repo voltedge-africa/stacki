@@ -1,10 +1,9 @@
 import fs from 'fs';
 import path from 'path';
-import { spawn } from 'child_process';
 
 import { toRecord } from '../../shared/core/record';
+import { runProcessResult, type ProcessError } from '../lib/processRunner';
 import { commandNeedsShell } from '../lib/platform';
-import { stopProcessTree } from '../lib/nodeTools';
 import { scaffolderManager, type PackageManager } from '../../shared/properties/packageManager';
 
 // Starting a site from a starter.
@@ -18,8 +17,6 @@ import { scaffolderManager, type PackageManager } from '../../shared/properties/
 // What it leaves behind is files: no history, and no remote pointing at a
 // repository the user cannot push to. So the first commit is made here, of the
 // starter as it stands, which is what they are actually starting from.
-
-const isWin = process.platform === 'win32';
 
 interface Starter {
   readonly label: string;
@@ -46,11 +43,10 @@ type OnLog = (text: string) => void;
 // A scaffolder only downloads a template, so a run this long has stalled, and the wizard
 // cannot be closed while it waits.
 const RUN_TIMEOUT_MS = 5 * 60 * 1000;
-// How long a stopped run may take to end its tree before the stop settles anyway; `taskkill /T /F` ends one in well
-// under a second, so this only bounds a process that will not die.
-const STOPPED_WAIT_MS = 10_000;
 /** The message of the error a stopped run rejects with, so a caller can tell a cancel from a failure. */
 export const RUN_CANCELLED = 'The command was cancelled.';
+// The end of what a run printed, which its error quotes.
+const TAIL_CHARS_MAX = 4000;
 
 /** A caller that must be able to stop a run, or give it more (or less) time than a scaffolder needs. */
 interface RunOptions {
@@ -60,107 +56,68 @@ interface RunOptions {
   readonly env?: Readonly<Record<string, string>>;
 }
 
-const run = (cmd: string, args: readonly string[], cwd: string, onLog?: OnLog, options: RunOptions = {}): Promise<string> =>
-  new Promise((resolve, reject) => {
-    let proc;
-    try {
-      proc = spawn(cmd, [...args], {
-        cwd,
-        // On Windows a package manager needs a shell to be found (commandNeedsShell).
-        shell: commandNeedsShell(cmd),
-        // Its own process group, so a stalled run is stopped with what it started.
-        detached: !isWin,
-        env: {
-          ...process.env,
-          ...options.env,
-          GIT_TERMINAL_PROMPT: '0',
-          FORCE_COLOR: '0',
-          NO_COLOR: '1',
-          CI: '1', // npm asks before downloading a scaffolder; nobody is here to answer
-        },
-      });
-    } catch (error: unknown) {
-      reject(new Error(`Could not run ${cmd}: ${error instanceof Error ? error.message : String(error)}`));
-      return;
+// The Promise edge of the process runner (processRunner.ts), which owns the run's lifetime: a cancel, a timeout or a
+// closed project stops the whole tree, and this settles only once it has let go of the folder. Why: the caller puts
+// the folder back next (a package change restores node_modules).
+async function run(cmd: string, args: readonly string[], cwd: string, onLog?: OnLog, options: RunOptions = {}): Promise<string> {
+  let tail = '';
+  const timeoutMs = options.timeoutMs ?? RUN_TIMEOUT_MS;
+  const result = await runProcessResult(
+    {
+      command: cmd,
+      args,
+      cwd,
+      // On Windows a package manager needs a shell to be found (commandNeedsShell).
+      shell: commandNeedsShell(cmd),
+      env: {
+        ...process.env,
+        ...options.env,
+        GIT_TERMINAL_PROMPT: '0',
+        FORCE_COLOR: '0',
+        NO_COLOR: '1',
+        CI: '1', // npm asks before downloading a scaffolder; nobody is here to answer
+      },
+      input: 'none',
+      timeoutMs,
+      outputCharsMax: TAIL_CHARS_MAX,
+      onOutput: (chunk) => {
+        // Progress spinners are drawn with cursor moves and line clears; strip
+        // them so the log pane reads as the plain text it renders.
+        const text = chunk.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '').replace(/\r/g, '\n');
+        tail = (tail + text).slice(-TAIL_CHARS_MAX);
+        onLog?.(text);
+      },
+    },
+    options.signal === undefined ? {} : { signal: options.signal },
+  );
+  if (result.ok) {
+    return tail;
+  }
+  throw new Error(failureMessage(result.error, { cmd, firstArgument: args[0] ?? '', tail }));
+}
+
+function failureMessage(error: ProcessError, ran: { readonly cmd: string; readonly firstArgument: string; readonly tail: string }): string {
+  const { cmd, firstArgument, tail } = ran;
+  switch (error._tag) {
+    case 'ProcessCancelledError':
+      return RUN_CANCELLED;
+    case 'ProcessTimeoutError':
+      return `${path.basename(cmd)} ${firstArgument} took over ${Math.round(error.timeoutMs / 60000)} minutes and was stopped.`;
+    case 'ProcessExitError':
+      return `${cmd} ${firstArgument} exited with code ${error.exitCode ?? 'null'}.\n\n${tail}`;
+    case 'ProcessSpawnError':
+      if (error.code !== 'ENOENT') {
+        return `Could not run ${cmd}: ${error.message}`;
+      }
+      return path.basename(cmd).startsWith('npm')
+        ? 'npm could not be found. Install Node.js (which includes npm) and try again.'
+        : `${cmd} could not be found. Install it and try again.`;
+    default: {
+      const exhaustive: never = error;
+      return exhaustive;
     }
-    const child = proc;
-    const timeoutMs = options.timeoutMs ?? RUN_TIMEOUT_MS;
-    // A stopped run settles only once its tree has let go of the folder, or after STOPPED_WAIT_MS at most. Why: the
-    // caller puts the folder back next (a package change restores node_modules), and on Windows a process that
-    // `taskkill` is still ending keeps its working folder and open files locked (EBUSY), and may still write.
-    let stopping: Error | undefined;
-    let closed = false;
-    child.once('close', () => {
-      closed = true;
-    });
-    const stop = (reason: Error): void => {
-      clearTimeout(timer);
-      if (stopping !== undefined) {
-        return;
-      }
-      stopping = reason;
-      if (closed) {
-        reject(reason);
-        return;
-      }
-      stopProcessTree(child);
-      const settle = setTimeout(() => reject(reason), STOPPED_WAIT_MS);
-      // `close` comes after `exit`, once every process that inherited the output pipes (the tree under a shell) has
-      // ended, so it is the moment nothing of the run is left.
-      child.once('close', () => {
-        clearTimeout(settle);
-        reject(reason);
-      });
-    };
-    const timer = setTimeout(() => {
-      stop(new Error(`${path.basename(cmd)} ${args[0] ?? ''} took over ${Math.round(timeoutMs / 60000)} minutes and was stopped.`));
-    }, timeoutMs);
-    // Cancel stops the whole process tree; the `exit` that follows is then ignored by the promise.
-    const cancel = (): void => {
-      stop(new Error(RUN_CANCELLED));
-    };
-    if (options.signal?.aborted === true) {
-      cancel();
-    } else {
-      options.signal?.addEventListener('abort', cancel, { once: true });
-    }
-    let tail = '';
-    const onOut = (chunk: { toString(): string }): void => {
-      // Progress spinners are drawn with cursor moves and line clears; strip
-      // them so the log pane reads as the plain text it renders.
-      const text = chunk
-        .toString()
-        .replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '')
-        .replace(/\r/g, '\n');
-      tail = (tail + text).slice(-4000);
-      onLog?.(text);
-    };
-    proc.stdout.on('data', onOut);
-    proc.stderr.on('data', onOut);
-    proc.on('error', (error: Error) => {
-      clearTimeout(timer);
-      const code = toRecord(error)?.['code'];
-      reject(
-        new Error(
-          code === 'ENOENT'
-            ? path.basename(cmd).startsWith('npm')
-              ? 'npm could not be found. Install Node.js (which includes npm) and try again.'
-              : `${cmd} could not be found. Install it and try again.`
-            : `Could not run ${cmd}: ${error.message}`,
-        ),
-      );
-    });
-    proc.on('exit', (code) => {
-      clearTimeout(timer);
-      if (stopping !== undefined) {
-        // The stop settles the promise, once the tree has closed.
-      } else if (code === 0) {
-        resolve(tail);
-      } else {
-        reject(new Error(`${cmd} ${args[0] ?? ''} exited with code ${code}.\n\n${tail}`));
-      }
-    });
-  });
+  }
+}
 
 interface CreateStarterOptions {
   readonly starter?: string;

@@ -103,6 +103,9 @@ import { setToolPathHome } from './lib/nodeTools';
 import { isAstroProject, hasDependencies } from './project/projectFiles';
 import { MEDIA_EXT } from './project/assetFiles';
 import { stopAllPreviews } from './preview/previewServers';
+import { ownedProcessesRunning, stopAllOwnedProcesses } from './preview/ownedProcesses';
+import { killAllProcessesNow, processesRunning, stopAllProcesses } from './lib/processRunner';
+import { cancelAllEmDashInstalls } from './handlers/emdashInstall';
 import type { MainHost } from './handlers/mainHost';
 import { DevServers, registerDevServerHandlers, startProjectPreview } from './handlers/devServers';
 import { Thumbnails, registerThumbnailHandlers } from './handlers/thumbnails';
@@ -266,6 +269,7 @@ function relaunchApp() {
   // otherwise it keeps the port and the next process adopts a server still
   // running the previously generated config.
   devServers.stop();
+  killAllProcessesNow();
   app.exit(RELAUNCH_CODE);
 }
 
@@ -952,6 +956,9 @@ ipcMain.handle('project:close', async (_event, next) => {
   stopAllPreviews();
   cleanupTerminals();
   aiServices.stopAll();
+  // Every install, command and agent setup still running ends with the project (processRunner.ts).
+  cancelAllEmDashInstalls();
+  void stopAllProcesses();
   stopWatchingProject();
   // Nothing is open, so nothing is in reach: the asset protocol and the
   // terminals both scope themselves to this.
@@ -981,6 +988,9 @@ app.on('window-all-closed', () => {
   }
 });
 
+// Set once a quit has waited for the child processes, so the quit it then asks for goes through.
+let childrenStopped = false;
+
 app.on('before-quit', (event) => {
   // A quit waits for the Files editor's unsaved text like a close does; nothing is stopped until it may go on.
   if (fileExplorer.holdClose()) {
@@ -996,6 +1006,15 @@ app.on('before-quit', (event) => {
   aiServices.stopAll();
   fileExplorer.stopWatching();
   codeIntel.stop();
+  cancelAllEmDashInstalls();
+  // Quitting only waits when something still runs, and only so long: both stops are bounded and end in SIGKILL.
+  if (!childrenStopped && processesRunning() + ownedProcessesRunning() > 0) {
+    event.preventDefault();
+    void Promise.all([stopAllProcesses(), stopAllOwnedProcesses()]).finally(() => {
+      childrenStopped = true;
+      app.quit();
+    });
+  }
 });
 
 // ---------------------------------------------------------------------------

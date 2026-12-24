@@ -181,6 +181,11 @@ export async function planEmDashInstall(root: string, deps: Pick<EmDashInstallDe
 // One run at a time, for the whole app: a second request while one is out is refused, not queued.
 let running: { readonly root: string; readonly controller: AbortController } | undefined;
 
+/** Stops the run whatever its project: the project closed or the app is quitting. */
+export function cancelAllEmDashInstalls(): void {
+  running?.controller.abort();
+}
+
 /** Stops the run for this project, if there is one. Idempotent. */
 export function cancelEmDashInstall(root: string): void {
   if (running?.root === root) {
@@ -336,6 +341,10 @@ async function install(
     databaseReady = fs.existsSync(path.join(root, 'data.db'));
   } catch {
     databaseReady = false;
+  }
+  // A cancel during either command above is still a cancel: the preview must not be restarted after it.
+  if (context.controller.signal.aborted) {
+    return { kind: 'stopped', result: { kind: 'cancelled', changedFiles: changedSince(root, context.before) } };
   }
   return { kind: 'done', keyGenerated, databaseReady, config: config.outcome, onDemand: config.onDemand };
 }

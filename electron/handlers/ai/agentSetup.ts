@@ -64,6 +64,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { assert } from '../../../shared/core/assert';
 import { toArray, toRecord } from '../../../shared/core/record';
+import { runProcessResult, type ProcessInput } from '../../lib/processRunner';
 import type { Result } from '../../../shared/core/result';
 import { SETUP_DETAILS_CHARS_MAX, type SetupAccount, type SetupAction, type SetupState, type SignInSource } from '../../../shared/ipc/aiChat';
 import { NO_KEY_SOURCE, SAVED_KEY_SOURCE, type ClaudeBillingSignal } from '../../../shared/properties/ai/claudeBilling';
@@ -646,7 +647,7 @@ export class AgentSetup {
     if (!resolved.ok) {
       return Promise.resolve({ kind: 'unreadable' });
     }
-    const spawnPipe = this.deps.spawnPipe ?? spawnPipeProcess;
+    const spawnPipe = this.deps.spawnPipe ?? spawnSupervisedPipeProcess;
     return new Promise((resolve) => {
       let child: SetupProcess;
       try {
@@ -1001,7 +1002,7 @@ export class AgentSetup {
     }
     let process: SetupProcess;
     try {
-      process = (this.deps.spawnPipe ?? spawnPipeProcess)(resolved.value.command, { ...environment, ...resolved.value.environment });
+      process = (this.deps.spawnPipe ?? spawnSupervisedPipeProcess)(resolved.value.command, { ...environment, ...resolved.value.environment });
     } catch (error: unknown) {
       return this.set({
         agent,
@@ -1132,7 +1133,7 @@ export class AgentSetup {
     command: SetupCommand,
     options: { readonly timeoutMs: number; readonly environment: Readonly<Record<string, string | undefined>> },
   ): Promise<CollectedRun> {
-    const spawnPipe = this.deps.spawnPipe ?? spawnPipeProcess;
+    const spawnPipe = this.deps.spawnPipe ?? spawnSupervisedPipeProcess;
     return new Promise((resolve) => {
       let output = '';
       let stdout = '';
@@ -1504,6 +1505,52 @@ export function spawnPipeProcess(command: SetupCommand, environment: Readonly<Re
     },
     write: (text) => child.stdin.write(text),
     kill: () => child.kill(),
+  };
+}
+
+/**
+ * The pipe AgentSetup drives: the same face as `spawnPipeProcess`, run by the process runner, so `kill`, a closed
+ * project and quitting stop the whole tree (npm's grandchildren too), and so does the program's own end.
+ */
+export function spawnSupervisedPipeProcess(command: SetupCommand, environment: Readonly<Record<string, string | undefined>>): SetupProcess {
+  const stopped = new AbortController();
+  let dataListener: ((text: string, stream: 'stdout' | 'stderr') => void) | undefined;
+  let input: ProcessInput | undefined;
+  const result = runProcessResult(
+    {
+      command: command.command,
+      args: command.args,
+      env: environment,
+      // A cmd.exe command line (windowsCommand.ts) is already quoted: Node must not quote it again.
+      windowsVerbatimArguments: command.argumentStyle === 'verbatim',
+      input: 'open',
+      // The backstop: each use keeps its own, shorter time limit and calls `kill`.
+      timeoutMs: SETUP_LIMITS.installMsMax,
+      outputCharsMax: SETUP_LIMITS.outputCharsMax,
+      onOutput: (text, stream) => dataListener?.(text, stream),
+      onStart: (started) => {
+        input = started;
+      },
+    },
+    { signal: stopped.signal },
+  );
+  return {
+    onData: (listener) => {
+      dataListener = listener;
+    },
+    onExit: (listener) => {
+      void result.then((ran) => {
+        if (ran.ok) {
+          listener(0);
+        } else if (ran.error._tag === 'ProcessExitError') {
+          listener(ran.error.exitCode ?? -1);
+        } else {
+          listener(ran.error._tag === 'ProcessSpawnError' ? errorExit(ran.error) : -1);
+        }
+      });
+    },
+    write: (text) => input?.write(text),
+    kill: () => stopped.abort(),
   };
 }
 

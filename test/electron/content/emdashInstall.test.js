@@ -15,7 +15,14 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { repoPath } = require('../../helpers/sources.js');
-const { addArguments, cancelEmDashInstall, installCommandText, planEmDashInstall, runEmDashInstall } = require('#dist/electron/handlers/emdashInstall.js');
+const {
+  addArguments,
+  cancelAllEmDashInstalls,
+  cancelEmDashInstall,
+  installCommandText,
+  planEmDashInstall,
+  runEmDashInstall,
+} = require('#dist/electron/handlers/emdashInstall.js');
 const shared = require('#dist/shared/properties/emdashInstall.js');
 const { detectEmDash } = require('#dist/electron/content/emdashProject.js');
 const { emDashConfigIsWired } = require('#dist/electron/parse/emdashConfig.js');
@@ -371,6 +378,22 @@ test('cancel stops the run through its abort signal, says what changed, and clea
   const result = await pending;
   assert.deepEqual(result, { kind: 'cancelled', changedFiles: [] });
   cancelEmDashInstall(root); // Idempotent: nothing is running.
+});
+
+test('closing the project or quitting cancels the run, and a command after the package one is cancelled too', async () => {
+  const root = plainProject();
+  const { deps, restarts, calls } = fakes(root);
+  const inner = deps.runCommand;
+  deps.runCommand = async (program, args, cwd, onLog, options) => {
+    await inner(program, args, cwd, onLog, options);
+    if (args[0] === 'emdash' && args[1] === 'init') {
+      cancelAllEmDashInstalls();
+    }
+  };
+  const result = await run(root, deps);
+  assert.equal(result.kind, 'cancelled');
+  assert.equal(calls.at(-1).options.signal.aborted, true);
+  assert.deepEqual(restarts, [], 'the preview of a closed project is not restarted');
 });
 
 test('the failure reasons are read from what the command printed', () => {

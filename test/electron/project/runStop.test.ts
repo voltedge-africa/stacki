@@ -6,13 +6,12 @@
 // as a shell does with npm, writes both process ids to a file and hangs. The test cancels (or lets the time run
 // out) and, the moment the run rejects, asks the system whether either process still runs (a zombie has ended).
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { test } from 'vite-plus/test';
 import { RUN_CANCELLED, runCreateCommand } from '#dist/electron/project/starter.js';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
-import { waitFor } from '../../helpers/waitFor.js';
+import { alive, startedTree } from '../../helpers/processTree.ts';
 
 // The parent starts a grandchild with the same output pipes, records both ids, and both wait forever.
 const HANGING_TREE = `
@@ -22,43 +21,6 @@ const grandchild = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)']
 fs.writeFileSync(process.argv[1], JSON.stringify([process.pid, grandchild.pid]));
 setInterval(() => {}, 1000);
 `;
-
-// Whether the process still runs. On macOS and Linux an ended process stays a zombie until its parent collects its
-// exit status, and signal 0 still reaches a zombie. The grandchild's parent is ended with it, so the system's init
-// process collects it, later under load: the full gate saw it as alive although it had ended and closed every file.
-// A zombie holds no folder and writes nothing, so it counts as ended. Windows has no zombies.
-function alive(processId: number): boolean {
-  try {
-    process.kill(processId, 0);
-  } catch (error: unknown) {
-    assert.ok(error instanceof Error);
-    assert.equal(Reflect.get(error, 'code'), 'ESRCH', String(error));
-    return false;
-  }
-  if (process.platform === 'win32') {
-    return true;
-  }
-  const state = spawnSync('ps', ['-o', 'stat=', '-p', String(processId)], { encoding: 'utf8' });
-  assert.equal(state.error, undefined, String(state.error));
-  const status = state.stdout.trim();
-  if (status.length === 0) {
-    return false; // Collected between the signal and `ps`.
-  }
-  return !status.startsWith('Z');
-}
-
-async function startedTree(idsFile: string): Promise<readonly number[]> {
-  const text = await waitFor({
-    what: 'the command and its grandchild to start',
-    read: () => (fs.existsSync(idsFile) ? fs.readFileSync(idsFile, 'utf8') : ''),
-    until: (value) => value.length > 0,
-  });
-  const ids: unknown = JSON.parse(text);
-  assert.ok(Array.isArray(ids));
-  const processIds = ids.filter((id): id is number => Number.isSafeInteger(id));
-  assert.equal(processIds.length, 2, text);
-  return processIds;
-}
 
 test('a cancel settles once the command and what it started have ended', async (context) => {
   const folder = longTemporaryFolder('stacki-run-stop-');

@@ -109,6 +109,19 @@ export async function stopOwnedProcess(child: OwnedProcess, host: OwnedStopHost 
   throw new Error('Preview did not stop in time. Try switching branches again.');
 }
 
+/** Stops every server still held, waiting and escalating: quitting, which would otherwise only have asked. */
+export async function stopAllOwnedProcesses(): Promise<void> {
+  forgetEnded();
+  // One that outlives SIGKILL rejects; a quit goes on all the same.
+  await Promise.allSettled([...owned.values()].map((child) => stopOwnedProcess(child)));
+}
+
+/** The servers still running. */
+export function ownedProcessesRunning(): number {
+  forgetEnded();
+  return owned.size;
+}
+
 function sendToGroup(child: OwnedProcess, signal: 'SIGTERM' | 'SIGKILL', host: OwnedStopHost): void {
   const processId = assertOwned(child);
   try {

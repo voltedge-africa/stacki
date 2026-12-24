@@ -1,7 +1,7 @@
 // The Properties panel's own prop field, lent to the AI composer's component-chip popover
 // (src/features/ai/mentions/ComponentMembersPopover.tsx). The AI feature may not import the props
 // feature (scripts/policy/lintConfig.mts, source layers), so the shell, which may import both, registers the
-// adapter once at load: a chip's value in as the attribute the field edits, the field's new attribute
+// adapter once at load (aiMemberField.ts), and this file, which brings the field, loads with the first popover: a chip's value in as the attribute the field edits, the field's new attribute
 // out as the value the chip names. Nothing is written to a file: the value only becomes `prop:name=value`.
 //
 // In the component's popover, as for a placed instance (policy "instance"): an unset prop shows the
@@ -9,7 +9,7 @@
 // called out. In one chip's own popover ("explicit") the choice is kept, the default included. Code access and
 // the canvas hover preview are off: the composer has no page, node or bindings to give the field.
 import type { Attr } from '../../../shared/page/pageNodeTypes';
-import { registerMemberField, type MemberFieldRenderer } from '../../features/ai/mentions/ComponentMembersPopover';
+import type { MemberFieldRenderer } from '../../features/ai/mentions/ComponentMembersPopover';
 import PropField from '../../features/props/PropField';
 import { PropHoverPreviewContext, PropValuePolicyContext } from '../../features/props/propValuePolicy';
 import { CodeAccess } from '../../ui/CodeAccess';
@@ -31,7 +31,7 @@ export function memberValue(attr: Attr | undefined): string | undefined {
   return text === '' ? undefined : attr.value;
 }
 
-const MemberField: MemberFieldRenderer = ({ prop, value, policy, onChange }) => (
+export const MemberField: MemberFieldRenderer = ({ prop, value, policy, onChange }) => (
   // "defaults" is the panel's policy for a recipe: what is chosen stays chosen, the default included.
   <PropValuePolicyContext.Provider value={policy === 'instance' ? 'instance' : 'defaults'}>
     <CodeAccess.Provider value={false}>
@@ -41,5 +41,3 @@ const MemberField: MemberFieldRenderer = ({ prop, value, policy, onChange }) => 
     </CodeAccess.Provider>
   </PropValuePolicyContext.Provider>
 );
-
-registerMemberField(MemberField);

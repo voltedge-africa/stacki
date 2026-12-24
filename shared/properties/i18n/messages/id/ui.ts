@@ -151,6 +151,7 @@ export const messages = {
   'ui.htmlToolbar.textStyle': 'Gaya teks',
   'ui.htmlToolbar.underline': 'Garis bawah',
   'ui.htmlToolbar.undo': 'Urungkan',
+  'ui.info.label': 'Informasi lainnya',
   'ui.inlineHtml.reshaped':
     'Teks ini berisi paragraf, daftar, atau blok lain yang tidak bisa ditempatkan di dalam elemen ini. Teks ditampilkan sebagai baris kata, dan disimpan seperti itu setelah Anda mengeditnya.',
   'ui.loading': 'Memuat',

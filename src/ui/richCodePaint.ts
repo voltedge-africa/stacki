@@ -18,7 +18,8 @@ import {
   MDX_INLINE_COMPONENT_CLASS,
 } from '../../shared/page/markdownRead';
 import { astroCodeLinesNow } from './astroHighlight';
-import { codeTokenLines, languageNamed, type CodeLanguage, type CodeLine, type CodeTokenStyle } from './codeHighlight';
+import { languageNamed, type CodeLanguage, type CodeLine, type CodeTokenStyle } from './codeLines';
+import { codeTokenLines } from './codeHighlight';
 import { blockLanguage, languageIdOf } from './richCodeLanguages';
 
 export const CODE_PAINT_LIMITS = {

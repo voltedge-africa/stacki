@@ -19,7 +19,7 @@ import { readPropsDestructure } from '../../editor/loopProps';
 import { loopSelectionOf, steppedLoopIndex } from '../../editor/loopSelection';
 import { readRestBinding } from '../../editor/propDeclaration';
 import { imagePropsOf, propKeysByLocal, type NewPropHost, type PropSettingsOffer } from '../../features/props/newPropModel';
-import PropertySettingsDialog from '../../features/componentProperties/PropertySettingsDialog';
+import { PropertySettingsDialog } from '../appPanels';
 import { shownPickerCollections } from '../state/projectSources';
 import type { AppView, ShellView } from '../App';
 import { AppShell } from './AppShell';

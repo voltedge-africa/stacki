@@ -308,7 +308,6 @@ export const messages = {
   'settings.folders.cms.info': 'Collections and data files the CMS panel lists.',
   'settings.folders.collections.info': 'Read from Astro’s content config.',
   'settings.folders.picker.info': 'Switched off, a source leaves the data picker only. The CMS panel still lists it.',
-  'settings.info.label': 'More information',
   'settings.instructions.hidden.duplicate': '{pattern} is already hidden.',
   'settings.instructions.hidden.empty.hint': 'Hide folders or files from Instructions.',
   'settings.instructions.hidden.empty.title': 'Nothing hidden',

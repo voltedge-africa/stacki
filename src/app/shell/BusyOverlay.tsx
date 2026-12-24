@@ -1,5 +1,5 @@
 // The full-window "working" cover. Its own module so the start screen can show it
-// without pulling the editor shell's modules into the first paint (WelcomeView.tsx).
+// without pulling the editor shell's modules into the first paint (StartScreen.tsx).
 //
 // While it shows, the window is held (src/ui/busyLock.ts): the cover takes the pointer, and every key is taken
 // here, in the capture phase, before the app's own shortcuts can undo, paste or type into what the work is changing.

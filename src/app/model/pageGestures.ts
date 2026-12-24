@@ -12,7 +12,7 @@ import type { ScanComponent } from '../../../shared/properties/projectScan';
 import { findWithParent } from '../../editor/treeSelection';
 import { ASTRO_ASSETS_MODULE, PLACEHOLDER_PROPS } from '../../features/palette/astroAssets';
 import { getElementSchema, VOID_TAGS } from '../../editor/elementSchemas';
-import { isInlineOnly } from '../../features/props/RichContent';
+import { isInlineOnly } from '../../features/props/richContentModel';
 import { type EditGesture } from '../../editor/pageEdits';
 import { type InsertPlace, frontmatterGesture, insertGesture, nodeGesture, removalGesture, sequence } from '../../editor/editGestures';
 import { ancestorChain } from '../../editor/editorTree';

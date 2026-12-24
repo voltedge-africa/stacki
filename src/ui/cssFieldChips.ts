@@ -3,10 +3,9 @@
 // The chips are the style feature's (features/style/codeChips): the same ones every code window
 // draws, with the Style panel's own pickers behind them. The fields live in features/props, which may
 // not import that feature, so each shell that draws the props panel installs them here as its module
-// loads (desktop's AppPanes, Studio's Settings). With nothing installed a field is plain CSS text.
+// loads (desktop's app/shell/cssChips.ts, Studio's Settings). With nothing installed a field is plain CSS text.
 import type { Extension } from '@codemirror/state';
-import type { ReactNode } from 'react';
-import { assert } from '../../shared/core/assert';
+import { useState, type ReactNode } from 'react';
 
 /** What a CSS editor needs for its chips: the extension, and the pickers a press opens. */
 export interface CssFieldChips {
@@ -20,17 +19,15 @@ export type CssFieldChipsHook = (text: 'stylesheet') => CssFieldChips;
 
 const NO_CHIPS: CssFieldChips = { extension: [], overlay: undefined };
 let installed: CssFieldChipsHook = () => NO_CHIPS;
-// A field that has drawn once has called the hook it must go on calling.
-let drawn: CssFieldChipsHook | undefined;
 
-/** Installs the chips. Called as a shell's module loads, before any field is drawn. */
+/** Installs the chips, before the panel that draws the fields: a field already on screen stays as it was drawn. */
 export function installCssFieldChips(useChips: CssFieldChipsHook): void {
-  assert(drawn === undefined || drawn === useChips, 'installCssFieldChips: install before the first CSS field is drawn');
   installed = useChips;
 }
 
 /** The chips of a field of CSS declarations. */
 export function useCssFieldChips(): CssFieldChips {
-  drawn = installed;
-  return installed('stylesheet');
+  // Chosen once per field: a mounted component goes on calling the hook it first called.
+  const [useChips] = useState(() => installed);
+  return useChips('stylesheet');
 }

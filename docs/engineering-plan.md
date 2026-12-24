@@ -64,7 +64,7 @@ number below was measured; the method is named next to it. Section 6 lists what 
 | Every runtime input bound (`shared/core/limits.ts` and parsers) | Protects against hostile or broken input | not touched |
 
 The UI kit limit is doing its job: an esbuild metafile shows **237,221 characters (53%) are the whole
-icon table** (`src/ui/central/centralGeometry.tsx`), though the kit draws a handful of icons, plus an
+icon table** (`src/ui/central/centralGeometry.ts`), though the kit draws a handful of icons, plus an
 IPC contract (`shared/ipc/fileExplorer.ts`) it does not need. Stage 3 fixes the cause instead of the
 limit.
 

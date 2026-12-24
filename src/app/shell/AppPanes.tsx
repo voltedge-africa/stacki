@@ -3,18 +3,15 @@ import { projectRelativePath } from '../../lib/projectPath';
 import { frontmatterManagerHost } from './frontmatterManagerHost';
 import type { PropPlacements } from '../../editor/editGestures';
 import { DEFAULT_SLOT_FIELD } from '../../../shared/properties/componentDefaults';
-import { useCodeIntel } from '../../features/codeIntel/useCodeIntel';
 import { InspectorTabButton } from './InspectorTabButton';
 import { assetScopeOf, shownAssetSource } from '../../editor/richAssetImports';
 import { innerSourceOf } from '../../features/props/richTextContent';
 import { sourceRangeForSelection } from '../../features/code/codePanelModel';
-import { useRawBlockDraft } from '../../features/code/rawBlockDraft';
 import { templateCodeSelectionOf } from '../../editor/templateCodeRow';
 import { FilesCover, useOpenInFiles } from './DesktopFiles';
 import { useFormat, useTranslate, useTranslateRich } from '../../lib/i18n/useTranslate';
 import type { MessageKey, Translator } from '../../lib/i18n/localeContext';
 import { desktopCanvasText } from './desktopCanvasText';
-import { RemoteCmsView } from '../../features/cms/RemoteCmsView';
 import { MdxComponentsContext } from '../../ui/mdxComponents';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type React from 'react';
@@ -62,8 +59,18 @@ import { rawContentsMatch } from '../model/pageModelGestures';
 import { type EditorNode } from '../../editor/pageView';
 import { useLiveValue } from '../../ui/liveValue';
 import { openAppSettings } from '../settings/LazySettings';
-import { PropsPanel, StylePanel, CodeWindow, CmsView, ContentView, VariablesView, InstructionsView } from '../appPanels';
-import CmsFileFields from '../../features/cms/CmsFileFields';
+import {
+  PropsPanel,
+  StylePanel,
+  CodeWindowEditor,
+  CmsFileFields,
+  CmsView,
+  ContentView,
+  ImagePropFields,
+  InstructionsView,
+  RemoteCmsView,
+  VariablesView,
+} from '../appPanels';
 import { selectInstruction, useInstructionSelection } from '../../features/instructions/instructionSelection';
 import { holdsInlineText, commentAbove, schemaFor, trailOf, withClassField } from '../model/pageGestures';
 import type { ShellView } from '../App';
@@ -82,10 +89,8 @@ import { appOverlayLayer, useAppOverlayPaths } from './DesktopApps';
 import { usePinCanvas } from './DesktopPins';
 import { useCanvasDrag } from '../state/appCanvasDrag';
 import { useCanvasImagePopup } from './desktopCanvasImage';
-import { ImagePropFields } from '../../features/props/ImagePropFields';
 import { NavigatorDropLine, navigatorDropPaths } from '../../features/preview/CanvasDropOverlay';
 import { navigatorDropShown, subscribeCanvasDrag } from '../../editor/canvasDragSession';
-import { codeChipTextOf, useCodeChips } from '../../features/style/codeChips/CodeChips';
 import { pressWasForEditor, type CanvasPress } from '../../features/preview/canvasEditorPress';
 import {
   canvasBoxOf,
@@ -100,12 +105,7 @@ import { useCanvasInstanceSettings, type CanvasInstanceSettings } from './canvas
 import { desktopGuideSubject } from '../../features/preview/guideSettings';
 import { CanvasSectionHeading } from '../../features/preview/componentCanvas/CanvasScopeControl';
 import type { PropsPanelProps } from '../../features/props/propsPanelTypes';
-import { installCssFieldChips } from '../../ui/cssFieldChips';
-import { snippetTarget, useFieldFormat } from '../../ui/codeFormat/fieldFormat';
 import { RenderProbe } from '../../lib/renderTrace';
-
-// The Settings panel's CSS fields (the style prop) draw the code editors' chips.
-installCssFieldChips(useCodeChips);
 
 // One function for the life of the app: the Style panel publishes its host on every render, and a
 // new arrow each time would wake every host subscriber (StylePanel.tsx useStableList says why).
@@ -1139,68 +1139,9 @@ export function settingsTextHandlers(app: ShellView) {
 // The floating code window: page frontmatter, a raw node's inner content, or a text
 // file.
 export function CodeWindowHost({ app }: { readonly app: ShellView }) {
-  const { codeWin, codeWinValue, isFileWin } = app;
   // Raw source is code editing: a role without it never sees the code window.
   const canCode = can(useCurrentRole(), 'code:edit');
-  // A stylesheet or a `<style>` node draws CSS chips throughout, a page in its `<style>` blocks, a script none.
-  const codeChips = useCodeChips(codeChipTextOf(codeWin?.language));
-  // A window on a whole project file knows the project; one on a block of a page (its frontmatter, a script or a style)
-  // is a piece of a file, with nothing to ask about on its own.
-  const wholeFile = codeWin?.kind === 'file' && codeWin.area === 'src' ? codeWin.rel : undefined;
-  const intelligence = useCodeIntel(app.project.path, wholeFile);
-  // Format (Shift+Alt+F) with the project's formatter (docs/formatting.md): a whole file as itself, a page's frontmatter,
-  // script or style as a piece of its language.
-  const language = codeWin?.language;
-  const formatExtension = useFieldFormat(() => {
-    if (wholeFile !== undefined) {
-      return { path: wholeFile, fragment: 'file' };
-    }
-    return language === 'css' ? snippetTarget('css', 'css') : snippetTarget('script', 'typescript');
-  });
-  const translate = useTranslate();
-  const targetId = codeWin?.targetId;
-  const inBlock = codeWin !== undefined && !isFileWin && targetId !== 'frontmatter';
-  const draft = useRawBlockDraft(
-    {
-      tag: inBlock ? (language === 'css' ? 'style' : 'script') : undefined,
-      key: `${app.currentPage?.path}:${targetId}`,
-      saved: codeWinValue ?? '',
-    },
-    (value) => {
-      if (isFileWin) {
-        app.setAssetFileText(value);
-      } else if (targetId === 'frontmatter') {
-        app.setFrontmatter(value);
-      } else if (targetId) {
-        app.setNodeText(targetId, value);
-      }
-    },
-    (tag) => app.showToast(translate('shell.codeWindow.closingTag', { tag: `</${tag}>` }), 'error'),
-  );
-  if (!codeWin || codeWinValue === undefined || !canCode) {
-    return undefined;
-  }
-  return (
-    <CodeWindow
-      title={codeWin.title}
-      language={codeWin.language}
-      indentation={codeWin.indentation}
-      value={draft.value}
-      editorKey={isFileWin ? `file:${codeWin.rel}` : targetId}
-      revealLine={codeWin.revealLine}
-      revealLineLast={codeWin.revealLineLast}
-      revealColumn={codeWin.revealColumn}
-      revealSpots={codeWin.revealSpots}
-      revealSerial={codeWin.revealSerial}
-      extensions={wholeFile === undefined ? [codeChips.extension ?? [], formatExtension] : [codeChips.extension ?? [], intelligence, formatExtension]}
-      overlay={codeChips.overlay}
-      onChange={draft.change}
-      onClose={() => {
-        draft.drop();
-        app.setCodeWin(undefined);
-      }}
-    />
-  );
+  return app.codeWin !== undefined && app.codeWinValue !== undefined && canCode ? <CodeWindowEditor app={app} /> : undefined;
 }
 
 export function ConflictNotice({ app }: { readonly app: ShellView }) {

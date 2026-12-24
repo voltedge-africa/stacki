@@ -1,7 +1,8 @@
 // Loads a language's catalog on demand (docs/i18n.md). English is the source and is bundled with
 // the app; every other language is its own chunk, fetched only when someone's language is not
 // English, so an English user downloads nothing extra. A failed or corrupt chunk is a value, not a
-// crash: the interface stays in English.
+// crash: the interface stays in English. This is how Studio loads them, each language whole; the
+// Desktop window loads them in parts (catalogParts.ts).
 import { err, ok, type AppError, type Result } from '../../../shared/core/result';
 import { parseCatalog, type Catalog } from '../../../shared/core/i18n/catalog';
 import type { Locale } from '../../../shared/core/i18n/locales';
@@ -31,6 +32,15 @@ const SHIPPED_IMPORTERS: CatalogImporters = {
   'zh-TW': () => import('../../../shared/properties/i18n/messages/zhTW/index'),
 };
 
+/** Where a window's languages come from: what `LocaleProvider` is given. */
+export interface CatalogSource {
+  readonly load: CatalogLoader;
+  /** Settles once English can be drawn; undefined when it can be now. */
+  readonly englishReady: () => Promise<void> | undefined;
+  /** Hears that a text arrived after something was drawn without it, so what is on screen is drawn again. Returns the unsubscribe. */
+  readonly subscribe: (listener: () => void) => () => void;
+}
+
 export type CatalogLoader = (locale: Locale) => Promise<Result<Catalog, AppError>>;
 
 /**
@@ -49,7 +59,7 @@ export function createCatalogLoader(importers: CatalogImporters): CatalogLoader 
     if (running !== undefined) {
       return running;
     }
-    const started = importCatalog(importers, locale).then((result) => {
+    const started = importCatalog(locale, importers[locale]).then((result) => {
       pending.delete(locale);
       if (result.ok) {
         settled.set(locale, result.value);
@@ -61,12 +71,18 @@ export function createCatalogLoader(importers: CatalogImporters): CatalogLoader 
   };
 }
 
-export const loadCatalog: CatalogLoader = createCatalogLoader(SHIPPED_IMPORTERS);
+/** Every language whole, one chunk each, with all of English in the bundle: nothing is ever missing or late. */
+export const WHOLE_CATALOGS: CatalogSource = {
+  load: createCatalogLoader(SHIPPED_IMPORTERS),
+  englishReady: () => undefined,
+  subscribe: () => () => undefined,
+};
 
-async function importCatalog(importers: CatalogImporters, locale: Locale): Promise<Result<Catalog, AppError>> {
+/** One module of messages in `locale`, imported and checked before use. */
+export async function importCatalog(locale: Locale, importer: () => Promise<unknown>): Promise<Result<Catalog, AppError>> {
   let loaded: unknown;
   try {
-    loaded = await importers[locale]();
+    loaded = await importer();
   } catch (failure: unknown) {
     // i18n-ignore: a developer diagnostic about a catalog that could not load, so it cannot itself be translated.
     return err({ code: 'catalog-import-failed', message: `Could not load the ${locale} catalog: ${String(failure)}` });

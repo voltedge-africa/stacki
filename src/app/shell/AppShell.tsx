@@ -1,11 +1,9 @@
 import { ErrorToast } from '../../ui/ErrorToast';
 import { ChipKindBody } from '../../ui/chipKind/ChipKinds';
-import { useCodeIntel } from '../../features/codeIntel/useCodeIntel';
 import { PREVIEW_SHORTCUT, railShortcutLabel } from '../railShortcuts';
-import { FilesTab, useGitChangesHost } from './DesktopFiles';
+import { useGitChangesHost } from './DesktopFiles';
 import { revealInFiles } from '../../features/files/fileEditorControl';
 import { FilesKeeper } from '../../features/files/FilesKeeper';
-import { DesktopPageSettings } from './PageSettingsDesktop';
 import { CanvasTextFormatBar } from './CanvasTextFormatBar';
 import { CanvasTextSourceCue } from './CanvasTextSourceCue';
 import { ResizablePanel } from './ResizablePanel';
@@ -21,7 +19,6 @@ import {
   useComponentCanvas,
   type ComponentCanvasControl,
 } from '../../features/preview/componentCanvas/componentCanvasSession';
-import { ComponentCanvasFramePopup } from '../../features/preview/componentCanvas/ComponentCanvasFramePopup';
 import { canvasNavigatorView } from './canvasFrameSettings';
 import { ComponentCanvasBack, ComponentCanvasZoom } from '../../features/preview/componentCanvas/ComponentCanvasControls';
 import { DesktopPublishButton } from './DesktopPublishButton';
@@ -33,13 +30,8 @@ import { ProjectFolderDrop } from './ProjectFolderDrop';
 // tabs (App.tsx).
 
 import { useComponentManagement } from './useComponentManagement';
-import ComponentPropertiesPanel from '../../features/componentProperties/ComponentPropertiesPanel';
-import PagesPanel from '../../features/pages/PagesPanel';
 import { usePageBulkRemoveHost } from './pageBulkRemoveDesktop';
-import { ConnectSanity } from '../../features/cmsConnections/ConnectSanity';
 import { prewarmSanitySite } from '../../features/cms/sanitySite/sanitySiteCache';
-import PalettePanel from '../../features/palette/PalettePanel';
-import AddElementsPanel from '../../features/palette/AddElementsPanel';
 import { navigatorShown, useElementDragNavigator } from '../state/elementDragNavigator';
 import { useComponentRoleRules } from '../roles/componentRoleRules';
 import StructurePanel from '../../features/structure/StructurePanel';
@@ -48,14 +40,11 @@ import GitChip from '../../features/git/GitChip';
 import { CopyOpenLinkMenu } from '../../features/deepLink/CopyOpenLinkMenu';
 import { GitSessionDialogs } from '../../features/git/GitSessionDialogs';
 import { DesktopGitContext, TitleBarPull, useDesktopGit, useDesktopGitControls, useCommitReminderText } from './DesktopGitPull';
-import HistoryPanel from '../../features/history/HistoryPanel';
 import { ConfirmHost, confirmDialog } from '../../ui/ConfirmDialog';
 import { UpdatePopupHost } from '../../features/update/UpdatePopup';
 import LeftRail from '../LeftRail';
 import PageSwitcher from '../../features/pages/PageSwitcher';
 import DynamicPicker from '../DynamicPicker';
-import { DesktopInsertSearch } from './DesktopInsertSearch';
-import AssetsPanel from '../../features/assets/AssetsPanel';
 import { AssetsCover, AssetsTab, useAssetsRail, useFillingPanel } from './DesktopAssets';
 import TerminalDock from '../../features/terminal/TerminalDock';
 import { cleanErrorKeepingReference } from '../../lib/cleanError';
@@ -71,7 +60,6 @@ import { useDelayedTooltip } from '../../ui/delayedTooltip';
 import FittedTooltip from '../../ui/FittedTooltip';
 import { Input } from '../../ui/Input';
 import { type LeftTab } from '../appTypes';
-import type { CodeReveal, SourceRange } from '../../features/code/codePanelModel';
 import { openExternalURL, restoreProjectVersion } from '../../ipc/appBridge';
 import { PhonePreviewButton } from '../../features/preview/phone/PhonePreviewMenu';
 import type { ComponentProps, ReactNode } from 'react';
@@ -79,11 +67,30 @@ import { memoPanel } from '../../lib/memoPanel';
 import { useSameValue } from '../../lib/sameValue';
 import { sameShownTree } from '../../editor/shownTree';
 import { assert } from '../../../shared/core/assert';
-import { parseExplorerPath, type ExplorerPath } from '../../../shared/ipc/fileExplorer';
-import { FileChangePanelPortal } from '../../features/files/FileChangePanel';
-import { useFileChanges } from '../../features/files/useFileChanges';
+import { parseExplorerPath } from '../../../shared/ipc/fileExplorer';
 import type { Translator } from '../../lib/i18n/localeContext';
-import { CmsPanel, VariablesPanel, CodePanel, SelectorsPanel, ProjectSettingsPanel, SanitySiteBrowser, SanitySiteRow, preloadPanels } from '../appPanels';
+import {
+  AddElementsPanel,
+  AppsTab,
+  AssetsPanel,
+  CmsPanel,
+  CodeTabEditor,
+  ComponentPropertiesPanel,
+  ConnectSanity,
+  DesktopFramePopup,
+  DesktopInsertSearch,
+  DesktopPageSettings,
+  FilesTab,
+  HistoryPanel,
+  PageSourceEditor,
+  PagesPanel,
+  PalettePanel,
+  ProjectSettingsPanel,
+  SanitySiteBrowser,
+  SanitySiteRow,
+  SelectorsPanel,
+  VariablesPanel,
+} from '../appPanels';
 import { canvasPageOf, findEditorNodeById } from '../../editor/pageState';
 import { parsePseudoLayerTarget } from '../../../shared/page/pseudoElements';
 import { projectRelative, type VariablePlace } from '../../editor/variablePlace';
@@ -94,8 +101,6 @@ import { prewarmProjectRoles } from '../roles/rolesCache';
 import { prewarmInstalledApps } from '../../features/apps/installedAppsCache';
 import { prewarmPageOrder } from '../../features/pages/pageOrderPersistence';
 import { useCallback, useEffect, useMemo } from 'react';
-import { rootSwatchScope, SwatchScopeContext } from '../../features/style/model/computedColor';
-import { useSharedVars } from '../../features/style/sharedVars';
 import { PreviewModeStage } from '../../features/preview/SizedFrame';
 import { PreviewModeFrame } from './PreviewModeFrame';
 import { PreviewCover } from '../../features/preview/PreviewCover';
@@ -117,20 +122,18 @@ import { setFontsOpener, setSiteFontReader } from '../../lib/siteFonts';
 import { desktopSiteFonts } from '../../ipc/fontsBridge';
 import { can } from '../../../shared/properties/projectRoles';
 import { ViewAsChip } from '../roles/ViewAsChip';
-import { AppsTab, DesktopAppsHost } from './DesktopApps';
+import { DesktopAppsHost } from './DesktopApps';
 import { AuditsHost, AuditsTab } from './DesktopAudits';
-import { AiCover, AiHost, AiTab, useAiAvailable, useAiRailButton } from './DesktopAi';
-import { addCodeToChat } from './aiAddToChat';
+import { AiCover, AiHost, AiTab, useAiRailButton } from './DesktopAi';
 import { PinsHost } from './DesktopPins';
 import { selectFromPanel } from './panelSelection';
 import { useTranslate } from '../../lib/i18n/useTranslate';
-import { SettingsButton } from './WelcomeView';
+import { SettingsButton } from './SettingsButton';
 import { SettingsBackScope } from '../SettingsBackScope';
 import { PageLoadLine } from '../../features/preview/PageLoadLine';
-import { useCodeChips } from '../../features/style/codeChips/CodeChips';
 import { RenderProbe } from '../../lib/renderTrace';
 import { failureText } from '../../lib/failureText';
-import { DesignModeHost } from '../designMode/DesignModeHost'; // Design mode (experimental): docs/design-mode/REMOVE.md
+import { DesignModeGate } from '../designMode/DesignModeGate'; // Design mode (experimental): docs/design-mode/REMOVE.md
 
 // The editor around an open project.
 export function AppShell({ app }: { readonly app: ShellView }) {
@@ -152,10 +155,10 @@ export function AppShell({ app }: { readonly app: ShellView }) {
       setFontsOpener(undefined);
     };
   }, [setLeftTab]);
-  // The other panels' chunks and first reads, so each opens on its content the first time.
-  useEffect(() => prefetchPanels({ projectPath, preloadChunks: preloadPanels, hostReads: desktopPanelReads(projectPath) }), [projectPath]);
+  // The other panels' first reads, so each opens on its content the first time. Their code loads when they are opened.
+  useEffect(() => prefetchPanels({ projectPath, hostReads: desktopPanelReads(projectPath) }), [projectPath]);
   // Whether the site already uses Sanity, so the CMS panel's first open draws its Sanity row in its first frame.
-  useEffect(() => prefetchLater(() => prewarmSanitySiteChunks(projectPath)), [projectPath]);
+  useEffect(() => prefetchLater(() => prewarmSanitySite(projectPath)), [projectPath]);
   const gitRepository = app.gitInfo?.isRepo ? app.gitInfo : undefined;
   const gitBranch = gitRepository?.branch;
   const gitHead = gitRepository?.head;
@@ -264,7 +267,7 @@ export function AppShell({ app }: { readonly app: ShellView }) {
             <AuditsHost app={app} />
             <AiHost app={app} />
             <PinsHost app={app} />
-            <DesignModeHost app={app} /> {/* Design mode (experimental): docs/design-mode/REMOVE.md */}
+            <DesignModeGate app={app} /> {/* Design mode (experimental): docs/design-mode/REMOVE.md */}
             {/* The merge review of a pull, here so it opens with the Git panel closed. */}
             <GitSessionDialogs session={git.session} />
           </div>
@@ -284,16 +287,7 @@ function CanvasFramePopup({ canvas }: { readonly canvas: ComponentCanvasControl 
   if (state.kind !== 'open' || !frameSettingsShown(state)) {
     return undefined;
   }
-  return <CanvasSwatches>{<ComponentCanvasFramePopup canvas={canvas} state={state} />}</CanvasSwatches>;
-}
-
-// The popover's swatches are not an element's styles: a frame background is drawn on the canvas page, so a
-// `var(--background)` in it is resolved on that page's root element (where a site declares its theme), with or
-// without a selection, instead of against a selected element, which painted a checkerboard while none was.
-function CanvasSwatches({ children }: { readonly children: ReactNode }) {
-  const { vars } = useSharedVars({ active: true });
-  const scope = useMemo(() => rootSwatchScope(vars), [vars]);
-  return <SwatchScopeContext.Provider value={scope}>{children}</SwatchScopeContext.Provider>;
+  return <DesktopFramePopup canvas={canvas} state={state} />;
 }
 
 // The site with no editing, over the panels, at the canvas's own size: the width and height
@@ -327,11 +321,6 @@ function desktopPanelReads(projectPath: string): ReadonlyArray<() => Promise<voi
     // The login behind Settings → Roles comes from `gh auth status`, about a second: read it before the tab opens.
     () => prewarmProjectRoles(projectPath),
   ];
-}
-
-// The site's Sanity detection and the chunk that draws it, so the CMS panel's first open shows its Sanity row at once.
-async function prewarmSanitySiteChunks(projectPath: string): Promise<void> {
-  await Promise.all([SanitySiteRow.preload(), SanitySiteBrowser.preload(), prewarmSanitySite(projectPath)]);
 }
 
 /** Whether a CMS collection or item covers the canvas (CanvasCovers). */
@@ -924,7 +913,6 @@ function sameIds(held: ReadonlySet<string>, next: ReadonlySet<string>): boolean 
 
 export function NavigatorTab({ app }: { readonly app: ShellView }) {
   const translate = useTranslate();
-  const intelligence = useCodeIntel(app.project.path, app.openRel);
   const componentCanvas = useComponentCanvas();
   const page = app.currentPage;
   const selectNavigatorNode = (id: string | undefined): void => selectFromPanel(app, id);
@@ -961,7 +949,7 @@ export function NavigatorTab({ app }: { readonly app: ShellView }) {
     <PanelBoundary name="The Navigator" label={translate('shell.navigator.panelName')} resetKey={page?.path}>
       <MemoStructurePanel
         key={page?.path}
-        codeExtensions={intelligence}
+        renderSourceEditor={(source) => <PageSourceEditor {...source} projectPath={app.project.path} path={app.openRel} />}
         pageState={canvasView?.pageState ?? pageState}
         {...(canvasView === undefined ? {} : { rowLabels: canvasView.rowLabels })}
         currentPage={currentPage}
@@ -1166,62 +1154,8 @@ export function CmsTab({ app }: { readonly app: ShellView }) {
 
 /** The Code panel's editor, in its rail tab and in the Files tab for the file the canvas has open (DesktopFiles.tsx). */
 export function CodeTab({ app }: { readonly app: ShellView }) {
-  const page = app.currentPage;
-  const state = app.pageState;
-  // The page's `<style>` blocks draw CSS chips; the markup around them is left as it is.
-  const codeChips = useCodeChips('markup');
-  const intelligence = useCodeIntel(app.project.path, app.openRel);
-  // The lines changed since the last commit, as the Files editor marks them. CodePanel draws its file as `astro` text
-  // in the default indentation, so the committed text is shown the same way before it is compared.
-  const changedFile = projectFileOf(app.openRel);
-  const changes = useFileChanges(app.project.path, changedFile, { language: 'astro', indentation: undefined });
-  const aiAvailable = useAiAvailable();
-  const translate = useTranslate();
-  if (!page || page.kind === 'route' || !state) {
-    return undefined;
-  }
-  return (
-    <>
-      <CodePanel
-        source={state.source}
-        relativePath={app.openRel ?? page.name}
-        model={app.model}
-        selectedId={app.selectedId}
-        revealRange={revealedCode(app.codeReveal, app.selectedId, state.source)}
-        onChange={app.onCodeChange}
-        onSelect={app.setSelectedId}
-        onOpenComponent={(name, id) => {
-          void app.openComponent(name, app.pathFor(id)).catch(app.reportFailure);
-        }}
-        extensions={[codeChips.extension ?? [], intelligence, changes.extension]}
-        overlay={codeChips.overlay}
-        onAddToChat={aiAvailable ? (request) => addCodeToChat(app, request, translate) : undefined}
-        format={changedFile === undefined ? undefined : { projectPath: app.project.path, path: changedFile, notify: app.showToast }}
-      />
-      {changedFile === undefined ? undefined : <FileChangePanelPortal bridge={changes} path={changedFile} />}
-    </>
-  );
-}
-
-// The open file as a path of the project's Files, or undefined for one outside it, whose relative path comes back
-// absolute (lib/projectPath.ts) and which git's markers cannot speak for.
-function projectFileOf(relative: string | undefined): ExplorerPath | undefined {
-  if (relative === undefined || relative === '') {
-    return undefined;
-  }
-  if (relative.startsWith('/') || /^[A-Za-z]:\//.test(relative)) {
-    return undefined;
-  }
-  return parseExplorerPath(relative);
-}
-
-// The code a refusal pointed at, while it still applies: its element is the one
-// selected and the source still holds that code there. Anything else shows the element.
-function revealedCode(reveal: CodeReveal | undefined, selectedId: string | undefined, source: string): SourceRange | undefined {
-  if (reveal === undefined || reveal.nodeId !== selectedId) {
-    return undefined;
-  }
-  return source.slice(reveal.from, reveal.to) === reveal.code ? { from: reveal.from, to: reveal.to } : undefined;
+  const { currentPage, pageState } = app;
+  return currentPage !== undefined && currentPage.kind !== 'route' && pageState !== undefined ? <CodeTabEditor app={app} /> : undefined;
 }
 
 export function HistoryTab({ app }: { readonly app: ShellView }) {

@@ -1,8 +1,7 @@
 import { Button } from '../../ui/Button';
 import { TreeDragRow, useTreeDragCleanup } from '../../ui/TreeDragDrop';
-import type { Extension } from '@codemirror/state';
 import { ErrorToast } from '../../ui/ErrorToast';
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { PanelSearch } from '../../ui/PanelSearch';
 import { isSearching } from '../../lib/searchText';
 import { buildNavigatorIndex, navigatorHighlightWords, NAVIGATOR_MATCHES_BATCH, searchNavigator } from './navigatorSearch';
@@ -25,7 +24,7 @@ import {
   navigatorChildren,
   structureProjection,
 } from './structureModel';
-import CodeEditor from '../../ui/CodeEditor';
+import { lazyPanel } from '../../ui/lazyPanel';
 import { NodeList, scrollRowIntoScroller } from './StructureTree';
 import { useTrampolined } from '../../lib/memoPanel';
 import {
@@ -57,9 +56,22 @@ import { createPortal } from 'react-dom';
 import { PanelHeader } from '../../ui/PanelHeader';
 import { TOOLTIP_DELAY_MS } from '../../ui/delayedTooltip';
 
+// Shown only for a page the editor cannot read, in place of its tree: the source, to be put right by hand.
+const CodeEditor = lazyPanel(() => import('../../ui/CodeEditor'));
+
+export interface SourceEditorProps {
+  readonly value: string;
+  /** Hears the new text, and where in it the edit was made. */
+  readonly onChange: (value: string, position: number) => void;
+}
+
+function plainSourceEditor(source: SourceEditorProps): ReactNode {
+  return <CodeEditor language="astro" {...source} />;
+}
+
 interface StructurePanelProps {
-  /** More editor behaviour for the source shown when a page does not parse: the project's code intelligence. */
-  readonly codeExtensions?: Extension | undefined;
+  /** The editor for the source of a page that does not parse, when the app has more than the plain one (Desktop's knows the project's code). */
+  readonly renderSourceEditor?: ((source: SourceEditorProps) => ReactNode) | undefined;
   readonly clientMode?: boolean;
   readonly editRootId?: string | undefined;
   readonly onSetDefaults?: (name: string, id: string) => void;
@@ -164,8 +176,8 @@ function ParseErrorPage({
   projection,
   onCodeChange,
   onOpenCodePanel,
-  codeExtensions,
-}: Pick<StructurePanelProps, 'devLog' | 'onCodeChange' | 'onOpenCodePanel' | 'codeExtensions'> & {
+  renderSourceEditor = plainSourceEditor,
+}: Pick<StructurePanelProps, 'devLog' | 'onCodeChange' | 'onOpenCodePanel' | 'renderSourceEditor'> & {
   readonly projection: Extract<StructureProjection, { readonly tag: 'parse-error' }>;
 }) {
   const translate = useTranslate();
@@ -184,9 +196,7 @@ function ParseErrorPage({
           }
           recovery={[{ label: translate('structure.error.openCode'), run: onOpenCodePanel }]}
         />
-        <div className="code-panel-editor">
-          <CodeEditor language="astro" value={projection.state.source} onChange={onCodeChange} extensions={codeExtensions} />
-        </div>
+        <div className="code-panel-editor">{renderSourceEditor({ value: projection.state.source, onChange: onCodeChange })}</div>
       </div>
     </div>
   );

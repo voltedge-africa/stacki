@@ -7,7 +7,7 @@ import type { PlannedFile } from '../../../../../shared/properties/cmsSources/cs
 import { useTranslate } from '../../../../lib/i18n/useTranslate';
 import type { Translator } from '../../../../lib/i18n/localeContext';
 import { CodeTokens, useCodeLines } from '../../../../ui/CodeBlock';
-import { languageFor } from '../../../../ui/codeHighlight';
+import { languageFor } from '../../../../ui/codeLines';
 import { FileIcon } from '../../../../ui/Icons';
 import { SkeletonRows } from '../../../../ui/Skeleton';
 import TipAnchor from '../../../../ui/TipAnchor';

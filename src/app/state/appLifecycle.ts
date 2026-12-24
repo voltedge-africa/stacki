@@ -1,6 +1,6 @@
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { settleOpenEditor } from '../../features/files/fileEditorControl';
-import { dismissToastKey, useErrorToasts, type ToastOptions } from '../../ui/errorNotices';
+import { dismissToastKey } from '../../ui/errorNotices';
 import { noteToastEvent } from '../../ui/toastRelevance';
 import { TOAST_KEYS } from '../model/toastKeys';
 import { usePageTitles } from '../../features/pages/usePageTitles';
@@ -10,7 +10,6 @@ import { astroChangeMessages } from '../../../shared/properties/astroFileChanges
 // and composing the core state they share (App.tsx).
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useToastStack, type ToastNotice } from '../../features/notifications/useToastStack';
 import type { ScanResult } from '../../../shared/properties/projectScan';
 import { createCanvasRecovery, isCurrentPageFailure, type CanvasRecovery } from '../../features/preview/canvasRecovery';
 import { onFrameOverlay, publishCanvasRecovery } from '../../features/preview/canvasRecoveryBus';
@@ -27,7 +26,9 @@ import { EditDrafts } from '../../editor/pageEdits';
 import { type RejectionReason } from '../../../shared/engine/intent';
 import { REJECTION_KEYS } from '../rejectionMessages';
 import { stripAnsi } from '../../lib/cleanError';
-import { type AppHistory, type ProjectScans, type ToastKind } from '../appTypes';
+import { type AppHistory, type ProjectScans } from '../appTypes';
+import type { Toasts } from './useToasts';
+import { takeHeadStart, type ProjectOpening } from './projectOpening';
 import { toEditorPageState, type CurrentPage, type EditorPageState, type OpenFile } from '../../editor/pageState';
 import {
   closeProject,
@@ -63,18 +64,19 @@ import {
 import { failureText } from '../../lib/failureText';
 
 // The app’s state.
-export function useCoreState() {
-  const projectState = useProjectState();
+export function useCoreState(opening: ProjectOpening) {
+  const projectState = useProjectState(opening);
   const canvasReportState = useCanvasReportState();
   const devState = useDevState();
   const dataState = useDataState();
-  const panelState = usePanelState(canvasReportState, projectState);
+  const panelState = usePanelState(canvasReportState, projectState, opening);
   const windowState = useWindowState();
   const sessionRefs = useSessionRefs(projectState);
   const typedCodeRefs = useTypedCodeRefs(sessionRefs, projectState, canvasReportState, panelState);
   usePseudoPickFollowsSelection({ ...projectState, ...canvasReportState });
   useToastRelevance(projectState.selectedId, projectState.pageState?.save.tag);
   return {
+    opening,
     ...projectState,
     ...canvasReportState,
     ...devState,
@@ -195,17 +197,8 @@ function useToastRelevance(selectedId: string | undefined, saveTag: EditorPageSt
   }, [saveTag]);
 }
 
-// Toasts, and failures said the way the app says any failure.
-export function useToasts() {
-  const { notices, push, dismiss } = useToastStack<ToastNotice>();
-  useErrorToasts(push, dismiss);
-  const showToast = useCallback(
-    (message: string, kind: ToastKind = 'info', options: ToastOptions = {}) => {
-      push({ id: crypto.randomUUID(), message, kind, ...options });
-    },
-    [push],
-  );
-  const reportFailure = useCallback((error: unknown) => showToast(failureText(error), 'error'), [showToast]);
+// Components a change outside the app added or removed are said in a toast.
+export function useFileChangeToasts({ showToast }: Toasts): void {
   useEffect(
     () =>
       onFilesChanged(({ astroChanges }) => {
@@ -215,7 +208,6 @@ export function useToasts() {
       }),
     [showToast],
   );
-  return { notices, dismissToast: dismiss, reportFailure, showToast };
 }
 
 // Progress, dev server output, and recovering the preview after an error.
@@ -393,7 +385,8 @@ export function useScans(coreState: ReturnType<typeof useCoreState>) {
           // this code sees it.
           scans: createCoalescedRun(async () => {
             const sequence = scanBegin();
-            const result = await scanProject(projectPath);
+            // The first scan may already be on its way: it was asked for the moment the project was chosen.
+            const result = await (takeHeadStart(projectPath, 'scan') ?? scanProject(projectPath));
             scanRecord(result.components, sequence);
             if (projectScansRef.current === opened && !opened.scans.superseded()) {
               setScan(result);
@@ -423,11 +416,7 @@ export function useScans(coreState: ReturnType<typeof useCoreState>) {
 }
 
 // Starting the project’s dev server.
-export function usePreviewStart(
-  coreState: ReturnType<typeof useCoreState>,
-  toasts: ReturnType<typeof useToasts>,
-  assetPickScope: ReturnType<typeof useAssetPick>,
-) {
+export function usePreviewStart(coreState: ReturnType<typeof useCoreState>, toasts: Toasts, assetPickScope: ReturnType<typeof useAssetPick>) {
   const { devLogRef, setBusy, setDevDiag, setDevLog, setDevStatus, setDevUrl } = coreState;
   const { setTrailingSlash } = coreState;
   const { showToast } = toasts;
@@ -439,7 +428,7 @@ export function usePreviewStart(
       setDevStatus('starting');
       setDevUrl(undefined);
       try {
-        const started = await startProjectPreview(projectPath);
+        const started = await (takeHeadStart(projectPath, 'preview') ?? startProjectPreview(projectPath));
         const { url, trailingSlash: resolved } = started;
         setDevUrl(url);
         if (resolved) {
@@ -493,7 +482,7 @@ export function useBranchPreview(coreState: ReturnType<typeof useCoreState>, sta
 }
 
 // The page and file savers, and the page’s unsent edit requests.
-export function useSavers(toasts: ReturnType<typeof useToasts>, coreState: ReturnType<typeof useCoreState>) {
+export function useSavers(toasts: Toasts, coreState: ReturnType<typeof useCoreState>) {
   const { showToast } = toasts;
   const { pageStateRef, setPageState } = coreState;
   // The file saver is built once, so it reads the language through a ref rather than closing over the first render's.
@@ -567,7 +556,7 @@ export function useSavers(toasts: ReturnType<typeof useToasts>, coreState: Retur
 }
 
 // Saving before moving on, the page history’s owner, and leaving the project.
-export function useFlushing(savers: ReturnType<typeof useSavers>, coreState: ReturnType<typeof useCoreState>, toasts: ReturnType<typeof useToasts>) {
+export function useFlushing(savers: ReturnType<typeof useSavers>, coreState: ReturnType<typeof useCoreState>, toasts: Toasts) {
   const { fileSaver, pageSaver } = savers;
   const { pageStateRef, saveTimer } = coreState;
   const { showToast } = toasts;
@@ -641,7 +630,7 @@ export function useFlushing(savers: ReturnType<typeof useSavers>, coreState: Ret
 // Opening a page or a component file for editing.
 export function useOpenFile(
   flushing: ReturnType<typeof useFlushing>,
-  toasts: ReturnType<typeof useToasts>,
+  toasts: Toasts,
   coreState: ReturnType<typeof useCoreState>,
   scans: ReturnType<typeof useScans>,
 ) {

@@ -10,7 +10,7 @@ import { useMemo, type CSSProperties, type ReactNode } from 'react';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { openExternalURL } from '../../ipc/appBridge';
 import { CodeBlock, CodeInline } from '../../ui/CodeBlock';
-import { languageNamed } from '../../ui/codeHighlight';
+import { languageNamed } from '../../ui/codeLines';
 import { CheckIcon, CopyIcon } from '../../ui/Icons';
 import {
   MARKDOWN_LIMITS,

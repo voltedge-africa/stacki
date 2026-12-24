@@ -6,7 +6,7 @@ import { assert } from '../../../shared/core/assert';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { useEffect, useMemo, useState } from 'react';
 import { CodeTokens, useCodeLines } from '../../ui/CodeBlock';
-import { languageFor } from '../../ui/codeHighlight';
+import { languageFor } from '../../ui/codeLines';
 import { ChevronLeftIcon } from '../../ui/Icons';
 import type { HistoryCommit, HistoryCommitFile } from './historyBridge';
 import { readHistoryDiff } from './historyDiffBridge';

@@ -8,7 +8,7 @@ import { EditorView } from '@codemirror/view';
 import type { Digest } from '../../../shared/core/brand';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import CodeEditor from '../CodeEditor';
-import { languageFor, type CodeLanguage } from '../codeHighlight';
+import { languageFor, type CodeLanguage } from '../codeLines';
 import { Skeleton, SkeletonRows } from '../Skeleton';
 import { SeoChip } from '../seo/SeoFrame';
 import { Button } from '../Button';

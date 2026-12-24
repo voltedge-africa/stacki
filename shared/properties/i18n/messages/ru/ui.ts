@@ -151,6 +151,7 @@ export const messages = {
   'ui.htmlToolbar.textStyle': 'Стиль текста',
   'ui.htmlToolbar.underline': 'Подчёркнутый',
   'ui.htmlToolbar.undo': 'Отменить',
+  'ui.info.label': 'Подробнее',
   'ui.inlineHtml.reshaped':
     'В этом тексте были абзацы, список или другие блоки, которые нельзя поместить в этот элемент. Он показан как строки из слов и сохранится в таком виде после редактирования.',
   'ui.loading': 'Загрузка',

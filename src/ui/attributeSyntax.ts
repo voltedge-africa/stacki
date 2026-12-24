@@ -2,7 +2,8 @@ import { StreamLanguage, type Language, type StringStream } from '@codemirror/la
 import { highlightTree, tagHighlighter, tags as t, type Tag } from '@lezer/highlight';
 import { assert } from '../../shared/core/assert';
 import { LIMITS } from '../../shared/core/limits';
-import { CODE_TOKEN_RULES, type CodeToken, type CodeTokenStyle } from './codeHighlight';
+import type { CodeToken, CodeTokenStyle } from './codeLines';
+import { CODE_TOKEN_RULES } from './codeHighlight';
 import type { AttributeLanguage } from './attributeLanguage';
 
 // The grammars of attribute values that no stock language reads: a `sizes` list

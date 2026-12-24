@@ -23,7 +23,7 @@ import type { Extension } from '@codemirror/state';
 import { EditorView, keymap, placeholder as placeholderExtension } from '@codemirror/view';
 import { useCallback, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import type { Ref } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { staticMarkup } from '../../../ui/staticMarkup';
 import { assert } from '../../../../shared/core/assert';
 import { AGENTS, type AgentId } from '../../../../shared/properties/ai/agentIds';
 import { AI_LIMITS } from '../../../../shared/properties/ai/aiLimits';
@@ -169,7 +169,7 @@ function chipIconMarkup(chip: MentionChip): string {
   if (cached !== undefined) {
     return cached;
   }
-  const markup = renderToStaticMarkup(<ChipIcon chip={chip} size={12} />);
+  const markup = staticMarkup(<ChipIcon chip={chip} size={12} />);
   iconMarkup.set(key, markup);
   return markup;
 }

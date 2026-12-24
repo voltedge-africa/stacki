@@ -28,7 +28,7 @@ import {
 // (display's bar, pointer-events' bar, object-fit's list, overflow's Auto, outline-style's None). The panel's menu rows, the bar's segments where they draw an
 // icon, and the code editor's value chip all read this table, so a value is drawn the same wherever
 // it appears and `display: none` never looks like `display: flex`. Every glyph is a Central v1.35
-// drawing (docs/central-icons.md); the Figma set of each is noted in centralGeometry.tsx.
+// drawing (docs/central-icons.md); the Figma set of each is noted in centralGeometry.ts.
 //
 // The inline display values have no "inline" drawing in Central, so each borrows a glyph that differs
 // from its block-level sibling: inline-flex is columns in one box where flex is free-standing columns,

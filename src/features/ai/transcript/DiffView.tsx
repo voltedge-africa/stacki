@@ -11,7 +11,7 @@ import { useMemo, useState } from 'react';
 import type { Translator } from '../../../lib/i18n/localeContext';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
 import { useCodeLines } from '../../../ui/CodeBlock';
-import { languageFor, type CodeLine } from '../../../ui/codeHighlight';
+import { languageFor, type CodeLine } from '../../../ui/codeLines';
 import { DiffCode } from '../../../ui/DiffCode';
 import { wordRangesByRow, type CharRange } from '../../../ui/diffWords';
 import { ExpandVerticalIcon } from '../../../ui/Icons';

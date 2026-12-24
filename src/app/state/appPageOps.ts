@@ -23,7 +23,6 @@ import { withCollectionQuery, withDataImport } from '../../editor/frontmatterAdd
 import { withEntryQuery, type EntryRead } from '../../editor/entryQuery';
 import type { FieldDefinition } from '../../features/props/propRules';
 import type { ComponentCreationSource } from '../../features/palette/PaletteDialogs';
-import { loadMoveStyleCandidates } from './componentStyleChoices';
 import { planExtraction, type ExtractionRead } from '../../editor/extractFrontmatter';
 import { type FrontmatterSubject } from '../../features/code/codeWindowTarget';
 import { findEditorNodeById as findNodeById } from '../../editor/pageState';
@@ -524,7 +523,7 @@ export function useCreateFrom(
         if (projectPath === undefined || pagePath === undefined) {
           return Promise.resolve([]);
         }
-        return loadMoveStyleCandidates({ projectPath, pagePath, model, node });
+        return import('./componentStyleChoices').then(({ loadMoveStyleCandidates }) => loadMoveStyleCandidates({ projectPath, pagePath, model, node }));
       },
     };
   }, [pseudoPick, selectedId, tree, model, extractionFor, translate, projectRef, pageStateRef]);

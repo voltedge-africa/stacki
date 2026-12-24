@@ -4,7 +4,7 @@
 // shows its file in the Files panel. Nothing is rewritten unless the person asks; the move keeps the original.
 import { useState } from 'react';
 import type { OtherSetup } from '../../../../shared/properties/fonts/fontsContract';
-import type { CodeLanguage } from '../../../ui/codeHighlight';
+import type { CodeLanguage } from '../../../ui/codeLines';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
 import { CodeBlock } from '../../../ui/CodeBlock';
 import { CodeBraceButton } from '../../../ui/CodeBraceButton';

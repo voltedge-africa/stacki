@@ -6,21 +6,21 @@ import { assert } from '../../../shared/core/assert';
 import { localeDirection, type Locale, type LocalePreference } from '../../../shared/core/i18n/locales';
 import { resolveLocale } from '../../../shared/core/i18n/parseLocale';
 import { buildLocaleValue, ENGLISH, LocaleContext, warnOnce, type LocaleValue } from './localeContext';
-import { loadCatalog, type CatalogLoader } from './loadCatalog';
+import type { CatalogSource } from './loadCatalog';
 import { setScreenTranslator } from './translateErrorText';
 import { readLocalePreference, subscribeLocalePreference, systemLanguageTags } from './localeStore';
 
 interface Props {
   readonly children: ReactNode;
-  /** Replaced by tests; the app uses the shipped lazy loader. */
-  readonly loader?: CatalogLoader;
+  /** Where the languages come from: Desktop's in parts (desktopCatalogs.ts), Studio's whole (loadCatalog.ts). */
+  readonly catalogs: CatalogSource;
   /** Replaced by tests; the app asks the system. */
   readonly languageTags?: readonly string[];
   /** Desktop passes the bridge that tells the main process (menu, dialogs); called on mount and at every change of the stored choice. */
   readonly onPreference?: (preference: LocalePreference) => void;
 }
 
-export function LocaleProvider({ children, loader = loadCatalog, languageTags, onPreference }: Props) {
+export function LocaleProvider({ children, catalogs, languageTags, onPreference }: Props) {
   const preference = useSyncExternalStore(subscribeLocalePreference, readLocalePreference, readLocalePreference);
   const wanted: Locale = resolveLocale(preference, languageTags ?? systemLanguageTags());
   const [value, setValue] = useState<LocaleValue>(ENGLISH);
@@ -28,26 +28,35 @@ export function LocaleProvider({ children, loader = loadCatalog, languageTags, o
     onPreference?.(preference);
   }, [preference, onPreference]);
   useEffect(() => {
-    if (wanted === 'en') {
-      setValue(ENGLISH);
-      return undefined;
-    }
     let current = true;
-    void loader(wanted).then((result) => {
-      if (!current) {
-        return;
+    const show = (next: LocaleValue): void => {
+      if (current) {
+        setValue(next);
       }
+    };
+    const stop = (): void => {
+      current = false;
+    };
+    if (wanted === 'en') {
+      const ready = catalogs.englishReady();
+      if (ready === undefined) {
+        setValue(ENGLISH);
+      } else {
+        void ready.then(() => show(ENGLISH));
+      }
+      return stop;
+    }
+    void catalogs.load(wanted).then((result) => {
       if (result.ok) {
-        const onIssue = warnOnce();
-        setValue(buildLocaleValue(wanted, result.value, onIssue));
+        show(buildLocaleValue(wanted, result.value, warnOnce()));
       } else {
         console.warn(`[i18n] ${result.error.message}`);
       }
     });
-    return () => {
-      current = false;
-    };
-  }, [wanted, loader]);
+    return stop;
+  }, [wanted, catalogs]);
+  // The same language with a text it lacked a moment ago: a new value, so everything that reads it is drawn again.
+  useEffect(() => catalogs.subscribe(() => setValue((held) => ({ ...held }))), [catalogs]);
   // Before any effect of the tree that might report a failure, so it is worded in the language being drawn.
   useLayoutEffect(() => setScreenTranslator(value.translate), [value.translate]);
   // The document's language and direction follow what is on screen, not what was asked for, so

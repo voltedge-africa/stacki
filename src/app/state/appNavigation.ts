@@ -19,8 +19,6 @@ import { onWindowReturn } from '../../lib/windowReturn';
 import { toEditorPageState, carriedParse, type OpenFile } from '../../editor/pageState';
 import { checkProjectDependencies } from '../../features/dependencies/dependencyBridge';
 import { addRecentProject, pendingProject, previewProjectCommit, resolveProjectImport, stopProjectCommitPreview, watchProject } from '../../ipc/appBridge';
-import { chooseSiteFolder } from '../../features/welcome/welcomeBridge';
-import { receiveOpenedFolder } from '../../features/welcome/FolderDropHost';
 import { findLandingPage, takeLandingPage } from '../../features/deepLink/landingPage';
 import { componentEntry } from '../model/pageGestures';
 import { homeOpeningOf, projectOpeningOf } from '../model/previewPage';
@@ -30,7 +28,7 @@ import { savedForNavigation, componentAtPath, componentNamed, stackAfterJump, st
 import {
   useCoreState,
   useAssetPick,
-  useToasts,
+  useFileChangeToasts,
   useDevEvents,
   useScans,
   usePreviewStart,
@@ -40,16 +38,19 @@ import {
   useOpenFile,
 } from './appLifecycle';
 import { usePreviewServer } from './appPreviewServer';
+import { useOpenProjectMenu } from './openProjectMenu';
+import { projectIdentityOf, takeHeadStart } from './projectOpening';
+import type { Toasts } from './useToasts';
 import { addressPath, addressTarget } from './addressTarget';
 import { useComponentPickPanel } from './componentPickPanel';
 import { failureText } from '../../lib/failureText';
 
 // Notices, the dev server and the project’s lifecycle.
-export function useLifecycle(coreState: ReturnType<typeof useCoreState>) {
+export function useLifecycle(coreState: ReturnType<typeof useCoreState>, toasts: Toasts) {
   const assetPickScope = useAssetPick(coreState);
   // A Switch component… from the Frontmatter manager opens the Components panel to choose (componentPickPanel.ts).
   useComponentPickPanel(coreState.setLeftTab);
-  const toasts = useToasts();
+  useFileChangeToasts(toasts);
   const devEvents = useDevEvents(coreState, assetPickScope);
   const scans = useScans(coreState);
   const previewStart = usePreviewStart(coreState, toasts, assetPickScope);
@@ -76,7 +77,7 @@ export function useLifecycle(coreState: ReturnType<typeof useCoreState>) {
 export function useSelectPage(lifecycle: ReturnType<typeof useLifecycle>, coreState: ReturnType<typeof useCoreState>) {
   const translate = useTranslate();
   const { openFile, rescan, showToast, startPreview } = lifecycle;
-  const { setDevice, setLeftTab, setLinkedEntry, setProject } = coreState;
+  const { opening, setDevStatus, setLinkedEntry, setProject } = coreState;
 
   // What's typed in the URL bar while it's being edited; undefined means "show the
   // real one". Kept separate so the bar keeps tracking the canvas until you
@@ -93,20 +94,13 @@ export function useSelectPage(lifecycle: ReturnType<typeof useLifecycle>, coreSt
   );
 
   const loadProject = useCallback(
-    async (projectPath: string, options: { readonly keepLayout?: boolean } = {}) => {
-      const name = projectPath.split(/[\\/]/).filter(Boolean).pop() ?? projectPath;
-      setProject({ path: projectPath, name });
-      // A window that opened with its last layout (src/lib/bootSeed.ts) keeps it; any other open starts on the
-      // navigator, on desktop: a panel or breakpoint left over from the last project isn't a choice made about this one.
-      if (options.keepLayout !== true) {
-        setLeftTab('navigator');
-        setDevice('desktop');
-      }
-      void addRecentProject(projectPath).catch(() => {});
+    async (projectPath: string) => {
+      setProject(projectIdentityOf(projectPath));
+      void (takeHeadStart(projectPath, 'recent') ?? addRecentProject(projectPath)).catch(() => {});
       // Starting the watch records the open project in the main process, which
       // allows file access only inside it. It goes out before the first await, so
       // it reaches main before any panel that mounts with the project reads a file.
-      void watchProject(projectPath)
+      void (takeHeadStart(projectPath, 'watch') ?? watchProject(projectPath))
         .then((started) => {
           if (!started) {
             showToast(translate('shell.navigation.watchFailedHint'), 'error');
@@ -126,59 +120,56 @@ export function useSelectPage(lifecycle: ReturnType<typeof useLifecycle>, coreSt
       // A "Move styles" this project left part way is offered to finish or undo before anything else is edited.
       void offerStyleMoveRecovery(projectPath, { translate, showToast, rescan });
 
-      const last = options.keepLayout === true ? bootSnapshotFor(projectPath) : undefined;
+      const last = opening.kind === 'resume' ? bootSnapshotFor(projectPath) : undefined;
       // A `stacki://` link may name the page to land on (features/deepLink/landingPage.ts); one it names that is not here is said.
       const landing = takeLandingPage(projectPath);
       const linked = landing === undefined ? undefined : findLandingPage(result.pages, landing);
       if (landing !== undefined && linked === undefined) {
         showToast(translate('deepLink.page.missing'), 'info');
       }
-      const opening = projectOpeningOf(result.pages, { linked, last });
-      if (opening) {
+      const first = projectOpeningOf(result.pages, { linked, last });
+      if (first) {
         // A home page made by a template: the canvas loads `/` at once, and the entry is picked when the entries arrive.
-        if (opening.entry !== undefined) {
-          setLinkedEntry({ pagePath: opening.page.path, route: opening.entry, onlyIfListed: true });
+        if (first.entry !== undefined) {
+          setLinkedEntry({ pagePath: first.page.path, route: first.entry, onlyIfListed: true });
         }
         // Opening a page reports its own failures as toasts.
-        void selectPage(opening.page);
+        void selectPage(first.page);
       }
     },
-    [rescan, startPreview, selectPage, showToast, setDevice, setLeftTab, setLinkedEntry, setProject, translate],
+    [opening, rescan, startPreview, selectPage, showToast, setLinkedEntry, setProject, translate],
   );
 
-  // A window can come up owing a project: one was picked from the menu and the
-  // window reloaded to let go of the last one, or (in dev) the code was reloaded
-  // under a project that was open. Nothing on a cold start and after a window
-  // somebody closed, both of which belong on the welcome screen.
-  const reopenedRef = useRef(false);
+  // The project this window was made for, loaded once. A project the window came up owing is main's to hand over: asking
+  // for it is what tells main it was picked up, and one whose folder has gone since is not opened.
+  const loadedRef = useRef(false);
   useEffect(() => {
-    if (reopenedRef.current || !window.avb.pendingProject) {
+    if (loadedRef.current) {
       return;
     }
-    reopenedRef.current = true;
-    pendingProject()
+    loadedRef.current = true;
+    const { kind, project } = opening;
+    const owed = kind === 'resume' ? pendingProject() : Promise.resolve(project.path);
+    owed
       .then((path) => {
         if (path) {
-          return loadProject(path, { keepLayout: true });
+          return loadProject(path);
         }
+        // Nothing starts, so nothing is waited for (useDevState begins on `starting`).
+        setDevStatus('off');
         return undefined;
       })
       .catch(() => {});
-  }, [loadProject]);
+  }, [loadProject, opening, setDevStatus]);
   return { loadProject, selectPage, setUrlDraft, urlDraft };
 }
 
 // The project menu, and pointing the canvas at an injected route.
-export function useProjectMenu(
-  coreState: ReturnType<typeof useCoreState>,
-  lifecycle: ReturnType<typeof useLifecycle>,
-  selectPageScope: ReturnType<typeof useSelectPage>,
-) {
+export function useProjectMenu(coreState: ReturnType<typeof useCoreState>, lifecycle: ReturnType<typeof useLifecycle>) {
   const translate = useTranslate();
   const { projectRef, setCurrentPage, setEditStack, setHoverNodeId, setPageState } = coreState;
   const { setSelectedId } = coreState;
   const { flushSave, leaveProject, pageLoadRef, reportFailure, showToast } = lifecycle;
-  const { loadProject } = selectPageScope;
 
   useEffect(() => {
     // Leaving or switching the project waits while a cover holds the window: the work under it is this project's.
@@ -187,38 +178,9 @@ export function useProjectMenu(
         void leaveProject();
       }
     });
-    const openFromMenu = async (): Promise<void> => {
-      const picked = await chooseSiteFolder();
-      if (!picked.ok) {
-        throw new Error(picked.error);
-      }
-      const choice = picked.value;
-      if (choice.kind === 'canceled') {
-        return;
-      }
-      // Anything but a project of its own is answered by the screen on show, as for a dropped folder.
-      if (choice.kind !== 'astro') {
-        receiveOpenedFolder(choice);
-        return;
-      }
-      const next = choice.projectPath;
-      // Nothing open yet: this IS the welcome screen's own button.
-      if (!projectRef.current) {
-        await loadProject(next);
-        return;
-      }
-      await leaveProject(next);
-    };
-    const offOpen = window.avb.onMenu('openProject', () => {
-      if (!windowHeld()) {
-        void openFromMenu().catch(reportFailure);
-      }
-    });
-    return () => {
-      offClose?.();
-      offOpen?.();
-    };
-  }, [leaveProject, loadProject, reportFailure, projectRef]);
+    return () => offClose?.();
+  }, [leaveProject, projectRef]);
+  useOpenProjectMenu(leaveProject, reportFailure);
 
   // An injected route has no file in this project to open — its source lives
   // in a dependency — so this points the canvas at it and leaves the editor

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../ui/Button';
 import { CodeBlock } from '../../ui/CodeBlock';
 import { CheckIcon, CopyIcon } from '../../ui/Icons';
-import type { CodeLanguage } from '../../ui/codeHighlight';
+import type { CodeLanguage } from '../../ui/codeLines';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 
 /** How long the check mark stays after a copy. */

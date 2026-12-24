@@ -1,6 +1,6 @@
 import CodeEditor from '../../../vendor/stacki/src/ui/CodeEditor';
 import { codeIndentStyleFor } from '../../../vendor/stacki/src/ui/codeEditorIndent';
-import { languageFor } from '../../../vendor/stacki/src/ui/codeHighlight';
+import { languageFor } from '../../../vendor/stacki/src/ui/codeLines';
 import { ErrorToast } from '../../../vendor/stacki/src/ui/ErrorToast';
 import { useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
 import type { Translator } from '../../../vendor/stacki/src/lib/i18n/localeContext';

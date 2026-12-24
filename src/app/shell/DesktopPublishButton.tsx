@@ -3,7 +3,6 @@ import { Button } from '../../ui/Button';
 import Popup from '../../ui/Popup';
 import { readMetadata } from '../../ipc/projectMetadataBridge';
 import { parsePublishSource } from '../../../shared/properties/publishConfig';
-import { PublishStatus } from '../../features/publishing/PublishStatus';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { parsePublishCommitMessage } from '../../../shared/properties/publishConfig';
 import { requestedDestination, type PublishRequestTarget } from '../../../shared/properties/publishDestinations';
@@ -12,7 +11,7 @@ import { described, type Described } from '../../../shared/properties/i18n/messa
 import { PublishControl } from '../../features/publishing/PublishControl';
 import { startPublish, readPublishState, stopPublish, dismissPublish } from '../../features/publishing/publishBridge';
 import { readGitInfo } from '../../features/git/gitChipBridge';
-import { PublishRepositorySetup } from '../../features/git/PublishRepositorySetup';
+import { PublishRepositorySetup, PublishStatus } from '../appPanels';
 import { BranchIndicator } from '../../features/git/BranchIndicator';
 import { RefreshGitWhenAiTurnEnds } from './RefreshGitWhenAiTurnEnds';
 import { usePublishBranchGate } from '../../features/git/PublishBranchWarning';

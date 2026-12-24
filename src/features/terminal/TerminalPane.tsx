@@ -14,6 +14,8 @@ interface TerminalPaneProps {
   readonly projectPath: string;
   readonly autoLaunch: string;
   readonly onTitleChange: (title: string) => void;
+  /** Whether the tab is the one on screen, in an open dock. */
+  readonly shown: boolean;
 }
 
 const TerminalPane = forwardRef<TerminalPaneHandle, TerminalPaneProps>(function TerminalPane(props, ref) {
@@ -57,6 +59,7 @@ const TerminalPane = forwardRef<TerminalPaneHandle, TerminalPaneProps>(function 
       }
     };
   }, [props.projectPath, props.terminalId]);
+  useEffect(() => runtimeRef.current?.setVisibility(props.shown ? 'shown' : 'hidden'), [props.shown, props.projectPath, props.terminalId]);
 
   return (
     <div className="term-pane">

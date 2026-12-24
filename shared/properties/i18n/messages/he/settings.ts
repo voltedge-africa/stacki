@@ -307,7 +307,6 @@ export const messages = {
   'settings.folders.cms.info': 'אוספים וקובצי נתונים שלוח ה־CMS מציג.',
   'settings.folders.collections.info': 'נקרא מהגדרות התוכן של Astro.',
   'settings.folders.picker.info': 'כשהמקור כבוי, הוא יוצא רק מבורר הנתונים. לוח ה־CMS עדיין מציג אותו.',
-  'settings.info.label': 'מידע נוסף',
   'settings.instructions.hidden.duplicate': '{pattern} כבר מוסתר.',
   'settings.instructions.hidden.empty.hint': 'אפשר להסתיר תיקיות או קבצים מהנחיות.',
   'settings.instructions.hidden.empty.title': 'שום דבר לא מוסתר',

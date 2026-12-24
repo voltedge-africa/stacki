@@ -151,6 +151,7 @@ export const messages = {
   'ui.htmlToolbar.textStyle': 'Tekststijl',
   'ui.htmlToolbar.underline': 'Onderstrepen',
   'ui.htmlToolbar.undo': 'Ongedaan maken',
+  'ui.info.label': 'Meer informatie',
   'ui.inlineHtml.reshaped':
     "Deze tekst bevatte alinea's, een lijst of andere blokken die niet in dit element passen. Hij wordt getoond als regels met woorden en zo opgeslagen zodra je hem bewerkt.",
   'ui.loading': 'Laden',

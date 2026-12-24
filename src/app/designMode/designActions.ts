@@ -25,6 +25,7 @@ import { clearDesignRole } from './designRole';
 import { designView, framePicture, updateDesignView } from './designStore';
 import type { DesignWordKey } from './i18n/en';
 import type { DesignWords } from './i18n/designWords';
+import { noteForReload } from './designNotice';
 import { failureText } from '../../lib/failureText';
 
 /** How long after a change the canvas may still be drawing it when the mode is left. */
@@ -34,18 +35,6 @@ export type DesignHostSource = Pick<
   ShellView,
   'project' | 'currentPage' | 'editStack' | 'pageUrlPath' | 'device' | 'scan' | 'selectPage' | 'leaveProject' | 'flushSave' | 'showToast' | 'setLeftTab'
 >;
-
-/** What the window says after its next reload; kept in the window's session storage, which a reload keeps. */
-export const DESIGN_NOTICE_KEY = 'stacki-design-mode-notice';
-export type DesignNotice = 'entered' | 'left' | 'sent';
-
-export function noteForReload(notice: DesignNotice): void {
-  try {
-    sessionStorage.setItem(DESIGN_NOTICE_KEY, notice);
-  } catch {
-    // Without storage the toast is skipped; the bar itself still says Design mode is on.
-  }
-}
 
 const REFUSAL_WORDS: Readonly<Record<DesignEnterRefusal, DesignWordKey>> = {
   'not-open': 'toast.notOpen',

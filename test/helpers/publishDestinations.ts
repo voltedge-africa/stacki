@@ -6,6 +6,8 @@ import { Effect } from 'effect';
 import { git } from '#dist/electron/lib/nodeTools.js';
 import { DesktopPublisher } from '#dist/electron/project/publisher.js';
 import { ProviderReplyFailure } from '#dist/electron/project/publishDiscoveryCommand.js';
+import { NetlifyDeployFailure } from '#dist/electron/project/publishNetlifyDeploy.js';
+import { problemOf } from '#dist/shared/properties/describedError.js';
 import { DESTINATION_SERVICES, type DestinationServices } from '#dist/electron/project/publishDestination.js';
 import { readDeploymentReceipt } from '#dist/electron/project/publishReceipt.js';
 import { PUBLISH_TEMPORARY_SEAMS } from '#dist/electron/project/publishTemporary.js';
@@ -74,7 +76,11 @@ export function services(changes: ServiceAnswers = {}): DestinationServices {
     vercelProject: asked(answers.vercelProject),
     netlifyProject: asked(answers.netlifyProject),
     workerHostnames: asked(answers.workerHostnames),
-    netlifySite: (root, hosting) => Effect.promise(() => answers.netlifySite(root, hosting)),
+    netlifySite: (root, hosting) =>
+      Effect.tryPromise({
+        try: () => answers.netlifySite(root, hosting),
+        catch: (cause: unknown) => new NetlifyDeployFailure({ problem: problemOf(cause) }),
+      }),
   };
 }
 

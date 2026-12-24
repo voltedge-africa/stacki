@@ -6,7 +6,7 @@ import type { MessageRef } from '../../shared/core/i18n/messageReference';
 import { err, ok, type AppError, type Result } from '../../shared/core/result';
 import { ensureToolPath, gitEnvironment, gitFailureMessage } from '../lib/nodeTools';
 import { MAIN_LIMITS } from '../lib/mainLimits';
-import { captureProcess, runToResult, type ProcessCaptureFailure } from '../lib/processRunner';
+import { captureProcess, PROCESS_LIMITS, runToResult, type ProcessCaptureFailure } from '../lib/processRunner';
 import { problemOf } from '../../shared/properties/describedError';
 import { described, type Described } from '../../shared/properties/i18n/messageRef';
 import { referenceOfError } from '../../shared/core/i18n/referencedMessage';
@@ -55,11 +55,13 @@ export const publishGit = Effect.fnUntraced(function* (
       cwd: root,
       env: gitEnvironment(options.env),
       shell: false,
-      // A pipe nobody writes to or closes, as git has always had here: a hook that reads it waits for the time limit.
-      input: 'open',
+      // Publishing writes nothing to git, so a hook that reads its input finds it at its end rather than waiting.
+      input: 'none',
       timeoutMs: options.timeout ?? GIT_TIMEOUT_MS,
       lifetime: 'run',
       leftovers: 'keep',
+      // Git has done its work when it exits: a daemon or a background gc may hold the output long after.
+      heldOutputMs: PROCESS_LIMITS.heldMs,
     },
     // Past what one string can hold the command is stopped and says so.
     MAIN_LIMITS.gitOutputBytesMax,

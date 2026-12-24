@@ -81,8 +81,9 @@ test('sign-in expires and terminates a stalled child', async () => {
   account.versionCheck = 'skipped';
   account.request(root, { action: 'start', id });
   await once(child.stderr, 'data');
-  vi.advanceTimersByTime(ACCOUNT_SIGN_IN_TIMEOUT_MS);
-  await once(child, 'close');
+  const closed = once(child, 'close');
+  await vi.advanceTimersByTimeAsync(ACCOUNT_SIGN_IN_TIMEOUT_MS);
+  await closed;
   assert.deepEqual(account.request(root, { action: 'status', id }), {
     kind: 'failed',
     message: 'GitHub sign-in expired. Please try again.',

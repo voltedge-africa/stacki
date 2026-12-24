@@ -7,12 +7,14 @@
 // pasted code, after which the session's answer no longer holds; sign-out is not offered.
 // The pure readers are driven on their own with valid input, damaged input and input past their bounds.
 // Methodology: AgentSetup from dist/ with an in-process fake CLI behind both process seams (pipe and terminal), a
-// temporary PATH holding stand-in `gemini` and `agy` files, and a temporary home folder for Gemini's files.
+// temporary PATH holding stand-in `gemini` and `agy` files, and a temporary home folder for Gemini's files. One case runs
+// a real stand-in `gemini` through the real pipe, to see which processes the end of a sign-in stops.
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { test } from 'vite-plus/test';
+import { test, type TestContext } from 'vite-plus/test';
+import { alive, startedTree } from '../../../helpers/processTree.ts';
 import { waitFor } from '../../../helpers/waitFor.js';
 import { AgentSetup, AGENT_SETUP } from '#dist/electron/handlers/ai/agentSetup.js';
 import {
@@ -26,6 +28,7 @@ import {
   readGeminiSignIn,
   splitLines,
 } from '#dist/electron/handlers/ai/localSignIn.js';
+import { processesRunning, stopAllProcesses } from '#dist/electron/lib/processRunner.js';
 import type { SetupState } from '#dist/shared/ipc/aiChat.js';
 import type { AgentId } from '#dist/shared/properties/ai/agentIds.js';
 
@@ -269,4 +272,86 @@ test('the local readers: Gemini’s folder, account email, sign-out files, and t
   assert.deepEqual(readAcpSignInReply('garbage'), { kind: 'none' });
   assert.deepEqual(splitLines('a\n\nb\nc'), { lines: ['a', 'b'], rest: 'c' });
   assert.deepEqual(splitLines(''), { lines: [], rest: '' });
+});
+
+/** A real `gemini` on the real pipe, which starts a "browser" when asked to sign in and answers as told. */
+async function geminiWithBrowser(context: TestContext, answer: 'signed-in' | 'refused' | 'waits') {
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-ai-setup-browser-'));
+  const ids = path.join(bin, 'ids.json');
+  const reply = answer === 'signed-in' ? { result: {} } : { error: { message: 'The sign-in was refused.' } };
+  const line = JSON.stringify({ jsonrpc: '2.0', id: ACP_SIGN_IN_IDS.authenticate, ...reply });
+  // The "browser" is a child in the CLI's own process group, as one started without detaching is.
+  const cli = `#!${process.execPath}
+const { spawn } = require('node:child_process');
+process.stdin.on('data', (text) => {
+  if (String(text).includes('"authenticate"')) {
+    const browser = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore' });
+    browser.unref();
+    require('node:fs').writeFileSync(${JSON.stringify(ids)}, JSON.stringify([process.pid, browser.pid]));
+    ${answer === 'waits' ? '' : `process.stdout.write(${JSON.stringify(line)} + '\\n');`}
+  }
+});
+`;
+  fs.writeFileSync(path.join(bin, 'gemini'), cli, { mode: 0o755 });
+  const completed: AgentId[] = [];
+  const states: SetupState[] = [];
+  const setup = new AgentSetup({
+    environment: () => ({ PATH: bin }),
+    openExternal: () => undefined,
+    publish: (state: SetupState) => states.push(state),
+    log: () => undefined,
+    signInCompleted: (agent: AgentId) => completed.push(agent),
+    clientVersion: 'test',
+    home: bin,
+  });
+  context.onTestFinished(() => {
+    setup.stopAll();
+    fs.rmSync(bin, { recursive: true, force: true });
+  });
+  await setup.act('gemini', { kind: 'sign-in' });
+  const [processId, browser] = await startedTree(ids);
+  assert.ok(processId !== undefined);
+  assert.ok(browser !== undefined);
+  context.onTestFinished(() => {
+    if (alive(browser)) {
+      process.kill(browser, 'SIGKILL');
+    }
+  });
+  return { setup, completed, states, processId, browser };
+}
+
+async function ended(processIds: readonly number[]): Promise<void> {
+  await waitFor({ what: 'the sign-in’s processes to end', read: () => processIds.some(alive), until: (running) => !running });
+}
+
+const posix = { skip: process.platform === 'win32' };
+
+test('a Gemini sign-in that worked ends the CLI and leaves the browser it started', posix, async (context) => {
+  const signIn = await geminiWithBrowser(context, 'signed-in');
+  await until('the sign-in to finish', () => signIn.completed.length === 1);
+  // The runner counts a run until it has finished with it, its stopping of the tree included.
+  await waitFor({ what: 'the sign-in run to be over', read: processesRunning, until: (running) => running === 0 });
+  await ended([signIn.processId]);
+  assert.equal(alive(signIn.browser), true, 'the browser is left open');
+});
+
+test('a refused Gemini sign-in ends everything the CLI started', posix, async (context) => {
+  const signIn = await geminiWithBrowser(context, 'refused');
+  await ended([signIn.processId, signIn.browser]);
+  assert.equal(signIn.states.at(-1)?.step, 'failed');
+});
+
+test('a cancelled Gemini sign-in ends everything the CLI started', posix, async (context) => {
+  const signIn = await geminiWithBrowser(context, 'waits');
+  await signIn.setup.act('gemini', { kind: 'cancel' });
+  await ended([signIn.processId, signIn.browser]);
+});
+
+// `project:close` and quitting do both: the AI services stop, and the runner stops what is under way (electron/main.ts).
+test('a closed project or a quit ends everything a Gemini sign-in started', posix, async (context) => {
+  for (const stop of [(setup: AgentSetup) => setup.stopAll(), () => void stopAllProcesses()]) {
+    const signIn = await geminiWithBrowser(context, 'waits');
+    stop(signIn.setup);
+    await ended([signIn.processId, signIn.browser]);
+  }
 });

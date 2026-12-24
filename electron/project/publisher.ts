@@ -4,7 +4,7 @@ import { submitReview } from './publishReview';
 import { assert } from '../../shared/core/assert';
 import type { AppError } from '../../shared/core/result';
 import { described, type Described } from '../../shared/properties/i18n/messageRef';
-import { DescribedError, problemOf } from '../../shared/properties/describedError';
+import { DescribedError } from '../../shared/properties/describedError';
 import { readPublishConfig } from './publishConfig';
 import { ensureToolPath } from '../lib/nodeTools';
 import { deploysFromStacki, parsePublishCommitMessage, type CustomDeploy, type PublishConfig, type PublishTarget } from '../../shared/properties/publishConfig';
@@ -20,6 +20,7 @@ import { publishingEnvironment, publishingRemote, recordPublished } from './publ
 import { deploymentConfiguration, keepReceipt } from './publishReceipt';
 import { PUBLISH_TEMPORARY_SEAMS, sweepTemporaries, type PublishTemporarySeams } from './publishTemporary';
 import { publishFilesystemFailure, publishGit } from './publishGitCommand';
+import { faultForLog } from './publishFaultLog';
 import { checkIncoming, commitSource, requireMessage, type PublishRepository } from './publishCommit';
 import { translateMain } from '../lib/mainLocale';
 
@@ -124,7 +125,7 @@ export class DesktopPublisher {
     try {
       await Effect.runPromise(work(parts));
     } catch (error: unknown) {
-      this.temporary.log(`[publish] unexpected error: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`);
+      this.temporary.log(`[publish] unexpected error: ${faultForLog(error)}`);
       // An outcome already decided stands: a throw during later cleanup does not undo what was published.
       if (run === this.runs && this.current.kind === 'running') {
         const { destination } = this.current;
@@ -327,12 +328,15 @@ function completedParts(parts: ReadonlySet<Part>): { readonly github: boolean; r
   return { github: parts.has('github'), hosting: parts.has('hosting') };
 }
 
-/** Stacki's own described refusals keep their sentence; anything else is framed, with its text kept to copy. */
+/**
+ * Stacki's own described refusals keep their sentence. Anything else is said in one plain sentence: a fault's own text
+ * can quote a command line, its output or an address, and so a token or a deploy link. The log has it, cleaned.
+ */
 function unexpectedProblem(error: unknown): Described {
   if (error instanceof DescribedError) {
     return error.problem;
   }
-  return described('publish.error.unexpected', { detail: problemOf(error).message });
+  return described('publish.error.unexpected');
 }
 
 /** The label the popup uses from its first moment. Settings that cannot be read are the job's own failure to report. */

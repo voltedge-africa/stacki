@@ -9,11 +9,15 @@
 // run that asked for a lifetime of its own (`lifetime: 'run'`), which only its own time limit and caller can end.
 // Effects stay inside main: callers that speak Promise use `runProcessResult`, or `runToResult` for any effect.
 import { spawn, type ChildProcess } from 'node:child_process';
-import { Cause, Data, Effect, Exit, Schedule } from 'effect';
+import { Data, Effect, Schedule } from 'effect';
 
 import { assert } from '../../shared/core/assert';
-import { err, ok, type Result } from '../../shared/core/result';
+import type { Result } from '../../shared/core/result';
+import { runOrThrow, runToResult } from './effectEdge';
 import { stopProcessTree } from './nodeTools';
+
+// The runner's callers take their Promise edges from here too.
+export { runOrThrow, runToResult };
 
 export const PROCESS_LIMITS = {
   /** How long a tree gets to end after SIGTERM before it is killed. */
@@ -24,6 +28,8 @@ export const PROCESS_LIMITS = {
   pollMs: 25,
   /** How long the output pipes may stay open after the program exited: a straggler holding them is stopped after it. */
   drainMs: 1_000,
+  /** What a run whose exit code alone is its answer gives as `heldOutputMs`. */
+  heldMs: 2_000,
   /** How long quitting waits for the trees before killing what is left. */
   quitWaitMs: 4_000,
   /** The most often one run is tried again. */
@@ -32,6 +38,8 @@ export const PROCESS_LIMITS = {
 
 export interface ProcessInput {
   readonly write: (text: string) => void;
+  /** Ends the program alone, leaving whatever it started running: for one that has done its work and opened something. */
+  readonly endAlone: () => void;
 }
 
 export interface ProcessSpec {
@@ -61,10 +69,15 @@ export interface ProcessSpec {
   /**
    * What happens to programs it leaves running. `stop` (the default): the whole tree is stopped however the run ends,
    * and pipes held after the exit are waited for only briefly. `keep`: for a program that may start a helper meant to
-   * outlive it. The run settles when the pipes close, within its time limit, and what has let go of them by then is
-   * left alone. A time limit, a cancel or an interruption still stops the tree.
+   * outlive it. The run settles when the pipes close, since what holds them may still be doing the program's work, and
+   * what has let go of them by then is left alone. A time limit, a cancel or an interruption stops the tree.
    */
   readonly leftovers?: 'stop' | 'keep';
+  /**
+   * With `keep`, for a program whose exit code alone says how it went: how long after it exited its pipes may stay held
+   * before the run settles all the same, leaving the holder running and dropping what it prints.
+   */
+  readonly heldOutputMs?: number;
   /** How long a tree that is being stopped gets after SIGTERM before it is killed; 0 kills it at once. */
   readonly graceMs?: number;
 }
@@ -103,7 +116,16 @@ export class ProcessTimeoutError extends Data.TaggedError('ProcessTimeoutError')
 > {}
 
 /** Stopped on purpose: the caller's signal, a closed project or a quit. */
-export class ProcessCancelledError extends Data.TaggedError('ProcessCancelledError')<ProcessOutput & { readonly command: string }> {}
+export class ProcessCancelledError extends Data.TaggedError('ProcessCancelledError')<
+  ProcessOutput & {
+    readonly command: string;
+    /**
+     * Set when the program itself had ended and only something it left behind held the pipes. A stop may not reach that:
+     * it can have left the program's group, and Windows finds nothing under an ended process's id. It may still run.
+     */
+    readonly exited: ProgramExit | undefined;
+  }
+> {}
 
 export type ProcessError = ProcessSpawnError | ProcessExitError | ProcessTimeoutError | ProcessCancelledError;
 
@@ -173,28 +195,6 @@ export function runProcess(spec: ProcessSpec, options: { readonly signal?: Abort
 /** `runProcess` for Promise callers: an expected failure is a value, a defect (§9) still throws. */
 export function runProcessResult(spec: ProcessSpec, options: { readonly signal?: AbortSignal } = {}): Promise<Result<ProcessOutput, ProcessError>> {
   return runToResult(runProcess(spec, options));
-}
-
-/** The Promise edge of an effect: its expected failure is a value, a defect (§9) still throws. */
-export async function runToResult<Value, Failure>(effect: Effect.Effect<Value, Failure>): Promise<Result<Value, Failure>> {
-  const exit = await Effect.runPromiseExit(effect);
-  if (Exit.isSuccess(exit)) {
-    return ok(exit.value);
-  }
-  const failure = Cause.findErrorOption(exit.cause);
-  if (failure._tag === 'Some') {
-    return err(failure.value);
-  }
-  throw Cause.squash(exit.cause);
-}
-
-/** The Promise edge for a caller that expects a throw: the failure becomes the error `toError` makes of it. */
-export async function runOrThrow<Value, Failure>(effect: Effect.Effect<Value, Failure>, toError: (failure: Failure) => Error): Promise<Value> {
-  const result = await runToResult(effect);
-  if (result.ok) {
-    return result.value;
-  }
-  throw toError(result.error);
 }
 
 /** A captured run that did not succeed, told as Node's `execFile` tells it, which the callers' classifiers read. */
@@ -290,24 +290,42 @@ function runOnce(spec: ProcessSpec, signal: AbortSignal | undefined): Effect.Eff
     const capture = new Capture(spec.outputCharsMax);
     const app = spec.lifetime === 'run' ? [] : [lifetime.signal];
     const signals = signal === undefined ? app : [...app, signal];
-    const cancelled = (): ProcessCancelledError => new ProcessCancelledError({ command: spec.command, ...capture.read() });
+    // Filled when the program ends, so a time limit or a cancel reached afterwards can still say how it ended.
+    let exited: ProgramExit | undefined;
+    const cancelled = (): ProcessCancelledError => new ProcessCancelledError({ command: spec.command, exited, ...capture.read() });
     if (signals.some((each) => each.aborted)) {
       return Effect.fail(cancelled()); // Cancelled before it began: nothing is started.
     }
-    // Filled when the program ends, so a time limit reached afterwards can still say how it ended.
-    let exited: ProgramExit | undefined;
-    const noteExit = (exit: ProgramExit): void => {
-      exited = exit;
+    // Set once the program exited cleanly and no output it left is still being waited for as part of its work.
+    let succeeded = false;
+    const progress: Progress = {
+      exited: (exit) => {
+        exited = exit;
+      },
+      succeeded: () => {
+        succeeded = true;
+      },
     };
-    const run = Effect.scoped(toEnd(spec, capture, noteExit)).pipe(
-      Effect.timeoutOrElse({
-        duration: spec.timeoutMs,
-        orElse: () => Effect.fail(new ProcessTimeoutError({ command: spec.command, timeoutMs: spec.timeoutMs, exited, ...capture.read() })),
-      }),
+    // What is left of a run that succeeded is the runner's own bounded cleanup, which neither the time limit nor a
+    // closed project turns into a failure. The caller's own signal still cancels, since a caller also
+    // raises it for output it could not keep.
+    const unlessSucceeded = <Value, Failure>(effect: Effect.Effect<Value, Failure>): Effect.Effect<Value, Failure> =>
+      Effect.suspend(() => (succeeded ? Effect.never : effect));
+    const run = Effect.scoped(toEnd(spec, capture, progress)).pipe(Effect.map((output) => ({ output })));
+    const overdue = Effect.sleep(spec.timeoutMs).pipe(Effect.andThen(unlessSucceeded(Effect.void)), Effect.as({ output: undefined }));
+    // Two waits, so that a closed project passed over after a clean exit leaves the caller's own cancel still heard.
+    const cancel = Effect.suspend(() => Effect.fail(cancelled()));
+    const byCaller = aborted(signal === undefined ? [] : [signal]).pipe(Effect.andThen(cancel));
+    const byApp = aborted(app).pipe(Effect.andThen(unlessSucceeded(cancel)));
+    const stop = Effect.raceFirst(byCaller, byApp);
+    // The losers are interrupted and their finalizers awaited, so a limit or a cancel settles only once the tree is gone.
+    return Effect.raceFirst(Effect.raceFirst(run, overdue), stop).pipe(
+      Effect.flatMap(({ output }) =>
+        output === undefined
+          ? Effect.fail(new ProcessTimeoutError({ command: spec.command, timeoutMs: spec.timeoutMs, exited, ...capture.read() }))
+          : Effect.succeed(output),
+      ),
     );
-    const stop = aborted(signals).pipe(Effect.flatMap(() => Effect.fail(cancelled())));
-    // The loser is interrupted and its finalizer awaited, so a cancel settles only once the tree is gone.
-    return Effect.raceFirst(run, stop);
   });
 }
 
@@ -333,21 +351,44 @@ interface Started {
   readonly closed: Promise<void>;
   /** Whether `close` has happened: the program ended and nothing holds its pipes. */
   readonly isClosed: () => boolean;
+  /** Whether the program was asked to end alone and has: what it started is then not to be stopped. */
+  readonly endedAlone: () => boolean;
 }
 
-const toEnd = Effect.fnUntraced(function* (spec: ProcessSpec, capture: Capture, noteExit: (exit: ProgramExit) => void) {
+interface Progress {
+  readonly exited: (exit: ProgramExit) => void;
+  readonly succeeded: () => void;
+}
+
+const toEnd = Effect.fnUntraced(function* (spec: ProcessSpec, capture: Capture, progress: Progress) {
   const stopping = { leftovers: spec.leftovers ?? 'stop', graceMs: spec.graceMs ?? PROCESS_LIMITS.graceMs } as const;
-  const started = yield* Effect.acquireRelease(start(spec, capture), (running) => stop(running, stopping));
+  // Set when a helper to be left running still held the pipes after the wait.
+  let letGo = false;
+  const started = yield* Effect.acquireRelease(start(spec, capture), (running) =>
+    stop(running, { graceMs: stopping.graceMs, keeps: letGo || running.endedAlone() || (stopping.leftovers === 'keep' && running.isClosed()) }),
+  );
   const ended = yield* Effect.promise(() => started.ended);
   if (ended instanceof ProcessSpawnError) {
     return yield* ended;
   }
-  noteExit(ended);
+  progress.exited(ended);
   // `close` follows once everything that inherited the pipes has ended. A run that stops its leftovers waits briefly and
-  // lets the finalizer stop whatever holds them; one that keeps them waits, within the run's time limit.
+  // lets the finalizer stop whatever holds them. One that keeps them waits for it, within the run's time limit, unless
+  // it gave a shorter wait, after which the holder is left running.
+  const waitMs = stopping.leftovers === 'keep' ? spec.heldOutputMs : PROCESS_LIMITS.drainMs;
   const closed = Effect.promise(() => started.closed);
-  yield* spec.leftovers === 'keep' ? closed : closed.pipe(Effect.timeoutOrElse({ duration: PROCESS_LIMITS.drainMs, orElse: () => Effect.void }));
-  if (ended.exitCode === 0) {
+  const clean = ended.exitCode === 0;
+  if (clean) {
+    if (waitMs !== undefined) {
+      progress.succeeded();
+    }
+  }
+  const held = Effect.sync(() => {
+    letGo = stopping.leftovers === 'keep';
+  });
+  yield* waitMs === undefined ? closed : closed.pipe(Effect.timeoutOrElse({ duration: waitMs, orElse: () => held }));
+  if (clean) {
+    progress.succeeded();
     return capture.read();
   }
   return yield* new ProcessExitError({ command: spec.command, exitCode: ended.exitCode, ...capture.read() });
@@ -400,14 +441,36 @@ function startChild(spec: ProcessSpec, capture: Capture): Started {
     release = resolve;
   });
   const entry: Live = { child, released };
+  let alone = false;
   if (child.pid !== undefined) {
     // A run with its own lifetime is not the app's to stop, count or wait for.
     if (spec.lifetime !== 'run') {
       live.add(entry);
     }
-    spec.onStart?.({ write: (text) => child.stdin?.write(text) });
+    spec.onStart?.({
+      write: (text) => child.stdin?.write(text),
+      endAlone: () => {
+        alone = true;
+        endProgram(child, spec.graceMs ?? PROCESS_LIMITS.graceMs);
+      },
+    });
   }
-  return { child, entry, release, ended, closed, isClosed: () => hasClosed };
+  return { child, entry, release, ended, closed, isClosed: () => hasClosed, endedAlone: () => alone && hasEnded(child) };
+}
+
+function hasEnded(child: ChildProcess): boolean {
+  return child.exitCode !== null || child.signalCode !== null;
+}
+
+// The program itself, never its tree: asked, and killed if it is still there after the grace.
+function endProgram(child: ChildProcess, graceMs: number): void {
+  if (hasEnded(child)) {
+    return;
+  }
+  child.kill('SIGTERM');
+  const kill = setTimeout(() => child.kill('SIGKILL'), graceMs);
+  kill.unref();
+  child.once('exit', () => clearTimeout(kill));
 }
 
 function spawnError(command: string, error: unknown): ProcessSpawnError {
@@ -416,16 +479,15 @@ function spawnError(command: string, error: unknown): ProcessSpawnError {
 }
 
 // The finalizer: asked, waited for, killed, waited for. Bounded at every step.
-const stop = Effect.fnUntraced(function* (started: Started, stopping: { readonly leftovers: 'stop' | 'keep'; readonly graceMs: number }) {
+const stop = Effect.fnUntraced(function* (started: Started, stopping: { readonly keeps: boolean; readonly graceMs: number }) {
   const { child } = started;
   if (child.pid !== undefined) {
-    // Kept leftovers have let go of the pipes; before that, the run has not ended and the tree is stopped like any other.
-    const keeps = stopping.leftovers === 'keep' && started.isClosed();
-    if (!keeps && treeRuns(child)) {
-      const asked = stopping.graceMs > 0 ? yield* askToEnd(child, stopping.graceMs) : ('running' as const);
+    // Leftovers are kept once they have let go of the pipes or been waited for; before that the run has not ended and
+    // the tree is stopped like any other.
+    if (!stopping.keeps && treeRuns(child)) {
+      const asked = stopping.graceMs > 0 ? yield* signalAndSee(child, 'SIGTERM', stopping.graceMs) : ('running' as const);
       if (asked === 'running') {
-        signalTree(child, 'SIGKILL');
-        yield* gone(child, PROCESS_LIMITS.killWaitMs);
+        yield* signalAndSee(child, 'SIGKILL', PROCESS_LIMITS.killWaitMs);
       }
     }
     // A program that left its group can still hold the pipes; they are dropped rather than waited for.
@@ -436,9 +498,28 @@ const stop = Effect.fnUntraced(function* (started: Started, stopping: { readonly
   started.release();
 });
 
-function askToEnd(child: ChildProcess, graceMs: number) {
-  signalTree(child, 'SIGTERM');
-  return gone(child, graceMs);
+// Signals the tree and waits for it to go, `waitMs` at most.
+function signalAndSee(child: ChildProcess, signal: 'SIGTERM' | 'SIGKILL', waitMs: number): Effect.Effect<'gone' | 'running'> {
+  return Effect.suspend(() => goneWithin(signalTree(child, signal), gone(child, waitMs), waitMs));
+}
+
+/**
+ * On Windows the `taskkill` that stops the tree is waited for as well, since the program itself can have ended before the
+ * rest of its tree has, and nothing else says when they have. It and the program share the one wait.
+ */
+export function goneWithin(
+  killer: Pick<ChildProcess, 'on'> | undefined,
+  programGone: Effect.Effect<'gone' | 'running'>,
+  waitMs: number,
+): Effect.Effect<'gone' | 'running'> {
+  if (killer === undefined) {
+    return programGone;
+  }
+  const answered = Effect.callback<void>((resume) => {
+    killer.on('exit', () => resume(Effect.void));
+    killer.on('error', () => resume(Effect.void));
+  });
+  return answered.pipe(Effect.andThen(programGone), Effect.timeoutOrElse({ duration: waitMs, orElse: () => Effect.succeed('running' as const) }));
 }
 
 const gone = Effect.fnUntraced(function* (child: ChildProcess, waitMs: number) {
@@ -470,18 +551,18 @@ function treeRuns(child: ChildProcess): boolean {
   }
 }
 
-function signalTree(child: ChildProcess, signal: 'SIGTERM' | 'SIGKILL'): void {
+function signalTree(child: ChildProcess, signal: 'SIGTERM' | 'SIGKILL'): ReturnType<typeof stopProcessTree> {
   const processId = child.pid;
   if (processId === undefined) {
-    return;
+    return undefined;
   }
   if (process.platform === 'win32') {
-    stopProcessTree(child); // `taskkill /T /F`, for a process that has not ended.
-    return;
+    return stopProcessTree(child); // `taskkill /T /F`, for a process that has not ended.
   }
   try {
     process.kill(-processId, signal);
   } catch {
     /* the group is gone */
   }
+  return undefined;
 }

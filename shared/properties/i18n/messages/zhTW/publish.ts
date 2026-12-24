@@ -213,7 +213,7 @@ export const messages = {
   'publish.destination.worker.new': '新增。首次發佈至此處時建立',
   'publish.destination.worker.replaces': '發佈至此處會取代此 Worker 提供的內容，請選擇僅供此目標使用的 Worker。',
   'publish.destination.workerName': 'Worker', // same
-  'publish.error.unexpected': '發布意外停止：{detail}', // review
+  'publish.error.unexpected': '發布意外停止。', // review
   'publish.git.error.badFilename': 'Git 檔案名稱不是有效的 UTF-8。',
   'publish.git.error.badTreeEntry': 'Git tree 項目不受支援或格式錯誤。',
   'publish.git.error.chunkLimit': 'Git 清單超過其區塊上限。',

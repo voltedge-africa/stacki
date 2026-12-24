@@ -50,6 +50,7 @@
     "electron/content/sources/csvTable.ts",
     "electron/content/sources/csvTableEdits.ts",
     "electron/content/sources/sourceSteps.ts",
+    "electron/lib/effectEdge.ts",
     "electron/lib/gitFailure.ts",
     "electron/lib/pasteImages/importImages.ts",
     "electron/lib/pasteImages/rasterImage.ts",

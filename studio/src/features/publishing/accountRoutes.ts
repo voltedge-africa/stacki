@@ -4,16 +4,28 @@ import { setToolPathHome } from '../../../vendor/stacki/electron/lib/nodeTools';
 import { PublishingAccount } from '../../../vendor/stacki/electron/project/publishAccount';
 import { parseAccountRequest } from '../../../vendor/stacki/shared/ipc/publishAccount';
 import { described } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
+import { Effect } from 'effect';
+import { answer, step, type PublishStepRejected } from './publishFailure';
 
 const account = new PublishingAccount();
 
-export async function accountRoute(
+export function accountRoute(
   root: string,
   request: IncomingMessage,
   response: ServerResponse,
   pathname: string,
   readBody: () => Promise<string>,
 ): Promise<boolean> {
+  return answer(serveAccount(root, request, response, pathname, readBody));
+}
+
+const serveAccount = Effect.fnUntraced(function* (
+  root: string,
+  request: IncomingMessage,
+  response: ServerResponse,
+  pathname: string,
+  readBody: () => Promise<string>,
+): Effect.fn.Return<boolean, PublishStepRejected> {
   if (pathname !== '/studio/api/publish/account') {
     return false;
   }
@@ -22,8 +34,10 @@ export async function accountRoute(
     response.end();
     return true;
   }
-  const body: unknown = JSON.parse(await readBody());
-  const input = parseAccountRequest(body);
+  const input = yield* step(async () => {
+    const body: unknown = JSON.parse(await readBody());
+    return parseAccountRequest(body);
+  });
   setToolPathHome(homedir());
   // Hosted Studio owns its publishing credentials; visitors must never replace server logins.
   const result = process.env['GITHUB_REPOSITORY'] ? { kind: 'failed', ...described('publish.studio.error.managedCredentials') } : account.request(root, input);
@@ -31,4 +45,4 @@ export async function accountRoute(
   response.setHeader('Cache-Control', 'no-store');
   response.end(JSON.stringify(result));
   return true;
-}
+});

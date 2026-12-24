@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
+import { Effect } from 'effect';
+import { studioRefused, toResult, type StudioFailure } from './publishFailure';
 import path from 'node:path';
 import { statfs } from 'node:fs/promises';
 import { ok, err, type Result } from '../../../vendor/stacki/shared/core/result';
@@ -52,12 +54,29 @@ export function publishGitEnvironment(context: PublishGit): NodeJS.ProcessEnv {
   };
 }
 
-export function publishGit(
-  context: PublishGit,
-  args: readonly string[],
-  input = '',
-  options: { readonly output?: 'trimmed' | 'verbatim' } = {},
-): Promise<Result<string>> {
+interface GitOptions {
+  readonly output?: 'trimmed' | 'verbatim';
+}
+
+/** Runs one publishing git command. Interrupting it kills the whole tree and waits for git to be gone. */
+export function studioGit(context: PublishGit, args: readonly string[], input = '', options: GitOptions = {}): Effect.Effect<string, StudioFailure> {
+  // The command starts as the effect is run, and its time limit with it.
+  return Effect.callback<string, StudioFailure>((resume) => {
+    const running = startPublishGit(context, args, input, options);
+    void running.result.then((result) => resume(result.ok ? Effect.succeed(result.value) : studioRefused(result.error)));
+    return Effect.promise(async () => {
+      running.stop();
+      await running.result;
+    });
+  });
+}
+
+/** The Promise edge of `studioGit`, for callers not yet converted. */
+export function publishGit(context: PublishGit, args: readonly string[], input = '', options: GitOptions = {}): Promise<Result<string>> {
+  return toResult(studioGit(context, args, input, options));
+}
+
+function startPublishGit(context: PublishGit, args: readonly string[], input: string, options: GitOptions) {
   assert(args.length > 0, 'Git command is required');
   assert(args.length <= 100, 'Git arguments are bounded');
   const environment = publishGitEnvironment(context);
@@ -90,10 +109,10 @@ interface PublishCommand {
   readonly secrets: readonly string[];
 }
 
-function collectPublishCommand(child: ChildProcessWithoutNullStreams, { root, command, input, output, secrets }: PublishCommand): Promise<Result<string>> {
+function collectPublishCommand(child: ChildProcessWithoutNullStreams, { root, command, input, output, secrets }: PublishCommand) {
   const monitor = monitorPublishCommand(child, root);
   const stderr = createStderrTail();
-  return new Promise((resolve) => {
+  const result = new Promise<Result<string>>((resolve) => {
     let stdout = '';
     let bytes = 0;
     const collect = (chunk: Buffer, destination: 'stdout' | 'stderr') => {
@@ -123,6 +142,8 @@ function collectPublishCommand(child: ChildProcessWithoutNullStreams, { root, co
     });
     finishGitInput(child.stdin, input, () => monitor.stop(described('publish.studio.error.gitWriteFailed')));
   });
+  // Only an interruption stops it from outside, and nobody is left to read what it says then.
+  return { result, stop: () => monitor.stop(described('publish.studio.error.gitTimeLimit')) };
 }
 
 /** A push may have landed even when Git fails, so it says "not confirmed"; a limit the monitor hit wins over stderr. */

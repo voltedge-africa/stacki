@@ -384,10 +384,10 @@ function stopProcessAlone(proc: StoppableProcess): void {
   }
 }
 
-function stopProcessTreeWindows(proc: StoppableProcess, processId: number, host: ProcessTreeHost): void {
+function stopProcessTreeWindows(proc: StoppableProcess, processId: number, host: ProcessTreeHost): Pick<ChildProcess, 'on'> | undefined {
   // Windows gives an ended process's id to the next one that asks: `/T /F` on it would end a stranger's tree.
   if (typeof proc.exitCode === 'number' || typeof proc.signalCode === 'string') {
-    return;
+    return undefined;
   }
   const taskkill = host.taskkill(processId);
   taskkill.on('error', () => stopProcessAlone(proc));
@@ -397,15 +397,17 @@ function stopProcessTreeWindows(proc: StoppableProcess, processId: number, host:
       stopProcessAlone(proc);
     }
   });
+  return taskkill;
 }
 
-export function stopProcessTree(proc: StoppableProcess | undefined, host: ProcessTreeHost = PROCESS_TREE_HOST) {
+/** On Windows, answers the `taskkill` it started: its `exit` or `error` says the tree has been dealt with. */
+export function stopProcessTree(proc: StoppableProcess | undefined, host: ProcessTreeHost = PROCESS_TREE_HOST): Pick<ChildProcess, 'on'> | undefined {
   if (!proc?.pid) {
-    return;
+    return undefined;
   }
   try {
     if (host.platform === 'win32') {
-      stopProcessTreeWindows(proc, proc.pid, host);
+      return stopProcessTreeWindows(proc, proc.pid, host);
     } else {
       // The group outlives its leader, so it is signalled even when the process itself has ended.
       process.kill(-proc.pid, 'SIGTERM');
@@ -413,6 +415,7 @@ export function stopProcessTree(proc: StoppableProcess | undefined, host: Proces
   } catch {
     stopProcessAlone(proc);
   }
+  return undefined;
 }
 
 // A dev server for a project that is not open, kept apart from the app's own:

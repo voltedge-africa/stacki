@@ -232,7 +232,7 @@ export const messages = {
   'publish.destination.worker.replaces':
     'Publikacja tutaj zastępuje to, co udostępnia ten Worker, więc wybierz taki, który służy tylko temu miejscu docelowemu.',
   'publish.destination.workerName': 'Worker', // same
-  'publish.error.unexpected': 'Publikowanie zostało nieoczekiwanie przerwane: {detail}', // review
+  'publish.error.unexpected': 'Publikowanie zostało nieoczekiwanie przerwane.', // review
   'publish.git.error.badFilename': 'Nazwa pliku Git nie jest prawidłowym UTF-8.',
   'publish.git.error.badTreeEntry': 'Nieobsługiwany lub uszkodzony wpis drzewa Git.',
   'publish.git.error.chunkLimit': 'Lista Git przekroczyła limit fragmentów.',

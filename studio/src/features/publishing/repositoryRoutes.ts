@@ -6,14 +6,26 @@ import { publishingRepositories } from '../../../vendor/stacki/electron/project/
 import { parseRepositoryRequest, parseRepositoryResult } from '../../../vendor/stacki/shared/ipc/publishRepository';
 import { parseGitHubRepository } from '../../../vendor/stacki/shared/ipc/githubRepository';
 import { described } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
+import { Effect } from 'effect';
+import { answer, step, type PublishStepRejected } from './publishFailure';
 
-export async function repositoryRoute(
+export function repositoryRoute(
   root: string,
   request: IncomingMessage,
   response: ServerResponse,
   pathname: string,
   readBody: () => Promise<string>,
 ): Promise<boolean> {
+  return answer(serveRepository(root, request, response, pathname, readBody));
+}
+
+const serveRepository = Effect.fnUntraced(function* (
+  root: string,
+  request: IncomingMessage,
+  response: ServerResponse,
+  pathname: string,
+  readBody: () => Promise<string>,
+): Effect.fn.Return<boolean, PublishStepRejected> {
   if (pathname !== '/studio/api/publish/repository') {
     return false;
   }
@@ -23,15 +35,17 @@ export async function repositoryRoute(
     return true;
   }
   setToolPathHome(homedir());
-  const input: unknown = JSON.parse(await readBody());
-  const action = parseRepositoryRequest(input);
+  const action = yield* step(async () => {
+    const input: unknown = JSON.parse(await readBody());
+    return parseRepositoryRequest(input);
+  });
   const managed = process.env['GITHUB_REPOSITORY'];
-  const result = managed ? managedRepository(managed, action.action) : await publishingRepositories(root, action);
+  const result = managed ? yield* step(() => managedRepository(managed, action.action)) : yield* step(() => publishingRepositories(root, action));
   response.setHeader('Content-Type', 'application/json');
   response.setHeader('Cache-Control', 'no-store');
   response.end(JSON.stringify(result));
   return true;
-}
+});
 function managedRepository(repository: string, action: string) {
   const connected = parseGitHubRepository(repository);
   if (action !== 'list') {

@@ -1,8 +1,9 @@
-// Goal: what a Netlify or Vercel sign-in does at its edges stays as it was: a passing outage does not end an approval,
-// an installer's input is closed while `vercel login` keeps its own open, cancelling stops what the CLI started, a
-// closed project leaves the sign-in running and quitting ends it.
+// Goal: what a Netlify or Vercel sign-in does at its edges: a passing outage does not end an approval, an installer's
+// input is closed while `vercel login` keeps its own open, cancelling stops what the CLI started, closing a project
+// ends the sign-in so another can start, and quitting ends it.
 // Method: the real session manager. Netlify runs the stand-in CLI; Vercel runs Node scripts through the injected
-// launcher. Quitting is the `exit` listener the session registers on this process, taken and called directly.
+// launcher. Quitting is the `exit` listener the session registers on this process, taken and called directly; closing
+// a project is what `project:close` calls (electron/main.ts).
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { rmSync, writeFileSync } from 'node:fs';
@@ -10,7 +11,7 @@ import path from 'node:path';
 import { test, vi, type TestContext } from 'vite-plus/test';
 import { setToolPathHome } from '#dist/electron/lib/nodeTools.js';
 import { stopAllProcesses } from '#dist/electron/lib/processRunner.js';
-import { PublishingAccount } from '#dist/electron/project/publishAccount.js';
+import { cancelPendingSignIns, PublishingAccount } from '#dist/electron/project/publishAccount.js';
 import { setAppToolsDirectory } from '#dist/electron/project/publishToolInstall.js';
 import type { AccountProvider, AccountState } from '#dist/shared/ipc/publishAccount.js';
 import { installFakeNetlify, type FakeNetlifyChanges } from '../../helpers/fakeNetlifyCLI.ts';
@@ -80,7 +81,22 @@ test('checks that fail in passing do not end a Netlify sign-in: an answer starts
   await until(account, root, 'netlify', 'complete');
 });
 
-test('a closed project leaves a sign-in running, and quitting ends it', async (context) => {
+test('closing a project ends a sign-in under way, so another can start', async (context) => {
+  const { root, account, children } = vercel(context, { login });
+  account.request(root, { id, provider: 'vercel', action: 'start' });
+  await until(account, root, 'vercel', 'browser');
+  const processId = children[0]?.pid;
+  assert.ok(processId !== undefined);
+  cancelPendingSignIns();
+  await stopAllProcesses();
+  assert.equal(account.request(root, { id, provider: 'vercel', action: 'status' }).kind, 'cancelled');
+  await waitFor({ what: 'the login to end', read: () => alive(processId), until: (running) => !running });
+  const next = '11111111-1111-4111-8111-111111111111';
+  assert.equal(account.request(folder(context), { id: next, provider: 'vercel', action: 'start' }).kind, 'starting');
+  account.cancel();
+});
+
+test('stopping the app’s processes leaves a sign-in running, and quitting ends it', async (context) => {
   const { root, account, children } = vercel(context, { login });
   const exits = vi.spyOn(process, 'once');
   context.onTestFinished(() => exits.mockRestore());
@@ -104,7 +120,7 @@ test('an installer finds its input closed, and the login that follows keeps its 
   assert.equal(account.request(root, { id, provider: 'vercel', action: 'start' }).kind, 'installing');
   await until(account, root, 'vercel', 'browser');
   assert.equal(children.length, 2);
-  assert.equal(children[1]?.exitCode, null);
+  assert.equal(children[1]?.exitCode ?? undefined, undefined);
 });
 
 test('cancelling a Vercel sign-in stops what its launcher started', { skip: process.platform === 'win32' }, async (context) => {

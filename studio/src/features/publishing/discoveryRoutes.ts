@@ -4,14 +4,26 @@ import { parseGitHubRepository } from '../../../vendor/stacki/shared/ipc/githubR
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { discoverPublishing } from '../../../vendor/stacki/electron/project/publishDiscovery';
 import { parseDiscoveryRequest } from '../../../vendor/stacki/shared/properties/publishDiscovery';
+import { Effect } from 'effect';
+import { answer, step, type PublishStepRejected } from './publishFailure';
 
-export async function discoveryRoute(
+export function discoveryRoute(
   root: string,
   request: IncomingMessage,
   response: ServerResponse,
   pathname: string,
   readBody: () => Promise<string>,
 ): Promise<boolean> {
+  return answer(serveDiscovery(root, request, response, pathname, readBody));
+}
+
+const serveDiscovery = Effect.fnUntraced(function* (
+  root: string,
+  request: IncomingMessage,
+  response: ServerResponse,
+  pathname: string,
+  readBody: () => Promise<string>,
+): Effect.fn.Return<boolean, PublishStepRejected> {
   if (pathname !== '/studio/api/publish/discover') {
     return false;
   }
@@ -21,14 +33,18 @@ export async function discoveryRoute(
     return true;
   }
   setToolPathHome(homedir());
-  const body: unknown = JSON.parse(await readBody());
-  const input = parseDiscoveryRequest(body);
+  const input = yield* step(async () => {
+    const body: unknown = JSON.parse(await readBody());
+    return parseDiscoveryRequest(body);
+  });
   const managed = process.env['GITHUB_REPOSITORY'];
-  const owner = managed ? parseGitHubRepository(managed).split('/')[0] : undefined;
+  const owner = managed ? (yield* step(() => parseGitHubRepository(managed))).split('/')[0] : undefined;
   const result =
-    input.provider === 'github' && owner ? { kind: 'ready', accounts: [{ id: owner, name: owner }], projects: [] } : await discoverPublishing(root, input);
+    input.provider === 'github' && owner
+      ? { kind: 'ready', accounts: [{ id: owner, name: owner }], projects: [] }
+      : yield* step(() => discoverPublishing(root, input));
   response.setHeader('Content-Type', 'application/json');
   response.setHeader('Cache-Control', 'no-store');
   response.end(JSON.stringify(result));
   return true;
-}
+});

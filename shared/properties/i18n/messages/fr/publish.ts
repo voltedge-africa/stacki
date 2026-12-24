@@ -241,7 +241,7 @@ export const messages = {
   'publish.destination.worker.new': 'Nouveau. Créé à la première publication ici',
   'publish.destination.worker.replaces': 'Publier ici remplace ce que sert ce Worker : choisissez-en un réservé à cette destination.',
   'publish.destination.workerName': 'Worker', // same
-  'publish.error.unexpected': 'La publication s’est arrêtée de façon inattendue : {detail}', // review
+  'publish.error.unexpected': 'La publication s’est arrêtée de façon inattendue.', // review
   'publish.git.error.badFilename': 'Un nom de fichier Git n’est pas de l’UTF-8 valide.',
   'publish.git.error.badTreeEntry': 'Entrée d’arborescence Git non prise en charge ou mal formée.',
   'publish.git.error.chunkLimit': 'La liste Git a dépassé sa limite de blocs.',

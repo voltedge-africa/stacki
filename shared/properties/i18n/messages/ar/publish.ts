@@ -218,7 +218,7 @@ export const messages = {
   'publish.destination.worker.new': 'جديد. يُنشأ عند أول نشر هنا',
   'publish.destination.worker.replaces': 'يستبدل النشر هنا ما يقدّمه هذا الـ Worker، لذا اختر واحدًا مخصصًا لهذه الوجهة فقط.',
   'publish.destination.workerName': 'Worker', // same
-  'publish.error.unexpected': 'توقف النشر بشكل غير متوقع: {detail}', // review
+  'publish.error.unexpected': 'توقف النشر بشكل غير متوقع.', // review
   'publish.git.error.badFilename': 'اسم ملف Git ليس بترميز UTF-8 صالح.',
   'publish.git.error.badTreeEntry': 'إدخال شجرة Git غير مدعوم أو مشوّه.',
   'publish.git.error.chunkLimit': 'تجاوزت قائمة Git حد الأجزاء.',

@@ -273,6 +273,8 @@ export interface SetupProcess {
   readonly onExit: (listener: (exitCode: number) => void) => void;
   readonly write: (text: string) => void;
   readonly kill: () => void;
+  /** Ends the program and leaves what it started running, such as a browser; absent: `kill` is all there is. */
+  readonly endAlone?: () => void;
 }
 
 export interface SetupDeps {
@@ -1017,7 +1019,9 @@ export class AgentSetup {
       if (this.running.get(agent)?.process !== process) {
         return; // Cancelled, timed out or already answered.
       }
-      this.stop(agent);
+      // This CLI opens the sign-in page itself. After a sign-in that worked only the CLI is ended, so the browser stays
+      // open; every other end of a sign-in ends the whole tree.
+      this.stop(agent, outcome === 'signed-in' ? 'program' : 'tree');
       if (outcome === 'signed-in') {
         this.forgetBilling(agent);
         this.deps.signInCompleted?.(agent);
@@ -1114,7 +1118,7 @@ export class AgentSetup {
     return this.detect(agent);
   }
 
-  private stop(agent: AgentId): void {
+  private stop(agent: AgentId, ending: 'program' | 'tree' = 'tree'): void {
     const running = this.running.get(agent);
     if (running === undefined) {
       return;
@@ -1123,7 +1127,11 @@ export class AgentSetup {
     clearTimeout(this.signInWatch.get(agent)?.quiet);
     this.signInWatch.delete(agent);
     clearTimeout(running.timer);
-    running.process.kill();
+    if (ending === 'program' && running.process.endAlone !== undefined) {
+      running.process.endAlone();
+    } else {
+      running.process.kill();
+    }
     assert(!this.running.has(agent), 'AgentSetup.stop: the process is let go');
   }
 
@@ -1551,6 +1559,7 @@ export function spawnSupervisedPipeProcess(command: SetupCommand, environment: R
     },
     write: (text) => input?.write(text),
     kill: () => stopped.abort(),
+    endAlone: () => input?.endAlone(),
   };
 }
 

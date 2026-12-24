@@ -1,6 +1,6 @@
-// Goal: what bounds a publish command, and what it leaves behind, stays as it was: a time limit and an output limit
-// that kill the whole tree outright, a helper that outlives a command that succeeded, and a deploy that runs out of
-// time. A closed project never ends a publish command.
+// Goal: what bounds a publish command, and what it leaves behind: a time limit and an output limit that kill the whole
+// tree outright, a command that is not done while what it started still holds its output, a helper that outlives a
+// command that succeeded, and a deploy that runs out of time. A closed project never ends a publish command.
 // Method: the real runners on a stand-in deploy CLI in a temporary site, with the two limits lowered in the objects
 // the code reads them from, so nothing waits ten minutes or prints half a gigabyte. The stand-in is a shebang script,
 // so the cases are skipped on Windows.
@@ -69,6 +69,14 @@ test('a command that ended while its helper still held the output runs out of ti
   lower(context, PUBLISH_LIMITS, 'commandTimeoutMs', 3_000);
   await assert.rejects(runPublishCommand(root, command), /time limit/);
   await assertKilled(root);
+});
+
+// An upload a deploy script leaves running: the command is done when it is, not when the script exits. The upload takes
+// longer than a git command waits for held output.
+test('a script that exits while its background child still works is not done until the child ends', posix, async (context) => {
+  const upload = `setTimeout(() => process.stdout.write('uploaded'), 3000);`;
+  const root = site(context, `require('node:child_process').spawn(process.execPath, ['-e', ${JSON.stringify(upload)}], { stdio: 'inherit' }).unref();`);
+  assert.equal(await runPublishCommandOutput(root, command), 'uploaded');
 });
 
 test('a helper that let go of the output is left running after the command succeeds', posix, async (context) => {

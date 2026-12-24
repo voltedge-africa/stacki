@@ -70,3 +70,11 @@ test('with no process there is nothing to stop', () => {
   stopProcessTree(undefined, host);
   assert.deepEqual(asked, []);
 });
+
+// The process runner waits on this: the process can end before taskkill has ended the rest of its tree.
+test('on Windows the caller is given the taskkill to wait for, and nothing when none was started', () => {
+  const { killer, host } = windows();
+  assert.equal(stopProcessTree(processRecord(), host), killer);
+  assert.equal(stopProcessTree(processRecord({ exitCode: 0 }), host), undefined);
+  assert.equal(stopProcessTree(undefined, host), undefined);
+});

@@ -6,9 +6,10 @@ import type { NativeRepository } from '../github/nativeRepository';
 import type { PublishAvailability } from '../../../vendor/stacki/shared/properties/publishState';
 import { deploysFromStacki, parsePublishSource } from '../../../vendor/stacki/shared/properties/publishConfig';
 import { readMetadataSource } from '../settings/projectMetadata';
-import { readPublishedStatusTree, readDeployedStatusRevision } from './publishStatusRemote';
+import { Effect } from 'effect';
+import { publishedStatusTree, deployedStatusRevision, type PublishedStatusTree } from './publishStatusRemote';
 import { PublishStatusSource } from './publishStatusSource';
-import { published } from './publishFailure';
+import { answer, published, step, type PublishStepRejected } from './publishFailure';
 
 interface StatusOptions {
   readonly endpoint?: string;
@@ -26,7 +27,7 @@ export function availabilityRoutes(root: string, repository: Pick<NativeReposito
     if (pending) {
       return pending;
     }
-    pending = readAvailability(root, source, repository, options);
+    pending = answer(readAvailability(root, source, repository, options));
     try {
       const value = await pending;
       cached = { at: Date.now(), value };
@@ -56,30 +57,30 @@ export function availabilityRoutes(root: string, repository: Pick<NativeReposito
   };
 }
 
-async function readAvailability(
+const readAvailability = Effect.fnUntraced(function* (
   root: string,
   source: PublishStatusSource,
   repository: Pick<NativeRepository, 'historyConnection'> | undefined,
   options: StatusOptions,
-): Promise<PublishAvailability> {
+): Effect.fn.Return<PublishAvailability, PublishStepRejected> {
   if (!repository) {
     return { github: 'unknown', hosting: 'unconfigured' };
   }
-  const connection = published(await repository.historyConnection());
-  const workspace = await readGitWorkspace(root);
+  const connection = yield* step(async () => published(await repository.historyConnection()));
+  const workspace = yield* step(() => readGitWorkspace(root));
   const unpublished = workspace && !workspace.remote.some((entry) => entry.name === workspace.branch);
-  const remote = unpublished ? { sha: '', files: new Map() } : await readPublishedStatusTree(connection, options.transport);
+  const remote: PublishedStatusTree = unpublished ? { sha: '', files: new Map() } : yield* publishedStatusTree(connection, options.transport);
   // Inspect persisted source only; status must never write drafts, Git objects, or deployment data.
   const pending = workspace
-    ? await gitWorkspaceAvailability(root, source, connection, workspace)
-    : { changed: await source.differs(remote.files), commits: undefined };
+    ? yield* step(() => gitWorkspaceAvailability(root, source, connection, workspace))
+    : { changed: yield* step(() => source.differs(remote.files)), commits: undefined };
   const changed = pending.changed;
-  const config = parsePublishSource((await readMetadataSource(root, 'publish')).source);
+  const config = yield* step(async () => parsePublishSource((await readMetadataSource(root, 'publish')).source));
   const endpoint = options.endpoint ?? process.env['STUDIO_DEPLOYMENT_URL'];
   const hosting = endpoint
-    ? await readDeployedStatusRevision(endpoint, options.transport).then(
-        (sha) => (!changed && sha === remote.sha ? ('current' as const) : ('pending' as const)),
-        () => 'unknown' as const,
+    ? yield* deployedStatusRevision(endpoint, options.transport).pipe(
+        Effect.map((sha) => (!changed && sha === remote.sha ? ('current' as const) : ('pending' as const))),
+        Effect.orElseSucceed(() => 'unknown' as const),
       )
     : !deploysFromStacki(config)
       ? ('unconfigured' as const)
@@ -93,4 +94,4 @@ async function readAvailability(
       repositoryUrl: `https://github.com/${connection.repository}`,
     },
   };
-}
+});

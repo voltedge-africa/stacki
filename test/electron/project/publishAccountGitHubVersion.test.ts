@@ -135,8 +135,9 @@ test('a hung version command is stopped and counts as unknown', { skip: Boolean(
   assert.equal(subject.account.request(root, { action: 'start', id: first, provider: 'github' }).kind, 'starting');
   const versionProcess = subject.children[0];
   assert.ok(versionProcess, 'the version process started');
-  vi.advanceTimersByTime(ACCOUNT_VERSION_WAIT_MS);
-  await once(versionProcess, 'close');
+  const closed = once(versionProcess, 'close');
+  await vi.advanceTimersByTimeAsync(ACCOUNT_VERSION_WAIT_MS);
+  await closed;
   assert.equal(processGone(versionProcess.pid), true);
   assert.deepEqual(subject.steps, ['version', 'starting']);
 });
@@ -158,8 +159,9 @@ test('a login that prints no code is stopped, released and reported', { skip: Bo
   const login = subject.children[1];
   assert.ok(login, 'the login started');
   assert.equal(subject.account.request(root, { action: 'status', id: first, provider: 'github' }).kind, 'starting');
-  vi.advanceTimersByTime(ACCOUNT_CODE_WAIT_MS);
-  await once(login, 'close');
+  const closed = once(login, 'close');
+  await vi.advanceTimersByTimeAsync(ACCOUNT_CODE_WAIT_MS);
+  await closed;
   const state = subject.account.request(root, { action: 'status', id: first, provider: 'github' });
   assert.equal(state.kind, 'failed');
   assert.equal(state.kind === 'failed' ? state.messageRef?.key : undefined, 'publish.account.error.githubNoAnswer');
@@ -176,7 +178,7 @@ test('a code that arrives in time keeps the login running past the wait', { skip
   assert.ok(login, 'the login started');
   await once(login.stderr, 'data');
   assert.equal(subject.account.request(root, { action: 'status', id: first, provider: 'github' }).kind, 'waiting');
-  vi.advanceTimersByTime(ACCOUNT_CODE_WAIT_MS);
+  await vi.advanceTimersByTimeAsync(ACCOUNT_CODE_WAIT_MS);
   assert.equal(subject.account.request(root, { action: 'status', id: first, provider: 'github' }).kind, 'waiting');
   assert.equal(processGone(login.pid), false);
 });

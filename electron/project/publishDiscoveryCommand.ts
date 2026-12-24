@@ -67,7 +67,15 @@ export const providerCommand = Effect.fnUntraced(function* (
     },
     OUTPUT_BYTES_MAX,
   ).pipe(Effect.mapError((failure) => new DiscoveryCommandError(commandReason(failure), executable)));
-  return yield* readReply((): unknown => JSON.parse(output.stdout));
+  // A parser's error quotes what it could not read, and `auth token` prints a token: it is not passed on.
+  return yield* readReply((): unknown => {
+    try {
+      const value: unknown = JSON.parse(output.stdout);
+      return value;
+    } catch {
+      throw new Error(`${executable} answered with something that is not JSON.`);
+    }
+  });
 });
 
 function commandReason(failure: ProcessCaptureFailure): ConnectionFailure {

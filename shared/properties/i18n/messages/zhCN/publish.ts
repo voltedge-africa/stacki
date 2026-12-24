@@ -212,7 +212,7 @@ export const messages = {
   'publish.destination.worker.new': '新建。首次发布到此处时创建',
   'publish.destination.worker.replaces': '发布到此处会替换此 Worker 提供的内容，请选择仅用于此目标的 Worker。',
   'publish.destination.workerName': 'Worker', // same
-  'publish.error.unexpected': '发布意外停止：{detail}', // review
+  'publish.error.unexpected': '发布意外停止。', // review
   'publish.git.error.badFilename': 'Git 文件名不是有效的 UTF-8。',
   'publish.git.error.badTreeEntry': '不支持或格式错误的 Git 树条目。',
   'publish.git.error.chunkLimit': 'Git 列表超出了分块上限。',

@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { isStudioLocalPath } from '../../../vendor/stacki/shared/properties/studioLocal';
 import { opendir, lstat, statfs } from 'node:fs/promises';
 import path from 'node:path';
-import { ok, err, type Result } from '../../../vendor/stacki/shared/core/result';
+import type { Result } from '../../../vendor/stacki/shared/core/result';
 import { STUDIO_PUBLISH_LIMITS as limits } from './publishLimits';
-import { publishFailure } from './publishFailure';
+import { Effect } from 'effect';
+import { attempt, studioRefused, toResult, type StudioFailure } from './publishFailure';
 import { described } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
 
 export interface PublishInventory {
@@ -13,7 +14,11 @@ export interface PublishInventory {
 }
 
 /** Directory handles and file metadata are consumed sequentially; no project bytes enter JS. */
-export async function publishInventory(root: string, starts: readonly string[], bytesMax: number): Promise<Result<PublishInventory>> {
+export const inventoryFiles = Effect.fnUntraced(function* (
+  root: string,
+  starts: readonly string[],
+  bytesMax: number,
+): Effect.fn.Return<PublishInventory, StudioFailure> {
   assert(bytesMax > 0, 'Publish byte budget is positive');
   const deadline = Date.now() + limits.commandTimeoutMs;
   const pending = [...starts];
@@ -21,39 +26,35 @@ export async function publishInventory(root: string, starts: readonly string[], 
   let bytes = 0;
   for (let index = 0; index < pending.length; index++) {
     if (Date.now() > deadline) {
-      return err({ code: 'timeout', ...described('publish.studio.error.inspectTimeout') });
+      return yield* studioRefused({ code: 'timeout', ...described('publish.studio.error.inspectTimeout') });
     }
     const relative = pending[index];
     assert(relative !== undefined, 'Inventory cursor exists');
-    const info = await lstat(path.join(root, relative)).then(ok, publishFailure);
-    if (!info.ok) {
-      return info;
+    const info = yield* attempt(() => lstat(path.join(root, relative)));
+    if (info.isSymbolicLink()) {
+      return yield* studioRefused({ code: 'link', ...described('publish.studio.error.symbolicLink', { path: relative }) });
     }
-    if (info.value.isSymbolicLink()) {
-      return err({ code: 'link', ...described('publish.studio.error.symbolicLink', { path: relative }) });
-    }
-    if (info.value.isDirectory()) {
-      const entries = await inventoryDirectory(root, relative, deadline).then(ok, publishFailure);
-      if (!entries.ok) {
-        return entries;
-      }
-      for (const entry of entries.value) {
+    if (info.isDirectory()) {
+      const entries = yield* attempt(() => inventoryDirectory(root, relative, deadline));
+      for (const entry of entries) {
         pending.push(entry);
       }
-    } else if (info.value.isFile()) {
-      bytes += info.value.size;
+    } else if (info.isFile()) {
+      bytes += info.size;
       files.push(relative);
-      if (info.value.size > limits.fileBytesMax || bytes > bytesMax) {
-        return err({
-          code: 'size',
-          ...described('publish.studio.error.sourceLimit'),
-        });
+      if (info.size > limits.fileBytesMax || bytes > bytesMax) {
+        return yield* studioRefused({ code: 'size', ...described('publish.studio.error.sourceLimit') });
       }
     } else {
-      return err({ code: 'file', ...described('publish.studio.error.regularFile', { path: relative }) });
+      return yield* studioRefused({ code: 'file', ...described('publish.studio.error.regularFile', { path: relative }) });
     }
   }
-  return ok({ files, bytes });
+  return { files, bytes };
+});
+
+/** The Promise edge of `inventoryFiles`, for callers not yet converted. */
+export function publishInventory(root: string, starts: readonly string[], bytesMax: number): Promise<Result<PublishInventory>> {
+  return toResult(inventoryFiles(root, starts, bytesMax));
 }
 
 async function inventoryDirectory(root: string, relative: string, deadline: number): Promise<readonly string[]> {
@@ -87,17 +88,16 @@ function excluded(file: string): boolean {
   );
 }
 
-export async function publishDisk(root: string, requiredBytes: number): Promise<Result<void>> {
+export const requireDisk = Effect.fnUntraced(function* (root: string, requiredBytes: number): Effect.fn.Return<void, StudioFailure> {
   assert(Number.isSafeInteger(requiredBytes), 'Disk requirement is an integer');
   assert(requiredBytes >= 0, 'Disk requirement is nonnegative');
-  const space = await statfs(root).then(ok, publishFailure);
-  if (!space.ok) {
-    return space;
+  const space = yield* attempt(() => statfs(root));
+  if (space.bavail * space.bsize < requiredBytes + limits.diskReserveBytes) {
+    return yield* studioRefused({ code: 'disk', ...described('publish.studio.error.diskLowPublishing') });
   }
-  return space.value.bavail * space.value.bsize >= requiredBytes + limits.diskReserveBytes
-    ? ok(undefined)
-    : err({
-        code: 'disk',
-        ...described('publish.studio.error.diskLowPublishing'),
-      });
+});
+
+/** The Promise edge of `requireDisk`, for callers not yet converted. */
+export function publishDisk(root: string, requiredBytes: number): Promise<Result<void>> {
+  return toResult(requireDisk(root, requiredBytes));
 }

@@ -218,8 +218,9 @@ test('a cancelled installation is still stopped at its timeout, and its folder d
   const { account, installer, steps, events } = fixture(context, endless);
   await once(installer.stdout, 'data');
   assert.equal(account.request(root, { ...request, action: 'cancel' }).kind, 'cancelled');
-  vi.advanceTimersByTime(ACCOUNT_INSTALL_TIMEOUT_MS);
-  await once(installer, 'close');
+  const closed = once(installer, 'close');
+  await vi.advanceTimersByTimeAsync(ACCOUNT_INSTALL_TIMEOUT_MS);
+  await closed;
   assert.deepEqual(steps, ['installing']);
   assert.deepEqual(events, ['discard']);
   assert.equal(account.request(root, { ...request, action: 'status' }).kind, 'cancelled');
@@ -229,8 +230,9 @@ test('installation timeout stops the process without starting login', async (con
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const { account, installer, steps, events } = fixture(context, endless);
   await once(installer.stdout, 'data');
-  vi.advanceTimersByTime(ACCOUNT_INSTALL_TIMEOUT_MS);
-  await once(installer, 'close');
+  const closed = once(installer, 'close');
+  await vi.advanceTimersByTimeAsync(ACCOUNT_INSTALL_TIMEOUT_MS);
+  await closed;
   assert.deepEqual(steps, ['installing']);
   assert.deepEqual(events, ['discard']);
   assert.deepEqual(account.request(root, { ...request, action: 'status' }), {

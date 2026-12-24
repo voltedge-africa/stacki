@@ -1,4 +1,6 @@
 // i18n-ignore-file: server-side diagnostics the Studio server returns as received text; the server has no language provider and the browser shows them as the failure detail (docs/i18n-playbook.md section 3, text from a server).
+import { Effect } from 'effect';
+import { answer, step, type PublishStepRejected } from './publishFailure';
 import { boundedText } from '../updates/catalog';
 import { record, string } from '../../shared/validation';
 import type { PublishConnection } from '../../shared/publishConnection';
@@ -8,13 +10,16 @@ export interface PublishedStatusTree {
   readonly files: ReadonlyMap<string, { readonly sha: string; readonly mode: string }>;
 }
 
-export async function readPublishedStatusTree(connection: PublishConnection, transport: typeof fetch = fetch): Promise<PublishedStatusTree> {
+export const publishedStatusTree = Effect.fnUntraced(function* (
+  connection: PublishConnection,
+  transport: typeof fetch = fetch,
+): Effect.fn.Return<PublishedStatusTree, PublishStepRejected> {
   const base = `https://api.github.com/repos/${connection.repository}`;
-  const head = record(await githubJSON(`${base}/git/ref/heads/${encodeURIComponent(connection.branch)}`, connection, transport));
-  const sha = statusRevision(record(head['object'])['sha']);
-  const tree = await githubJSON(`${base}/git/trees/${sha}?recursive=1`, connection, transport);
-  return { sha, files: parsePublishedStatusFiles(tree) };
-}
+  const reference = yield* githubJSON(`${base}/git/ref/heads/${encodeURIComponent(connection.branch)}`, connection, transport);
+  const sha = yield* step(() => statusRevision(record(record(reference)['object'])['sha']));
+  const tree = yield* githubJSON(`${base}/git/trees/${sha}?recursive=1`, connection, transport);
+  return { sha, files: yield* step(() => parsePublishedStatusFiles(tree)) };
+});
 
 export function parsePublishedStatusFiles(input: unknown): PublishedStatusTree['files'] {
   const value = record(input);
@@ -48,17 +53,26 @@ export function parsePublishedStatusFiles(input: unknown): PublishedStatusTree['
   return files;
 }
 
-export async function readDeployedStatusRevision(endpoint: string, transport: typeof fetch = fetch): Promise<string> {
-  const url = new URL(endpoint);
-  if (url.protocol !== 'https:' || url.username || url.password) {
-    throw new Error('Invalid deployment status endpoint.');
-  }
-  const response = await transport(url, {
-    cache: 'no-store',
-    redirect: 'error',
-    signal: AbortSignal.timeout(10_000),
+export const deployedStatusRevision = Effect.fnUntraced(function* (
+  endpoint: string,
+  transport: typeof fetch = fetch,
+): Effect.fn.Return<string, PublishStepRejected> {
+  const url = yield* step(() => {
+    const parsed = new URL(endpoint);
+    if (parsed.protocol !== 'https:' || parsed.username || parsed.password) {
+      throw new Error('Invalid deployment status endpoint.');
+    }
+    return parsed;
   });
-  return statusRevision(record(await statusJSON(response, 1000))['sha']);
+  const response = yield* step((interrupted) =>
+    transport(url, { cache: 'no-store', redirect: 'error', signal: AbortSignal.any([interrupted, AbortSignal.timeout(10_000)]) }),
+  );
+  return yield* step(async () => statusRevision(record(await statusJSON(response, 1000))['sha']));
+});
+
+/** The Promise edge of `deployedStatusRevision`, which the contract test calls. */
+export function readDeployedStatusRevision(endpoint: string, transport: typeof fetch = fetch): Promise<string> {
+  return answer(deployedStatusRevision(endpoint, transport));
 }
 
 export function statusRevision(input: unknown): string {
@@ -68,14 +82,16 @@ export function statusRevision(input: unknown): string {
   return input;
 }
 
-async function githubJSON(url: string, connection: PublishConnection, transport: typeof fetch) {
-  const response = await transport(url, {
-    headers: { Authorization: `Bearer ${connection.token}`, Accept: 'application/vnd.github+json' },
-    cache: 'no-store',
-    redirect: 'error',
-    signal: AbortSignal.timeout(10_000),
+function githubJSON(url: string, connection: PublishConnection, transport: typeof fetch): Effect.Effect<unknown, PublishStepRejected> {
+  return step(async (interrupted) => {
+    const response = await transport(url, {
+      headers: { Authorization: `Bearer ${connection.token}`, Accept: 'application/vnd.github+json' },
+      cache: 'no-store',
+      redirect: 'error',
+      signal: AbortSignal.any([interrupted, AbortSignal.timeout(10_000)]),
+    });
+    return statusJSON(response, 32 * 1024 ** 2);
   });
-  return statusJSON(response, 32 * 1024 ** 2);
 }
 
 async function statusJSON(response: Response, bytesMax: number): Promise<unknown> {

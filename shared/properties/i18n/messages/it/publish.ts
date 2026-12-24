@@ -243,7 +243,7 @@ export const messages = {
   'publish.destination.worker.new': 'Nuovo. Viene creato alla prima pubblicazione qui',
   'publish.destination.worker.replaces': 'La pubblicazione qui sostituisce ciò che questo Worker serve: scegline uno usato solo per questa destinazione.',
   'publish.destination.workerName': 'Worker', // same
-  'publish.error.unexpected': 'La pubblicazione si è interrotta in modo imprevisto: {detail}', // review
+  'publish.error.unexpected': 'La pubblicazione si è interrotta in modo imprevisto.', // review
   'publish.git.error.badFilename': 'Il nome file di Git non è UTF-8 valido.',
   'publish.git.error.badTreeEntry': 'Voce dell’albero Git non supportata o malformata.',
   'publish.git.error.chunkLimit': 'L’elenco di Git ha superato il limite di blocchi.',

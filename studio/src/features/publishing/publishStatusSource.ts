@@ -8,7 +8,8 @@ import { publishInventory } from './publishInventory';
 import { sourceRoots } from './publishSource';
 import { readAssetState } from '../assets/assetState';
 import { STUDIO_PUBLISH_LIMITS as limits } from './publishLimits';
-import { published } from './publishFailure';
+import { Effect } from 'effect';
+import { answer, published, refusedStep, step, type PublishStepRejected } from './publishFailure';
 
 interface FileDigest {
   readonly stamp: string;
@@ -22,25 +23,31 @@ export class PublishStatusSource {
   private cache = new Map<string, FileDigest>();
   constructor(private readonly root: string) {}
 
-  async differs(remote: PublishedStatusTree['files']): Promise<boolean> {
-    const inventory = published(await publishInventory(this.root, await sourceRoots(this.root), limits.sourceBytesMax));
-    const next = new Map<string, FileDigest>();
-    const deadline = Date.now() + 30_000;
-    let changed = false;
-    for (const file of inventory.files) {
-      if (Date.now() > deadline) {
-        throw new Error('Publishing status inspection timed out.');
+  differs(remote: PublishedStatusTree['files']): Promise<boolean> {
+    return answer(this.compare(remote));
+  }
+
+  private compare(remote: PublishedStatusTree['files']): Effect.Effect<boolean, PublishStepRejected> {
+    return Effect.gen({ self: this }, function* () {
+      const inventory = yield* step(async () => published(await publishInventory(this.root, await sourceRoots(this.root), limits.sourceBytesMax)));
+      const next = new Map<string, FileDigest>();
+      const deadline = Date.now() + 30_000;
+      let changed = false;
+      for (const file of inventory.files) {
+        if (Date.now() > deadline) {
+          return yield* refusedStep('Publishing status inspection timed out.');
+        }
+        const digest = yield* step(() => fileDigest(path.join(this.root, file), this.cache.get(file)));
+        next.set(file, digest);
+        const previous = remote.get(file);
+        if (digest.sha !== previous?.sha || digest.mode !== previous.mode) {
+          changed = true;
+        }
       }
-      const digest = await fileDigest(path.join(this.root, file), this.cache.get(file));
-      next.set(file, digest);
-      const previous = remote.get(file);
-      if (digest.sha !== previous?.sha || digest.mode !== previous.mode) {
-        changed = true;
-      }
-    }
-    this.cache = next;
-    const assets = await readAssetState(this.root);
-    return changed || assets.deleted.some((file) => !next.has(file) && remote.has(file));
+      this.cache = next;
+      const assets = yield* step(() => readAssetState(this.root));
+      return changed || assets.deleted.some((file) => !next.has(file) && remote.has(file));
+    });
   }
 }
 

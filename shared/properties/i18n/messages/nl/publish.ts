@@ -238,7 +238,7 @@ export const messages = {
   'publish.destination.worker.new': 'Nieuw. Wordt aangemaakt bij je eerste publicatie hierheen',
   'publish.destination.worker.replaces': 'Hierheen publiceren vervangt wat deze Worker aanbiedt, dus kies er een die alleen voor deze bestemming is.',
   'publish.destination.workerName': 'Worker', // same
-  'publish.error.unexpected': 'Publiceren is onverwacht gestopt: {detail}', // review
+  'publish.error.unexpected': 'Publiceren is onverwacht gestopt.', // review
   'publish.git.error.badFilename': 'Git-bestandsnaam is geen geldige UTF-8.',
   'publish.git.error.badTreeEntry': 'Niet-ondersteund of onjuist opgebouwd Git-treeitem.',
   'publish.git.error.chunkLimit': 'De Git-lijst overschreed zijn chunklimiet.',

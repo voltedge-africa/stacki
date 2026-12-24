@@ -8,11 +8,13 @@
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { EventEmitter } from 'node:events';
 import { Effect, Fiber } from 'effect';
-import { test, type TestContext } from 'vite-plus/test';
+import { test, vi, type TestContext } from 'vite-plus/test';
 import { spawnSupervisedPipeProcess } from '#dist/electron/handlers/ai/agentSetup.js';
 import {
   captureProcess,
+  goneWithin,
   killAllProcessesNow,
   processesRunning,
   runProcess,
@@ -175,6 +177,18 @@ const wait = setInterval(() => { if (fs.existsSync(process.argv[1])) { clearInte
   await waitFor({ what: 'the grandchild to end', read: () => alive(grandchild), until: (running) => !running });
 });
 
+// Gone from the process table once the runner's own process has collected it, and so has heard of its exit.
+async function collected(processId: number): Promise<void> {
+  const listed = (): boolean => {
+    try {
+      return process.kill(processId, 0);
+    } catch {
+      return false;
+    }
+  };
+  await waitFor({ what: 'the program to end', read: listed, until: (running) => !running });
+}
+
 const IDLE = `setInterval(() => {}, 1000);`;
 
 /** Starts an idle grandchild, records both ids, and ends with `exitCode`. */
@@ -217,6 +231,21 @@ test('kept leftovers that let go of the pipes are left running after the program
   assert.equal(alive(grandchild), true);
 });
 
+test('a run that gave a wait for held output leaves the holder running and does not wait for its time limit', async (context) => {
+  const idsFile = path.join(folderFor(context), 'ids.json');
+  const result = await runProcessResult({ ...node(leaving('inherit', 3), [idsFile]), leftovers: 'keep', heldOutputMs: 200 });
+  assert.ok(!result.ok && result.error._tag === 'ProcessExitError');
+  assert.equal(result.error.exitCode, 3);
+  const [, grandchild] = await startedTree(idsFile);
+  assert.ok(grandchild !== undefined);
+  context.onTestFinished(() => {
+    if (alive(grandchild)) {
+      process.kill(grandchild, 'SIGKILL');
+    }
+  });
+  assert.equal(alive(grandchild), true);
+});
+
 // Windows cannot reach a grandchild once its parent has ended, so only the other platforms assert it is gone.
 test(
   'a kept leftover that holds the pipes to the time limit is stopped, and the error says how the program ended',
@@ -246,4 +275,92 @@ test('captured output is limited in bytes, and a character split between reads c
   const over = await runToResult(captureProcess(spec, 299_999));
   assert.ok(!over.ok);
   assert.equal(over.error.code, 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER');
+});
+
+// The wait for held output runs past the time limit; the program itself ended well within it.
+test('a program that exited cleanly is not timed out or cancelled by the cleanup after it', { skip: process.platform === 'win32' }, async (context) => {
+  for (const end of ['limit', 'close'] as const) {
+    const idsFile = path.join(folderFor(context), 'ids.json');
+    const running = runProcessResult({ ...node(leaving('inherit', 0), [idsFile], end === 'limit' ? 2_000 : 60_000), leftovers: 'keep', heldOutputMs: 3_000 });
+    const [processId, grandchild] = await startedTree(idsFile);
+    assert.ok(processId !== undefined);
+    assert.ok(grandchild !== undefined);
+    context.onTestFinished(() => {
+      if (alive(grandchild)) {
+        process.kill(grandchild, 'SIGKILL');
+      }
+    });
+    if (end === 'close') {
+      await collected(processId);
+      await stopAllProcesses({ waitMs: 10_000 });
+    }
+    assert.equal((await running).ok, true, end);
+  }
+});
+
+// What the provider queries rely on: as with `execFile`, the exit code is the answer once the limit has passed.
+test('a captured program that exited cleanly has succeeded, though its output was held to the time limit', async (context) => {
+  const idsFile = path.join(folderFor(context), 'ids.json');
+  const spec = { ...node(leaving('inherit', 0), [idsFile], 2_000), leftovers: 'keep' } as const;
+  const captured = await runToResult(captureProcess(spec, 1_000));
+  assert.ok(captured.ok);
+  const [, grandchild] = await startedTree(idsFile);
+  assert.ok(grandchild !== undefined);
+  context.onTestFinished(() => {
+    if (alive(grandchild)) {
+      process.kill(grandchild, 'SIGKILL');
+    }
+  });
+});
+
+// What holds the output may be out of a stop's reach, so a caller is told the program itself had already ended.
+test('a cancel after the program ended says how it ended, and one before does not', async (context) => {
+  for (const after of [true, false]) {
+    const idsFile = path.join(folderFor(context), 'ids.json');
+    const cancel = new AbortController();
+    const script = after ? leaving('inherit', 3) : STUBBORN_TREE;
+    const running = runProcessResult({ ...node(script, [idsFile]), leftovers: 'keep', graceMs: 0 }, { signal: cancel.signal });
+    const [processId] = await startedTree(idsFile);
+    assert.ok(processId !== undefined);
+    if (after) {
+      await collected(processId);
+    }
+    cancel.abort();
+    const result = await running;
+    assert.ok(!result.ok && result.error._tag === 'ProcessCancelledError');
+    assert.deepEqual(result.error.exited, after ? { exitCode: 3 } : undefined);
+  }
+});
+
+test('a closed project passed over after a clean exit leaves the caller’s own cancel heard', { skip: process.platform === 'win32' }, async (context) => {
+  const idsFile = path.join(folderFor(context), 'ids.json');
+  const cancel = new AbortController();
+  // Neither the limit nor the wait for held output ends this run before the test does.
+  const running = runProcessResult({ ...node(leaving('inherit', 0), [idsFile]), leftovers: 'keep', heldOutputMs: 60_000 }, { signal: cancel.signal });
+  const [processId, grandchild] = await startedTree(idsFile);
+  assert.ok(processId !== undefined);
+  assert.ok(grandchild !== undefined);
+  await collected(processId);
+  const stopping = stopAllProcesses({ waitMs: 60_000 });
+  cancel.abort();
+  const result = await running;
+  await stopping;
+  assert.equal(result.ok ? 'ok' : result.error._tag, 'ProcessCancelledError');
+  assert.equal(alive(grandchild), false);
+});
+
+test('the taskkill and the program it stops share one wait', async (context) => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  context.onTestFinished(() => void vi.useRealTimers());
+  const killer = new EventEmitter();
+  let outcome: string | undefined;
+  const waited = runToResult(goneWithin(killer, Effect.never, 1_000)).then((result) => {
+    outcome = result.ok ? result.value : 'failed';
+  });
+  await vi.advanceTimersByTimeAsync(900);
+  killer.emit('exit', 0);
+  assert.equal(outcome, undefined);
+  await vi.advanceTimersByTimeAsync(100);
+  assert.equal(outcome, 'running', 'the wait did not start over when taskkill answered');
+  await waited;
 });

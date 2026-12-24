@@ -225,7 +225,7 @@ export const messages = {
   'publish.destination.worker.new': 'नया। यहाँ पहली बार प्रकाशित करने पर बनेगा',
   'publish.destination.worker.replaces': 'यहाँ प्रकाशित करने से यह Worker जो दिखाता है वह बदल जाता है, इसलिए ऐसा चुनें जो केवल इस डेस्टिनेशन के लिए हो।',
   'publish.destination.workerName': 'Worker', // same
-  'publish.error.unexpected': 'प्रकाशन अचानक रुक गया: {detail}', // review
+  'publish.error.unexpected': 'प्रकाशन अचानक रुक गया।', // review
   'publish.git.error.badFilename': 'Git फ़ाइल का नाम मान्य UTF-8 नहीं है।',
   'publish.git.error.badTreeEntry': 'Git ट्री प्रविष्टि असमर्थित या त्रुटिपूर्ण है।',
   'publish.git.error.chunkLimit': 'Git सूची अपनी चंक सीमा से आगे निकल गई।',

@@ -106,6 +106,7 @@ import { stopAllPreviews } from './preview/previewServers';
 import { ownedProcessesRunning, stopAllOwnedProcesses } from './preview/ownedProcesses';
 import { killAllProcessesNow, processesRunning, stopAllProcesses } from './lib/processRunner';
 import { cancelAllEmDashInstalls } from './handlers/emdashInstall';
+import { cancelPendingSignIns } from './project/publishAccount';
 import type { MainHost } from './handlers/mainHost';
 import { DevServers, registerDevServerHandlers, startProjectPreview } from './handlers/devServers';
 import { Thumbnails, registerThumbnailHandlers } from './handlers/thumbnails';
@@ -958,6 +959,7 @@ ipcMain.handle('project:close', async (_event, next) => {
   aiServices.stopAll();
   // Every install, command and agent setup still running ends with the project (processRunner.ts).
   cancelAllEmDashInstalls();
+  cancelPendingSignIns();
   void stopAllProcesses();
   stopWatchingProject();
   // Nothing is open, so nothing is in reach: the asset protocol and the

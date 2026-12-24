@@ -1,4 +1,5 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
+import { Effect, Fiber } from 'effect';
 import { assert } from '../../shared/core/assert';
 import {
   ACCOUNT_CODE_WAIT_MS,
@@ -80,11 +81,8 @@ interface Session {
   // Whether the installer printed a network failure. Installer output is never kept (it can hold registry
   // credentials); only this one fact is, so an offline failure can say so.
   offline: boolean;
-  timer: ReturnType<typeof setTimeout> | undefined;
-  // Netlify's wait between approval checks, or the limit on the check running now.
-  checkTimer: ReturnType<typeof setTimeout> | undefined;
-  // GitHub only: the limit on how long gh may stay silent before it prints its one-time code.
-  codeTimer: ReturnType<typeof setTimeout> | undefined;
+  // What waits for this session's processes. Its time limits and pauses end with it.
+  flow: Fiber.Fiber<void> | undefined;
   // Approval checks that failed in a row.
   checkFailures: number;
 }
@@ -96,6 +94,19 @@ export interface NetlifySignInTiming {
   readonly failuresMax: number;
 }
 type Launch = (root: string, provider: AccountProvider, step: LaunchStep) => ChildProcessWithoutNullStreams;
+
+// Every account with a sign-in still waiting, so closing a project can end them.
+const signingIn = new Set<PublishingAccount>();
+
+/**
+ * Ends every sign-in under way, as Cancel does: for a closed project, whose window reloads and forgets the sign-in it
+ * could cancel. Only sign-ins end here; a deploy runs on.
+ */
+export function cancelPendingSignIns(): void {
+  for (const account of [...signingIn]) {
+    account.cancel();
+  }
+}
 
 // One login can own the CLI credential store at a time. Raw output never leaves this service.
 export class PublishingAccount {
@@ -137,6 +148,13 @@ export class PublishingAccount {
       return { kind: 'failed', ...install.error };
     }
     return this.start(root, request.id, provider, { kind: 'installing', install: install.value });
+  }
+
+  /** Ends the sign-in under way, if there is one. */
+  cancel(): void {
+    if (this.session !== undefined) {
+      this.finish(this.session, { kind: 'cancelled' });
+    }
   }
 
   // A pending sign-in owns the CLI credentials, and a cancelled installation still
@@ -181,20 +199,55 @@ export class PublishingAccount {
       output: '',
       outputChars: 0,
       offline: false,
-      timer: undefined,
-      checkTimer: undefined,
-      codeTimer: undefined,
+      flow: undefined,
       checkFailures: 0,
     };
     this.session = session;
-    session.timer = setTimeout(() => this.expire(session), stepTimeoutMs(step));
-    session.timer.unref();
-    if (provider === 'github' && step.kind === 'starting') {
-      session.codeTimer = setTimeout(() => this.codeMissing(session), ACCOUNT_CODE_WAIT_MS);
-      session.codeTimer.unref();
-    }
+    signingIn.add(this);
     this.watch(session);
+    // It runs to its first wait at once, so the process's end cannot be missed.
+    session.flow = Effect.runFork(crashing(this.follow(session, child)));
     return session.state;
+  }
+
+  // One session's time limits and what each process's end leads to. A login after an install or a version check is a
+  // session of its own, with a flow of its own.
+  private follow(session: Session, first: ChildProcessWithoutNullStreams): Effect.Effect<void> {
+    return Effect.gen({ self: this }, function* () {
+      yield* afterwards(stepTimeoutMs(session.step), () => this.expire(session));
+      // GitHub only: how long gh may stay silent before it prints its one-time code.
+      if (session.provider === 'github' && session.step.kind === 'starting') {
+        yield* afterwards(ACCOUNT_CODE_WAIT_MS, () => this.codeMissing(session));
+      }
+      const code = yield* closed(first);
+      if (this.session !== session) {
+        return;
+      }
+      if (session.step.kind === 'installing') {
+        this.installed(session, session.step.install, code);
+        return;
+      }
+      if (session.step.kind === 'version') {
+        this.versionRead(session, code);
+        return;
+      }
+      if (!accountSignInPending(session.state)) {
+        return;
+      }
+      if (session.provider === 'netlify') {
+        yield* this.awaitNetlifyApproval(session, code);
+        return;
+      }
+      this.finish(
+        session,
+        code === 0
+          ? { kind: 'complete' }
+          : {
+              kind: 'failed',
+              ...described('publish.account.error.signInIncomplete', { provider: providerLabel(session.provider) }),
+            },
+      );
+    });
   }
 
   // Starts one process, stopped with this one; undefined when it cannot even be resolved.
@@ -262,12 +315,6 @@ export class PublishingAccount {
         ...launchFailure(session.provider, session.step),
       }),
     );
-    child.on('close', (code) => {
-      // A Netlify session runs several processes in turn; only the current one may decide anything.
-      if (session.process === child) {
-        this.closed(session, code ?? undefined);
-      }
-    });
     // Piped input keeps gh in its device-code flow without an interactive shell or prompts.
     // `vercel login` reads its input until it exits, so its pipe stays open while it waits.
     child.stdin.on('error', () => {});
@@ -276,51 +323,15 @@ export class PublishingAccount {
     }
   }
 
-  private closed(session: Session, code: number | undefined): void {
-    if (this.session !== session) {
-      return;
-    }
-    if (session.step.kind === 'installing') {
-      this.installed(session, session.step.install, code);
-      return;
-    }
-    if (session.step.kind === 'version') {
-      this.versionRead(session, code);
-      return;
-    }
-    if (!accountSignInPending(session.state)) {
-      return;
-    }
-    if (session.provider === 'netlify') {
-      if (session.step.kind === 'checking') {
-        this.netlifyChecked(session, session.step.ticket, code);
-      } else {
-        this.netlifyRequested(session, code);
-      }
-      return;
-    }
-    this.finish(
-      session,
-      code === 0
-        ? { kind: 'complete' }
-        : {
-            kind: 'failed',
-            ...described('publish.account.error.signInIncomplete', { provider: providerLabel(session.provider) }),
-          },
-    );
-  }
-
   // `gh --version` exited. A gh older than multi-account support is not asked to sign in at all; any other answer,
   // including one that cannot be read, goes on to the sign-in, because an unknown version is not proof of an old one.
   private versionRead(expected: Session, code: number | undefined): void {
     assert(expected.step.kind === 'version', 'Only a version step reads a version');
-    clearTimeout(expected.timer);
-    // A cancelled or failed session was already finished and has released its timers.
+    // A cancelled or failed session was already finished.
     const session = this.current(expected);
     if (session === undefined) {
       return;
     }
-    session.timer = undefined;
     const version = code === 0 ? parseGitHubCLIVersion(session.output) : undefined;
     if (version !== undefined && githubCLITooOld(version)) {
       this.finish(session, { kind: 'failed', ...described('publish.account.error.githubOutdated') });
@@ -340,58 +351,70 @@ export class PublishingAccount {
     return session === expected && accountSignInPending(session.state) ? session : undefined;
   }
 
-  // `netlify login --request` printed its ticket and exited: show its page, then ask until it is approved.
-  private netlifyRequested(expected: Session, code: number | undefined): void {
+  // `netlify login --request` printed its ticket and exited: show its page, then ask until it is approved. One check at
+  // a time, started only after the last one ended; the session's own time limit bounds how many.
+  private awaitNetlifyApproval(expected: Session, requested: number | undefined): Effect.Effect<void> {
+    return Effect.gen({ self: this }, function* () {
+      const ticket = this.netlifyRequested(expected, requested);
+      if (ticket === undefined) {
+        return;
+      }
+      for (let session = this.current(expected); session !== undefined; session = this.current(expected)) {
+        session.output = '';
+        session.outputChars = 0;
+        yield* pause(this.netlifyTiming.intervalMs);
+        const child = this.startNetlifyCheck(expected, ticket);
+        if (child === undefined) {
+          return;
+        }
+        const limit = yield* afterwards(this.netlifyTiming.checkTimeoutMs, () => stopAccountSignIn(child, expected.provider));
+        const code = yield* closed(child);
+        yield* Fiber.interrupt(limit);
+        this.netlifyChecked(expected, code);
+      }
+    });
+  }
+
+  // The ticket to check, once its page is showing; undefined when the request failed.
+  private netlifyRequested(expected: Session, code: number | undefined): string | undefined {
     const session = this.current(expected);
     if (session === undefined) {
-      return;
+      return undefined;
     }
     const request = code === 0 ? netlifySignInTicket(session.output) : undefined;
     if (request === undefined) {
       this.finish(session, { kind: 'failed', ...netlifySignInProblem(session.offline ? 'offline' : 'incomplete') });
-      return;
+      return undefined;
     }
     session.state = { kind: 'browser', url: request.url };
-    this.scheduleNetlifyCheck(session, request.ticket);
+    return request.ticket;
   }
 
-  // One check at a time, started only after the last one ended; the session's own timeout bounds how many.
-  private scheduleNetlifyCheck(expected: Session, ticket: string): void {
+  // The next approval check, now the session's process; undefined when the session is over or it cannot start.
+  private startNetlifyCheck(expected: Session, ticket: string): ChildProcessWithoutNullStreams | undefined {
     const session = this.current(expected);
     if (session === undefined) {
-      return;
-    }
-    session.output = '';
-    session.outputChars = 0;
-    session.checkTimer = setTimeout(() => this.checkNetlify(session, ticket), this.netlifyTiming.intervalMs);
-    session.checkTimer.unref();
-  }
-
-  private checkNetlify(expected: Session, ticket: string): void {
-    const session = this.current(expected);
-    if (session === undefined) {
-      return;
+      return undefined;
     }
     const step: LaunchStep = { kind: 'checking', ticket };
     const child = this.spawnStep(session.root, session.provider, step);
     if (child === undefined) {
       this.finish(session, { kind: 'failed', ...launchFailure(session.provider, step) });
-      return;
+      return undefined;
     }
     session.process = child;
     session.step = step;
     session.offline = false;
-    session.checkTimer = setTimeout(() => stopAccountSignIn(child, session.provider), this.netlifyTiming.checkTimeoutMs);
-    session.checkTimer.unref();
     this.watch(session);
+    return child;
   }
 
-  private netlifyChecked(expected: Session, ticket: string, code: number | undefined): void {
+  // Ends the session on an answer, or on too many checks that failed; otherwise the next check follows.
+  private netlifyChecked(expected: Session, code: number | undefined): void {
     const session = this.current(expected);
     if (session === undefined) {
       return;
     }
-    clearTimeout(session.checkTimer);
     const status = code === 0 ? netlifySignInCheck(session.output) : undefined;
     switch (status) {
       case 'authorized':
@@ -402,14 +425,11 @@ export class PublishingAccount {
         return;
       case 'pending':
         session.checkFailures = 0;
-        this.scheduleNetlifyCheck(session, ticket);
         return;
       case undefined:
         // A passing outage must not end a sign-in the person is in the middle of approving.
         session.checkFailures += 1;
-        if (session.checkFailures < this.netlifyTiming.failuresMax) {
-          this.scheduleNetlifyCheck(session, ticket);
-        } else {
+        if (session.checkFailures >= this.netlifyTiming.failuresMax) {
           this.finish(session, { kind: 'failed', ...netlifySignInProblem(session.offline ? 'offline' : 'incomplete') });
         }
         return;
@@ -424,7 +444,6 @@ export class PublishingAccount {
   // any other exit discards what it wrote. Only a still-pending session goes on to sign in or reports a failure.
   private installed(session: Session, install: ToolInstall, code: number | undefined): void {
     assert(session.step.kind === 'installing', 'Only an installation session finishes an install');
-    clearTimeout(session.timer);
     let outcome: Result<void, ToolInstallFailure | 'failed' | 'offline'>;
     if (code === 0) {
       outcome = install.finish();
@@ -506,8 +525,6 @@ export class PublishingAccount {
     const code = /one-time code: ([A-Z0-9]{4}-[A-Z0-9]{4})/.exec(session.output)?.[1];
     if (code) {
       session.state = { kind: 'waiting', code };
-      clearTimeout(session.codeTimer);
-      session.codeTimer = undefined;
     }
   }
 
@@ -523,6 +540,7 @@ export class PublishingAccount {
     assert(this.session === session, 'Only the current sign-in session can finish');
     session.state = state;
     session.output = '';
+    signingIn.delete(this);
     if (session.step.kind === 'installing') {
       if (state.kind === 'cancelled') {
         // Stopping a package manager mid-install can leave node_modules half written, so
@@ -530,16 +548,46 @@ export class PublishingAccount {
         return;
       }
     }
-    clearTimeout(session.timer);
-    session.timer = undefined;
-    clearTimeout(session.checkTimer);
-    session.checkTimer = undefined;
-    clearTimeout(session.codeTimer);
-    session.codeTimer = undefined;
     if (running(session.process)) {
       stopAccountSignIn(session.process, session.provider);
     }
+    // A stopped installation still has to discard what it wrote once its process has closed, so its flow goes on.
+    if (session.step.kind !== 'installing') {
+      session.flow?.interruptUnsafe();
+    }
   }
+}
+
+// A pause whose timer never keeps the process running by itself, as `Effect.sleep`'s would.
+function pause(delayMs: number): Effect.Effect<void> {
+  return Effect.callback<void>((resume) => {
+    const timer = setTimeout(() => resume(Effect.void), delayMs);
+    timer.unref();
+    return Effect.sync(() => clearTimeout(timer));
+  });
+}
+
+// Runs `action` after the delay, unless the flow that asked for it has ended first.
+function afterwards(delayMs: number, action: () => void): Effect.Effect<Fiber.Fiber<void>> {
+  return pause(delayMs).pipe(Effect.andThen(Effect.sync(action)), crashing, Effect.forkChild({ startImmediately: true }));
+}
+
+// Nobody awaits a sign-in's fibers, so a defect (§9) is thrown where it crashes, as it would from a listener.
+function crashing(work: Effect.Effect<void>): Effect.Effect<void> {
+  return Effect.catchDefect(work, (defect) =>
+    Effect.sync(() => {
+      queueMicrotask(() => {
+        throw defect;
+      });
+    }),
+  );
+}
+
+// The process's exit code once its output has closed. The listener is in place as soon as the flow waits.
+function closed(child: ChildProcessWithoutNullStreams): Effect.Effect<number | undefined> {
+  return Effect.callback<number | undefined>((resume) => {
+    child.once('close', (code) => resume(Effect.succeed(code ?? undefined)));
+  });
 }
 
 function stepTimeoutMs(step: LaunchStep): number {

@@ -8,6 +8,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 import { Effect } from 'effect';
+import command from '#dist/electron/project/publishDiscoveryCommand.js';
 import {
   parseNetlifyProject,
   parsePagesProductionBranch,
@@ -65,13 +66,19 @@ const SITE: Reply = {
   build_settings: { provider: 'github', repo_path: 'Owner/Site', repo_url: 'https://github.com/Owner/Site', repo_branch: 'main', public_repo: false },
 };
 
+// A page that rejects is the host's expected failure, the type the real reads fail with, so a reader that swallowed
+// failures would be caught.
+function answer(read: () => Promise<unknown>) {
+  return Effect.tryPromise({ try: read, catch: (cause: unknown) => new command.ProviderReplyFailure({ cause }) });
+}
+
 // The readers follow pages as effects; a test answers each page with a plain asynchronous function.
 function pagesDomains(read: (page: number) => Promise<unknown>): Promise<HostDomains> {
-  return Effect.runPromise(readPagesDomains((page) => Effect.promise(() => read(page))));
+  return Effect.runPromise(readPagesDomains((page) => answer(() => read(page))));
 }
 
 function vercelDomains(hosting: Parameters<typeof readVercelDomains>[0], read: (until: number | undefined) => Promise<unknown>): Promise<HostDomains> {
-  return Effect.runPromise(readVercelDomains(hosting, (until) => Effect.promise(() => read(until))));
+  return Effect.runPromise(readVercelDomains(hosting, (until) => answer(() => read(until))));
 }
 
 test('a documented Netlify site is read whole', () => {

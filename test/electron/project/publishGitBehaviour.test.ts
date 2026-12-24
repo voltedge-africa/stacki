@@ -50,6 +50,26 @@ test('a command that ended cleanly succeeds although a helper held its output pa
   assert.deepEqual(result, { ok: true, value: 'done\n' });
 });
 
+test('a command that reads its input finds it at its end', posix, async (context) => {
+  const root = await repository(context, { read: 'cat && echo done' });
+  const result = await runPublishGit(root, ['read'], { timeout: 60_000 });
+  assert.deepEqual(result, { ok: true, value: 'done\n' });
+});
+
+// A command that waited for the helper would settle only once the helper had ended, and find it gone.
+test('a command does not wait its time limit for a helper that holds its output, and leaves it running', posix, async (context) => {
+  const root = await repository(context, { daemon: 'sleep 30 & echo $!' });
+  const result = await runPublishGit(root, ['daemon'], { timeout: 60_000 });
+  assert.ok(result.ok, 'The command succeeds');
+  const helper = Number(result.value.trim());
+  context.onTestFinished(() => {
+    if (alive(helper)) {
+      process.kill(helper, 'SIGKILL');
+    }
+  });
+  assert.ok(alive(helper), 'The helper is left running');
+});
+
 test('a helper that let go of the output is left running', posix, async (context) => {
   const root = await repository(context, { daemon: 'sleep 30 >/dev/null 2>&1 & echo $!' });
   const result = await runPublishGit(root, ['daemon']);

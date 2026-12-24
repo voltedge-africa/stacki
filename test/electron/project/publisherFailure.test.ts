@@ -47,8 +47,9 @@ for (const [name, detail, failure] of [
     assert.equal(publisher.start(site.root, 'github', 'Update').kind, 'running');
     assert.deepEqual(await finished(publisher, site.root), {
       kind: 'failed',
-      message: `Publishing stopped unexpectedly: ${detail}`,
-      messageRef: { key: 'publish.error.unexpected', params: { detail } },
+      // The fault's own text is for the log alone.
+      message: 'Publishing stopped unexpectedly.',
+      messageRef: { key: 'publish.error.unexpected' },
       github: false,
       hosting: false,
     });
@@ -139,4 +140,22 @@ test('a throw during cleanup leaves the decided outcome alone', async (context) 
   assert.equal((await finished(publisher, site.root)).kind, 'done');
   await vi.waitFor(() => assert.ok(logged.some((message) => message.includes('unexpected error'))));
   assert.equal(publisher.state(site.root).kind, 'done');
+});
+
+test('a fault that quotes a deploy link or a token shows neither, on screen or in the log', async (context) => {
+  const secret = 'ghp_0123456789abcdefSECRET';
+  const site = await publishSite(context, { publish: DEFAULT_PUBLISH_CONFIG });
+  const logged: string[] = [];
+  const publisher = new DesktopPublisher(
+    throwingOnce(logged, () => {
+      throw new Error(`Command failed: deploy https://api.host.example/hooks/${secret} --token ${secret}\n${secret}`);
+    }),
+  );
+  publisher.start(site.root, 'github', 'Update');
+  const state = await finished(publisher, site.root);
+  assert.ok(state.kind === 'failed');
+  assert.equal(state.message, 'Publishing stopped unexpectedly.');
+  assert.ok(!JSON.stringify(state).includes(secret));
+  assert.ok(!logged.join('\n').includes(secret));
+  assert.ok(!logged.join('\n').includes('api.host.example'));
 });

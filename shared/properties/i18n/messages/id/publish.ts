@@ -229,7 +229,7 @@ export const messages = {
   'publish.destination.worker.new': 'Baru. Dibuat saat pertama kali memublikasikan ke sini',
   'publish.destination.worker.replaces': 'Memublikasikan ke sini mengganti apa yang disajikan Worker ini, jadi pilih yang hanya dipakai untuk tujuan ini.',
   'publish.destination.workerName': 'Worker', // same
-  'publish.error.unexpected': 'Penerbitan berhenti secara tak terduga: {detail}', // review
+  'publish.error.unexpected': 'Penerbitan berhenti secara tak terduga.', // review
   'publish.git.error.badFilename': 'Nama file Git bukan UTF-8 yang valid.',
   'publish.git.error.badTreeEntry': 'Entri pohon Git tidak didukung atau salah format.',
   'publish.git.error.chunkLimit': 'Daftar Git melebihi batas chunk.',

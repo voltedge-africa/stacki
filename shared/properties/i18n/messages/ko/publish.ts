@@ -226,7 +226,7 @@ export const messages = {
   'publish.destination.worker.new': '새 항목. 여기에 처음 게시할 때 생성됩니다',
   'publish.destination.worker.replaces': '여기에 게시하면 이 Worker가 제공하는 내용이 교체되므로 이 게시 대상 전용 Worker를 선택하세요.',
   'publish.destination.workerName': 'Worker', // same
-  'publish.error.unexpected': '게시가 예기치 않게 중단되었습니다: {detail}', // review
+  'publish.error.unexpected': '게시가 예기치 않게 중단되었습니다.', // review
   'publish.git.error.badFilename': 'Git 파일 이름이 유효한 UTF-8이 아닙니다.',
   'publish.git.error.badTreeEntry': '지원하지 않거나 형식이 잘못된 Git 트리 항목입니다.',
   'publish.git.error.chunkLimit': 'Git 목록이 청크 제한을 초과했습니다.',

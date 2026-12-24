@@ -68,6 +68,9 @@ The default has no AI provider and incurs no AI token charges. A compatible mode
 - JSON5: literal object/list props without `eval`.
 - jsonc-parser and YAML: field editing with preservation of neighboring JSON text and Markdown frontmatter comments.
 - Cloudflare Containers SDK: preview lifecycle and authenticated request forwarding.
+- Effect: the standard for effectful server and client code (typed errors, retries, timeouts, interruption and resource cleanup); see AGENTS.md.
+- TanStack Router: the editor's place (page, panel, selection, breakpoint) lives in the `/studio` URL as validated search parameters, so a reload, Back and Forward and a shared link land where the person was.
+- TanStack Store and TanStack Virtual: the store helper and list windowing shared with Desktop (`src/ui/createStore.ts`, `src/ui/useWindowedList.ts`); both small and dependency-free.
 
 Build/type-check/test tools remain development dependencies. The deployment template installs development tools to build the studio and compile the TypeScript container bootstrap to JavaScript.
 

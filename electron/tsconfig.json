@@ -5,6 +5,12 @@
     "module": "CommonJS",
     // No moduleResolution: for a CommonJS emit each compiler defaults to the one it supports. TypeScript 5 takes
     // node10; Oxlint's type-aware rules run on TypeScript 7, which removed node10 and rejects a config that names it.
+    // node10 reads no `exports` map, and `effect` declares its types only there (AGENTS.md §18). This maps the
+    // types alone: the emitted `require('effect')` resolves at run time through the package's own `exports`.
+    "paths": {
+      "effect": ["../node_modules/effect/dist/index.d.ts"],
+      "effect/*": ["../node_modules/effect/dist/*"]
+    },
     "lib": ["ES2022"],
     "strict": true,
     "noUncheckedIndexedAccess": true,

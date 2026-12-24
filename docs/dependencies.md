@@ -28,6 +28,17 @@ pin with round-trip tests.
 **Why not the platform:** no incremental JS parser exists in the browser. **Cost:** small; already
 a transitive dependency of CodeMirror, declared because we import it directly.
 
+### `effect`
+
+**Does:** runs the main process's child processes (`electron/lib/processRunner.ts`): each run is an
+effect with a timeout, a bounded retry schedule, interruption from an `AbortSignal`, and a finalizer
+that stops the whole process tree (SIGTERM, then SIGKILL) on success, failure, timeout or quit.
+**Why not the platform:** `child_process` gives a process, not its lifetime: tree kill, escalation,
+cancellation and cleanup on every exit path were written separately in each runner, and differed.
+Effect's scopes and interruption make the cleanup structural instead of per-call. **Cost:** a large
+library and a second programming style, so it stays behind the runner's `Result`-returning API; no
+other code takes `Effect` values. Adopted at the owner's request (2026-12-24).
+
 ### `electron-updater`
 
 **Does:** in-app updates from GitHub releases. **Why not the platform:** Electron's `autoUpdater`
@@ -117,6 +128,22 @@ are ever fetched. Pinned to the version Sanity Studio ships with.
 **Does:** read-only Astro highlighting (`src/ui/astroHighlight.ts`) matching Astro's own output.
 **Why not the platform:** TextMate grammars need an engine; the JavaScript engine avoids WASM.
 **Cost:** grammar and theme payloads; imported per language.
+
+### `@tanstack/store`, `@tanstack/react-store`
+
+**Does:** the one store helper (`src/ui/createStore.ts`): an immutable state holder with
+`set`, `update` and `useStoreSelector(store, selector)`, so a component re-renders only when the
+slice it reads changes. **Why not the platform:** React's `useSyncExternalStore` is the primitive,
+but every store re-wrote subscribe, emit and snapshot by hand, and most had no selectors.
+**Cost:** small (no dependencies); adopted at the owner's request (2026-12-24).
+
+### `@tanstack/react-virtual`
+
+**Does:** the one list-windowing hook (`src/ui/useWindowedList.ts`), used by long lists of user
+content (variables, pages, packages, file trees, the CMS table) so they draw only the rows in view
+and stay fast at any size (AGENTS.md rule 11). **Why not the platform:** the browser has no
+virtual list; six private copies of the row arithmetic existed. **Cost:** small (no dependencies);
+adopted at the owner's request (2026-12-24).
 
 ### `@uiw/react-codemirror`
 

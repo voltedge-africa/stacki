@@ -556,7 +556,8 @@ installs; their cost is amplified through everything built on them.
   arktype) is justified only when shapes are genuinely large enough that
   hand-rolling is the bigger risk.
 - **One tool per job**: one formatter (Oxfmt), one linter (Oxlint), one test
-  runner (Vitest), all behind Vite+ (`vp`), and one package manager (Bun). Studio
+  runner (Vitest), all behind Vite+ (`vp`), and one package manager (Bun). One effect system
+  (Effect, §18), one data-and-UI toolkit family (TanStack: Store, Virtual, Router). Studio
   is a package of its own that ships to users, and keeps npm, ESLint and Prettier. A small standardized toolbox beats an array of specialized
   instruments, each with a dedicated manual.
 - **Scripts are TypeScript, not shell.** `scripts/*.ts` run with
@@ -566,6 +567,33 @@ installs; their cost is amplified through everything built on them.
 - **Commit messages are documentation.** Write descriptive messages that inform
   the reader — a PR description is invisible in `git blame` and is not a
   substitute.
+
+### 18. Effect — the standard for effectful code
+
+This repository uses the Effect TypeScript library (v4, the `effect` package). The owner adopted it
+on 2026-12-24 for its typed errors, structured concurrency and resource safety; it is the default,
+not an option.
+
+- **Write effectful code with Effect.** New or reworked code that is asynchronous, can fail, runs
+  concurrently, retries, times out, or owns a resource (a child process, a socket, a watcher, a
+  temporary folder) is an `Effect`: `Effect.gen` / `Effect.fn`, errors as tagged classes in the
+  error channel, `Scope` and finalizers for cleanup, `Schedule` for retries, `Effect.timeout` and
+  interruption for cancellation. Existing `Result` and Promise code moves to Effect when it is touched.
+- **The two channels map onto Effect's.** Expected failures (§3) are the typed error channel;
+  programmer errors (§9) are defects, so an assertion still throws and is never caught into the
+  error channel.
+- **Effects run at the edge.** Effect values do not cross IPC, HTTP or browser messages: an IPC
+  handler, a Studio route or a React hook runs its effect and answers with the contract it already
+  has (a `Result`, a status code). Bounds from §10 still apply; Non-negotiable 11 still wins.
+- **Parsing.** New boundary parsers may use `effect/Schema` instead of a hand-rolled guard (§2).
+
+#### Learning more about Effect
+
+Before writing any Effect code, first read `node_modules/effect/AGENTS.md` **completely**, and
+follow the links in the file when required. If you need to learn more about particular Effect APIs
+and concepts that the guide doesn't cover, search through the source code in
+`node_modules/effect/src`. The skills in `.claude/skills/effect-ts/` and
+`.claude/skills/effect-v3-to-v4/` come from the Effect team (`.claude/skills/EFFECT-PROVENANCE.md`).
 
 ---
 

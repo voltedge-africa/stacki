@@ -1,5 +1,6 @@
 // Studio's place to add or remove CMS connections: the same screen Desktop shows
 // in Settings, in a dialog opened from the CMS panel's "Connect a CMS" row.
+import { Button } from '../../../vendor/stacki/src/ui/Button';
 import Popup from '../../../vendor/stacki/src/ui/Popup';
 import { useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
 import { CloseIcon } from '../../../vendor/stacki/src/ui/Icons';
@@ -13,9 +14,9 @@ export function CmsConnectionsDialog(props: { readonly onClose: () => void }) {
         <>
           <div className="modal-header cms-modal-header">
             <span>{translate('cmsConnections.dialog.title')}</span>
-            <button className="ghost" data-tooltip={translate('ui.close')} aria-label={translate('ui.close')} onClick={close}>
+            <Button variant="ghost" data-tooltip={translate('ui.close')} aria-label={translate('ui.close')} onClick={close}>
               <CloseIcon size={12} />
-            </button>
+            </Button>
           </div>
           <div className="modal-body">
             <CmsConnections projectPath="studio" />

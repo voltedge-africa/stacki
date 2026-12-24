@@ -13,6 +13,7 @@ import { megabytesOf, type DownloadProgress, type UpdateAction, type UpdateNotic
 import type { MessageKey } from '../../lib/i18n/localeContext';
 import { mainUpdateBridge, type UpdateBridge } from './updateBridge';
 import { useUpdatePopup } from './useUpdatePopup';
+import { Button } from '../../ui/Button';
 import './updatePopup.css';
 
 const NOTICE_MESSAGES: Readonly<Record<UpdateNotice, MessageKey>> = {
@@ -220,9 +221,9 @@ function DefaultButton({ primary = false, onClick, children }: { readonly primar
     button.current?.focus();
   }, []);
   return (
-    <button ref={button} className={primary ? 'primary' : undefined} onClick={onClick}>
+    <Button ref={button} variant={primary ? 'primary' : 'plain'} onClick={onClick}>
       {children}
-    </button>
+    </Button>
   );
 }
 

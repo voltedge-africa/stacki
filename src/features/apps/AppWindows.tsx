@@ -15,6 +15,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { assert } from '../../../shared/core/assert';
 import { appPopupSize, type AppSummary } from '../../../shared/properties/apps';
 import type { RoleView } from '../../../shared/properties/projectRoles';
+import { Button } from '../../ui/Button';
 import DockableWindow, { type WindowMode } from '../../ui/DockableWindow';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
 import { CloseIcon } from '../../ui/Icons';
@@ -151,15 +152,16 @@ function AppWindowHeader({ app }: { readonly app: AppSummary }) {
 function AppWindowClose({ app }: { readonly app: AppSummary }) {
   const translate = useTranslate();
   return (
-    <button
+    <Button
       type="button"
-      className="ghost apps-icon-button"
+      variant="ghost"
+      className="apps-icon-button"
       onClick={() => stopApp(app.manifest.id)}
       data-tooltip={translate('apps.frame.closeApp')}
       aria-label={translate('apps.frame.closeNamed', { name: app.manifest.name })}
     >
       <CloseIcon size={13} />
-    </button>
+    </Button>
   );
 }
 

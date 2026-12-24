@@ -3,6 +3,7 @@
 // error look at once, and its reason arrives as one toast when the person tries to submit, never as a
 // row under the field. While the copy runs, the button carries the progress and the log streams below.
 import { useEffect, useRef, useState } from 'react';
+import { Button } from '../../ui/Button';
 import { CodeInline } from '../../ui/CodeBlock';
 import Popup from '../../ui/Popup';
 import { FolderIcon } from '../../ui/Icons';
@@ -143,9 +144,9 @@ export default function AstroCopyDialog({ source, onClose, onDone }: AstroCopyDi
               <div className="astro-copy-location" aria-invalid={locationRefused ? true : undefined} data-tooltip={parentPath}>
                 <FolderIcon size={12} />
                 <CodeInline language="shell" text={shortenLocation(parentPath, source.homePath)} />
-                <button type="button" className="ghost" disabled={running} onClick={() => void chooseLocation()}>
+                <Button type="button" variant="ghost" disabled={running} onClick={() => void chooseLocation()}>
                   {translate('welcome.copy.choose')}
-                </button>
+                </Button>
               </div>
             </div>
             {running && <CreateLog log={log.text || translate('welcome.copy.busy')} running={running} elementRef={log.elementRef} />}
@@ -154,9 +155,9 @@ export default function AstroCopyDialog({ source, onClose, onDone }: AstroCopyDi
             <button onClick={close} disabled={running}>
               {translate('ui.cancel')}
             </button>
-            <button className="primary" aria-busy={running ? true : undefined} disabled={!ready} onClick={() => void submit()}>
+            <Button variant="primary" aria-busy={running ? true : undefined} disabled={!ready} onClick={() => void submit()}>
               {running ? translate('welcome.copy.busy') : translate('welcome.copy.submit')}
-            </button>
+            </Button>
           </div>
         </>
       )}

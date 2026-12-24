@@ -19,6 +19,7 @@ import { CODE_BRACE_BOX_CLASS, CODE_BRACE_ICON_PX, CodeBraceButton } from '../..
 import Menu, { useMenuTrigger, type MenuEntry } from '../../ui/Menu';
 import TipAnchor from '../../ui/TipAnchor';
 import { SitemapHelp } from './SitemapHelp';
+import { Button } from '../../ui/Button';
 import type { SitemapFreshness, SitemapRebuild } from './sitemapStatus';
 
 /** The most entries the `⋯` holds: versions, file, copy, settings, paths, refresh, start, code, robots. */
@@ -115,9 +116,10 @@ export function BuildAction({
   const translate = useTranslate();
   return (
     <TipAnchor text={translate(busy ? 'seo.generated.building' : 'sitemapPanel.build.help')} className="sitemap-build-anchor">
-      <button
+      <Button
         type="button"
-        className={busy ? 'primary sitemap-build is-busy' : 'primary sitemap-build'}
+        variant="primary"
+        className={busy ? 'sitemap-build is-busy' : 'sitemap-build'}
         aria-disabled={busy}
         aria-busy={busy}
         data-seo-build={busy ? 'building' : 'build'}
@@ -127,7 +129,7 @@ export function BuildAction({
         <span className="sitemap-build-words">{busy ? translate('seo.generated.buildingShort') : words}</span>
         {/* Busy: a thin bar moving along the button's foot, its fill still blue (never greyed, never dimmed). */}
         {busy && <span className="sitemap-build-progress" aria-hidden="true" />}
-      </button>
+      </Button>
     </TipAnchor>
   );
 }

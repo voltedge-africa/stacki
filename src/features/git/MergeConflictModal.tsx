@@ -1,4 +1,5 @@
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import Popup from '../../ui/Popup';
 import type { CSSProperties } from 'react';
 import type { Conflict, ConflictChoices } from './gitConflictModel';
@@ -58,13 +59,13 @@ export default function MergeConflictModal(props: MergeConflictProps) {
             <button onClick={close} disabled={working}>
               {translate('ui.cancel')}
             </button>
-            <button
-              className="primary"
+            <Button
+              variant="primary"
               disabled={working || model.pending > 0}
               onClick={() => props.onResolve(conflictDraftsForSend(props.conflict, model.drafts, model.whole))}
             >
               {translate('git.conflict.mergeResult')}
-            </button>
+            </Button>
           </div>
         </>
       )}

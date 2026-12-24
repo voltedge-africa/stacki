@@ -19,6 +19,7 @@ import { useVoiceEnvironment } from '../../features/ai/voice/voiceEnvironment';
 import { openMicrophoneSettings, readMicrophone } from '../../ipc/microphoneBridge';
 import { revealDictationModel } from '../../ipc/dictationBridge';
 import { useFormat, useLocale, useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { CodeInline } from '../../ui/CodeBlock';
 import { confirmDialog } from '../../ui/ConfirmDialog';
 import Dropdown, { type DropdownOption } from '../../ui/Dropdown';
@@ -152,9 +153,9 @@ function StatusCard({ store, status, model }: { readonly store: DictationStore; 
       <div className="dictation-status-action">
         {status.kind === 'loading' && <Skeleton width="120px" height="28px" radius="6px" />}
         {(status.kind === 'notInstalled' || status.kind === 'partial') && (
-          <button type="button" className="primary" onClick={() => void store.download()}>
+          <Button type="button" variant="primary" onClick={() => void store.download()}>
             {translate('dictation.settings.download', { size: downloadSize })}
-          </button>
+          </Button>
         )}
         {status.kind === 'downloading' && (
           <button type="button" onClick={() => void store.cancel()}>
@@ -284,9 +285,9 @@ function ModelDetails({
                   <CodeInline text={shortenMiddle(folder, PATH_CHARS_SHOWN)} language="shell" />
                 </span>
                 {status.kind === 'ready' && (
-                  <button type="button" className="ghost" onClick={reveal}>
+                  <Button type="button" variant="ghost" onClick={reveal}>
                     <FolderOpenIcon size={12} /> {translate('apps.folder.showInFinder')}
-                  </button>
+                  </Button>
                 )}
               </>
             )}

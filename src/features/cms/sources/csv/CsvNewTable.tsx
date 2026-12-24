@@ -2,6 +2,7 @@
 // remove from and pick the page address column in. The table starts with no rows; rows are added in the CMS table.
 import type { CsvFieldType } from '../../../../../shared/properties/cmsSources/csvFields';
 import { useTranslate } from '../../../../lib/i18n/useTranslate';
+import { Button } from '../../../../ui/Button';
 import Dropdown from '../../../../ui/Dropdown';
 import { PlusIcon, TrashIcon } from '../../../../ui/Icons';
 import TipAnchor from '../../../../ui/TipAnchor';
@@ -48,25 +49,26 @@ export function CsvNewTable(props: { readonly state: NewState; readonly onChange
                 onChange={(type: CsvFieldType) => props.onChange({ ...state, types: { ...state.types, [column]: type } })}
               />
               <TipAnchor text={translate('cmsSources.csvStep.addressTip')}>
-                <button
+                <Button
                   type="button"
-                  className={`ghost csv-address-pick${column === state.idColumn ? ' is-on' : ''}`}
+                  variant="ghost"
+                  className={`csv-address-pick${column === state.idColumn ? ' is-on' : ''}`}
                   aria-pressed={column === state.idColumn}
                   onClick={() => props.onChange({ ...state, idColumn: column })}
                 >
                   {translate('cmsSources.csvStep.addressShort')}
-                </button>
+                </Button>
               </TipAnchor>
-              <button
+              <Button
                 type="button"
-                className="ghost"
+                variant="ghost"
                 aria-label={translate('cmsSources.csvStep.removeColumn', { column })}
                 data-tooltip={translate('cmsSources.csvStep.removeColumn', { column })}
                 disabled={state.columns.length <= 1 || column === state.idColumn}
                 onClick={() => props.onChange({ ...state, columns: state.columns.filter((_, at) => at !== index) })}
               >
                 <TrashIcon size={12} />
-              </button>
+              </Button>
             </li>
           ))}
         </ol>

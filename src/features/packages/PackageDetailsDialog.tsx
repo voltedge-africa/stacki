@@ -18,6 +18,7 @@ import type { CodeReveal } from '../../lib/codeReveal';
 import type { Translator } from '../../lib/i18n/localeContext';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { PackagesHost } from '../../lib/packagesHost';
+import { Button } from '../../ui/Button';
 import { centralIcon } from '../../ui/central/CentralIcon';
 import {
   arrowUp as centralArrowUp,
@@ -182,15 +183,16 @@ export function PackageDetailsDialog({
               </span>
               <RowMarks marks={marks} />
               {/* No tooltip: the window opens with focus here, and a tip shown at once would cover the head. */}
-              <button
+              <Button
                 type="button"
-                className="ghost packages-details-close"
+                variant="ghost"
+                className="packages-details-close"
                 aria-label={translate('packages.details.close')}
                 {...plain('close')}
                 onClick={close}
               >
                 <CloseIcon size={16} />
-              </button>
+              </Button>
             </div>
             <div className="packages-details-body" data-details-body="">
               <PackageLead row={row} readme={details?.readme} />
@@ -236,9 +238,10 @@ export function PackageDetailsDialog({
                 </button>
               </TipAnchor>
               <TipAnchor text={updateOff}>
-                <button
+                <Button
                   type="button"
-                  className="primary packages-details-update"
+                  variant="primary"
+                  className="packages-details-update"
                   data-action="update"
                   {...helped('updateRisk')}
                   disabled={updateOff !== undefined || target === undefined}
@@ -253,7 +256,7 @@ export function PackageDetailsDialog({
                 >
                   <UpdateIcon size={12} />
                   {target === undefined ? translate('packages.update') : translate('packages.updateTo', { version: shortVersion(target) })}
-                </button>
+                </Button>
               </TipAnchor>
             </div>
           </>

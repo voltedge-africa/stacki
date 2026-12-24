@@ -5,6 +5,7 @@
 // values. The title column stays first: it is never moved, hidden or unpinned. A required field has an asterisk.
 import { useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { Button } from '../../../ui/Button';
 import { ChevronDownIcon } from '../../../ui/Icons';
 import type { CmsViewSort } from '../../../../shared/properties/cmsViews';
 import { HeaderMenu, type HeaderActions } from './HeaderMenu';
@@ -70,9 +71,10 @@ export function TableHeader(props: HeaderProps) {
             className={className}
             style={style}
           >
-            <button
+            <Button
               type="button"
-              className={`ghost cms-table-heading-button${sort ? ` is-${sort.direction}` : ''}`}
+              variant="ghost"
+              className={`cms-table-heading-button${sort ? ` is-${sort.direction}` : ''}`}
               aria-haspopup="menu"
               onPointerDown={(event: ReactPointerEvent<HTMLButtonElement>) => {
                 if (index > 0) {
@@ -107,7 +109,7 @@ export function TableHeader(props: HeaderProps) {
                 </span>
               )}
               {sort && <ChevronDownIcon size={11} />}
-            </button>
+            </Button>
             <ResizeHandle column={column} widthPx={props.widthOf(column)} onResize={props.onResize} onFit={props.onFit} />
           </span>
         );

@@ -5,6 +5,7 @@
 // one undo step.
 import type { ConfigPlan } from '../../../shared/properties/configOptions/configOptionsContract';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { CodeInline } from '../../ui/CodeBlock';
 import { ArrowRightIcon } from '../../ui/Icons';
 import { useGrowingSlice } from '../../ui/growingSlice';
@@ -94,9 +95,9 @@ export function ConfigReviewDialog({
             <button type="button" onClick={close} disabled={review.kind === 'saving'}>
               {translate('config.cancel')}
             </button>
-            <button
+            <Button
               type="button"
-              className="primary"
+              variant="primary"
               disabled={review.kind !== 'ready'}
               onClick={() =>
                 void onSave().then((written) => {
@@ -107,7 +108,7 @@ export function ConfigReviewDialog({
               }
             >
               {translate('config.review.save')}
-            </button>
+            </Button>
           </div>
         </>
       )}

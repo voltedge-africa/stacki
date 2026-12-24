@@ -11,6 +11,7 @@ import type { ComponentProperties, PropertyChange } from '../../../shared/proper
 import { boundAttributes } from '../../editor/attributesBinding';
 import { attributeDefaultsProblem, type AttributeDefault } from '../../editor/propDeclaration';
 import { useTranslate, useTranslateRich } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { CodeInline } from '../../ui/CodeBlock';
 import Popup from '../../ui/Popup';
 import { ErrorToast } from '../../ui/ErrorToast';
@@ -165,15 +166,15 @@ function AttributeDefaultRows({
       <div className="property-attribute-defaults-title">
         <span>{translate('componentProps.attributes.defaults')}</span>
         {editable.allowed && (
-          <button
+          <Button
             type="button"
-            className="ghost"
+            variant="ghost"
             aria-label={translate('componentProps.attributes.addDefault')}
             data-tooltip={translate('componentProps.attributes.addDefault')}
             onClick={() => onChange([...rows, { name: '', value: '' }], 'typing')}
           >
             <PlusIcon size={12} />
-          </button>
+          </Button>
         )}
       </div>
       {rows.map((row, index) => (
@@ -209,9 +210,9 @@ function AttributeDefaultRows({
             />
           )}
           {editable.allowed && (
-            <button
+            <Button
               type="button"
-              className="ghost"
+              variant="ghost"
               aria-label={translate('componentProps.attributes.removeDefault', { name: row.name || String(index + 1) })}
               data-tooltip={translate('ui.remove')}
               onClick={() =>
@@ -222,7 +223,7 @@ function AttributeDefaultRows({
               }
             >
               <TrashIcon size={12} />
-            </button>
+            </Button>
           )}
         </div>
       ))}

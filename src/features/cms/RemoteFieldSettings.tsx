@@ -22,6 +22,7 @@ import {
 import { checksFor, FIELD_CHECKS, type FieldCheckKey, type FieldChecks } from '../../../shared/properties/fieldChecks';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
 import type { MessageKey, Translator } from '../../lib/i18n/localeContext';
+import { Button } from '../../ui/Button';
 import Dropdown from '../../ui/Dropdown';
 import { ErrorToast } from '../../ui/ErrorToast';
 import InfoHint from '../../ui/InfoHint';
@@ -514,9 +515,10 @@ function MemberRow(props: {
           />
           <span>{translate('cmsRemote.settings.required')}</span>
         </label>
-        <button
+        <Button
           type="button"
-          className="ghost remote-cms-settings-tool"
+          variant="ghost"
+          className="remote-cms-settings-tool"
           aria-expanded={open}
           aria-label={translate('cmsRemote.items.fieldSettings')}
           data-tooltip={translate('cmsRemote.items.fieldSettings')}
@@ -524,16 +526,17 @@ function MemberRow(props: {
           onClick={() => setOpen(!open)}
         >
           {open ? <ChevronDownIcon size={13} /> : <ChevronRightIcon size={13} />}
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
-          className="ghost remote-cms-settings-tool"
+          variant="ghost"
+          className="remote-cms-settings-tool"
           data-tooltip={translate('cmsRemote.items.removeField')}
           aria-label={translate('cmsRemote.items.removeField')}
           onClick={props.onRemove}
         >
           <TrashIcon size={13} />
-        </button>
+        </Button>
       </div>
       {open && configurable && (
         <div className="list-items-member-settings">

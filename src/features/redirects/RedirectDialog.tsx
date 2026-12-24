@@ -10,6 +10,7 @@ import { checkRedirects, type RedirectProblem, type RedirectProblemCode } from '
 import { isNewAddress, isOldAddress, type RedirectStatus } from '../../../shared/properties/redirects/redirectValues';
 import type { RedirectEdit, RedirectsState } from '../../../shared/properties/redirects/redirectsContract';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { reportErrorToast } from '../../ui/errorNotices';
 import HelpTip from '../../ui/HelpTip';
 import { WarningTriangleIcon } from '../../ui/Icons';
@@ -261,9 +262,9 @@ export function RedirectDialog({
             <button type="button" data-control="dialog-cancel" onClick={close}>
               {translate('redirects.dialog.cancel')}
             </button>
-            <button type="submit" className="primary" data-control="dialog-save" disabled={busy}>
+            <Button type="submit" variant="primary" data-control="dialog-save" disabled={busy}>
               {form.id === undefined ? translate('redirects.add') : translate('redirects.dialog.save')}
-            </button>
+            </Button>
           </div>
         </form>
       )}

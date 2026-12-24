@@ -20,6 +20,7 @@ import { ChipWords } from '../mentions/ChipWords';
 import { pinProgress, pinSubagentCall, segmentsOfWords } from './pinModel';
 import { PinProgressPill } from './PinProgressPill';
 import { jumpToPin, sentPinOf, usePinState } from './pinStore';
+import { Button } from '../../../ui/Button';
 import './pins.css';
 
 export interface PinsMessageProps {
@@ -56,9 +57,14 @@ function PinAsk({ chat, pin, asked, onReply }: { readonly chat: ChatId; readonly
             {choice}
           </button>
         ))}
-        <button type="button" className={asked.choices.length === 0 ? 'primary ai-pin-ask-reply' : 'ai-pin-ask-choice is-reply'} onClick={onReply}>
+        <Button
+          type="button"
+          variant={asked.choices.length === 0 ? 'primary' : 'plain'}
+          className={asked.choices.length === 0 ? 'ai-pin-ask-reply' : 'ai-pin-ask-choice is-reply'}
+          onClick={onReply}
+        >
           {translate('ai.pins.reply')}
-        </button>
+        </Button>
       </span>
     </span>
   );

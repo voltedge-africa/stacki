@@ -3,6 +3,7 @@
 // is shown under the field: it never changes.
 import { useState, type FormEvent } from 'react';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { Button } from '../../../ui/Button';
 import { CloseIcon } from '../../../ui/Icons';
 import Popup from '../../../ui/Popup';
 
@@ -32,16 +33,16 @@ export function LintRenameDialog(props: {
         <form onSubmit={(event) => submit(event, close)}>
           <div className="modal-header lint-picker-header">
             <h4>{heading}</h4>
-            <button
+            <Button
               type="button"
-              className="ghost"
+              variant="ghost"
               data-no-first-focus=""
               aria-label={translate('ui.close')}
               data-tooltip={translate('ui.close')}
               onClick={close}
             >
               <CloseIcon size={13} />
-            </button>
+            </Button>
           </div>
           <div className="modal-body">
             <label className="lint-form-field">
@@ -60,9 +61,9 @@ export function LintRenameDialog(props: {
             <button type="button" onClick={close}>
               {translate('ui.cancel')}
             </button>
-            <button type="submit" className="primary">
+            <Button type="submit" variant="primary">
               {translate('auditsUi.lint.rename.apply')}
-            </button>
+            </Button>
           </div>
         </form>
       )}

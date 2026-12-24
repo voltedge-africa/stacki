@@ -11,6 +11,7 @@
 import { useState } from 'react';
 import { parseClaudeApiKey, CLAUDE_API_KEY_LIMITS } from '../../../shared/properties/ai/claudeApiKey';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { confirmDialog } from '../../ui/ConfirmDialog';
 import Dropdown, { type DropdownOption } from '../../ui/Dropdown';
 import { reportActionToast, reportErrorToast } from '../../ui/errorNotices';
@@ -160,9 +161,9 @@ function KeyDialog({ onCancel, onKey }: { readonly onCancel: () => void; readonl
             <button type="button" onClick={close}>
               {translate('ui.cancel')}
             </button>
-            <button type="submit" className="primary" disabled={typed.trim() === ''}>
+            <Button type="submit" variant="primary" disabled={typed.trim() === ''}>
               {translate('ui.continue')}
-            </button>
+            </Button>
           </div>
         </form>
       )}

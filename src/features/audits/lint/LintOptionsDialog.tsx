@@ -7,6 +7,7 @@ import { useState } from 'react';
 import type { Data } from '../../../../shared/core/boundary';
 import type { LintAudit } from '../../../../shared/properties/lintAudits/lintAuditsTypes';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { Button } from '../../../ui/Button';
 import CodeEditor from '../../../ui/CodeEditor';
 import { reportActionToast } from '../../../ui/errorNotices';
 import { CloseIcon } from '../../../ui/Icons';
@@ -50,9 +51,9 @@ export function LintOptionsDialog(props: {
         <>
           <div className="modal-header lint-picker-header">
             <h4>{props.title}</h4>
-            <button type="button" className="ghost" aria-label={translate('ui.close')} data-tooltip={translate('ui.close')} onClick={close}>
+            <Button type="button" variant="ghost" aria-label={translate('ui.close')} data-tooltip={translate('ui.close')} onClick={close}>
               <CloseIcon size={13} />
-            </button>
+            </Button>
           </div>
           <div className="modal-body lint-options-body">
             {mode === 'field' && field !== undefined && (
@@ -83,9 +84,9 @@ export function LintOptionsDialog(props: {
               </button>
             )}
             <button onClick={close}>{translate('ui.cancel')}</button>
-            <button className="primary" onClick={() => submit(close)}>
+            <Button variant="primary" onClick={() => submit(close)}>
               {translate('ui.continue')}
-            </button>
+            </Button>
           </div>
         </>
       )}

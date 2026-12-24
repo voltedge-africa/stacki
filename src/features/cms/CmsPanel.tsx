@@ -1,4 +1,5 @@
 import { usePanelData, type PanelData } from '../../lib/usePanelData';
+import { Button } from '../../ui/Button';
 import { PanelReadStatus } from '../../ui/PanelReadStatus';
 import { cmsTransport } from '../../ipc/editorEnvironment';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -508,13 +509,13 @@ function CmsPanelHeader({
       back={open ? { label: translate('cms.panel.back'), onBack } : undefined}
       actions={
         connect ? (
-          <button className="ghost" data-tooltip={translate('cms.panel.connect')} aria-label={translate('cms.panel.connect')} onClick={connect}>
+          <Button variant="ghost" data-tooltip={translate('cms.panel.connect')} aria-label={translate('cms.panel.connect')} onClick={connect}>
             <PlusIcon size={14} />
-          </button>
+          </Button>
         ) : (
-          <button className="ghost" data-tooltip={translate('cms.panel.newCollection')} aria-label={translate('cms.panel.newCollection')} onClick={onCreate}>
+          <Button variant="ghost" data-tooltip={translate('cms.panel.newCollection')} aria-label={translate('cms.panel.newCollection')} onClick={onCreate}>
             <PlusIcon size={14} />
-          </button>
+          </Button>
         )
       }
     />
@@ -620,9 +621,10 @@ function GroupRow({
           <ChevronRightIcon size={10} />
         </span>
         {onSettings !== undefined && (
-          <button
+          <Button
             type="button"
-            className="ghost cms-collection-settings"
+            variant="ghost"
+            className="cms-collection-settings"
             data-tooltip={translate('cms.panel.fileSettings')}
             aria-label={translate('cms.panel.fileSettings')}
             onClick={(event) => {
@@ -631,7 +633,7 @@ function GroupRow({
             }}
           >
             <GearIcon size={13} />
-          </button>
+          </Button>
         )}
       </span>
     </div>
@@ -668,9 +670,10 @@ function JsonCollectionList({
         <span className="cms-collection-chevron">
           <ChevronRightIcon size={10} />
         </span>
-        <button
+        <Button
           type="button"
-          className="ghost cms-collection-settings"
+          variant="ghost"
+          className="cms-collection-settings"
           data-tooltip={translate('cms.panel.collectionSettings')}
           aria-label={translate('cms.panel.collectionSettings')}
           onClick={(event) => {
@@ -682,7 +685,7 @@ function JsonCollectionList({
           disabled={collection.error !== undefined}
         >
           <GearIcon size={13} />
-        </button>
+        </Button>
       </span>
     </div>
   ));

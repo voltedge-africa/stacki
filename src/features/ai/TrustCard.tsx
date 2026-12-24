@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import type { MessageKey } from '../../lib/i18n/localeContext';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { centralIcon } from '../../ui/central/CentralIcon';
 import { edit as centralEdit, robot as centralRobot, undo as centralUndo } from '../../ui/central/centralGeometry';
 import { trustProject } from './aiStore';
@@ -38,9 +39,10 @@ export function TrustCard() {
           </li>
         ))}
       </ul>
-      <button
+      <Button
         type="button"
-        className="primary ai-trust-allow"
+        variant="primary"
+        className="ai-trust-allow"
         aria-busy={saving}
         aria-disabled={saving}
         onClick={() => {
@@ -52,7 +54,7 @@ export function TrustCard() {
         }}
       >
         {saving ? translate('ai.trust.allowing') : translate('ai.trust.allow')}
-      </button>
+      </Button>
     </section>
   );
 }

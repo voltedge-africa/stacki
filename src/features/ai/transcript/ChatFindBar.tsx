@@ -10,6 +10,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ChatId } from '../../../../shared/properties/ai/chatModel';
 import type { Translator } from '../../../lib/i18n/localeContext';
 import { useFormat, useTranslate } from '../../../lib/i18n/useTranslate';
+import { Button } from '../../../ui/Button';
 import { centralIcon } from '../../../ui/central/CentralIcon';
 import { chevronUp } from '../../../ui/central/centralGeometry';
 import { ChevronDownIcon, CloseIcon, SearchIcon } from '../../../ui/Icons';
@@ -140,9 +141,17 @@ function FindButton(props: {
   const tip = useShortcutTip(props.label, props.shortcut);
   return (
     <>
-      <button type="button" className="ghost ai-find-button" aria-label={props.label} disabled={props.disabled} onClick={props.onPress} {...tip.props}>
+      <Button
+        type="button"
+        variant="ghost"
+        className="ai-find-button"
+        aria-label={props.label}
+        disabled={props.disabled}
+        onClick={props.onPress}
+        {...tip.props}
+      >
         {props.children}
-      </button>
+      </Button>
       {tip.tip}
     </>
   );

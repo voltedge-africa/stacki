@@ -15,6 +15,7 @@ import { canCompact } from '../../../../shared/properties/ai/agentPresentation';
 import type { ChatId } from '../../../../shared/properties/ai/chatModel';
 import type { Translator } from '../../../lib/i18n/localeContext';
 import { useFormat, useTranslate } from '../../../lib/i18n/useTranslate';
+import { Button } from '../../../ui/Button';
 import { tooltipHost, useDelayedTooltip } from '../../../ui/delayedTooltip';
 import FittedTooltip from '../../../ui/FittedTooltip';
 import { LayersIcon } from '../../../ui/Icons';
@@ -96,10 +97,11 @@ export function ContextRing({
   const blocked = running ? translate('ai.context.wait') : compacting ? translate('ai.context.already') : undefined;
   return (
     <>
-      <button
+      <Button
         ref={(element) => setAnchor(element ?? undefined)}
         type="button"
-        className="ghost ai-ring"
+        variant="ghost"
+        className="ai-ring"
         aria-label={percent === undefined ? translate('ai.context.label') : translate('ai.context.labelPercent', { percent })}
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -114,7 +116,7 @@ export function ContextRing({
           sizePx={14}
           label={percent === undefined ? translate('ai.context.ring') : translate('ai.context.ringPercent', { percent })}
         />
-      </button>
+      </Button>
       {tip.value !== undefined &&
         createPortal(
           <FittedTooltip role="tooltip" anchor={tip.value} preferred="above">

@@ -1,5 +1,6 @@
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Button } from '../../ui/Button';
 import { ChevronDownIcon, ChevronRightIcon, FolderIcon, FolderOpenIcon } from '../../ui/Icons';
 import FileStatus from '../../ui/GitStatus';
 import { assert } from '../../../shared/core/assert';
@@ -200,9 +201,9 @@ export default function FileBrowser<T extends BrowserFile>(props: FileBrowserPro
           onKeyDown={onKeyDown}
         />
         {query && (
-          <button className="ghost" onClick={() => setQuery('')} data-tooltip={translate('git.browser.clear')}>
+          <Button variant="ghost" onClick={() => setQuery('')} data-tooltip={translate('git.browser.clear')}>
             ×
-          </button>
+          </Button>
         )}
       </div>
 
@@ -232,9 +233,9 @@ export default function FileBrowser<T extends BrowserFile>(props: FileBrowserPro
 
       {selectable && (
         <div className="fb-foot">
-          <button className="ghost" onClick={() => onSelect?.(selected?.length === files.length ? [] : files.map((file) => file.path))}>
+          <Button variant="ghost" onClick={() => onSelect?.(selected?.length === files.length ? [] : files.map((file) => file.path))}>
             {selected?.length === files.length ? translate('git.browser.clearAll') : translate('git.browser.selectAll')}
-          </button>
+          </Button>
           <span className="fb-selected">{translate('git.browser.selectedOf', { selected: selected?.length || 0, total: files?.length || 0 })}</span>
         </div>
       )}

@@ -12,6 +12,7 @@ import { placeOfOption, type ConfigCluster as ConfigClusterSpec, type ConfigSect
 import type { ConfigOptionsState } from '../../../shared/properties/configOptions/configOptionsContract';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { ConfigOtherView } from '../../lib/configOptionsHost';
+import { Button } from '../../ui/Button';
 import { CodeInline } from '../../ui/CodeBlock';
 import { BracesIcon, ChevronDownIcon, ChevronRightIcon, CloseIcon } from '../../ui/Icons';
 import Popup from '../../ui/Popup';
@@ -201,9 +202,9 @@ export function ConfigSectionDialog(props: ConfigSectionDialogProps) {
                 {translate('configSection.pending', { count: props.pending })}
               </span>
             )}
-            <button type="button" className="primary" onClick={props.onDone}>
+            <Button type="button" variant="primary" onClick={props.onDone}>
               {translate('configSection.done')}
-            </button>
+            </Button>
           </div>
         </>
       )}

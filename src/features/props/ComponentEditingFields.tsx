@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { EditorView } from '@codemirror/view';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { MessageKey } from '../../lib/i18n/localeContext';
+import { Button } from '../../ui/Button';
 import Popup from '../../ui/Popup';
 import HtmlField from '../../ui/HtmlField';
 import InlineHtmlField from '../../ui/InlineHtmlField';
@@ -161,9 +162,9 @@ function RichTextDialog(props: {
           </div>
           {/* Every change is already written, so the one button closes, as a finished publish's dialog does. */}
           <div className="modal-footer">
-            <button type="button" className="primary" onClick={close}>
+            <Button type="button" variant="primary" onClick={close}>
               {translate('ui.close')}
-            </button>
+            </Button>
           </div>
         </>
       )}

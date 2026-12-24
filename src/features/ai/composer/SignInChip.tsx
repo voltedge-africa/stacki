@@ -5,6 +5,7 @@ import type { SetupState } from '../../../../shared/ipc/aiChat';
 import { agentLabel, type AgentId } from '../../../../shared/properties/ai/agentIds';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
 import { runSetup } from '../aiStore';
+import { Button } from '../../../ui/Button';
 import { signInSourceText } from '../signInSource';
 
 export function SignInChip({ agent, setup }: { readonly agent: AgentId; readonly setup: SetupState | undefined }) {
@@ -12,14 +13,15 @@ export function SignInChip({ agent, setup }: { readonly agent: AgentId; readonly
   if (setup?.step === 'unchecked') {
     const hint = translate('ai.signInCheck.hint', { agent: agentLabel(agent) });
     return (
-      <button
+      <Button
         type="button"
-        className="ghost ai-chip ai-chip-quiet ai-sign-in-chip"
+        variant="ghost"
+        className="ai-chip ai-chip-quiet ai-sign-in-chip"
         data-tooltip={hint}
         onClick={() => void runSetup(agent, { kind: 'detect' })}
       >
         <span className="ai-chip-text">{translate('ai.signInCheck.chip')}</span>
-      </button>
+      </Button>
     );
   }
   if (setup?.step !== 'ready' || setup.account.source === 'account') {

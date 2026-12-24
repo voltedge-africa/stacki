@@ -1,4 +1,5 @@
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { IpcResults } from '../../../shared/ipc/ipcResults';
@@ -64,9 +65,9 @@ function CommitFilesDialog(props: CommitFilePickerProps & { readonly onClose: ()
         <>
           <div className="modal-header">
             <h2 id={titleId}>{translate('git.commit.chooseFiles')}</h2>
-            <button className="ghost" aria-label={translate('git.commit.closeSelection')} onClick={close}>
+            <Button variant="ghost" aria-label={translate('git.commit.closeSelection')} onClick={close}>
               <CloseIcon size={16} />
-            </button>
+            </Button>
           </div>
           <div className="git-commit-files-content">
             {props.error ? <ErrorToast message={props.error} recovery={[{ label: translate('ui.retry'), run: props.onRefresh }]} /> : undefined}
@@ -84,8 +85,8 @@ function CommitFilesDialog(props: CommitFilePickerProps & { readonly onClose: ()
             )}
           </div>
           <div className="modal-footer">
-            <button
-              className="ghost"
+            <Button
+              variant="ghost"
               onClick={() =>
                 finish(() => {
                   props.onTogglePicking();
@@ -94,10 +95,10 @@ function CommitFilesDialog(props: CommitFilePickerProps & { readonly onClose: ()
               }
             >
               {translate('git.commit.useAll')}
-            </button>
-            <button className="primary" onClick={close}>
+            </Button>
+            <Button variant="primary" onClick={close}>
               {translate('git.done')}
-            </button>
+            </Button>
           </div>
         </>
       )}

@@ -21,6 +21,7 @@
 // details popup (AppDetails.tsx): about, App settings, commands, updates and
 // Uninstall. Shared by Desktop and Studio: the host supplies its role, how to
 // draw a GitHub picture and its GitHub sign-in.
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import type { MessageRef } from '../../../shared/core/i18n/messageReference';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -614,9 +615,9 @@ export function AppRow({
               <RefreshIcon size={14} />
             </button>
           )}
-          <button type="button" className="apps-open primary" onClick={() => actions.open(app)}>
+          <Button type="button" variant="primary" className="apps-open" onClick={() => actions.open(app)}>
             {translate('ui.open')}
-          </button>
+          </Button>
           <MoreMenu
             title={translate('apps.details.options', { name: manifest.name })}
             width={200}
@@ -665,9 +666,9 @@ function InstallReview({
       <AppNetworkNote network={manifest.network} />
       <p className="apps-note">SHA-256 {staged.sha256.slice(0, 16)}…</p>
       <div className="apps-actions">
-        <button type="button" className="apps-button primary" disabled={busy} onClick={onInstall}>
+        <Button type="button" variant="primary" className="apps-button" disabled={busy} onClick={onInstall}>
           {translate('apps.panel.install')}
-        </button>
+        </Button>
         <button type="button" className="apps-button" disabled={busy} onClick={onCancel}>
           {translate('ui.cancel')}
         </button>

@@ -16,6 +16,7 @@ import { allowDragEffect, clearDrag, setDrag } from '../../editor/dragState';
 import { INSERT_DRAG_TYPE, insertDragText, type InsertDragChoice } from '../../editor/insertDragData';
 import type { MessageKey } from '../../lib/i18n/localeContext';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { CodeInline } from '../../ui/CodeBlock';
 import { tooltipAnchor, useDelayedPlacement, type TooltipAnchor } from '../../ui/delayedTooltip';
 import FittedTooltip from '../../ui/FittedTooltip';
@@ -159,9 +160,9 @@ export default function AddElementsPanel(props: AddElementsPanelProps) {
       <PanelHeader
         title={translate('elements.panel.title')}
         actions={
-          <button
+          <Button
             type="button"
-            className="ghost"
+            variant="ghost"
             aria-label={foldAllLabel}
             disabled={searching}
             onMouseEnter={(event) => headerTip.show(event.currentTarget)}
@@ -169,7 +170,7 @@ export default function AddElementsPanel(props: AddElementsPanelProps) {
             onClick={onFoldAll}
           >
             {foldAll === 'collapse' ? <CollapseVerticalIcon size={14} /> : <ExpandVerticalIcon size={14} />}
-          </button>
+          </Button>
         }
       />
       {headerTip.value !== undefined && <FittedTooltip anchor={headerTip.value}>{foldAllLabel}</FittedTooltip>}

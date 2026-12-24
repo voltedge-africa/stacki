@@ -2,6 +2,7 @@
 // folder main found. Cancel has the focus, so a stray Return never says yes; Open is the blue primary button. While
 // the project downloads the dialog stays, says so, and cannot be dismissed (the download is already under way).
 import { useEffect, useRef } from 'react';
+import { Button } from '../../ui/Button';
 import Popup from '../../ui/Popup';
 import InfoHint from '../../ui/InfoHint';
 import { useTranslate } from '../../lib/i18n/useTranslate';
@@ -75,9 +76,9 @@ export function DeepLinkDialog(props: {
             <button ref={cancelRef} onClick={close} disabled={opening}>
               {translate('ui.cancel')}
             </button>
-            <button className="primary" onClick={props.onOpen} disabled={opening}>
+            <Button variant="primary" onClick={props.onOpen} disabled={opening}>
               {offer.kind === 'existing' ? translate('deepLink.dialog.existing.confirm') : translate('deepLink.dialog.open')}
-            </button>
+            </Button>
           </div>
         </>
       )}

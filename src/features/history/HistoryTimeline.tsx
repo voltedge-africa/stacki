@@ -21,6 +21,7 @@ import HistoryGraphLane, { HISTORY_ROW_HEIGHT, historyGraphWidth } from './Histo
 import { buildHistoryGraph } from './historyGraph';
 import type { HistoryGraphRow } from './historyGraph';
 import { gitBranchColors, gitBranchColor, gitRefColor } from '../../lib/gitBranchColors';
+import { Button } from '../../ui/Button';
 import { timelineCache, timelineKey } from './timelineCache';
 
 function initialTimeline(key: string): TimelineState {
@@ -327,13 +328,14 @@ function CommitBody(props: CommitRowProps) {
       <HistoryCommitFiles commit={commit} projectPath={props.projectPath} onRestoreFile={props.onRestoreFile} />
       <div className="history-commit-actions">
         {props.onPreviewCommit && (
-          <button
-            className={`history-preview-action ${props.previewing ? 'primary' : 'ghost'}`}
+          <Button
+            variant={props.previewing ? 'primary' : 'ghost'}
+            className="history-preview-action"
             onClick={() => (props.previewing ? props.onExitPreview() : props.onPreviewCommit?.(commit))}
           >
             <PreviewIcon size={12} />
             {props.previewing ? translate('history.backToNow') : translate('history.commit.preview')}
-          </button>
+          </Button>
         )}
         <span className="history-hash">{commit.isMerge ? translate('history.commit.merge') : commit.shortHash}</span>
         {props.onRestoreProject && (

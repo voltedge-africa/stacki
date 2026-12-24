@@ -18,6 +18,7 @@ import { PIN_LIMITS } from '../../../../shared/properties/ai/commentPinBrief';
 import type { CommentPin, PinId, PinImageId } from '../../../../shared/properties/ai/commentPins';
 import type { ChatId } from '../../../../shared/properties/ai/chatModel';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { Button } from '../../../ui/Button';
 import { centralIcon } from '../../../ui/central/CentralIcon';
 import { crop as centralCrop, image as centralImage, close as centralClose } from '../../../ui/central/centralGeometry';
 import { reportErrorToast } from '../../../ui/errorNotices';
@@ -303,9 +304,9 @@ export function PinPopover({ pin, progress, anchor, detached, onRecapture, layou
               <PinModelPicker pin={pin} />
               <MicButton dictation={dictation} />
               {/* The composer's primary action sits last in its row; the pin's is Save, blue at rest, hover and press. */}
-              <button type="button" className="primary ai-pin-save" disabled={!canSave} onClick={() => savePinBox()}>
+              <Button type="button" variant="primary" className="ai-pin-save" disabled={!canSave} onClick={() => savePinBox()}>
                 {translate('ai.pins.save')}
-              </button>
+              </Button>
             </div>
           </div>
         ) : (

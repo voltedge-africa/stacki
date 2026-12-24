@@ -3,6 +3,7 @@
 // into an address field. A bare domain or an email is accepted as typed and
 // written as the link it means (richTextModel.linkAddress).
 import { useState } from 'react';
+import { Button } from './Button';
 import { ExternalIcon, PencilIcon } from './Icons';
 import { UnlinkIcon } from './richTextIcons';
 import { linkAddress } from './richTextModel';
@@ -103,9 +104,9 @@ function LinkForm(props: {
           }
         }}
       />
-      <button type="submit" className="html-link-apply primary" disabled={address === undefined}>
+      <Button type="submit" variant="primary" className="html-link-apply" disabled={address === undefined}>
         {translate('ui.apply')}
-      </button>
+      </Button>
       {props.href !== '' && (
         <button
           type="button"

@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react';
 import type { BreakpointSyncScan } from '../../../shared/properties/breakpointSyncPlan';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { NoticeToast } from '../../ui/NoticeToast';
 import Popup from '../../ui/Popup';
 import { Skeleton } from '../../ui/Skeleton';
@@ -91,9 +92,9 @@ export function BreakpointSyncDialog(props: Props) {
             <button type="button" onClick={close} disabled={props.busy}>
               {translate('settings.breakpoints.sync.skip')}
             </button>
-            <button type="button" className="primary" disabled={scan === undefined || selected === 0 || props.busy} onClick={() => props.onApply(checked)}>
+            <Button type="button" variant="primary" disabled={scan === undefined || selected === 0 || props.busy} onClick={() => props.onApply(checked)}>
               {translate('settings.breakpoints.sync.apply', { count: selected })}
-            </button>
+            </Button>
           </div>
         </>
       )}

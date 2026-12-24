@@ -7,6 +7,7 @@
 // streamed output in a highlighted block and Cancel; the dialog cannot be closed from under it. A failure or a cancel
 // says in words what happened and lists the files that changed; nothing is reverted. Success is only what detection finds
 // after the run, which the dialog shows by re-reading the project.
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import InfoHint from '../../ui/InfoHint';
 import { NoticeToast } from '../../ui/NoticeToast';
@@ -169,9 +170,9 @@ function Preview({ plan, onConfirm, onDismiss }: { readonly plan: Ready; readonl
         <button type="button" onClick={onDismiss}>
           {translate('ui.cancel')}
         </button>
-        <button type="button" className="primary" onClick={onConfirm}>
+        <Button type="button" variant="primary" onClick={onConfirm}>
           {translate('emdash.install.confirm')}
-        </button>
+        </Button>
       </div>
     </>
   );
@@ -219,9 +220,9 @@ function Ended({ phase, onRetry }: { readonly phase: Extract<Phase, { readonly k
         </div>
       </details>
       <div className="emdash-actions">
-        <button type="button" className="primary" onClick={onRetry}>
+        <Button type="button" variant="primary" onClick={onRetry}>
           {translate('emdash.install.retry')}
-        </button>
+        </Button>
       </div>
     </>
   );

@@ -1,4 +1,5 @@
 import type { HTMLAttributes, MouseEventHandler, ReactNode, Ref } from 'react';
+import { Button } from './Button';
 import { DragIcon, TrashIcon } from './Icons';
 import { useTranslate } from '../lib/i18n/useTranslate';
 import { DropGap, type DropEdge } from './DropLine';
@@ -49,16 +50,17 @@ export default function ListFieldRow(props: ListFieldRowProps) {
         )}
         {props.children}
       </button>
-      <button
+      <Button
         type="button"
-        className="ghost list-field-remove"
+        variant="ghost"
+        className="list-field-remove"
         data-tooltip={translate('ui.remove')}
         aria-label={props.removeLabel}
         disabled={props.removeDisabled}
         onClick={props.onRemove}
       >
         <TrashIcon size={12} />
-      </button>
+      </Button>
       {props.trailing}
     </div>
   );

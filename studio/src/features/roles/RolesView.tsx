@@ -17,6 +17,7 @@ import {
   type ProjectRoles,
 } from '../../../vendor/stacki/shared/properties/projectRoles';
 import { identityKey } from '../../../vendor/stacki/shared/properties/memberIdentity';
+import { Button } from '../../../vendor/stacki/src/ui/Button';
 import Dropdown, { type DropdownOption } from '../../../vendor/stacki/src/ui/Dropdown';
 import { SkeletonRows } from '../../../vendor/stacki/src/ui/Skeleton';
 import { CheckIcon, CloseIcon, CopyIcon, GitHubIcon, LockIcon, MailIcon, PlusIcon } from '../../../vendor/stacki/src/ui/Icons';
@@ -158,9 +159,9 @@ export function RolesLayout(props: {
       <div className="roles-view-head">
         {!info.canManage && <p className="roles-view-note">{translate('roles.studio.readOnly')}</p>}
         {info.canManage && form !== undefined && !inviting && (
-          <button type="button" className="ghost" onClick={() => setInviting(true)}>
+          <Button type="button" variant="ghost" onClick={() => setInviting(true)}>
             <PlusIcon size={12} /> {translate('roles.studio.invite')}
-          </button>
+          </Button>
         )}
       </div>
       {info.canManage && source === undefined && <p className="roles-view-note">{translate('roles.studio.noFile')}</p>}
@@ -278,15 +279,15 @@ function RoleSection(props: {
                   options={roleOptions(roles)}
                   onChange={(roleId) => void props.onMove(member, roleId)}
                 />
-                <button
+                <Button
                   type="button"
-                  className="ghost"
+                  variant="ghost"
                   data-tooltip={translate('roles.studio.remove', { name: shown.label })}
                   aria-label={translate('roles.studio.remove', { name: shown.label })}
                   onClick={() => void props.onRemove(member)}
                 >
                   <CloseIcon size={10} />
-                </button>
+                </Button>
               </>
             )}
           </div>
@@ -374,12 +375,12 @@ function InviteForm(props: {
         </p>
       )}
       <div className="roles-view-actions">
-        <button type="button" className="ghost" onClick={props.onCancel}>
+        <Button type="button" variant="ghost" onClick={props.onCancel}>
           {translate('roles.studio.cancel')}
-        </button>
-        <button type="submit" className="primary">
+        </Button>
+        <Button type="submit" variant="primary">
           {translate('roles.studio.submit')}
-        </button>
+        </Button>
       </div>
     </form>
   );
@@ -406,21 +407,21 @@ function InviteOutcome(props: {
       </p>
       <div className="roles-view-link">
         <code>{outcome.link}</code>
-        <button
+        <Button
           type="button"
-          className="ghost"
+          variant="ghost"
           onClick={() => {
             void navigator.clipboard.writeText(outcome.link).then(() => setCopied(true));
           }}
         >
           {copied ? <CheckIcon size={12} /> : <CopyIcon size={12} />} {translate(copied ? 'roles.studio.copied' : 'roles.studio.copy')}
-        </button>
+        </Button>
       </div>
       {outcome.accessReminder && <p className="roles-view-reminder">{translate('roles.studio.accessReminder')}</p>}
       <div className="roles-view-actions">
-        <button type="button" className="ghost" onClick={props.onClose}>
+        <Button type="button" variant="ghost" onClick={props.onClose}>
           {translate('roles.studio.close')}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -446,9 +447,9 @@ function PasskeyAdmin(props: { readonly view: PasskeyView; readonly now: () => n
                   })}
                 </span>
               </span>
-              <button type="button" className="ghost" onClick={() => props.onCommand({ action: 'revokeInvite', hash: invite.hash })}>
+              <Button type="button" variant="ghost" onClick={() => props.onCommand({ action: 'revokeInvite', hash: invite.hash })}>
                 {translate('roles.studio.revoke')}
-              </button>
+              </Button>
             </div>
           ))}
         </section>
@@ -463,23 +464,23 @@ function PasskeyAdmin(props: { readonly view: PasskeyView; readonly now: () => n
                   <LockIcon size={14} />
                   <span>{person.displayName ?? person.handle}</span>
                 </span>
-                <button
+                <Button
                   type="button"
-                  className="ghost"
+                  variant="ghost"
                   data-tooltip={translate('roles.studio.lockHint')}
                   onClick={() => props.onCommand({ action: 'lock', handle: person.handle })}
                 >
                   {translate('roles.studio.lock')}
-                </button>
+                </Button>
               </div>
               {person.passkeys.map((key) => (
                 <div key={key.id} className="roles-view-member">
                   <span className="roles-view-who">
                     <span>{`${key.label}, ${new Date(key.createdAt).toLocaleDateString()}`}</span>
                   </span>
-                  <button type="button" className="ghost" onClick={() => props.onCommand({ action: 'removeCredential', id: key.id })}>
+                  <Button type="button" variant="ghost" onClick={() => props.onCommand({ action: 'removeCredential', id: key.id })}>
                     {translate('roles.studio.removePasskey')}
-                  </button>
+                  </Button>
                 </div>
               ))}
             </div>

@@ -12,6 +12,7 @@ import { remoteObject, type RemoteSchemaField, type RemoteValue } from '../../..
 import type { RemoteAsset } from '../../../shared/properties/cmsRemote';
 import { uploadRemoteAsset } from '../../ipc/cmsConnectionsBridge';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { TrashIcon, UploadIcon } from '../../ui/Icons';
 import { RemoteObjectEditor } from './RemoteField';
@@ -170,9 +171,9 @@ function FileRow(props: {
           <UploadIcon size={12} /> {props.busy ? translate('cmsRemote.asset.uploading') : action}
         </button>
         {!empty && (
-          <button type="button" className="ghost" data-tooltip={translate('ui.remove')} aria-label={translate('ui.remove')} onClick={props.onRemove}>
+          <Button type="button" variant="ghost" data-tooltip={translate('ui.remove')} aria-label={translate('ui.remove')} onClick={props.onRemove}>
             <TrashIcon size={12} />
-          </button>
+          </Button>
         )}
       </div>
     </div>

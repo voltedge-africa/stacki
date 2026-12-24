@@ -32,6 +32,7 @@ import { ChangeReview } from '../settingsSource/ChangeReview';
 import { Skeleton, SkeletonRows } from '../Skeleton';
 import { Switch } from '../Switch';
 import TipAnchor from '../TipAnchor';
+import { Button } from '../Button';
 import './settingTrace.css';
 import { CodeBraceButton } from '../CodeBraceButton';
 
@@ -382,15 +383,15 @@ export function SettingCodeValue({ path, fallback, tone, openLabel, openCode, op
                 <button type="button" onClick={close} disabled={edit.saving}>
                   {translate('settingsSource.trace.cancel')}
                 </button>
-                <button
+                <Button
                   type="button"
-                  className="primary"
+                  variant="primary"
                   disabled={edit.plan === undefined || edit.saving}
                   // A saved change ends the review, which takes the dialog away.
                   onClick={() => void save()}
                 >
                   {translate('settingsSource.save')}
-                </button>
+                </Button>
               </div>
             </>
           )}

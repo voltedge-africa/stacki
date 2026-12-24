@@ -13,6 +13,7 @@
 import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { assert } from '../../../../shared/core/assert';
 import Popup from '../../../ui/Popup';
+import { Button } from '../../../ui/Button';
 import { anchoredBox } from './KitMenu';
 
 /** The panel's narrowest width; it grows with its content up to the room the window leaves. */
@@ -41,10 +42,11 @@ export function KitPopover(props: {
       : undefined;
   return (
     <>
-      <button
+      <Button
         ref={buttonRef}
         type="button"
-        className={props.icon === undefined ? 'ghost' : 'ghost stacki-kit-icon-button'}
+        variant="ghost"
+        className={props.icon === undefined ? undefined : 'stacki-kit-icon-button'}
         data-tooltip={props.icon === undefined ? undefined : props.label}
         aria-label={props.icon === undefined ? undefined : props.label}
         aria-haspopup="dialog"
@@ -53,7 +55,7 @@ export function KitPopover(props: {
         onClick={() => props.onToggle(!props.open)}
       >
         {props.icon ?? props.label}
-      </button>
+      </Button>
       {props.open && (
         <Popup
           mode="popover"

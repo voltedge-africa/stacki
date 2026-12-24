@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import type { SourcePlan } from '../../../../../shared/properties/cmsSources/csvSourceContract';
 import { sourcePlan } from '../../../../ipc/remoteSource';
 import { useTranslate, useTranslateDescribed } from '../../../../lib/i18n/useTranslate';
+import { Button } from '../../../../ui/Button';
 import { reportErrorToast } from '../../../../ui/errorNotices';
 import Popup from '../../../../ui/Popup';
 import { SwitchRow } from '../../../../ui/Switch';
@@ -70,9 +71,9 @@ export function RemoveRestSourceDialog(props: { readonly projectPath: string; re
             <button type="button" onClick={close}>
               {translate('ui.cancel')}
             </button>
-            <button type="button" className="danger" disabled={plan === undefined || busy} onClick={() => void remove(close)}>
+            <Button type="button" variant="danger" disabled={plan === undefined || busy} onClick={() => void remove(close)}>
               {translate('cmsSources.remove.confirm')}
-            </button>
+            </Button>
           </div>
         </>
       )}

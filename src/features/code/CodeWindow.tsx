@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Button } from '../../ui/Button';
 import Popup from '../../ui/Popup';
 import { popupIsTop } from '../../ui/popupDismiss';
 import type React from 'react';
@@ -111,9 +112,9 @@ export default function CodeWindow(props: CodeWindowProps) {
         <span className="type-tag">{language}</span>
         <span style={{ flex: 1 }} />
         {reveal.spots !== undefined && <CodeSpotStepper index={reveal.index} count={reveal.spots.length} onStep={reveal.step} />}
-        <button className="ghost" data-tooltip={translate('workspace.code.close')} aria-label={translate('workspace.code.close')} onClick={onClose}>
+        <Button variant="ghost" data-tooltip={translate('workspace.code.close')} aria-label={translate('workspace.code.close')} onClick={onClose}>
           <CloseIcon size={12} />
-        </button>
+        </Button>
       </div>
       <div className="code-window-body">
         <CodeEditor

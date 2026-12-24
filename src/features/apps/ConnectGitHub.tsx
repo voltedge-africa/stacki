@@ -8,6 +8,7 @@
 // choice. "Check release" downloads and checks the bundle and shows its icon,
 // name and version; "Install" installs exactly those bytes. Studio has no
 // sign-in, so there the pasted repository is the whole path.
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import React, { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
@@ -456,9 +457,9 @@ export function ChooserListState(props: { readonly list: ChooserList }) {
           icon={<GitHubIcon size={20} />}
           title={translate('apps.connect.signInTitle')}
           action={
-            <button type="button" className="apps-button primary" onClick={list.signIn}>
+            <Button type="button" variant="primary" className="apps-button" onClick={list.signIn}>
               <GitHubIcon size={14} /> {translate('apps.connect.signIn')}
-            </button>
+            </Button>
           }
         >
           {translate('apps.connect.signInDetail')}
@@ -693,13 +694,13 @@ function ReleaseStep(props: {
       <ErrorToast message={check.kind === 'failed' ? translateDescribed(check) : undefined} />
       <div className="apps-actions">
         {check.kind === 'ready' ? (
-          <button type="button" className="apps-button primary" onClick={() => props.onStaged(check.value)}>
+          <Button type="button" variant="primary" className="apps-button" onClick={() => props.onStaged(check.value)}>
             {translate('apps.panel.install')}
-          </button>
+          </Button>
         ) : (
-          <button type="button" className="apps-button primary" disabled={asset === undefined || check.kind === 'loading'} onClick={runCheck}>
+          <Button type="button" variant="primary" className="apps-button" disabled={asset === undefined || check.kind === 'loading'} onClick={runCheck}>
             {check.kind === 'loading' ? translate('apps.connect.checking') : translate('apps.connect.checkRelease')}
-          </button>
+          </Button>
         )}
       </div>
     </div>

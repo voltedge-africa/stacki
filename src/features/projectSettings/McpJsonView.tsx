@@ -11,6 +11,7 @@ import type { Result } from '../../../shared/core/result';
 import type { MessageKey } from '../../lib/i18n/localeContext';
 import { DEFAULT_SECRETS_FILE_PARAMS } from './secretsModel';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import CodeEditor from '../../ui/CodeEditor';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { readMcpText, saveMcpText } from './mcpBridge';
@@ -142,12 +143,12 @@ export default function McpJsonView({
       <ErrorToast message={failure === undefined ? undefined : translate(failure, DEFAULT_SECRETS_FILE_PARAMS)} />
       <ErrorToast message={committed ? issueText : undefined} />
       <div className="mcp-form-actions">
-        <button type="button" className="ghost" disabled={!dirty} onClick={discard}>
+        <Button type="button" variant="ghost" disabled={!dirty} onClick={discard}>
           {translate('settings.mcp.json.revert')}
-        </button>
-        <button type="button" className="primary" disabled={!dirty || issues.length > 0 || conflict || busy} onClick={() => void save()}>
+        </Button>
+        <Button type="button" variant="primary" disabled={!dirty || issues.length > 0 || conflict || busy} onClick={() => void save()}>
           {translate('settings.mcp.json.save')}
-        </button>
+        </Button>
       </div>
     </div>
   );

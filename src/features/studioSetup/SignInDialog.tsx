@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Button } from '../../ui/Button';
 import Popup from '../../ui/Popup';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { NoticeToast } from '../../ui/NoticeToast';
@@ -56,9 +57,9 @@ export default function SignInDialog({ mode, initialKind, onConfirm, onClose }: 
             <button disabled={saving} onClick={close}>
               {translate('ui.cancel')}
             </button>
-            <button className="primary" disabled={saving} onClick={() => void confirm()}>
+            <Button variant="primary" disabled={saving} onClick={() => void confirm()}>
               {mode === 'add' ? translate('studioSetup.auth.add') : translate('studioSetup.auth.save')}
-            </button>
+            </Button>
           </footer>
         </>
       )}

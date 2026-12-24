@@ -10,6 +10,7 @@ import { searchHidden, useOfferedComponents } from './componentVisibility';
 import type { PaletteRoleRules } from './componentRolesMenu';
 import type { ManagedItem, PaletteManagement, RenameHost } from './paletteManagement';
 import { PaletteRowMenu } from './PaletteRowMenu';
+import { Button } from '../../ui/Button';
 import type { MenuEntry } from '../../ui/Menu';
 import { rolesSubmenu } from './componentRolesMenu';
 import { componentRuleFile } from '../../../shared/properties/componentAccess';
@@ -232,8 +233,8 @@ function PaletteHeader({
         title={translate('palette.panel.title')}
         actions={
           <span hidden={!allowed} className="tip-anchor" onMouseEnter={tooltip.show} onMouseLeave={tooltip.hide}>
-            <button
-              className="ghost"
+            <Button
+              variant="ghost"
               aria-label={translate('palette.panel.new')}
               disabled={!canCreate}
               onClick={() => {
@@ -242,7 +243,7 @@ function PaletteHeader({
               }}
             >
               <PlusIcon size={14} />
-            </button>
+            </Button>
           </span>
         }
       />

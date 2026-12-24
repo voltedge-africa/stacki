@@ -1,5 +1,6 @@
 // A reply that failed for a reason other than signing in.
 import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { Button } from '../../../ui/Button';
 import { WarningTriangleIcon } from '../../../ui/Icons';
 import { useCopy } from '../../../ui/copyText';
 import './chrome.css';
@@ -20,17 +21,17 @@ export function ErrorRow({ message, onRetry }: { readonly message: string | unde
       <div className="ai-error-body">
         <span className="ai-error-title">{translate('ai.error.title')}</span>
         {onRetry !== undefined && (
-          <button className="ghost" onClick={onRetry}>
+          <Button variant="ghost" onClick={onRetry}>
             {translate('ui.retry')}
-          </button>
+          </Button>
         )}
         {details !== undefined && (
           <details className="ai-details">
             <summary>{translate('ai.common.details')}</summary>
             <pre>{details}</pre>
-            <button className="ghost ai-error-copy" onClick={() => copy(details)}>
+            <Button variant="ghost" className="ai-error-copy" onClick={() => copy(details)}>
               {state === 'copied' ? translate('ai.common.copied') : state === 'failed' ? translate('ai.common.copyFailed') : translate('ai.common.copyDetails')}
-            </button>
+            </Button>
           </details>
         )}
       </div>

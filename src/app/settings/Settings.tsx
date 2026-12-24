@@ -3,6 +3,7 @@
 // an edge only while there is more to scroll past it, so a row is never cut in
 // half against the chrome. Every tab saves each change as it is made, with a
 // "Saved" indicator (SettingsLayout.tsx), so there is nothing to lose on close.
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { CmsConnections } from '../../features/cmsConnections/CmsConnections';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -218,9 +219,9 @@ function SettingsDialog(props: DialogProps) {
           <div className="app-settings-main">
             <header className="app-settings-header">
               <h3>{translate(TAB_LABELS[tab])}</h3>
-              <button type="button" className="ghost app-settings-close" aria-label={translate('settings.close')} onClick={close}>
+              <Button type="button" variant="ghost" className="app-settings-close" aria-label={translate('settings.close')} onClick={close}>
                 <CloseIcon size={14} />
-              </button>
+              </Button>
             </header>
             <div ref={scroll} className="app-settings-scroll" data-edge-top={edges.top} data-edge-bottom={edges.bottom}>
               <div className="app-settings-content">

@@ -1,3 +1,4 @@
+import { Button } from '../../ui/Button';
 import Popup from '../../ui/Popup';
 import InfoHint from '../../ui/InfoHint';
 import React, { useId, useState } from 'react';
@@ -66,17 +67,17 @@ export default function CmsSettings({
   return (
     <div className="cms-settings">
       <div className="cms-detail-head">
-        <button className="ghost cms-back" data-tooltip={translate('cms.settings.back')} aria-label={translate('cms.settings.back')} onClick={onDone}>
+        <Button variant="ghost" className="cms-back" data-tooltip={translate('cms.settings.back')} aria-label={translate('cms.settings.back')} onClick={onDone}>
           <ChevronLeftIcon size={14} />
-        </button>
+        </Button>
         <span className="cms-detail-title">{translate('cms.settings.title', { name: collection.label })}</span>
         <span className={`cms-saved ${saved ? 'on' : ''}`}>
           <CheckIcon size={11} /> {translate('cms.saved')}
         </span>
         <span className="cms-detail-path">src/{collection.rel}</span>
-        <button className="primary" onClick={onDone}>
+        <Button variant="primary" onClick={onDone}>
           {translate('cms.settings.done')}
-        </button>
+        </Button>
       </div>
 
       <div className="cms-detail-body">
@@ -110,14 +111,15 @@ function DeleteCollectionCard({ collection, project, showToast, onDeleted }: Pic
         {translate('cms.settings.deleteCollection')}
         <InfoHint text={translate('cms.settings.deleteNote', { path: collection.rel })} />
       </h3>
-      <button
-        className="ghost danger"
+      <Button
+        variant="ghost"
+        className="danger"
         onClick={() => {
           void deleteCollection(collection, project, showToast, onDeleted, translate).catch((error: unknown) => showToast(failureText(error), 'error'));
         }}
       >
         <TrashIcon size={12} /> {translate('cms.settings.deleteNamed', { name: collection.label })}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -214,14 +216,15 @@ function SchemaRow({ field, index, reorder, ...props }: SchemaRowProps) {
           <DragIcon size={11} />
         </span>
         {nested ? (
-          <button
-            className="ghost cms-schema-expand"
+          <Button
+            variant="ghost"
+            className="cms-schema-expand"
             data-tooltip={open ? translate('cms.settings.hideFields') : translate('cms.settings.showFields')}
             aria-label={open ? translate('cms.settings.hideFields') : translate('cms.settings.showFields')}
             onClick={() => setOpen(!open)}
           >
             <ChevronRightIcon size={10} className={open ? 'rotated' : ''} />
-          </button>
+          </Button>
         ) : (
           <span className="cms-schema-expand" />
         )}
@@ -274,8 +277,9 @@ function setInputText(inputElement: HTMLInputElement, text: string): void {
 function SchemaDelete({ field, path, onRemoveField }: Pick<SchemaRowProps, 'field' | 'path' | 'onRemoveField'>) {
   const translate = useTranslate();
   return (
-    <button
-      className="ghost danger"
+    <Button
+      variant="ghost"
+      className="danger"
       data-tooltip={translate('cms.settings.deleteField')}
       aria-label={translate('cms.settings.deleteField')}
       onClick={() => {
@@ -293,7 +297,7 @@ function SchemaDelete({ field, path, onRemoveField }: Pick<SchemaRowProps, 'fiel
       }}
     >
       <TrashIcon size={12} />
-    </button>
+    </Button>
   );
 }
 
@@ -333,19 +337,19 @@ function NewFieldDialog({ onAdd, onClose }: NewFieldProps) {
         <>
           <div className="modal-header cms-modal-header">
             {type && (
-              <button
-                className="ghost"
+              <Button
+                variant="ghost"
                 data-tooltip={translate('cms.settings.backToTypes')}
                 aria-label={translate('cms.settings.backToTypes')}
                 onClick={() => setType(undefined)}
               >
                 <ChevronLeftIcon size={13} />
-              </button>
+              </Button>
             )}
             <span>{info ? translate('cms.settings.newField', { type: translate(info.label) }) : translate('cms.settings.chooseType')}</span>
-            <button className="ghost" data-tooltip={translate('ui.close')} aria-label={translate('ui.close')} onClick={close}>
+            <Button variant="ghost" data-tooltip={translate('ui.close')} aria-label={translate('ui.close')} onClick={close}>
               <CloseIcon size={12} />
-            </button>
+            </Button>
           </div>
           {type === undefined ? (
             <div className="cms-type-grid">
@@ -407,12 +411,12 @@ function NewFieldName({ type, name, setName, onAdd, onClose }: NewFieldNameProps
         </div>
       </div>
       <div className="modal-footer">
-        <button className="ghost" onClick={onClose}>
+        <Button variant="ghost" onClick={onClose}>
           {translate('ui.cancel')}
-        </button>
-        <button className="primary" onClick={submit} disabled={!keyFor(name)}>
+        </Button>
+        <Button variant="primary" onClick={submit} disabled={!keyFor(name)}>
           {translate('cms.addField')}
-        </button>
+        </Button>
       </div>
     </>
   );

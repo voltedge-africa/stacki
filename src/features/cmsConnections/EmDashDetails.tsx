@@ -2,6 +2,7 @@
 // is missing, where the types came from, and how to preview with a customer's real content.
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
+import { Button } from '../../ui/Button';
 import { WarningTriangleIcon } from '../../ui/Icons';
 import { openEmDashAdmin, readEmDashAdminUrl } from '../../ipc/emdashBridge';
 import { EmDashCode } from './EmDashCode';
@@ -158,9 +159,9 @@ export function EmDashAdminButton({
   }
   return (
     <div className="emdash-actions">
-      <button type="button" className="primary" onClick={() => void openEmDashAdmin(url).catch(() => undefined)}>
+      <Button type="button" variant="primary" onClick={() => void openEmDashAdmin(url).catch(() => undefined)}>
         {label}
-      </button>
+      </Button>
     </div>
   );
 }

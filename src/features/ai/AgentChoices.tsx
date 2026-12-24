@@ -10,6 +10,7 @@ import { AGENT_CHOICE_SUPPORT, AGENT_SURFACES, type AgentSurface, type ResolvedA
 import type { ProjectAgent } from '../../../shared/properties/projectAgents';
 import type { MessageKey } from '../../lib/i18n/localeContext';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { AgentMark } from '../../ui/agentLogos';
 import Dropdown, { type DropdownOption } from '../../ui/Dropdown';
 import Popup from '../../ui/Popup';
@@ -187,9 +188,9 @@ export function AgentChoiceNotices({ onChoose }: { readonly onChoose: () => void
       {lines.map((line) => (
         <span key={line.surface}>{line.text}</span>
       ))}
-      <button type="button" className="ghost" onClick={onChoose}>
+      <Button type="button" variant="ghost" onClick={onChoose}>
         {translate('ai.agents.change')}
-      </button>
+      </Button>
     </div>
   );
 }

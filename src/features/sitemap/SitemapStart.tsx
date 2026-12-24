@@ -12,6 +12,7 @@ import { LoaderDots } from '../../ui/LoaderDots';
 import { parsedOrToast } from '../../ui/seo/SeoAddField';
 import { centralIcon } from '../../ui/central/CentralIcon';
 import { listMenu as centralList } from '../../ui/central/centralGeometry';
+import { Button } from '../../ui/Button';
 import type { SitemapContext } from './sitemapChanges';
 
 export const SitemapIcon = centralIcon(centralList);
@@ -52,16 +53,17 @@ export function SitemapSetupButton(props: {
     setRunning(false);
   };
   return (
-    <button
+    <Button
       type="button"
-      className={props.quiet === true ? 'seo-button seo-quiet-button' : props.primary === true ? 'primary seo-wide-button' : 'seo-wide-button'}
+      variant={props.quiet !== true && props.primary === true ? 'primary' : 'plain'}
+      className={props.quiet === true ? 'seo-button seo-quiet-button' : 'seo-wide-button'}
       data-sitemap-setup={setup}
       disabled={running || context.editor.busy}
       onClick={() => void start()}
     >
       {props.label}
       {running && <LoaderDots label={props.label} />}
-    </button>
+    </Button>
   );
 }
 

@@ -12,6 +12,7 @@ import { cmsTransport } from '../../ipc/editorEnvironment';
 import { record } from '../../../shared/core/boundary';
 import { parseIpcPayload } from '../../../shared/ipc/ipcPayloads';
 import { toArray, toRecord } from '../../../shared/core/record';
+import { Button } from '../../ui/Button';
 import { CodeBlock } from '../../ui/CodeBlock';
 import { BracesIcon, CloseIcon, ReplaceIcon, SearchIcon } from '../../ui/Icons';
 import { SegmentedTabs } from '../../ui/SegmentedTabs';
@@ -131,9 +132,9 @@ export function FindReplace(props: Pick<AuditsPanelProps, 'project' | 'fixDeps' 
     <div className="audits-find">
       <div className="audits-find-header">
         <h3 className="audits-find-title">{translate('auditsUi.find.title')}</h3>
-        <button className="ghost audits-icon-button" aria-label={translate('ui.close')} data-tooltip={translate('ui.close')} onClick={props.onClose}>
+        <Button variant="ghost" className="audits-icon-button" aria-label={translate('ui.close')} data-tooltip={translate('ui.close')} onClick={props.onClose}>
           <CloseIcon size={14} />
-        </button>
+        </Button>
       </div>
       <label className="audits-find-field">
         <SearchIcon size={14} className="audits-find-icon" />

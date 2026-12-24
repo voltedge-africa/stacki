@@ -3,6 +3,7 @@ import type { Dispatch, MutableRefObject, PointerEvent as ReactPointerEvent, Set
 import { assert } from '../../../shared/core/assert';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { Translator } from '../../../shared/properties/i18n/messageRef';
+import { Button } from '../../ui/Button';
 import Dropdown from '../../ui/Dropdown';
 import type { DropdownOption } from '../../ui/Dropdown';
 import { ChevronDownIcon, CloseIcon, PlusIcon } from '../../ui/Icons';
@@ -300,14 +301,15 @@ function TerminalBar(props: TerminalBarProps) {
             )}
           </button>
         ))}
-        <button
-          className="ghost term-add"
+        <Button
+          variant="ghost"
+          className="term-add"
           data-tooltip={translate('workspace.terminal.new')}
           aria-label={translate('workspace.terminal.new')}
           onClick={() => props.createTab()}
         >
           <PlusIcon size={13} />
-        </button>
+        </Button>
       </div>
       <TerminalSettings settings={props.settings} onClose={props.onClose} />
     </div>
@@ -341,14 +343,14 @@ function TerminalSettings(props: Pick<TerminalBarProps, 'settings' | 'onClose'>)
           storeSetting(MODE_KEY, mode);
         }}
       />
-      <button
-        className="ghost"
+      <Button
+        variant="ghost"
         data-tooltip={translate('workspace.terminal.hide', { shortcut: shortcutLabel('J', 'primary', currentDesktopPlatform()) })}
         aria-label={translate('workspace.terminal.hide', { shortcut: shortcutLabel('J', 'primary', currentDesktopPlatform()) })}
         onClick={props.onClose}
       >
         <ChevronDownIcon size={13} />
-      </button>
+      </Button>
     </div>
   );
 }

@@ -3031,6 +3031,7 @@
     "src/ui/astroHighlight.ts",
     "src/ui/attributeLanguage.ts",
     "src/ui/attributeSyntax.ts",
+    "src/ui/Button.tsx",
     "src/ui/busyLock.ts",
     "src/ui/canvasClickSlot.ts",
     "src/ui/canvasOutlineMode.ts",

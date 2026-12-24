@@ -1,4 +1,5 @@
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { NoticeToast } from '../../ui/NoticeToast';
 import { PropertyConditions, PropertyDeclarationInfo } from './PropertyDeclarationInfo';
@@ -411,14 +412,14 @@ function PropertyActions({ name, removable, onRemove }: { readonly name: string;
   }
   return (
     <div className="property-actions">
-      <button
-        className="danger"
+      <Button
+        variant="danger"
         aria-label={translate('componentProps.editor.deleteNamed', { name })}
         data-tooltip={translate('componentProps.editor.delete')}
         onClick={() => onRemove(name)}
       >
         <TrashIcon size={14} />
-      </button>
+      </Button>
     </div>
   );
 }

@@ -7,6 +7,7 @@ import type { DiscoveredFeed } from '../../../../../shared/properties/cmsSources
 import { feedPreview, replaceFeedLink } from '../../../../ipc/feedSource';
 import { sourcePlan } from '../../../../ipc/remoteSource';
 import { useTranslate, useTranslateDescribed } from '../../../../lib/i18n/useTranslate';
+import { Button } from '../../../../ui/Button';
 import Dropdown from '../../../../ui/Dropdown';
 import { reportErrorToast } from '../../../../ui/errorNotices';
 import { SearchIcon } from '../../../../ui/Icons';
@@ -144,9 +145,9 @@ export function ReplaceFeedDialog(props: { readonly projectPath: string; readonl
             <button type="button" onClick={close}>
               {translate('ui.cancel')}
             </button>
-            <button type="button" className="primary" disabled={found.kind !== 'plan' || found.plan === undefined || busy} onClick={() => void replace(close)}>
+            <Button type="button" variant="primary" disabled={found.kind !== 'plan' || found.plan === undefined || busy} onClick={() => void replace(close)}>
               {translate('cmsFeed.replace.action')}
-            </button>
+            </Button>
           </div>
         </>
       )}

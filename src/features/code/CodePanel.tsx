@@ -12,6 +12,7 @@ import {
   textSelectionOf,
   type SourceRange,
 } from './codePanelModel';
+import { Button } from '../../ui/Button';
 import CodeEditor, { type CodeEditorHandle, type CodeEditorSelection } from '../../ui/CodeEditor';
 import type { MenuEntry } from '../../ui/Menu';
 import { PointerMenu, type PointerMenuPoint } from '../../ui/PointerMenu';
@@ -190,9 +191,10 @@ function AddToChatButton({ onAdd }: { readonly onAdd: () => void }) {
   const { props, tip } = useShortcutTip(label, shortcut);
   return (
     <>
-      <button
+      <Button
         type="button"
-        className="ghost code-panel-add"
+        variant="ghost"
+        className="code-panel-add"
         aria-label={label}
         // The press leaves the editor's selection where it is.
         onMouseDown={(event) => event.preventDefault()}
@@ -200,7 +202,7 @@ function AddToChatButton({ onAdd }: { readonly onAdd: () => void }) {
         {...props}
       >
         <SparkleIcon size={14} />
-      </button>
+      </Button>
       {tip}
     </>
   );

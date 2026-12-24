@@ -9,6 +9,7 @@ import type { RemoteDocumentAction } from '../../../shared/properties/cmsRemote'
 import { actOnRemoteDocument, remoteHistory, restoreRemoteRevision } from '../../ipc/cmsConnectionsBridge';
 import { useFormat, useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
 import type { MessageKey } from '../../lib/i18n/localeContext';
+import { Button } from '../../ui/Button';
 import { confirmDialog } from '../../ui/ConfirmDialog';
 import { SkeletonRows } from '../../ui/Skeleton';
 import { ErrorToast } from '../../ui/ErrorToast';
@@ -106,15 +107,15 @@ export function RemoteDocumentActions(props: Props) {
           },
         ]}
       />
-      <button
+      <Button
         type="button"
-        className="primary"
+        variant="primary"
         disabled={!draft || blockers.length > 0 || busy !== undefined}
         data-tooltip={blockers.length > 0 ? translate('cmsRemote.actions.fixBeforePublishing', { problems: blockers.join('\n') }) : undefined}
         onClick={() => void act('publish')}
       >
         {busy === 'publish' ? translate('cmsRemote.actions.publishing') : translate(draft ? 'cmsRemote.actions.publish' : 'cmsRemote.status.published')}
-      </button>
+      </Button>
       {history && <HistoryDialog {...props} onClose={() => setHistory(false)} onRestored={props.onChanged} />}
     </div>
   );
@@ -158,9 +159,9 @@ function HistoryDialog(
         <>
           <div className="modal-header cms-modal-header">
             <span>{translate('cmsRemote.actions.history')}</span>
-            <button className="ghost" data-tooltip={translate('ui.close')} aria-label={translate('ui.close')} onClick={close}>
+            <Button variant="ghost" data-tooltip={translate('ui.close')} aria-label={translate('ui.close')} onClick={close}>
               <CloseIcon size={12} />
-            </button>
+            </Button>
           </div>
           <div className="modal-body remote-cms-history-body">
             {error && <ErrorToast message={error} />}

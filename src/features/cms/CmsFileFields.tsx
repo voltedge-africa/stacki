@@ -28,6 +28,7 @@ import type { MessageKey } from '../../../shared/properties/i18n/messageRef';
 import { cmsTransport } from '../../ipc/editorEnvironment';
 import { useLocale, useTranslate } from '../../lib/i18n/useTranslate';
 import type { Translator } from '../../lib/i18n/localeContext';
+import { Button } from '../../ui/Button';
 import { CodeBlock, CodeInline } from '../../ui/CodeBlock';
 import { confirmDialog } from '../../ui/ConfirmDialog';
 import Dropdown from '../../ui/Dropdown';
@@ -75,14 +76,15 @@ export default function CmsFileFields(props: CmsFileFieldsProps) {
     <div className={`cms-view remote-cms-view ${props.hidden ? 'hidden' : ''}`}>
       <div className="cms-detail remote-cms-settings">
         <div className="cms-detail-head remote-cms-toolbar">
-          <button
-            className="ghost cms-back"
+          <Button
+            variant="ghost"
+            className="cms-back"
             data-tooltip={translate('cms.fileFields.back')}
             aria-label={translate('cms.fileFields.back')}
             onClick={props.onClose}
           >
             <ChevronLeftIcon size={13} />
-          </button>
+          </Button>
           <span className="cms-detail-title" data-tooltip={`src/${props.fileRel}`}>
             {translate('cmsRemote.settings.title', { collection: props.label })}
           </span>
@@ -378,14 +380,15 @@ function FieldRow(props: {
       <span className="remote-cms-settings-name">{props.field.name}</span>
       <span className="remote-cms-settings-kind">({translate(KIND_LABELS[kind])})</span>
       <CodeInline className="cms-file-field-value" text={props.field.preview} language={props.language} />
-      <button
-        className="ghost remote-cms-settings-tool cms-file-field-delete"
+      <Button
+        variant="ghost"
+        className="remote-cms-settings-tool cms-file-field-delete"
         data-tooltip={translate('cms.fileFields.delete')}
         aria-label={translate('cms.fileFields.delete')}
         onClick={() => props.onRemove(props.field.name)}
       >
         <TrashIcon size={13} />
-      </button>
+      </Button>
     </div>
   );
 }
@@ -455,9 +458,9 @@ function NewFieldEditor(props: {
         </span>
         <span className="remote-cms-settings-spacer" />
         <button onClick={props.onClose}>{translate('ui.cancel')}</button>
-        <button className="primary" disabled={check.kind !== 'field' || busy} onClick={submit}>
+        <Button variant="primary" disabled={check.kind !== 'field' || busy} onClick={submit}>
           {translate('cmsRemote.settings.addField')}
-        </button>
+        </Button>
       </div>
       <label className="remote-cms-settings-label">
         {translate('cms.fileFields.name')}

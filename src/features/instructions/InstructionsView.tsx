@@ -17,6 +17,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type MouseEvent, type RefObject } from 'react';
 import { assert } from '../../../shared/core/assert';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import CodeEditor from '../../ui/CodeEditor';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { CodeBlock } from '../../ui/CodeBlock';
@@ -100,15 +101,15 @@ export default function InstructionsView({
                 onPick={setMode}
               />
             )}
-            <button
+            <Button
               type="button"
-              className="ghost"
+              variant="ghost"
               aria-label={translate('instructionsPanel.view.closeFile')}
               data-tooltip={translate('ui.close')}
               onClick={onClose}
             >
               <CloseIcon size={13} />
-            </button>
+            </Button>
           </div>
         </div>
         {session?.conflict !== undefined && <ConflictBar conflict={session.conflict} onChoose={document.resolve} />}
@@ -181,9 +182,9 @@ function ConflictBar(props: { readonly conflict: NonNullable<DocumentSession['co
     <div className="instructions-conflict" role="alert">
       <span>{translate('instructionsPanel.conflict.message')}</span>
       <div className="instructions-conflict-actions">
-        <button
+        <Button
           type="button"
-          className="primary"
+          variant="primary"
           disabled={props.conflict.merged === undefined}
           data-tooltip={
             props.conflict.merged === undefined ? translate('instructionsPanel.conflict.blocked') : translate('instructionsPanel.conflict.mergeTip')
@@ -191,7 +192,7 @@ function ConflictBar(props: { readonly conflict: NonNullable<DocumentSession['co
           onClick={() => props.onChoose('merge')}
         >
           {translate('instructionsPanel.conflict.merge')}
-        </button>
+        </Button>
         <button type="button" onClick={() => props.onChoose('theirs')}>
           {translate('instructionsPanel.conflict.theirs')}
         </button>

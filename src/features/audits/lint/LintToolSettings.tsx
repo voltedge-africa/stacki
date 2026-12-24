@@ -21,6 +21,7 @@ import {
 } from '../../../../shared/properties/lintAudits/lintAuditsTypes';
 import { openExternalURL } from '../../../ipc/appBridge';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { Button } from '../../../ui/Button';
 import { reportActionToast } from '../../../ui/errorNotices';
 import { ChevronRightIcon, ExternalIcon, LockIcon, PlusIcon } from '../../../ui/Icons';
 import InfoHint from '../../../ui/InfoHint';
@@ -283,15 +284,16 @@ function AuditRow(props: { readonly audit: LintAudit; readonly recommended: Para
         </span>
       </span>
       {docs !== undefined && (
-        <button
+        <Button
           type="button"
-          className="ghost audits-icon-button"
+          variant="ghost"
+          className="audits-icon-button"
           aria-label={translate('auditsUi.lint.docsFor', { title })}
           data-tooltip={translate('auditsUi.lint.docs')}
           onClick={() => actions.openDocs(docs)}
         >
           <ExternalIcon size={12} />
-        </button>
+        </Button>
       )}
       {inCode || !actions.editable ? (
         <span

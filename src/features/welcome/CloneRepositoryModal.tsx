@@ -1,5 +1,6 @@
 import { translateFailure, translateReference } from '../../lib/i18n/translateErrorText';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import Popup from '../../ui/Popup';
 import { useRef, useState } from 'react';
@@ -63,9 +64,9 @@ export default function CloneRepositoryModal(props: {
             <button onClick={close} disabled={busy}>
               {translate('ui.cancel')}
             </button>
-            <button className="primary" disabled={busy || !repository.trim()} onClick={() => void clone()}>
+            <Button variant="primary" disabled={busy || !repository.trim()} onClick={() => void clone()}>
               {busy ? translate('welcome.clone.busy') : translate('welcome.clone.submit')}
-            </button>
+            </Button>
           </div>
         </>
       )}

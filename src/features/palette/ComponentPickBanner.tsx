@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import { assert } from '../../../shared/core/assert';
 import type { ScanComponent } from '../../../shared/properties/projectScan';
+import { Button } from '../../ui/Button';
 import { endComponentRequest, getPendingComponent, onComponentRequest, type ComponentRequest } from '../../ui/componentPick';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 
@@ -60,9 +61,9 @@ export function ComponentPickBanner({ pick }: { readonly pick: ComponentRequest 
   return (
     <div className="asset-picking component-picking" role="status">
       <span>{translate('palette.pick.prompt', { name: pick.name })}</span>
-      <button type="button" className="ghost" onClick={() => endComponentRequest('cancelled')}>
+      <Button type="button" variant="ghost" onClick={() => endComponentRequest('cancelled')}>
         {translate('ui.cancel')}
-      </button>
+      </Button>
     </div>
   );
 }

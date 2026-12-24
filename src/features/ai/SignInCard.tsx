@@ -13,6 +13,7 @@ import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate
 import type { MessageRef } from '../../../shared/core/i18n/messageReference';
 import { SETUP_CODE_CHARS_MAX, type SetupState, type SignedOutReason } from '../../../shared/ipc/aiChat';
 import { AGENTS, agentLabel, type AgentId } from '../../../shared/properties/ai/agentIds';
+import { Button } from '../../ui/Button';
 import { centralIcon } from '../../ui/central/CentralIcon';
 import { lock as centralLock } from '../../ui/central/centralGeometry';
 import { tooltipHost, useDelayedTooltip } from '../../ui/delayedTooltip';
@@ -76,9 +77,9 @@ export function SignInCard({
   const label = agentLabel(agent);
   assert(label.length > 0, 'SignInCard: the agent has a name');
   const terminal = (
-    <button className="ghost" onClick={() => onOpenTerminal(AGENTS[agent].signInCommand)}>
+    <Button variant="ghost" onClick={() => onOpenTerminal(AGENTS[agent].signInCommand)}>
       <TerminalIcon size={12} /> {translate('ai.signIn.useTerminal')}
-    </button>
+    </Button>
   );
   if (AGENTS[agent].signInPlace === 'terminal') {
     const terminalDetails = terminalSignInDetails(stage);
@@ -96,9 +97,9 @@ export function SignInCard({
             <button className="ai-primary" onClick={() => onOpenTerminal(AGENTS[agent].signInCommand)}>
               <TerminalIcon size={12} /> {translate('ai.signIn.terminal.open')}
             </button>
-            <button className="ghost" onClick={() => void runSetup(agent, { kind: 'signIn' })}>
+            <Button variant="ghost" onClick={() => void runSetup(agent, { kind: 'signIn' })}>
               {translate('ai.signIn.terminal.check')}
-            </button>
+            </Button>
           </div>
         </Frame>
       );
@@ -141,9 +142,9 @@ export function SignInCard({
               </button>
             )}
             {stage.url !== undefined && <CopyLinkButton url={stage.url} />}
-            <button className="ghost" onClick={() => void runSetup(agent, { kind: 'cancel' })}>
+            <Button variant="ghost" onClick={() => void runSetup(agent, { kind: 'cancel' })}>
               {translate('ui.cancel')}
-            </button>
+            </Button>
           </div>
         </Frame>
       );

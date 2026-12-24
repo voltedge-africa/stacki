@@ -11,6 +11,7 @@ import type { ReactNode } from 'react';
 import type { IpcResults } from '../../../shared/ipc/ipcResults';
 import { assert } from '../../../shared/core/assert';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import Popup from '../../ui/Popup';
 import { branchStatusOf, needsBranchWarning, type BranchStatus } from './branchStatus';
@@ -197,9 +198,9 @@ function PublishBranchWarning({ status, dirty, publish, switchFirst, cancel }: D
                 {working ? translate('git.busy.switching') : translate('publish.branchWarning.switch', { default: status.defaultName })}
               </button>
             )}
-            <button type="button" className="primary" disabled={working} onClick={() => publish(remember)}>
+            <Button type="button" variant="primary" disabled={working} onClick={() => publish(remember)}>
               {detached ? translate('publish.branchWarning.confirmDetached') : translate('publish.branchWarning.confirm', { branch })}
-            </button>
+            </Button>
           </div>
         </>
       )}

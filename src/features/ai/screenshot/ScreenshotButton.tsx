@@ -12,6 +12,7 @@
 // inline start, towards the input), so they never cover a segment; Screenshot's names its shortcut.
 import { useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { Button } from '../../../ui/Button';
 import { centralIcon } from '../../../ui/central/CentralIcon';
 import { crop as centralCrop, video as centralVideo } from '../../../ui/central/centralGeometry';
 import FittedTooltip from '../../../ui/FittedTooltip';
@@ -98,10 +99,11 @@ export function ScreenshotButton({
         <span className="ai-capture-slot" data-segment="mic">
           {children}
         </span>
-        <button
+        <Button
           type="button"
           data-segment="photo"
-          className={`ghost ai-capture-segment ai-capture-photo${busy ? ' is-busy' : ''}`}
+          variant="ghost"
+          className={`ai-capture-segment ai-capture-photo${busy ? ' is-busy' : ''}`}
           aria-label={screenshotLabel}
           aria-keyshortcuts={ariaKeyShortcuts(shortcut)}
           disabled={disabled || busy}
@@ -111,11 +113,12 @@ export function ScreenshotButton({
           onBlur={tip.hide}
         >
           <CropGlyph size={14} />
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           data-segment="record"
-          className={`ghost ai-capture-segment ai-capture-mode${recording ? ' is-on' : ''}`}
+          variant="ghost"
+          className={`ai-capture-segment ai-capture-mode${recording ? ' is-on' : ''}`}
           aria-label={recordLabel}
           aria-pressed={recording}
           // While it records it stays enabled (a disabled button would turn grey); a click then does nothing.
@@ -126,7 +129,7 @@ export function ScreenshotButton({
           onBlur={tip.hide}
         >
           <VideoGlyph size={14} />
-        </button>
+        </Button>
       </div>
       {tip.value !== undefined &&
         tipFor !== undefined &&

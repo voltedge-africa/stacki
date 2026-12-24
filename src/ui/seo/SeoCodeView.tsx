@@ -12,6 +12,7 @@ import CodeEditor from '../CodeEditor';
 import Dropdown from '../Dropdown';
 import { reportErrorToast } from '../errorNotices';
 import { Skeleton, SkeletonRows } from '../Skeleton';
+import { Button } from '../Button';
 import { SeoChip } from './SeoFrame';
 import { SEO_ERROR_KEYS } from './seoText';
 import type { SeoEditor } from './useSeoEditor';
@@ -161,12 +162,12 @@ export function SeoCodeView<S extends SeoState>({ host, editor, state, onDirtyCh
       )}
       {source?.writable === true && host.write && (
         <div className="seo-actions">
-          <button type="button" className="ghost" disabled={!dirty} onClick={() => setDraft(undefined)}>
+          <Button type="button" variant="ghost" disabled={!dirty} onClick={() => setDraft(undefined)}>
             {translate('seo.code.revert')}
-          </button>
-          <button type="button" className="primary" disabled={!dirty || editor.busy} onClick={() => void save()}>
+          </Button>
+          <Button type="button" variant="primary" disabled={!dirty || editor.busy} onClick={() => void save()}>
             {translate('seo.code.save')}
-          </button>
+          </Button>
         </div>
       )}
     </div>

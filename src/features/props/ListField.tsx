@@ -1,4 +1,5 @@
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import PropTip from '../../ui/PropTip';
 import { reportActionToast } from '../../ui/errorNotices';
 import { itemFieldTitle } from '../../editor/itemFields';
@@ -148,9 +149,9 @@ function ItemEditor({
       <div className="var-src-head">
         <span className="var-src-name">{translate('props.list.item')}</span>
         <span style={{ flex: 1 }} />
-        <button className="ghost" data-tooltip={translate('ui.close')} aria-label={translate('ui.close')} onClick={onClose}>
+        <Button variant="ghost" data-tooltip={translate('ui.close')} aria-label={translate('ui.close')} onClick={onClose}>
           <CloseIcon size={12} />
-        </button>
+        </Button>
       </div>
       {variants.length > 0 && <ItemKindSwitch variants={variants} current={variant} onSwitch={(next) => onChange(blankItemOfVariant(next, quote), true)} />}
       {fields === undefined ? (

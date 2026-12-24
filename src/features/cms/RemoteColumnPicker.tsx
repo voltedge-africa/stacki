@@ -2,6 +2,7 @@
 // collection's fields, each checked while it shows as a column. The fields
 // come from the collection's template (its fields with no values), read once
 // when the menu first opens.
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { useState } from 'react';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
@@ -47,10 +48,11 @@ export function RemoteColumnPicker(props: {
     props.onColumns(all.filter((each) => (each.name === field.name ? !chosen.has(each.name) : chosen.has(each.name))));
   return (
     <>
-      <button
+      <Button
         ref={(element) => setButton(element ?? undefined)}
         type="button"
-        className="ghost remote-cms-pin"
+        variant="ghost"
+        className="remote-cms-pin"
         data-tooltip={translate('cmsRemote.columns.choose')}
         aria-label={translate('cmsRemote.columns.choose')}
         aria-haspopup="menu"
@@ -61,7 +63,7 @@ export function RemoteColumnPicker(props: {
         }}
       >
         <PinIcon size={13} />
-      </button>
+      </Button>
       <MenuShell
         open={open}
         anchor={button}

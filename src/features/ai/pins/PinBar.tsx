@@ -28,6 +28,7 @@ import { PinList } from './PinList';
 import { pinRunning } from './pinModel';
 import { pinAgent, progressOf, sendAllPins, sendReadiness, setPinListOpen, startMovingPin, usePinState, type PinState, type SendReadiness } from './pinStore';
 import { shallow } from '../../../ui/createStore';
+import { Button } from '../../../ui/Button';
 import './pins.css';
 
 const CommentGlyph = centralIcon(centralBubbleText);
@@ -62,9 +63,10 @@ function SendButton({ readiness }: { readonly readiness: Exclude<SendReadiness, 
   const sendLabel = translate('ai.pins.sendCount', { count: readiness.count });
   return (
     <>
-      <button
+      <Button
         type="button"
-        className={readiness.kind === 'ready' ? 'primary ai-pin-send' : 'ai-pin-bar-button ai-pin-send-waiting'}
+        variant={readiness.kind === 'ready' ? 'primary' : 'plain'}
+        className={readiness.kind === 'ready' ? 'ai-pin-send' : 'ai-pin-bar-button ai-pin-send-waiting'}
         aria-disabled={readiness.kind !== 'ready'}
         aria-label={`${sendLabel}. ${tip}`}
         onMouseEnter={sendTip.show}
@@ -78,7 +80,7 @@ function SendButton({ readiness }: { readonly readiness: Exclude<SendReadiness, 
         }}
       >
         {sendLabel}
-      </button>
+      </Button>
       {sendTip.value !== undefined &&
         createPortal(
           <FittedTooltip role="tooltip" anchor={sendTip.value}>

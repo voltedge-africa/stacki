@@ -10,6 +10,7 @@
 // until a page passes another.
 
 import { PLATFORM_LIMITS } from '../../../shared/core/limits';
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { useCallback, useState } from 'react';
 import type { ReactNode, RefCallback } from 'react';
@@ -173,9 +174,9 @@ export function NewProperty(props: {
         <button type="button" className="loop-bind-button" onClick={props.onDone}>
           {translate('ui.cancel')}
         </button>
-        <button type="button" className="loop-bind-button primary" disabled={problem !== undefined} onClick={create}>
+        <Button type="button" variant="primary" className="loop-bind-button" disabled={problem !== undefined} onClick={create}>
           {translate('props.loop.binding.create')}
-        </button>
+        </Button>
       </div>
     </div>
   );

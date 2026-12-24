@@ -1,3 +1,4 @@
+import { Button } from '../../ui/Button';
 import { ChevronDownIcon } from '../../ui/Icons';
 // The project's CMS connections, in Settings: which hosted CMS its content comes
 // from, and the key Stacki saves drafts with. Shown the same in Desktop and in
@@ -86,9 +87,9 @@ function ConnectionRows(props: {
           <span className="cms-connection-label">{connection.label}</span>
           <span className="cms-connection-detail">{connectionDetail(connection)}</span>
           {connection.kind !== 'payload' && (
-            <button type="button" className="ghost" onClick={() => props.onRemove(connection)}>
+            <Button type="button" variant="ghost" onClick={() => props.onRemove(connection)}>
               {translate('ui.remove')}
-            </button>
+            </Button>
           )}
           {connection.kind === 'payload' && (
             <PayloadStatus projectPath={props.projectPath} connection={connection} onDisconnect={() => props.onRemove(connection)} />

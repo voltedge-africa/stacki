@@ -27,6 +27,7 @@ import {
 import { installMarketplaceApp, loadMarketplace, readStackiVersion } from '../../../ipc/appMarketplaceBridge';
 import { rankInsertItems } from '../../../lib/insertRank';
 import { useTranslate, useTranslateDescribed, useTranslateRef } from '../../../lib/i18n/useTranslate';
+import { Button } from '../../../ui/Button';
 import { confirmDialog } from '../../../ui/ConfirmDialog';
 import type { MessageKey } from '../../../lib/i18n/localeContext';
 import { SegmentedTabs } from '../../../ui/SegmentedTabs';
@@ -532,9 +533,10 @@ function MarketplaceAction(props: {
   // The host refuses it too (appService.ts); the row says so first, so Install is never a dead end.
   const tooOld = stackiVersionProblemDescribed(latest.stackiVersionMin, props.stackiVersion);
   return (
-    <button
+    <Button
       type="button"
-      className="apps-button primary apps-market-install"
+      variant="primary"
+      className="apps-button apps-market-install"
       data-tooltip={
         tooOld === undefined
           ? translate('apps.market.installTip', { name: props.app.name, version: latest.version, hash: latest.sha256.slice(0, 12) })
@@ -549,7 +551,7 @@ function MarketplaceAction(props: {
           {props.installing === props.app.id ? translate('apps.market.installing') : translate('apps.panel.install')}
         </span>
       </span>
-    </button>
+    </Button>
   );
 }
 

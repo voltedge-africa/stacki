@@ -1,3 +1,4 @@
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { reportErrorToast } from '../../ui/errorNotices';
 import type { IpcResults } from '../../../shared/ipc/ipcResults';
@@ -32,9 +33,9 @@ export function DevOffline({
         <div className="offline-meta">{translate('preview.offline.usingNode', { version: devDiag.nodeVersion ?? '?', path: devDiag.nodePath })}</div>
       )}
       {log && (
-        <button className="ghost" onClick={() => reportErrorToast(log)}>
+        <Button variant="ghost" onClick={() => reportErrorToast(log)}>
           {translate('preview.offline.diagnostics')}
-        </button>
+        </Button>
       )}
     </>
   );
@@ -45,9 +46,9 @@ function OfflineAction({ action }: { readonly action: OfflineMessage['action'] }
     return undefined;
   }
   return (
-    <button className="ghost" onClick={() => void window.avb.openExternal(action.url)}>
+    <Button variant="ghost" onClick={() => void window.avb.openExternal(action.url)}>
       {action.label}
-    </button>
+    </Button>
   );
 }
 

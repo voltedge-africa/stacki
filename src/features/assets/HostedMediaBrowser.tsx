@@ -8,6 +8,7 @@
 // replacing or reordering.
 // Every call goes through the main process, which holds the keys
 // (src/ipc/mediaHostingBridge.ts).
+import { Button } from '../../ui/Button';
 import { useGrowingSlice } from '../../ui/growingSlice';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useFormat, useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
@@ -89,9 +90,9 @@ export function HostedMediaBrowser(props: BrowserProps) {
       {props.pick && (
         <div className="asset-picking">
           <span>{pickPrompt(props.pick.mediaKind, translate)}</span>
-          <button className="ghost" onClick={props.onPickCancel}>
+          <Button variant="ghost" onClick={props.onPickCancel}>
             {translate('ui.cancel')}
-          </button>
+          </Button>
         </div>
       )}
       <HostedCrumbs folder={browser.folder} onOpen={browser.setFolder} />
@@ -227,25 +228,25 @@ function HostedHeader(props: BrowserProps & { readonly browser: Browser }) {
       actions={
         <>
           {!browser.fixedNames && (
-            <button
-              className="ghost"
+            <Button
+              variant="ghost"
               data-tooltip={translate('assets.header.newFolder')}
               aria-label={translate('assets.header.newFolder')}
               disabled={browser.busy}
               onClick={() => browser.setNewFolder(true)}
             >
               <FolderPlusIcon size={14} />
-            </button>
+            </Button>
           )}
-          <button
-            className="ghost"
+          <Button
+            variant="ghost"
             data-tooltip={translate('assets.hosted.upload')}
             aria-label={translate('assets.hosted.upload')}
             disabled={browser.busy}
             onClick={browser.upload}
           >
             <UploadCloudIcon size={14} />
-          </button>
+          </Button>
           <MoreMenu
             title={translate('assets.tile.options', { name: props.connection.label })}
             width={170}

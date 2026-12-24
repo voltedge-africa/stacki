@@ -2,6 +2,7 @@
 // page offers. A duplicate opens as a new item holding the source's values
 // (RemotePendingItem.tsx): nothing is written until it is created.
 import { useState } from 'react';
+import { Button } from '../../ui/Button';
 import { CopyIcon, TrashIcon } from '../../ui/Icons';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
 import type { DescribedTranslator, Translator } from '../../lib/i18n/localeContext';
@@ -38,9 +39,9 @@ export function RemoteItemActions(props: {
   return (
     <div className="remote-cms-item-actions">
       {error && <ErrorToast message={error} />}
-      <button type="button" className="danger" disabled={busy} onClick={() => void remove()}>
+      <Button type="button" variant="danger" disabled={busy} onClick={() => void remove()}>
         <TrashIcon size={12} /> {translate('cmsRemote.delete.action')}
-      </button>
+      </Button>
       <button type="button" disabled={busy} onClick={() => props.onDuplicate(props.document)}>
         <CopyIcon size={12} /> {translate('cmsRemote.item.duplicate')}
       </button>

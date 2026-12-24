@@ -7,6 +7,7 @@ import { Fragment, useEffect, useState } from 'react';
 import type { AdapterPlan } from '../../../../shared/properties/adapterPlan';
 import { ADAPTER_PACKAGES, RENDERING_ADAPTERS, type RenderingAdapter } from '../../../../shared/properties/pageRendering';
 import { useTranslate, useTranslateDescribed } from '../../../lib/i18n/useTranslate';
+import { Button } from '../../../ui/Button';
 import Dropdown from '../../../ui/Dropdown';
 import { reportErrorToast } from '../../../ui/errorNotices';
 import Popup from '../../../ui/Popup';
@@ -66,9 +67,9 @@ export function AdapterDialog({ host, close }: { readonly host: AdapterDialogHos
   const unavailable = host.adapterUnavailable === undefined ? undefined : translateDescribed(host.adapterUnavailable);
   const plan = review.kind === 'planning' ? undefined : review.plan;
   const confirmButton = (
-    <button type="button" className="primary" disabled={review.kind !== 'ready' || unavailable !== undefined} onClick={() => void confirm()}>
+    <Button type="button" variant="primary" disabled={review.kind !== 'ready' || unavailable !== undefined} onClick={() => void confirm()}>
       {translate('pages.rendering.adapter.confirm')}
-    </button>
+    </Button>
   );
   return (
     <Popup className="modal page-rendering-adapter" label={translate('pages.rendering.adapter.title')} onClose={close} dismissible={review.kind !== 'adding'}>

@@ -16,6 +16,7 @@ import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { Translator } from '../../lib/i18n/localeContext';
 import { subscribeRedirectDrafts, takeRedirectDraft } from '../../lib/redirectDraft';
 import type { RedirectsHost } from '../../lib/redirectsHost';
+import { Button } from '../../ui/Button';
 import { centralIcon } from '../../ui/central/CentralIcon';
 import { arrowRight as centralArrowRight } from '../../ui/central/centralGeometry';
 import { CodeBraceButton } from '../../ui/CodeBraceButton';
@@ -282,15 +283,16 @@ function ReadyScreen({
           description={translate('redirects.empty.description')}
           action={
             editable ? (
-              <button
+              <Button
                 type="button"
-                className="primary redirects-add"
+                variant="primary"
+                className="redirects-add"
                 data-control="empty-add"
                 onClick={() => setOpen({ kind: 'edit', form: { id: undefined, from: '', to: '', status: 301 } })}
               >
                 <PlusIcon size={13} />
                 {translate('redirects.add')}
-              </button>
+              </Button>
             ) : undefined
           }
         />
@@ -302,15 +304,16 @@ function ReadyScreen({
             </span>
             {editable && (
               <TipAnchor text={translate('redirects.add')}>
-                <button
+                <Button
                   type="button"
-                  className="primary redirects-add-icon"
+                  variant="primary"
+                  className="redirects-add-icon"
                   data-control="add"
                   aria-label={translate('redirects.add')}
                   onClick={() => setOpen({ kind: 'edit', form: { id: undefined, from: '', to: '', status: 301 } })}
                 >
                   <PlusIcon size={14} />
-                </button>
+                </Button>
               </TipAnchor>
             )}
           </div>

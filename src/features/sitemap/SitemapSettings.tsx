@@ -10,6 +10,7 @@
 //
 // The picker works from the project's pages (the routes the host read); that list is only ever a set of choices
 // here, never shown as the sitemap, which comes from a real build alone.
+import { Button } from '../../ui/Button';
 import { useScrolledSlice } from '../../ui/growingSlice';
 import { useMemo, type ReactNode } from 'react';
 import type { IntegrationView } from '../../../shared/properties/seo/seoContract';
@@ -249,9 +250,9 @@ export function SitemapSettingsDialog(props: {
             <SettingsBody context={props.context} view={props.view} reply={props.reply} />
           </div>
           <div className="modal-footer">
-            <button type="button" className="primary" onClick={close}>
+            <Button type="button" variant="primary" onClick={close}>
               {translate('sitemapPanel.dialog.done')}
-            </button>
+            </Button>
           </div>
         </>
       )}

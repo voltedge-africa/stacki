@@ -10,6 +10,7 @@ import BranchActions from './BranchActions';
 import type FileBrowser from './FileBrowser';
 import CommitFilePicker, { ChangesList, hasGitChanges, useGitChanges, type ChangesSource } from './CommitFilePicker';
 import { CommitSubjectPreview, CommitTypeDetails, CommitTypeScopeError, CommitTypeSelect, type CommitTypeControl } from './CommitTypePicker';
+import { Button } from '../../ui/Button';
 import { BranchIcon } from '../../ui/Icons';
 import Tooltip from '../../ui/Tooltip';
 
@@ -193,7 +194,7 @@ function CommitControls({
         <CommitTypeScopeError control={commitType} />
         <CommitSubjectPreview subject={subject} convention={commitType.state.kind === 'ready' ? commitType.state.convention : undefined} />
         <div className="git-commit-action-row">
-          <button className="primary" disabled={working || blocked || !dirty || (picking && pickedCount === 0)} onClick={onCommit}>
+          <Button variant="primary" disabled={working || blocked || !dirty || (picking && pickedCount === 0)} onClick={onCommit}>
             {busy === undefined ? (
               label
             ) : (
@@ -202,7 +203,7 @@ function CommitControls({
                 {busy}
               </>
             )}
-          </button>
+          </Button>
           {dirty && (
             <CommitFilePicker
               files={changed}

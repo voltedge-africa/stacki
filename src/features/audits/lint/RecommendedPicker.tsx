@@ -24,6 +24,7 @@ import type {
 } from '../../../../shared/properties/lintAudits/lintAuditsTypes';
 import type { Translator } from '../../../../shared/properties/i18n/messageRef';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { Button } from '../../../ui/Button';
 import { CheckBox } from '../../../ui/CheckBox';
 import { CloseIcon } from '../../../ui/Icons';
 import InfoHint from '../../../ui/InfoHint';
@@ -160,9 +161,9 @@ export function RecommendedPicker(props: {
         <>
           <div className="modal-header lint-picker-header">
             <h4>{translate('auditsUi.lint.picker.title')}</h4>
-            <button type="button" className="ghost" aria-label={translate('ui.close')} data-tooltip={translate('ui.close')} onClick={close}>
+            <Button type="button" variant="ghost" aria-label={translate('ui.close')} data-tooltip={translate('ui.close')} onClick={close}>
               <CloseIcon size={13} />
-            </button>
+            </Button>
           </div>
           {step.kind === 'choose' && (
             <>
@@ -186,9 +187,9 @@ export function RecommendedPicker(props: {
                   <SeverityCounts severities={pickedEntries.map(severityOf)} />
                 </span>
                 <button onClick={close}>{translate('ui.cancel')}</button>
-                <button className="primary" disabled={count === 0} onClick={() => void review()}>
+                <Button variant="primary" disabled={count === 0} onClick={() => void review()}>
                   {translate('auditsUi.lint.picker.review')}
-                </button>
+                </Button>
               </div>
             </>
           )}
@@ -223,9 +224,9 @@ export function RecommendedPicker(props: {
               </div>
               <div className="modal-footer lint-picker-footer">
                 <button onClick={() => setStep({ kind: 'choose' })}>{translate('auditsUi.lint.picker.back')}</button>
-                <button className="primary" data-review-apply="" onClick={() => void apply(step.plans, step.wiring, close)}>
+                <Button variant="primary" data-review-apply="" onClick={() => void apply(step.plans, step.wiring, close)}>
                   {applyLabel(step.plans, translate)}
-                </button>
+                </Button>
               </div>
             </>
           )}

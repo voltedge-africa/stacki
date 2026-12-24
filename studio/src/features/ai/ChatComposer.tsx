@@ -3,6 +3,7 @@
 // line with the model chip. What Desktop adds on top (effort and mode menus, the context ring, queue and steer) needs
 // a long-lived agent session; Studio sends one request per message, so those controls are absent, not disabled.
 import { useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
+import { Button } from '../../../vendor/stacki/src/ui/Button';
 import { ErrorToast } from '../../../vendor/stacki/src/ui/ErrorToast';
 import { FileIcon, PaperclipIcon, PlusIcon } from '../../../vendor/stacki/src/ui/Icons';
 import Menu, { useMenuTrigger } from '../../../vendor/stacki/src/ui/Menu';
@@ -76,14 +77,14 @@ export function ChatComposer({ chat, file, files, config }: ComposerProps) {
               <span className="ai-attachment" key={image.id}>
                 <img src={image.url} alt={image.name} />
                 <span>{image.name}</span>
-                <button
+                <Button
                   type="button"
-                  className="ghost"
+                  variant="ghost"
                   aria-label={translate('ai.studio.removeImage', { name: image.name })}
                   onClick={() => updateChat(chat.id, (thread) => ({ ...thread, images: thread.images.filter((item) => item.id !== image.id) }))}
                 >
                   <ChatIcon name="close" />
-                </button>
+                </Button>
               </span>
             ))}
           </div>
@@ -115,16 +116,17 @@ export function ChatComposer({ chat, file, files, config }: ComposerProps) {
             onSend={send}
           />
           <div className="ai-composer-end">
-            <button
+            <Button
               type="button"
-              className={`ghost ai-tool-button${voice.listening ? ' is-listening' : ''}`}
+              variant="ghost"
+              className={`ai-tool-button${voice.listening ? ' is-listening' : ''}`}
               aria-label={voice.listening ? translate('ai.composer.dictate.stop') : translate('ai.studio.voiceInput')}
               aria-pressed={voice.listening}
               data-tooltip={voice.supported ? translate('ai.composer.dictate.title') : translate('ai.studio.voiceUnavailable')}
               onClick={voice.toggle}
             >
               <ChatIcon name="mic" />
-            </button>
+            </Button>
             {working && (
               <button
                 type="button"
@@ -178,10 +180,11 @@ function PlusMenu({
   const trigger = useMenuTrigger();
   return (
     <>
-      <button
+      <Button
         ref={trigger.ref}
         type="button"
-        className={`ghost ai-plus${trigger.open ? ' is-open' : ''}`}
+        variant="ghost"
+        className={`ai-plus${trigger.open ? ' is-open' : ''}`}
         aria-label={translate('ai.composer.add.label')}
         aria-haspopup="menu"
         aria-expanded={trigger.open}
@@ -189,7 +192,7 @@ function PlusMenu({
         onClick={trigger.toggle}
       >
         <PlusIcon size={14} />
-      </button>
+      </Button>
       <Menu
         open={trigger.open}
         anchor={trigger.anchor}

@@ -10,6 +10,7 @@ import { createPortal } from 'react-dom';
 import type { Extension } from '@codemirror/state';
 import { FILE_EXPLORER_LIMITS, baseName, type ExplorerPath } from '../../../shared/ipc/fileExplorer';
 import { readPreferences } from '../../ipc/preferencesBridge';
+import { Button } from '../../ui/Button';
 import { formatShortcutLabel, useCodeFormat } from '../../ui/useCodeFormat';
 import { PointerMenu, type PointerMenuPoint } from '../../ui/PointerMenu';
 import { currentDesktopPlatform } from '../../lib/shortcutLabel';
@@ -134,9 +135,15 @@ function TextOrMedia(props: FileEditorViewProps & { readonly name: string; reado
         {load.kind === 'text' && <OpenInCanvasButton projectPath={projectPath} path={path} canvasOpener={props.canvasOpener} />}
         {load.kind === 'text' && <FormatButton platform={props.platform} busy={format.busy || document.saving} onFormat={() => void format.run('manual')} />}
         {load.kind === 'text' && (
-          <button type="button" className="primary files-editor-save" disabled={!document.dirty || document.saving} onClick={() => void saveFormatted()}>
+          <Button
+            type="button"
+            variant="primary"
+            className="files-editor-save"
+            disabled={!document.dirty || document.saving}
+            onClick={() => void saveFormatted()}
+          >
             {translate('workspace.files.editor.save')}
-          </button>
+          </Button>
         )}
       </EditorHead>
       <div className="files-editor-body">

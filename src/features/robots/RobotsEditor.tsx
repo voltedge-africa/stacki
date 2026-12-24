@@ -15,6 +15,7 @@ import { applyRobotsEdit, type AccessChoice, type RobotsEdit } from '../../../sh
 import type { MessageKey } from '../../lib/i18n/localeContext';
 import { useFormat, useTranslate } from '../../lib/i18n/useTranslate';
 import type { SeoHost } from '../../lib/seoHost';
+import { Button } from '../../ui/Button';
 import { confirmDialog } from '../../ui/ConfirmDialog';
 import { EmptyState } from '../../ui/EmptyState';
 import InfoHint from '../../ui/InfoHint';
@@ -206,16 +207,16 @@ function Body({ host, editor, state }: { readonly host: SeoHost; readonly editor
           action={
             host.write && state.setups.includes('robots-file') ? (
               <TipAnchor text={translate('seo.robots.none.body')}>
-                <button
+                <Button
                   type="button"
-                  className="primary"
+                  variant="primary"
                   disabled={editor.busy}
                   onClick={() =>
                     void editor.run((current) => host.setUp({ target: 'robots', setup: 'robots-file', revision: current.revision, site: undefined }))
                   }
                 >
                   {translate('seo.robots.create')}
-                </button>
+                </Button>
               </TipAnchor>
             ) : (
               <InfoHint text={translate('seo.robots.none.body')} />

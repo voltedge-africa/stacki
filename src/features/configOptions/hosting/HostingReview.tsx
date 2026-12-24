@@ -8,6 +8,7 @@ import { previewOf } from '../../../../shared/properties/siteSettings/changePrev
 import type { HostingPlan, PageList } from '../../../../shared/properties/siteHosting';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
 import type { MessageKey } from '../../../lib/i18n/localeContext';
+import { Button } from '../../../ui/Button';
 import { CodeInline } from '../../../ui/CodeBlock';
 import Popup from '../../../ui/Popup';
 import { ChangeReview } from '../../../ui/settingsSource/ChangeReview';
@@ -82,9 +83,9 @@ export function HostingReviewDialog({
             </button>
             {/* What Undo will and will not put back is the button's tip, never a note under the review. */}
             <TipAnchor text={plan === undefined ? undefined : translate(undoNoteKey(plan, { removePackage }))}>
-              <button
+              <Button
                 type="button"
-                className="primary"
+                variant="primary"
                 disabled={review.kind !== 'ready'}
                 onClick={() =>
                   void onSave().then((written) => {
@@ -95,7 +96,7 @@ export function HostingReviewDialog({
                 }
               >
                 {translate('site.review.save')}
-              </button>
+              </Button>
             </TipAnchor>
           </div>
         </>

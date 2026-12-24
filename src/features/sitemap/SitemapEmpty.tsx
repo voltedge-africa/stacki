@@ -12,6 +12,7 @@
 // A failed build is a toast once; its words stay in the warning mark's tip beside the button.
 import type { MessageKey } from '../../lib/i18n/localeContext';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { EmptyState } from '../../ui/EmptyState';
 import { SitemapHelp } from './SitemapHelp';
 import { BuildAction, FailureMark } from './SitemapHeader';
@@ -76,9 +77,9 @@ function EmptyAction(props: {
       );
     case 'start-preview':
       return (
-        <button type="button" className="primary" data-seo-start onClick={props.onStart}>
+        <Button type="button" variant="primary" data-seo-start onClick={props.onStart}>
           {translate('seo.generated.start')}
-        </button>
+        </Button>
       );
     case 'desktop':
       return (

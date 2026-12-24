@@ -19,6 +19,7 @@ import type { AppSummary } from '../../../shared/properties/apps';
 import { connectAppAuth, disconnectAppAuth, onAppAuthChanged, readAppAuthStatus } from '../../ipc/appAccessBridge';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
 import type { Translator } from '../../lib/i18n/localeContext';
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { WarningTriangleIcon } from '../../ui/Icons';
 import { AppDetailsRow, AppDetailsSection } from './AppDetailsLayout';
@@ -120,14 +121,15 @@ export function AppConnectionsSection({ projectPath, app }: { readonly projectPa
         }
         return (
           <AppDetailsRow key={provider.id} label={provider.label} description={describeDisconnected({ busy, load, status }, translate, translateDescribed)}>
-            <button
+            <Button
               type="button"
-              className="apps-button primary"
+              variant="primary"
+              className="apps-button"
               disabled={working !== undefined || load.kind === 'loading'}
               onClick={() => act(provider.id, () => connectAppAuth(projectPath, manifest.id, provider.id))}
             >
               {busy ? translate('apps.connections.waiting') : translate('apps.connections.connect', { provider: provider.label })}
-            </button>
+            </Button>
           </AppDetailsRow>
         );
       })}

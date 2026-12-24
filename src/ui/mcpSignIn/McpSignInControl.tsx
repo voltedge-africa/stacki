@@ -15,6 +15,7 @@ import { confirmDialog } from '../ConfirmDialog';
 import { reportActionToast } from '../errorNotices';
 import MoreMenu from '../MoreMenu';
 import { runMcpSignIn, useNoticeTeller } from './mcpSignInStore';
+import { Button } from '../Button';
 import './mcpSignIn.css';
 
 /** How long a sign-in waits, in minutes, as the tooltip says it (MCP_SIGN_IN_LIMITS.signInMsMax in main). */
@@ -127,9 +128,9 @@ function rowFor(projectPath: string, entry: McpAuthEntry, translate: Translator)
   const values = { agent: agentLabel(agent), server: name };
   const step = (kind: 'check' | 'reopen' | 'cancel') => () => void runMcpSignIn(projectPath, { kind, agent, name });
   const small = (words: { readonly label: string; readonly tone?: 'primary' }, run: () => void) => (
-    <button type="button" className={words.tone === 'primary' ? 'primary mcp-signin-button' : 'ghost mcp-signin-button'} onClick={run}>
+    <Button type="button" variant={words.tone === 'primary' ? 'primary' : 'ghost'} className="mcp-signin-button" onClick={run}>
       {words.label}
-    </button>
+    </Button>
   );
   switch (state) {
     case 'none':

@@ -12,6 +12,7 @@
 import { useEffect, useId, useRef, type CSSProperties, type KeyboardEvent } from 'react';
 import { assert } from '../../../../shared/core/assert';
 import Popup from '../../../ui/Popup';
+import { Button } from '../../../ui/Button';
 import { anchoredBox } from './KitMenu';
 
 /** A question's tone: `danger` draws the confirm button red and starts on Cancel. */
@@ -74,14 +75,15 @@ export function KitConfirm(props: { readonly question: KitConfirmQuestion; reado
             <button ref={cancelRef} type="button" onClick={close}>
               {question.cancelLabel}
             </button>
-            <button
+            <Button
               ref={confirmRef}
               type="button"
-              className={danger ? 'primary stacki-kit-confirm-danger' : 'primary'}
+              variant="primary"
+              className={danger ? 'stacki-kit-confirm-danger' : undefined}
               onClick={() => finish(() => props.onAnswer(true))}
             >
               {question.confirmLabel}
-            </button>
+            </Button>
           </div>
         </>
       )}

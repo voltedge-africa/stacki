@@ -1,4 +1,5 @@
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { CodeInline } from '../../ui/CodeBlock';
 import InfoHint from '../../ui/InfoHint';
 import { SegmentedTabs, type SegmentedTab } from '../../ui/SegmentedTabs';
@@ -144,9 +145,9 @@ export function CreateComponentModal(props: CreateComponentModalProps) {
           </div>
           <div className="modal-footer">
             <button onClick={close}>{translate('ui.cancel')}</button>
-            <button className="primary" disabled={blocked} onClick={submit}>
+            <Button variant="primary" disabled={blocked} onClick={submit}>
               {translate('palette.create.submit')}
-            </button>
+            </Button>
           </div>
         </>
       )}
@@ -609,9 +610,9 @@ export function InstancesPopup({ popupRef, usage, here, onClose, onOpen, onSelec
     >
       <div className="instances-head">
         <span>{translate('palette.instances.title', { name: prettyComponentName(usage.name) })}</span>
-        <button className="ghost" aria-label={translate('ui.close')} onClick={onClose}>
+        <Button variant="ghost" aria-label={translate('ui.close')} onClick={onClose}>
           <CloseIcon size={12} />
-        </button>
+        </Button>
       </div>
       <CurrentInstances name={usage.name} instances={here} onSelect={onSelect} />
       <UsageFiles usage={usage} hasCurrent={here.length > 0} onOpen={onOpen} />

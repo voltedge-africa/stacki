@@ -7,6 +7,7 @@ import type { Result } from '../../../shared/core/result';
 import type { ComponentOpError } from '../../../shared/properties/componentOps';
 import type { ComponentRenameRequest, ComponentRenameSummary, RenameNoticeKind } from '../../../shared/properties/componentRename';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import Dropdown from '../../ui/Dropdown';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { reportErrorToast } from '../../ui/errorNotices';
@@ -169,9 +170,9 @@ export function RenameComponentDialog(props: RenameComponentDialogProps) {
           <div className="modal-footer">
             <button onClick={close}>{translate('ui.cancel')}</button>
             <TipAnchor text={ready ? undefined : blockedReason}>
-              <button className="primary" disabled={!ready} onClick={submit}>
+              <Button variant="primary" disabled={!ready} onClick={submit}>
                 {translate(change === 'rename' ? 'palette.rename.submitRename' : change === 'move' ? 'palette.rename.submitMove' : 'palette.rename.submitBoth')}
-              </button>
+              </Button>
             </TipAnchor>
           </div>
         </>
@@ -266,10 +267,10 @@ function PreviewSummary({ preview, active }: { readonly preview: Preview; readon
   const { files, notices } = preview.summary;
   return (
     <div className="rename-files">
-      <button type="button" className="ghost" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <Button type="button" variant="ghost" aria-expanded={open} onClick={() => setOpen(!open)}>
         {files.length === 0 ? translate('palette.rename.onlyFile') : translate('palette.rename.files', { count: files.length })}
         {files.length > 0 && ` · ${translate(open ? 'palette.rename.hideFiles' : 'palette.rename.showFiles')}`}
-      </button>
+      </Button>
       {open && (
         <ul className="rename-file-list">
           {files.map((entry) => (

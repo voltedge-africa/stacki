@@ -11,6 +11,7 @@ import CodeEditor from '../CodeEditor';
 import { languageFor, type CodeLanguage } from '../codeHighlight';
 import { Skeleton, SkeletonRows } from '../Skeleton';
 import { SeoChip } from '../seo/SeoFrame';
+import { Button } from '../Button';
 import './settingsSource.css';
 
 // The panel is narrow, so long lines wrap instead of running out of sight.
@@ -121,12 +122,12 @@ export function SourceCodeView({ read, save, revision, onDirtyChange }: SourceCo
       )}
       {writable && (
         <div className="seo-actions">
-          <button type="button" className="ghost" disabled={!dirty} onClick={() => setDraft(undefined)}>
+          <Button type="button" variant="ghost" disabled={!dirty} onClick={() => setDraft(undefined)}>
             {translate('settingsSource.revert')}
-          </button>
-          <button type="button" className="primary" disabled={!dirty || busy} onClick={() => void commit()}>
+          </Button>
+          <Button type="button" variant="primary" disabled={!dirty || busy} onClick={() => void commit()}>
             {translate('settingsSource.save')}
-          </button>
+          </Button>
         </div>
       )}
     </div>

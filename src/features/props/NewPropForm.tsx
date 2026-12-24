@@ -18,6 +18,7 @@
 // the instance's list field, `{}` toggle and all: code the list cannot show is
 // written as typed (PropDeclaration.defaultExpression).
 
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { useState } from 'react';
 import { useTranslate } from '../../lib/i18n/useTranslate';
@@ -140,9 +141,16 @@ export default function NewPropForm(props: NewPropFormProps) {
         <button type="button" className="loop-bind-button" onClick={props.onCancel}>
           {translate('ui.cancel')}
         </button>
-        <button type="button" className="loop-bind-button primary" disabled={problem !== undefined || created} data-tooltip={problem} onClick={form.create}>
+        <Button
+          type="button"
+          variant="primary"
+          className="loop-bind-button"
+          disabled={problem !== undefined || created}
+          data-tooltip={problem}
+          onClick={form.create}
+        >
           {translate('props.newProp.form.create')}
-        </button>
+        </Button>
       </div>
     </div>
   );

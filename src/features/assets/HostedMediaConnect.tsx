@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
 import type { MessageKey } from '../../lib/i18n/localeContext';
 import { useMediaErrorText } from './useMediaErrorText';
+import { Button } from '../../ui/Button';
 import Popup from '../../ui/Popup';
 import Dropdown from '../../ui/Dropdown';
 import { ErrorToast } from '../../ui/ErrorToast';
@@ -138,9 +139,9 @@ export function HostedMediaConnect(props: {
               <AccountConnect key={kind} provider={kind === 'bunny' ? 'bunny' : 'r2'} projectPath={props.projectPath} onError={setError} onConnected={finish} />
             )}
             {accountRoute && (
-              <button type="button" className="ghost hosted-advanced-toggle" aria-expanded={manual} onClick={() => setManual(!manual)}>
+              <Button type="button" variant="ghost" className="hosted-advanced-toggle" aria-expanded={manual} onClick={() => setManual(!manual)}>
                 {manual ? translate('assets.connect.useAccount') : translate('assets.connect.advanced')}
-              </button>
+              </Button>
             )}
             {(manual || !accountRoute) && (
               <form
@@ -156,9 +157,9 @@ export function HostedMediaConnect(props: {
                 </label>
                 <ProviderFields kind={kind} field={field} fields={fields} setFields={setFields} />
                 <p className="hint-text">{translate(HINTS[kind])}</p>
-                <button type="submit" className="primary" disabled={busy}>
+                <Button type="submit" variant="primary" disabled={busy}>
                   {busy ? translate('assets.connect.checking') : editing === undefined ? translate('assets.connect.action') : translate('assets.connect.save')}
-                </button>
+                </Button>
               </form>
             )}
           </div>
@@ -269,9 +270,9 @@ function AccountConnect(props: {
         <input value={key} type="password" autoComplete="off" spellCheck={false} onChange={(event) => setKey(event.target.value)} />
       </label>
       {choices === undefined ? (
-        <button type="button" className="primary" disabled={busy || key.trim() === ''} onClick={() => void find()}>
+        <Button type="button" variant="primary" disabled={busy || key.trim() === ''} onClick={() => void find()}>
           {busy ? translate('assets.connect.looking') : translate(text.find)}
-        </button>
+        </Button>
       ) : (
         <>
           <div className="publish-field">
@@ -286,9 +287,9 @@ function AccountConnect(props: {
             {translate('assets.connect.name')}
             <input value={label} placeholder={providerName(props.provider, translate)} onChange={(event) => setLabel(event.target.value)} />
           </label>
-          <button type="button" className="primary" disabled={busy || choice === ''} onClick={() => void connect()}>
+          <Button type="button" variant="primary" disabled={busy || choice === ''} onClick={() => void connect()}>
             {busy ? translate('assets.connect.connecting') : translate(text.button)}
-          </button>
+          </Button>
         </>
       )}
     </div>

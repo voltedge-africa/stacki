@@ -12,6 +12,7 @@ import { packageManagerLabel } from '../../../shared/properties/packageManager';
 import type { Translator } from '../../lib/i18n/localeContext';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { PackagesHost } from '../../lib/packagesHost';
+import { Button } from '../../ui/Button';
 import { centralIcon } from '../../ui/central/CentralIcon';
 import { box as centralBox, add as centralAdd } from '../../ui/central/centralGeometry';
 import { confirmDialog } from '../../ui/ConfirmDialog';
@@ -241,9 +242,10 @@ export default function PackagesScreen({ host }: { readonly host: PackagesHost }
   const job = screen.job;
   const addButton = (
     <TipAnchor text={changeBlocked}>
-      <button
+      <Button
         type="button"
-        className="primary packages-add"
+        variant="primary"
+        className="packages-add"
         data-action="add"
         disabled={changeBlocked !== undefined}
         {...plain('add')}
@@ -251,7 +253,7 @@ export default function PackagesScreen({ host }: { readonly host: PackagesHost }
       >
         <AddIcon size={12} />
         {translate('packages.lead.add')}
-      </button>
+      </Button>
     </TipAnchor>
   );
   return (

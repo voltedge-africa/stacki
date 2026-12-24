@@ -31,6 +31,7 @@ import { appPlacePills } from '../../../shared/properties/appPlace';
 import { repositoryURL } from '../../../shared/properties/appPublish';
 import type { Translator } from '../../../shared/properties/i18n/messageRef';
 import { useTranslate, useTranslateRef } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { confirmDialog } from '../../ui/ConfirmDialog';
 import { GitHubIcon, HelpCircleIcon, RefreshIcon, TrashIcon } from '../../ui/Icons';
 import MoreMenu, { type MenuItem } from '../../ui/MoreMenu';
@@ -145,9 +146,9 @@ export function AppDetails(
                 <AppMeta app={app} avatar={props.avatar} place={props.place} />
               </span>
               <span className="apps-details-header-actions">
-                <button type="button" className="apps-open primary" onClick={() => leave(() => actions.open(app))}>
+                <Button type="button" variant="primary" className="apps-open" onClick={() => leave(() => actions.open(app))}>
                   {translate('ui.open')}
-                </button>
+                </Button>
                 <MoreMenu
                   title={translate('apps.details.options', { name: manifest.name })}
                   width={200}
@@ -430,10 +431,10 @@ function UpdatesSection({ app, actions }: AppDetailsContext) {
             {...(status.kind === 'needs-approval' ? { tone: 'warning' as const } : {})}
           >
             {actions.admin ? (
-              <button type="button" className="apps-button primary apps-update-button" disabled={actions.busy} onClick={() => actions.update(app)}>
+              <Button type="button" variant="primary" className="apps-button apps-update-button" disabled={actions.busy} onClick={() => actions.update(app)}>
                 <RefreshIcon size={12} />
                 {translate('apps.updates.update')}
-              </button>
+              </Button>
             ) : (
               <span className="apps-details-muted">{translate('apps.updates.adminOnly')}</span>
             )}

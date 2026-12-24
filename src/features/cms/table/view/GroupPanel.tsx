@@ -2,6 +2,7 @@
 // its value and how many rows it holds, and folds open and shut (a viewer's own choice, not saved with the view).
 import type { CmsView, CmsViewDirection } from '../../../../../shared/properties/cmsViews';
 import { useTranslate } from '../../../../lib/i18n/useTranslate';
+import { Button } from '../../../../ui/Button';
 import Dropdown from '../../../../ui/Dropdown';
 import { CloseIcon, PlusIcon } from '../../../../ui/Icons';
 import type { TableColumn } from '../tableTypes';
@@ -17,9 +18,10 @@ export function GroupPanel(props: { readonly view: CmsView; readonly columns: re
     <div className="cms-grid-panel-body">
       <div className="cms-grid-panel-heading">{translate('cmsGrid.group.title')}</div>
       {group === undefined ? (
-        <button
+        <Button
           type="button"
-          className="ghost cms-grid-add"
+          variant="ghost"
+          className="cms-grid-add"
           disabled={columns.length === 0}
           onClick={() => {
             const column = columns[0];
@@ -30,7 +32,7 @@ export function GroupPanel(props: { readonly view: CmsView; readonly columns: re
         >
           <PlusIcon size={12} />
           {translate('cmsGrid.group.add')}
-        </button>
+        </Button>
       ) : (
         <div className="cms-grid-panel-row">
           <Dropdown<string>
@@ -48,15 +50,16 @@ export function GroupPanel(props: { readonly view: CmsView; readonly columns: re
             options={(['ascending', 'descending'] as const).map((direction) => ({ value: direction, label: directionLabel(kind, direction, translate) }))}
             onChange={(direction) => props.onChange({ ...view, group: { ...group, direction } })}
           />
-          <button
+          <Button
             type="button"
-            className="ghost cms-grid-icon-button"
+            variant="ghost"
+            className="cms-grid-icon-button"
             data-tip={translate('cmsGrid.remove')}
             aria-label={translate('cmsGrid.remove')}
             onClick={() => props.onChange({ ...view, group: undefined })}
           >
             <CloseIcon size={12} />
-          </button>
+          </Button>
         </div>
       )}
     </div>

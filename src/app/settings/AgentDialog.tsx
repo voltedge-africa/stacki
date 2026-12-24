@@ -9,6 +9,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
 import type { AgentFields, PairedAgent } from '../../../shared/properties/projectAgents';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { ClaudeLogo, CodexLogo } from '../../ui/agentLogos';
 import { confirmDialog } from '../../ui/ConfirmDialog';
 import Dropdown from '../../ui/Dropdown';
@@ -242,9 +243,9 @@ export function AgentDialog(props: {
                 <button type="button" onClick={requestClose}>
                   {translate('settings.agents.form.cancel')}
                 </button>
-                <button type="submit" className="primary" disabled={busy}>
+                <Button type="submit" variant="primary" disabled={busy}>
                   {updating ? translate('settings.agents.form.save') : translate('settings.agents.form.create')}
-                </button>
+                </Button>
               </div>
             </form>
           )}

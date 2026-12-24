@@ -1,4 +1,5 @@
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { CodeBlock } from '../../ui/CodeBlock';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { useState } from 'react';
@@ -26,8 +27,8 @@ export default function LocalStep({ installed, previewURL }: { readonly installe
           <div>
             <h4>{translate('studioSetup.local.open')}</h4>
             <p>{url ?? translate('studioSetup.local.startPreview')}</p>
-            <button
-              className="primary"
+            <Button
+              variant="primary"
               disabled={!url}
               onClick={() => {
                 if (url) {
@@ -36,7 +37,7 @@ export default function LocalStep({ installed, previewURL }: { readonly installe
               }}
             >
               {translate('studioSetup.local.open')}
-            </button>
+            </Button>
             {error && <ErrorToast message={error} />}
           </div>
         </li>

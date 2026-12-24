@@ -4,6 +4,7 @@
 // A panel that passes `clearLabel` also gets a clear button inside the box while it holds text, for a
 // person working with the pointer, who has no Escape key in hand.
 import React from 'react';
+import { Button } from './Button';
 import { CloseIcon } from './Icons';
 import TipAnchor from './TipAnchor';
 import './panelSearch.css';
@@ -43,9 +44,10 @@ export function PanelSearch({ value, placeholder, onChange, hint, clearLabel }: 
         />
       </TipAnchor>
       {clearable && (
-        <button
+        <Button
           type="button"
-          className="ghost panel-search-clear"
+          variant="ghost"
+          className="panel-search-clear"
           aria-label={clearLabel}
           data-tooltip={clearLabel}
           onClick={(event) => {
@@ -55,7 +57,7 @@ export function PanelSearch({ value, placeholder, onChange, hint, clearLabel }: 
           }}
         >
           <CloseIcon size={12} />
-        </button>
+        </Button>
       )}
     </div>
   );

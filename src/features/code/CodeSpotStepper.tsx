@@ -5,6 +5,7 @@
 import { assert } from '../../../shared/core/assert';
 import type { CodeSpot } from '../../lib/codeReveal';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { ChevronDownIcon, ChevronUpIcon } from '../../ui/Icons';
 import TipAnchor from '../../ui/TipAnchor';
 
@@ -42,14 +43,14 @@ export function CodeSpotStepper({
         {translate('workspace.code.placePosition', { index: index + 1, count })}
       </span>
       <TipAnchor text={translate('workspace.code.placePrevious')}>
-        <button type="button" className="ghost" aria-label={translate('workspace.code.placePrevious')} data-step="previous" onClick={() => onStep('previous')}>
+        <Button type="button" variant="ghost" aria-label={translate('workspace.code.placePrevious')} data-step="previous" onClick={() => onStep('previous')}>
           <ChevronUpIcon size={12} />
-        </button>
+        </Button>
       </TipAnchor>
       <TipAnchor text={translate('workspace.code.placeNext')}>
-        <button type="button" className="ghost" aria-label={translate('workspace.code.placeNext')} data-step="next" onClick={() => onStep('next')}>
+        <Button type="button" variant="ghost" aria-label={translate('workspace.code.placeNext')} data-step="next" onClick={() => onStep('next')}>
           <ChevronDownIcon size={12} />
-        </button>
+        </Button>
       </TipAnchor>
     </span>
   );

@@ -2,6 +2,7 @@
 // many are ticked, Cancel, and Delete, which is red because it is the one thing here that cannot be taken lightly.
 import { useEffect, useRef } from 'react';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import './pageSelect.css';
 
 export function PageSelectionBar({
@@ -46,9 +47,9 @@ export function PageSelectionBar({
       <button disabled={busy} onClick={cancel}>
         {translate('ui.cancel')}
       </button>
-      <button className="danger" disabled={busy || count === 0} onClick={remove}>
+      <Button variant="danger" disabled={busy || count === 0} onClick={remove}>
         {translate('pages.select.delete')}
-      </button>
+      </Button>
     </div>
   );
 }

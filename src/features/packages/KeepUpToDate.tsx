@@ -16,6 +16,7 @@ import type { HealthChecks } from '../../../shared/properties/packages/healthChe
 import { shortVersion } from '../../../shared/properties/packages/semver';
 import type { Translator } from '../../lib/i18n/localeContext';
 import { useFormat, useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { centralIcon } from '../../ui/central/CentralIcon';
 import {
   arrowRotateClockwise as centralRefresh,
@@ -161,16 +162,17 @@ function SetupCard({
           </span>
         )}
       </span>
-      <button
+      <Button
         type="button"
-        className="primary packages-card-action"
+        variant="primary"
+        className="packages-card-action"
         data-action={security ? 'turn-on' : 'check-now'}
         disabled={pending || disabled}
         {...helped(security ? 'security' : 'updateRisk')}
         onClick={onRun}
       >
         {translate(security ? 'packages.health.turnOn' : 'packages.keep.checkNow')}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -178,9 +180,10 @@ function SetupCard({
 /** The small refresh at the end of the security card: checks again (security, and updates with it). */
 function Refresh({ label, disabled, onClick }: { readonly label: string; readonly disabled: boolean; readonly onClick: () => void }) {
   return (
-    <button
+    <Button
       type="button"
-      className="ghost packages-keep-small"
+      variant="ghost"
+      className="packages-keep-small"
       disabled={disabled}
       aria-label={label}
       data-tooltip={label}
@@ -188,7 +191,7 @@ function Refresh({ label, disabled, onClick }: { readonly label: string; readonl
       onClick={onClick}
     >
       <RefreshIcon size={12} />
-    </button>
+    </Button>
   );
 }
 
@@ -293,16 +296,17 @@ export function KeepUpToDate({
             </span>
           </span>
           <TipAnchor text={reviewBlocked}>
-            <button
+            <Button
               type="button"
-              className={astroPrimary ? 'primary packages-card-action' : 'packages-card-action'}
+              variant={astroPrimary ? 'primary' : 'plain'}
+              className="packages-card-action"
               data-action="update-astro"
               disabled={actions.updateAstro === undefined}
               {...helped(astroNewer.major ? 'updateKinds' : 'updateRisk')}
               onClick={() => actions.updateAstro?.(astroNewer.version)}
             >
               {translate(astroNewer.major ? 'packages.keep.review' : 'packages.update')}
-            </button>
+            </Button>
           </TipAnchor>
         </div>
       )}
@@ -336,15 +340,16 @@ export function KeepUpToDate({
           </span>
           {action !== undefined && (
             <TipAnchor text={action.off}>
-              <button
+              <Button
                 type="button"
-                className={action.primary ? 'primary packages-card-action' : 'packages-card-action'}
+                variant={action.primary ? 'primary' : 'plain'}
+                className="packages-card-action"
                 disabled={action.run === undefined || action.off !== undefined}
                 {...helped(action.primary ? 'updateKinds' : 'updateRisk')}
                 onClick={action.run}
               >
                 {action.label}
-              </button>
+              </Button>
             </TipAnchor>
           )}
         </div>

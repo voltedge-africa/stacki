@@ -7,6 +7,7 @@
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { Translator } from '../../lib/i18n/localeContext';
 import type { PanelExpansion } from '../../lib/panelExpansion';
+import { Button } from '../../ui/Button';
 import Menu, { useMenuTrigger, type MenuEntry } from '../../ui/Menu';
 import SegmentedControl from '../../ui/SegmentedControl';
 import { FilterIcon, FolderIcon, GridViewIcon, MaximizeIcon, MinimizeIcon } from '../../ui/Icons';
@@ -44,10 +45,11 @@ export function AssetKindFilterButton({ kind, onChange }: { readonly kind: Asset
   const label = translate('assets.filter.label', { kind: kindText(kind, translate) });
   return (
     <>
-      <button
+      <Button
         ref={menu.ref}
         type="button"
-        className={`ghost asset-footer-filter ${kind === 'all' ? '' : 'is-active'}`}
+        variant="ghost"
+        className={`asset-footer-filter ${kind === 'all' ? '' : 'is-active'}`}
         aria-label={label}
         data-tooltip={label}
         aria-haspopup="menu"
@@ -56,7 +58,7 @@ export function AssetKindFilterButton({ kind, onChange }: { readonly kind: Asset
       >
         <FilterIcon size={14} />
         {kind !== 'all' && <span className="asset-footer-filter-label">{kindText(kind, translate)}</span>}
-      </button>
+      </Button>
       <Menu
         open={menu.open}
         anchor={menu.anchor}
@@ -92,16 +94,17 @@ export function AssetExpandButton({ expansion }: { readonly expansion: PanelExpa
   // The tip is the one word the glyph means; the name says where the panel goes, for a screen reader that has no glyph.
   const tip = translate(expansion.expanded ? 'ui.panelExpansion.collapseTip' : 'ui.panelExpansion.expandTip');
   return (
-    <button
+    <Button
       type="button"
-      className="ghost asset-panel-expand"
+      variant="ghost"
+      className="asset-panel-expand"
       aria-label={label}
       data-tooltip={tip}
       aria-pressed={expansion.expanded}
       onClick={expansion.onToggle}
     >
       {expansion.expanded ? <MinimizeIcon size={14} /> : <MaximizeIcon size={14} />}
-    </button>
+    </Button>
   );
 }
 

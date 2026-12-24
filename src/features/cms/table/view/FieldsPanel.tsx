@@ -4,6 +4,7 @@
 // Moving a field here and dragging its header in the table change the same view.
 import { useState } from 'react';
 import { useTranslate } from '../../../../lib/i18n/useTranslate';
+import { Button } from '../../../../ui/Button';
 import { foldForSearch } from '../../../../ui/Dropdown';
 import { DragIcon, PinIcon, SearchIcon } from '../../../../ui/Icons';
 import { Switch } from '../../../../ui/Switch';
@@ -61,9 +62,10 @@ export function FieldsPanel(props: {
               data-field={column.key}
               className={`cms-grid-field-row${drag.over === index ? ' drop-before' : ''}${drag.over === fields.length && index === fields.length - 1 ? ' drop-after' : ''}${drag.dragging === column.key ? ' is-dragging' : ''}`}
             >
-              <button
+              <Button
                 type="button"
-                className="ghost cms-grid-field-handle"
+                variant="ghost"
+                className="cms-grid-field-handle"
                 data-tip={translate('cmsGrid.fields.dragHint')}
                 aria-label={translate('cmsGrid.fields.moveNamed', { field: column.label })}
                 onPointerDown={(event) => drag.start(event, column.key)}
@@ -75,7 +77,7 @@ export function FieldsPanel(props: {
                 }}
               >
                 <DragIcon size={12} />
-              </button>
+              </Button>
               <span className="cms-grid-field-icon">{column.icon}</span>
               <span className="cms-grid-field-label">{column.label}</span>
               {pinned.has(column.key) && (
@@ -93,12 +95,12 @@ export function FieldsPanel(props: {
         )}
       </div>
       <div className="cms-grid-panel-foot">
-        <button type="button" className="ghost" onClick={() => props.onChange({ ...view, hidden: keys })}>
+        <Button type="button" variant="ghost" onClick={() => props.onChange({ ...view, hidden: keys })}>
           {translate('cmsGrid.fields.hideAll')}
-        </button>
-        <button type="button" className="ghost" onClick={() => props.onChange({ ...view, hidden: [] })}>
+        </Button>
+        <Button type="button" variant="ghost" onClick={() => props.onChange({ ...view, hidden: [] })}>
           {translate('cmsGrid.fields.showAll')}
-        </button>
+        </Button>
       </div>
     </div>
   );

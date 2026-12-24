@@ -1,4 +1,5 @@
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import Popup from '../../ui/Popup';
 import React, { useState } from 'react';
 import { BOUNDARY_LIMITS } from '../../../shared/core/boundary';
@@ -110,9 +111,9 @@ function SwitchBranchFooter({
       >
         {translate('git.switch.commitFirst')}
       </button>
-      <button className="primary" disabled={working} onClick={onLeaveHere} data-tooltip={translate('git.switch.leaveTitle', { from })}>
+      <Button variant="primary" disabled={working} onClick={onLeaveHere} data-tooltip={translate('git.switch.leaveTitle', { from })}>
         {translate('git.switch.leave', { from })}
-      </button>
+      </Button>
     </div>
   );
 }

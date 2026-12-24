@@ -4,6 +4,7 @@
 // A picture still on its way is a skeleton, never words.
 import { useState } from 'react';
 import { useTranslate } from '../lib/i18n/useTranslate';
+import { Button } from './Button';
 import { fitContain } from './fitContain';
 import { CloseIcon } from './Icons';
 import Popup from './Popup';
@@ -54,9 +55,9 @@ export function ImageViewer({ name, source, note, onError, onClose }: ImageViewe
               onError={onError}
             />
           )}
-          <button type="button" className="ghost ai-lightbox-close" aria-label={translate('ai.screenshot.close')} onClick={close}>
+          <Button type="button" variant="ghost" className="ai-lightbox-close" aria-label={translate('ai.screenshot.close')} onClick={close}>
             <CloseIcon size={12} />
-          </button>
+          </Button>
         </>
       )}
     </Popup>

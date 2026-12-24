@@ -1,3 +1,4 @@
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { NoticeToast } from '../../ui/NoticeToast';
 import { useEffect, useState } from 'react';
@@ -63,9 +64,9 @@ export default function StudioSetup(props: Props) {
               entry.kind === 'checking' ? (
                 <StudioActionSkeleton />
               ) : (
-                <button type="button" className="primary" disabled={manage.disabled} onClick={manage.onClick}>
+                <Button type="button" variant="primary" disabled={manage.disabled} onClick={manage.onClick}>
                   {manage.label}
-                </button>
+                </Button>
               )
             }
           >
@@ -182,9 +183,9 @@ function SetupFooter({
         </button>
       )}
       {step < 2 && (
-        <button className="primary" disabled={busy} onClick={() => onStep(step === 0 && !installed ? 2 : step + 1)}>
+        <Button variant="primary" disabled={busy} onClick={() => onStep(step === 0 && !installed ? 2 : step + 1)}>
           {step === 0 && !installed ? translate('studioSetup.setUpWithAgent') : translate('ui.continue')}
-        </button>
+        </Button>
       )}
     </footer>
   );
@@ -214,9 +215,9 @@ function InstallStep({ status, activity, install }: ReturnType<typeof useSetup>)
         <>
           <p role="status">{translate('studioSetup.install.versionShort', { version: status.desktopVersion })}</p>
           {activity.kind === 'error' && (
-            <button className="primary" onClick={() => void install()}>
+            <Button variant="primary" onClick={() => void install()}>
               {translate('studioSetup.install.retry')}
-            </button>
+            </Button>
           )}
         </>
       )}

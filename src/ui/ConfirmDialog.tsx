@@ -1,6 +1,7 @@
 import Popup from './Popup';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
+import { Button } from './Button';
 import { useTranslate } from '../lib/i18n/useTranslate';
 
 // A confirmation stays inside the app, with action-specific labels. Destructive
@@ -172,9 +173,9 @@ function ConfirmSurface({ ask, checked, setChecked, answer, confirmRef, cancelRe
             <button ref={cancelRef} onClick={close}>
               {ask.cancelLabel ?? translate('ui.cancel')}
             </button>
-            <button ref={confirmRef} className={ask.danger ? 'danger' : 'primary'} onClick={() => finish(() => answer(true))}>
+            <Button ref={confirmRef} variant={ask.danger ? 'danger' : 'primary'} onClick={() => finish(() => answer(true))}>
               {ask.confirmLabel ?? translate('ui.continue')}
-            </button>
+            </Button>
           </div>
         </>
       )}
@@ -202,15 +203,16 @@ function ChoiceSurface({ question, answer }: { readonly question: ChoiceQuestion
             {question.body && <div>{question.body}</div>}
             <div className="choice-dialog-options">
               {ordered.map((option, index) => (
-                <button
+                <Button
                   key={option.id}
                   ref={index === 0 ? firstRef : undefined}
-                  className={option.recommended === true ? 'primary choice-dialog-option' : 'choice-dialog-option'}
+                  variant={option.recommended === true ? 'primary' : 'plain'}
+                  className="choice-dialog-option"
                   onClick={() => finish(() => answer(option.id))}
                 >
                   <span className="choice-dialog-label">{option.label}</span>
                   {option.hint && <span className="choice-dialog-hint">{option.hint}</span>}
-                </button>
+                </Button>
               ))}
             </div>
           </div>

@@ -13,6 +13,7 @@
 // one without the MIT license offers "Add MIT license". Once every check passes,
 // a summary with Notes, Contact and the terms checkbox, then Submit. A
 // marketplace that cannot take submissions yet gets its own state and the web form.
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import type { MessageRef } from '../../../shared/core/i18n/messageReference';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -132,9 +133,9 @@ export function PublishMarketplace(props: PublishMarketplaceProps) {
               title={props.renderSignIn === undefined ? translate('apps.publish.needsDesktop') : translate('apps.publish.signInTitle')}
               action={
                 props.renderSignIn === undefined ? undefined : (
-                  <button type="button" className="apps-button primary" onClick={() => setSigningIn(true)}>
+                  <Button type="button" variant="primary" className="apps-button" onClick={() => setSigningIn(true)}>
                     <GitHubIcon size={14} /> {translate('apps.connect.signIn')}
-                  </button>
+                  </Button>
                 )
               }
             >
@@ -460,9 +461,9 @@ function ReadyChecks(props: {
           {action.kind === 'refused' ? (
             <VisibilityRefused outcome={action.outcome} />
           ) : (
-            <button type="button" className="apps-button primary" disabled={!clean || action.kind === 'making-public'} onClick={props.onMakePublic}>
+            <Button type="button" variant="primary" className="apps-button" disabled={!clean || action.kind === 'making-public'} onClick={props.onMakePublic}>
               {action.kind === 'making-public' ? translate('apps.publish.makingPublic') : translate('apps.makePublic.confirm')}
-            </button>
+            </Button>
           )}
           {!clean && <p className="apps-note">{translate('apps.publish.scanFirst')}</p>}
         </Requirement>
@@ -473,9 +474,9 @@ function ReadyChecks(props: {
           {action.kind === 'licensing' ? (
             <StepList states={[{ step: 'commit-license', status: 'running' }]} visibility={undefined} label={() => translate('apps.publish.commitLicense')} />
           ) : (
-            <button type="button" className="apps-button primary" disabled={status.license !== undefined} onClick={props.onAddLicense}>
+            <Button type="button" variant="primary" className="apps-button" disabled={status.license !== undefined} onClick={props.onAddLicense}>
               {translate('apps.license.confirm')}
-            </button>
+            </Button>
           )}
           {status.license !== undefined && <p className="apps-note">{translate('apps.publish.replaceLicense')}</p>}
         </Requirement>
@@ -602,9 +603,9 @@ export function SubmitStep(props: {
       </label>
       <ErrorToast message={state.kind === 'failed' ? state.message : undefined} />
       <div className="apps-actions">
-        <button type="submit" className="apps-button primary" disabled={!accepted || !ready || state.kind === 'sending'}>
+        <Button type="submit" variant="primary" className="apps-button" disabled={!accepted || !ready || state.kind === 'sending'}>
           {state.kind === 'sending' ? translate('apps.publish.submitting') : translate('apps.publish.submit')}
-        </button>
+        </Button>
       </div>
     </form>
   );

@@ -1,4 +1,5 @@
 import { PageTreeRenameDialog } from './PageTreeRenameDialog';
+import { Button } from '../../ui/Button';
 import { useScrolledSlice } from '../../ui/growingSlice';
 import { can } from '../../../shared/properties/projectRoles';
 import type { PageRename } from '../../../shared/properties/pageRename';
@@ -475,9 +476,9 @@ function PagesHeader({
             )}
             {creatable && !selecting && (
               <>
-                <button className="ghost" data-tooltip={translate('pages.folder.new')} aria-label={translate('pages.folder.new')} onClick={createFolder}>
+                <Button variant="ghost" data-tooltip={translate('pages.folder.new')} aria-label={translate('pages.folder.new')} onClick={createFolder}>
                   <FolderPlusIcon size={13} />
-                </button>
+                </Button>
                 <MoreMenu
                   className="ghost"
                   title={translate('pages.new.button')}

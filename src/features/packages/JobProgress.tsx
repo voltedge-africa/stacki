@@ -6,6 +6,7 @@ import { useId, type CSSProperties } from 'react';
 import { assert } from '../../../shared/core/assert';
 import type { JobPhase, JobStatus } from '../../../shared/properties/packages/packagesContract';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { centralIcon } from '../../ui/central/CentralIcon';
 import { close as centralClose } from '../../ui/central/centralGeometry';
 import { CodeBlock } from '../../ui/CodeBlock';
@@ -68,9 +69,16 @@ export function JobProgress({ status, onDetails, onStop }: { readonly status: Jo
         {translate('packages.progress.details')}
       </button>
       <TipAnchor text={translate('packages.progress.stop')}>
-        <button type="button" className="ghost packages-progress-stop" aria-label={translate('packages.progress.stop')} {...plain('stop')} onClick={onStop}>
+        <Button
+          type="button"
+          variant="ghost"
+          className="packages-progress-stop"
+          aria-label={translate('packages.progress.stop')}
+          {...plain('stop')}
+          onClick={onStop}
+        >
           <StopIcon size={12} />
-        </button>
+        </Button>
       </TipAnchor>
     </div>
   );

@@ -1,5 +1,6 @@
 import { useId, useMemo, useState } from 'react';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import Popup from '../../ui/Popup';
 import type { HistoryCommit, HistoryCommitFile } from './historyBridge';
 import { ChevronRightIcon, CloseIcon } from '../../ui/Icons';
@@ -32,9 +33,9 @@ export default function HistoryFilesDialog(props: HistoryFilesDialogProps) {
         <>
           <div className="modal-header">
             <h2 id={titleId}>{selected ? historyFileLabel(selected, translate) : translate('history.dialog.title', { count: props.files.length })}</h2>
-            <button autoFocus className="ghost" aria-label={translate('history.dialog.close')} onClick={close}>
+            <Button autoFocus variant="ghost" aria-label={translate('history.dialog.close')} onClick={close}>
               <CloseIcon size={16} />
-            </button>
+            </Button>
           </div>
           <p className="history-files-commit">
             {props.commit.subject} · {props.commit.shortHash}

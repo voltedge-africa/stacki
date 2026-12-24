@@ -21,6 +21,7 @@
 // SCRUB_REST_MS) into a bounded cache (FULL_FRAMES_CACHED); until a frame's own is there, a full neighbour within
 // SHARP_NEIGHBOUR_FRAMES stands in, else its 640 px thumbnail, in the same box. A click toggles the frame.
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { Button } from '../../../ui/Button';
 import { fitContain } from '../../../ui/fitContain';
 import { assert } from '../../../../shared/core/assert';
 import type { RecordedFrame } from '../../../../shared/ipc/aiChat';
@@ -288,36 +289,39 @@ export function FramePicker({
               )}
             </div>
             <div className="ai-frame-controls">
-              <button
+              <Button
                 type="button"
-                className="ghost ai-frame-icon"
+                variant="ghost"
+                className="ai-frame-icon"
                 aria-label={playing ? translate('ai.record.pause') : translate('ai.record.play')}
                 aria-pressed={playing}
                 onClick={() => setPlaying((now) => !now)}
               >
                 {playing ? <PauseGlyph size={14} /> : <PlayGlyph size={14} />}
-              </button>
+              </Button>
               <span ref={timeLabel} className="ai-frame-time">
                 {translate('ai.record.elapsed', { seconds: seconds(frame.atMs) })}
               </span>
-              <button
+              <Button
                 type="button"
-                className="ghost ai-frame-icon ai-frame-step"
+                variant="ghost"
+                className="ai-frame-icon ai-frame-step"
                 aria-label={translate('ai.record.previous')}
                 disabled={current === 0}
                 onClick={() => step(-1)}
               >
                 <PreviousGlyph size={14} />
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
-                className="ghost ai-frame-icon ai-frame-step"
+                variant="ghost"
+                className="ai-frame-icon ai-frame-step"
                 aria-label={translate('ai.record.next')}
                 disabled={current === last}
                 onClick={() => step(1)}
               >
                 <NextGlyph size={14} />
-              </button>
+              </Button>
               <span className="ai-frame-spacer" />
               <button
                 type="button"
@@ -328,17 +332,18 @@ export function FramePicker({
                 <CheckGlyph size={14} />
                 <span>{isChosen ? translate('ai.record.used') : translate('ai.record.use')}</span>
               </button>
-              <button
+              <Button
                 ref={evenly.ref}
                 type="button"
-                className={`ghost ai-frame-evenly${evenly.open ? ' is-open' : ''}`}
+                variant="ghost"
+                className={`ai-frame-evenly${evenly.open ? ' is-open' : ''}`}
                 aria-haspopup="menu"
                 aria-expanded={evenly.open}
                 onClick={evenly.toggle}
               >
                 <span>{translate('ai.record.every.label')}</span>
                 <ChevronDownGlyph size={12} />
-              </button>
+              </Button>
               <Menu
                 open={evenly.open}
                 anchor={evenly.anchor}
@@ -394,17 +399,18 @@ export function FramePicker({
           </>
         )}
         <div className="ai-frame-actions">
-          <button type="button" className="ghost ai-frame-discard" onClick={onDiscard}>
+          <Button type="button" variant="ghost" className="ai-frame-discard" onClick={onDiscard}>
             {translate('ai.record.discard')}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
-            className="primary ai-frame-add"
+            variant="primary"
+            className="ai-frame-add"
             disabled={chosen.length === 0}
             onClick={() => onAdd(chosen.map((index) => frames[index]).filter((entry): entry is RecordedFrame => entry !== undefined))}
           >
             {translate('ai.record.add', { count: chosen.length })}
-          </button>
+          </Button>
         </div>
       </div>
     </Popup>

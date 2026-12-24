@@ -3,6 +3,7 @@
 // its key goes in). The key is sent once, encrypted where it is kept, and never
 // shown again.
 import { useState } from 'react';
+import { Button } from '../../ui/Button';
 import Popup from '../../ui/Popup';
 import Dropdown from '../../ui/Dropdown';
 import { ErrorToast } from '../../ui/ErrorToast';
@@ -156,9 +157,9 @@ export function CmsKeyForm(props: { readonly projectPath: string; readonly cms: 
                 ? translate(fields.auth === 'apiKey' ? 'settings.cms.payload.hint.apiKey' : 'settings.cms.payload.hint.password')
                 : translate(KEY_HINTS[props.cms])}
             </p>
-            <button type="submit" className="primary" disabled={busy}>
+            <Button type="submit" variant="primary" disabled={busy}>
               {translate(busy ? 'settings.cms.payload.saving' : 'settings.cms.payload.save')}
-            </button>
+            </Button>
           </form>
         </>
       )}

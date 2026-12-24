@@ -4,6 +4,7 @@
 // the same row height, end their actions at the same right inset and hand the content below the same top.
 // A panel passes content, never layout: there is no prop for padding, height or alignment.
 import { useContext, type ReactNode } from 'react';
+import { Button } from './Button';
 import { ChevronLeftIcon } from './Icons';
 import { PanelBackContext } from './panelBack';
 import './panelHeader.css';
@@ -39,9 +40,9 @@ export function PanelHeader({ title, titleHint, titleClassName, back: ownBack, l
     <div className={className === undefined ? 'panel-header' : `panel-header ${className}`}>
       <div className="panel-header-lead">
         {back !== undefined && (
-          <button type="button" className="ghost panel-header-back" data-tooltip={back.label} aria-label={back.label} onClick={back.onBack}>
+          <Button type="button" variant="ghost" className="panel-header-back" data-tooltip={back.label} aria-label={back.label} onClick={back.onBack}>
             <ChevronLeftIcon size={14} className="icon-mirror-rtl" />
-          </button>
+          </Button>
         )}
         {lead}
         <h2 className={titleClassName} data-tooltip={titleHint}>

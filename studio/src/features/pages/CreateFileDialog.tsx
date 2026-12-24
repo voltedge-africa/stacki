@@ -1,3 +1,4 @@
+import { Button } from '../../../vendor/stacki/src/ui/Button';
 import Popup from '../../../vendor/stacki/src/ui/Popup';
 import { useState } from 'react';
 import { useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
@@ -45,9 +46,9 @@ export function CreateFileDialog({ create, collection, busy, close }: Props) {
               <button type="button" disabled={busy || !name.trim()} onClick={() => void create(name.trim(), true)}>
                 {translate('pages.studio.duplicate')}
               </button>
-              <button className="primary" disabled={busy || !name.trim()}>
+              <Button type="submit" variant="primary" disabled={busy || !name.trim()}>
                 {busy ? translate('pages.studio.creating') : collection ? translate('pages.studio.createItem') : translate('pages.new.create')}
-              </button>
+              </Button>
             </div>
           </form>
         </>

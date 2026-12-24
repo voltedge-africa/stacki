@@ -9,6 +9,7 @@ import { parseSheetLink } from '../../../../../shared/properties/cmsSources/shee
 import { sourcePlan } from '../../../../ipc/remoteSource';
 import { replaceSheetLink, sheetPreview } from '../../../../ipc/sheetSource';
 import { useTranslate, useTranslateDescribed } from '../../../../lib/i18n/useTranslate';
+import { Button } from '../../../../ui/Button';
 import { reportErrorToast } from '../../../../ui/errorNotices';
 import Popup from '../../../../ui/Popup';
 import TipAnchor from '../../../../ui/TipAnchor';
@@ -108,9 +109,9 @@ export function ReplaceLinkDialog(props: { readonly projectPath: string; readonl
             <button type="button" onClick={close}>
               {translate('ui.cancel')}
             </button>
-            <button type="button" className="primary" disabled={phase.kind !== 'review' || busy} onClick={() => void replace(close)}>
+            <Button type="button" variant="primary" disabled={phase.kind !== 'review' || busy} onClick={() => void replace(close)}>
               {translate('cmsSheet.replace.confirm')}
-            </button>
+            </Button>
           </div>
         </>
       )}

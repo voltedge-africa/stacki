@@ -22,6 +22,7 @@ import { useCurrentRole } from '../../lib/useCurrentRole';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
 import { SETTINGS_SECTION_TITLE_KEYS, type SettingsSectionId, type SettingsSectionsContext } from '../../lib/settingsSections';
 import { instructionsListingCache } from './instructionsListingCache';
+import { Button } from '../../ui/Button';
 import Dropdown from '../../ui/Dropdown';
 import { ErrorToast } from '../../ui/ErrorToast';
 import InfoHint from '../../ui/InfoHint';
@@ -588,9 +589,9 @@ function CreateForm(props: {
         <button type="button" onClick={props.onCancel}>
           {translate('ui.cancel')}
         </button>
-        <button type="submit" className="primary">
+        <Button type="submit" variant="primary">
           {translate('instructionsPanel.form.create')}
-        </button>
+        </Button>
       </div>
     </form>
   );

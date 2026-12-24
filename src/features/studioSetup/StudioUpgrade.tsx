@@ -3,6 +3,7 @@ import { manualUpgradeCommand, type StudioChange, type StudioUpgradeNote } from 
 import { assert } from '../../../shared/core/assert';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { MessageKey } from '../../lib/i18n/localeContext';
+import { Button } from '../../ui/Button';
 import { CodeInline } from '../../ui/CodeBlock';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { CheckIcon } from '../../ui/Icons';
@@ -76,13 +77,13 @@ function UpgradeActions(props: { readonly state: UpgradeState; readonly manage: 
   const managePrimary = !offersStart && !props.busy;
   return (
     <>
-      <button type="button" className={managePrimary ? 'primary' : undefined} disabled={manage.disabled || props.busy} onClick={manage.onClick}>
+      <Button type="button" variant={managePrimary ? 'primary' : 'plain'} disabled={manage.disabled || props.busy} onClick={manage.onClick}>
         {manage.label}
-      </button>
+      </Button>
       {offersStart && (
-        <button type="button" className="primary" onClick={props.onStart}>
+        <Button type="button" variant="primary" onClick={props.onStart}>
           {state.kind === 'ready' ? translate('studioSetup.upgrade.start', { version: state.latest }) : translate('studioSetup.upgrade.retry')}
-        </button>
+        </Button>
       )}
     </>
   );

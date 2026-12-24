@@ -2,6 +2,7 @@
 // see each line read as it is pasted: the redirects it will add (old → new, a clock for a temporary one, a tip where a
 // leading slash was added or a domain dropped) and, marked, the lines it will leave out, with why in the mark's tip.
 // One press adds every redirect it read as one step, so one Undo takes them all back (shared/.../redirectImport.ts).
+import { Button } from '../../ui/Button';
 import { useScrolledSlice } from '../../ui/growingSlice';
 import { useMemo, useState } from 'react';
 import { readImport, type ImportRow } from '../../../shared/properties/redirects/redirectImport';
@@ -73,9 +74,9 @@ export function ImportDialog({
             <button type="button" data-control="import-cancel" onClick={close}>
               {translate('redirects.dialog.cancel')}
             </button>
-            <button
+            <Button
               type="button"
-              className="primary"
+              variant="primary"
               data-control="import-add"
               disabled={busy || rules.length === 0}
               onClick={() => {
@@ -89,7 +90,7 @@ export function ImportDialog({
               }}
             >
               {translate('redirects.import.add', { count: rules.length })}
-            </button>
+            </Button>
           </div>
         </>
       )}

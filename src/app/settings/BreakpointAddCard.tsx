@@ -10,6 +10,7 @@ import { type Breakpoint, type BreakpointDirection } from '../../../shared/prope
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { breakpointUsageAvailable, scanBreakpointUsageRequest } from '../../ipc/breakpointSyncBridge';
 import { deviceIconComponent } from '../../features/preview/deviceIcons';
+import { Button } from '../../ui/Button';
 import type { DeviceIconKind } from '../../features/preview/breakpointDevices';
 
 /** How long a value rests before the project is searched for it. */
@@ -115,9 +116,9 @@ export function BreakpointAddCard(props: Props) {
         <button type="button" className="breakpoints-add-cancel" onClick={props.onCancel}>
           {translate('ui.cancel')}
         </button>
-        <button type="button" className="primary breakpoints-add-confirm" disabled={!props.canAdd} onClick={props.onAdd}>
+        <Button type="button" variant="primary" className="breakpoints-add-confirm" disabled={!props.canAdd} onClick={props.onAdd}>
           {translate('settings.breakpoints.addConfirm')}
-        </button>
+        </Button>
       </div>
     </div>
   );

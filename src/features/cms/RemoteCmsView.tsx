@@ -12,6 +12,7 @@ import { RemoteColumnPicker } from './RemoteColumnPicker';
 import { RemoteCollectionSettings } from './RemoteCollectionSettings';
 import { cellText, nextSort, sortItems, tableGrid, useColumnChoice, type RemoteColumn, type RemoteSort, type RemoteSortKey } from './remoteColumns';
 import './remoteCms.css';
+import { Button } from '../../ui/Button';
 import { ChevronDownIcon, ChevronLeftIcon, CmsIcon, DragIcon, ElementImageIcon, PlusIcon, SearchIcon, TrashIcon } from '../../ui/Icons';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { reportErrorToast } from '../../ui/errorNotices';
@@ -111,14 +112,15 @@ export function RemoteCmsView(props: Props) {
                     list={loaded}
                     title={labelize(collection)}
                     lead={
-                      <button
-                        className="ghost cms-back remote-cms-collections-back"
+                      <Button
+                        variant="ghost"
+                        className="cms-back remote-cms-collections-back"
                         data-tip={translate('cmsRemote.collection.allCollections')}
                         aria-label={translate('cmsRemote.collection.allCollections')}
                         onClick={() => props.onSelect(undefined)}
                       >
                         <ChevronLeftIcon size={13} />
-                      </button>
+                      </Button>
                     }
                     toggle={<ItemsViewToggle />}
                     onOpen={openItem}
@@ -369,9 +371,9 @@ export function TableHead(props: {
             : translate('cmsRemote.view.selected', { count: chosen.size, collection: props.title })}
         </span>
         {chosen.size > 0 && (
-          <button className="danger" onClick={props.onDelete}>
+          <Button variant="danger" onClick={props.onDelete}>
             <TrashIcon size={12} /> {translate('cmsRemote.delete.action')}
-          </button>
+          </Button>
         )}
         <button onClick={() => props.onChoose(undefined)}>{translate('ui.cancel')}</button>
       </div>
@@ -381,14 +383,15 @@ export function TableHead(props: {
     <div className="cms-detail-head remote-cms-toolbar">
       {/* Beside the collections list, its row closes it again; where the list gives way,
           this is the way back to it (remoteCms.css). */}
-      <button
-        className="ghost cms-back remote-cms-collections-back"
+      <Button
+        variant="ghost"
+        className="cms-back remote-cms-collections-back"
         data-tooltip={translate('cmsRemote.collection.allCollections')}
         aria-label={translate('cmsRemote.collection.allCollections')}
         onClick={props.onClose}
       >
         <ChevronLeftIcon size={13} />
-      </button>
+      </Button>
       <span className="cms-detail-title">{props.title}</span>
       <label className="remote-cms-search">
         <SearchIcon size={12} />
@@ -410,9 +413,9 @@ export function TableHead(props: {
               the row is a flex row, so in a right-to-left language both swap sides together. */}
           <button onClick={() => props.onChoose(new Set())}>{translate('cmsRemote.view.select')}</button>
           <ItemsViewToggle />
-          <button className="primary" onClick={props.onCreate}>
+          <Button variant="primary" onClick={props.onCreate}>
             <PlusIcon size={12} /> {translate('cmsRemote.view.newItem')}
-          </button>
+          </Button>
         </>
       )}
     </div>
@@ -526,9 +529,9 @@ function EmptyTable(props: { readonly title: string; readonly query: string; rea
           <button onClick={props.onClear}>{translate('cmsRemote.view.clearSearch')}</button>
         ) : (
           props.onCreate !== undefined && (
-            <button className="primary" onClick={props.onCreate}>
+            <Button variant="primary" onClick={props.onCreate}>
               <PlusIcon size={12} /> {translate('cmsRemote.view.newItem')}
-            </button>
+            </Button>
           )
         )}
       </div>
@@ -591,18 +594,19 @@ function ItemColumn(props: {
     <div className="cms-items remote-cms-column">
       <div className="cms-detail-head remote-cms-toolbar">
         {/* Shown only where the collections list gives way to this one (remoteCms.css). */}
-        <button
-          className="ghost remote-cms-collections-back"
+        <Button
+          variant="ghost"
+          className="remote-cms-collections-back"
           data-tooltip={translate('cmsRemote.collection.allCollections')}
           aria-label={translate('cmsRemote.collection.allCollections')}
           onClick={props.onClose}
         >
           <ChevronLeftIcon size={13} />
-        </button>
+        </Button>
         <span className="cms-detail-title">{labelize(props.selection.collection)}</span>
-        <button className="ghost" data-tooltip={translate('cmsRemote.view.newItem')} aria-label={translate('cmsRemote.view.newItem')} onClick={props.onCreate}>
+        <Button variant="ghost" data-tooltip={translate('cmsRemote.view.newItem')} aria-label={translate('cmsRemote.view.newItem')} onClick={props.onCreate}>
           <PlusIcon size={14} />
-        </button>
+        </Button>
       </div>
       <div ref={slice.rootRef} className="remote-cms-table" role="table">
         <div className="remote-cms-row remote-cms-row-head" role="row">

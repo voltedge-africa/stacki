@@ -3,6 +3,7 @@
 // site uses. The main process turns the login into a project key and logs the
 // login out (electron/content/sanityLogin.ts).
 import { useEffect, useRef, useState } from 'react';
+import { Button } from '../../ui/Button';
 import Popup from '../../ui/Popup';
 import Dropdown from '../../ui/Dropdown';
 import { ErrorToast } from '../../ui/ErrorToast';
@@ -63,9 +64,9 @@ function SignInStep(props: { readonly state: SanityLoginState; readonly choose: 
       return (
         <>
           <p>{translate('cmsConnections.signIn.browser')}</p>
-          <button type="button" className="primary" onClick={() => void openSanitySignIn(state.url)}>
+          <Button type="button" variant="primary" onClick={() => void openSanitySignIn(state.url)}>
             {translate('cmsConnections.signIn.openAgain')}
-          </button>
+          </Button>
         </>
       );
     case 'choosing':
@@ -132,9 +133,9 @@ function ProjectChoice(props: {
           onChange={setDataset}
         />
       </div>
-      <button type="button" className="primary" disabled={!project || !datasets.includes(dataset)} onClick={() => props.choose(projectId, dataset)}>
+      <Button type="button" variant="primary" disabled={!project || !datasets.includes(dataset)} onClick={() => props.choose(projectId, dataset)}>
         {translate('cmsConnections.signIn.connect')}
-      </button>
+      </Button>
     </>
   );
 }

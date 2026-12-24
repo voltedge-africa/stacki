@@ -1,5 +1,6 @@
 import React from 'react';
 import type { PanelData } from '../lib/usePanelData';
+import { Button } from './Button';
 import { useTranslate } from '../lib/i18n/useTranslate';
 
 export function PanelReadStatus({
@@ -31,9 +32,9 @@ export function PanelReadStatus({
     return (
       <div className="props-empty" role="alert">
         <p>{message}</p>
-        <button className="ghost" onClick={() => void retry()}>
+        <Button variant="ghost" onClick={() => void retry()}>
           {translate('ui.retry')}
-        </button>
+        </Button>
       </div>
     );
   }

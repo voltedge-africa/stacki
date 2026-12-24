@@ -4,6 +4,7 @@
 // A unique field (a slug) cannot hold one value on two items, so it is not
 // offered once more than one item is chosen.
 import { useState } from 'react';
+import { Button } from '../../../ui/Button';
 import Dropdown from '../../../ui/Dropdown';
 import { reportErrorToast } from '../../../ui/errorNotices';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
@@ -42,9 +43,9 @@ export function BulkSetSheet(props: { readonly adapter: TableAdapter; readonly r
           <button type="button" onClick={close}>
             {translate('ui.cancel')}
           </button>
-          <button type="button" className="primary" disabled={column === undefined} onClick={() => apply(close)}>
+          <Button type="button" variant="primary" disabled={column === undefined} onClick={() => apply(close)}>
             {translate('cms.table.applyToItems', { count: rows.length })}
-          </button>
+          </Button>
         </>
       )}
     >

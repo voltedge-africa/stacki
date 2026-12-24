@@ -1,3 +1,4 @@
+import { Button } from '../../ui/Button';
 import { TreeDragRow, useTreeDragCleanup } from '../../ui/TreeDragDrop';
 import type { Extension } from '@codemirror/state';
 import { ErrorToast } from '../../ui/ErrorToast';
@@ -716,8 +717,8 @@ function NavigatorHeader({ state, nodes }: { readonly state: TreeState; readonly
       <PanelHeader
         title={translate('rail.navigator')}
         actions={
-          <button
-            className="ghost"
+          <Button
+            variant="ghost"
             aria-label={state.allExpanded ? translate('structure.collapseAll') : translate('structure.expandAll')}
             onMouseEnter={state.showTooltip}
             onMouseLeave={state.hideTooltip}
@@ -727,7 +728,7 @@ function NavigatorHeader({ state, nodes }: { readonly state: TreeState; readonly
             }}
           >
             {state.allExpanded ? <CollapseVerticalIcon size={14} /> : <ExpandVerticalIcon size={14} />}
-          </button>
+          </Button>
         }
       />
       {state.tooltip && (

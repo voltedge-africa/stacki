@@ -55,7 +55,13 @@ async function releaseTree(count: number): Promise<string> {
   for (const file of RELEASE_FILES) {
     await writeFile(path.join(root, file), file === 'package-lock.json' ? '{"packages":{"":{}}}' : '{}');
   }
-  const fillerCount = count - RELEASE_FILES.length - 1;
+  // Beside the root files and release.json, parseRelease refuses a release without these two.
+  const required = { 'scripts/build.ts': 'export {};\n', 'vendor/stacki/LICENSE': 'x' };
+  for (const [file, content] of Object.entries(required)) {
+    await mkdir(path.dirname(path.join(root, file)), { recursive: true });
+    await writeFile(path.join(root, file), content);
+  }
+  const fillerCount = count - RELEASE_FILES.length - 1 - Object.keys(required).length;
   for (let index = 0; index < fillerCount; index++) {
     await writeFile(path.join(root, `docs/f${index}.md`), 'x');
   }

@@ -2,7 +2,8 @@
 // button that opens the item in the full editor, always shown, since a finger cannot hover to find it. A cell shows
 // its preview, a skeleton while its item is read, or the in-cell text editor; a switch flips on a click, as
 // Airtable's checkbox does. Pinned cells stay at the start edge as the table scrolls sideways.
-import { useRef, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useRef, type CSSProperties } from 'react';
+import type { useElement, WindowedRow } from '../../../ui/useWindowedList';
 import { ChevronDownIcon, ChevronRightIcon } from '../../../ui/Icons';
 import { Skeleton } from '../../../ui/Skeleton';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
@@ -23,10 +24,12 @@ export interface BodyProps {
   readonly lines: readonly TableLine[];
   /** Source indices of the drawn rows, in drawn order. */
   readonly order: readonly number[];
-  readonly first: number;
-  readonly end: number;
-  /** Each line's top, and one past the last line's bottom (useVirtualRows.ts lineOffsets). */
-  readonly offsets: readonly number[];
+  /** The lines drawn, in order, each after the space of those left out above it. */
+  readonly drawn: readonly WindowedRow[];
+  /** The space of the lines left out below the last drawn one. */
+  readonly afterPx: number;
+  /** The first spacer, where the lines start under the header. */
+  readonly startRef: ReturnType<typeof useElement<HTMLDivElement>>[1];
   readonly active: GridPoint;
   readonly range: GridRange;
   /** The cell being typed into, with the text it started from. */
@@ -46,38 +49,45 @@ export interface BodyProps {
 }
 
 export function TableBody(props: BodyProps) {
-  const lines: ReactNode[] = [];
-  for (let line = props.first; line < props.end; line++) {
-    const entry = props.lines[line];
-    if (entry === undefined) {
-      continue;
-    }
-    if (entry.kind === 'group') {
-      lines.push(
-        <GroupLine
-          key={`group:${entry.label}`}
-          label={entry.label}
-          shown={props.groupLabel(entry.label)}
-          count={entry.count}
-          folded={entry.folded}
-          onFold={props.onFold}
-        />,
-      );
-      continue;
-    }
-    const index = props.order[entry.shown];
-    const row = index === undefined ? undefined : props.adapter.rows[index];
-    if (row !== undefined) {
-      lines.push(<BodyRow key={row.key} {...props} row={row} shown={entry.shown} />);
-    }
-  }
   return (
     <>
-      <div aria-hidden="true" style={{ height: props.offsets[props.first] ?? 0 }} />
-      {lines}
-      <div aria-hidden="true" style={{ height: (props.offsets[props.lines.length] ?? 0) - (props.offsets[props.end] ?? 0) }} />
+      <div ref={props.startRef} aria-hidden="true" style={{ height: props.drawn[0]?.gapBeforePx ?? 0 }} />
+      {props.drawn.map((line, at) => (
+        <Fragment key={lineName(props, line.index)}>
+          {at > 0 && line.gapBeforePx > 0 && <div aria-hidden="true" style={{ height: line.gapBeforePx }} />}
+          <Line {...props} line={line.index} />
+        </Fragment>
+      ))}
+      <div aria-hidden="true" style={{ height: props.afterPx }} />
     </>
   );
+}
+
+// A line's name for React: its group's, or its row's, so a line keeps its elements as lines above it fold.
+function lineName(props: BodyProps, line: number): string {
+  const entry = props.lines[line];
+  if (entry === undefined) {
+    return `line:${line}`;
+  }
+  if (entry.kind === 'group') {
+    return `group:${entry.label}`;
+  }
+  const index = props.order[entry.shown];
+  const row = index === undefined ? undefined : props.adapter.rows[index];
+  return row === undefined ? `line:${line}` : `row:${row.key}`;
+}
+
+function Line(props: BodyProps & { readonly line: number }) {
+  const entry = props.lines[props.line];
+  if (entry === undefined) {
+    return undefined;
+  }
+  if (entry.kind === 'group') {
+    return <GroupLine label={entry.label} shown={props.groupLabel(entry.label)} count={entry.count} folded={entry.folded} onFold={props.onFold} />;
+  }
+  const index = props.order[entry.shown];
+  const row = index === undefined ? undefined : props.adapter.rows[index];
+  return row === undefined ? undefined : <BodyRow {...props} row={row} shown={entry.shown} />;
 }
 
 function GroupLine(props: {

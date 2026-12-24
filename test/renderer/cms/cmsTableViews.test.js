@@ -28,7 +28,6 @@ const modules = [
   'src/features/cms/table/view/viewModel',
   'src/features/cms/table/gridEditing',
   'src/features/cms/table/gridKeys',
-  'src/features/cms/table/useVirtualRows',
   'src/features/cms/table/local/localValues',
   'src/features/cms/table/remote/remoteCellValues',
   'shared/properties/cmsViews',
@@ -411,20 +410,6 @@ test('a views file of any size is written and read back whole', () => {
   assert.deepEqual(views.parseCmsViewsSource(views.serializeCmsViews(parsed.value)), parsed);
   assert.equal(parsed.value.collections.big.views.length, 200);
   assert.equal(parsed.value.collections.big.views[0].order.length, 3000);
-});
-
-test('lines of two heights find their window by offsets, bounded however tall the screen', () => {
-  const heights = Array.from({ length: 5_000 }, (_, index) => (index % 50 === 0 ? 36 : 100));
-  const offsets = views.lineOffsets(heights);
-  assert.equal(offsets.length, 5_001);
-  assert.equal(offsets[2], 136);
-  const middle = views.offsetWindow({ scrollTopPx: offsets[2_500], heightPx: 800, offsets });
-  assert.ok(middle.first <= 2_500 && middle.end > 2_500, `${middle.first}..${middle.end}`);
-  assert.ok(middle.end - middle.first <= 160);
-  const tall = views.offsetWindow({ scrollTopPx: 0, heightPx: 1_000_000, offsets });
-  assert.equal(tall.end - tall.first, 160, 'a very tall screen still draws a bounded number of lines');
-  assert.deepEqual(views.offsetWindow({ scrollTopPx: 400, heightPx: 700, offsets: [0] }), { first: 0, end: 0 });
-  assert.throws(() => views.lineOffsets([36, 0]), /Assertion failed: lineOffsets/);
 });
 
 test('5,000 rows sort, filter, search and group inside a frame budget', () => {

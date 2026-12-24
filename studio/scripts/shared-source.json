@@ -2121,7 +2121,6 @@
     "src/features/cms/table/useHeaderActions.ts",
     "src/features/cms/table/useHeaderDrag.ts",
     "src/features/cms/table/useTableGrid.ts",
-    "src/features/cms/table/useVirtualRows.ts",
     "src/features/cms/table/view/FieldsPanel.tsx",
     "src/features/cms/table/view/FilterPanel.tsx",
     "src/features/cms/table/view/GroupPanel.tsx",
@@ -3354,7 +3353,8 @@
     "src/features/props/shapeView.ts",
     "src/features/props/shapeValueField.css",
     "test/helpers/userContentCapAllowlist.json",
-    "src/ui/growingSlice.ts"
+    "src/ui/growingSlice.ts",
+    "src/ui/useWindowedList.ts"
   ],
   "adapters": [
     "electron/content/contentConfig.ts",

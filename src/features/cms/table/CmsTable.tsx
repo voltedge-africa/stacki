@@ -4,7 +4,7 @@
 // saved views the team shares (view/). Cells are edited where they are (gridEditing.ts); copy and paste carry blocks
 // of cells; chosen rows take one value for a field at once. Everything a cell holds and saves is the source's
 // (tableTypes.ts): this file only lays it out.
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { assert } from '../../../../shared/core/assert';
 import { BOUNDARY_LIMITS } from '../../../../shared/core/boundary';
 import type { Translator } from '../../../lib/i18n/localeContext';
@@ -26,7 +26,7 @@ import { useTableGrid } from './useTableGrid';
 import { useTableTips } from './TableTips';
 import { revealLeft, useColumnSnap } from './useColumnSnap';
 import { useCoarsePointer } from '../../../ui/coarsePointer';
-import { lineOffsets, useVirtualRows } from './useVirtualRows';
+import { useElement, useWindowedList, type WindowedRow } from '../../../ui/useWindowedList';
 import { useTableView } from './view/useTableView';
 import { ViewBar, type ViewPanel } from './view/ViewBar';
 import { arrangeColumns } from './view/viewModel';
@@ -34,6 +34,9 @@ import { layoutOf } from './view/viewLayout';
 import { useViewQuery } from './view/useViewQuery';
 import './cmsTable.css';
 import './view/viewBar.css';
+
+// The table's height while the scroll box reports none.
+const FALLBACK_VIEW_PX = 800;
 
 export function CmsTable(props: {
   readonly adapter: TableAdapter;
@@ -61,19 +64,38 @@ export function CmsTable(props: {
   const rowHeightPx = rowHeightOf(view.rowHeight, { coarse });
   const scroller = useRef<HTMLDivElement>(null);
   const groupHeightPx = rowHeightOf('short', { coarse });
-  const offsets = useMemo(
-    () => lineOffsets(layout.lines.map((line) => (line.kind === 'group' ? groupHeightPx : rowHeightPx))),
+  // The scroll box and the first spacer under the header, held as state once they exist.
+  const [box, attachBox] = useElement<HTMLDivElement>();
+  useLayoutEffect(() => attachBox(scroller.current), [attachBox]);
+  const [linesStart, linesStartRef] = useElement<HTMLDivElement>();
+  const lineSizePx = useCallback(
+    (index: number) => (layout.lines[index]?.kind === 'group' ? groupHeightPx : rowHeightPx),
     [layout.lines, groupHeightPx, rowHeightPx],
   );
-  const drawn = useVirtualRows(scroller, offsets);
-  useVisibleRows(adapter, layout, drawn);
+  const activeLine = layout.lineOf[grid.active.row] ?? 0;
+  const inlineRow = grid.editing.kind === 'inline' ? grid.editing.at.row : undefined;
+  const editedRow = editedPoint(grid.editing)?.row;
+  const windowed = useWindowedList({
+    count: layout.lines.length,
+    rowSizePx: lineSizePx,
+    rowKey: lineKey,
+    scroller: box,
+    list: linesStart,
+    overscan: TABLE_LIMITS.overscanRows,
+    wholeUpTo: 0,
+    fallbackViewPx: FALLBACK_VIEW_PX,
+    // The line the keyboard is on, and the lines of a cell being edited: each is drawn wherever the table is scrolled.
+    pinned: [activeLine, lineAt(layout.lineOf, inlineRow), lineAt(layout.lineOf, editedRow)],
+  });
+  useVisibleRows(adapter, layout, windowed.rows);
   const gridId = useRef(`cms-table-${Math.random().toString(36).slice(2, 10)}`).current;
   const cellId = (row: number, column: number) => `${gridId}-${row}-${column}`;
-  const activeLine = layout.lineOf[grid.active.row] ?? 0;
+  const activeAt = windowed.rows.find((line) => line.index === activeLine);
+  const activeTopPx = activeAt?.startPx ?? 0;
   useKeepActiveInView(
     scroller,
     cellId(grid.active.row, grid.active.column),
-    { top: offsets[activeLine] ?? 0, bottom: offsets[activeLine + 1] ?? 0, column: grid.active.column, headPx: groupHeightPx, pinnedCount },
+    { top: activeTopPx, bottom: activeTopPx + (activeAt?.sizePx ?? 0), column: grid.active.column, headPx: groupHeightPx, pinnedCount },
     grid.takeReveal,
   );
   const fields = columns.slice(1).map((column) => column.key);
@@ -160,9 +182,9 @@ export function CmsTable(props: {
             pinnedCount={pinnedCount}
             lines={layout.lines}
             order={layout.order}
-            first={drawn.first}
-            end={drawn.end}
-            offsets={offsets}
+            drawn={windowed.rows}
+            afterPx={windowed.afterPx}
+            startRef={linesStartRef}
             active={grid.active}
             range={grid.range}
             inline={grid.editing.kind === 'inline' ? grid.editing : undefined}
@@ -245,6 +267,16 @@ export function CmsTable(props: {
   );
 }
 
+// A line's place is its key: every line's height is known, so nothing is remembered by key.
+function lineKey(index: number): number {
+  return index;
+}
+
+// The line a shown row sits on; undefined where no row is named.
+function lineAt(lineOf: readonly number[], shown: number | undefined): number | undefined {
+  return shown === undefined ? undefined : lineOf[shown];
+}
+
 /** A row's height for a view's row height; a finger keeps at least its 44px target. */
 export function rowHeightOf(height: 'short' | 'medium' | 'tall', pointer: { readonly coarse: boolean }): number {
   const short = pointer.coarse ? TABLE_LIMITS.rowHeightTouchPx : TABLE_LIMITS.rowHeightPx;
@@ -314,12 +346,13 @@ function toggled(set: ReadonlySet<string>, key: string): ReadonlySet<string> {
 function useVisibleRows(
   adapter: TableAdapter,
   layout: { readonly lines: readonly { readonly kind: string }[]; readonly order: readonly number[] },
-  drawn: { readonly first: number; readonly end: number },
+  drawn: readonly WindowedRow[],
 ): void {
   const notify = adapter.onVisibleRows;
   const visible: number[] = [];
-  for (let line = drawn.first; line < drawn.end; line++) {
-    const entry = layout.lines[line];
+  // A line held only for the keyboard or an editor is not on screen: it is not read again for being drawn.
+  for (const line of drawn) {
+    const entry = line.heldOnly ? undefined : layout.lines[line.index];
     if (entry !== undefined && 'shown' in entry && typeof entry.shown === 'number') {
       const row = layout.order[entry.shown];
       if (row !== undefined) {

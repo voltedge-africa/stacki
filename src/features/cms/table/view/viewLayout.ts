@@ -1,5 +1,5 @@
-// The lines the table draws: a group's heading, then its rows unless the group is folded. Rows and headings share
-// one height, so the virtual window (useVirtualRows.ts) stays arithmetic. The keyboard moves through `order` (the
+// The lines the table draws: a group's heading, then its rows unless the group is folded. A line's height is known
+// from its kind, so the window over them (ui/useWindowedList.ts) is exact. The keyboard moves through `order` (the
 // rows only), never onto a heading; `lineOf` maps a row back to its line to scroll it into view.
 import { assert } from '../../../../../shared/core/assert';
 import type { QueryResult } from './viewQuery';

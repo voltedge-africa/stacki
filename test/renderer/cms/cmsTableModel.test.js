@@ -7,8 +7,7 @@
 // converts without guessing, and hold every value to the field's own rules; a
 // local change set leaves untouched items as the very same values and never
 // writes over code; a run of CMS writes stops after repeated failures and
-// counts every change; and the row window stays bounded however tall the
-// screen or long the collection.
+// counts every change.
 // Method: the modules are bundled together and called with values written
 // here; a translator that names its key stands in for the catalog.
 import { test } from 'vite-plus/test';
@@ -26,7 +25,6 @@ const modules = [
   'gridKeys',
   'view/viewQuery',
   'tablePaste',
-  'useVirtualRows',
   'viewPreference',
   'local/localCells',
   'local/localEdits',
@@ -302,13 +300,7 @@ test('a run of CMS writes goes in order, stops after repeated failures and count
   assert.deepEqual(log, ['first', 'second'], 'a run waits for the one before it');
 });
 
-test('the row window stays bounded; a stored list or table choice is read defensively', () => {
-  const window = table.rowWindow({ scrollTopPx: 36_000, heightPx: 700, rowHeightPx: 36, count: 2_000 });
-  assert.ok(window.first > 900 && window.end < 1_040, `window ${window.first}..${window.end}`);
-  assert.ok(window.end - window.first <= 160);
-  const tall = table.rowWindow({ scrollTopPx: 0, heightPx: 100_000, rowHeightPx: 36, count: 2_000 });
-  assert.equal(tall.end - tall.first, 160, 'a very tall screen still draws a bounded number of rows');
-  assert.deepEqual(table.rowWindow({ scrollTopPx: 500, heightPx: 700, rowHeightPx: 36, count: 0 }), { first: 0, end: 0 });
+test('a stored list or table choice is read defensively', () => {
   assert.equal(table.readItemsView('table'), 'table');
   assert.equal(table.readItemsView('grid'), 'list');
   assert.equal(table.readItemsView(undefined), 'list');

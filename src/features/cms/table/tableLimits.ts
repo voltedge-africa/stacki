@@ -6,8 +6,6 @@
 export const TABLE_LIMITS = {
   /** Rows drawn below and above the screen, so a fast scroll never shows a gap. */
   overscanRows: 8,
-  /** Rows drawn at once, whatever the screen's height: a tall display still draws a bounded number. */
-  drawnRowsMax: 160,
   /** Narrowest and widest a column is drawn or resized to. */
   widthPxMin: 72,
   widthPxMax: 800,

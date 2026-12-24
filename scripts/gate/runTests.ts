@@ -226,7 +226,7 @@ const staticChecks: readonly TestCommand[] = [
   },
   {
     // Line width, shell scripts, test headers, the dependency record, one
-    // lockfile, agent instructions, assertion density (docs/enforcement.md).
+    // lockfile, agent instructions, assertion density.
     name: 'policy scan',
     command: node,
     argumentsList: [vitePlus, 'run', 'gate:policy'],

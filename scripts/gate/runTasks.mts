@@ -32,7 +32,7 @@ export const runTasks = {
       command: `node node_modules/typescript/bin/tsc -p scripts/tsconfig.json --incremental --tsBuildInfoFile ${TYPE_CHECK_CACHE}/scripts.tsbuildinfo`,
     },
     'gate:lint': { command: 'node node_modules/vite-plus/bin/vp lint --deny-warnings', cache: { input: LINT_INPUT } },
-    // Line width, shell scripts, test headers, the dependency record, one lockfile, agent instructions (docs/enforcement.md).
+    // Line width, shell scripts, test headers, the dependency record, one lockfile, agent instructions.
     'gate:policy': { command: 'node scripts/policy/scan.mts' },
     // formatTree.mts names the files through git, so a local exclude list is honoured (issue #78).
     'gate:format': { command: 'node scripts/policy/formatTree.mts --check' },

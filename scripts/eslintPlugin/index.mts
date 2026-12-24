@@ -1,6 +1,6 @@
 // The stacki lint plugin: AGENTS.md rules that Oxlint does not ship. Each rule
-// cites the section it enforces; docs/enforcement.md maps every AGENTS.md rule
-// to the mechanism that checks it. The rules are written to ESLint's plugin
+// cites the section it enforces.
+// The rules are written to ESLint's plugin
 // API, which Oxlint loads (scripts/policy/lintConfig.mts) and which Studio's
 // ESLint shares three of them through (studio/scripts/shared-source.json).
 // Node's type stripping runs them, so there is no build step between editing a

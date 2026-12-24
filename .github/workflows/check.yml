@@ -35,7 +35,7 @@ env:
 
 jobs:
   # The fast lane: formatting, the repository policy scan, the Windows risk scan and both
-  # type-check programs. docs/enforcement.md maps each check to the rule it holds.
+  # type-check programs.
   policy:
     runs-on: ubuntu-latest
     timeout-minutes: 15

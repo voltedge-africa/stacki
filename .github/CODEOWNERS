@@ -5,7 +5,6 @@
 # Rules and compiler, lint and format configs.
 /AGENTS.md @flowtricks
 /CLAUDE.md @flowtricks
-/docs/enforcement.md @flowtricks
 /vite.config.mts @flowtricks
 /studio/eslint.config.ts @flowtricks
 tsconfig*.json @flowtricks

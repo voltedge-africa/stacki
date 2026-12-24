@@ -1,6 +1,6 @@
 // The checks every gate runs, in one place: the git hooks and every agent
 // harness call these functions, so a human commit and an agent edit are held
-// to the same rules by the same code (docs/enforcement.md).
+// to the same rules by the same code.
 //
 // Three scopes, from fastest to fullest:
 // - checkFiles: files an edit just touched. Format, the policy scan, lint.

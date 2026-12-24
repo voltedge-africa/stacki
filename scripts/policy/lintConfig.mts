@@ -1,6 +1,6 @@
 // The lint policy: the `lint` block of vite.config.mts, which `vp lint` (Oxlint) reads.
 //
-// docs/enforcement.md maps every AGENTS.md rule to the check that holds it; the rules AGENTS.md
+// The rules AGENTS.md
 // states that Oxlint does not ship live in the local plugin, scripts/eslintPlugin/, which Oxlint
 // loads through its ESLint-compatible plugin API without a build step.
 //
@@ -513,7 +513,7 @@ export const lintConfig: LintConfig = {
     },
     {
       // AGENTS.md rule 11: no fixed cap on user content in the folders that read, walk and write it. The allowlist
-      // names each outside-world limit that stays, with its reason (docs/enforcement.md).
+      // names each outside-world limit that stays, with its reason.
       files: [
         'shared/page/**/*.{ts,tsx}',
         'shared/properties/**/*.{ts,tsx}',

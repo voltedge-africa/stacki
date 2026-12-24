@@ -25,7 +25,7 @@ const agentFolder = fileURLToPath(new URL('./.claude', import.meta.url))
   .replace(/[\\()[\]{}*?!]/g, '\\$&');
 
 export default defineConfig({
-  // The gates' settings live with the other gate files (docs/enforcement.md).
+  // The gates' settings live with the other gate files.
   fmt: formatConfig,
   lint: lintConfig,
   // The gate's static checks as cached tasks (scripts/gate/runTasks.mts).
@@ -57,7 +57,7 @@ export default defineConfig({
     // The renderer only ever runs in this app's own Electron, so nothing needs lowering for older browsers. Vite 6's
     // default target was older than ES2021, so it rewrote `||=`, and rewriting it while minifying dropped a variable
     // declaration inside xterm: the first program to ask which terminal modes exist (Codex 0.171) crashed the parser
-    // and its terminal never drew again. terminalBuiltQueries.test.js builds with this file and asks.
+    // and its terminal never drew again.
     target: 'es2022',
   },
 });

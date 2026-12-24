@@ -258,3 +258,11 @@ test('undo while the write is on its way stays in the field, and leaving makes t
   assert.equal(file.value, BEFORE);
   assert.equal(shown(), BEFORE);
 });
+
+test('the Enter that ends an IME composition saves nothing', async () => {
+  await type(AFTER);
+  await press('Enter', { isComposing: true });
+  assert.deepEqual(file.writes, []);
+  await enter();
+  assert.deepEqual(file.writes, [AFTER]);
+});

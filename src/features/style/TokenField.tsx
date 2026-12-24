@@ -894,6 +894,10 @@ export function tokenFieldKeyDown(
   }: { code: boolean; stepMin: number | undefined; report: (element: HTMLElement) => void; record: (element: HTMLElement, kind: string) => void },
 ): void {
   if (event.key === 'Enter') {
+    // The Enter that accepts what an input method is composing belongs to it; the next one commits.
+    if (event.nativeEvent.isComposing) {
+      return;
+    }
     event.preventDefault();
     // Commits and stays: the field still has the focus for the arrow keys afterwards.
     commitTokenFieldInPlace(event.currentTarget);

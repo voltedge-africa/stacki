@@ -49,6 +49,10 @@ export default defineConfig({
   // into .vite/deps would move those files away. They load only when dictation starts, so skipping the
   // pre-bundle costs the development server nothing at startup.
   optimizeDeps: {
+    // The renderer has one page. Left to itself the scan reads every HTML file in the repository, and
+    // Studio's demo template (studio/demo/index.html) names its scripts by a placeholder its own build
+    // fills in, so the scan failed on it and skipped pre-bundling at every start.
+    entries: ['index.html'],
     exclude: ['@huggingface/transformers', 'onnxruntime-web'],
   },
   build: {

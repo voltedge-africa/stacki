@@ -69,9 +69,9 @@ export function Editor(props: EditorProps) {
   usePasteImportHost(can(props.view.studioRole, 'panel:assets') ? 'studio' : undefined);
   const interactivePreview = useInteractivePreview(props);
   usePanelPrefetch(props.project.workspaceId ?? props.project.name);
-  const { panel, setPanel } = props.view;
+  const { panel, setPanel, replacePanel } = props.view;
   const componentOpen = props.file.endsWith('.astro') && !isCanvasPage(props.file);
-  useComponentPanel(componentOpen, setPanel);
+  useComponentPanel(componentOpen, replacePanel);
   const [mobileSettings, setMobileSettings] = useState(false);
   const [canPause, setCanPause] = useState(false);
   const session = useIdleSession(canPause);
@@ -85,7 +85,7 @@ export function Editor(props: EditorProps) {
       // Phone panels cover the canvas. Selection must not open an overlay. Without the Navigator there is nothing to show.
       if (!isMobileEditor() && can(props.view.studioRole, 'panel:navigator')) {
         // Code and Apps keep their panel: a running app reads the selection while visible.
-        setPanel((current) => (current === 'code' || current === 'apps' ? current : 'navigator'));
+        replacePanel((current) => (current === 'code' || current === 'apps' ? current : 'navigator'));
       }
     },
     !session.paused,
@@ -96,6 +96,7 @@ export function Editor(props: EditorProps) {
     props.session,
     panel !== 'variables' && panel !== 'assets' && panel !== 'collections',
     props.focus,
+    props.view.place,
   );
   const defaultsCanvas = useStudioDefaultsCanvas(props, model);
   const scopedModel = defaultsSelection(model, defaultsCanvas);

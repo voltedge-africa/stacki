@@ -1,6 +1,7 @@
 import { useStudioTranslatorBridge } from '../shared/studioTranslate';
 import { useAstroFileNotifications } from '../features/notifications/useAstroFileNotifications';
 import { useEditorNavigation } from '../features/project/editorNavigation';
+import { useStudioLocation } from '../features/project/studioRouter';
 import { useEffect, useState } from 'react';
 import { useProjectLoad } from '../features/project/useProjectLoad';
 import { useStartupView } from '../features/startup/useStartupView';
@@ -16,10 +17,11 @@ import { useNotifications } from '../features/notifications/useNotifications';
 
 export function App() {
   useStudioTranslatorBridge();
-  const view = useEditorView();
-  const navigation = useEditorNavigation();
+  const place = useStudioLocation();
+  const view = useEditorView(place);
   const { notices, performAction, report, dismiss } = useNotifications();
   const { project, refresh, reconcile, attempt, failure, revision } = useProjectLoad(report);
+  const navigation = useEditorNavigation(place, project);
   useEffect(() => {
     // A host that keeps the address in step also keeps the title: the open page's own.
     if (pageAddressHost() === undefined) {

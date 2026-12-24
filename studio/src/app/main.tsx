@@ -1,5 +1,8 @@
 import { createRoot } from 'react-dom/client';
+import { RouterProvider } from '@tanstack/react-router';
 import { App } from './App';
+import { pageAddressHost } from '../features/project/pageAddress';
+import { createStudioRouter, studioHistory } from '../features/project/studioRouter';
 import { LocaleProvider } from '../../vendor/stacki/src/lib/i18n/LocaleProvider';
 import GlobalTooltip from '../../vendor/stacki/src/ui/GlobalTooltip';
 import '../../vendor/stacki/src/app/styles.css';
@@ -12,10 +15,11 @@ if (!root) {
   throw new Error('Studio root is missing');
 }
 watchStrayErrors(window);
+const router = createStudioRouter(studioHistory(pageAddressHost(), window.location.pathname), App);
 createRoot(root).render(
   <LocaleProvider>
     <StudioBoundary>
-      <App />
+      <RouterProvider router={router} />
       <GlobalTooltip />
     </StudioBoundary>
   </LocaleProvider>,

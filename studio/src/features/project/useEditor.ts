@@ -8,6 +8,7 @@ import { useCodeWindow } from '../code/useCodeWindow';
 import { useCollaborators, useFollow, type FollowTarget } from '../collaboration/useCollaborators';
 import { useEditorKeys } from '../navigator/useEditorKeys';
 import { useEditorSelection } from './useEditorSelection';
+import type { StudioLocation } from './studioRouter';
 import { componentAt, componentEntry } from './componentEntry';
 import type { ComponentFocus, OpenFile } from './editorNavigation';
 import { dropTarget } from '../navigator/dropTarget';
@@ -38,6 +39,7 @@ export function useEditor(
   session?: Session,
   canvasKeys = true,
   focus?: ComponentFocus,
+  place?: StudioLocation,
 ) {
   const document = useDocument(file, active, project.workspaceId);
   useDocumentError(document?.error, report);
@@ -62,7 +64,7 @@ export function useEditor(
   useComponentExit(file, previewFile, document, preview, open, report);
   useLiveNumericStyles(file, parsed, project, preview);
   useCursorPresence(document, previewFile, preview, session);
-  const selection = useEditorSelection(file, previewFile, nodes, document, preview, focus);
+  const selection = useEditorSelection(file, previewFile, nodes, document, preview, focus, place);
   const { selected, select } = selection;
   const codeWindow = useCodeWindow(document, canvasKeys ? selected : '', report);
   useEditorKeys(document, canvasKeys ? selected : '', action, report, project.components);

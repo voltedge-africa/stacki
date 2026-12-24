@@ -54,6 +54,11 @@ folder, the bundled renderer loaded from disk), which was deleted on 2026-12-24 
 - Main: `[startup] appReady=… windowCreated=… windowShown=… rendererLoaded=…` (debug line).
 - Renderer: marks `stacki:html-parsed`, `stacki:shell-painted`, `stacki:interactive`, `stacki:project-ready`.
 
+- What the interface makes the browser evaluate: `node scripts/reports/clientWeight.mts` builds the renderer in memory and lists the chunks and
+  modules of the start screen and of a freshly opened project; it fails when the start screen is over the budget written in the file.
+- What that costs: `node scripts/reports/clientMemory.mts` opens the built renderer (`vp build` first) in headless Chromium with a stand-in bridge and
+  reports the JavaScript heap, the web process's memory and the scripts really fetched, which must match the first report's lists.
+
 ## Not done yet
 
 - The first bundle is still one 2.4 MB chunk (English catalog, CodeMirror, icon set, highlighter). Splitting them is the

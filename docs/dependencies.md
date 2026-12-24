@@ -275,7 +275,9 @@ accepts, and that must be a deliberate commit.
 
 ### `sharp`
 
-**Does:** bounded image decoding, orientation, resizing, WebP and AVIF encoding.
+**Does:** bounded image decoding, orientation, resizing, WebP and AVIF encoding; and for the
+server without Electron, the thumbnails and snapshots `nativeImage` made
+(`electron/host/node/imageOps.ts`), which loads it with the first picture and not at start.
 **Why not the platform:** Node has no image encoder and browser canvas does not
 promise AVIF output. **Cost:** codec binaries, memory and CPU; jobs are serial,
 with pixel, byte and processing-time limits. See `docs/image-conversion.md`.

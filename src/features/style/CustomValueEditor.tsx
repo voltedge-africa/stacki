@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactElement, ReactNode, RefObject } from 'react';
 import { useTranslate } from '../../lib/i18n/useTranslate';
-import Popup from '../../ui/Popup';
+import Popup, { useSurface } from '../../ui/Popup';
 import { popupBox } from '../../ui/Dropdown';
 import { usePopupScrollLock } from '../../ui/popupScrollLock';
 
@@ -101,7 +101,7 @@ function CustomValue(props: CustomValueProps) {
           props.onSave(state.commit());
         }
       }}
-      ref={state.boxRef}
+      ref={state.attachBox}
       className="var-custom"
       style={{
         left: state.position?.left ?? -9999,
@@ -141,7 +141,7 @@ function CustomValue(props: CustomValueProps) {
 
 function useCustomValue({ value, anchor, onSave }: CustomValueProps) {
   const [draft, setDraftState] = useState(value);
-  const boxRef = useRef<HTMLDivElement>(null);
+  const [box, attachBox, boxRef] = useSurface();
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const draftRef = useRef(draft);
   draftRef.current = draft;
@@ -150,7 +150,7 @@ function useCustomValue({ value, anchor, onSave }: CustomValueProps) {
     draftRef.current = next;
     setDraftState(next);
   }, []);
-  const position = useCustomPosition(boxRef, anchor);
+  const position = useCustomPosition(box, anchor);
   const commit = useCallback((): string => {
     const rich = boxRef.current?.querySelector<HTMLElement>('.embed-editor_varconnect-editor');
     // Blur commits synchronously; reading the draft first would discard the last keystroke.
@@ -158,11 +158,11 @@ function useCustomValue({ value, anchor, onSave }: CustomValueProps) {
       rich.blur();
     }
     return draftRef.current;
-  }, []);
+  }, [boxRef]);
   useCustomClose(boxRef, commit, onSave);
   useOutsidePressWithChooser(boxRef, commit, onSave);
   useCustomFocus(boxRef, fieldRef);
-  return { draft, setDraft, boxRef, fieldRef, position, commit };
+  return { draft, setDraft, attachBox, fieldRef, position, commit };
 }
 
 function useCustomPosition(boxRef: RefObject<HTMLDivElement>, anchor: DOMRect | undefined) {

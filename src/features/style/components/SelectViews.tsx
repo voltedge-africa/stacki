@@ -9,7 +9,7 @@ import { Switch } from '../../../ui/Switch';
 
 const ChevronDownGlyph = centralIcon(centralChevronDown, 12);
 
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode, type RefCallback, type RefObject } from 'react';
 import { assert } from '../../../../shared/core/assert';
 import { useGrowingSlice } from '../../../ui/growingSlice';
 import { type SelectOption, type SelectPin, type SelectTag, type Props } from './selectTypes';
@@ -295,6 +295,7 @@ function LinkTrigger({
 export type SelectListProps<T extends string> = {
   props: Props<T>;
   listRef: RefObject<HTMLDivElement>;
+  attachList: RefCallback<HTMLDivElement>;
   searchRef: RefObject<HTMLInputElement>;
   /** The button that opened the list. A press on it is not an outside press: its own
    *  click closes the list, so the press must not close it first and the click reopen it. */
@@ -376,7 +377,7 @@ export function SelectList<T extends string>(list: SelectListProps<T>) {
       portal={false}
       anchor={list.trigger}
       onClose={list.onCancel}
-      ref={list.listRef}
+      ref={list.attachList}
       className={['u-select-list', list.dropUp ? 'is-up' : '', framed ? 'has-footer' : '', headerIndexes.length > 0 ? 'has-header' : '']
         .filter(Boolean)
         .join(' ')}

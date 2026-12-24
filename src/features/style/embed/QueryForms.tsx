@@ -6,7 +6,7 @@ import type { InlineChip, InlineCodeView } from './useInlineTarget';
 import { InlineBranchEditor, InlineBranchPicker } from './InlineBranchEditor';
 import { useDraftOverSource } from './useDraftOverSource';
 import { CodeBlock } from '../../../ui/CodeBlock';
-import Popup from '../../../ui/Popup';
+import Popup, { useSurface } from '../../../ui/Popup';
 import TipAnchor from '../../../ui/TipAnchor';
 import { reportErrorToast } from '../../../ui/errorNotices';
 // Media and container queries — picking one, adding and editing it — and the
@@ -54,7 +54,7 @@ export function QueryCombo(props: QueryComboProps) {
   const [open, setOpen] = useState(true);
   const [highlight, setHighlight] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
-  const listRef = useRef<HTMLDivElement>(null);
+  const [listRef, attachList] = useSurface();
   useFocusOnMount({ inputRef, selectOnFocus });
 
   const filtered = useMemo(() => filteredQueries(suggestions, draft, initial), [suggestions, draft, initial]);
@@ -93,7 +93,7 @@ export function QueryCombo(props: QueryComboProps) {
       {showList ? (
         <QuerySuggestionList
           onClose={() => setOpen(false)}
-          listRef={listRef}
+          attachList={attachList}
           filtered={filtered}
           highlight={highlight}
           setHighlight={setHighlight}
@@ -123,14 +123,14 @@ export function useFocusOnMount({ inputRef, selectOnFocus }: { inputRef: React.R
 
 export function QuerySuggestionList({
   onClose,
-  listRef,
+  attachList,
   filtered,
   highlight,
   setHighlight,
   submit,
 }: {
   readonly onClose: () => void;
-  listRef: React.RefObject<HTMLDivElement>;
+  attachList: React.RefCallback<HTMLDivElement>;
   filtered: QuerySuggestion[];
   highlight: number;
   setHighlight: (index: number) => void;
@@ -143,7 +143,7 @@ export function QuerySuggestionList({
       portal={false}
       onClose={onClose}
       className="embed-editor_selector-suggest"
-      ref={listRef}
+      ref={attachList}
       role="listbox"
       label={translate('styleModel.embed.query.suggestions')}
     >

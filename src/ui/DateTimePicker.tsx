@@ -8,11 +8,11 @@
 // Time tab share the popover, as Sanity Studio's picker does: picking a day
 // moves on to the time, picked from an hour grid, a five-minute grid and AM/PM.
 // The model (dateTimePickerModel.ts) holds every rule; this file draws it.
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { Input } from './Input';
 import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon } from './Icons';
-import Popup from './Popup';
+import Popup, { useSurface } from './Popup';
 import {
   CLOCK_HOURS,
   CLOCK_MINUTES,
@@ -109,7 +109,7 @@ function PickerPopover(props: {
   readonly onClose: () => void;
   readonly children: ReactNode;
 }) {
-  const surface = useRef<HTMLDivElement>(null);
+  const [surface, attachSurface] = useSurface();
   const [place, setPlace] = useState<Pick<CSSProperties, 'left' | 'top'> | undefined>(undefined);
   const { anchor, tab } = props;
   useLayoutEffect(() => {
@@ -126,10 +126,10 @@ function PickerPopover(props: {
     const topMax = Math.max(POPOVER_EDGE_PX, window.innerHeight - element.offsetHeight - POPOVER_EDGE_PX);
     const top = !fitsBelow && above >= POPOVER_EDGE_PX ? above : Math.min(below, topMax);
     setPlace({ left: Math.min(Math.max(start, POPOVER_EDGE_PX), leftMax), top });
-  }, [anchor, tab]);
+  }, [anchor, surface, tab]);
   return (
     <Popup
-      ref={surface}
+      ref={attachSurface}
       mode="popover"
       role="dialog"
       label={props.label}

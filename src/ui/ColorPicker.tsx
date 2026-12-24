@@ -1,7 +1,7 @@
 import { useTranslate } from '../lib/i18n/useTranslate';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Input } from './Input';
-import Popup from './Popup';
+import Popup, { useSurface } from './Popup';
 import { colorMode, formatColor, formatHex, hsvaToRgba, parseColor, rgbaToHsl, rgbaToHsva, type ColorMode, type HSVA, type RGBA } from '../lib/colorSpace';
 import { dragNote, endDragNotes } from './sound';
 import type { CSSProperties, RefObject } from 'react';
@@ -153,7 +153,7 @@ export default function ColorPicker({ value, fallback = '', anchor, trigger, onC
   const initial = useRef<RGBA>(parseColor(opened) ?? { r: 0, g: 0, b: 0, a: opened.trim() ? 1 : 0 });
   const [hsva, setHsva] = useState<HSVA>(() => rgbaToHsva(initial.current));
   const notation = useNotation({ value, opened }, hsva, onChange);
-  const rootRef = useRef<HTMLDivElement>(null);
+  const [rootRef, attachRoot] = useSurface();
   const position = usePickerPosition(rootRef, anchor);
   const alpha = useAlphaChoice();
 
@@ -199,7 +199,7 @@ export default function ColorPicker({ value, fallback = '', anchor, trigger, onC
       mode="popover"
       anchor={trigger}
       onClose={onClose}
-      ref={rootRef}
+      ref={attachRoot}
       className="u-color-picker"
       style={position ? { top: position.top, left: position.left } : { visibility: 'hidden' }}
       role="dialog"

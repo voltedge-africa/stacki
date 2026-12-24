@@ -15,11 +15,11 @@
 // The popover only says what the person wants (`onWish`); the composer makes each wish one editor
 // transaction, so undo takes back one change and the caret stays where it was. Tab moves between the
 // controls; Escape closes and the composer puts focus back at its caret.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { assert } from '../../../../shared/core/assert';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
 import { Input } from '../../../ui/Input';
-import Popup from '../../../ui/Popup';
+import Popup, { useSurface } from '../../../ui/Popup';
 import { placeMenu } from '../../../ui/menuModel';
 import { CheckIcon, ElementSlotIcon } from '../../../ui/Icons';
 import type { ComponentMemberChip } from '../../../../shared/properties/ai/mentions';
@@ -67,7 +67,7 @@ export interface ComponentMembersPopoverProps {
 
 export function ComponentMembersPopover(props: ComponentMembersPopoverProps) {
   const translate = useTranslate();
-  const surface = useRef<HTMLDivElement | undefined>(undefined);
+  const [surface, attachSurface] = useSurface();
   const [query, setQuery] = useState('');
   const { component, selection } = props;
   const searchable = component.props.length > MEMBER_SEARCH_PROPS_MIN;
@@ -88,7 +88,7 @@ export function ComponentMembersPopover(props: ComponentMembersPopoverProps) {
   // The first control takes focus once, so the keyboard can start right away.
   useEffect(() => {
     surface.current?.querySelector<HTMLElement>('input, button')?.focus();
-  }, []);
+  }, [surface]);
   const empty = component.props.length === 0 && component.slots.length === 0;
   return (
     <Popup
@@ -101,10 +101,8 @@ export function ComponentMembersPopover(props: ComponentMembersPopoverProps) {
       label={translate('ai.mention.members.label', { name: component.name })}
       className="component-members"
       style={{ position: 'fixed', left: estimate.left, top: estimate.top, width: WIDTH_PX }}
-      onKeyDown={(event) => onRowKey(event, surface.current)}
-      ref={(element) => {
-        surface.current = element ?? undefined;
-      }}
+      onKeyDown={(event) => onRowKey(event, surface.current ?? undefined)}
+      ref={attachSurface}
     >
       {empty && <div className="component-members-empty">{translate('ai.mention.members.none', { name: component.name })}</div>}
       {searchable && (
@@ -259,7 +257,7 @@ export interface MemberValuePopoverProps {
  */
 export function MemberValuePopover(props: MemberValuePopoverProps) {
   const translate = useTranslate();
-  const surface = useRef<HTMLDivElement | undefined>(undefined);
+  const [surface, attachSurface] = useSurface();
   const { chip } = props;
   const Field = memberField ?? PlainField;
   const prop = props.prop ?? plainProp(chip.name);
@@ -271,7 +269,7 @@ export function MemberValuePopover(props: MemberValuePopoverProps) {
   );
   useEffect(() => {
     surface.current?.querySelector<HTMLElement>('input, button')?.focus();
-  }, []);
+  }, [surface]);
   return (
     <Popup
       mode="popover"
@@ -283,9 +281,7 @@ export function MemberValuePopover(props: MemberValuePopoverProps) {
       label={memberTitle(chip, translate)}
       className="component-members is-single"
       style={{ position: 'fixed', left: estimate.left, top: estimate.top, width: WIDTH_PX }}
-      ref={(element) => {
-        surface.current = element ?? undefined;
-      }}
+      ref={attachSurface}
     >
       {chip.role === 'slot' ? (
         <div className="component-members-slot is-on">

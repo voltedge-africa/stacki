@@ -3,7 +3,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Input } from '../../ui/Input';
-import Popup from '../../ui/Popup';
+import Popup, { useSurface } from '../../ui/Popup';
 import type { ReactNode } from 'react';
 import SegmentedControl, { type SegmentedOption } from '../../ui/SegmentedControl';
 import useScrub from './components/useScrub';
@@ -288,7 +288,7 @@ export interface PopoverPosition {
 // when there isn't room), with a caret pointing at it. Closes on outside click /
 // Escape / scroll.
 export function TrackPopover({ anchorElement, onClose, children }: { anchorElement: HTMLElement; onClose: () => void; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
+  const [ref, attachRef] = useSurface();
   const [position, setPosition] = useState<PopoverPosition | undefined>(undefined);
   // The panel's span, read at mount so the first layout (which measures this
   // popover's height) already has the right width. The anchor lives inside the
@@ -300,13 +300,13 @@ export function TrackPopover({ anchorElement, onClose, children }: { anchorEleme
       return;
     }
     setPosition(popoverPosition(anchorElement, popover.offsetHeight, span));
-  }, [anchorElement, span]);
+  }, [anchorElement, ref, span]);
   return (
     <Popup
       mode="popover"
       onClose={onClose}
       anchor={anchorElement}
-      ref={ref}
+      ref={attachRef}
       className={`embed-editor_grid-popover ${position && !position.below ? 'is-above' : ''}`}
       role="dialog"
       style={{

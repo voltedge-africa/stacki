@@ -396,7 +396,7 @@ export function useCanvasMeasure(editor: EditorAfterDeselectListener) {
 
 // Scrolling the preset list, the code text, and the shortcut keys.
 export function useCodeSyncEffects(editor: EditorAfterDeselectListener) {
-  const { isPresetOpen, presetListRef, activePreset, codeChangedShapeRef, setCodeValue } = editor;
+  const { isPresetOpen, presetListSurface, activePreset, codeChangedShapeRef, setCodeValue } = editor;
   const { shape, css, getActivePolygonSelection, deleteSelectedPolygonPoints } = editor;
   const { duplicateSelectedPolygonPoint, undo, redo } = editor;
   useLayoutEffect(() => {
@@ -404,10 +404,10 @@ export function useCodeSyncEffects(editor: EditorAfterDeselectListener) {
       return;
     }
 
-    const list = presetListRef.current;
+    const list = presetListSurface.current;
     const selectedOption = list?.querySelector<HTMLElement>('[aria-selected="true"]');
     selectedOption?.scrollIntoView({ block: 'nearest' });
-  }, [activePreset, isPresetOpen, presetListRef]);
+  }, [activePreset, isPresetOpen, presetListSurface]);
 
   useEffect(() => {
     if (codeChangedShapeRef.current) {

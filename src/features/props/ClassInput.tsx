@@ -2,7 +2,7 @@ import type { RefCallback } from 'react';
 import { Input } from '../../ui/Input';
 import { useGrowingSlice } from '../../ui/growingSlice';
 import { useTranslate } from '../../lib/i18n/useTranslate';
-import Popup from '../../ui/Popup';
+import Popup, { useSurface } from '../../ui/Popup';
 import {
   CLASS_NAME_REFUSAL,
   classRowMatch,
@@ -192,7 +192,7 @@ function useClassFamily(tokens: readonly string[], onChange: ClassInputProps['on
   const [famHighlight, setFamHighlight] = useState(-1);
   const famOriginal = useRef(''); // the class that was there when it opened
   const famPreview = useRef<string | undefined>(undefined); // last previewed class, if any
-  const famRef = useRef<HTMLDivElement>(null);
+  const [famRef, attachFam] = useSurface();
 
   const actions = classFamilyActions({
     tokens,
@@ -209,7 +209,7 @@ function useClassFamily(tokens: readonly string[], onChange: ClassInputProps['on
       return;
     }
     famRef.current?.children[famHighlight]?.scrollIntoView({ block: 'nearest' });
-  }, [family, famHighlight]);
+  }, [family, famHighlight, famRef]);
 
   return {
     ...actions,
@@ -219,7 +219,7 @@ function useClassFamily(tokens: readonly string[], onChange: ClassInputProps['on
     setFamHighlight,
     famOriginal,
     famPreview,
-    famRef,
+    attachFam,
   };
 }
 function classFamilyActions(options: {
@@ -514,7 +514,7 @@ function ClassSuggestions({ state }: { readonly state: ClassState }) {
   const translate = useTranslate();
   const { list, highlight, setHighlight, addToken, focused, wrapRef, draft, refusal } = state;
   const popupPosition = useClassPopup(wrapRef, list.rows.length + (refusal ? 1 : 0), { open: focused });
-  const popupRef = useRef<HTMLDivElement>(null);
+  const [popupRef, attachPopup] = useSurface();
   const slice = useGrowingSlice(draft, list.rows.length, CLASS_ROWS_BATCH);
   const { rootRef, sentinelRef, reveal } = slice;
   // The sentinel is a child of the popup, which is what scrolls.
@@ -530,12 +530,12 @@ function ClassSuggestions({ state }: { readonly state: ClassState }) {
   useEffect(() => reveal(highlight + 1), [reveal, highlight]);
   useEffect(() => {
     popupRef.current?.children[highlight]?.scrollIntoView({ block: 'nearest' });
-  }, [highlight, list.rows.length, draft, slice.shown]);
+  }, [highlight, list.rows.length, draft, popupRef, slice.shown]);
   if (!popupPosition) {
     return undefined;
   }
   return (
-    <Popup mode="popover" portal={true} onClose={() => state.setFocused(false)} ref={popupRef} className="dd-popup class-suggest" style={popupPosition}>
+    <Popup mode="popover" portal={true} onClose={() => state.setFocused(false)} ref={attachPopup} className="dd-popup class-suggest" style={popupPosition}>
       {list.rows.slice(0, slice.shown).map((row, i) => (
         <div
           key={`${row.kind}:${classRowText(row)}`}
@@ -562,7 +562,7 @@ function ClassSuggestions({ state }: { readonly state: ClassState }) {
   );
 }
 function ClassFamilyMenu({ state }: { readonly state: ClassState }) {
-  const { family, famRef, famHighlight, famOriginal, previewFamily, applyFamily } = state;
+  const { family, attachFam, famHighlight, famOriginal, previewFamily, applyFamily } = state;
   const position = useClassPopup(state.wrapRef, family?.options.length ?? 0, {
     open: !!family,
     matchWidth: false,
@@ -584,7 +584,7 @@ function ClassFamilyMenu({ state }: { readonly state: ClassState }) {
     return undefined;
   }
   return (
-    <Popup mode="popover" portal={true} onClose={() => state.closeFamily({ revert: true })} ref={famRef} className="dd-popup class-family" style={position}>
+    <Popup mode="popover" portal={true} onClose={() => state.closeFamily({ revert: true })} ref={attachFam} className="dd-popup class-family" style={position}>
       {family.options.slice(0, slice.shown).map((option, i) => (
         <div
           key={option}

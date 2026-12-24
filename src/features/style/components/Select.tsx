@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { KeyboardEvent, RefObject } from 'react';
+import type { KeyboardEvent, RefCallback, RefObject } from 'react';
 import { menuPlacement, menuWidthMaxPx, panelBounds } from '../model/panelBox';
 import { assert } from '../../../../shared/core/assert';
 import { isHTMLElementInDocument } from '../model/dom';
 import { endDragNotes, hoverNote } from '../../../ui/sound';
+import { useSurface } from '../../../ui/Popup';
 import { type SelectOption, type Props } from './selectTypes';
 import { SelectTrigger, SelectList } from './SelectViews';
 
@@ -35,6 +36,7 @@ export default function Select<T extends string>(props: Props<T>) {
         <SelectList
           props={props}
           listRef={refs.list}
+          attachList={refs.attachList}
           searchRef={refs.search}
           trigger={refs.button.current ?? undefined}
           dropUp={select.dropUp}
@@ -207,15 +209,19 @@ function useSelectOptions<T extends string>({
 function useSelectRefs(): SelectRefs {
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
-  const list = useRef<HTMLDivElement>(null);
+  const [listSurface, attachList, list] = useSurface();
   const search = useRef<HTMLInputElement>(null);
-  return useMemo(() => ({ root, button, list, search }), []);
+  return useMemo(() => ({ root, button, list, listSurface, attachList, search }), [attachList, list, listSurface]);
 }
 
 type SelectRefs = {
   readonly root: RefObject<HTMLDivElement>;
   readonly button: RefObject<HTMLButtonElement>;
+  /** For what waits a frame before it reads the list: it never changes. */
   readonly list: RefObject<HTMLDivElement>;
+  /** For an effect that must run once the list is drawn, a commit after it opens. */
+  readonly listSurface: RefObject<HTMLDivElement>;
+  readonly attachList: RefCallback<HTMLDivElement>;
   readonly search: RefObject<HTMLInputElement>;
 };
 
@@ -603,17 +609,20 @@ function useListPlacement({
   // Distinguishes the open transition from in-list navigation (drives the one-time
   // "scroll the selected option near the top" on open).
   const wasOpenRef = useRef(false);
-  const { root: rootRef, list: listRef } = refs;
+  const { root: rootRef, listSurface: listRef } = refs;
   useLayoutEffect(() => {
     const list = listRef.current;
     if (!open) {
       wasOpenRef.current = false;
       return;
     }
+    if (list === null) {
+      return; // Open and not drawn yet: this runs again when it is, and that run is the opening one.
+    }
     const trigger = rootRef.current;
     const opening = !wasOpenRef.current; // true only on the open→(measure) transition
     wasOpenRef.current = true;
-    if (trigger && list) {
+    if (trigger) {
       const rect = trigger.getBoundingClientRect();
       const spaceBelow = window.innerHeight - rect.bottom;
       const spaceAbove = rect.top;
@@ -632,7 +641,7 @@ function useListPlacement({
         clampLinkMenu(trigger, list);
       }
     }
-    if (list && (opening || sourceRef.current !== 'pointer')) {
+    if (opening || sourceRef.current !== 'pointer') {
       scrollActiveIntoList(list, { opening });
     }
     // `activeIndex` and `query` are what move the active row; the effect reads it

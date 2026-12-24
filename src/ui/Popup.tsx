@@ -1,8 +1,9 @@
-import { forwardRef, useLayoutEffect, useRef } from 'react';
+import { forwardRef, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ForwardedRef, ReactNode, RefObject, RefCallback, HTMLAttributes } from 'react';
 import { createPortal } from 'react-dom';
+import { Popover as BasePopover } from '@base-ui/react/popover';
 import { POPUP_MOTION_MS, usePopupLifecycle, type PopupPhase } from './popupLifecycle';
-import { usePopupDismiss, popupIsTop, DISMISSED_BY_ATTRIBUTE, POPUP_STANDING_ATTRIBUTE } from './popupDismiss';
+import { usePopupDismiss, popupIsTop, DISMISSED_BY_ATTRIBUTE, POPUP_BOX_ATTRIBUTE, POPUP_STANDING_ATTRIBUTE } from './popupDismiss';
 import './popup.css';
 import { PopupScopeContext, usePopupScope } from './popupScope';
 import { popupLayer } from './popupLayer';
@@ -40,85 +41,168 @@ export interface PopupProps extends Pick<
 // All interactive popup surfaces share presence, focus, motion and dismissal.
 // Keep controlled popups mounted with open=false so programmatic exits animate too.
 const Popup = forwardRef<HTMLDivElement, PopupProps>(function Popup(props, forwardedRef) {
-  const mode = props.mode ?? 'modal';
+  return props.mode === 'popover' ? <PopoverPopup {...props} ref={forwardedRef} /> : <ModalPopup {...props} ref={forwardedRef} />;
+});
+export default Popup;
+
+const ModalPopup = forwardRef<HTMLDivElement, PopupProps>(function ModalPopup(props, forwardedRef) {
   const lifecycle = usePopupLifecycle({ open: props.open ?? true }, props.onClose);
   const surface = useRef<Parameters<RefCallback<HTMLDivElement>>[0]>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const active = lifecycle.phase !== 'closed';
   const scope = usePopupScope(surface, { active, anchor: props.anchor, role: props.role });
-  usePopupFocus(dialog, surface, { active, mode, anchor: props.anchor });
+  usePopupFocus(dialog, surface, { active, mode: 'modal', anchor: props.anchor });
   // A popup on its way out no longer owns presses: the click that comes during its exit
   // motion (Escape, then straight to another control) belongs to what it lands on.
   const dismissing = lifecycle.phase === 'opening' || lifecycle.phase === 'open';
-  usePopupDismiss(surface, { ...props, active: dismissing, mode }, lifecycle);
+  usePopupDismiss(surface, { ...props, active: dismissing, mode: 'modal' }, lifecycle);
   useStackAboveAnchor(surface, { active, anchor: props.anchor });
-  useOpenLayer(surface, { active: dismissing && props.dismissible !== false, mode, role: props.role });
-  const container = useOpenedContainer(mode, { active });
+  const container = useOpenedContainer('modal', { active });
   const content = typeof props.children === 'function' ? props.children(lifecycle) : props.children;
   if (!active || container === undefined) {
     return undefined;
   }
-  const body = (
-    <div
-      ref={(element) => {
-        // Measurement callers and the popup share one node.
-        surface.current = element;
-        assignPopupRef(forwardedRef, element);
-      }}
-      className={`popup-surface ${props.className ?? ''}`}
-      style={{ ...props.style, ...popupMotionStyle() }}
-      id={props.id}
-      tabIndex={props.tabIndex}
-      onKeyDown={props.onKeyDown}
-      onKeyDownCapture={props.onKeyDownCapture}
-      aria-activedescendant={props['aria-activedescendant']}
-      onMouseDown={props.onMouseDown}
-      onPointerDown={props.onPointerDown}
-      onMouseEnter={props.onMouseEnter}
-      onMouseLeave={props.onMouseLeave}
-      data-popup-phase={lifecycle.phase}
-      data-popup={mode === 'popover' ? mode : undefined}
-      {...standingAttribute({ mode, dismissible: props.dismissible })}
-      role={mode === 'popover' ? props.role : undefined}
-      aria-label={mode === 'popover' ? props.label : undefined}
-      aria-labelledby={mode === 'popover' ? props.labelledBy : undefined}
-    >
-      <PopupScopeContext.Provider value={scope}>{content}</PopupScopeContext.Provider>
-    </div>
-  );
-  if (mode === 'popover' && props.portal === false) {
-    return body;
-  }
   return createPortal(
-    mode === 'modal' ? (
-      <dialog
-        ref={dialog}
-        className="popup-dialog"
-        data-popup="modal"
-        data-popup-phase={lifecycle.phase}
-        style={popupMotionStyle()}
-        role={props.role ?? 'dialog'}
-        aria-label={props.label}
-        aria-labelledby={props.labelledBy}
-        onCancel={(event) => {
-          event.preventDefault();
-          if (props.dismissible !== false && popupIsTop(surface.current)) {
-            lifecycle.finish(props.onEscape ?? props.onClose);
-          }
+    <dialog
+      ref={dialog}
+      className="popup-dialog"
+      data-popup="modal"
+      data-popup-phase={lifecycle.phase}
+      style={popupMotionStyle()}
+      role={props.role ?? 'dialog'}
+      aria-label={props.label}
+      aria-labelledby={props.labelledBy}
+      onCancel={(event) => {
+        event.preventDefault();
+        if (props.dismissible !== false && popupIsTop(surface.current)) {
+          lifecycle.finish(props.onEscape ?? props.onClose);
+        }
+      }}
+    >
+      <div
+        ref={(element) => {
+          // Measurement callers and the popup share one node.
+          surface.current = element;
+          assignPopupRef(forwardedRef, element);
         }}
+        {...surfaceProps(props, lifecycle.phase)}
       >
-        {body}
-      </dialog>
-    ) : (
-      body
-    ),
+        <PopupScopeContext.Provider value={scope}>{content}</PopupScopeContext.Provider>
+      </div>
+    </dialog>,
     container,
   );
 });
-export default Popup;
+
+// The boxes Base UI draws around a popover. They lay nothing out, so each popover's own CSS places it, from its own parent.
+const BOX = { [POPUP_BOX_ATTRIBUTE]: '', style: { display: 'contents' } } as const;
 
 /**
- * The layer rules of a popover, for a surface something else draws (Base UI's menu, MenuShell in Menu.tsx): who owns a press,
+ * A popover, drawn by Base UI's. As in MenuShell (Menu.tsx) Base UI never closes it: its request is refused and the app's
+ * popover rules (usePopoverLayer) answer. Placement stays with the caller, whose styles already hold it. Base UI draws the
+ * element a commit after this component mounts, so a caller that measures it keeps it in `useSurface`, not in `useRef`.
+ */
+const PopoverPopup = forwardRef<HTMLDivElement, PopupProps>(function PopoverPopup(props, forwardedRef) {
+  const lifecycle = usePopupLifecycle({ open: props.open ?? true }, props.onClose);
+  const [surface, setSurface] = useSurface();
+  const [slot, setSlot] = useSurface();
+  const attach = useCallback<RefCallback<HTMLDivElement>>(
+    (element) => {
+      setSurface(element);
+      assignPopupRef(forwardedRef, element);
+    },
+    [forwardedRef, setSurface],
+  );
+  const layer = usePopoverLayer(surface, {
+    phase: lifecycle.phase,
+    actions: lifecycle,
+    role: props.role,
+    anchor: props.anchor,
+    within: props.within,
+    keepOnScroll: props.keepOnScroll === true,
+    dismissible: props.dismissible !== false,
+    onEscape: props.onEscape,
+    positioner: surface,
+  });
+  if (lifecycle.phase === 'closed') {
+    return undefined;
+  }
+  const inline = props.portal === false;
+  const container = inline ? (slot.current ?? undefined) : layer.container;
+  const content = typeof props.children === 'function' ? props.children(lifecycle) : props.children;
+  return (
+    <>
+      {inline && <div ref={setSlot} {...BOX} />}
+      {container !== undefined && (
+        <BasePopover.Root
+          open
+          modal={false}
+          onOpenChange={(_open, details) => {
+            details.cancel();
+            details.allowPropagation(); // The app's own listeners, on the document, hear Escape after Base UI.
+          }}
+        >
+          <BasePopover.Portal container={container} {...BOX}>
+            <BasePopover.Positioner {...BOX}>
+              <BasePopover.Popup
+                ref={attach}
+                {...surfaceProps(props, lifecycle.phase)}
+                data-popup="popover"
+                {...(props.dismissible === false ? { [POPUP_STANDING_ATTRIBUTE]: '' } : {})}
+                // Given even when undefined: a popover with no role of its own is not the dialog Base UI would call it.
+                role={props.role}
+                aria-label={props.label}
+                aria-labelledby={props.labelledBy}
+                initialFocus={false}
+                finalFocus={false}
+              >
+                <PopupScopeContext.Provider value={layer.scope}>{content}</PopupScopeContext.Provider>
+              </BasePopover.Popup>
+            </BasePopover.Positioner>
+          </BasePopover.Portal>
+        </BasePopover.Root>
+      )}
+    </>
+  );
+});
+
+// What the surface of a dialog and of a popover have in common.
+function surfaceProps(props: PopupProps, phase: PopupPhase) {
+  return {
+    ...(props.id === undefined ? {} : { id: props.id }), // An undefined id would remove the one Base UI gives.
+    className: `popup-surface ${props.className ?? ''}`,
+    style: { ...props.style, ...popupMotionStyle() },
+    tabIndex: props.tabIndex,
+    onKeyDown: props.onKeyDown,
+    onKeyDownCapture: props.onKeyDownCapture,
+    'aria-activedescendant': props['aria-activedescendant'],
+    onMouseDown: props.onMouseDown,
+    onPointerDown: props.onPointerDown,
+    onMouseEnter: props.onMouseEnter,
+    onMouseLeave: props.onMouseLeave,
+    'data-popup-phase': phase,
+  };
+}
+
+/**
+ * A popup's surface as a ref object that is a new one when its element is. Base UI draws the element a commit after the popup
+ * opens, so an effect that reads the surface must run again when it is there: name the object in the effect's dependencies.
+ * The last value is a ref object that never changes, for a frame or timer that may start before the element is drawn.
+ */
+export function useSurface(): readonly [RefObject<HTMLDivElement>, RefCallback<HTMLDivElement>, RefObject<HTMLDivElement>] {
+  const [element, setElement] = useState<HTMLDivElement | undefined>(undefined);
+  // eslint-disable-next-line stacki/no-null -- React's ref objects hold null while there is no element.
+  const surface = useMemo<RefObject<HTMLDivElement>>(() => ({ current: element ?? null }), [element]);
+  const latest = useRef<Parameters<RefCallback<HTMLDivElement>>[0]>(null);
+  const attach = useCallback<RefCallback<HTMLDivElement>>((next) => {
+    latest.current = next;
+    setElement(next ?? undefined);
+  }, []);
+  return [surface, attach, latest];
+}
+
+/**
+ * The layer rules of a popover, for a surface Base UI draws (PopoverPopup above, MenuShell in Menu.tsx): who owns a press,
  * what closes it, where focus goes back to, what it stacks above and where it is drawn. One set of rules, so a menu and a
  * popover nest in each other whichever of the two draws them. `surface` changes identity when its element does.
  */
@@ -131,6 +215,8 @@ export function usePopoverLayer(
     readonly anchor: HTMLElement | undefined;
     readonly within: HTMLElement | undefined;
     readonly keepOnScroll: boolean;
+    readonly dismissible: boolean;
+    readonly onEscape: PopupProps['onEscape'] | undefined;
     /** The positioned element, whose z-index places the popover among the app's layers. */
     readonly positioner: RefObject<HTMLDivElement>;
   },
@@ -142,9 +228,21 @@ export function usePopoverLayer(
   const noDialog = useRef<HTMLDialogElement>(null);
   const scope = usePopupScope(surface, { active, anchor, role });
   usePopupFocus(noDialog, surface, { active, mode: 'popover', anchor });
-  usePopupDismiss(surface, { active: dismissing, mode: 'popover', anchor, within, keepOnScroll: layer.keepOnScroll }, layer.actions);
+  usePopupDismiss(
+    surface,
+    {
+      active: dismissing,
+      mode: 'popover',
+      anchor,
+      within,
+      keepOnScroll: layer.keepOnScroll,
+      dismissible: layer.dismissible,
+      ...(layer.onEscape === undefined ? {} : { onEscape: layer.onEscape }),
+    },
+    layer.actions,
+  );
   useStackAboveAnchor(layer.positioner, { active, anchor });
-  useOpenLayer(surface, { active: dismissing, mode: 'popover', role });
+  useOpenLayer(surface, { active: dismissing && layer.dismissible, role });
   const container = useOpenedContainer('popover', { active: phase !== 'closed' });
   return { scope, container };
 }
@@ -153,32 +251,15 @@ export function usePopoverLayer(
 // any other popover. A modal dialog is not one: it owns the window, and its own tips are drawn inside it. A tooltip is
 // never one, or it would hide itself; nor is a standing popover (dismissible={false}), a window beside the editor that
 // stays open while the person works elsewhere.
-function useOpenLayer(
-  surface: RefObject<HTMLDivElement>,
-  layer: { readonly active: boolean; readonly mode: 'modal' | 'popover'; readonly role: PopupProps['role'] },
-): void {
-  const { active, mode, role } = layer;
+function useOpenLayer(surface: RefObject<HTMLDivElement>, layer: { readonly active: boolean; readonly role: PopupProps['role'] }): void {
+  const { active, role } = layer;
   useLayoutEffect(() => {
     const element = surface.current;
-    if (!active || mode !== 'popover' || role === 'tooltip' || element === null) {
+    if (!active || role === 'tooltip' || element === null) {
       return undefined;
     }
     return registerOpenLayer(element, role === 'menu' || role === 'listbox' ? 'menu' : 'popover');
-  }, [surface, active, mode, role]);
-}
-
-// A popover no press outside closes is a window beside the editor, and says so (popupDismiss.ts).
-function standingAttribute({
-  mode,
-  dismissible,
-}: {
-  readonly mode: 'modal' | 'popover';
-  readonly dismissible: boolean | undefined;
-}): Readonly<Record<string, string>> {
-  if (mode === 'popover') {
-    return dismissible === false ? { [POPUP_STANDING_ATTRIBUTE]: '' } : {};
-  }
-  return {};
+  }, [surface, active, role]);
 }
 
 /**

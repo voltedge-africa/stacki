@@ -22,7 +22,7 @@ import { Button } from '../../../ui/Button';
 import { centralIcon } from '../../../ui/central/CentralIcon';
 import { crop as centralCrop, image as centralImage, close as centralClose } from '../../../ui/central/centralGeometry';
 import { reportErrorToast } from '../../../ui/errorNotices';
-import Popup from '../../../ui/Popup';
+import Popup, { useSurface } from '../../../ui/Popup';
 import { openChat, preferredAgent, useAiSelector, type ChatDraft, type DraftAttachment } from '../aiStore';
 import { ChipWords } from '../mentions/ChipWords';
 import { prepareImage } from '../chatImages';
@@ -69,7 +69,7 @@ export function PinPopover({ pin, progress, anchor, detached, onRecapture, layou
   const openAgent = useAiSelector((state) => state.chats.find((chat) => chat.id === state.open)?.agent);
   const input = useRef<ComposerHandle>(null);
   const picker = useRef<HTMLInputElement>(null);
-  const surface = useRef<HTMLDivElement>(null);
+  const [surface, attachSurface] = useSurface();
   const [position, setPosition] = useState<CSSProperties>({ position: 'fixed', left: -10_000, top: 0, width: POPOVER_WIDTH_PX });
   const [dragging, setDragging] = useState(false);
   const [loading, setLoading] = useState(0);
@@ -129,7 +129,7 @@ export function PinPopover({ pin, progress, anchor, detached, onRecapture, layou
     const floor = barTop(left, POPOVER_WIDTH_PX) ?? window.innerHeight;
     const top = Math.min(Math.max(POPOVER_GAP_PX, box.top - POPOVER_GAP_PX), Math.max(POPOVER_GAP_PX, floor - height - POPOVER_GAP_PX));
     setPosition((previous) => (previous['left'] === left && previous['top'] === top ? previous : { position: 'fixed', left, top, width: POPOVER_WIDTH_PX }));
-  }, [anchor, layout, working.images.length, working.comment, voice.listening, voice.transcribing, atWork, editable]);
+  }, [anchor, layout, surface, working.images.length, working.comment, voice.listening, voice.transcribing, atWork, editable]);
   // The box takes the keyboard when a pin opens, so the person can just type.
   const pinId = pin.id;
   // After the popup has placed its own focus, and out of the canvas frame the click left it in: the frame holds the
@@ -186,7 +186,7 @@ export function PinPopover({ pin, progress, anchor, detached, onRecapture, layou
   const width = pin.place.breakpointPx === undefined ? translate('ai.pins.fluid') : translate('ai.pins.width', { width: pin.place.breakpointPx });
   return (
     <Popup
-      ref={surface}
+      ref={attachSurface}
       mode="popover"
       open={!closing}
       keepOnScroll

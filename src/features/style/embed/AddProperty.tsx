@@ -5,7 +5,7 @@
 import { useTranslate } from '../../../lib/i18n/useTranslate';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Input } from '../../../ui/Input';
-import Popup from '../../../ui/Popup';
+import Popup, { useSurface } from '../../../ui/Popup';
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent } from 'react';
 import useScrub from '../components/useScrub';
 import { filterCssProperties, isNonNegative } from '../model/cssProperties';
@@ -154,7 +154,7 @@ export function PropertyCombobox(props: PropertyComboboxProps) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
-  const listRef = useRef<HTMLDivElement>(null);
+  const [listRef, attachList] = useSurface();
   const matches = useMemo(() => filterCssProperties(value, custom), [value, custom]);
   const position = useSuggestPosition({ open, inputRef, matchCount: matches.length, value });
 
@@ -172,7 +172,7 @@ export function PropertyCombobox(props: PropertyComboboxProps) {
     if (element instanceof HTMLElement) {
       element.scrollIntoView({ block: 'nearest' });
     }
-  }, [active, open]);
+  }, [active, listRef, open]);
 
   const choose = (prop: string) => {
     onPick(prop);
@@ -206,7 +206,7 @@ export function PropertyCombobox(props: PropertyComboboxProps) {
       {open && matches.length ? (
         <PropertySuggestions
           onClose={() => setOpen(false)}
-          listRef={listRef}
+          attachList={attachList}
           position={position}
           matches={matches}
           active={active}
@@ -221,7 +221,7 @@ export function PropertyCombobox(props: PropertyComboboxProps) {
 // The suggestion list, portaled to <body>.
 export function PropertySuggestions({
   onClose,
-  listRef,
+  attachList,
   position,
   matches,
   active,
@@ -229,7 +229,7 @@ export function PropertySuggestions({
   choose,
 }: {
   readonly onClose: () => void;
-  listRef: React.RefObject<HTMLDivElement>;
+  attachList: React.RefCallback<HTMLDivElement>;
   position: CSSProperties;
   matches: readonly string[];
   active: number;
@@ -241,7 +241,7 @@ export function PropertySuggestions({
     <Popup
       mode="popover"
       onClose={onClose}
-      ref={listRef}
+      ref={attachList}
       className="embed-editor_propsuggest"
       style={position}
       role="listbox"

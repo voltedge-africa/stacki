@@ -8,7 +8,7 @@ import { assert } from '../../../shared/core/assert';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { reportActionToast, reportErrorToast } from '../../ui/errorNotices';
 import TipAnchor from '../../ui/TipAnchor';
-import Popup from '../../ui/Popup';
+import Popup, { useSurface } from '../../ui/Popup';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { TypedMessageRef } from '../../../shared/properties/i18n/messageRef';
 import type { ExtractionPlan, ExtractionValue } from '../../editor/extractFrontmatter';
@@ -587,7 +587,6 @@ function valueNote(value: ExtractionValue): string | undefined {
 }
 
 interface InstancesPopupProps {
-  readonly popupRef: React.RefObject<HTMLDivElement>;
   readonly usage: UsagePopup;
   readonly here: readonly { readonly id: string }[];
   readonly onClose: () => void;
@@ -595,9 +594,10 @@ interface InstancesPopupProps {
   readonly onSelect: (id: string) => void;
 }
 
-export function InstancesPopup({ popupRef, usage, here, onClose, onOpen, onSelect }: InstancesPopupProps) {
+export function InstancesPopup({ usage, here, onClose, onOpen, onSelect }: InstancesPopupProps) {
   const translate = useTranslate();
-  const place = usePopupPlacement(usage, here.length, popupRef);
+  const [surface, attachSurface] = useSurface();
+  const place = usePopupPlacement(usage, here.length, surface);
   return (
     <Popup
       mode="popover"
@@ -607,7 +607,7 @@ export function InstancesPopup({ popupRef, usage, here, onClose, onOpen, onSelec
         left: place?.left ?? usage.anchor.left,
         top: place?.top ?? usage.anchor.bottom + 6,
       }}
-      ref={popupRef}
+      ref={attachSurface}
     >
       <div className="instances-head">
         <span>{translate('palette.instances.title', { name: prettyComponentName(usage.name) })}</span>

@@ -1,52 +1,89 @@
-import { useId, useState } from 'react';
-import Popup from './Popup';
+import { useCallback, useId, useState, type RefCallback } from 'react';
+import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
+import { tooltipHost } from './delayedTooltip';
+import type { PopupPhase } from './popupLifecycle';
+import { popupMotionStyle } from './Popup';
+import './popup.css';
 
-type TooltipState =
-  | { readonly kind: 'idle' }
-  | {
-      readonly kind: 'open' | 'closed';
-      readonly left: number;
-      readonly top: number;
-    };
+// The tip's gap to its text, and the room it keeps to the window's edge.
+const TIP_GAP_PX = 8;
 
-// Retain the last placement during exit so the tooltip fades where it was opened.
+/**
+ * Text whose full version shows on hover, drawn by Base UI's tooltip: it waits for the pointer, places the tip and keeps it
+ * through its exit. Only the pointer opens and closes it; a press or Escape is for what the text sits in.
+ */
 export default function Tooltip({ text, className }: { readonly text: string; readonly className?: string }) {
   const id = useId();
-  const [state, setState] = useState<TooltipState>({ kind: 'idle' });
-  const close = () => setState((previous) => (previous.kind === 'idle' ? previous : { ...previous, kind: 'closed' }));
+  const [open, setOpen] = useState(false);
+  const [trigger, setTrigger] = useState<HTMLElement | undefined>(undefined);
+  const attachTrigger = useCallback<RefCallback<HTMLElement>>((element) => setTrigger(element ?? undefined), []);
   return (
-    <>
-      <span
+    <BaseTooltip.Root
+      open={open}
+      disableHoverablePopup
+      onOpenChange={(next, details) => {
+        if (details.reason === 'trigger-hover') {
+          setOpen(next);
+        } else {
+          details.cancel();
+          details.allowPropagation();
+        }
+      }}
+    >
+      <BaseTooltip.Trigger
+        ref={attachTrigger}
+        render={<span />}
+        delay={0}
+        closeDelay={0}
+        closeOnClick={false}
         className={className}
-        aria-describedby={state.kind === 'open' ? id : undefined}
+        aria-describedby={open ? id : undefined}
         // An empty tip blanks any `data-tooltip` an ancestor carries, so GlobalTooltip never draws a second tip over this one.
         data-tooltip=""
-        onMouseEnter={(event) => {
-          const bounds = event.currentTarget.getBoundingClientRect();
-          setState({
-            kind: 'open',
-            left: Math.max(8, Math.min(bounds.left, window.innerWidth - 368)),
-            top: Math.min(bounds.bottom + 8, window.innerHeight - 160),
-          });
-        }}
-        onMouseLeave={close}
       >
         {text}
-      </span>
-      {state.kind !== 'idle' && (
-        <Popup
-          mode="popover"
-          role="tooltip"
-          id={id}
-          open={state.kind === 'open'}
-          dismissible={false}
-          onClose={close}
-          className="popup-tooltip"
-          style={{ position: 'fixed', left: state.left, top: state.top }}
-        >
-          {text}
-        </Popup>
+      </BaseTooltip.Trigger>
+      {trigger !== undefined && (
+        <BaseTooltip.Portal container={tooltipHost(trigger)}>
+          <BaseTooltip.Positioner
+            className="popup-tooltip-layer"
+            positionMethod="fixed"
+            side="bottom"
+            align="start"
+            sideOffset={TIP_GAP_PX}
+            collisionPadding={TIP_GAP_PX}
+            collisionAvoidance={{ side: 'flip', align: 'shift', fallbackAxisSide: 'none' }}
+          >
+            <BaseTooltip.Popup
+              id={id}
+              role="tooltip"
+              style={popupMotionStyle()}
+              render={(props, state) => (
+                <div {...props} className="popup-surface popup-tooltip" data-popup="popover" data-popup-phase={phaseOf(state.transitionStatus)} />
+              )}
+            >
+              {text}
+            </BaseTooltip.Popup>
+          </BaseTooltip.Positioner>
+        </BaseTooltip.Portal>
       )}
-    </>
+    </BaseTooltip.Root>
   );
+}
+
+// Base UI's name for where the tip is in its motion, as popup.css names it.
+function phaseOf(status: BaseTooltip.Popup.State['transitionStatus']): PopupPhase {
+  switch (status) {
+    case 'starting':
+      return 'opening';
+    case 'ending':
+      return 'closing';
+    case 'idle':
+    case undefined:
+      return 'open';
+    default: {
+      const exhaustive: never = status;
+      return exhaustive;
+    }
+  }
 }

@@ -15,13 +15,13 @@
 // whether it is checked. The check ends the row, so icons line up on the left.
 //
 // Usage: keep `open` and the anchor in the caller (useMenuTrigger does both) and pass the rows.
-import { forwardRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { ComponentProps, CSSProperties, KeyboardEvent, ReactNode, RefCallback, RefObject } from 'react';
 import { DirectionProvider } from '@base-ui/react/direction-provider';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import { assert } from '../../shared/core/assert';
-import { popupMotionStyle, usePopoverLayer, type PopupActions } from './Popup';
+import { popupMotionStyle, usePopoverLayer, useSurface, type PopupActions } from './Popup';
 import { usePopupLifecycle } from './popupLifecycle';
 import { PopupScopeContext } from './popupScope';
 import { CheckIcon, ChevronRightIcon } from './Icons';
@@ -190,6 +190,8 @@ function MenuShellSurface(props: Omit<MenuShellProps, 'open' | 'onClose'> & { re
     anchor: props.anchor,
     within: props.within,
     keepOnScroll: props.keepOnScroll === true,
+    dismissible: true,
+    onEscape: undefined,
     positioner,
   });
   const capped = useCapped(surface);
@@ -242,16 +244,6 @@ function MenuShellSurface(props: Omit<MenuShellProps, 'open' | 'onClose'> & { re
       </BaseMenu.Positioner>
     </BaseMenu.Portal>
   );
-}
-
-// The surface as a ref object that is a new one when its element is: Base UI's portal draws the element a commit after the
-// menu opens, and the layer's effects must run again when it is there.
-function useSurface(): readonly [RefObject<HTMLDivElement>, RefCallback<HTMLDivElement>] {
-  const [element, setElement] = useState<HTMLDivElement | undefined>(undefined);
-  // eslint-disable-next-line stacki/no-null -- React's ref objects hold null while there is no element.
-  const surface = useMemo<RefObject<HTMLDivElement>>(() => ({ current: element ?? null }), [element]);
-  const attach = useCallback<RefCallback<HTMLDivElement>>((next) => setElement(next ?? undefined), []);
-  return [surface, attach];
 }
 
 // Whether the menu is taller than the room beside its anchor (menu.css caps it there) and so scrolls. Only then does it keep a

@@ -8,8 +8,7 @@ import { chevronDown as centralChevronDown } from '../../../ui/central/centralGe
 
 const ChevronDownGlyph = centralIcon(centralChevronDown, 12);
 
-import { useRef } from 'react';
-import Popup from '../../../ui/Popup';
+import Popup, { useSurface } from '../../../ui/Popup';
 import type { MouseEvent as ReactMouseEvent, ReactNode } from 'react';
 import FieldLabel from '../components/FieldLabel';
 import { PropTip, ProvenanceLabel } from '../components/CssPropertyTip';
@@ -104,7 +103,7 @@ export function ProvenancePopover({
   onSelectSelector: (selectorText: string, prop?: string) => void;
 }) {
   const translate = useTranslate();
-  const ref = useRef<HTMLDivElement>(null);
+  const [ref, attachRef] = useSurface();
   const headerLabel = prop;
   const position = useAnchoredPosition(ref, anchor);
 
@@ -112,7 +111,7 @@ export function ProvenancePopover({
     <Popup
       mode="popover"
       onClose={onClose}
-      ref={ref}
+      ref={attachRef}
       className="embed-editor_provenance"
       role="dialog"
       label={translate('styleModel.embed.row.selectorsSetting', { property: headerLabel })}

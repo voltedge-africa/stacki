@@ -4,14 +4,14 @@
 // points at the highlighted row with aria-activedescendant. One tooltip explains the row under the pointer, after a
 // rest, or the row the keyboard reaches, at once; each row's explanation is also its description for a screen reader.
 import { createPortal } from 'react-dom';
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useState, type ReactNode } from 'react';
 import { assert } from '../../../../shared/core/assert';
 import type { MessageKey } from '../../../lib/i18n/localeContext';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
 import { popupBox, POPUP_GAP } from '../../../ui/Dropdown';
 import FittedTooltip from '../../../ui/FittedTooltip';
 import { CheckIcon, PlusIcon, WarningTriangleIcon } from '../../../ui/Icons';
-import Popup from '../../../ui/Popup';
+import Popup, { useSurface } from '../../../ui/Popup';
 import { tooltipAnchor, tooltipHost, useDelayedPlacement, type TooltipAnchor } from '../../../ui/delayedTooltip';
 import { GROUP_KEYS, toolRisk, type ToolGroup } from './agentToolCatalog';
 import { presetState, rowToolName, type PickerRow } from './agentToolsModel';
@@ -45,7 +45,7 @@ export function AgentToolsMenu(props: AgentToolsMenuProps) {
   const [position, setPosition] = useState<{ readonly left: number; readonly minWidth: number } & ReturnType<typeof popupBox>>();
   const tip = useDelayedPlacement(measureRow);
   const [tipText, setTipText] = useState<string>();
-  const listRef = useRef<HTMLDivElement>(null);
+  const [listRef, attachList] = useSurface();
   useLayoutEffect(() => {
     if (anchor === undefined) {
       return;
@@ -72,7 +72,7 @@ export function AgentToolsMenu(props: AgentToolsMenuProps) {
     row.scrollIntoView?.({ block: 'nearest' });
     setTipText(row.dataset['tip']);
     showNow(row);
-  }, [highlight, highlightByKey, position, props.id, showNow, hide]);
+  }, [highlight, highlightByKey, listRef, position, props.id, showNow, hide]);
   if (position === undefined) {
     return undefined;
   }
@@ -118,7 +118,7 @@ export function AgentToolsMenu(props: AgentToolsMenuProps) {
       role="listbox"
       label={translate('settings.agents.tools.menu')}
     >
-      <div ref={listRef} className="agent-tools-list" role="presentation">
+      <div ref={attachList} className="agent-tools-list" role="presentation">
         {presets.length > 0 && (
           <>
             <div className="dd-group-label">{translate('settings.agents.tools.group.presets')}</div>

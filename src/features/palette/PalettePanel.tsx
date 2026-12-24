@@ -88,7 +88,6 @@ export default function PalettePanel(props: PalettePanelProps) {
   const tooltip = useDelayedTooltip();
   const preview = useComponentPreview();
   const usage = useUsagePopup(props.onUsage, preview.cancel);
-  const usageRef = useRef<HTMLDivElement>(null);
   useCreateRequest(props.createRequest ?? 0, props.createFrom, setCreating);
   // The panel is the manual way to add, so it lists what this role may add by hand, an admin's search-hidden ones too, and
   // its own box only narrows that list. A new component's name is still checked against every component (PalettePopups).
@@ -123,7 +122,6 @@ export default function PalettePanel(props: PalettePanelProps) {
         creating={creating}
         setCreating={setCreating}
         usage={usage}
-        usageRef={usageRef}
         preview={preview.value}
         renaming={renaming}
         setRenaming={setRenaming}
@@ -598,7 +596,6 @@ function PalettePopups({
   creating,
   setCreating,
   usage,
-  usageRef,
   preview,
   renaming,
   setRenaming,
@@ -607,7 +604,6 @@ function PalettePopups({
   readonly creating: boolean;
   readonly setCreating: React.Dispatch<React.SetStateAction<boolean>>;
   readonly usage: ReturnType<typeof useUsagePopup>;
-  readonly usageRef: React.RefObject<HTMLDivElement>;
   readonly preview: ReturnType<typeof useComponentPreview>['value'];
   readonly renaming: RenameRequest | undefined;
   readonly setRenaming: (request: RenameRequest | undefined) => void;
@@ -630,7 +626,6 @@ function PalettePopups({
       )}
       {usage.value && (
         <InstancesPopup
-          popupRef={usageRef}
           usage={usage.value}
           here={props.pageInstances?.(usage.value.name) ?? []}
           onClose={usage.close}

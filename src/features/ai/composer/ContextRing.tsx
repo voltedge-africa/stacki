@@ -7,7 +7,7 @@
 // outside. Focus moves to its first control when it opens and returns to the ring when it closes. Compact exists only for agents that can compact (a table in
 // agentPresentation.ts: Codex has no compact command) and waits while a turn runs, because the agent
 // compacts by taking a turn of its own.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { assert } from '../../../../shared/core/assert';
 import type { AgentId } from '../../../../shared/properties/ai/agentIds';
@@ -19,7 +19,7 @@ import { Button } from '../../../ui/Button';
 import { tooltipHost, useDelayedTooltip } from '../../../ui/delayedTooltip';
 import FittedTooltip from '../../../ui/FittedTooltip';
 import { LayersIcon } from '../../../ui/Icons';
-import Popup from '../../../ui/Popup';
+import Popup, { useSurface } from '../../../ui/Popup';
 import { ProgressRing, type RingTone } from '../../../ui/ProgressRing';
 import { autoCompactSupported, contextBarTone } from '../../../../shared/properties/ai/autoCompact';
 import { compactChat } from '../aiStore';
@@ -67,7 +67,7 @@ export function ContextRing({
   const [anchor, setAnchor] = useState<HTMLButtonElement | undefined>(undefined);
   const [place, setPlace] = useState<PanelPlace | undefined>(undefined);
   const [open, setOpen] = useState(false);
-  const panel = useRef<HTMLDivElement | undefined>(undefined);
+  const [panel, attachPanel] = useSurface();
   const tip = useDelayedTooltip();
   const show = (): void => {
     if (anchor !== undefined) {
@@ -87,7 +87,7 @@ export function ContextRing({
     if (open) {
       panel.current?.querySelector<HTMLElement>('button, input')?.focus();
     }
-  }, [open]);
+  }, [open, panel]);
   const known = usage !== undefined && usage.size > 0;
   const tone = known ? contextTone(usage.used, usage.size) : 'unknown';
   const ringTone: RingTone = tone === 'unknown' ? 'neutral' : tone;
@@ -134,9 +134,7 @@ export function ContextRing({
           // A press on the ring is its own toggle, not an outside press that would close the panel and reopen it.
           within={anchor}
           onClose={close}
-          ref={(element) => {
-            panel.current = element ?? undefined;
-          }}
+          ref={attachPanel}
           className="ai-ring-panel"
           style={{ position: 'fixed', right: place.right, bottom: place.bottom, zIndex: 400 }}
         >

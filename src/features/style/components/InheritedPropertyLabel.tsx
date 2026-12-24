@@ -3,7 +3,7 @@
 import { useTranslate } from '../../../lib/i18n/useTranslate';
 import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import Popup from '../../../ui/Popup';
+import Popup, { useSurface } from '../../../ui/Popup';
 import type { StyleSource } from '../../../../shared/properties/styleSource';
 import { getHost, walkNodes } from '../model/host';
 import { ProvenanceLabel } from './CssPropertyTip';
@@ -67,7 +67,7 @@ function InheritedPropertyPopover({
   readonly onAnchorReclick: () => void;
 }) {
   const translate = useTranslate();
-  const ref = useRef<HTMLDivElement>(null);
+  const [ref, attachRef] = useSurface();
   const position = useAnchoredPosition(ref, anchor);
   const target = inheritedTarget(source);
   const content = <code className="embed-editor_provenance-sel embed-editor_provenance-source">{target.label}</code>;
@@ -75,7 +75,7 @@ function InheritedPropertyPopover({
     <Popup
       mode="popover"
       onClose={onClose}
-      ref={ref}
+      ref={attachRef}
       className="embed-editor_provenance"
       role="dialog"
       label={translate('styleModel.components.inherited.label', { property })}

@@ -38,6 +38,11 @@
     transition: none;
   }
 }
+/* The box Base UI places a tip in (Tooltip.tsx). It is the element that stacks, as the tip's own z-index counts only inside it. */
+.popup-tooltip-layer {
+  z-index: 10000;
+  pointer-events: none;
+}
 .popup-tooltip {
   z-index: 10000;
   width: max-content;

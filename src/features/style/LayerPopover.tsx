@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import Popup from '../../ui/Popup';
+import { useLayoutEffect, useState } from 'react';
+import Popup, { useSurface } from '../../ui/Popup';
 import type { ReactNode, RefObject } from 'react';
 import { panelSpan } from './model/panelBox';
 import { assert } from '../../../shared/core/assert';
@@ -27,8 +27,8 @@ export default function LayerPopover({
   span?: { readonly left: number; readonly width: number };
   children: ReactNode;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const boxRef = useRef<HTMLDivElement>(null);
+  const [ref, attachRef] = useSurface();
+  const [boxRef, attachBox] = useSurface();
   // Whether the box has to be a scroll container. It is one so a tall layer
   // editor can't run off the screen — and a scroll container clips, which took
   // out the one thing in here that is *meant* to escape: a dropdown's menu. With
@@ -48,7 +48,7 @@ export default function LayerPopover({
       mode="popover"
       anchor={anchorElement}
       onClose={onClose}
-      ref={ref}
+      ref={attachRef}
       className="embed-editor_layer-popover"
       role="dialog"
       label={ariaLabel}
@@ -63,7 +63,7 @@ export default function LayerPopover({
       {/* `style-panel-surface` gives everything in here the panel's control reset (styles.css): a
           popover portals to <body>, past the panel host's reset, and the app's global button rule
           (centred inline-flex) centred each layer row's icon and label in a code chip's list. */}
-      <div ref={boxRef} className={'embed-editor_layer-popover-box style-panel-surface u-surface-surface' + (scrolls ? ' is-scrolling' : '')}>
+      <div ref={attachBox} className={'embed-editor_layer-popover-box style-panel-surface u-surface-surface' + (scrolls ? ' is-scrolling' : '')}>
         {children}
       </div>
     </Popup>

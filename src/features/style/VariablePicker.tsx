@@ -14,7 +14,7 @@ import { centralIcon } from '../../ui/central/CentralIcon';
 import { settings as centralSettings, eyeOff as centralEyeOff } from '../../ui/central/centralGeometry';
 import { useGrouped } from './pickerOptions';
 import { useTranslate } from '../../lib/i18n/useTranslate';
-import Popup from '../../ui/Popup';
+import Popup, { useSurface } from '../../ui/Popup';
 import { type ProjectVariable } from './model/webflow';
 import { varKind } from './model/projectResources';
 import { panelBox, panelSpan } from './model/panelBox';
@@ -136,7 +136,7 @@ export function VariablePicker({
   onClose: () => void;
 }) {
   const translate = useTranslate();
-  const ref = useRef<HTMLDivElement>(null);
+  const [ref, attachRef] = useSurface();
   const searchRef = useRef<HTMLInputElement>(null);
   const [ownSearch, setSearch] = useState('');
   const search = typing === undefined ? ownSearch : typing.query;
@@ -295,7 +295,7 @@ export function VariablePicker({
       onClose={onClose}
       anchor={anchor}
       within={within}
-      ref={ref}
+      ref={attachRef}
       className="embed-editor_varpicker"
       role="dialog"
       label={translate('style.variablePicker.connectToVariable')}

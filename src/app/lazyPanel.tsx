@@ -36,18 +36,28 @@ export function lazyPanel<Props extends object>(load: () => Promise<{ readonly d
     }
     return loading;
   };
-  const Content = React.lazy(async () => {
-    const Panel = await start();
-    return {
-      default: function PanelContent({ panelProps }: { readonly panelProps: Props }) {
-        return <Panel {...panelProps} />;
-      },
-    };
-  });
+  // React.lazy keeps a rejection for good, so a failed load drops the lazy
+  // component too: `start` forgetting the failure would never be asked again.
+  let content: React.LazyExoticComponent<ComponentType<{ readonly panelProps: Props }>> | undefined;
+  const currentContent = () =>
+    (content ??= React.lazy(async () => {
+      const Panel = await start().catch((error: unknown) => {
+        content = undefined;
+        throw error;
+      });
+      return {
+        default: function PanelContent({ panelProps }: { readonly panelProps: Props }) {
+          return <Panel {...panelProps} />;
+        },
+      };
+    }));
   function DeferredPanel(props: Props) {
     // Chosen once per instance: switching from the lazy element to the loaded
     // component later would remount the panel and discard its state.
     const [Ready] = useState(() => loaded);
+    // Also kept per instance: a rerender must rethrow this instance's failure to
+    // its boundary, not quietly start another fetch. A retry mounts a new one.
+    const [Content] = useState(currentContent);
     // A Suspense boundary with an undefined fallback is skipped in React 18 and
     // the suspension climbs to the next one; null is what renders nothing here.
     return (

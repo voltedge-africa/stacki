@@ -12,7 +12,9 @@
 // panel must be there in its first frame; an instance mounted before its chunk
 // arrived must keep its state when the chunk lands (no remount); and a
 // prewarmed cache must open on its data rather than on the loading state, while
-// a failed prewarm and an existing entry are left alone.
+// a failed prewarm and an existing entry are left alone. A chunk that failed to
+// load must be fetched again by the panel boundary's Try again, and the panel
+// that then loads is neither fetched nor mounted again.
 
 import { beforeAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
@@ -38,7 +40,7 @@ beforeAll(async () => {
   fs.mkdirSync(path.dirname(outfile), { recursive: true });
   await esbuild.build({
     stdin: {
-      contents: `export { lazyPanel } from './src/app/lazyPanel'; export { createPanelCache, prewarmPanelCache, usePanelData } from './src/lib/usePanelData';`,
+      contents: `export { lazyPanel } from './src/app/lazyPanel'; export { default as PanelBoundary } from './src/ui/PanelBoundary'; export { createPanelCache, prewarmPanelCache, usePanelData } from './src/lib/usePanelData';`,
       resolveDir: ROOT,
       loader: 'ts',
     },
@@ -124,6 +126,43 @@ test('a failed preload is retried by the next open', async () => {
   const view = mount();
   view.render(create(Panel, { label: 'retried' }));
   assert.equal(view.host.textContent, 'retried 0');
+  view.unmount();
+});
+
+test('Try again fetches a failed chunk again, and the loaded panel then stays', async () => {
+  const attempts = [];
+  const Panel = modules.lazyPanel(() => {
+    const attempt = attempts.length === 0 ? Promise.reject(new Error('offline')) : Promise.resolve({ default: CountingPanel });
+    attempts.push(attempt);
+    return attempt;
+  });
+  const element = () => create(modules.PanelBoundary, { name: 'The test panel' }, create(Panel, { label: 'recovered' }));
+  // An async act drains React's work once the fetch has settled, so nothing here waits on a clock.
+  const afterFetch = (action) =>
+    act(async () => {
+      action();
+      await Promise.allSettled(attempts);
+    });
+  const view = mount();
+  // React and the boundary both report the caught failure, which is expected here.
+  const report = console.error;
+  console.error = () => {};
+  try {
+    await afterFetch(() => view.render(element()));
+  } finally {
+    console.error = report;
+  }
+  assert.match(view.host.querySelector('[role="alert"]').textContent, /offline/);
+  assert.equal(attempts.length, 1, 'A failure is shown, not retried on its own');
+
+  await afterFetch(() => view.host.querySelector('.panel-boundary-retry').click());
+  assert.equal(view.host.textContent, 'recovered 0');
+  assert.equal(attempts.length, 2);
+
+  await act(async () => view.host.querySelector('button').click());
+  view.render(element());
+  assert.equal(view.host.textContent, 'recovered 1', 'A later render does not remount the panel');
+  assert.equal(attempts.length, 2, 'A loaded panel is not fetched again');
   view.unmount();
 });
 

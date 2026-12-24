@@ -161,10 +161,14 @@ adopted at the owner's request (2026-12-24).
 **Does:** the React binding for CodeMirror. **Why not the platform:** lifecycle glue between React
 state and CodeMirror transactions. **Cost:** thin wrapper; replaceable by a local hook if it lags.
 
-### `@xterm/addon-fit`, `@xterm/xterm`
+### `@xterm/addon-fit`, `@xterm/addon-serialize`, `@xterm/xterm`
 
-**Does:** the integrated terminal renderer. **Why not the platform:** no terminal emulator exists in
-the browser. **Cost:** renderer weight; paired with `node-pty`.
+**Does:** the integrated terminal renderer. The serialize add-on writes a terminal's buffer out as the
+text that rebuilds it, which is how a hidden tab keeps its 10,000 lines at about 1 MB instead of 16
+(`src/features/terminal/terminalSleep.ts`). **Why not the platform:** no terminal emulator exists in
+the browser, and only xterm's own add-on knows every attribute, mode and wrapped line its buffer
+holds. **Cost:** renderer weight, 16 KB of it the serializer, loaded with the first terminal; paired
+with `node-pty`.
 
 ### `known-css-properties`
 

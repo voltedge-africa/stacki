@@ -1,6 +1,6 @@
 import { forwardRef, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ForwardedRef, ReactNode, RefObject, RefCallback, HTMLAttributes } from 'react';
-import { createPortal } from 'react-dom';
+import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { Popover as BasePopover } from '@base-ui/react/popover';
 import { POPUP_MOTION_MS, usePopupLifecycle, type PopupPhase } from './popupLifecycle';
 import { usePopupDismiss, popupIsTop, DISMISSED_BY_ATTRIBUTE, POPUP_BOX_ATTRIBUTE, POPUP_STANDING_ATTRIBUTE } from './popupDismiss';
@@ -45,39 +45,66 @@ const Popup = forwardRef<HTMLDivElement, PopupProps>(function Popup(props, forwa
 });
 export default Popup;
 
+type Lifecycle = ReturnType<typeof usePopupLifecycle>;
+
+/**
+ * A dialog, drawn by Base UI's onto the browser's own `<dialog>`: `showModal` puts it above everything on the page whatever
+ * its z-index, and makes the rest of the page inert, so Base UI is asked for neither. As with a popover, only the app's
+ * rules close it.
+ */
 const ModalPopup = forwardRef<HTMLDivElement, PopupProps>(function ModalPopup(props, forwardedRef) {
   const lifecycle = usePopupLifecycle({ open: props.open ?? true }, props.onClose);
+  const active = lifecycle.phase !== 'closed';
+  const container = useOpenedContainer('modal', { active });
+  if (!active || container === undefined) {
+    return undefined;
+  }
+  return (
+    <BaseDialog.Root open modal={false} disablePointerDismissal onOpenChange={(_open, details) => refuseChange(details)}>
+      <BaseDialog.Portal container={container} {...BOX}>
+        <DrawnModal {...props} ref={forwardedRef} lifecycle={lifecycle} />
+      </BaseDialog.Portal>
+    </BaseDialog.Root>
+  );
+});
+
+// Inside the portal, so that it mounts with the dialog's content: the dialog is open by the time an effect of that content
+// runs, and the focus such an effect gives a button stays there.
+const DrawnModal = forwardRef<HTMLDivElement, PopupProps & { readonly lifecycle: Lifecycle }>(function DrawnModal(props, forwardedRef) {
+  const { lifecycle } = props;
   const surface = useRef<Parameters<RefCallback<HTMLDivElement>>[0]>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const active = lifecycle.phase !== 'closed';
-  const scope = usePopupScope(surface, { active, anchor: props.anchor, role: props.role });
-  usePopupFocus(dialog, surface, { active, mode: 'modal', anchor: props.anchor });
+  const scope = usePopupScope(surface, { active: true, anchor: props.anchor, role: props.role });
+  usePopupFocus(dialog, surface, { active: true, mode: 'modal', anchor: props.anchor });
   // A popup on its way out no longer owns presses: the click that comes during its exit
   // motion (Escape, then straight to another control) belongs to what it lands on.
   const dismissing = lifecycle.phase === 'opening' || lifecycle.phase === 'open';
   usePopupDismiss(surface, { ...props, active: dismissing, mode: 'modal' }, lifecycle);
-  useStackAboveAnchor(surface, { active, anchor: props.anchor });
-  const container = useOpenedContainer('modal', { active });
+  useStackAboveAnchor(surface, { active: true, anchor: props.anchor });
   const content = typeof props.children === 'function' ? props.children(lifecycle) : props.children;
-  if (!active || container === undefined) {
-    return undefined;
-  }
-  return createPortal(
-    <dialog
-      ref={dialog}
+  return (
+    <BaseDialog.Popup
+      render={
+        <dialog
+          ref={dialog}
+          onCancel={(event) => {
+            event.preventDefault();
+            if (props.dismissible !== false && popupIsTop(surface.current)) {
+              lifecycle.finish(props.onEscape ?? props.onClose);
+            }
+          }}
+        />
+      }
       className="popup-dialog"
       data-popup="modal"
       data-popup-phase={lifecycle.phase}
       style={popupMotionStyle()}
       role={props.role ?? 'dialog'}
+      tabIndex={undefined}
       aria-label={props.label}
       aria-labelledby={props.labelledBy}
-      onCancel={(event) => {
-        event.preventDefault();
-        if (props.dismissible !== false && popupIsTop(surface.current)) {
-          lifecycle.finish(props.onEscape ?? props.onClose);
-        }
-      }}
+      initialFocus={false}
+      finalFocus={false}
     >
       <div
         ref={(element) => {
@@ -89,12 +116,17 @@ const ModalPopup = forwardRef<HTMLDivElement, PopupProps>(function ModalPopup(pr
       >
         <PopupScopeContext.Provider value={scope}>{content}</PopupScopeContext.Provider>
       </div>
-    </dialog>,
-    container,
+    </BaseDialog.Popup>
   );
 });
 
-// The boxes Base UI draws around a popover. They lay nothing out, so each popover's own CSS places it, from its own parent.
+// Base UI asks to close; the app's own listeners, on the document, answer instead, and hear Escape after it.
+function refuseChange(details: { readonly cancel: () => void; readonly allowPropagation: () => void }): void {
+  details.cancel();
+  details.allowPropagation();
+}
+
+// The boxes Base UI draws around a popup. They lay nothing out, so each popup's own CSS places it, from its own parent.
 const BOX = { [POPUP_BOX_ATTRIBUTE]: '', style: { display: 'contents' } } as const;
 
 /**
@@ -134,14 +166,7 @@ const PopoverPopup = forwardRef<HTMLDivElement, PopupProps>(function PopoverPopu
     <>
       {inline && <div ref={setSlot} {...BOX} />}
       {container !== undefined && (
-        <BasePopover.Root
-          open
-          modal={false}
-          onOpenChange={(_open, details) => {
-            details.cancel();
-            details.allowPropagation(); // The app's own listeners, on the document, hear Escape after Base UI.
-          }}
-        >
+        <BasePopover.Root open modal={false} onOpenChange={(_open, details) => refuseChange(details)}>
           <BasePopover.Portal container={container} {...BOX}>
             <BasePopover.Positioner {...BOX}>
               <BasePopover.Popup
@@ -413,10 +438,15 @@ function firstFocusOnControl(content: HTMLElement | undefined): void {
   if (content === undefined || !(focused instanceof window.HTMLElement) || !content.contains(focused)) {
     return;
   }
-  if (focused.closest(NEVER_FIRST_FOCUS) === null) {
+  // Within the content: Base UI gives the dialog itself a `tabindex` of -1, which would count for everything in it.
+  const skipped = (element: HTMLElement): boolean => {
+    const marked = element.closest(NEVER_FIRST_FOCUS);
+    return marked !== null && content.contains(marked);
+  };
+  if (!skipped(focused)) {
     return;
   }
-  const first = [...content.querySelectorAll<HTMLElement>(FIRST_CONTROL)].find((each) => each.closest(NEVER_FIRST_FOCUS) === null);
+  const first = [...content.querySelectorAll<HTMLElement>(FIRST_CONTROL)].find((each) => !skipped(each));
   if (first === undefined) {
     focused.blur();
   } else {

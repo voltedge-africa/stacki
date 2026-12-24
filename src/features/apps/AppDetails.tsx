@@ -35,7 +35,7 @@ import { Button } from '../../ui/Button';
 import { confirmDialog } from '../../ui/ConfirmDialog';
 import { GitHubIcon, HelpCircleIcon, RefreshIcon, TrashIcon } from '../../ui/Icons';
 import MoreMenu, { type MenuItem } from '../../ui/MoreMenu';
-import Popup from '../../ui/Popup';
+import Popup, { useSurface } from '../../ui/Popup';
 import { useScrollEdges } from '../../ui/useScrollEdges';
 import { AppCommandSettings } from './AppCommandSettings';
 import { AppConnectionsSection } from './AppConnections';
@@ -107,7 +107,7 @@ export function AppDetails(
   const translate = useTranslate();
   const { manifest } = app;
   assert(manifest.name.length > 0, 'An installed app has a name');
-  const body = useRef<HTMLDivElement>(null);
+  const [body, attachBody] = useSurface();
   const { edges } = useScrollEdges(body);
   useEffect(() => {
     if (section === undefined) {
@@ -122,7 +122,7 @@ export function AppDetails(
     scroll();
     const frame = requestAnimationFrame(scroll);
     return () => cancelAnimationFrame(frame);
-  }, [section]);
+  }, [body, section]);
   return (
     <Popup
       className="modal apps-details-popup"
@@ -156,7 +156,7 @@ export function AppDetails(
                 />
               </span>
             </div>
-            <div ref={body} className="modal-body apps-details-body" data-edge-top={edges.top} data-edge-bottom={edges.bottom}>
+            <div ref={attachBody} className="modal-body apps-details-body" data-edge-top={edges.top} data-edge-bottom={edges.bottom}>
               {APP_DETAILS_SECTION_IDS.map((id) => (
                 // A slot draws no box of its own (`display: contents`): it only marks where its section is.
                 <div key={id} className="apps-details-slot" data-app-details-section={id}>

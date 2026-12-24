@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { CodeInline } from '../../ui/CodeBlock';
-import Popup from '../../ui/Popup';
+import Popup, { useSurface } from '../../ui/Popup';
 import { FolderIcon } from '../../ui/Icons';
 import { reportErrorToast } from '../../ui/errorNotices';
 import { useFormat, useTranslate } from '../../lib/i18n/useTranslate';
@@ -73,11 +73,15 @@ export default function AstroCopyDialog({ source, onClose, onDone }: AstroCopyDi
   const checked = verdict?.key === key && verdict.check.ok;
   const ready = problem === undefined && checked && !running;
 
+  const [surface, attachSurface] = useSurface();
   useEffect(() => {
+    if (surface.current === null) {
+      return; // Not drawn yet: this runs again when it is.
+    }
     if (!running) {
       inputRef.current?.focus();
     }
-  }, [running]);
+  }, [running, surface]);
 
   const submit = async (): Promise<void> => {
     if (running) {
@@ -116,7 +120,13 @@ export default function AstroCopyDialog({ source, onClose, onDone }: AstroCopyDi
   const nameRefused = problem !== undefined && NAME_PROBLEMS.has(problem);
   const locationRefused = problem !== undefined && !NAME_PROBLEMS.has(problem);
   return (
-    <Popup className="modal new-project-modal astro-copy-modal" onClose={onClose} dismissible={!running} label={translate('welcome.copy.title')}>
+    <Popup
+      ref={attachSurface}
+      className="modal new-project-modal astro-copy-modal"
+      onClose={onClose}
+      dismissible={!running}
+      label={translate('welcome.copy.title')}
+    >
       {({ close }) => (
         <>
           <div className="modal-header">{translate('welcome.copy.title')}</div>

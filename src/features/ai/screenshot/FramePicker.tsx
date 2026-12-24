@@ -35,7 +35,7 @@ import {
   stop as centralStop,
 } from '../../../ui/central/centralGeometry';
 import Menu, { useMenuTrigger } from '../../../ui/Menu';
-import Popup from '../../../ui/Popup';
+import Popup, { useSurface } from '../../../ui/Popup';
 import { useFormat, useTranslate } from '../../../lib/i18n/useTranslate';
 import { aiRecord } from '../aiBridge';
 import { EMPTY_SELECTION, everyNth, extendTo, toggleFrame, type FrameSelection } from './frameSelection';
@@ -112,8 +112,8 @@ export function FramePicker({
   const first = frames[0];
   const last = Math.max(0, frames.length - 1);
   const seconds = useCallback((atMs: number): string => format.formatNumber(atMs / 1000, { minimumFractionDigits: 1, maximumFractionDigits: 1 }), [format]);
-  const stage = useMeasuredBox<HTMLDivElement>({ width: STAGE_WIDTH_UNMEASURED_PX, height: STAGE_HEIGHT_PX });
-  const timeline = useMeasuredBox<HTMLDivElement>({ width: TIMELINE_WIDTH_UNMEASURED_PX, height: TILE_HEIGHT_PX });
+  const stage = useMeasuredBox({ width: STAGE_WIDTH_UNMEASURED_PX, height: STAGE_HEIGHT_PX });
+  const timeline = useMeasuredBox({ width: TIMELINE_WIDTH_UNMEASURED_PX, height: TILE_HEIGHT_PX });
   const fitted = first === undefined ? { width: 0, height: 0 } : fitContain(first, stage.box);
   const tileWidth = first === undefined ? TILE_WIDTH_PX.min : tileWidthFor(first);
   const tiles = useMemo(
@@ -277,7 +277,7 @@ export function FramePicker({
           <div className="ai-frame-empty">{translate('ai.record.noFrames')}</div>
         ) : (
           <>
-            <div ref={stage.ref} className="ai-frame-stage" data-frame={frame.index}>
+            <div ref={stage.attach} className="ai-frame-stage" data-frame={frame.index}>
               {shown !== undefined && (
                 <img
                   ref={preview}
@@ -381,7 +381,7 @@ export function FramePicker({
                 onPointerCancel={onPointerUp}
               >
                 <div
-                  ref={timeline.ref}
+                  ref={timeline.attach}
                   className="ai-frame-strip"
                   role="slider"
                   aria-label={translate('ai.record.timeline')}
@@ -480,11 +480,11 @@ export function positionPercent(index: number, frameCount: number): number {
 }
 
 // An element's size, read on mount and on resize only (never while scrubbing); `fallback` until it lays out.
-function useMeasuredBox<T extends HTMLElement>(fallback: { readonly width: number; readonly height: number }) {
-  const ref = useRef<T>(null);
+function useMeasuredBox(fallback: { readonly width: number; readonly height: number }) {
+  const [surface, attach] = useSurface();
   const [box, setBox] = useState(fallback);
   useEffect(() => {
-    const element = ref.current;
+    const element = surface.current;
     if (element === null) {
       return undefined;
     }
@@ -502,8 +502,8 @@ function useMeasuredBox<T extends HTMLElement>(fallback: { readonly width: numbe
     return () => observer.disconnect();
     // The fallback is a constant per call site.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `fallback` is a fresh literal each render with constant values.
-  }, []);
-  return { ref, box };
+  }, [surface]);
+  return { ref: surface, attach, box };
 }
 
 // Every thumbnail as an object URL made once (decoded ahead with `decode()` where the platform has it), so showing

@@ -8,7 +8,7 @@ import { ErrorToast } from '../../ui/ErrorToast';
 import { CmsConnections } from '../../features/cmsConnections/CmsConnections';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { assert } from '../../../shared/core/assert';
-import Popup from '../../ui/Popup';
+import Popup, { useSurface } from '../../ui/Popup';
 import StudioSetup from '../../features/studioSetup/StudioSetup';
 import { readPreferences, savePreference } from '../../ipc/preferencesBridge';
 import './settings.css';
@@ -152,7 +152,7 @@ function SettingsDialog(props: DialogProps) {
   const [chosen, setChosen] = useState<SettingsTab>(props.tab);
   const tab = shown.includes(chosen) ? chosen : (shown[0] ?? 'roles');
   const tabButtons = useRef(new Map<SettingsTab, HTMLButtonElement>());
-  const scroll = useRef<HTMLDivElement>(null);
+  const [scroll, attachScroll] = useSurface();
   const { edges, measure } = useScrollEdges(scroll);
   const show = useCallback((next: SettingsTab) => {
     setChosen(next);
@@ -165,7 +165,7 @@ function SettingsDialog(props: DialogProps) {
       element.scrollTop = 0;
     }
     measure();
-  }, [tab, measure]);
+  }, [tab, measure, scroll]);
   const { registerSwitch } = props;
   useEffect(() => {
     registerSwitch(show);
@@ -223,7 +223,7 @@ function SettingsDialog(props: DialogProps) {
                 <CloseIcon size={14} />
               </Button>
             </header>
-            <div ref={scroll} className="app-settings-scroll" data-edge-top={edges.top} data-edge-bottom={edges.bottom}>
+            <div ref={attachScroll} className="app-settings-scroll" data-edge-top={edges.top} data-edge-bottom={edges.bottom}>
               <div className="app-settings-content">
                 {shown.map((item) => (
                   <div

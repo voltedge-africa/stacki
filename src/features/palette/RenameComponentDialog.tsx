@@ -12,7 +12,7 @@ import { Button } from '../../ui/Button';
 import Dropdown from '../../ui/Dropdown';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { reportErrorToast } from '../../ui/errorNotices';
-import Popup from '../../ui/Popup';
+import Popup, { useSurface } from '../../ui/Popup';
 import TipAnchor from '../../ui/TipAnchor';
 import { detectFolderStyle, detectNamingStyle } from '../../../shared/properties/componentNaming';
 import { folderInput, renameAvailability, type RenameCandidate } from './renameAvailability';
@@ -75,12 +75,16 @@ export function RenameComponentDialog(props: RenameComponentDialogProps) {
     availability.kind === 'available' && folderProblem === undefined ? { from: props.file, to: availability.path } : undefined;
   const preview = usePreview(request, props.plan);
   const nameRef = useRef<HTMLInputElement>(null);
+  const [surface, attachSurface] = useSurface();
   useEffect(() => {
+    if (surface.current === null) {
+      return; // Not drawn yet: this runs again when it is.
+    }
     nameRef.current?.focus();
     if (props.focus === 'name') {
       nameRef.current?.select();
     }
-  }, [props.focus]);
+  }, [props.focus, surface]);
   const ready = request !== undefined && preview.kind === 'ready';
   const nameChanged = availability.kind === 'available' && availability.fileName !== baseOf(props.file);
   const change = nameChanged ? (chosenFolder === currentFolder ? 'rename' : 'both') : 'move';
@@ -115,7 +119,7 @@ export function RenameComponentDialog(props: RenameComponentDialogProps) {
     }
   };
   return (
-    <Popup className="modal rename-component" onClose={props.onClose} dismissible={true}>
+    <Popup ref={attachSurface} className="modal rename-component" onClose={props.onClose} dismissible={true}>
       {({ close }) => (
         <>
           <div className="modal-header">{translate('palette.rename.title', { name: props.name })}</div>

@@ -88,10 +88,14 @@ export function CreateComponentModal(props: CreateComponentModalProps) {
   const plan = useMemo(() => planFor(asProp), [planFor, asProp]);
   const styles = useMoveStyleChoices(props.source.styles);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [surface, attachSurface] = useSurface();
   useEffect(() => {
+    if (surface.current === null) {
+      return; // Not drawn yet: this runs again when it is.
+    }
     inputRef.current?.focus();
     inputRef.current?.select();
-  }, []);
+  }, [surface]);
   const translate = useTranslate();
   const translateDescribed = useTranslateDescribed();
   const name = toComponentName(text);
@@ -124,7 +128,7 @@ export function CreateComponentModal(props: CreateComponentModalProps) {
     }
   };
   return (
-    <Popup className="modal create-component" onClose={props.onClose} dismissible={true}>
+    <Popup ref={attachSurface} className="modal create-component" onClose={props.onClose} dismissible={true}>
       {({ close }) => (
         <>
           <div className="modal-header">{translate('palette.create.title')}</div>

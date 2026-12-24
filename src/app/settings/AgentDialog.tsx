@@ -18,7 +18,7 @@ import { reportErrorToast } from '../../ui/errorNotices';
 import { TrashIcon } from '../../ui/Icons';
 import InfoHint from '../../ui/InfoHint';
 import MoreMenu from '../../ui/MoreMenu';
-import Popup from '../../ui/Popup';
+import Popup, { useSurface } from '../../ui/Popup';
 import { popupIsTop } from '../../ui/popupDismiss';
 import TipAnchor from '../../ui/TipAnchor';
 import { AgentFormField, AgentFormHeading } from './AgentFormField';
@@ -47,7 +47,7 @@ export function AgentDialog(props: {
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
   const servers = useConnectedServers(props.projectPath);
-  const surface = useRef<HTMLDivElement>(null);
+  const [surface, attachSurface] = useSurface();
   const ids = useId();
   const problems = draftProblems(draft, props.taken);
   const edited = JSON.stringify(draft) !== JSON.stringify(props.form.draft);
@@ -63,10 +63,10 @@ export function AgentDialog(props: {
   useEffect(() => {
     const first = surface.current?.querySelector<HTMLInputElement>('.agents-dialog-body input:not(:disabled)');
     first?.focus();
-  }, []);
+  }, [surface]);
   const title = updating ? translate('settings.agents.form.editTitle', { name: draft.name }) : translate('settings.agents.form.title');
   return (
-    <Popup ref={surface} className="modal agents-dialog" label={title} dismissible={false} onClose={props.onClose}>
+    <Popup ref={attachSurface} className="modal agents-dialog" label={title} dismissible={false} onClose={props.onClose}>
       {({ close }) => (
         <DialogBody
           surface={surface}

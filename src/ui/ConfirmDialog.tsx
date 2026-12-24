@@ -1,4 +1,4 @@
-import Popup from './Popup';
+import Popup, { useSurface } from './Popup';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import { Button } from './Button';
@@ -108,11 +108,6 @@ export function ConfirmHost() {
       }
     };
   }, []);
-  useEffect(() => {
-    if (ask) {
-      (ask.danger ? cancelRef.current : confirmRef.current)?.focus();
-    }
-  }, [ask]);
   const answer = useCallback(
     (value: boolean) => {
       if (!ask) {
@@ -150,8 +145,15 @@ interface SurfaceProps {
 }
 function ConfirmSurface({ ask, checked, setChecked, answer, confirmRef, cancelRef }: SurfaceProps) {
   const translate = useTranslate();
+  const [surface, attachSurface] = useSurface();
+  // Each question starts on its safe button, once the dialog is drawn.
+  useEffect(() => {
+    if (surface.current !== null) {
+      (ask.danger ? cancelRef.current : confirmRef.current)?.focus();
+    }
+  }, [ask, cancelRef, confirmRef, surface]);
   return (
-    <Popup className="modal confirm-dialog" role="alertdialog" onClose={() => answer(false)}>
+    <Popup ref={attachSurface} className="modal confirm-dialog" role="alertdialog" onClose={() => answer(false)}>
       {({ close, finish }) => (
         <>
           <div className="modal-header">{ask.title}</div>
@@ -186,12 +188,16 @@ function ConfirmSurface({ ask, checked, setChecked, answer, confirmRef, cancelRe
 function ChoiceSurface({ question, answer }: { readonly question: ChoiceQuestion; readonly answer: (id: string | undefined) => void }) {
   const translate = useTranslate();
   const firstRef = useRef<HTMLButtonElement>(null);
+  const [surface, attachSurface] = useSurface();
   useEffect(() => {
-    firstRef.current?.focus();
-  }, []);
+    if (surface.current !== null) {
+      firstRef.current?.focus();
+    }
+  }, [surface]);
   const ordered = [...question.choices].sort((first, second) => Number(second.recommended === true) - Number(first.recommended === true));
   return (
     <Popup
+      ref={attachSurface}
       className={`modal confirm-dialog choice-dialog${question.className === undefined ? '' : ` ${question.className}`}`}
       role="alertdialog"
       onClose={() => answer(undefined)}

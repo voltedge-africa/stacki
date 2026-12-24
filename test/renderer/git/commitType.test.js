@@ -262,7 +262,9 @@ test('the Git panel commits as typed by default, and with the picked type once c
     // The scope and breaking switch take a row of their own under the type, so the scope gets the panel's width.
     assert.ok(query('.git-commit-details-row > [aria-label="Commit scope"]'), 'the scope sits on the row under the type');
     assert.equal(query('.git-commit-type-row [aria-label="Commit scope"]') ?? undefined, undefined, 'and not beside the picker');
-    assert.equal(query('input[type="checkbox"]') ?? undefined, undefined, 'breaking is the app switch, never a native checkbox');
+    // The app switch keeps a hidden input beside it (Base UI), out of the tab order and the accessibility tree: a person never meets it.
+    const shownCheckboxes = document.querySelectorAll('input[type="checkbox"]:not([aria-hidden="true"])').length;
+    assert.equal(shownCheckboxes, 0, 'breaking is the app switch, never a native checkbox');
     assert.equal(query('.git-commit-details-row [role="switch"]').getAttribute('aria-label'), 'Breaking');
     await pickType('No type');
     assert.equal(query('[aria-label="Commit scope"]') === null, true);

@@ -1,8 +1,9 @@
-// The app's own checkbox: a button with `role="checkbox"`, drawn by the app rather than the operating system, so it
+// The app's own checkbox: Base UI's checkbox behaviour on a button, drawn by the app rather than the operating system, so it
 // looks and behaves the same in every theme and window. Its box is a fill (no border): a soft fill when clear, the
 // accent with a white check when ticked. A disabled box that is ticked reads as "already chosen": the accent, dimmed.
 // Space and Enter toggle it, as a native checkbox; the label is the button's accessible name.
 import type { ReactNode } from 'react';
+import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox';
 import { CheckIcon } from './Icons';
 import './checkBox.css';
 
@@ -17,19 +18,26 @@ export function CheckBox(props: {
   readonly className?: string;
 }) {
   return (
-    <button
-      type="button"
-      role="checkbox"
-      aria-checked={props.checked}
-      aria-label={props.children === undefined ? undefined : props.label}
-      disabled={props.disabled === true}
+    <BaseCheckbox.Root
+      data-slot="checkbox"
       className={`ui-check${props.className === undefined ? '' : ` ${props.className}`}`}
-      onClick={props.onToggle}
+      nativeButton
+      render={<button type="button" />}
+      {...(props.children === undefined ? {} : { 'aria-label': props.label })}
+      checked={props.checked}
+      disabled={props.disabled === true}
+      onCheckedChange={() => props.onToggle()}
+      onKeyDown={(event) => {
+        // Base UI swallows Enter, as a native checkbox ignores it. Here a row is a button and Enter has always toggled it.
+        if (event.key === 'Enter') {
+          event.preventBaseUIHandler();
+        }
+      }}
     >
       <span className="ui-check-box" aria-hidden="true">
         {props.checked && <CheckIcon size={10} />}
       </span>
       {props.children ?? <span className="ui-check-label">{props.label}</span>}
-    </button>
+    </BaseCheckbox.Root>
   );
 }

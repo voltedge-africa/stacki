@@ -1,7 +1,8 @@
-// The app's on/off switch: a button with the switch role, its state in
-// aria-checked. One component so every switch hovers, focuses and disables the
+// The app's on/off switch: Base UI's switch behaviour on a button with the switch
+// role, its state in aria-checked, drawn by the app's own stylesheet. One component so every switch hovers, focuses and disables the
 // same way (switch.css). SwitchRow puts its visible label beside it, the way
 // Settings' role toggles lay a switch out: the label first, the switch at the end.
+import { Switch as BaseSwitch } from '@base-ui/react/switch';
 import './switch.css';
 
 export interface SwitchProps {
@@ -18,18 +19,21 @@ export interface SwitchProps {
 
 export function Switch(props: SwitchProps) {
   return (
-    <button
-      type="button"
+    <BaseSwitch.Root
+      data-slot="switch"
       className="ui-switch"
-      role="switch"
+      nativeButton
+      render={<button type="button" />}
       aria-label={props.label}
+      // Base UI's switch knows on and off only; "mixed" is the app's own, for a group switch.
       aria-checked={props.mixed === true ? 'mixed' : props.checked}
       aria-describedby={props.describedBy}
+      checked={props.checked}
       disabled={props.disabled ?? false}
-      onClick={props.onToggle}
+      onCheckedChange={() => props.onToggle()}
     >
-      <span className="ui-switch-thumb" aria-hidden="true" />
-    </button>
+      <BaseSwitch.Thumb data-slot="switch-thumb" className="ui-switch-thumb" aria-hidden="true" />
+    </BaseSwitch.Root>
   );
 }
 

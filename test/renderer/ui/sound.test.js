@@ -585,7 +585,7 @@ function fakeAudio() {
   // The row draws the app's one switch component (src/ui/Switch.tsx), which carries the role.
   const switchSource = fs.readFileSync(repoPath('src/ui/Switch.tsx'), 'utf8');
   check('an accessible switch controls sound', /<Switch\b/.test(preferences));
-  check('and that switch carries the switch role', /role="switch"/.test(switchSource));
+  check('and that switch is the accessible primitive', /<BaseSwitch\.Root\b/.test(switchSource));
   check('off unless it has been turned on', /SETTINGS_DEFAULTS = \{\s*sound: false,/.test(main));
   check('and remembered across launches', /writeSettings\(\)/.test(main) && /settings:get/.test(main));
 

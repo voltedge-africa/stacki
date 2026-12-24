@@ -39,7 +39,7 @@ import ExprInput, { type ExprInputAPI, type ExprInputProps } from '../../ui/Expr
 import { useCssFieldChips } from '../../ui/cssFieldChips';
 import { isExpression } from './jsCheck';
 import { CodeInline, CodeTokens } from '../../ui/CodeBlock';
-import type { CodeLine, CodeToken } from '../../ui/codeHighlight';
+import type { CodeLine, CodeToken } from '../../ui/codeLines';
 import { declarationTokens, styleDeclarations } from './StyleEditor';
 import Dropdown from '../../ui/Dropdown';
 import { ValueChoiceSwitch, type ValueChoice } from './ValueChoices';

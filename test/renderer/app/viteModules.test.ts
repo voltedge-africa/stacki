@@ -61,14 +61,19 @@ test('Vite development modules link the renderer contract dependencies', async (
   }
 });
 
-// The graph is the renderer's own modules and the packages they import (the template parsers read code with
-// @lezer/javascript), which Vite serves pre-bundled from its cache's deps folder as browser ES modules.
+// How Vite's development server names the modules a build plugin writes: the message catalogs, split into what the start
+// screen says and the rest (scripts/build/messageCatalogs.mts). What they import is files under shared/ again.
+const CATALOGS_ID = '\0virtual:stacki-messages';
+const CATALOGS_URL = `/@id/${CATALOGS_ID.replace('\0', '__x00__')}`;
+
+// The graph is the renderer's own modules, the catalogs' modules above, and the packages they import (the template parsers
+// read code with @lezer/javascript), which Vite serves pre-bundled from its cache's deps folder as browser ES modules.
 function createModuleLoader(server: ViteDevServer, dependencies: string): (url: string) => Promise<SourceTextModule> {
   // One bounded cache preserves module identity when contract imports overlap.
   const modules = new Map<string, Promise<SourceTextModule>>();
   return (url) => {
     // A url outside the graph fails the link. vm's link may then stall rather than throw, and the suite is cancelled.
-    if (!/^\/(?:src|shared)\//.test(url)) {
+    if (!/^\/(?:src|shared)\//.test(url) && !url.startsWith(CATALOGS_URL)) {
       assert.ok(url.startsWith(dependencies), `Only the renderer's modules and Vite's pre-bundled packages belong to this graph: ${url}`);
     }
     const existing = modules.get(url);
@@ -83,7 +88,8 @@ function createModuleLoader(server: ViteDevServer, dependencies: string): (url: 
 }
 
 async function createModuleLoaderTransform(server: ViteDevServer, url: string): Promise<SourceTextModule> {
-  const transformed = await server.transformRequest(url);
+  // The server's middleware turns a virtual module's url back into its id before it asks for the code; so does this.
+  const transformed = await server.transformRequest(url.replace(CATALOGS_URL, CATALOGS_ID));
   assert.ok(transformed, `Vite must serve ${url}`);
   assert.ok(transformed.code.length > 0, `${url} must contain executable JavaScript`);
   return new SourceTextModule(transformed.code, { identifier: url });

@@ -5,7 +5,7 @@
 // line and characters per line (AGENTS.md section 10): past a cap a line is drawn without word marks, never cut short.
 import { assert } from '../../shared/core/assert';
 import type { DiffRow } from '../lib/lineDiff';
-import type { CodeLine, CodeTokenStyle } from './codeHighlight';
+import type { CodeLine, CodeTokenStyle } from './codeLines';
 
 export const DIFF_WORD_LIMITS = {
   /** Changed-line pairs given a word comparison per view. */

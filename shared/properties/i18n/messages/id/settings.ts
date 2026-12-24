@@ -314,7 +314,6 @@ export const messages = {
   'settings.folders.cms.info': 'Koleksi dan file data yang didaftar panel CMS.',
   'settings.folders.collections.info': 'Dibaca dari konfigurasi konten Astro.',
   'settings.folders.picker.info': 'Jika dimatikan, sumber hanya keluar dari pemilih data. Panel CMS tetap mendaftarkannya.',
-  'settings.info.label': 'Informasi lainnya',
   'settings.instructions.hidden.duplicate': '{pattern} sudah disembunyikan.',
   'settings.instructions.hidden.empty.hint': 'Sembunyikan folder atau file dari Instruksi.',
   'settings.instructions.hidden.empty.title': 'Tidak ada yang disembunyikan',

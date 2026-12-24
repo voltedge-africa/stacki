@@ -1,19 +1,16 @@
-// Stacki Apps in Desktop's shell: the Apps panel's tab, the host that lives as
+// Stacki Apps in Desktop's shell: the host that lives as
 // long as the editor (events, update checks, floating windows), and the canvas
 // overlay layer with the paths it needs measured. The shared pieces are in
-// src/features/apps; this file supplies Desktop's commands, role and avatar.
+// src/features/apps; this file supplies Desktop's commands and role. The Apps
+// panel's tab is DesktopAppsTab.tsx, loaded when it opens.
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import React, { useEffect, useMemo, useRef } from 'react';
 import type { ShellView } from '../App';
-import AppsPanel from '../../features/apps/AppsPanel';
 import { AppsHost } from '../../features/apps/AppsHost';
 import { AppOverlayLayer } from '../../features/apps/AppOverlayLayer';
 import { useAppsRuntime, useRefTargetLookup } from '../../features/apps/appsRuntime';
 import { setAppsPanelReveal } from '../../features/apps/appsDirectory';
 import { overlayAnchorPaths, type MeasuredRects } from '../../features/apps/overlayPlacement';
-import CommitAvatar from '../../features/history/CommitAvatar';
-import { AddPublishAccount } from '../../features/publishing/PublishAccount';
-import { githubLoginAvatar } from '../../../shared/ipc/commitAvatars';
 import { useCurrentRole } from '../../lib/useCurrentRole';
 import { useLiveValue } from '../../ui/liveValue';
 import { desktopAppEventState, desktopAppHost, projectRelative } from './desktopAppHost';
@@ -22,26 +19,6 @@ import { useMeasureRequests } from '../../features/apps/overlayMeasure';
 import { nodeAtPath } from '../../editor/editorTree';
 import { trailOf } from '../model/pageGestures';
 import type { AppCanvasCursor } from '../../../shared/properties/appsRpc';
-
-/** A GitHub user's picture, the history panel's avatar: the initial shows until it loads, and if it fails. */
-export function appAuthorAvatar(login: string | undefined, name: string): React.ReactNode {
-  return <CommitAvatar name={login ?? name} email="" url={login === undefined ? undefined : githubLoginAvatar(login)} />;
-}
-
-export function AppsTab({ app }: { readonly app: ShellView }) {
-  const role = useCurrentRole();
-  const projectPath = app.project.path;
-  return (
-    <AppsPanel
-      projectPath={projectPath}
-      role={role}
-      notify={app.showToast}
-      renderAvatar={appAuthorAvatar}
-      // The publish flow's GitHub sign-in, reused: the same account lists repositories and reads private releases.
-      renderSignIn={(done, cancel) => <AddPublishAccount projectPath={projectPath} provider="github" connected={done} close={cancel} />}
-    />
-  );
-}
 
 export function DesktopAppsHost({ app }: { readonly app: ShellView }) {
   const appRef = useRef(app);

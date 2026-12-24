@@ -319,7 +319,6 @@ export const messages = {
   'settings.folders.cms.info': 'Collecties en databestanden die het CMS-paneel toont.',
   'settings.folders.collections.info': 'Gelezen uit de contentconfiguratie van Astro.',
   'settings.folders.picker.info': 'Uitgeschakeld verdwijnt een bron alleen uit de gegevenskiezer. Het CMS-paneel toont hem nog steeds.',
-  'settings.info.label': 'Meer informatie',
   'settings.instructions.hidden.duplicate': '{pattern} is al verborgen.',
   'settings.instructions.hidden.empty.hint': 'Verberg mappen of bestanden voor Instructies.',
   'settings.instructions.hidden.empty.title': 'Niets verborgen',

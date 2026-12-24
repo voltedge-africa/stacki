@@ -324,7 +324,6 @@ export const messages = {
   'settings.folders.cms.info': 'Collections et fichiers de données listés par le panneau CMS.',
   'settings.folders.collections.info': 'Lues depuis la configuration de contenu d’Astro.',
   'settings.folders.picker.info': 'Désactivée, une source quitte seulement le sélecteur de données. Le panneau CMS la liste toujours.',
-  'settings.info.label': 'Plus d’informations',
   'settings.instructions.hidden.duplicate': '{pattern} est déjà masqué.',
   'settings.instructions.hidden.empty.hint': 'Masquez des dossiers ou fichiers dans Instructions.',
   'settings.instructions.hidden.empty.title': 'Rien de masqué',

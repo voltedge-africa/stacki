@@ -9,13 +9,13 @@
 //
 // The controls are the props panel's: this feature may not import that one (scripts/policy/lintConfig.mts, source
 // layers), so the shell registers the panel's field through `registerMemberField` (src/app/shell/
-// aiMemberField.tsx) and this file draws it through that adapter: a value in, a value out. Without one
+// aiMemberField.ts) and this file draws it through that adapter: a value in, a value out. Without one
 // (a test of this file alone) a plain text field stands in.
 //
 // The popover only says what the person wants (`onWish`); the composer makes each wish one editor
 // transaction, so undo takes back one change and the caret stays where it was. Tab moves between the
 // controls; Escape closes and the composer puts focus back at its caret.
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ComponentType } from 'react';
 import { assert } from '../../../../shared/core/assert';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
 import { Input } from '../../../ui/Input';
@@ -35,7 +35,7 @@ const HEIGHT_ESTIMATE_MAX_PX = 420;
 export const MEMBER_SEARCH_PROPS_MIN = 12;
 
 /** Draws one prop's control: the value the chip holds (undefined: not mentioned, the default shows dim) in, the new value out. */
-export type MemberFieldRenderer = (props: {
+export interface MemberFieldProps {
   readonly prop: MentionComponentProp;
   readonly value: string | undefined;
   /**
@@ -44,7 +44,9 @@ export type MemberFieldRenderer = (props: {
    */
   readonly policy: 'instance' | 'explicit';
   readonly onChange: (value: string | undefined) => void;
-}) => ReactNode;
+}
+/** A component, so the shell may lend one that loads with its first use. */
+export type MemberFieldRenderer = ComponentType<MemberFieldProps>;
 
 let memberField: MemberFieldRenderer | undefined;
 
@@ -222,7 +224,7 @@ function onRowKey(event: { readonly key: string; readonly target: EventTarget; p
 }
 
 // The stand-in when no panel field is registered: the prop's name and a text field, committed as it is typed.
-function PlainField({ prop, value, onChange }: Parameters<MemberFieldRenderer>[0]) {
+function PlainField({ prop, value, onChange }: MemberFieldProps) {
   const translate = useTranslate();
   assert(prop.name !== '', 'PlainField: a prop has a name');
   return (

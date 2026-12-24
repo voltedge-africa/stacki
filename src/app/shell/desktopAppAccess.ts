@@ -23,17 +23,22 @@ import {
 } from '../../ipc/appAccessBridge';
 import type { ShellView } from '../App';
 import type { UndoCommand } from '../appTypes';
+import { createFileStateSharing } from '../../features/apps/fileStateSharing';
 import { foldAppSteps, type AppHostStep } from '../../features/apps/appSteps';
 import type { Translator } from '../../lib/i18n/localeContext';
 
 export function desktopAppFiles(appRef: React.MutableRefObject<ShellView>, translateRef: React.MutableRefObject<Translator>): AppHostFiles {
   const projectPath = () => appRef.current.project.path;
+  const shared = createFileStateSharing();
   return {
     run: async (appId, operation, undo) => {
-      const answer = await runAppFileCall(projectPath(), appId, operation);
-      if (!answer.ok || answer.value.kind !== 'changed') {
-        return answer;
+      const ran = await runAppFileCall(projectPath(), appId, operation);
+      if (!ran.ok || ran.value.kind !== 'changed') {
+        return ran;
       }
+      // Whoever records the change, a step here or the app's own, holds each version of a file once (fileStateSharing.ts).
+      const { change: answered } = ran.value;
+      const answer = { ...ran, value: { ...ran.value, change: { ...answered, before: shared(answered.before), after: shared(answered.after) } } };
       if (undo.kind === 'none') {
         return answer; // A read, a change inside an app's step (the step records it), or an undo itself.
       }

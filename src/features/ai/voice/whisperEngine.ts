@@ -213,6 +213,8 @@ export interface VadHost {
   readonly windows: () => { readonly values: readonly number[]; readonly windowBase: number };
   /** Forgets the windows before `windowIndex` (the audio before them has left the buffer). */
   readonly forget: (windowIndex: number) => void;
+  /** A session ended: the worker is ended after the idle bound unless another starts, as Whisper's is. */
+  readonly release: () => void;
 }
 
 /** Windows kept at most: the 30 s decode window and a second of margin. */
@@ -227,9 +229,11 @@ export function createVadHost(createWorker: () => Worker): VadHost {
   let windowBase = 0;
   let nextId = 0;
   let generation = 0;
+  let idleTimer: ReturnType<typeof setTimeout> | undefined;
   const send = (message: ToVad, transfer: Transferable[] = []): void => worker?.postMessage(message, transfer);
   return {
     load: (model) => {
+      clearTimeout(idleTimer);
       if (state !== 'idle') {
         return Promise.resolve(state);
       }
@@ -296,6 +300,18 @@ export function createVadHost(createWorker: () => Worker): VadHost {
         windowBase = windowIndex;
       }
     },
+    release: () => {
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        // A detector that could not load stays known as unavailable; it holds no session worth keeping a worker for.
+        if (loading === undefined) {
+          worker?.terminate();
+          worker = undefined;
+          state = state === 'ready' ? 'idle' : state;
+          values = [];
+        }
+      }, DICTATION_LIMITS.workerIdleMs);
+    },
   };
 }
 
@@ -317,6 +333,11 @@ export function createWhisperRecognition(deps: WhisperSessionDeps): Recognition 
   let decoding = false;
   let lastPartialMs = 0;
   let phase: 'idle' | 'live' | 'stopping' | 'ended' = 'idle';
+  // Both workers: each holds a runtime and a model, so neither outlives its use.
+  const release = (): void => {
+    deps.host.release();
+    deps.vad?.release();
+  };
   let sessionLanguage: DictationLanguage = 'auto';
   let measured = false;
   let slow = false;
@@ -349,7 +370,7 @@ export function createWhisperRecognition(deps: WhisperSessionDeps): Recognition 
       if (phase !== 'ended') {
         phase = 'ended';
         deps.store.dispatch({ kind: 'done' });
-        deps.host.release();
+        release();
       }
     },
   };
@@ -363,7 +384,7 @@ export function createWhisperRecognition(deps: WhisperSessionDeps): Recognition 
     teardown();
     phase = 'ended';
     deps.store.dispatch({ kind: 'failed', failure });
-    deps.host.release();
+    release();
     recognition.onerror({ error: engineErrorCode(failure) });
     recognition.onend();
   };
@@ -540,7 +561,7 @@ export function createWhisperRecognition(deps: WhisperSessionDeps): Recognition 
     phase = 'ended';
     buffer.clear();
     deps.store.dispatch({ kind: 'done' });
-    deps.host.release();
+    release();
     if (lostSamples > 0) {
       console.warn(`[dictation] ${msOf(lostSamples)} ms of audio did not fit the decode window`);
     }

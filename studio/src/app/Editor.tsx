@@ -20,6 +20,7 @@ import { StyleSettings } from '../features/settings/StyleSettings';
 import { useIdleSession } from '../features/session/useIdleSession';
 import { useCallback, useEffect, useState } from 'react';
 import { prefetchPanels } from '../../vendor/stacki/src/app/shell/panelPrefetch';
+import { prefetchAstroHighlighter } from '../../vendor/stacki/src/ui/astroHighlight';
 import { routeFor } from '../features/project/projectClient';
 import { pageForRoute } from '../features/pages/templateRoutes';
 import { canvasRouteFor, chooseTemplateEntry } from '../features/pages/templateEntryStore';
@@ -214,11 +215,11 @@ function useStudioLayout(panel: EditorProps['view']['panel'], inspector: boolean
 
 // Readies the panels after a project opens, as Desktop's shell does (panelPrefetch.ts): the
 // Astro grammar and the variables, assets and CMS reads, under the key Studio's panels read
-// the project by. Studio's panels are in its main bundle, so there are no chunks to fetch.
+// the project by.
 function usePanelPrefetch(projectKey: string) {
   useEffect(() => {
     assert(projectKey.length > 0, 'Editor: an open project has a key');
-    return prefetchPanels({ projectPath: 'studio', preloadChunks: undefined, hostReads: [] });
+    return prefetchPanels({ projectPath: 'studio', hostReads: [prefetchAstroHighlighter] });
   }, [projectKey]);
 }
 

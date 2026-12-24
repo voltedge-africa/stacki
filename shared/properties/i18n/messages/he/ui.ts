@@ -151,6 +151,7 @@ export const messages = {
   'ui.htmlToolbar.textStyle': 'סגנון טקסט',
   'ui.htmlToolbar.underline': 'קו תחתון',
   'ui.htmlToolbar.undo': 'ביטול פעולה',
+  'ui.info.label': 'מידע נוסף',
   'ui.inlineHtml.reshaped': 'הטקסט הזה הכיל פסקאות, רשימה או בלוקים אחרים שאי אפשר למקם בתוך האלמנט הזה. הוא מוצג כשורות של מילים, וכך הוא יישמר לאחר העריכה.',
   'ui.loading': 'בטעינה',
   'ui.multiSelect.chooseShown': { one: 'בחירת הפריט המוצג', two: 'בחירת שני הפריטים המוצגים', other: 'בחירת כל {count} הפריטים המוצגים' },

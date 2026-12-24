@@ -18,9 +18,6 @@ export const SHADER_LIMITS = {
   // magnitude fed to sin() and the noise offsets, which lose precision as
   // they grow.
   secondsPeriod: 600,
-  // The shader time shown when motion is off: the light edge has swung into the lower
-  // right, matching the reel's resting composition.
-  secondsStill: 2.5,
 } as const satisfies Record<string, number>;
 
 // One cycle per loop, in radians per shader second.
@@ -137,27 +134,15 @@ void main() {
 }
 `;
 
-export type WelcomeShaderMotion = 'animated' | 'still';
-
-export function welcomeShaderMotion(options: { readonly reducedMotion: boolean; readonly hardwareAllowed: boolean }): WelcomeShaderMotion {
-  if (options.reducedMotion) {
-    return 'still';
-  }
-  if (options.hardwareAllowed) {
-    return 'animated';
-  }
-  return 'still';
-}
-
 // Shader time for a frame, in the reel's units. The animation clock (requestAnimationFrame) may stamp
 // a frame slightly before the start captured by performance.now(), so a small
 // negative elapsed time is clamped rather than treated as a bug.
 export function welcomeShaderSeconds(elapsedMs: number): number {
-  assert(Number.isFinite(elapsedMs), 'WelcomeShaderBackground: elapsed time must be finite');
+  assert(Number.isFinite(elapsedMs), 'WelcomeShaderCanvas: elapsed time must be finite');
   const seconds = (Math.max(0, elapsedMs) / 1000) * SHADER_LIMITS.timeScale;
   const wrapped = seconds % SHADER_LIMITS.secondsPeriod;
-  assert(wrapped >= 0, 'WelcomeShaderBackground: shader time is not negative');
-  assert(wrapped < SHADER_LIMITS.secondsPeriod, 'WelcomeShaderBackground: shader time stays inside its period');
+  assert(wrapped >= 0, 'WelcomeShaderCanvas: shader time is not negative');
+  assert(wrapped < SHADER_LIMITS.secondsPeriod, 'WelcomeShaderCanvas: shader time stays inside its period');
   return wrapped;
 }
 
@@ -170,7 +155,7 @@ export function welcomeShaderPixelRatio(ratio: unknown): number {
     return SHADER_LIMITS.pixelRatioMin;
   }
   const clamped = Math.min(SHADER_LIMITS.pixelRatioMax, Math.max(SHADER_LIMITS.pixelRatioMin, ratio));
-  assert(clamped <= SHADER_LIMITS.pixelRatioMax, 'WelcomeShaderBackground: pixel ratio exceeds its cap');
+  assert(clamped <= SHADER_LIMITS.pixelRatioMax, 'WelcomeShaderCanvas: pixel ratio exceeds its cap');
   return clamped;
 }
 

@@ -184,7 +184,8 @@ No suite runs them in the real app since 2026-12-24.
    - `test/renderer/app/designMode/`
    - `test/electron/handlers/designMode/`
 2. Revert these lines, each marked `Design mode (experimental)`:
-   - `src/app/shell/AppShell.tsx`: the `import { DesignModeHost } …` line and the `<DesignModeHost app={app} />` line.
+   - `src/app/shell/AppShell.tsx`: the `import { DesignModeGate } …` line and the `<DesignModeGate app={app} />` line.
+   - `src/app/appPanels.ts`: the `DesignModeHost` entry and its type import.
    - `electron/main.ts`: the two imports (`registerDesignModeHandlers`, `designFenceState`), the
      `registerDesignModeHandlers(…)` line, and in `relaunchApp` the two `fence` lines, back to
      `fs.writeFileSync(reopenFile(), JSON.stringify({ path: openProjectRoot }), 'utf8');`.
@@ -225,5 +226,5 @@ which belong to comment pins too. Nothing outside the lists above changes.
 No test holds these lists (`designModeBoundary.test.ts` checks only the fence's channels), so search the source for
 `designMode`, `designSession`, `inlineDefault` and `aiHold` to find a use the lists miss.
 
-Left behind: the `brush` entry of `src/ui/central/centralGeometry.tsx` (Central's "brush, color"), which only
+Left behind: the `brush` entry of `src/ui/central/centralGeometry.ts` (Central's "brush, color"), which only
 Design mode draws (its header button). Delete that entry too, unless another icon has come to use it.

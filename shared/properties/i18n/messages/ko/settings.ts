@@ -311,7 +311,6 @@ export const messages = {
   'settings.folders.cms.info': 'CMS 패널에 나열되는 컬렉션과 데이터 파일입니다.',
   'settings.folders.collections.info': 'Astro 콘텐츠 구성에서 읽어 옵니다.',
   'settings.folders.picker.info': '끄면 해당 소스가 데이터 선택기에서만 빠집니다. CMS 패널에는 계속 나열됩니다.',
-  'settings.info.label': '자세한 정보',
   'settings.instructions.hidden.duplicate': '{pattern}은(는) 이미 숨겨져 있습니다.',
   'settings.instructions.hidden.empty.hint': '지침에서 폴더나 파일을 숨기세요.',
   'settings.instructions.hidden.empty.title': '숨긴 항목 없음',

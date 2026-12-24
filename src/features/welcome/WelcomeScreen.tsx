@@ -1,26 +1,27 @@
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { ErrorToast } from '../../ui/ErrorToast';
-import CloneRepositoryModal from './CloneRepositoryModal';
 import WelcomeSplitButton from './WelcomeSplitButton';
 import React, { useEffect, useRef, useState } from 'react';
 import { chooseSiteFolder, chooseStarterParent, listRecentProjects, refreshRecentThumbnail, removeRecentProject, type RecentProject } from './welcomeBridge';
 import { AstroIcon, CloseIcon, FolderIcon, GitHubIcon, LayersIcon, LumosIcon } from '../../ui/Icons';
 import StackiLogo from './StackiLogo';
-import WelcomeShaderBackground from './WelcomeShaderBackground';
+import WelcomeBackground from './WelcomeBackground';
 import { railScrollbarFor, watchRailEdges } from './recentRail';
 import { currentDesktopPlatform } from '../../lib/shortcutLabel';
-import { NewProjectWizard, StarterWizard } from './WelcomeWizards';
-import GitHubStartDialog from './GitHubStartDialog';
-import AstroCopyDialog, { announceAstroCopy, type AstroCopySource } from './AstroCopyDialog';
+import { AstroCopyDialog, CloneRepositoryModal, GitHubStartDialog, NewProjectWizard, StarterWizard } from './welcomeDialogs';
+import { announceAstroCopy } from './astroCopyNotice';
+import type { AstroCopySource } from './AstroCopyDialog';
 import { FolderDropHost, notWebsiteMessageKey, useFolderChoiceRoute } from './FolderDropHost';
 import { failureText } from '../../lib/failureText';
 
 interface WelcomeScreenProps {
   readonly onOpen: (projectPath: string) => void;
+  /** A recent project is being pressed: the click that opens it follows, so what opening needs can start now. */
+  readonly onPress: () => void;
   readonly showToast: (message: string, kind: 'success' | 'error' | 'info') => void;
 }
 
-export default function WelcomeScreen({ onOpen, showToast }: WelcomeScreenProps) {
+export default function WelcomeScreen({ onOpen, onPress, showToast }: WelcomeScreenProps) {
   const translate = useTranslate();
   const [cloning, setCloning] = useState(false);
   const [error, setError] = useState<string | undefined>(undefined);
@@ -35,7 +36,7 @@ export default function WelcomeScreen({ onOpen, showToast }: WelcomeScreenProps)
 
   return (
     <div className="welcome">
-      <WelcomeShaderBackground />
+      <WelcomeBackground />
       <WelcomeHero
         hasRecents={recent.projects.length > 0}
         error={error}
@@ -45,7 +46,13 @@ export default function WelcomeScreen({ onOpen, showToast }: WelcomeScreenProps)
         startFromGitHub={() => void actions.startFromGitHub()}
         cloneRepository={() => setCloning(true)}
       />
-      <RecentRail projects={recent.projects} refreshing={recent.refreshing} open={onOpen} remove={(projectPath) => void recent.remove(projectPath)} />
+      <RecentRail
+        projects={recent.projects}
+        refreshing={recent.refreshing}
+        open={onOpen}
+        press={onPress}
+        remove={(projectPath) => void recent.remove(projectPath)}
+      />
       <FolderDropHost onChoice={routeFolder} showToast={showToast} />
       {cloning && (
         <CloneRepositoryModal
@@ -152,6 +159,7 @@ function useWelcomeActions(
   // Both wizards ask where the site should go and name its folder themselves.
   const createNew = async (): Promise<void> => {
     setError(undefined);
+    readyDialog(NewProjectWizard);
     const result = await chooseStarterParent();
     if (!result.ok) {
       setError(failureText(result));
@@ -161,6 +169,7 @@ function useWelcomeActions(
   };
   const startFromLumos = async (): Promise<void> => {
     setError(undefined);
+    readyDialog(StarterWizard);
     const result = await chooseStarterParent();
     if (!result.ok) {
       setError(failureText(result));
@@ -171,6 +180,7 @@ function useWelcomeActions(
   // Like the other start flows, where the site goes comes first; the dialog can change it.
   const startFromGitHub = async (): Promise<void> => {
     setError(undefined);
+    readyDialog(GitHubStartDialog);
     const result = await chooseStarterParent();
     if (!result.ok) {
       setError(failureText(result));
@@ -179,6 +189,11 @@ function useWelcomeActions(
     }
   };
   return { openExisting, createNew, startFromLumos, startFromGitHub };
+}
+
+// The dialog the press leads to loads behind the folder picker. A failure is the dialog's to report when it is shown.
+function readyDialog(dialog: { readonly preload: () => Promise<void> }): void {
+  dialog.preload().catch(() => undefined);
 }
 
 function useRecentProjects(showToast: WelcomeScreenProps['showToast']) {
@@ -309,11 +324,13 @@ function RecentRail({
   projects,
   refreshing,
   open,
+  press,
   remove,
 }: {
   readonly projects: readonly RecentProject[];
   readonly refreshing: ReadonlySet<string>;
   readonly open: (projectPath: string) => void;
+  readonly press: () => void;
   readonly remove: (projectPath: string) => void;
 }) {
   const translate = useTranslate();
@@ -324,11 +341,12 @@ function RecentRail({
     <div className="recents">
       <RecentRailScroller>
         {projects.map((project) => (
-          <div key={project.path} className="recent-card" onClick={() => open(project.path)}>
+          <div key={project.path} className="recent-card" onPointerDown={press} onClick={() => open(project.path)}>
             <button
               className="recent-remove"
               data-tooltip={translate('welcome.recent.remove')}
               aria-label={translate('welcome.recent.remove')}
+              onPointerDown={(event) => event.stopPropagation()}
               onClick={(event) => {
                 event.stopPropagation();
                 remove(project.path);

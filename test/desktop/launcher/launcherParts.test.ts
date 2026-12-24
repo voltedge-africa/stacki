@@ -8,7 +8,7 @@ import { test } from 'vite-plus/test';
 import { defaultDataFolder } from '../../../desktop/bridge/appFolder.ts';
 import { formatReadyLine, parseLaunchRequest, parseReadyLine } from '../../../desktop/bridge/launchProtocol.ts';
 import { isRecord } from '../../../desktop/bridge/shellResult.ts';
-import { desktopEntry, windowsRegistryCalls } from '../../../desktop/launcher/integration.mts';
+import { desktopEntry, windowsRegistryCalls, withoutHandler } from '../../../desktop/launcher/integration.mts';
 import { parseLauncherArguments } from '../../../desktop/launcher/launchArguments.mts';
 import { messagePrograms } from '../../../desktop/launcher/message.mts';
 import { parseScreenList, parseXrandrMonitors } from '../../../desktop/launcher/screens.mts';
@@ -98,6 +98,13 @@ test('the Linux menu entry quotes its command', () => {
   // Written with the two layers of the specification: the quoting of an argument, then the escaping of a value.
   assert.ok(entry.includes('Exec="/opt/My \\\\"Apps\\\\"/100%%/node" "/opt/\\\\$x/launcher.mjs" %u\n'), entry);
   assert.ok(entry.includes('MimeType=x-scheme-handler/stacki;'));
+});
+
+test('taking the integration away leaves the rest of the person’s defaults as they were', () => {
+  const other = '[Default Applications]\ntext/html=firefox.desktop\nx-scheme-handler/mailto=mail.desktop;\n';
+  assert.equal(withoutHandler(`${other}x-scheme-handler/stacki=stacki.desktop\n`), other);
+  assert.equal(withoutHandler(`${other}x-scheme-handler/stacki=stacki.desktop;mine.desktop;\n`), `${other}x-scheme-handler/stacki=mine.desktop;\n`);
+  assert.equal(withoutHandler(other), other);
 });
 
 test('Windows gets the keys of a link scheme', () => {

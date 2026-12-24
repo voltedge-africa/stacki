@@ -11,7 +11,7 @@ import { preflightVerdict } from '../../../shared/engine/preflight';
 import { preflightRefusalText } from '../../../shared/ipc/preflightMessages';
 import type { EditorNode } from '../../editor/pageView';
 import type { InsertPlace } from '../../editor/editGestures';
-import { planPaste, type PasteBundle, type PastePlan } from '../../editor/pasteDependencies';
+import type { PasteBundle, PastePlan } from '../../editor/pasteDependencies';
 import { getNewStyleTagSettings } from '../../features/style/model/newStyleTagSettings';
 import { styleBlockFileSupported } from '../../features/style/model/firstStyleBlock';
 import { readNewStyleLocations } from '../../ipc/newStyleTagBridge';
@@ -59,9 +59,14 @@ export function useContextPaste(
   const contextPaste = useCallback(
     async (clip: NodeClipboard, pasted: EditorNode, place: InsertPlace): Promise<ContextPasteOutcome> => {
       const source = clip.source;
+      if (source === undefined) {
+        return 'same-file';
+      }
+      // Loaded before the page is read below, so the plan is of the page as it is when it is made.
+      const { planPaste } = await import('../../editor/pasteDependencies');
       const state = pageStateRef.current.pageState;
       const page = pageStateRef.current.currentPage;
-      if (source === undefined || state === undefined || !state.editable || page?.path === undefined) {
+      if (state === undefined || !state.editable || page?.path === undefined) {
         return 'same-file';
       }
       const targetPath = page.path;

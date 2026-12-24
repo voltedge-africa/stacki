@@ -35,7 +35,7 @@ import { type EditorModel, type EditorNode } from '../../editor/pageView';
 import { confirmDialog } from '../../ui/ConfirmDialog';
 import { createdComponentFiles, movedStyleFiles, sequencedFiles } from '../model/componentCreation';
 
-import { finishMovedStyles, heldMovedStyles, planMovedStyles, sheetCalls, startMoveJournal, type MovedStyles, type MoveJournal } from './componentStyleChoices';
+import type { MovedStyles, MoveJournal } from './componentStyleChoices';
 import { windowHeld } from '../../ui/busyLock';
 import { readText } from '../../ipc/bridge';
 import {
@@ -80,6 +80,9 @@ import {
   useFileEvents,
 } from './appHistory';
 import { failureText } from '../../lib/failureText';
+
+// "Move styles", loaded when a component is created with some: it reads and rewrites CSS, and brings the parsers for it.
+const styleMoves = (): Promise<typeof import('./componentStyleChoices')> => import('./componentStyleChoices');
 
 // Undo, saving and file events.
 export function useHistory(
@@ -369,7 +372,7 @@ export function useCreateComponent(
       let moved: MovedStyles | undefined = undefined;
       if (options.moveStyles.length > 0) {
         try {
-          moved = await planMovedStyles({ projectPath, model, node }, options.moveStyles);
+          moved = await (await styleMoves()).planMovedStyles({ projectPath, model, node }, options.moveStyles);
         } catch (error: unknown) {
           showToast(failureText(error), 'error');
           return;
@@ -422,7 +425,7 @@ export function useCreateComponent(
       // Copy first, delete last. The component now holds the moved rules; read it back before anything leaves its source.
       let journal: MoveJournal | undefined = undefined;
       if (moved?.style !== undefined) {
-        const componentText = await heldMovedStyles(projectPath, created.rel, moved.plan.carried.rules);
+        const componentText = await (await styleMoves()).heldMovedStyles(projectPath, created.rel, moved.plan.carried.rules);
         if (componentText === undefined) {
           await componentFiles.undo();
           showToast(translate('shell.component.movedStylesUnverified', { rel: created.rel }), 'error');
@@ -430,7 +433,9 @@ export function useCreateComponent(
         }
         // The plan goes on disk before the page or any stylesheet is written: a crash from here on is found and resolved.
         try {
-          journal = await startMoveJournal({
+          journal = await (
+            await styleMoves()
+          ).startMoveJournal({
             projectPath,
             name,
             component: { path: created.path, rel: created.rel, text: componentText },
@@ -444,7 +449,8 @@ export function useCreateComponent(
         }
       }
       // The sheets' half: cleaned only once the page is saved using the component (below), put back before it stops.
-      const sheetFiles = moved === undefined || moved.plan.sheets.length === 0 ? undefined : movedStyleFiles(moved.plan.sheets, sheetCalls(translate));
+      const sheetFiles =
+        moved === undefined || moved.plan.sheets.length === 0 ? undefined : movedStyleFiles(moved.plan.sheets, (await styleMoves()).sheetCalls(translate));
       const files = sheetFiles === undefined ? componentFiles : sequencedFiles(componentFiles, sheetFiles);
       // Taking the move back before the page used the component: the new file goes, and so does the journal of it.
       const abandon = async (): Promise<void> => {
@@ -496,7 +502,9 @@ export function useCreateComponent(
       // so whatever stops this (a crash, a refused save) can leave a rule twice, never nowhere. The journal stays until
       // the move is whole, so a stop here is found when the project opens again.
       if (journal !== undefined) {
-        const finished = await finishMovedStyles({ projectPath, pagePath: page.path, journal, sheetFiles, read: () => pageStateRef.current });
+        const finished = await (
+          await styleMoves()
+        ).finishMovedStyles({ projectPath, pagePath: page.path, journal, sheetFiles, read: () => pageStateRef.current });
         if (finished.kind === 'unsaved') {
           showToast(translate('shell.component.sheetsNotCleaned', { files: moved?.plan.sheets.map((sheet) => sheet.rel).join(', ') ?? '' }), 'warning');
         } else if (finished.kind === 'failed') {

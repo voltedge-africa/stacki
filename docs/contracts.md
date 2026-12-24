@@ -3277,7 +3277,7 @@ kept; a queued message is put back and the queue paused. Component and member ch
 (`--component-green`), not purple. Clicking a valid component chip opens `ComponentMembersPopover` (320 px, start-aligned,
 scrolling, a search field past 12 props): the Properties panel's own `PropField` for each prop, as for an instance
 (the default dim), grouped as Props, Variants (props that control a union) and Slots (a switch per slot). The AI
-feature may not import the props feature, so `src/app/shell/aiMemberField.tsx` registers the field as an adapter
+feature may not import the props feature, so `src/app/shell/aiMemberField.ts` registers the field as an adapter
 (value in, value out). An untouched row adds nothing; a changed value adds or updates `prop:name=value` right after
 the component chip, a cleared one (or the default) removes it, and a row's include dot toggles `prop:name`. Each change
 is one isolated history event and leaves the caret where it was; Tab moves between controls and Escape returns focus

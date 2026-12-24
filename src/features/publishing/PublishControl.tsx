@@ -1,13 +1,14 @@
 import { ChevronDownIcon } from '../../ui/Icons';
 import { assert } from '../../../shared/core/assert';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentProps } from 'react';
 import type { PublishConfig } from '../../../shared/properties/publishConfig';
 import { deploysFromStacki, parsePublishConfig, parsePublishSource, publishDefaultTarget } from '../../../shared/properties/publishConfig';
 import { requestedDestination, type PublishRequestTarget } from '../../../shared/properties/publishDestinations';
 import { useDestinationConfiguration } from './useDestinationConfiguration';
 import { readMetadata, writeMetadata } from '../../ipc/projectMetadataBridge';
 import Popup from '../../ui/Popup';
-import { PublishSettings } from './PublishSettings';
+import type { PublishSettings as PublishSettingsComponent } from './PublishSettings';
+import { lazyPanel } from '../../ui/lazyPanel';
 import { PublishMenuOptions } from './PublishMenuOptions';
 import { publishButtonState, UNKNOWN_PUBLISH_AVAILABILITY, type PublishAvailability, type PublishButtonState } from '../../../shared/properties/publishState';
 import { usePublishConfiguration, configuredPublishAvailability } from './usePublishConfiguration';
@@ -16,6 +17,11 @@ import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { PublishAction } from '../../../shared/properties/projectRoles';
 import { Button } from '../../ui/Button';
 import './publishing.css';
+
+// The settings dialog, loaded when it is opened: the button beside it is in every project's title bar.
+const PublishSettings = lazyPanel<ComponentProps<typeof PublishSettingsComponent>>(() =>
+  import('./PublishSettings').then((module) => ({ default: module.PublishSettings })),
+);
 
 interface Props {
   readonly projectPath: string;

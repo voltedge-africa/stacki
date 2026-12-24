@@ -408,7 +408,7 @@ export function elementIcon(tag: unknown, size = 12, className?: string) {
 //
 // The one table of what a listed file looks like, by its name: the Files tree and its search, the open file's header,
 // the Git panel's changes and conflicts, `@` rows and chips, and the file lists in pickers and assets all read it, so
-// a file looks the same everywhere. Every drawing is from the Central icon system (src/ui/central/centralGeometry.tsx,
+// a file looks the same everywhere. Every drawing is from the Central icon system (src/ui/central/centralGeometry.ts,
 // docs/central-icons.md), language and tool marks included, with one exception the owner asked for: an .astro file
 // wears Astro's own mark, the app's `AstroIcon` (the supplied brand paths in src/ui/iconPaths.ts). Nothing new is
 // drawn. A type Central has no mark for (CSS, Sass, Less, HTML, YAML, TOML, XML) keeps the plain code icon with no

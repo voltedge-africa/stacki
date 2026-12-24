@@ -320,7 +320,6 @@ export const messages = {
   'settings.folders.cms.info': 'CMSパネルに表示されるコレクションとデータファイル。',
   'settings.folders.collections.info': 'Astroのコンテンツ設定から読み取ります。',
   'settings.folders.picker.info': 'オフにしたソースはデータピッカーにのみ表示されなくなります。CMSパネルには引き続き表示されます。',
-  'settings.info.label': '詳細情報',
   'settings.instructions.hidden.duplicate': '{pattern}はすでに非表示です。',
   'settings.instructions.hidden.empty.hint': 'フォルダやファイルを指示から非表示にします。',
   'settings.instructions.hidden.empty.title': '非表示の項目はありません',

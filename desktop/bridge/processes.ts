@@ -60,10 +60,16 @@ export function askToEnd(reference: ProcessReference): void {
   }
 }
 
-/** Whether nothing of the process and its group is left, waited for up to `durationMsMax`. */
+/** Whether nothing of the process and its group runs any more, waited for up to `durationMsMax`. */
 export async function groupEndsWithin(reference: ProcessReference, durationMsMax: number): Promise<boolean> {
-  // Windows has no groups; there the process itself is what can be asked about.
-  return await hasEnded(OPERATING_SYSTEM === 'windows' ? reference.pid : -reference.pid, durationMsMax);
+  const deadlineMs = performance.now() + durationMsMax;
+  while (performance.now() < deadlineMs) {
+    if (!groupRuns(reference.pid)) {
+      return true;
+    }
+    await pause(PROCESS_LIMITS.pollMs);
+  }
+  return !groupRuns(reference.pid);
 }
 
 /** Ends the process and everything in its group: asked first, killed after a grace. Settles when none of it is left. */
@@ -83,21 +89,46 @@ export async function stopProcessGroup(reference: ProcessReference): Promise<voi
   if (!signal(group, 'SIGTERM')) {
     return;
   }
-  if (!(await hasEnded(group, PROCESS_LIMITS.graceMs))) {
+  if (!(await groupEndsWithin(reference, PROCESS_LIMITS.graceMs))) {
     signal(group, 'SIGKILL');
-    await hasEnded(group, PROCESS_LIMITS.killWaitMs);
+    await groupEndsWithin(reference, PROCESS_LIMITS.killWaitMs);
   }
 }
 
-async function hasEnded(group: number, durationMs: number): Promise<boolean> {
-  const deadlineMs = performance.now() + durationMs;
-  while (performance.now() < deadlineMs) {
-    if (!answersSignal(group)) {
-      return true;
-    }
-    await pause(PROCESS_LIMITS.pollMs);
+/**
+ * Whether anything in the group still runs. The kernel answers signals for a zombie too, a program that has ended and that
+ * its parent has yet to collect. The window's parent is the launcher, which is gone, so that is left to whatever adopts
+ * orphans, in its own time: waiting for it used up every limit here, nine seconds of a held lock after the window closed.
+ */
+function groupRuns(leaderPid: number): boolean {
+  if (OPERATING_SYSTEM === 'windows') {
+    return answersSignal(leaderPid); // Windows has no groups and no zombies.
   }
-  return !answersSignal(group);
+  // Nearly always the answer, and it costs nothing. Only a group that is still there is looked into.
+  return answersSignal(-leaderPid) && groupStates(leaderPid).some((state) => !state.startsWith('Z'));
+}
+
+/** The state letter of every process in the group. */
+function groupStates(group: number): readonly string[] {
+  if (OPERATING_SYSTEM !== 'linux') {
+    const rows = spawnSync('ps', ['-A', '-o', 'pgid=,stat='], { encoding: 'utf8' }).stdout.split('\n');
+    return rows.map((row) => row.trim().split(/\s+/)).flatMap(([id, state]) => (Number(id) === group && state !== undefined ? [state] : []));
+  }
+  return fs.readdirSync('/proc').flatMap((name) => {
+    const fields = /^\d+$/.test(name) ? statFields(Number(name)) : undefined;
+    return fields !== undefined && Number(fields[2]) === group ? [String(fields[0])] : [];
+  });
+}
+
+/** What Linux says of a process from its state on: state, parent, group, …; undefined when there is none. */
+function statFields(pid: number): readonly string[] | undefined {
+  try {
+    const stat = fs.readFileSync(`/proc/${pid}/stat`, 'utf8');
+    // The program's name comes before, in parentheses, and may itself hold spaces and parentheses.
+    return stat.slice(stat.lastIndexOf(')') + 2).split(' ');
+  } catch {
+    return undefined;
+  }
 }
 
 function signal(target: number, name: NodeJS.Signals): boolean {
@@ -120,14 +151,8 @@ function answersSignal(target: number): boolean {
 function startOf(pid: number): string | undefined {
   switch (OPERATING_SYSTEM) {
     case 'linux': {
-      try {
-        const stat = fs.readFileSync(`/proc/${pid}/stat`, 'utf8');
-        // The program's name comes second, in parentheses, and may itself hold spaces and parentheses.
-        const fields = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
-        return fields[0] === 'Z' ? undefined : fields[19];
-      } catch {
-        return undefined;
-      }
+      const fields = statFields(pid);
+      return fields?.[0] === 'Z' ? undefined : fields?.[19];
     }
     case 'windows':
       return undefined;

@@ -308,7 +308,6 @@ export const messages = {
   'settings.folders.cms.info': 'कलेक्शन और डेटा फ़ाइलें जिन्हें CMS पैनल सूचीबद्ध करता है।',
   'settings.folders.collections.info': 'Astro के कंटेंट कॉन्फ़िग से पढ़ा गया।',
   'settings.folders.picker.info': 'बंद करने पर सोर्स केवल डेटा पिकर से हटता है। CMS पैनल उसे फिर भी दिखाता है।',
-  'settings.info.label': 'अधिक जानकारी',
   'settings.instructions.hidden.duplicate': '{pattern} पहले से छिपा है।',
   'settings.instructions.hidden.empty.hint': 'Instructions से फ़ोल्डर या फ़ाइलें छिपाएँ।',
   'settings.instructions.hidden.empty.title': 'कुछ भी छिपा नहीं है',

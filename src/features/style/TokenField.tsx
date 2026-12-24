@@ -3,7 +3,7 @@
 // stepping over whole chips (VariableConnect.tsx).
 
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { staticMarkup } from '../../ui/staticMarkup';
 import { centralIcon } from '../../ui/central/CentralIcon';
 import { droplet as centralDroplet, font as centralFont, number as centralNumber, ruler as centralRuler } from '../../ui/central/centralGeometry';
 import type { MutableRefObject, RefObject } from 'react';
@@ -43,7 +43,7 @@ export function tokenGlyph(type: string): string {
   }
   // Unknown types fall back to the Size glyph, as the chips always did.
   const Icon = type === 'Color' || type === 'FontFamily' || type === 'Number' ? TOKEN_GLYPH_ICONS[type] : TOKEN_GLYPH_ICONS.Size;
-  const markup = renderToStaticMarkup(<Icon size={12} />);
+  const markup = staticMarkup(<Icon size={12} />);
   tokenGlyphCache.set(type, markup);
   return markup;
 }

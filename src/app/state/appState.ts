@@ -17,7 +17,9 @@ import type { DevDiagnosis } from '../../features/preview/DevOffline';
 import type { PreviewDevice } from '../../features/preview/PreviewToolbar';
 import { usePreviewDimensions, type CanvasWidthRequest } from '../../features/preview/usePreviewSizing';
 import type { VariableSelection } from '../../ipc/variablesBridge';
-import { bootSeed, bootSnapshotFor } from '../../lib/bootSeed';
+import { bootSnapshotFor } from '../../lib/bootSeed';
+import type { BootSnapshot } from '../../../shared/properties/bootSnapshot';
+import type { ProjectOpening } from './projectOpening';
 import { requestSettingsSection } from '../../lib/settingsSections';
 import { seededLeftTabOf, type SeededLeftTab } from '../model/seededLeftTab';
 import { type CodeWindowState } from '../../features/code/codeWindowTarget';
@@ -53,22 +55,21 @@ import { createLiveValue } from '../../ui/liveValue';
 import type { PendingSave } from '../model/nodeFactory';
 
 // The open project, its scan, and the page and selection being edited.
-export function useProjectState() {
+export function useProjectState(opening: ProjectOpening) {
   const propertySave = usePropertySaveGuard();
-  // The project this window opens and what the last session knew of it (src/lib/bootSeed.ts), so the first
-  // render is the real shell with its real page list; the scan that follows replaces it in place.
-  const seeded = bootSeed();
-  const [project, setProject] = useState<ProjectIdentity | undefined>(seeded.project);
+  // The project this window opens and, when it resumes one, what the last session knew of it (src/lib/bootSeed.ts), so
+  // the first render is the real shell with its real page list; the scan that follows replaces it in place.
+  const [project, setProject] = useState<ProjectIdentity | undefined>(opening.project);
 
   // ----------------------------------------------------------------
   // Model operations
   // ----------------------------------------------------------------
 
-  const projectRef = useRef<ProjectIdentity | undefined>(seeded.project);
+  const projectRef = useRef<ProjectIdentity | undefined>(opening.project);
   projectRef.current = project;
   const [scan, setScan] = useState<ScanResult>(
     () =>
-      (seeded.project === undefined ? undefined : bootSnapshotFor(seeded.project.path)?.scan) ?? {
+      resumedSnapshot(opening)?.scan ?? {
         pages: [],
         pageFolders: [],
         layouts: [],
@@ -189,7 +190,8 @@ export function sameReport(held: unknown, next: unknown): boolean {
 export function useDevState() {
   const [devUrl, setDevUrl] = useState<string | undefined>(undefined);
   const [trailingSlash, setTrailingSlash] = useState<TrailingSlash>('ignore');
-  const [devStatus, setDevStatus] = useState<DevStatus>('off');
+  // A window with a project is starting its preview from its first frame, so opening never flashes offline.
+  const [devStatus, setDevStatus] = useState<DevStatus>('starting');
   // Dev-server output arrives a chunk at a time and is shown in two corners
   // (DevOffline, the parse-error view): a live value they read, so a chunk
   // re-renders them rather than the app (src/ui/liveValue.ts).
@@ -289,17 +291,25 @@ export interface LinkedEntry {
 }
 
 // The panel the last session left open for the project this window opens (model/seededLeftTab.ts).
-function seededLeft(): SeededLeftTab {
-  const seeded = bootSeed().project;
-  return seededLeftTabOf(seeded === undefined ? undefined : bootSnapshotFor(seeded.path)?.leftTab);
+function seededLeft(opening: ProjectOpening): SeededLeftTab {
+  return seededLeftTabOf(resumedSnapshot(opening)?.leftTab);
+}
+
+/** What the last session kept of the project, for a window that resumes it; a project chosen anew starts over. */
+function resumedSnapshot(opening: ProjectOpening): BootSnapshot | undefined {
+  return opening.kind === 'resume' ? bootSnapshotFor(opening.project.path) : undefined;
 }
 
 // The left panel, the CMS views and the interactive preview.
-export function usePanelState(canvasReportState: ReturnType<typeof useCanvasReportState>, projectState: ReturnType<typeof useProjectState>) {
+export function usePanelState(
+  canvasReportState: ReturnType<typeof useCanvasReportState>,
+  projectState: ReturnType<typeof useProjectState>,
+  opening: ProjectOpening,
+) {
   const { setHoverNodeId } = canvasReportState;
   const { currentPage } = projectState;
 
-  const [seededPanel] = useState(seededLeft);
+  const [seededPanel] = useState(() => seededLeft(opening));
   const [leftTab, setLeftTab] = useState<LeftTab>(seededPanel.tab);
   useEffect(() => {
     if (seededPanel.showInstructions) {

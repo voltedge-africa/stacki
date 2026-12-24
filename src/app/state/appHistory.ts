@@ -46,7 +46,7 @@ import { failureText } from '../../lib/failureText';
 // Opening files, pages and components.
 export function useNavigation(coreState: ReturnType<typeof useCoreState>, lifecycle: ReturnType<typeof useLifecycle>) {
   const selectPageScope = useSelectPage(lifecycle, coreState);
-  const projectMenu = useProjectMenu(coreState, lifecycle, selectPageScope);
+  const projectMenu = useProjectMenu(coreState, lifecycle);
   const goToUrlScope = useGoToUrl(selectPageScope, projectMenu, coreState, lifecycle);
   const reload = useReload(coreState, lifecycle);
   const openComponentScope = useOpenComponent(coreState, lifecycle);

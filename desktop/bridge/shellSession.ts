@@ -18,6 +18,11 @@ import { startsHidden, writeWindowState, type WindowState } from './windowState.
 
 /** How long the window stays hidden for a page that never says it has drawn. A failed page must be seen, not waited for. */
 export const FIRST_FRAME_MS_MAX = 5_000;
+/**
+ * How long stopping may wait for the window to say where it is; it answers within a second, on a busy computer too. One that shows a
+ * file dialog answers nothing until the person closes it, and one that hangs never does. Its place is not worth more.
+ */
+const REMEMBER_MS_MAX = 2_000;
 
 export interface ShellSessionOptions {
   /** The server's standard input. */
@@ -127,10 +132,15 @@ export function startShellSession(options: ShellSessionOptions): ShellSession {
     }
     attached = { connection: connection.value, process: shell };
     windowState = address.window;
+    void open(address.window);
+  };
+
+  /** Not waited for by anybody: a window that is told to close in the middle of this just closes. */
+  const open = async (window: WindowState): Promise<void> => {
     if (startsHidden(OPERATING_SYSTEM)) {
       await Promise.race([drawn, new Promise((resolve) => setTimeout(resolve, FIRST_FRAME_MS_MAX).unref())]);
       await bridge.window.show();
-    } else if (address.window.maximized) {
+    } else if (window.maximized) {
       await bridge.window.maximize();
     }
   };
@@ -150,7 +160,7 @@ export function startShellSession(options: ShellSessionOptions): ShellSession {
       drawFirstFrame();
       options.input.destroy();
       await attaching;
-      await remember();
+      await Promise.race([remember(), new Promise((resolve) => setTimeout(resolve, REMEMBER_MS_MAX))]);
       await bridge.quit();
       if (address !== undefined) {
         // Also for a window that was never reached or left by itself: what it started may still be on the screen.

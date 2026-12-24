@@ -80,7 +80,8 @@ function integrateLinux(app: IntegratedApp, change: 'add' | 'remove'): string | 
   const file = path.join(folder, DESKTOP_FILE);
   if (change === 'remove') {
     fs.rmSync(file, { force: true });
-    return undefined;
+    spawnSync('update-desktop-database', [folder], { stdio: 'ignore' });
+    return forgetHandler();
   }
   fs.mkdirSync(folder, { recursive: true });
   fs.writeFileSync(file, desktopEntry(app));
@@ -88,6 +89,39 @@ function integrateLinux(app: IntegratedApp, change: 'add' | 'remove'): string | 
   // Most desktops notice the new file by themselves, and some have no such program, so its outcome says nothing.
   spawnSync('update-desktop-database', [folder], { stdio: 'ignore' });
   return problem;
+}
+
+/** `xdg-mime` can choose a program for links and has no way to take the choice back, so its file is edited here. */
+function forgetHandler(): string | undefined {
+  const file = path.join(process.env['XDG_CONFIG_HOME'] ?? path.join(os.homedir(), '.config'), 'mimeapps.list');
+  try {
+    if (fs.existsSync(file)) {
+      const text = fs.readFileSync(file, 'utf8');
+      const without = withoutHandler(text);
+      if (without !== text) {
+        // Written in place: many people keep this file as a link into a folder of settings.
+        fs.writeFileSync(file, without);
+      }
+    }
+    return undefined;
+  } catch (error: unknown) {
+    return `${file} could not be changed: ${String(error)}`;
+  }
+}
+
+/** The person's list of default programs without ours for `stacki://` links. Every other line, and every other program, stays. */
+export function withoutHandler(text: string): string {
+  return text
+    .split('\n')
+    .flatMap((line) => {
+      const [type, programs] = line.split('=', 2);
+      if (type?.trim() !== LINK_TYPE || programs === undefined) {
+        return [line];
+      }
+      const others = programs.split(';').filter((program) => program.trim() !== '' && program.trim() !== DESKTOP_FILE);
+      return others.length === 0 ? [] : [`${LINK_TYPE}=${others.join(';')};`];
+    })
+    .join('\n');
 }
 
 function firstProblem(calls: readonly ProgramCall[]): string | undefined {

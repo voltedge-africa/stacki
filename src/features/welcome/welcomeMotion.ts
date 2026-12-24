@@ -42,9 +42,17 @@ export function welcomeMotionAllowed(processors: unknown, memoryGB: unknown): bo
   return memoryGB > MOTION_LIMITS.memoryGBMin;
 }
 
+/**
+ * Whether the page runs in a Chromium engine (Electron, Chrome, Edge, WebView2), by the one token they all send. The
+ * system webview on Linux and macOS is WebKit, whose user agent names Safari and never Chrome.
+ */
+export function isChromiumEngine(userAgent: string): boolean {
+  return /\bChrom(?:e|ium)\/\d/.test(userAgent);
+}
+
 export function welcomeDrawingSize(width: number, height: number) {
-  assert(Number.isFinite(width), 'WelcomeShaderBackground: width must be finite');
-  assert(Number.isFinite(height), 'WelcomeShaderBackground: height must be finite');
+  assert(Number.isFinite(width), 'WelcomeShaderCanvas: width must be finite');
+  assert(Number.isFinite(height), 'WelcomeShaderCanvas: height must be finite');
   const widthPixels = Math.max(1, width);
   const heightPixels = Math.max(1, height);
   // This blurred artwork gains little from Retina resolution. Bound both its
@@ -58,8 +66,8 @@ export function welcomeDrawingSize(width: number, height: number) {
     width: Math.max(1, Math.floor(widthPixels * scale)),
     height: Math.max(1, Math.floor(heightPixels * scale)),
   };
-  assert(size.width <= MOTION_LIMITS.dimensionMax, 'WelcomeShaderBackground: width exceeds budget');
-  assert(size.height <= MOTION_LIMITS.dimensionMax, 'WelcomeShaderBackground: height exceeds budget');
+  assert(size.width <= MOTION_LIMITS.dimensionMax, 'WelcomeShaderCanvas: width exceeds budget');
+  assert(size.height <= MOTION_LIMITS.dimensionMax, 'WelcomeShaderCanvas: height exceeds budget');
   return size;
 }
 

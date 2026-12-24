@@ -8,6 +8,8 @@ import { classNamesIn, classSourceKind } from '../../../shared/page/classNames';
 import { useCoreState } from './appLifecycle';
 import { useFrontmatterManagerEdits } from './frontmatterManagerEdits';
 import { useLifecycle } from './appNavigation';
+import type { ProjectOpening } from './projectOpening';
+import type { Toasts } from './useToasts';
 import { useNavigation } from './appHistory';
 import { useHistory } from './appNodeEdits';
 import { useNodeEdits } from './appShortcuts';
@@ -41,9 +43,9 @@ import {
 } from './appViewModel';
 
 // Every piece of the app's state and behaviour, in the order its hooks run.
-export function useAppScope() {
-  const coreState = useCoreState();
-  const lifecycle = useLifecycle(coreState);
+export function useAppScope(opening: ProjectOpening, toasts: Toasts) {
+  const coreState = useCoreState(opening);
+  const lifecycle = useLifecycle(coreState, toasts);
   const navigation = useNavigation(coreState, lifecycle);
   const history = useHistory(coreState, lifecycle, navigation);
   const nodeEdits = useNodeEdits(coreState, lifecycle, history);

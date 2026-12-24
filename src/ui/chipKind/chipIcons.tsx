@@ -12,7 +12,7 @@
 
 import type { ComponentType } from 'react';
 import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { staticMarkup } from '../staticMarkup';
 import { assert } from '../../../shared/core/assert';
 import type { IconProps } from '../IconBase';
 import {
@@ -62,7 +62,7 @@ export const CHIP_KIND_LABEL_ATTRIBUTE = 'data-value-kind-label';
 
 /** One kind's icon as the markup its component draws at the chip size. */
 export function chipIconMarkup(kind: ChipKind): string {
-  const markup = renderToStaticMarkup(createElement(CHIP_KIND_ICONS[kind], { size: CHIP_ICON_PX }));
+  const markup = staticMarkup(createElement(CHIP_KIND_ICONS[kind], { size: CHIP_ICON_PX }));
   assert(markup.startsWith('<svg'), 'chipIconMarkup: an icon draws an svg');
   return markup;
 }

@@ -7,8 +7,11 @@ import { translateReference } from '../../lib/i18n/translateErrorText';
 import { tidyUp } from './gitActions';
 import { resolveGitMerge } from './gitChipBridge';
 import type { ConflictChoices } from './gitConflictModel';
-import MergeConflictModal from './MergeConflictModal';
+import { lazyPanel } from '../../ui/lazyPanel';
 import { gitValue, type GitSession, type PendingConflict } from './useGitSession';
+
+// The review and its merge editor, loaded when a merge first conflicts.
+const MergeConflictModal = lazyPanel(() => import('./MergeConflictModal'));
 
 export function GitSessionDialogs({ session }: { readonly session: GitSession }) {
   const translate = useTranslate();

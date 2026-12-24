@@ -1,9 +1,10 @@
 // Settings, loaded when it is first asked for. The dialog pulls in the code highlighter, every
 // settings tab, the CMS and Studio setup screens: a large share of the first bundle for a dialog that
 // is closed at launch. The start screen and the shell call `openAppSettings` from here, the host
-// stays mounted in App.tsx, and the real module (Settings.tsx) arrives on the first request or when
-// the renderer is idle, whichever is first (`preloadSettings`, src/main.tsx).
+// is mounted on both (StartScreen.tsx, ProjectApp.tsx), and the real module (Settings.tsx) arrives on
+// the first request and never before.
 import { useEffect, useState, type ComponentProps } from 'react';
+import { importWithMessages } from '../../lib/i18n/desktopCatalogs';
 import type SettingsHost from './Settings';
 import type { SettingsTab } from './settingsTab';
 
@@ -16,10 +17,9 @@ let pending: { readonly tab: SettingsTab | undefined } | undefined = undefined;
 const mountedHosts = new Set<(module: SettingsModule) => void>();
 let mounted: SettingsModule | undefined = undefined;
 
-/** Fetches the Settings chunk ahead of the first open. */
-export function preloadSettings(): Promise<SettingsModule> {
+function loadSettings(): Promise<SettingsModule> {
   if (loading === undefined) {
-    loading = import('./Settings').then(
+    loading = importWithMessages(() => import('./Settings')).then(
       (module) => module,
       (error: unknown) => {
         // A failed fetch is not remembered: the next open asks again.
@@ -38,7 +38,7 @@ export function openAppSettings(tab?: SettingsTab): void {
     return;
   }
   pending = { tab };
-  void preloadSettings().then((module) => {
+  void loadSettings().then((module) => {
     for (const host of mountedHosts) {
       host(module);
     }

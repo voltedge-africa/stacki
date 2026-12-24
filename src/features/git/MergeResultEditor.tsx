@@ -13,7 +13,7 @@ import { editConflictDraft } from './conflictDraft';
 import type { ConflictDraft } from './conflictDraft';
 import type { Clash } from './gitConflictModel';
 import { conflictHighlights } from './conflictHighlights';
-import { languageFor } from '../../ui/codeHighlight';
+import { languageFor } from '../../ui/codeLines';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { Translator } from '../../lib/i18n/localeContext';
 

@@ -151,6 +151,7 @@ export const messages = {
   'ui.htmlToolbar.textStyle': 'Styl tekstu',
   'ui.htmlToolbar.underline': 'Podkreślenie',
   'ui.htmlToolbar.undo': 'Cofnij',
+  'ui.info.label': 'Więcej informacji',
   'ui.inlineHtml.reshaped':
     'Ten tekst zawierał akapity, listę lub inne bloki, które nie mogą znaleźć się w tym elemencie. Jest pokazany jako wiersze słów i zostanie tak zapisany po edycji.',
   'ui.loading': 'Wczytywanie',

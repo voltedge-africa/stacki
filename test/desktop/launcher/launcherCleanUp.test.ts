@@ -8,7 +8,6 @@ import { test } from 'vite-plus/test';
 import { lockFileIn } from '../../../desktop/bridge/instanceRecord.ts';
 import { readWindowState } from '../../../desktop/bridge/windowState.ts';
 import { DesktopRun } from '../../helpers/desktopRun.ts';
-import { waitFor } from '../../helpers/waitFor.mts';
 
 // The Windows paths have not been run (desktop/README.md).
 const posix = test.skipIf(process.platform === 'win32');
@@ -47,6 +46,15 @@ posix('a killed server takes its window and its own children with it, and the pe
   assert.match(desktop.shownMessage(), /Stacki stopped unexpectedly/);
 });
 
+test.runIf(process.platform === 'linux')('the person is told by the next program when the first one starts and cannot show anything', async () => {
+  const desktop = new DesktopRun({ ZENITY_FAILS: '1' });
+  await desktop.launch();
+  const { server, shell } = desktop.running();
+  process.kill(server.pid, 'SIGKILL');
+  await desktop.everythingEnded(server.pid, shell.pid);
+  assert.match(desktop.shownMessage(), /^--title Stacki --error Stacki stopped unexpectedly/);
+});
+
 posix('a killed window ends the server', async () => {
   const desktop = new DesktopRun();
   await desktop.launch();
@@ -75,8 +83,7 @@ posix('a server that cannot start is reported with its own words, and leaves not
   const desktop = new DesktopRun({ STUB_SERVER_FAILS: '1' });
   assert.equal(await desktop.launch(), 1);
   await desktop.everythingEnded();
-  const message = await waitFor({ what: 'the message', read: () => desktop.shownMessage(), until: (text) => text.length > 0 });
-  assert.match(message, /could not start: the server ended before it was ready[^]*the stub was told to fail/);
+  assert.match(desktop.shownMessage(), /could not start: the server ended before it was ready[^]*the stub was told to fail/);
 });
 
 posix('what a crash left behind is cleared by the next launch', async () => {

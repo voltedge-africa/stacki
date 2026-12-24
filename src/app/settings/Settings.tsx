@@ -5,23 +5,27 @@
 // "Saved" indicator (SettingsLayout.tsx), so there is nothing to lose on close.
 import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
-import { CmsConnections } from '../../features/cmsConnections/CmsConnections';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { assert } from '../../../shared/core/assert';
 import Popup, { useSurface } from '../../ui/Popup';
-import StudioSetup from '../../features/studioSetup/StudioSetup';
 import { readPreferences, savePreference } from '../../ipc/preferencesBridge';
 import './settings.css';
 import { BracesIcon, CloseIcon, MicrophoneIcon } from '../../ui/Icons';
 import { Switch } from '../../ui/Switch';
 import { useScrollEdges } from '../../ui/useScrollEdges';
-import { FolderSettings } from './FolderSettings';
-import { InstructionsSettings } from './InstructionsSettings';
-import { AuditsSettings } from './AuditsSettings';
-import { BreakpointsSettings, type BreakpointSyncUndo } from './BreakpointsSettings';
-import { StyleTagSettingsPage } from './StyleTagSettings';
+import type { BreakpointSyncUndo } from './BreakpointsSettings';
+import {
+  AuditsSettings,
+  BreakpointsSettings,
+  CmsConnections,
+  DictationSetting,
+  FolderSettings,
+  InstructionsSettings,
+  RolesSettings,
+  StudioSetup,
+  StyleTagSettingsPage,
+} from './settingsTabs';
 import { SETTINGS_TABS, loadSettingsTab, saveSettingsTab, settingsTabAfterKey, type SettingsTab } from './settingsTab';
-import { RolesSettings } from './RolesSettings';
 import { useCurrentRole } from '../../lib/useCurrentRole';
 import { canSettingsTab } from '../../lib/roleAccess';
 import { FeatureIcon } from '../featureIcons';
@@ -33,7 +37,6 @@ import { codeChipsModeOf, publishCodeChipsMode } from '../../features/style/code
 import { publishServerStatusShown } from '../../features/preview/server/serverStatusPreference';
 import type { MessageKey } from '../../lib/i18n/localeContext';
 import { LanguageSetting } from './LanguageSetting';
-import { DictationSetting } from './DictationSetting';
 import { useVoiceEnvironment } from '../../features/ai/voice/voiceEnvironment';
 import { RailOrderSetting } from './RailOrderSetting';
 import { FormattingSettings } from './FormattingSettings';

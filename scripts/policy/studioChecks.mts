@@ -10,20 +10,13 @@ import { POLICY_LIMITS } from './limits.mts';
 const STUDIO_SUITES_PER_BATCH = 20;
 const STUDIO_BATCHES_MAX = 50;
 
+/**
+ * Whether the files are what Studio is built from, so the finish check (checkChanged) runs Studio's
+ * static check. Only the finish runs it: not after each agent edit (decision D9,
+ * docs/engineering-plan.md) and not at a commit (the owner's ruling of 2026-12-24).
+ */
 export function studioAffected(files: readonly string[]): boolean {
   return files.some((file) => /^(studio|src|shared|electron)\//.test(file));
-}
-
-/**
- * Whether a check of these files runs Studio's whole check: only at a finish or a commit (`whole`),
- * and only when the files are what Studio is built from. After each agent edit (`skip`) it waits
- * for the finish, which checks every changed file (decision D9, docs/engineering-plan.md).
- */
-export function studioCheckWanted(files: readonly string[], scope: 'whole' | 'skip'): boolean {
-  if (scope === 'skip') {
-    return false;
-  }
-  return studioAffected(files);
 }
 
 export function checkStudio(root: string, format: 'write' | 'check'): ChildResult {

@@ -2,18 +2,21 @@
 // harness call these functions, so a human commit and an agent edit are held
 // to the same rules by the same code.
 //
-// Three scopes, from fastest to fullest:
+// Scopes, from fastest to fullest:
 // - checkFiles: files an edit just touched. Format, the policy scan, lint.
-// - checkChanged: everything that differs from HEAD, plus the type checker and
-//   the test source path scan over test/. No test runner starts here.
+// - checkStaged: the same three over the staged content of a commit (pre-commit).
+// - checkChanged: everything that differs from HEAD, plus Studio's static check,
+//   the type checker and the test source path scan over test/. No test runner
+//   starts here.
 // - The full gate, `bun run test`, is not here: it builds and runs every test.
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { assert } from './assert.mts';
 import { runChild, type ChildResult } from './child.mts';
-import { checkStudio, studioCheckWanted } from './studioChecks.mts';
+import { checkStudio, studioAffected } from './studioChecks.mts';
 import { POLICY_LIMITS } from './limits.mts';
+import { withStagedTree } from './stagedTree.mts';
 import { formatViolations, isExempt, normalizePath, repositoryFiles, scanPaths } from './scan.mts';
 import { sourcePathViolations } from './sourcePathScan.mts';
 
@@ -23,13 +26,6 @@ export type CheckOutcome = { readonly kind: 'pass' } | { readonly kind: 'fail'; 
 // where formatting is deterministic and a round trip is waste), or only check
 // them (a commit, where the author decides what is staged).
 export type FormatMode = 'write' | 'check';
-
-// Whether Studio's whole check (assemble, two compilers, lint and formatting over all of Studio,
-// about a minute) runs when the files touch what Studio is built from. `whole` at an agent's finish
-// and at a commit; `skip` after each agent edit, where it re-ran on every keystroke-sized change
-// (the owner's decision D9, docs/engineering-plan.md). The finish check still runs it on every
-// changed file, so nothing an edit breaks in Studio gets past the finish.
-export type StudioScope = 'whole' | 'skip';
 
 const LINTED_EXTENSIONS = new Set(['.cjs', '.js', '.jsx', '.mjs', '.mts', '.ts', '.tsx']);
 // Each build target has its own module and library settings. The broad root
@@ -48,7 +44,10 @@ export function repositoryRoot(): string {
   return path.resolve(import.meta.dirname, '..', '..');
 }
 
-export function checkFiles(root: string, candidates: readonly string[], options: { readonly format: FormatMode; readonly studio: StudioScope }): CheckOutcome {
+// Studio's own check is not here: it is the finish check's alone (checkChanged), since after
+// each agent edit it re-ran on every keystroke-sized change (decision D9,
+// docs/engineering-plan.md) and the owner took it out of pre-commit on 2026-12-24.
+export function checkFiles(root: string, candidates: readonly string[], options: { readonly format: FormatMode }): CheckOutcome {
   const files = relevantFiles(root, candidates);
   const sections: string[] = [];
   // Batches bound each child's command line and memory; every file is checked.
@@ -56,18 +55,25 @@ export function checkFiles(root: string, candidates: readonly string[], options:
   for (let start = 0; start < files.length; start += batchSize) {
     sections.push(...checkBatch(root, files.slice(start, start + batchSize), options.format));
   }
-  if (
-    studioCheckWanted(
-      candidates.map((file) => normalizePath(root, file)),
-      options.studio,
-    )
-  ) {
-    const studio = checkStudio(root, options.format);
-    if (studio.status !== 0) {
-      sections.push(section('Studio', studio.stdout + studio.stderr));
-    }
-  }
   return outcome(sections);
+}
+
+// The staged files of a commit, judged on what the commit holds: checkFiles runs inside the
+// staged tree (stagedTree.mts), so a partly staged file is checked as staged, and a file
+// deleted from the disk but still staged is checked too. Findings name repository paths.
+export function checkStaged(root: string): CheckOutcome {
+  const files = stagedFiles(root).filter((file) => !isExempt(file));
+  if (files.length === 0) {
+    return { kind: 'pass' };
+  }
+  return withStagedTree(root, (stagedRoot) => {
+    const checked = checkFiles(stagedRoot, files, { format: 'check' });
+    if (checked.kind === 'pass') {
+      return checked;
+    }
+    // A tool that prints absolute paths would name the temporary folder, which is gone by the time anyone reads the report.
+    return { kind: 'fail', report: checked.report.split(`${stagedRoot}${path.sep}`).join('') };
+  });
 }
 
 function checkBatch(root: string, files: readonly string[], format: FormatMode): string[] {
@@ -94,8 +100,16 @@ function checkBatch(root: string, files: readonly string[], format: FormatMode):
 
 export function checkChanged(root: string): CheckOutcome {
   const files = changedFiles(root);
-  const fileOutcome = checkFiles(root, files, { format: 'check', studio: 'whole' });
+  const fileOutcome = checkFiles(root, files, { format: 'check' });
   const sections = fileOutcome.kind === 'fail' ? [fileOutcome.report] : [];
+  // Studio's static check (assemble, two compilers, lint and formatting over all of Studio, about a
+  // minute; its test batches run only in the full gate) when the files touch what Studio is built from.
+  if (studioAffected(files)) {
+    const studio = checkStudio(root, 'check');
+    if (studio.status !== 0) {
+      sections.push(section('Studio', studio.stdout + studio.stderr));
+    }
+  }
   // Config edits and deleted modules can break compilation without leaving a
   // changed TypeScript file. Incremental checks make unconditional coverage cheap.
   const types = runTypeCheck(root);
@@ -120,7 +134,7 @@ export function changedFiles(root: string): readonly string[] {
   return [...names].filter((file) => fs.existsSync(path.join(root, file))).sort();
 }
 
-export function stagedFiles(root: string): readonly string[] {
+function stagedFiles(root: string): readonly string[] {
   const staged = git(root, ['diff', '--cached', '--name-only', '-z', '--diff-filter=ACMR']);
   return splitNul(staged);
 }

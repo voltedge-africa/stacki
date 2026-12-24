@@ -27,8 +27,6 @@ export const POLICY_LIMITS = {
   studioBatchTimeoutMsMax: 900_000,
   /** Bytes accepted on a hook's stdin. Hook payloads are a few kilobytes. */
   hookPayloadBytesMax: 4_000_000,
-  /** Times one agent session's stop is refused before it is let through. */
-  stopContinuationsMax: 3,
   /** Characters of check output fed back to an agent in one message. */
   feedbackCharsMax: 12_000,
   /** Characters in a commit subject line. */

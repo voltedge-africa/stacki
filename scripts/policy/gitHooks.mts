@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Git hook entry point. The stubs in .githooks/ call this with the hook name:
 //
-//   pre-commit   staged files: format check, policy scan, lint
+//   pre-commit   staged content: format check, policy scan, lint (Studio's
+//                check is the agent finish check's alone)
 //   commit-msg   the message: typed subject, length, a body (AGENTS.md §17)
 //   pre-push     the full CI gate: clean builds, static checks, every test;
 //                a release tag also runs the Linux preflight
@@ -13,7 +14,7 @@
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { assert } from './assert.mts';
-import { checkFiles, repositoryRoot, stagedFiles } from './checks.mts';
+import { checkStaged, repositoryRoot } from './checks.mts';
 import { commitMessageProblems, describeCommitMessageProblem } from './commitMessage.mts';
 import { readPushedRefs, runPushChecks } from './pushChecks.mts';
 
@@ -28,13 +29,12 @@ function parseHook(name: string | undefined): Hook {
 }
 
 function preCommit(root: string): number {
-  const files = stagedFiles(root);
-  const result = checkFiles(root, files, { format: 'check', studio: 'whole' });
+  const result = checkStaged(root);
   if (result.kind === 'pass') {
     return 0;
   }
   console.error(result.report);
-  console.error('\npre-commit: fix the findings above (`bun run format` fixes the formatting).');
+  console.error('\npre-commit: the staged content has the findings above; fix them and stage the fix (`bun run format` fixes the formatting).');
   return 1;
 }
 

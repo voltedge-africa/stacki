@@ -4,6 +4,7 @@
 // fed the positive space it must allow and the negative space it must refuse,
 // including the spellings an agent could reach for to get around a rule —
 // flag clusters, global options, quoting, chained commands, absolute paths.
+// Edits to the files that define the gates are allowed like any other.
 // The hook payload parser gets each known-bad shape. Last, the Claude Code and
 // Codex entry points run as child processes on recorded payloads, pinning the
 // exact protocol each harness reads (decision JSON, exit codes).
@@ -11,9 +12,9 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { test } from 'vite-plus/test';
-import { commandSegments, commandVerdict, pathVerdict, patchPaths, repositoryPath, tokenize, writeUnits } from '../../../scripts/agent/core.mts';
+import { commandSegments, commandVerdict, pathVerdict, patchPaths, repositoryPath, tokenize } from '../../../scripts/agent/core.mts';
 import { parseHookPayload } from '../../../scripts/agent/payload.mts';
-import { decideStop, parseStopState, reportDigest } from '../../../scripts/agent/stopState.mts';
+import { decideStop } from '../../../scripts/agent/stopState.mts';
 import { commitMessageProblems } from '../../../scripts/policy/commitMessage.mts';
 
 // The runner starts every suite at the repository root.
@@ -62,102 +63,23 @@ test('ordinary commands, including ones that mention the flags, are allowed', ()
   }
 });
 
-test('shell writes to gate files ask a human; shell writes elsewhere do not', () => {
-  const asked = [
+test('shell writes are allowed, to the files that define the gates too', () => {
+  // The owner ruled on 2026-12-24 that a human no longer approves edits to the gate files.
+  const allowed = [
     'echo x > vite.config.mts',
     "sed -i 's/error/off/' vite.config.mts",
     'rm scripts/policy/scan.mts',
     `python3 - <<'EOF'\nopen('AGENTS.md','w')\nEOF`,
-    `tee '${ROOT.replace(/'/g, "'\\''")}'/.claude/settings.json < new.json`,
-    'git checkout -- tsconfig.json',
-  ];
-  for (const command of asked) {
-    assert.equal(verdictOf(command), 'ask', command);
-  }
-  assert.equal(verdictOf('echo x > src/notes.txt'), 'allow');
-  assert.equal(verdictOf('node_modules/.bin/vp lint vite.config.mts 2>&1'), 'allow');
-});
-
-test('a command line that writes elsewhere and only reads a gate file is allowed', () => {
-  // Both were asked before the write check was scoped to one command.
-  const allowed = [
-    "sed -i '' 's/a/b/' electron/content/astroSchemaEdit.ts && " + 'npx tsc --noEmit -p tsconfig.json 2>&1 | head -30; ls tsconfig*.json',
-    `python3 - <<'EOF'\np='electron/project/styleFiles.ts'\n# A site's stylesheets.\n` +
-      `open(p,'w').write('x')\nEOF\nnpx tsc --noEmit -p electron/tsconfig.json`,
-    'cp a.ts b.ts; cat vite.config.mts',
-    'cd /tmp && rm notes.txt',
+    'ls tsconfig*.json | xargs rm',
+    'cd scripts/agent && sed -i s/a/b/ core.mts',
+    'echo x > src/notes.txt',
   ];
   for (const command of allowed) {
     assert.equal(verdictOf(command), 'allow', command);
   }
 });
 
-test('a write stays asked when a pipeline, subshell, cd, or heredoc carries the gate file', () => {
-  const asked = [
-    'ls tsconfig*.json | xargs rm',
-    'echo x > $(echo tsconfig.json)',
-    '(cd scripts && rm agent/core.mts)',
-    'cd scripts/agent && sed -i s/a/b/ core.mts',
-    `cd '${ROOT.replace(/'/g, "'\\''")}'/scripts && rm policy/scan.mts`,
-    `bun run test && python3 - <<'EOF'\nopen('vite.config.mts','w')\nEOF`,
-    `cat <<-EOF > AGENTS.md\n\tx\n\tEOF`,
-  ];
-  for (const command of asked) {
-    assert.equal(verdictOf(command), 'ask', command);
-  }
-});
-
-test('a checkout path with shell-special characters still asks for a gate file write', () => {
-  // Issue #78: `/Users/Lilian's Home/stacki` made the apostrophe an unclosed quote and the
-  // space split the path, so `tee <root>/.claude/settings.json` read as harmless.
-  const roots = [
-    "/Users/Lilian's Home/stacki",
-    '/Users/a b/stacki',
-    '/Users/say "hi"/stacki',
-    '/Users/back\\slash/stacki',
-    '/Users/cost$HOME/stacki',
-    '/Users/tick`s/stacki',
-    '/Users/plain/stacki',
-  ];
-  const quotings = (root: string): readonly string[] => [
-    root,
-    `'${root.replace(/'/g, "'\\''")}'`,
-    `"${root.replace(/["\\$`]/g, (character) => `\\${character}`)}"`,
-    root.replace(/[^\w/.:@%+=,-]/g, (character) => `\\${character}`),
-  ];
-  for (const root of roots) {
-    for (const spelling of quotings(root)) {
-      const asked = [
-        `tee ${spelling}/.claude/settings.json < new.json`,
-        `echo x > ${spelling}/vite.config.mts`,
-        `rm ${spelling}/scripts/policy/scan.mts`,
-        `cd ${spelling}/scripts && rm policy/scan.mts`,
-        `cd ${spelling} && sed -i s/a/b/ AGENTS.md`,
-      ];
-      for (const command of asked) {
-        assert.equal(commandVerdict(command, root).kind, 'ask', `${root} :: ${command}`);
-      }
-      const allowed = [`echo x > ${spelling}/src/notes.txt`, `cat ${spelling}/vite.config.mts`, `cd ${spelling} && rm notes.txt`];
-      for (const command of allowed) {
-        assert.equal(commandVerdict(command, root).kind, 'allow', `${root} :: ${command}`);
-      }
-    }
-  }
-  // A sibling directory that merely starts with the root's name is not the repository.
-  assert.equal(commandVerdict("echo x > /Users/Lilian's Home/stacki-other/vite.config.mts", "/Users/Lilian's Home/stacki").kind, 'allow');
-});
-
-test('writeUnits keeps heredoc bodies, pipelines, and subshells whole', () => {
-  assert.deepEqual(writeUnits('a && b || c; d\ne'), ['a', 'b', 'c', 'd', 'e']);
-  assert.deepEqual(writeUnits('a | b && (c; d) && `e; f`'), ['a | b', '(c; d)', '`e; f`']);
-  assert.deepEqual(writeUnits("a 'x; y' && b"), ["a 'x; y'", 'b']);
-  assert.deepEqual(writeUnits(`py <<'EOF'\nit's; a\nEOF\nb`), [`py <<'EOF'\nit's; a\nEOF`, 'b']);
-  assert.deepEqual(writeUnits('cat <<<"a; b" && c'), ['cat <<<"a; b"', 'c']);
-  // A heredoc that never ends runs to the end of the command line.
-  assert.deepEqual(writeUnits('py <<EOF\na; b'), ['py <<EOF\na; b']);
-});
-
-test('edits to the files that define the gates ask a human', () => {
+test('edits are allowed, to the files that define the gates too; .git is refused', () => {
   const gates = [
     'AGENTS.md',
     'CLAUDE.md',
@@ -177,7 +99,7 @@ test('edits to the files that define the gates ask a human', () => {
     'shared/core/limits.ts',
   ];
   for (const file of gates) {
-    assert.equal(pathVerdict(file).kind, 'ask', file);
+    assert.equal(pathVerdict(file).kind, 'allow', file);
   }
   const allowed = [
     'src/Sample.tsx',
@@ -279,43 +201,9 @@ test('commit messages: typed subject, length, separator, body', () => {
   assert.deepEqual(kinds(`fix: ${'x'.repeat(67)}\n\nBody.`), []);
 });
 
-test('stop refusals are bounded per set of findings', () => {
-  const findings = reportDigest('src/a.ts: 1 warning');
-  const changed = reportDigest('src/a.ts: 2 warnings');
-  let state = parseStopState(undefined);
-  const kinds: string[] = [];
-  for (let attempt = 0; attempt < 5; attempt += 1) {
-    const decision = decideStop(state, findings, 3);
-    kinds.push(decision.kind);
-    state = decision.next;
-  }
-  // Three refusals, one release, then the same findings pass without a new round.
-  assert.deepEqual(kinds, ['refuse', 'refuse', 'refuse', 'release', 'already-released']);
-  // Different findings after a release start a fresh round at attempt 1.
-  const fresh = decideStop(state, changed, 3);
-  assert.equal(fresh.kind, 'refuse');
-  if (fresh.kind === 'refuse') {
-    assert.equal(fresh.attempt, 1);
-  }
-  assert.throws(() => decideStop(state, 'not-a-digest', 3), /Assertion failed: decideStop/);
-});
-
-test('stored stop state parses; every malformed shape reads as empty', () => {
-  const digest = reportDigest('x');
-  assert.deepEqual(parseStopState({ refusals: 2, releasedDigest: digest }), {
-    refusals: 2,
-    releasedDigest: digest,
-  });
-  const empty = { refusals: 0, releasedDigest: undefined };
-  // A stored file can hold JSON null; it arrives the way the reader sees it.
-  const storedNull: unknown = JSON.parse('null');
-  for (const bad of [storedNull, 'x', { refusals: -1 }, { refusals: 1.5 }, { refusals: 10_000 }]) {
-    assert.deepEqual(parseStopState(bad), empty, JSON.stringify(bad));
-  }
-  assert.deepEqual(parseStopState({ refusals: 1, releasedDigest: 'short' }), {
-    refusals: 1,
-    releasedDigest: undefined,
-  });
+test('a stop with findings is continued once, then let through', () => {
+  assert.deepEqual(decideStop('not-informed'), { kind: 'inform' });
+  assert.deepEqual(decideStop('informed'), { kind: 'release' });
 });
 
 // The protocol each harness reads, pinned end to end on a child process.
@@ -333,14 +221,13 @@ function runEntry(
     cwd: ROOT,
     input: JSON.stringify(payload),
     encoding: 'utf8',
-    env: { ...process.env, STACKI_ALLOW_POLICY_EDITS: '' },
   });
   // spawnSync reports "no exit code" (a signal) as null; absence is undefined here.
   const status = result.status ?? undefined;
   return { status, stdout: result.stdout, stderr: result.stderr };
 }
 
-test('Claude Code: refusals and asks are PreToolUse decisions; allows are silent', () => {
+test('Claude Code: refusals are PreToolUse decisions; allows are silent', () => {
   const bash = (command: string): object => ({
     hook_event_name: 'PreToolUse',
     session_id: 's',
@@ -351,27 +238,28 @@ test('Claude Code: refusals and asks are PreToolUse decisions; allows are silent
   assert.equal(denied.status, 0);
   const decision: unknown = JSON.parse(denied.stdout);
   assert.deepEqual(Reflect.get(Reflect.get(Object(decision), 'hookSpecificOutput'), 'permissionDecision'), 'deny');
-  const asked = runEntry('claude.mts', 'pre-tool', {
+  const gateEdit = runEntry('claude.mts', 'pre-tool', {
     hook_event_name: 'PreToolUse',
     session_id: 's',
     tool_name: 'Edit',
     tool_input: { file_path: path.join(ROOT, 'vite.config.mts') },
   });
-  assert.match(asked.stdout, /"permissionDecision":"ask"/);
+  assert.equal(gateEdit.status, 0);
+  assert.equal(gateEdit.stdout, '');
   const allowed = runEntry('claude.mts', 'pre-tool', bash('bun run test'));
   assert.equal(allowed.status, 0);
   assert.equal(allowed.stdout, '');
 });
 
-test('Codex: an ask becomes a refusal that tells the agent to ask its human', () => {
-  const result = runEntry('codex.mts', 'pre-tool', {
+test('Codex: a patch to a gate file is allowed; a patch inside .git is refused', () => {
+  const patch = (file: string): object => ({
     hook_event_name: 'PreToolUse',
     session_id: 's',
     tool_name: 'apply_patch',
-    tool_input: { command: '*** Begin Patch\n*** Update File: AGENTS.md\n*** End Patch' },
+    tool_input: { command: `*** Begin Patch\n*** Update File: ${file}\n*** End Patch` },
   });
-  assert.match(result.stdout, /"permissionDecision":"deny"/);
-  assert.match(result.stdout, /Ask your human/);
+  assert.equal(runEntry('codex.mts', 'pre-tool', patch('AGENTS.md')).stdout, '');
+  assert.match(runEntry('codex.mts', 'pre-tool', patch('.git/config')).stdout, /"permissionDecision":"deny"/);
 });
 
 test('an unreadable payload fails loudly with the feedback exit code', () => {

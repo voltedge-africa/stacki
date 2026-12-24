@@ -3,4 +3,4 @@
 
 import { runHook } from './hook.mts';
 
-process.exitCode = runHook('codex', process.argv.slice(2));
+process.exitCode = runHook(process.argv.slice(2));

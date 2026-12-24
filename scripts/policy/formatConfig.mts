@@ -1,8 +1,7 @@
 // How Oxfmt formats the repository: the `fmt` block of vite.config.mts, which `vp fmt` reads.
 // The options are the ones Prettier ran with before the move to Vite+ (width 160, single quotes),
 // stated in full rather than left to a default that could change between versions (AGENTS.md §6).
-// It sits in scripts/policy/ because it defines a gate: an agent edits it only with a human's
-// approval (scripts/agent/core.mts).
+// It sits in scripts/policy/ with the other files that define the gates.
 
 import type { UserConfig } from 'vite-plus';
 

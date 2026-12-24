@@ -4,7 +4,7 @@
 // a session working in a git worktree can be the main checkout; judging from the
 // script's own place then checked the main checkout's changes at the session's
 // finish and read the session's edits as paths outside the repository, so a gate
-// file edited in the worktree was neither asked about nor checked.
+// file edited in the worktree was never checked.
 //
 // The payload's folder is outside data (AGENTS.md §2): it is used only when it is
 // an absolute path to a folder inside a checkout of this repository, meaning a

@@ -2,10 +2,13 @@
 // Claude Code and Codex hooks enforce (scripts/agent/hook.mts), from the same
 // functions. Pi loads project extensions after the project is trusted.
 //
-// tool_call            refuses gate-skipping commands; asks before gate-file edits
+// tool_call            refuses gate-skipping commands and edits inside .git
 // tool_result          formats and checks each file a write or edit touched
-// agent_before_settle  checks every changed file; a failure continues the run
-//                      with the findings, at most stopContinuationsMax times
+// agent_before_settle  checks every changed file; findings continue the run once
+//                      with the report, and the next settle goes through
+//
+// Each event judges the checkout the session works in, from the context's cwd
+// (scripts/agent/sessionRoot.mts), as the Claude Code and Codex hooks do.
 //
 // Pi's event payloads come from outside this repository, so they are read as
 // unknown and parsed field by field (AGENTS.md §2). The Pi package is not a
@@ -14,14 +17,13 @@
 import path from 'node:path';
 import { commandVerdict, pathVerdict, repositoryPath, type Verdict } from '../../../scripts/agent/core.mts';
 import { field } from '../../../scripts/agent/payload.mts';
+import { sessionRoot } from '../../../scripts/agent/sessionRoot.mts';
 import { checkChanged, checkFiles, repositoryRoot } from '../../../scripts/policy/checks.mts';
 import { POLICY_LIMITS } from '../../../scripts/policy/limits.mts';
 
 interface PiContext {
   readonly cwd: string;
-  readonly hasUI: boolean;
   readonly ui: {
-    confirm(title: string, message: string): Promise<boolean>;
     notify(message: string, type?: 'info' | 'warning' | 'error'): void;
   };
 }
@@ -32,32 +34,26 @@ interface PiApi {
 
 const COMMAND_TOOLS = new Set(['bash', 'powershell']);
 const EDIT_TOOLS = new Set(['edit', 'write']);
-// A human who starts Pi with this set has approved edits to the gate files.
-const POLICY_EDIT_APPROVAL = 'STACKI_ALLOW_POLICY_EDITS';
+// The same wording as the Claude Code and Codex stop hook (scripts/agent/hook.mts).
+const SETTLE_HEADING =
+  'The repository checks found the findings below. Fix the ones in files you changed. ' +
+  'Findings in files you did not touch are not yours to fix: mention them in your reply and finish. ' +
+  'This report comes once; your next stop goes through.';
 
 export default function stackiPolicy(pi: PiApi): void {
-  const root = repositoryRoot();
-  let refusals = 0;
+  // One extension instance serves one Pi session, so the session's memory of having been told is a local.
+  let informed = false;
 
-  pi.on('tool_call', async (event, context) => {
-    const verdict = toolVerdict(root, event, context.cwd);
+  pi.on('tool_call', (event, context) => {
+    const verdict = toolVerdict(checkoutOf(context), event, context.cwd);
     if (verdict.kind === 'allow') {
       return undefined;
-    }
-    if (verdict.kind === 'ask') {
-      if (process.env[POLICY_EDIT_APPROVAL] === '1') {
-        return undefined;
-      }
-      if (context.hasUI) {
-        const approved = await context.ui.confirm('Edit a repository gate file?', verdict.reason);
-        return approved ? undefined : { block: true, reason: verdict.reason };
-      }
-      return { block: true, reason: `${verdict.reason} Ask your human to approve it.` };
     }
     return { block: true, reason: verdict.reason };
   });
 
   pi.on('tool_result', (event, context) => {
+    const root = checkoutOf(context);
     const file = editedFile(root, event, context.cwd);
     if (file === undefined) {
       return undefined;
@@ -73,29 +69,38 @@ export default function stackiPolicy(pi: PiApi): void {
   });
 
   pi.on('agent_before_settle', (event, context) => {
-    const outcome = checkChanged(root);
+    const outcome = checkChanged(checkoutOf(context));
     if (outcome.kind === 'pass') {
-      refusals = 0;
+      informed = false;
       return undefined;
     }
-    refusals += 1;
-    if (refusals > POLICY_LIMITS.stopContinuationsMax) {
-      refusals = 0;
-      context.ui.notify('stacki: stopped with failing checks; run `bun run check:changed`.', 'warning');
+    if (informed) {
+      // Told once already: let the run settle, and tell a later turn again.
+      informed = false;
+      context.ui.notify('stacki: finished with findings the agent was shown; `bun run check:changed` lists them.', 'warning');
       return undefined;
     }
+    informed = true;
     const existing: unknown = Reflect.get(asObject(event), 'entries');
     const entries: readonly unknown[] = Array.isArray(existing) ? existing : [];
-    const heading =
-      `The changes do not pass the repository checks yet (attempt ${refusals} of ` + `${POLICY_LIMITS.stopContinuationsMax}). Fix these, then finish:`;
     const message = {
       type: 'custom_message',
       customType: 'stacki-policy',
-      content: truncate(`${heading}\n\n${outcome.report}`),
+      content: truncate(`${SETTLE_HEADING}\n\n${outcome.report}`),
       display: true,
     };
     return { entries: [...entries, message], continue: true };
   });
+}
+
+// The checkout the session works in. A cwd that is not one of this repository's checkouts falls back
+// to the extension's own, the checkout Pi loaded it from, and says so.
+function checkoutOf(context: PiContext): string {
+  const resolved = sessionRoot(context.cwd, repositoryRoot());
+  if (resolved.kind === 'fallback') {
+    context.ui.notify(`stacki: checking ${resolved.root}, the extension's own checkout, because ${resolved.reason}.`, 'warning');
+  }
+  return resolved.root;
 }
 
 function toolVerdict(root: string, event: unknown, cwd: string): Verdict {

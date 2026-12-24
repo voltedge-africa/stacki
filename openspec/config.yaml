@@ -1,0 +1,43 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  Standing rules from the owner (2026-12-24). They bind every artifact and every task.
+  - Goal: the desktop app is a client only. Everything it does works from a browser; only what
+    truly needs to be native stays native. Stacki apps (extensions) stay fully supported.
+  - Hard limits, no exceptions, measured without the Astro dev server as proportional memory (PSS)
+    summed over every process the app starts: idle under 300 MB; full load under 1 GB; launch
+    (process start to window shown) under 5 s; interactive under 10 s; opening a project under 10 s.
+  - Libraries stay: Effect, TanStack, Base UI, Astro, React. Electron goes. The shell is
+    Neutralinojs on the system webview (decision and measurements: docs/plans/thin-client.md).
+  - The owner is not asked questions. Take the lightest option that meets the specs and record
+    the reason in design.md. A number nobody measured is marked "not measured", never presented
+    as fact.
+  - AGENTS.md binds all code: TypeScript only (.mts scripts, no .mjs), no `any`, parse at
+    boundaries, expected failures are values, comments say why, and rule 11: never cap user content.
+  - One worktree per agent on its own branch; only the orchestrator merges to main. Never push
+    except to the fork `origin`, and only when the owner asks. Never skip git hooks.
+  - The full gate is `env -u ELECTRON_RUN_AS_NODE bun run test`; it must be green on main after
+    every merge. Studio (studio/) vendors files from src/, shared/ and electron/ through
+    studio/scripts/shared-source.json: a moved or renamed vendored file updates that inventory.
+
+  Shared architecture. A change must fit it; to depart from it, say so in design.md.
+  - The page talks only to the server: `window.avb` (the PreloadBridge contract) is built in the
+    page from a runtime table and carried over one WebSocket with a codec that keeps `undefined`
+    and bytes. The shell is reached by the server, never by the page.
+  - The server is the old main process behind a PlatformHost, bound to loopback, with Host and
+    Origin checks and a per-launch token. The previewed site is proxied on a separate port.
+  - One open project per server; every connected client sees the same project and events.
+
+rules:
+  tasks:
+    - Every task ends with how it is verified (a suite, a measurement or a command).
+    - A task that changes behaviour a person can notice says so.
+  design:
+    - Record each decision with the measured figure or the reason that decided it.
+
+operations:
+  apply:
+    guidance:
+      - Tick a task only when its verification passed on the branch being merged.
+      - The orchestrator ticks tasks in tasks.md at merge time; agents report by task number.

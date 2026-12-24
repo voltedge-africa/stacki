@@ -5,12 +5,14 @@ import assert from 'node:assert/strict';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, type Page } from 'playwright';
+import { record } from '../src/shared/validation';
+import { browserPath } from './browserPath';
 import { parseReport } from '../src/features/storage/cleanupTypes';
 
 const workspace = process.env['STUDIO_WORKSPACE'];
 assert.ok(workspace, 'STUDIO_WORKSPACE must name the running disposable test draft');
 const browser = await chromium.launch({
-  executablePath: process.env['CHROME_PATH'] ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  executablePath: browserPath(),
   headless: true,
 });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
@@ -20,8 +22,10 @@ const markdown = `src/pages/${suffix}.md`;
 const asset = `src/assets/${suffix}.svg`;
 const errors: string[] = [];
 page.on('pageerror', (error) => errors.push(error.message));
+const url = process.env['STUDIO_URL'] ?? 'http://localhost:4350/studio';
 try {
-  await page.goto(process.env['STUDIO_URL'] ?? 'http://localhost:4350/studio', {
+  await checkServedWorkspace(page, workspace, suffix);
+  await page.goto(url, {
     waitUntil: 'domcontentloaded',
   });
   await page.locator('.save-state').filter({ hasText: 'Saved' }).waitFor();
@@ -51,6 +55,21 @@ try {
   await rm(path.join(workspace, markdown), { force: true });
   await rm(path.join(workspace, asset), { force: true });
   await browser.close();
+}
+
+// Another Studio may hold the port (a person's own draft, say): it never sees the files written here, so the test
+// would fail as if the page list did not refresh, and its later steps would write to that draft. Only reads the server.
+async function checkServedWorkspace(page: Page, directory: string, suffix: string): Promise<void> {
+  const file = `src/${suffix}-probe.json`;
+  const source = JSON.stringify({ probe: suffix });
+  await writeFile(path.join(directory, file), source);
+  try {
+    const response = await page.request.get(`${new URL(url).origin}/studio/api/file?file=${encodeURIComponent(file)}`);
+    const served = response.ok() && record(await response.json())['source'] === source;
+    assert.ok(served, `The server at ${url} does not serve STUDIO_WORKSPACE (${directory}). Set STUDIO_URL to the Studio running on that workspace.`);
+  } finally {
+    await rm(path.join(directory, file), { force: true });
+  }
 }
 
 async function checkStorageUpdates(page: Page, suffix: string): Promise<void> {

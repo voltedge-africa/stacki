@@ -5,9 +5,10 @@ import { chromium, type Page } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { record, string } from '../src/shared/validation';
+import { browserPath } from './browserPath';
 
 const browser = await chromium.launch({
-  executablePath: process.env['CHROME_PATH'] ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  executablePath: browserPath(),
   headless: true,
 });
 const auth = process.env['STUDIO_STORAGE_STATE'];

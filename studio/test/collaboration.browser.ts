@@ -1,8 +1,9 @@
+import { browserPath } from './browserPath';
 import { switchPage } from './pageNavigation';
 import { chromium, type Page } from 'playwright';
 import assert from 'node:assert/strict';
 const browser = await chromium.launch({
-  executablePath: process.env['CHROME_PATH'] ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  executablePath: browserPath(),
   headless: true,
 });
 const url = process.env['STUDIO_URL'] ?? 'http://localhost:4351/studio';

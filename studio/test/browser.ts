@@ -3,13 +3,13 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
+import { browserPath } from './browserPath';
 import { openSettingsGroup } from './settingsGroup';
 import { checkInteractivePreview, checkPreviewNavigation, checkPreviewOverflow } from './interactivePreview.browser';
 import { TOUCH_TREE } from '../src/features/navigator/useTouchTree';
 
 const browser = await chromium.launch({
-  executablePath:
-    process.env['CHROME_PATH'] ?? (process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : chromium.executablePath()),
+  executablePath: browserPath(),
   headless: true,
 });
 const auth = process.env['STUDIO_STORAGE_STATE'];

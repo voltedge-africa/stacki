@@ -4,7 +4,9 @@
 // and the copy opens the same way once it is made.
 import { useState } from 'react';
 import type { ShellView } from '../App';
-import AstroCopyDialog, { announceAstroCopy, type AstroCopySource } from '../../features/welcome/AstroCopyDialog';
+import type { AstroCopySource } from '../../features/welcome/AstroCopyDialog';
+import { announceAstroCopy } from '../../features/welcome/astroCopyNotice';
+import { AstroCopyDialog } from '../../features/welcome/welcomeDialogs';
 import { FolderDropHost, useFolderChoiceRoute } from '../../features/welcome/FolderDropHost';
 import { windowHeld } from '../../ui/busyLock';
 import { useTranslate } from '../../lib/i18n/useTranslate';

@@ -5,6 +5,11 @@ start screen. Never a splash, spinner, skeleton shell, placeholder, animated int
 The window stays hidden until that frame exists, so nothing is ever drawn in front of it.
 (Skeleton loaders for genuinely slow work inside the app are a separate matter: docs/ui-loading.md. None is used at boot.)
 
+**The start screen loads only itself.** Its chunk holds no editing code: the project's (`src/app/ProjectApp.tsx`: the editing
+state, the shell, the canvas) loads when a project is chosen, Settings when it is opened, and each dialog of the ways to start when
+it is shown (`src/features/welcome/welcomeDialogs.ts`). Nothing is fetched ahead of time there: whoever only looks at the start
+screen never pays for the editor. `scripts/reports/clientWeight.mts` holds it to a budget.
+
 ## The path, in order
 
 | Step | Where | Held by |
@@ -18,6 +23,7 @@ The window stays hidden until that frame exists, so nothing is ever drawn in fro
 | The built `index.html` carries the window's Content Security Policy: scripts only from the app's files, each inline script by its SHA-256 (computed at build, so editing one needs nothing else); styles, images and frames open. Not in `bun run dev` | `scripts/build/rendererCsp.mts`, `vite.config.mts` | no suite |
 | A window opening a project awaits the shell chunk, then renders: first commit is the real shell with the snapshot's page list, the last open page's panel and the branch chip | `src/main.tsx`, `src/lib/bootSeed.ts`, `src/app/shell/lazyShell.ts` | no suite |
 | After two animation frames the renderer sends `boot:first-frame`; main shows the window | `src/app/startupMarks.ts`, `electron/app/windowReveal.ts` | review (not shown before the frame; 5 s safety fallback only for a page that never reports) |
+| A project chosen on the start screen: main is asked for the watch, the dev server and the scan, and the project's code is fetched, in the same moment; the start screen stays until the code is here | `src/app/App.tsx`, `src/app/state/projectOpening.ts`, `src/app/shell/lazyShell.ts` | no suite |
 | Fresh scan replaces the snapshot's list in place; open page, selection and scroll are not reset | `loadProject` in `src/app/state/appNavigation.ts` | |
 | Snapshot kept current: page list, open page, left panel, branch | `src/app/boot/useBootSnapshotWriter.ts` | no suite |
 | Update check 5 s after the window is shown; usage notice after it is shown | `afterWindowShown` in `main.ts` | |
@@ -61,8 +67,6 @@ folder, the bundled renderer loaded from disk), which was deleted on 2026-12-24 
 
 ## Not done yet
 
-- The first bundle is still one 2.4 MB chunk (English catalog, CodeMirror, icon set, highlighter). Splitting them is the
-  next saving for the start screen.
 - The open page's tree (Navigator rows) is not in the snapshot: it needs the page source, which the snapshot must not
   hold; the Navigator fills when the page is read.
 - Studio's boot screen is a separate surface (`studio/src/app/BootScreen.tsx`) and was not changed here.

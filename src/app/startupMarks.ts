@@ -1,6 +1,5 @@
-// The renderer's start, as `performance.mark`s any profiler or test can read, and the work that waits
-// for it: what a cold start does not need (the editor shell's chunk, the Settings dialog's chunk) is
-// fetched once the first frame is on screen and the renderer has nothing else to do (docs/startup.md).
+// The renderer's start, as `performance.mark`s any profiler or test can read. Nothing is fetched here: what a cold start
+// does not show (the project's code, the Settings dialog) loads when it is asked for (docs/startup.md).
 //
 // Marks (durations since navigation start, in the Performance panel's User Timing track):
 //   stacki:html-parsed    the document is parsed (an inline script in index.html).
@@ -9,9 +8,7 @@
 //   stacki:project-ready  an opened project's pages are scanned and the first page selected.
 import { assert } from '../../shared/core/assert';
 import { reportFirstFrame } from '../lib/bootSeed';
-import { queueIdleWork, whenIdle } from '../lib/idleWork';
-import { loadShell } from './shell/lazyShell';
-import { preloadSettings } from './settings/LazySettings';
+import { whenIdle } from '../lib/idleWork';
 
 export type RendererMark = 'stacki:shell-painted' | 'stacki:interactive' | 'stacki:project-ready';
 
@@ -22,7 +19,7 @@ export function markRenderer(name: RendererMark): void {
   }
 }
 
-/** After the first frame paints: marks it, then, when idle, marks interactive and fetches the deferred chunks. */
+/** After the first frame paints: marks it, then, when idle, marks interactive. */
 export function runAfterFirstPaint(): void {
   assert(typeof requestAnimationFrame === 'function', 'startupMarks: a renderer has animation frames');
   requestAnimationFrame(() => {
@@ -33,9 +30,6 @@ export function runAfterFirstPaint(): void {
       whenIdle(() => {
         markRenderer('stacki:interactive');
         console.debug(describeRendererStart());
-        // Failures are the chunk's own to report when it is first needed; a prefetch never throws into the page.
-        queueIdleWork(() => loadShell().then(() => undefined));
-        queueIdleWork(() => preloadSettings().then(() => undefined));
       });
     });
   });

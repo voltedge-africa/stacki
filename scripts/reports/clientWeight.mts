@@ -1,9 +1,12 @@
 // What the interface makes the browser evaluate, from the bundler's own record of the build:
 //
-//   node scripts/reports/clientWeight.mts [--top <count>] [--also <source file>]…
+//   node scripts/reports/clientWeight.mts [--top <count>] [--also <source file>]… [--why <source file>]…
 //
 //   (a) on the start screen, before anybody opens anything;
 //   (b) after opening a project, before any panel is used.
+//
+// `--also` counts a chunk nobody asked for as if somebody had; `--why` prints the shortest chain of static imports from
+// a screen's roots to a module, which names the edge to cut.
 //
 // Why evaluated bytes: a web process pays for JavaScript three times (the source text it keeps, the bytecode, and the
 // objects its top level builds), all of it whether or not a line is ever used. The system webview's budget
@@ -19,7 +22,7 @@
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
-import { build } from 'vite-plus';
+import { build, type Plugin } from 'vite-plus';
 import { assert } from '../policy/assert.mts';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
@@ -28,10 +31,10 @@ const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const ENTRY = 'index.html';
 
 /** Chunks the start screen fetches by itself, with nobody asking. */
-const START_SCREEN_IMPORTS: readonly string[] = ['src/app/shell/ProjectWindow.tsx', 'src/app/settings/Settings.tsx'];
+const START_SCREEN_IMPORTS: readonly string[] = [];
 
 /** Chunks a window with a project open fetches before any panel is used. */
-const PROJECT_OPEN_IMPORTS: readonly string[] = ['src/app/shell/ProjectWindow.tsx'];
+const PROJECT_OPEN_IMPORTS: readonly string[] = ['src/app/ProjectApp.tsx'];
 
 /**
  * The most the start screen may evaluate. Today's own weight, rounded up: this commit only measures, and the ones after
@@ -91,10 +94,22 @@ function sourceId(id: string): string {
 
 const ASCII_ONLY = /^[\u0000-\u007F]*$/;
 
-async function buildChunks(): Promise<readonly BuiltChunk[]> {
-  const built = await build({ root: ROOT, logLevel: 'silent', build: { write: false } });
+/** Each module's static imports, as the bundler resolved them (a type-only import is not one). */
+type StaticImports = ReadonlyMap<string, readonly string[]>;
+
+async function buildRenderer(): Promise<{ readonly chunks: readonly BuiltChunk[]; readonly staticImports: StaticImports }> {
+  const staticImports = new Map<string, readonly string[]>();
+  const recorder: Plugin = {
+    name: 'stacki-static-imports',
+    generateBundle() {
+      for (const id of this.getModuleIds()) {
+        staticImports.set(sourceId(id), (this.getModuleInfo(id)?.importedIds ?? []).map(sourceId));
+      }
+    },
+  };
+  const built = await build({ root: ROOT, logLevel: 'silent', build: { write: false }, plugins: [recorder] });
   assert('output' in built, 'clientWeight: one build gives one output');
-  return built.output.flatMap((file) =>
+  const chunks = built.output.flatMap((file) =>
     file.type === 'chunk'
       ? [
           {
@@ -107,6 +122,29 @@ async function buildChunks(): Promise<readonly BuiltChunk[]> {
         ]
       : [],
   );
+  return { chunks, staticImports };
+}
+
+/** The shortest chain of static imports from one of `roots` to `target`, or undefined when there is none. Breadth first; a module is visited once. */
+function importChain(staticImports: StaticImports, roots: readonly string[], target: string): readonly string[] | undefined {
+  const importedBy = new Map<string, string | undefined>(roots.map((root) => [root, undefined]));
+  const waiting = [...roots];
+  for (const module of waiting) {
+    if (module === target) {
+      const chain = [module];
+      for (let parent = importedBy.get(module); parent !== undefined; parent = importedBy.get(parent)) {
+        chain.unshift(parent);
+      }
+      return chain;
+    }
+    for (const imported of staticImports.get(module) ?? []) {
+      if (!importedBy.has(imported)) {
+        importedBy.set(imported, module);
+        waiting.push(imported);
+      }
+    }
+  }
+  return undefined;
 }
 
 /** Each module's estimated share of its chunk's minified bytes, heaviest first. */
@@ -153,13 +191,28 @@ function report(title: string, chunks: readonly BuiltChunk[], top: number): numb
 }
 
 async function main(): Promise<void> {
-  const { values } = parseArgs({ options: { top: { type: 'string', default: '15' }, also: { type: 'string', multiple: true, default: [] } } });
+  const { values } = parseArgs({
+    options: {
+      top: { type: 'string', default: '15' },
+      also: { type: 'string', multiple: true, default: [] },
+      why: { type: 'string', multiple: true, default: [] },
+    },
+  });
   const top = Number.parseInt(values.top, 10);
   assert(Number.isSafeInteger(top), 'clientWeight: --top is a whole number');
   assert(top > 0, 'clientWeight: --top is at least one');
-  const chunks = await buildChunks();
+  const { chunks, staticImports } = await buildRenderer();
   const startBytes = report('(a) start screen', evaluatedChunks(chunks, [ENTRY, ...START_SCREEN_IMPORTS, ...values.also]), top);
   report('(b) project open', evaluatedChunks(chunks, [ENTRY, ...START_SCREEN_IMPORTS, ...PROJECT_OPEN_IMPORTS, ...values.also]), top);
+  for (const target of values.why) {
+    for (const [screen, roots] of [
+      ['start screen', [ENTRY, ...START_SCREEN_IMPORTS]],
+      ['project open', PROJECT_OPEN_IMPORTS],
+    ] as const) {
+      const chain = importChain(staticImports, roots, target);
+      process.stdout.write(`why ${target} (${screen}): ${chain === undefined ? 'not imported' : chain.join('\n    -> ')}\n`);
+    }
+  }
   if (startBytes > START_SCREEN_BYTES_MAX) {
     process.stderr.write(
       `The start screen evaluates ${kilobytes(startBytes)}, over its budget of ${kilobytes(START_SCREEN_BYTES_MAX)}. The lists above name what is in it: ` +

@@ -33,7 +33,12 @@ interface WizardProps {
   readonly onDone: (directory: string) => void;
 }
 
-export function StarterWizard({ parentPath, onClose, onDone }: WizardProps & { readonly parentPath: string }) {
+/** What both wizards take: the folder the new site goes in, and what follows. */
+export interface StartWizardProps extends WizardProps {
+  readonly parentPath: string;
+}
+
+export function StarterWizard({ parentPath, onClose, onDone }: StartWizardProps) {
   const translate = useTranslate();
   const translateRich = useTranslateRich();
   const [name, setName] = useState(SITE_NAME_DEFAULT);
@@ -87,7 +92,7 @@ export function StarterWizard({ parentPath, onClose, onDone }: WizardProps & { r
   );
 }
 
-export function NewProjectWizard({ parentPath, onClose, onDone }: WizardProps & { readonly parentPath: string }) {
+export function NewProjectWizard({ parentPath, onClose, onDone }: StartWizardProps) {
   const translate = useTranslate();
   const [name, setName] = useState(SITE_NAME_DEFAULT);
   const [template, setTemplate] = useState<ProjectTemplate>('basics');

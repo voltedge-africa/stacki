@@ -1,7 +1,7 @@
 // The panels the app loads lazily, each the first time it is shown, so the
 // first paint carries none of them (App.tsx).
 
-import { lazyPanel } from './lazyPanel';
+import { lazyPanel } from '../ui/lazyPanel';
 import type { SanitySiteBrowserProps, SanitySiteRowProps } from '../features/cms/sanitySite/SanitySiteSource';
 
 // Each optional editor owns its loading boundary so opening it keeps the

@@ -356,7 +356,7 @@ batching/queueing write path (already the right shape).
 | `src/editor/` | The page-editing core: model and view, edits, persistence, tree, canvas queries |
 | `src/ui/` | Widgets more than one feature draws |
 | `src/features/<feature>/` | One folder per feature: its panel, components, models, bridge and CSS |
-| `src/app/` | The application shell: `App.tsx`, global styles, the rail, shell types |
+| `src/app/` | The application shell: `App.tsx` (the start screen, or the project it opened), `ProjectApp.tsx` (a project's editing state and window), global styles, the rail, shell types |
 | `shared/core/` | The primitives: assert, Result, brands, record and boundary parsers, limits, spans |
 | `shared/page/` | The page model: page nodes, frontmatter, projection, snapshots, capability |
 | `shared/engine/` | The edit engine: intents, the planner, splices, rebase, diffs, patches |

@@ -1,58 +1,42 @@
-// The start screen, before a project is open, with the title bar button it shares with the
-// editor shell. Kept out of AppShell.tsx on purpose: this is what a cold start paints, and the
-// shell (every panel, the code editor, the style engine) loads behind it (docs/startup.md).
-import type { AppView } from '../App';
+// The start screen, before a project is open. Kept out of AppShell.tsx on purpose: this is what a cold start paints and
+// all it evaluates; the editor loads when a project is chosen (App.tsx, docs/startup.md).
+import { useEffect, useState } from 'react';
 import { ToastStack } from '../../features/notifications/ToastStack';
 import WelcomeScreen from '../../features/welcome/WelcomeScreen';
 import { receiveOpenedFolder } from '../../features/welcome/FolderDropHost';
 import { DeepLinkHost } from '../../features/deepLink/DeepLinkHost';
 import { ConfirmHost } from '../../ui/ConfirmDialog';
 import { UpdatePopupHost } from '../../features/update/UpdatePopup';
-import { GearIcon } from '../../ui/Icons';
-import { currentDesktopPlatform, shortcutLabel } from '../../lib/shortcutLabel';
-import { useTranslate } from '../../lib/i18n/useTranslate';
-import { openAppSettings } from '../settings/LazySettings';
-import { BusyOverlay } from './BusyOverlay';
 import { BackgroundPublish } from '../../features/publishing/BackgroundPublish';
+import { onAppProgress } from '../../ipc/appBridge';
+import Settings from '../settings/LazySettings';
+import type { Toasts } from '../state/useToasts';
+import { BusyOverlay } from './BusyOverlay';
+import { SettingsButton } from './SettingsButton';
 
-export function WelcomeView({ app }: { readonly app: AppView }) {
+export function StartScreen({ toasts, openProject }: { readonly toasts: Toasts; readonly openProject: (projectPath: string) => void }) {
+  // What main is busy with for this screen, such as installing a new site's packages.
+  const [busy, setBusy] = useState<string | undefined>(undefined);
+  useEffect(() => onAppProgress(setBusy), []);
   // The welcome mode floats the title bar over the start screen so the
   // interactive backdrop runs edge to edge, behind the window controls.
   return (
-    <div className="app welcome-mode">
-      <div className="titlebar">
-        <span className="spacer" />
-        <BackgroundPublish />
-        <SettingsButton />
+    <>
+      <div className="app welcome-mode">
+        <div className="titlebar">
+          <span className="spacer" />
+          <BackgroundPublish />
+          <SettingsButton />
+        </div>
+        <WelcomeScreen onOpen={openProject} showToast={toasts.showToast} />
+        {/* A `stacki://` link: its confirmation, then the folder's answer, which the start screen routes as a dropped folder's. */}
+        <DeepLinkHost route={receiveOpenedFolder} showToast={toasts.showToast} />
+        {busy && <BusyOverlay message={busy} />}
+        <ToastStack notices={toasts.notices} dismiss={toasts.dismissToast} />
+        <ConfirmHost />
+        <UpdatePopupHost />
       </div>
-      <WelcomeScreen onOpen={app.onOpenProject} showToast={app.showToast} />
-      {/* A `stacki://` link: its confirmation, then the folder's answer, which the start screen routes as a dropped folder's. */}
-      <DeepLinkHost route={receiveOpenedFolder} showToast={app.showToast} />
-      {app.busy && <BusyOverlay message={app.busy} />}
-      <ToastStack notices={app.notices} dismiss={app.dismissToast} />
-      <ConfirmHost />
-      <UpdatePopupHost />
-    </div>
-  );
-}
-
-// Settings, where the platform has no menu bar to hold File > Settings…: Windows
-// draws its own title bar (no menu bar), and Linux may hide it. On macOS the menu
-// bar is always there, so the button would only repeat it.
-export function SettingsButton() {
-  const translate = useTranslate();
-  const platform = currentDesktopPlatform();
-  if (platform === 'darwin') {
-    return undefined;
-  }
-  return (
-    <button
-      className="titlebar-btn"
-      data-tooltip={translate('rail.withShortcut', { label: translate('rail.settings'), shortcut: shortcutLabel(',', 'primary', platform) })}
-      aria-label={translate('rail.settings')}
-      onClick={() => openAppSettings()}
-    >
-      <GearIcon size={14} />
-    </button>
+      <Settings projectPath={undefined} previewURL={undefined} />
+    </>
   );
 }

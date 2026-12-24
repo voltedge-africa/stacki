@@ -124,7 +124,7 @@ import { addCodeToChat } from './aiAddToChat';
 import { PinsHost } from './DesktopPins';
 import { selectFromPanel } from './panelSelection';
 import { useTranslate } from '../../lib/i18n/useTranslate';
-import { SettingsButton } from './WelcomeView';
+import { SettingsButton } from './SettingsButton';
 import { SettingsBackScope } from '../SettingsBackScope';
 import { PageLoadLine } from '../../features/preview/PageLoadLine';
 import { useCodeChips } from '../../features/style/codeChips/CodeChips';

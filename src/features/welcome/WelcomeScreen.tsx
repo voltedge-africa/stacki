@@ -1,6 +1,5 @@
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { ErrorToast } from '../../ui/ErrorToast';
-import CloneRepositoryModal from './CloneRepositoryModal';
 import WelcomeSplitButton from './WelcomeSplitButton';
 import React, { useEffect, useRef, useState } from 'react';
 import { chooseSiteFolder, chooseStarterParent, listRecentProjects, refreshRecentThumbnail, removeRecentProject, type RecentProject } from './welcomeBridge';
@@ -9,9 +8,9 @@ import StackiLogo from './StackiLogo';
 import WelcomeShaderBackground from './WelcomeShaderBackground';
 import { railScrollbarFor, watchRailEdges } from './recentRail';
 import { currentDesktopPlatform } from '../../lib/shortcutLabel';
-import { NewProjectWizard, StarterWizard } from './WelcomeWizards';
-import GitHubStartDialog from './GitHubStartDialog';
-import AstroCopyDialog, { announceAstroCopy, type AstroCopySource } from './AstroCopyDialog';
+import { AstroCopyDialog, CloneRepositoryModal, GitHubStartDialog, NewProjectWizard, StarterWizard } from './welcomeDialogs';
+import { announceAstroCopy } from './astroCopyNotice';
+import type { AstroCopySource } from './AstroCopyDialog';
 import { FolderDropHost, notWebsiteMessageKey, useFolderChoiceRoute } from './FolderDropHost';
 import { failureText } from '../../lib/failureText';
 
@@ -152,6 +151,7 @@ function useWelcomeActions(
   // Both wizards ask where the site should go and name its folder themselves.
   const createNew = async (): Promise<void> => {
     setError(undefined);
+    readyDialog(NewProjectWizard);
     const result = await chooseStarterParent();
     if (!result.ok) {
       setError(failureText(result));
@@ -161,6 +161,7 @@ function useWelcomeActions(
   };
   const startFromLumos = async (): Promise<void> => {
     setError(undefined);
+    readyDialog(StarterWizard);
     const result = await chooseStarterParent();
     if (!result.ok) {
       setError(failureText(result));
@@ -171,6 +172,7 @@ function useWelcomeActions(
   // Like the other start flows, where the site goes comes first; the dialog can change it.
   const startFromGitHub = async (): Promise<void> => {
     setError(undefined);
+    readyDialog(GitHubStartDialog);
     const result = await chooseStarterParent();
     if (!result.ok) {
       setError(failureText(result));
@@ -179,6 +181,11 @@ function useWelcomeActions(
     }
   };
   return { openExisting, createNew, startFromLumos, startFromGitHub };
+}
+
+// The dialog the press leads to loads behind the folder picker. A failure is the dialog's to report when it is shown.
+function readyDialog(dialog: { readonly preload: () => Promise<void> }): void {
+  dialog.preload().catch(() => undefined);
 }
 
 function useRecentProjects(showToast: WelcomeScreenProps['showToast']) {

@@ -196,6 +196,6 @@ Still open: an "Edit in code" button on the code row.
 A framework island (React/Svelte props) was left out: no framework integration is
 trivially available offline, so `FunctionProp` stands in for callback props.
 Bounds (`@min`/`@max`) are read correctly; whether the number field clamps on
-commit is covered by the props suites, not here, since the zoo calls each control's
+commit is not checked here (no suite holds it since 2026-12-24), since the zoo calls each control's
 `onChange` directly. The harness wraps whatever `export function …Control(` the
 controls module declares, so new controls are picked up without changes here.

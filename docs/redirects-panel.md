@@ -68,5 +68,4 @@ page is the design audit of 2026-12-03 and what changed.
 ## Not verified
 
 - The app has one (dark) theme, so there is no light screenshot.
-- Drag reordering is covered by the service test (the move) and the shared reorder hook, not by a pointer drag in
-  the probe.
+- Drag reordering: the service test (`redirectsService.test.ts`) covers the move. No suite drives a pointer drag.

@@ -2,8 +2,8 @@
 
 Stacki pins Electron 44.11.6, including Chromium 152. This enables modern CSS
 such as `text-box`, `text-box-trim`, and `text-box-edge` inside the preview.
-The authored-style regression test verifies both computed values and actual
-line-box trimming in Electron, so a browser downgrade cannot silently remove it.
+A suite verified both computed values and actual line-box trimming in Electron until
+2026-12-24; no suite holds it now, so check it by hand when Electron is upgraded.
 
 Electron now downloads its executable on demand. `fix:install` explicitly runs
 `install-electron` during `npm ci` because Linux CI must configure Chromium's

@@ -2,7 +2,8 @@
 // Method: both are bundled as the editor bundles them, mounted in JSDOM and driven by click and key. What is pinned is the contract
 // their callers and stylesheets rely on: one toggle per press (also through a wrapping label, where a hidden input could make it two),
 // the role and state attributes the CSS selects on, no toggle while disabled, a press that still reaches the row around it once, and
-// Enter toggling the checkbox, which Base UI would otherwise swallow. The owner keeps the state: a refused toggle leaves the control as it was.
+// Enter toggling the checkbox, which Base UI would otherwise swallow. The page around a control hears no `input` or `change` from the
+// hidden input Base UI keeps: apps listen for `change` on the kit's elements, and that input made every toggle count twice. The owner keeps the state: a refused toggle leaves the control as it was.
 import { afterAll, test } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -54,12 +55,19 @@ for (const [role, Component] of [
           React.createElement(Component, { label: 'Sounds', checked: false, onToggle: () => (toggles += 1), ...props }),
         ),
       );
+    const heard = [];
+    const listen = (event) => heard.push(event.type);
+    document.body.addEventListener('input', listen);
+    document.body.addEventListener('change', listen);
     await draw({});
     assert.equal(control(role).getAttribute('type'), 'button', 'it never submits a form');
     assert.equal(control(role).getAttribute('aria-checked'), 'false');
     await click(control(role));
     assert.equal(toggles, 1);
     assert.equal(rowPresses, 1, 'the row around it hears the press once');
+    assert.deepEqual(heard, [], 'the hidden input tells the page nothing');
+    document.body.removeEventListener('input', listen);
+    document.body.removeEventListener('change', listen);
     assert.equal(control(role).getAttribute('aria-checked'), 'false', 'the owner kept it off, so it stays off');
     await draw({ checked: true });
     assert.equal(control(role).getAttribute('aria-checked'), 'true');

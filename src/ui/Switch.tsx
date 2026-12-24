@@ -2,8 +2,23 @@
 // role, its state in aria-checked, drawn by the app's own stylesheet. One component so every switch hovers, focuses and disables the
 // same way (switch.css). SwitchRow puts its visible label beside it, the way
 // Settings' role toggles lay a switch out: the label first, the switch at the end.
+import type { RefCallback } from 'react';
 import { Switch as BaseSwitch } from '@base-ui/react/switch';
 import './switch.css';
+
+const keepInside = (event: Event): void => event.stopPropagation();
+
+/**
+ * For the hidden input Base UI keeps beside a switch or a checkbox. It fires its own `input` and `change`, which bubble out to
+ * whatever holds the control: an app listening to `<stacki-switch>` heard every toggle twice, once from the element and once from
+ * this input. The control reports a toggle through `onToggle` alone, so the input's events stop here. (React hears a checkbox by
+ * its click, so Base UI still learns of the change.)
+ */
+export const quietInput: RefCallback<HTMLInputElement> = (input) => {
+  // Adding the same listener again does nothing, and it goes with the element.
+  input?.addEventListener('input', keepInside);
+  input?.addEventListener('change', keepInside);
+};
 
 export interface SwitchProps {
   /** The accessible name; a visible label beside the switch says the same. */
@@ -21,6 +36,7 @@ export function Switch(props: SwitchProps) {
   return (
     <BaseSwitch.Root
       data-slot="switch"
+      inputRef={quietInput}
       className="ui-switch"
       nativeButton
       render={<button type="button" />}

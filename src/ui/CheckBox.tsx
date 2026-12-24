@@ -5,6 +5,7 @@
 import type { ReactNode } from 'react';
 import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox';
 import { CheckIcon } from './Icons';
+import { quietInput } from './Switch';
 import './checkBox.css';
 
 export function CheckBox(props: {
@@ -20,6 +21,7 @@ export function CheckBox(props: {
   return (
     <BaseCheckbox.Root
       data-slot="checkbox"
+      inputRef={quietInput}
       className={`ui-check${props.className === undefined ? '' : ` ${props.className}`}`}
       nativeButton
       render={<button type="button" />}

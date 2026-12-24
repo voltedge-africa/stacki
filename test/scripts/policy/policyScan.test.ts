@@ -151,8 +151,8 @@ test('test/ mirrors the source: suites in their area, helpers apart', () => {
   const header = '// Header.\n';
   for (const file of [
     'test/README.md',
-    'test/renderer/style/selectorWell.test.js',
-    'test/electron/parse/roundtripCorpus.test.js',
+    'test/renderer/style/selectorWell.test.ts',
+    'test/electron/parse/roundtripCorpus.test.ts',
     'test/shared/core/span.test.ts',
     'test/helpers/sources.js',
     'test/simulator/world.ts',
@@ -160,7 +160,7 @@ test('test/ mirrors the source: suites in their area, helpers apart', () => {
   ]) {
     assert.deepEqual(rules(file, header), [], file);
   }
-  for (const file of ['test/sampleSuite.test.js', 'test/misc/sample.test.js', 'test/renderer/sample.test.js', 'test/renderer/style/harness.js']) {
+  for (const file of ['test/sampleSuite.test.ts', 'test/misc/sample.test.ts', 'test/renderer/sample.test.ts', 'test/renderer/style/harness.js']) {
     assert.deepEqual(rules(file, header), ['test-layout'], file);
   }
 });
@@ -170,14 +170,14 @@ test('each mirror area names a source folder that exists', () => {
     'src/features/style/EmbedEditor.tsx',
     'src/editor/pageEdits.ts',
     'electron/parse/astroParser.ts',
-    'test/renderer/style/a.test.js',
-    'test/renderer/editor/b.test.js',
-    'test/electron/parse/c.test.js',
+    'test/renderer/style/a.test.ts',
+    'test/renderer/editor/b.test.ts',
+    'test/electron/parse/c.test.ts',
   ];
   assert.deepEqual(testMirrorViolations(files), []);
-  const stale = testMirrorViolations([...files, 'test/electron/gone/d.test.js']);
+  const stale = testMirrorViolations([...files, 'test/electron/gone/d.test.ts']);
   assert.deepEqual(
     stale.map((violation) => [violation.file, violation.rule]),
-    [['test/electron/gone/d.test.js', 'test-mirror']],
+    [['test/electron/gone/d.test.ts', 'test-mirror']],
   );
 });

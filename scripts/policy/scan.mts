@@ -50,7 +50,8 @@ const LAYOUT_ROOTS = ['src/', 'electron/', 'shared/', 'scripts/', 'test/'];
 const LAYOUT_FOLDER = /^[a-z][A-Za-z0-9]*$/;
 const LAYOUT_NAMES = [
   /^[a-z][A-Za-z0-9]*(?:\.d)?\.ts$/, // A module, or a declaration file.
-  /^[a-z][A-Za-z0-9]*(?:\.(?:test|bench|entry))?\.(?:js|ts)$/, // A suite, a bench, a helper.
+  /^[a-z][A-Za-z0-9]*\.test\.ts$/, // A suite: typed only, since the untyped `.js` suites were deleted (2026-12-24).
+  /^[a-z][A-Za-z0-9]*(?:\.(?:bench|entry))?\.(?:js|ts)$/, // A bench, an entry, a helper.
   /^README\.md$/, // A folder's guide.
   /^[a-z][A-Za-z0-9]*\.m[jt]s$/, // A module Node runs as written (a worker, a script).
   /^[a-z][A-Za-z0-9]*\.json$/, // Data a script reads (the move manifest).
@@ -114,7 +115,8 @@ export function layoutNameViolations(file: string): readonly Violation[] {
 // in test/<root>/<area>/, and only suites do; helpers have their own folder.
 const TEST_FOLDERS = new Set(['corpus', 'electron', 'fixtures', 'helpers', 'integration', 'renderer', 'scripts', 'shared', 'simulator']);
 const TEST_MIRRORS = new Set(['electron', 'renderer', 'scripts', 'shared']);
-const SUITE = /\.test\.(?:js|ts)$/;
+// Typed suites only: a `.test.js` file is no longer a suite anywhere in the repository.
+const SUITE = /\.test\.ts$/;
 
 export function testPlacementViolations(file: string): readonly Violation[] {
   const parts = file.split('/');
@@ -137,7 +139,7 @@ export function testPlacementViolations(file: string): readonly Violation[] {
     return [placement(file, `A suite sits in the area it tests: test/${top}/<area>/.`)];
   }
   if (!SUITE.test(file)) {
-    return [placement(file, 'A mirror folder holds suites only (*.test.*); helpers go in test/helpers/.')];
+    return [placement(file, 'A mirror folder holds suites only (*.test.ts); helpers go in test/helpers/.')];
   }
   return [];
 }

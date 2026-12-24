@@ -50,9 +50,9 @@ import { saveAsset } from '../features/storage/assetStorage';
 import { interceptBrowserReloads } from '../features/preview/browserReloads';
 import { slashRedirect } from './pageNavigation';
 import { localRequestAllowed, requestOrigin, trustedPeer } from './localAccess';
-import { assertRouteAllowed, connectionRole, requestRole, RoleRefusal, routeRule } from '../features/roles/serverAccess';
+import { connectionRole, requestRole, RoleRefusal } from '../features/roles/serverAccess';
 import type { RoleView } from '../../vendor/stacki/shared/properties/projectRoles';
-import { assertEditorRequest, routeReadsBody } from '../features/roles/editorRoutes';
+import { assertRequestAllowed } from '../features/roles/requestGate';
 import { CodeRefusal } from '../features/roles/codeGuard';
 import { assertCreateAllowed } from '../features/roles/writeRules';
 
@@ -275,9 +275,7 @@ async function handleRequestInWorkspace(
   let received: Promise<string> | undefined;
   // Each route reads within its own bound; the CMS route's is the data-file one (boundedBody.ts).
   const readBody = () => (received ??= routeBody(request, url.pathname));
-  if (!(await roleAllows(request, response, options.root, url.pathname, readBody))) {
-    return;
-  }
+  await assertRequestAllowed(options.root, request, url.pathname, readBody);
   if (await features(request, response, url.pathname, readBody)) {
     return;
   }
@@ -348,57 +346,6 @@ async function handleRequestInWorkspace(
   }
   response.setHeader('Content-Type', mime(name));
   response.end(await readFile(path.join(options.assets, name)));
-}
-async function roleAllows(
-  request: IncomingMessage,
-  response: ServerResponse,
-  root: string,
-  pathname: string,
-  readBody: () => Promise<string>,
-): Promise<boolean> {
-  const rule = routeRule(request.method, pathname);
-  if (rule === undefined) {
-    return editorAllows(request, response, root, pathname, readBody);
-  }
-  try {
-    const role = await requestRole(root, request);
-    assertRouteAllowed(role, rule, rule.kind === 'metadata' ? await readBody() : '');
-    assertEditorRequest(role, pathname, routeReadsBody(role, pathname) ? await readBody() : '');
-    return true;
-  } catch (error) {
-    if (error instanceof RoleRefusal) {
-      json(response, 403, { error: error.message });
-      return false;
-    }
-    throw error;
-  }
-}
-// A write with no rule of its own is still a write: a limited role's options apply to it too. A request that
-// carries no identity is left to the route, as before (a role cannot be resolved for it).
-async function editorAllows(
-  request: IncomingMessage,
-  response: ServerResponse,
-  root: string,
-  pathname: string,
-  readBody: () => Promise<string>,
-): Promise<boolean> {
-  if (request.method === 'GET' || request.method === 'HEAD' || request.method === undefined) {
-    return true;
-  }
-  const role = await requestRole(root, request).catch(() => undefined);
-  if (role === undefined) {
-    return true;
-  }
-  try {
-    assertEditorRequest(role, pathname, routeReadsBody(role, pathname) ? await readBody() : '');
-    return true;
-  } catch (error) {
-    if (error instanceof RoleRefusal) {
-      json(response, 403, { error: error.message });
-      return false;
-    }
-    throw error;
-  }
 }
 function mime(file: string): string {
   const extension = path.extname(file).slice(1);

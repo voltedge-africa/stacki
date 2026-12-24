@@ -66,10 +66,6 @@ function siteFileError(failure: SiteFileFailure): Error {
 
 // The Promise edges, for callers not yet converted.
 
-export function astroConfigSource(root: string): Promise<string | undefined> {
-  return runOrThrow(readAstroConfig(root), siteFileError);
-}
-
 export function siteFile(filename: string): Promise<string | undefined> {
   return runOrThrow(readSiteFile(filename), siteFileError);
 }

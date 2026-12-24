@@ -1,9 +1,28 @@
 import { symlink, realpath, mkdir } from 'node:fs/promises';
 import path from 'node:path';
-import { ok, type Result } from '../../shared/core/result';
-import { checkPublishTree } from './publishSize';
-import { createPublishTemporary, releasePublishTemporary } from './publishTemporary';
-import { parsePublishObject, publishFilesystemFailure, readPublishHead, runPublishGit } from './publishGitCommand';
+import { Effect, type Scope } from 'effect';
+import { err, type Result } from '../../shared/core/result';
+import { runToResult } from '../lib/processRunner';
+import { publishTreeCheck } from './publishSize';
+import {
+  createPublishTemporary,
+  releasePublishTemporary,
+  publishTemporaryFolder,
+  PUBLISH_TEMPORARY_SEAMS,
+  type PublishTemporarySeams,
+} from './publishTemporary';
+import {
+  parsePublishObject,
+  publishFilesystemFailure,
+  publishGit,
+  publishHead,
+  stepFailure,
+  stepResult,
+  PublishGitFailure,
+  PublishGitOutputFailure,
+  type PublishStepFailure,
+} from './publishGitCommand';
+import type { PublishRecordsFailure } from './publishRecords';
 
 export interface PublishSource {
   readonly tree: string;
@@ -16,104 +35,102 @@ export interface PublishSnapshot extends PublishSource {
   readonly root: string;
 }
 
-export async function readPublishTree(root: string): Promise<Result<string>> {
-  const source = await createPublishSource(root);
-  if (!source.ok) {
-    return source;
-  }
-  // The tree is already read; a directory that will not go yet is swept later and must not fail the read.
-  await releasePublishTemporary(source.value.temporary);
-  return ok(source.value.tree);
+/** What a capture of the files can fail with. Each carries the value a `Result` caller answers with. */
+export type PublishCaptureFailure = PublishStepFailure | PublishGitFailure | PublishGitOutputFailure | PublishRecordsFailure;
+
+/** The files as they are now, in a private index that lasts as long as the scope. */
+export function publishSource(
+  root: string,
+  seams: PublishTemporarySeams = PUBLISH_TEMPORARY_SEAMS,
+): Effect.Effect<PublishSource, PublishCaptureFailure, Scope.Scope> {
+  return publishTemporaryFolder(seams).pipe(
+    Effect.mapError((failure) => stepFailure(failure.problem)),
+    Effect.flatMap((temporary) => captureSource(root, temporary)),
+  );
 }
 
-export async function createPublishSource(root: string): Promise<Result<PublishSource>> {
+/** The same files checked out beside the index, for a build to run on. */
+export function publishSnapshot(
+  root: string,
+  seams: PublishTemporarySeams = PUBLISH_TEMPORARY_SEAMS,
+): Effect.Effect<PublishSnapshot, PublishCaptureFailure, Scope.Scope> {
+  return publishSource(root, seams).pipe(Effect.flatMap((source) => materializeSource(root, source)));
+}
+
+/** The tree of the files as they are now. A directory that will not go yet is swept later and does not fail the read. */
+export const publishedSourceTree = Effect.fnUntraced(function* (root: string): Effect.fn.Return<string, PublishCaptureFailure> {
+  return yield* Effect.scoped(publishSource(root).pipe(Effect.map((source) => source.tree)));
+});
+
+export const publishTreeOf = Effect.fnUntraced(function* (root: string, index: string): Effect.fn.Return<string, PublishStepFailure | PublishGitFailure> {
+  const options = { env: { ...process.env, GIT_INDEX_FILE: index }, timeout: 600_000 };
+  // A private index captures tracked and unignored files without disturbing staged changes.
+  yield* publishGit(root, ['add', '--all', '--', '.'], options);
+  const tree = yield* publishGit(root, ['write-tree'], options);
+  return yield* stepResult(parsePublishObject(tree.trim()));
+});
+
+const captureSource = Effect.fnUntraced(function* (root: string, temporary: string): Effect.fn.Return<PublishSource, PublishCaptureFailure> {
+  const index = path.join(temporary, 'index');
+  const head = yield* publishHead(root);
+  yield* publishGit(root, ['read-tree', head ?? '--empty'], { env: { ...process.env, GIT_INDEX_FILE: index } });
+  const tree = yield* publishTreeOf(root, index);
+  yield* publishTreeCheck(root, tree);
+  return { tree, head, index, temporary };
+});
+
+const materializeSource = Effect.fnUntraced(function* (
+  root: string,
+  source: PublishSource,
+): Effect.fn.Return<PublishSnapshot, PublishStepFailure | PublishGitFailure> {
+  const snapshot = path.join(source.temporary, 'site');
+  yield* filesystem(() => mkdir(snapshot));
+  yield* publishGit(root, ['checkout-index', '--all', `--prefix=${snapshot}${path.sep}`], {
+    env: { ...process.env, GIT_INDEX_FILE: source.index },
+  });
+  const dependencies = yield* filesystem(() => realpath(path.join(root, 'node_modules')));
+  yield* filesystem(() => symlink(dependencies, path.join(snapshot, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir'));
+  return { ...source, root: snapshot };
+});
+
+function filesystem<Value>(work: () => Promise<Value>): Effect.Effect<Value, PublishStepFailure> {
+  return Effect.tryPromise({ try: work, catch: (error: unknown) => error }).pipe(Effect.catch((error) => stepResult<Value>(publishFilesystemFailure(error))));
+}
+
+// The Promise edges, for callers not yet converted. A directory they answer with is the caller's to remove.
+
+export async function readPublishTree(root: string): Promise<Result<string>> {
+  const result = await runToResult(publishedSourceTree(root));
+  return result.ok ? result : err(result.error.problem);
+}
+
+export function createPublishSource(root: string): Promise<Result<PublishSource>> {
+  return ownedDirectory((temporary) => captureSource(root, temporary));
+}
+
+export function createPublishSnapshot(root: string): Promise<Result<PublishSnapshot>> {
+  return ownedDirectory((temporary) => captureSource(root, temporary).pipe(Effect.flatMap((source) => materializeSource(root, source))));
+}
+
+export async function publishTree(root: string, index: string): Promise<Result<string>> {
+  const result = await runToResult(publishTreeOf(root, index));
+  return result.ok ? result : err(result.error.problem);
+}
+
+// Ownership transfers only on success; failures, including assertions, still remove the directory.
+async function ownedDirectory<Value>(work: (temporary: string) => Effect.Effect<Value, PublishCaptureFailure>): Promise<Result<Value>> {
   const temporary = await createPublishTemporary();
   if (!temporary.ok) {
     return temporary;
   }
-  // Ownership transfers only on success; failures, including assertions, still clean up the index.
   let retained = false;
-  let result: Result<PublishSource>;
   try {
-    result = await capturePublishSource(root, temporary.value);
+    const result = await runToResult(work(temporary.value));
     retained = result.ok;
+    return result.ok ? result : err(result.error.problem);
   } finally {
     if (!retained) {
-      // The capture's own failure is the answer; a stuck directory is logged and swept, never allowed to replace it.
       await releasePublishTemporary(temporary.value);
     }
   }
-  return result;
-}
-
-export async function createPublishSnapshot(root: string): Promise<Result<PublishSnapshot>> {
-  const source = await createPublishSource(root);
-  if (!source.ok) {
-    return source;
-  }
-  let retained = false;
-  let result: Result<PublishSnapshot>;
-  try {
-    result = await materializePublishSource(root, source.value);
-    retained = result.ok;
-  } finally {
-    if (!retained) {
-      await releasePublishTemporary(source.value.temporary);
-    }
-  }
-  return result;
-}
-
-export async function publishTree(root: string, index: string): Promise<Result<string>> {
-  const options = { env: { ...process.env, GIT_INDEX_FILE: index }, timeout: 600_000 };
-  // A private index captures tracked and unignored files without disturbing staged changes.
-  const staged = await runPublishGit(root, ['add', '--all', '--', '.'], options);
-  if (!staged.ok) {
-    return staged;
-  }
-  const tree = await runPublishGit(root, ['write-tree'], options);
-  return tree.ok ? parsePublishObject(tree.value.trim()) : tree;
-}
-
-async function capturePublishSource(root: string, temporary: string): Promise<Result<PublishSource>> {
-  const index = path.join(temporary, 'index');
-  const head = await readPublishHead(root);
-  if (!head.ok) {
-    return head;
-  }
-  const initialized = await runPublishGit(root, ['read-tree', head.value ?? '--empty'], {
-    env: { ...process.env, GIT_INDEX_FILE: index },
-  });
-  if (!initialized.ok) {
-    return initialized;
-  }
-  const tree = await publishTree(root, index);
-  if (!tree.ok) {
-    return tree;
-  }
-  const captured = await checkPublishTree(root, tree.value);
-  return captured.ok ? ok({ tree: tree.value, head: head.value, index, temporary }) : captured;
-}
-
-async function materializePublishSource(root: string, source: PublishSource): Promise<Result<PublishSnapshot>> {
-  const snapshot = path.join(source.temporary, 'site');
-  const directory = await mkdir(snapshot).then(ok, publishFilesystemFailure);
-  if (!directory.ok) {
-    return directory;
-  }
-  const checkout = await runPublishGit(root, ['checkout-index', '--all', `--prefix=${snapshot}${path.sep}`], {
-    env: { ...process.env, GIT_INDEX_FILE: source.index },
-  });
-  if (!checkout.ok) {
-    return checkout;
-  }
-  const dependencies = await realpath(path.join(root, 'node_modules')).then(ok, publishFilesystemFailure);
-  if (!dependencies.ok) {
-    return dependencies;
-  }
-  const linked = await symlink(dependencies.value, path.join(snapshot, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir').then(
-    ok,
-    publishFilesystemFailure,
-  );
-  return linked.ok ? ok({ ...source, root: snapshot }) : linked;
 }

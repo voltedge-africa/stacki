@@ -173,28 +173,9 @@ export function checkWorkerReady(root: string, seams: WorkerReadinessSeams = WOR
   return describedResult(requireWorkerReady(root, seams));
 }
 
-export function readWorkerConfig(root: string): Promise<Result<WorkerConfig, Described>> {
-  return describedResult(findWorkerConfig(root));
-}
-
-export function readAuthoredWorkerConfig(root: string): Promise<WorkerConfig | undefined> {
-  return runOrThrow(findAuthoredWorkerConfig(root), configError);
-}
-
 export function withWorkerAccount(root: string, accountId: string, deploy: (configuration: string) => Promise<void>): Promise<void> {
   return runOrThrow(
     deployWithWorkerAccount(root, accountId, (configuration) => callerStep(() => deploy(configuration))),
-    configError,
-  );
-}
-
-export function withTemporaryWorkerConfig<Value>(
-  filename: string,
-  value: Readonly<Record<string, unknown>>,
-  deploy: (configuration: string) => Promise<Value>,
-): Promise<Value> {
-  return runOrThrow(
-    deployWithTemporaryConfig(filename, value, (configuration) => callerStep(() => deploy(configuration))),
     configError,
   );
 }

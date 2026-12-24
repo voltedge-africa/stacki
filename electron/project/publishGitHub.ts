@@ -1,7 +1,7 @@
 import { Data, Effect } from 'effect';
 import { run } from '../lib/nodeTools';
 import { runOrThrow } from '../lib/processRunner';
-import { gitSentence, publishGit, PublishGitFailure } from './publishGitCommand';
+import { publishGit, type PublishGitFailure } from './publishGitCommand';
 import type { PublishConfig } from '../../shared/properties/publishConfig';
 import { described, type Described } from '../../shared/properties/i18n/messageRef';
 import { DescribedError } from '../../shared/properties/describedError';
@@ -81,18 +81,10 @@ export const publishingRemote = Effect.fnUntraced(function* (
 
 // The Promise edges, for callers not yet converted.
 
-function connectionError(failure: PublishGitFailure | GitHubConnectionFailure): DescribedError {
-  return new DescribedError(failure instanceof PublishGitFailure ? gitSentence(failure.problem) : failure.problem);
-}
-
-export function recordPublishedGitHub(root: string, branch: string, commit: string): Promise<void> {
-  return runOrThrow(recordPublished(root, branch, commit), connectionError);
+function connectionError(failure: GitHubConnectionFailure): DescribedError {
+  return new DescribedError(failure.problem);
 }
 
 export function publishingGitEnvironment(root: string, config: PublishConfig): Promise<NodeJS.ProcessEnv> {
   return runOrThrow(publishingEnvironment(root, config), connectionError);
-}
-
-export function publishingGitRemote(root: string, config: PublishConfig): Promise<string> {
-  return runOrThrow(publishingRemote(root, config), connectionError);
 }

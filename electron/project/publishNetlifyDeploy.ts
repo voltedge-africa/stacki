@@ -20,7 +20,7 @@ import { DescribedError } from '../../shared/properties/describedError';
 import { hostingCommand, type PublishCommand } from '../../shared/properties/publishCommands';
 import type { NetlifyHosting } from '../../shared/properties/publishNetlify';
 import { Data, Effect } from 'effect';
-import { runOrThrow, runToResult } from '../lib/processRunner';
+import { runToResult } from '../lib/processRunner';
 import { readAstroConfig, outputDirectory, readSiteFile, type SiteFileFailure } from './publishSiteBuild';
 import { netlifyCall } from './publishNetlifyCommand';
 import { netlifyDeployProblem } from './publishNetlify';
@@ -247,14 +247,6 @@ export async function netlifyBuildPlan(root: string, contexts: readonly string[]
     return err(result.error.problem);
   }
   throw deployError(result.error);
-}
-
-export function requireNetlifySite(root: string, hosting: NetlifyHosting): Promise<void> {
-  return runOrThrow(checkNetlifySite(root, hosting), deployError);
-}
-
-export function requireBuildOutput(root: string, directory: string): Promise<void> {
-  return runOrThrow(checkBuildOutput(root, directory), deployError);
 }
 
 function optionalTable(input: unknown): Readonly<Record<string, unknown>> {

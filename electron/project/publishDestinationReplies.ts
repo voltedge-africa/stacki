@@ -17,6 +17,7 @@
 // - Netlify site (open-api swagger.yml): `id`, `custom_domain`, `domain_aliases`, `url`, `ssl_url`, and
 //   `build_settings` (`repo_url`, `repo_path`, `provider`). The spec marks nothing as required, so nothing here may
 //   read a missing key as an answer: the three domain keys and `build_settings` must be there.
+import { Effect } from 'effect';
 import { assert } from '../../shared/core/assert';
 import { record, text } from '../../shared/core/boundary';
 import { toRecord } from '../../shared/core/record';
@@ -117,29 +118,38 @@ function cloudflareCount(reply: Readonly<Record<string, unknown>>, name: 'total_
 }
 
 /** Every custom domain of a Pages project, page by page. A failed request throws; a list not read whole is `unread`. */
-export async function readPagesDomains(read: (page: number) => Promise<unknown>): Promise<HostDomains> {
-  const replies: unknown[] = [];
+export const readPagesDomains = Effect.fnUntraced(function* <Failure>(
+  read: (page: number) => Effect.Effect<unknown, Failure>,
+): Effect.fn.Return<HostDomains, Failure> {
   const names: string[] = [];
   for (let page = 1; page <= PAGES_DOMAIN_PAGES_MAX; page++) {
-    replies.push(await read(page));
-    let last: boolean;
-    try {
-      const reply = cloudflareReply(replies.at(-1));
-      const entries = discoveryList(reply['result']);
-      names.push(...entries.map((entry) => hostname(record(entry)['name'])));
-      const pages = cloudflareCount(reply, 'total_pages');
-      last = pages === undefined ? entries.length < PAGES_DOMAINS_PER_PAGE : page >= pages;
-      if (last && (cloudflareCount(reply, 'total_count') ?? 0) > names.length) {
-        return UNREAD;
-      }
-    } catch {
+    const answer = yield* read(page);
+    const taken = takePagesDomains(answer, page, names);
+    if (taken === 'unread') {
       return UNREAD;
     }
-    if (last) {
+    if (taken === 'last') {
       return domainsOf(() => names);
     }
   }
   return UNREAD;
+});
+
+// Adds one page's names, and says whether the list is whole now. A list that cannot be read whole is unread.
+function takePagesDomains(answer: unknown, page: number, names: string[]): 'more' | 'last' | 'unread' {
+  try {
+    const reply = cloudflareReply(answer);
+    const entries = discoveryList(reply['result']);
+    names.push(...entries.map((entry) => hostname(record(entry)['name'])));
+    const pages = cloudflareCount(reply, 'total_pages');
+    const last = pages === undefined ? entries.length < PAGES_DOMAINS_PER_PAGE : page >= pages;
+    if (last && (cloudflareCount(reply, 'total_count') ?? 0) > names.length) {
+      return 'unread';
+    }
+    return last ? 'last' : 'more';
+  } catch {
+    return 'unread';
+  }
 }
 
 export function parsePagesProject(input: unknown, custom: HostDomains, hosting: PagesHosting): PagesProject {
@@ -207,11 +217,14 @@ export function parseVercelProduction(input: unknown, hosting: VercelHosting): b
 }
 
 /** Every domain of a Vercel project, following its pagination. A failed request throws; a list not read whole is `unread`. */
-export async function readVercelDomains(hosting: VercelHosting, read: (until: number | undefined) => Promise<unknown>): Promise<HostDomains> {
+export const readVercelDomains = Effect.fnUntraced(function* <Failure>(
+  hosting: VercelHosting,
+  read: (until: number | undefined) => Effect.Effect<unknown, Failure>,
+): Effect.fn.Return<HostDomains, Failure> {
   const names: string[] = [];
   let until: number | undefined;
   for (let page = 0; page < DISCOVERY_LIMITS.pagesMax; page++) {
-    const reply = await read(until);
+    const reply = yield* read(until);
     let next: unknown;
     try {
       const value = record(reply);
@@ -230,7 +243,7 @@ export async function readVercelDomains(hosting: VercelHosting, read: (until: nu
     until = next;
   }
   return UNREAD;
-}
+});
 
 function vercelDomain(input: unknown, hosting: VercelHosting): string {
   const value = record(input);

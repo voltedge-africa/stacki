@@ -18,11 +18,10 @@
 // moment of deploying.
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { Effect } from 'effect';
 import { assert } from '../../shared/core/assert';
 import { toArray, toRecord } from '../../shared/core/record';
-import { err, ok, type AppError, type Result } from '../../shared/core/result';
-import { described, type Described } from '../../shared/properties/i18n/messageRef';
-import { DescribedError } from '../../shared/properties/describedError';
+import { described } from '../../shared/properties/i18n/messageRef';
 import { hostingCommand, type PublishCommand } from '../../shared/properties/publishCommands';
 import { destinationConflict, destinationSiteHosts, previewName } from '../../shared/properties/publishDestinationConflicts';
 import { parseDestinationsSource, type Destination, type OwnHosting, type PublishDestinations } from '../../shared/properties/publishDestinations';
@@ -31,41 +30,44 @@ import { parseDeploymentURL } from '../../shared/properties/publishState';
 import { WORKER_SETUP_NEEDED_KEY } from '../../shared/properties/publishWorkerSetup';
 import { readProjectMetadata } from './projectMetadata';
 import { publishToolInstalled } from './publishExecutable';
-import { runPublishCommandOutput, runPublishScripts } from './publishCommands';
-import { netlifyBuildPlan, netlifyDeployCommand, netlifyDeployResult, requireBuildOutput, requireNetlifySite } from './publishNetlifyDeploy';
+import { providerError } from './publishDiscoveryCommand';
+import { publishCommand, publishScripts, type PublishCommandFailure } from './publishCommands';
+import { checkBuildOutput, checkNetlifySite, netlifyDeployCommand, netlifyDeployResult, planNetlifyBuild, NetlifyDeployFailure } from './publishNetlifyDeploy';
 import {
-  checkWorkerDestination,
+  checkWorkerPlace,
   claimsHost,
-  knownProductionHosts,
-  planWorkerDestination,
+  destinationRefused,
+  destinationUnusable,
+  productionHostsOf,
+  planWorkerDeploy,
   workerPlace,
+  DestinationFailure,
   type WorkerCheck,
   type WorkerPlace,
 } from './publishDestinationWorker';
-import { withTemporaryWorkerConfig, workerConfigParse } from './publishWorkerConfig';
+import { deployWithTemporaryConfig, workerConfigParse } from './publishWorkerConfig';
 import { HOST_QUESTIONS, type HostQuestions } from './publishDestinationHost';
 import type { HostProject, HostRepository, NetlifyHosting, PagesHosting, VercelHosting } from './publishDestinationReplies';
-import { checkDeployScript } from './publishCustom';
-import { linkedPublishProject } from './publishLinkedProject';
-import { deployLinkBinding } from './deployLinkStore';
-import { siteFile } from './publishSiteBuild';
+import { requireDeployScript } from './publishCustom';
+import { findLinkedProject } from './publishLinkedProject';
+import { bindDeployLink } from './deployLinkStore';
+import { readSiteFile, type SiteFileFailure } from './publishSiteBuild';
 import type { ExecutableCommand } from './publishExecutable';
 
-type Problem = Pick<AppError, 'message' | 'messageRef'>;
-type Checked = Result<undefined, Problem>;
+type Checked = Effect.Effect<void, DestinationFailure>;
 
 /** The host's answers and the tools; a test stands in for them so nothing reaches a real host. */
 export interface DestinationServices extends HostQuestions {
   readonly workerToolInstalled: (root: string) => boolean;
-  readonly run: (root: string, command: ExecutableCommand) => Promise<string>;
-  readonly netlifySite: typeof requireNetlifySite;
+  readonly run: (root: string, command: ExecutableCommand) => Effect.Effect<string, PublishCommandFailure>;
+  readonly netlifySite: typeof checkNetlifySite;
 }
 
 export const DESTINATION_SERVICES: DestinationServices = {
   ...HOST_QUESTIONS,
   workerToolInstalled: (root) => publishToolInstalled(root, 'wrangler'),
-  run: runPublishCommandOutput,
-  netlifySite: requireNetlifySite,
+  run: (root, command) => publishCommand(root, command, 'keep'),
+  netlifySite: checkNetlifySite,
 };
 
 /** One destination being checked or deployed, beside everything it must leave alone. */
@@ -108,38 +110,36 @@ export function destinationEnvironment(destination: Destination): Readonly<Recor
   };
 }
 
-export async function runDestinationScripts(root: string, destination: Destination, scripts: readonly string[]): Promise<void> {
-  await runPublishScripts(root, scripts, destinationEnvironment(destination), WITHHELD);
+export function destinationScripts(root: string, destination: Destination, scripts: readonly string[]): Effect.Effect<void, PublishCommandFailure> {
+  return publishScripts(root, scripts, destinationEnvironment(destination), WITHHELD);
 }
 
 /** The destination's own readiness, asked before anything is built or pushed. Git and deploy links are checked apart. */
-export async function checkDestination(job: DestinationJob, services: DestinationServices): Promise<Checked> {
+export const checkDestination = Effect.fnUntraced(function* (job: DestinationJob, services: DestinationServices): Effect.fn.Return<void, DestinationFailure> {
   const conflict = destinationConflict(job.config, job.destination, job.others);
   if (!conflict.ok) {
-    return conflict;
+    return yield* destinationRefused(conflict.error);
   }
   const { target } = job.destination;
   const place = workerPlace(job.config, job.destination);
   if (place !== undefined) {
-    return checkWorker(job, place, services);
+    return yield* checkWorker(job, place, services);
   }
   switch (target.kind) {
     case 'cloudflare-pages':
-      return checkPagesPreview(job, target.branch, services);
+      return yield* checkPagesPreview(job, target.branch, services);
     case 'vercel':
-      return checkVercelPreview(job, services);
-    case 'netlify': {
-      const plan = await netlifyBuildPlan(job.root, ['branch-deploy', target.alias]);
-      return plan.ok ? ok(undefined) : plan;
-    }
+      return yield* checkVercelPreview(job, services);
+    case 'netlify':
+      return yield* netlifyPlan(job.root, ['branch-deploy', target.alias]).pipe(Effect.asVoid);
     case 'host':
       assert(target.hosting.provider !== 'cloudflare-workers', 'A destination’s own Worker was checked as a Worker');
-      return checkOwnProject(job, target.hosting, services);
+      return yield* checkOwnProject(job, target.hosting, services);
     case 'script':
-      return checkDeployScript(job.root, target.script);
+      return yield* requireDeployScript(job.root, target.script).pipe(Effect.mapError((failure) => destinationRefused(failure.problem)));
     case 'github-branch':
     case 'link':
-      return ok(undefined);
+      return;
     case 'cloudflare-environment':
     case 'cloudflare-worker':
       throw new Error('A Worker destination was checked as a Worker.');
@@ -148,6 +148,15 @@ export async function checkDestination(job: DestinationJob, services: Destinatio
       return exhaustive;
     }
   }
+});
+
+// What the Netlify and site-file steps refuse, said as every destination refusal is.
+function netlifyRefused(failure: NetlifyDeployFailure | SiteFileFailure): DestinationFailure {
+  return failure instanceof NetlifyDeployFailure ? destinationRefused(failure.problem) : destinationUnusable(failure.cause);
+}
+
+function netlifyPlan(root: string, contexts: readonly string[] = ['production']) {
+  return planNetlifyBuild(root, contexts).pipe(Effect.mapError(netlifyRefused));
 }
 
 function workerCheck(job: DestinationJob, place: WorkerPlace): WorkerCheck {
@@ -156,180 +165,177 @@ function workerCheck(job: DestinationJob, place: WorkerPlace): WorkerCheck {
   return { production: config, destination, others, place, roots };
 }
 
-async function checkWorker(job: DestinationJob, place: WorkerPlace, services: DestinationServices): Promise<Checked> {
-  const worker = await checkWorkerDestination(workerCheck(job, place));
-  if (!worker.ok) {
-    return worker;
-  }
+const checkWorker = Effect.fnUntraced(function* (
+  job: DestinationJob,
+  place: WorkerPlace,
+  services: DestinationServices,
+): Effect.fn.Return<void, DestinationFailure> {
+  const worker = yield* checkWorkerPlace(workerCheck(job, place));
   if (!services.workerToolInstalled(job.root)) {
-    return err(described(WORKER_SETUP_NEEDED_KEY));
+    return yield* destinationRefused(described(WORKER_SETUP_NEEDED_KEY));
   }
-  return checkWorkerHostnames(job, place.account, worker.value, services);
-}
+  yield* checkWorkerHostnames(job, place.account, worker, services);
+});
 
 /** A Worker given production's custom domain in Cloudflare's dashboard serves it whatever the Wrangler file says. */
-async function checkWorkerHostnames(
+const checkWorkerHostnames = Effect.fnUntraced(function* (
   job: DestinationJob,
   account: string,
   checked: { readonly worker: string; readonly protectedHosts: readonly string[] },
   services: DestinationServices,
-): Promise<Checked> {
+): Effect.fn.Return<void, DestinationFailure> {
   if (checked.protectedHosts.length === 0) {
-    return ok(undefined);
+    return;
   }
-  let served: readonly string[];
-  try {
-    served = await services.workerHostnames(job.root, account, checked.worker);
-  } catch {
-    return err(described('publish.destination.error.hostUnconfirmed', { label: job.destination.label }));
-  }
-  return checkDomains(job, served, checked.protectedHosts);
-}
+  const served = yield* services.workerHostnames(job.root, account, checked.worker).pipe(Effect.mapError(() => unconfirmed(job)));
+  yield* checkDomains(job, served, checked.protectedHosts);
+});
 
 /** Refuses a project or Worker that serves a hostname production or another destination uses. */
 function checkDomains(job: DestinationJob, served: readonly string[], protectedHosts: readonly string[]): Checked {
-  assert(
-    protectedHosts.every((host) => host === host.toLowerCase()),
-    'Hostnames are compared in lowercase',
-  );
-  const taken = served.find((domain) => protectedHosts.some((host) => claimsHost(domain, host)));
-  return taken === undefined ? ok(undefined) : err(described('publish.destination.error.servesAddress', { label: job.destination.label, host: taken }));
+  return Effect.suspend(() => {
+    assert(
+      protectedHosts.every((host) => host === host.toLowerCase()),
+      'Hostnames are compared in lowercase',
+    );
+    const taken = served.find((domain) => protectedHosts.some((host) => claimsHost(domain, host)));
+    return taken === undefined
+      ? Effect.void
+      : Effect.fail(destinationRefused(described('publish.destination.error.servesAddress', { label: job.destination.label, host: taken })));
+  });
 }
 
-async function checkPagesPreview(job: DestinationJob, branch: string, services: DestinationServices): Promise<Checked> {
+const checkPagesPreview = Effect.fnUntraced(function* (
+  job: DestinationJob,
+  branch: string,
+  services: DestinationServices,
+): Effect.fn.Return<void, DestinationFailure> {
   const { hosting } = job.config;
   assert(hosting.provider === 'cloudflare', 'A Pages preview belongs to Pages production');
-  let production: string;
-  try {
-    production = await services.pagesProductionBranch(job.root, hosting);
-  } catch {
-    return err(described('publish.destination.error.pagesUnconfirmed', { label: job.destination.label }));
-  }
+  const { label } = job.destination;
+  const production = yield* services
+    .pagesProductionBranch(job.root, hosting)
+    .pipe(Effect.mapError(() => destinationRefused(described('publish.destination.error.pagesUnconfirmed', { label }))));
   // Two branch names can share one preview address, so a name that shortens to production's counts as production's.
   const same = production.toLowerCase() === branch.toLowerCase() || previewName(production) === previewName(branch);
-  return same ? err(described('publish.destination.error.sameAsProduction', { label: job.destination.label })) : ok(undefined);
-}
+  if (same) {
+    return yield* destinationRefused(described('publish.destination.error.sameAsProduction', { label }));
+  }
+});
 
-async function checkVercelPreview(job: DestinationJob, services: DestinationServices): Promise<Checked> {
+const checkVercelPreview = Effect.fnUntraced(function* (job: DestinationJob, services: DestinationServices): Effect.fn.Return<void, DestinationFailure> {
   const { hosting } = job.config;
   assert(hosting.provider === 'vercel', 'A Vercel preview belongs to Vercel production');
   const { label } = job.destination;
-  let exists: boolean;
-  try {
-    exists = await services.vercelHasProduction(job.root, hosting);
-  } catch {
-    return err(described('publish.destination.error.vercelUnconfirmed', { label }));
+  const exists = yield* services
+    .vercelHasProduction(job.root, hosting)
+    .pipe(Effect.mapError(() => destinationRefused(described('publish.destination.error.vercelUnconfirmed', { label }))));
+  if (!exists) {
+    return yield* destinationRefused(described('publish.destination.error.vercelFirstDeploy', { label }));
   }
-  return exists ? ok(undefined) : err(described('publish.destination.error.vercelFirstDeploy', { label }));
-}
+});
 
-async function checkOwnProject(
+type ProjectHosting = Exclude<OwnHosting, { provider: 'cloudflare-workers' }>;
+
+const checkOwnProject = Effect.fnUntraced(function* (
   job: DestinationJob,
-  hosting: Exclude<OwnHosting, { provider: 'cloudflare-workers' }>,
+  hosting: ProjectHosting,
   services: DestinationServices,
-): Promise<Checked> {
-  if (await isLinkedProduction(job, hosting)) {
-    return err(described('publish.destination.error.linkedProject', { label: job.destination.label }));
+): Effect.fn.Return<void, DestinationFailure> {
+  if (yield* isLinkedProduction(job, hosting)) {
+    return yield* destinationRefused(described('publish.destination.error.linkedProject', { label: job.destination.label }));
   }
   if (hosting.provider === 'netlify') {
-    const plan = await netlifyBuildPlan(job.root);
-    if (!plan.ok) {
-      return plan;
-    }
+    yield* netlifyPlan(job.root);
   }
-  const project = await readOwnProject(job.root, hosting, services);
-  return project.ok ? checkProject(job, project.value) : err(unconfirmed(job));
+  const project = yield* readOwnProject(job.root, hosting, services).pipe(Effect.mapError(() => unconfirmed(job)));
+  yield* checkProject(job, project);
+});
+
+function unconfirmed(job: DestinationJob): DestinationFailure {
+  return destinationRefused(described('publish.destination.error.hostUnconfirmed', { label: job.destination.label }));
 }
 
-function unconfirmed(job: DestinationJob): Described {
-  return described('publish.destination.error.hostUnconfirmed', { label: job.destination.label });
-}
-
-async function readOwnProject(
-  root: string,
-  hosting: PagesHosting | VercelHosting | NetlifyHosting,
-  services: DestinationServices,
-): Promise<Result<HostProject, 'unconfirmed'>> {
-  const read = (): Promise<HostProject> => {
-    switch (hosting.provider) {
-      case 'cloudflare':
-        return services.pagesProject(root, hosting);
-      case 'vercel':
-        return services.vercelProject(root, hosting);
-      case 'netlify':
-        return services.netlifyProject(root, hosting);
-    }
-  };
-  return read().then(ok, () => err('unconfirmed' as const));
+function readOwnProject(root: string, hosting: PagesHosting | VercelHosting | NetlifyHosting, services: DestinationServices) {
+  switch (hosting.provider) {
+    case 'cloudflare':
+      return services.pagesProject(root, hosting);
+    case 'vercel':
+      return services.vercelProject(root, hosting);
+    case 'netlify':
+      return services.netlifyProject(root, hosting);
+  }
 }
 
 /** What the host said about a destination's own project, held against production and the other destinations. */
-async function checkProject(job: DestinationJob, project: HostProject): Promise<Checked> {
-  const protectedHosts = [...(await knownProductionHosts(job.config, job.project)), ...destinationSiteHosts(job.others)];
+const checkProject = Effect.fnUntraced(function* (job: DestinationJob, project: HostProject): Effect.fn.Return<void, DestinationFailure> {
+  const protectedHosts = [...(yield* productionHostsOf(job.config, job.project)), ...destinationSiteHosts(job.others)];
   // With no hostname to protect, there is nothing the domains could clash with.
   if (protectedHosts.length > 0) {
     if (project.domains.kind === 'unread') {
-      return err(unconfirmed(job));
+      return yield* unconfirmed(job);
     }
-    const domains = checkDomains(job, [...project.domains.hosts, ...(await vercelAliases(job))], protectedHosts);
-    if (!domains.ok) {
-      return domains;
-    }
+    yield* checkDomains(job, [...project.domains.hosts, ...(yield* vercelAliases(job))], protectedHosts);
   }
   // Where Stacki does not deploy production itself, a project that builds from this repository may be production.
-  return job.config.hosting.provider === 'none' ? checkRepository(job, project.repository) : ok(undefined);
-}
+  if (job.config.hosting.provider === 'none') {
+    yield* checkRepository(job, project.repository);
+  }
+});
 
-async function checkRepository(job: DestinationJob, connected: HostRepository): Promise<Checked> {
+const checkRepository = Effect.fnUntraced(function* (job: DestinationJob, connected: HostRepository): Effect.fn.Return<void, DestinationFailure> {
   switch (connected.kind) {
     case 'not-connected':
     case 'elsewhere':
-      return ok(undefined);
+      return;
     case 'unread':
-      return err(unconfirmed(job));
+      return yield* unconfirmed(job);
     case 'github': {
-      const { repository } = await deployLinkBinding(job.project);
-      return repository.toLowerCase() === connected.repository
-        ? err(described('publish.destination.error.sameRepository', { label: job.destination.label }))
-        : ok(undefined);
+      const { repository } = yield* bindDeployLink(job.project).pipe(Effect.mapError((failure) => destinationUnusable(failure.cause)));
+      if (repository.toLowerCase() === connected.repository) {
+        return yield* destinationRefused(described('publish.destination.error.sameRepository', { label: job.destination.label }));
+      }
+      return;
     }
     default: {
       const exhaustive: never = connected;
       return exhaustive;
     }
   }
-}
+});
 
 /** Domains a `vercel.json` hands to a production deploy of whatever project it is run against. */
-async function vercelAliases(job: DestinationJob): Promise<readonly string[]> {
+const vercelAliases = Effect.fnUntraced(function* (job: DestinationJob): Effect.fn.Return<readonly string[], DestinationFailure> {
   const { target } = job.destination;
   if (target.kind !== 'host' || target.hosting.provider !== 'vercel') {
     return [];
   }
   const filename = path.join(job.root, 'vercel.json');
-  const source = await siteFile(filename);
+  const source = yield* readSiteFile(filename).pipe(Effect.mapError((failure) => destinationUnusable(failure.cause)));
   if (source === undefined) {
     return [];
   }
-  const alias = toRecord(workerConfigParse(filename, source))?.['alias'];
+  const config = yield* Effect.try({ try: () => workerConfigParse(filename, source), catch: destinationUnusable });
+  const alias = toRecord(config)?.['alias'];
   const entries = typeof alias === 'string' ? [alias] : (toArray(alias) ?? []);
   return entries.flatMap((entry) => (typeof entry === 'string' ? [entry.toLowerCase()] : []));
-}
+});
 
 /**
  * With no saved publish settings, Publish deploys production to whatever project the folder is linked to
  * (publishLinkedProject.ts), so that project cannot also be a destination.
  */
-async function isLinkedProduction(job: DestinationJob, hosting: PagesHosting | VercelHosting | NetlifyHosting): Promise<boolean> {
-  if (hosting.provider === 'cloudflare' || existsSync(path.join(job.project, '.stacki', 'publish.json'))) {
-    return false;
-  }
-  const linked = await linkedPublishProject(job.project, hosting.provider).catch(() => undefined);
-  if (linked === undefined) {
-    // A link file that cannot be read cannot rule itself out.
-    return true;
-  }
-  return linked.some((entry) => sameLinkedProject(entry.hosting, hosting));
+function isLinkedProduction(job: DestinationJob, hosting: PagesHosting | VercelHosting | NetlifyHosting): Effect.Effect<boolean> {
+  return Effect.suspend(() => {
+    if (hosting.provider === 'cloudflare' || existsSync(path.join(job.project, '.stacki', 'publish.json'))) {
+      return Effect.succeed(false);
+    }
+    return findLinkedProject(job.project, hosting.provider).pipe(
+      Effect.map((linked) => linked.some((entry) => sameLinkedProject(entry.hosting, hosting))),
+      // A link file that cannot be read cannot rule itself out.
+      Effect.orElseSucceed(() => true),
+    );
+  });
 }
 
 function sameLinkedProject(linked: Hosting, hosting: VercelHosting | NetlifyHosting): boolean {
@@ -339,35 +345,40 @@ function sameLinkedProject(linked: Hosting, hosting: VercelHosting | NetlifyHost
   return linked.provider === 'netlify' && hosting.provider === 'netlify' && linked.siteId === hosting.siteId;
 }
 
+type Deployed = { readonly url?: string };
+type Run = (command: ExecutableCommand) => Effect.Effect<string, DestinationFailure>;
+
 /**
  * Deploys the built copy to the destination's provider, or runs its script. Answers the address the host's tool
  * printed, when it printed one. Branch and link destinations are the publisher's, since they push and send a request.
  */
-export async function deployDestination(job: DestinationJob, services: DestinationServices): Promise<{ readonly url?: string }> {
+export const deployDestination = Effect.fnUntraced(function* (
+  job: DestinationJob,
+  services: DestinationServices,
+): Effect.fn.Return<Deployed, DestinationFailure> {
   // Asked again at the moment of deploying: hooks and the build ran project code.
-  const ready = await checkDestination(job, services);
-  if (!ready.ok) {
-    throw new DescribedError(ready.error);
-  }
+  yield* checkDestination(job, services);
   const { destination, config } = job;
   const { target } = destination;
   const place = workerPlace(config, destination);
   if (place !== undefined) {
-    return deployWorker(job, place, services);
+    return yield* deployWorker(job, place, services);
   }
-  const run = (command: ExecutableCommand): Promise<string> =>
-    services.run(job.root, { ...command, environment: { ...command.environment, ...destinationEnvironment(destination) }, withheld: WITHHELD });
+  const run: Run = (command) =>
+    services
+      .run(job.root, { ...command, environment: { ...command.environment, ...destinationEnvironment(destination) }, withheld: WITHHELD })
+      .pipe(Effect.mapError((failure) => destinationRefused(failure.problem)));
   switch (target.kind) {
     case 'cloudflare-pages':
-      return addressIn(await run(pagesPreviewCommand(config.hosting, target.branch)), PAGES_ADDRESS);
+      return addressIn(yield* run(pagesPreviewCommand(config.hosting, target.branch)), PAGES_ADDRESS);
     case 'vercel':
-      return addressIn(await run(vercelPreviewCommand(config.hosting, destination)), VERCEL_ADDRESS);
+      return addressIn(yield* run(vercelPreviewCommand(config.hosting, destination)), VERCEL_ADDRESS);
     case 'netlify':
-      return deployNetlifyDraft(job, target.alias, services, run);
+      return yield* deployNetlifyDraft(job, target.alias, services, run);
     case 'host':
-      return deployOwnProject(job, target.hosting, services, run);
+      return yield* deployOwnProject(job, target.hosting, services, run);
     case 'script':
-      await runDestinationScripts(job.root, destination, [target.script]);
+      yield* destinationScripts(job.root, destination, [target.script]).pipe(Effect.mapError((failure) => destinationRefused(failure.problem)));
       return {};
     case 'github-branch':
     case 'link':
@@ -380,7 +391,7 @@ export async function deployDestination(job: DestinationJob, services: Destinati
       return exhaustive;
     }
   }
-}
+});
 
 const PAGES_ADDRESS = /https:\/\/[a-z0-9.-]+\.pages\.dev/g;
 const VERCEL_ADDRESS = /https:\/\/[a-z0-9.-]+\.vercel\.app/g;
@@ -388,24 +399,25 @@ const WORKER_ADDRESS = /https:\/\/[a-z0-9.-]+\.workers\.dev/g;
 const NETLIFY_DRAFT_ADDRESS = /(?<="deploy_url":\s?")https:\/\/[a-z0-9.-]+\.netlify\.app/g;
 const NETLIFY_SITE_ADDRESS = /(?<="(?:ssl_url|url)":\s?")https:\/\/[a-z0-9.-]+\.netlify\.app/g;
 
-async function deployWorker(job: DestinationJob, place: WorkerPlace, services: DestinationServices): Promise<{ readonly url?: string }> {
-  const plan = await planWorkerDestination(workerCheck(job, place));
-  if (!plan.ok) {
-    throw new DescribedError(plan.error);
-  }
+const deployWorker = Effect.fnUntraced(function* (
+  job: DestinationJob,
+  place: WorkerPlace,
+  services: DestinationServices,
+): Effect.fn.Return<Deployed, DestinationFailure> {
+  const plan = yield* planWorkerDeploy(workerCheck(job, place));
   // The generated config of an adapter build is already the environment's: naming one again would pick it twice.
   const { CLOUDFLARE_ENV: selected, ...announced } = destinationEnvironment(job.destination);
   void selected;
-  const output = await withTemporaryWorkerConfig(plan.value.filename, plan.value.config, (configuration) =>
+  const output = yield* deployWithTemporaryConfig(plan.filename, plan.config, (configuration) =>
     services.run(job.root, {
       executable: 'wrangler',
-      arguments: [...plan.value.arguments, '--config', configuration],
+      arguments: [...plan.arguments, '--config', configuration],
       environment: { ...announced, CLOUDFLARE_ACCOUNT_ID: place.account },
       withheld: WITHHELD,
     }),
-  );
+  ).pipe(Effect.mapError((failure) => (failure._tag === 'PublishCommandFailure' ? destinationRefused(failure.problem) : destinationUnusable(failure.cause))));
   return addressIn(output, WORKER_ADDRESS);
-}
+});
 
 export function pagesPreviewCommand(hosting: Hosting, branch: string): PublishCommand {
   assert(hosting.provider === 'cloudflare', 'A Pages preview belongs to Pages production');
@@ -428,77 +440,71 @@ export function vercelPreviewCommand(hosting: Hosting, destination: Destination)
 }
 
 /** The destination's own project, published as that project's live site. Only ever reached after checkOwnProject. */
-async function deployOwnProject(
+const deployOwnProject = Effect.fnUntraced(function* (
   job: DestinationJob,
   hosting: OwnHosting,
   services: DestinationServices,
-  run: (command: ExecutableCommand) => Promise<string>,
-): Promise<{ readonly url?: string }> {
+  run: Run,
+): Effect.fn.Return<Deployed, DestinationFailure> {
   assert(hosting.provider !== 'cloudflare-workers', 'A destination’s own Worker is deployed as a Worker');
   switch (hosting.provider) {
     case 'cloudflare': {
       // The project's own production branch, asked now: that is what its live site is built from.
-      const { productionBranch } = await services.pagesProject(job.root, hosting);
-      return addressIn(await run(hostingCommand({ ...hosting, branch: productionBranch })), PAGES_ADDRESS);
+      const { productionBranch } = yield* services
+        .pagesProject(job.root, hosting)
+        .pipe(Effect.mapError((failure) => destinationUnusable(providerError(failure))));
+      return addressIn(yield* run(hostingCommand({ ...hosting, branch: productionBranch })), PAGES_ADDRESS);
     }
     case 'vercel':
-      return addressIn(await run(withVercelBuildEnvironment(hostingCommand(hosting), job.destination)), VERCEL_ADDRESS);
+      return addressIn(yield* run(withVercelBuildEnvironment(hostingCommand(hosting), job.destination)), VERCEL_ADDRESS);
     case 'netlify': {
-      const plan = await netlifyBuildPlan(job.root);
-      if (!plan.ok) {
-        throw new DescribedError(plan.error);
+      const plan = yield* netlifyPlan(job.root);
+      if (plan.kind === 'prebuilt') {
+        yield* checkBuildOutput(job.root, plan.directory).pipe(Effect.mapError(netlifyRefused));
       }
-      if (plan.value.kind === 'prebuilt') {
-        await requireBuildOutput(job.root, plan.value.directory);
-      }
-      await services.netlifySite(job.root, hosting);
-      return addressIn(requireSite(await run(netlifyDeployCommand(hosting, plan.value)), hosting), NETLIFY_SITE_ADDRESS);
+      yield* services.netlifySite(job.root, hosting).pipe(Effect.mapError(netlifyRefused));
+      const output = yield* run(netlifyDeployCommand(hosting, plan));
+      return addressIn(yield* requireSite(output, hosting), NETLIFY_SITE_ADDRESS);
     }
   }
-}
+});
 
-function requireSite(output: string, hosting: NetlifyHosting): string {
+function requireSite(output: string, hosting: NetlifyHosting): Effect.Effect<string, DestinationFailure> {
   const deployed = netlifyDeployResult(output);
   if (deployed === undefined) {
-    throw new DescribedError(described('publish.netlify.error.unconfirmed'));
+    return Effect.fail(destinationRefused(described('publish.netlify.error.unconfirmed')));
   }
-  if (deployed.siteId !== hosting.siteId) {
-    throw new DescribedError(described('publish.netlify.error.otherSite'));
-  }
-  return output;
+  return deployed.siteId === hosting.siteId ? Effect.succeed(output) : Effect.fail(destinationRefused(described('publish.netlify.error.otherSite')));
 }
 
-async function deployNetlifyDraft(
+const deployNetlifyDraft = Effect.fnUntraced(function* (
   job: DestinationJob,
   alias: string,
   services: DestinationServices,
-  run: (command: ExecutableCommand) => Promise<string>,
-): Promise<{ readonly url?: string }> {
+  run: Run,
+): Effect.fn.Return<Deployed, DestinationFailure> {
   const { hosting } = job.config;
   assert(hosting.provider === 'netlify', 'A Netlify alias belongs to Netlify production');
-  const plan = await netlifyBuildPlan(job.root, ['branch-deploy', alias]);
-  if (!plan.ok) {
-    throw new DescribedError(plan.error);
-  }
-  if (plan.value.kind === 'prebuilt') {
-    await requireBuildOutput(job.root, plan.value.directory);
+  const plan = yield* netlifyPlan(job.root, ['branch-deploy', alias]);
+  if (plan.kind === 'prebuilt') {
+    yield* checkBuildOutput(job.root, plan.directory).pipe(Effect.mapError(netlifyRefused));
   } else if (!existsSync(path.join(job.root, 'netlify.toml'))) {
-    throw new DescribedError(described('publish.netlify.error.config'));
+    return yield* destinationRefused(described('publish.netlify.error.config'));
   }
-  await services.netlifySite(job.root, hosting);
+  yield* services.netlifySite(job.root, hosting).pipe(Effect.mapError(netlifyRefused));
   const base = hostingCommand(hosting);
   const draft = base.arguments.filter((argument) => argument !== '--prod');
   const extra =
-    plan.value.kind === 'prebuilt'
-      ? ['--no-build', '--dir', plan.value.directory]
-      : ['--context', `branch:${alias}`, ...(plan.value.directory === undefined ? [] : ['--dir', plan.value.directory])];
+    plan.kind === 'prebuilt'
+      ? ['--no-build', '--dir', plan.directory]
+      : ['--context', `branch:${alias}`, ...(plan.directory === undefined ? [] : ['--dir', plan.directory])];
   const command = { ...base, arguments: [...draft, '--alias', alias, ...extra] };
   assert(!command.arguments.some((argument) => argument.startsWith('--prod')), 'A destination’s alias deploy is a draft');
-  return addressIn(requireSite(await run(command), hosting), NETLIFY_DRAFT_ADDRESS);
-}
+  return addressIn(yield* requireSite(yield* run(command), hosting), NETLIFY_DRAFT_ADDRESS);
+});
 
 /** The last matching address printed: tools print progress first and the deployment's address at the end. */
-function addressIn(output: string, pattern: RegExp): { readonly url?: string } {
+function addressIn(output: string, pattern: RegExp): Deployed {
   const found = output.match(pattern)?.at(-1);
   if (found === undefined) {
     return {};

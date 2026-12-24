@@ -7,6 +7,7 @@
 // CLIs only record. Nothing reaches a real host.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
+import { Effect } from 'effect';
 import {
   parseNetlifyProject,
   parsePagesProductionBranch,
@@ -63,6 +64,15 @@ const SITE: Reply = {
   admin_url: 'https://api.netlify.com/sites/synergy',
   build_settings: { provider: 'github', repo_path: 'Owner/Site', repo_url: 'https://github.com/Owner/Site', repo_branch: 'main', public_repo: false },
 };
+
+// The readers follow pages as effects; a test answers each page with a plain asynchronous function.
+function pagesDomains(read: (page: number) => Promise<unknown>): Promise<HostDomains> {
+  return Effect.runPromise(readPagesDomains((page) => Effect.promise(() => read(page))));
+}
+
+function vercelDomains(hosting: Parameters<typeof readVercelDomains>[0], read: (until: number | undefined) => Promise<unknown>): Promise<HostDomains> {
+  return Effect.runPromise(readVercelDomains(hosting, (until) => Effect.promise(() => read(until))));
+}
 
 test('a documented Netlify site is read whole', () => {
   assert.deepEqual(parseNetlifyProject(SITE, NETLIFY), {
@@ -216,15 +226,15 @@ test('a Pages source of another shape is unread, and one on GitLab is not this r
 test('the Pages domains list is followed to its end, or is unread', async () => {
   const page = (count: number, from: number) => Array.from({ length: count }, (_, index) => pagesDomain(`d${from + index}.example.com`));
   const asked: number[] = [];
-  const two = await readPagesDomains(async (number) => {
+  const two = await pagesDomains(async (number) => {
     asked.push(number);
     return envelope(number === 1 ? page(25, 0) : page(1, 25), { result_info: { count: 1, page: number, per_page: 25, total_count: 26, total_pages: 2 } });
   });
   assert.deepEqual(asked, [1, 2]);
   assert.equal(two.kind === 'listed' ? two.hosts.length : 0, 26);
   // `result_info` is optional: a short page is then the last one.
-  assert.deepEqual(await readPagesDomains(async () => envelope([pagesDomain('A.example.com')])), listed('a.example.com'));
-  assert.deepEqual(await readPagesDomains(async () => envelope([])), listed());
+  assert.deepEqual(await pagesDomains(async () => envelope([pagesDomain('A.example.com')])), listed('a.example.com'));
+  assert.deepEqual(await pagesDomains(async () => envelope([])), listed());
   for (const reply of [
     envelope(undefined),
     envelope({ domains: [] }),
@@ -237,9 +247,9 @@ test('the Pages domains list is followed to its end, or is unread', async () => 
     // Never ending: the bound is reached.
     envelope(page(25, 0)),
   ]) {
-    assert.deepEqual(await readPagesDomains(async () => reply), { kind: 'unread' }, JSON.stringify(reply).slice(0, 160));
+    assert.deepEqual(await pagesDomains(async () => reply), { kind: 'unread' }, JSON.stringify(reply).slice(0, 160));
   }
-  await assert.rejects(readPagesDomains(async () => Promise.reject(new Error('offline'))));
+  await assert.rejects(pagesDomains(async () => Promise.reject(new Error('offline'))));
 });
 
 // Cloudflare's documented Worker domain.
@@ -339,13 +349,13 @@ const domainsReply = (domains: unknown, next: unknown = SENT_NULL): Reply => ({ 
 
 test('documented Vercel domains are followed to a null `next`', async () => {
   const asked: (number | undefined)[] = [];
-  const both = await readVercelDomains(VERCEL, async (until) => {
+  const both = await vercelDomains(VERCEL, async (until) => {
     asked.push(until);
     return until === undefined ? domainsReply([DOMAIN], 1_540_095_775_951) : domainsReply([{ ...DOMAIN, name: 'b.example.com', redirect: 'a.example.com' }]);
   });
   assert.deepEqual(asked, [undefined, 1_540_095_775_951]);
   assert.deepEqual(both, listed('review.example.com', 'b.example.com'));
-  assert.deepEqual(await readVercelDomains(VERCEL, async () => domainsReply([])), listed());
+  assert.deepEqual(await vercelDomains(VERCEL, async () => domainsReply([])), listed());
 });
 
 test('Vercel domains are unread when a field or the end of the list is missing or renamed', async () => {
@@ -361,12 +371,12 @@ test('Vercel domains are unread when a field or the end of the list is missing o
     domainsReply([{ ...DOMAIN, projectId: 'prj_1' }]),
   ];
   for (const reply of replies) {
-    assert.deepEqual(await readVercelDomains(VERCEL, async () => reply), { kind: 'unread' }, JSON.stringify(reply));
+    assert.deepEqual(await vercelDomains(VERCEL, async () => reply), { kind: 'unread' }, JSON.stringify(reply));
   }
   // Pages that never end stop at the bound.
   let next = 100;
-  assert.deepEqual(await readVercelDomains(VERCEL, async () => domainsReply([DOMAIN], next--)), { kind: 'unread' });
-  await assert.rejects(readVercelDomains(VERCEL, async () => Promise.reject(new Error('offline'))));
+  assert.deepEqual(await vercelDomains(VERCEL, async () => domainsReply([DOMAIN], next--)), { kind: 'unread' });
+  await assert.rejects(vercelDomains(VERCEL, async () => Promise.reject(new Error('offline'))));
 });
 
 // One entry of Vercel's documented deployment list: `projectId` and `readyState` required, `target` nullable.

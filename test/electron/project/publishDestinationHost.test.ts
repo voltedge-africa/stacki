@@ -3,6 +3,7 @@
 // Method: the real host questions, with the provider CLI and the network standing in; no account or host is involved.
 import assert from 'node:assert/strict';
 import { test, vi, type TestContext } from 'vite-plus/test';
+import { Effect } from 'effect';
 import { HOST_QUESTIONS } from '#dist/electron/project/publishDestinationHost.js';
 import command from '#dist/electron/project/publishDiscoveryCommand.js';
 import { standInProviderCommand } from '../../helpers/providerStandIn.ts';
@@ -22,7 +23,8 @@ test('a Cloudflare Pages domains page that fails says so', async (context) => {
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) =>
     String(input).includes('/domains?page=1') ? new Response('', { status: 500 }) : Response.json({ success: true, result: {} }),
   );
-  await assert.rejects(HOST_QUESTIONS.pagesProject('/site', pages), { message: /Cloudflare could not list projects/ });
+  const asked = HOST_QUESTIONS.pagesProject('/site', pages).pipe(Effect.mapError(command.providerError));
+  await assert.rejects(Effect.runPromise(asked), { message: /Cloudflare could not list projects/ });
 });
 
 for (const [name, failure] of [
@@ -37,6 +39,7 @@ for (const [name, failure] of [
       }
       return {};
     });
-    await assert.rejects(HOST_QUESTIONS.vercelProject('/site', vercel), { message: failure.message });
+    const asked = HOST_QUESTIONS.vercelProject('/site', vercel).pipe(Effect.mapError(command.providerError));
+    await assert.rejects(Effect.runPromise(asked), { message: failure.message });
   });
 }

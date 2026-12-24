@@ -1,7 +1,7 @@
 // Goal: only confirmed destinations become current, independently and across app restarts.
 // Method: use real temporary Git repositories and stub deployment commands, never a live host.
 import assert from 'node:assert/strict';
-import { test, vi, type TestContext } from 'vite-plus/test';
+import { test, type TestContext } from 'vite-plus/test';
 import { mkdtemp, mkdir, writeFile, rm, truncate } from 'node:fs/promises';
 import { waitFor } from '../../helpers/waitFor.js';
 import { homedir, tmpdir } from 'node:os';
@@ -12,7 +12,7 @@ import { readPublishAvailability } from '#dist/electron/project/publishAvailabil
 import { readPublishTree, createPublishSource } from '#dist/electron/project/publishSnapshot.js';
 import { deploymentConfiguration, parseDeploymentReceipt, readDeploymentReceipt, recordDeployment } from '#dist/electron/project/publishReceipt.js';
 import { DesktopPublisher } from '#dist/electron/project/publisher.js';
-import commands from '#dist/electron/project/publishCommands.js';
+import { standInHosting, standInScripts } from '../../helpers/publishStandIns.ts';
 import { DEFAULT_PUBLISH_CONFIG } from '#dist/shared/properties/publishConfig.js';
 import { parsePublishAvailability } from '#dist/shared/properties/publishState.js';
 
@@ -88,7 +88,7 @@ for (const branch of ['main', 'feature/new-page']) {
     if (branch !== 'main') {
       await git(root, ['switch', '--create', branch]);
     }
-    vi.spyOn(commands, 'runPublishScripts').mockImplementation(async () => undefined);
+    standInScripts();
     await writeFile(path.join(root, 'page.txt'), 'Ready to publish');
     const publisher = new DesktopPublisher();
     publisher.start(root, 'github', 'Update the homepage');
@@ -114,7 +114,7 @@ for (const branch of ['main', 'feature/new-page']) {
 
 test('Dirty publishing requires a message before building or staging', async (context) => {
   const root = await fixture(context);
-  const scripts = vi.spyOn(commands, 'runPublishScripts').mockImplementation(async () => undefined);
+  const scripts = standInScripts();
   const head = (await git(root, ['rev-parse', 'HEAD'])).stdout;
   await writeFile(path.join(root, 'page.txt'), 'Needs a message');
   const publisher = new DesktopPublisher();
@@ -138,7 +138,7 @@ test('A failed push never marks its commit as published', async (context) => {
   await git(root, ['config', `url.${remote}.insteadOf`, `${repositoryUrl}.git`]);
   await git(root, ['config', `url.${root}/missing.git.pushInsteadOf`, `${repositoryUrl}.git`]);
   const previous = (await git(root, ['rev-parse', 'refs/remotes/origin/main'])).stdout;
-  vi.spyOn(commands, 'runPublishScripts').mockImplementation(async () => undefined);
+  standInScripts();
   await writeFile(path.join(root, 'page.txt'), 'Push will fail');
   const publisher = new DesktopPublisher();
   publisher.start(root, 'github', 'Update the homepage');
@@ -153,9 +153,8 @@ test('A failed push never marks its commit as published', async (context) => {
 
 test('Hosting records the dirty snapshot and preserves staging', async (context) => {
   const root = await fixture(context);
-  vi.spyOn(commands, 'runPublishScripts').mockImplementation(async () => undefined);
-  vi.spyOn(commands, 'checkHostingReady').mockImplementation(async () => ({ ok: true, value: undefined }));
-  vi.spyOn(commands, 'deployHosting').mockImplementation(async () => undefined);
+  standInScripts();
+  standInHosting();
   await writeFile(path.join(root, 'page.txt'), 'Staged');
   await git(root, ['add', 'page.txt']);
   await writeFile(path.join(root, 'page.txt'), 'Unstaged');
@@ -187,9 +186,8 @@ test('Hosting records the dirty snapshot and preserves staging', async (context)
 
 test('New edits and failed deployments stay pending', async (context) => {
   const root = await fixture(context);
-  vi.spyOn(commands, 'runPublishScripts').mockImplementation(async () => undefined);
-  vi.spyOn(commands, 'checkHostingReady').mockImplementation(async () => ({ ok: true, value: undefined }));
-  const deployment = vi.spyOn(commands, 'deployHosting').mockImplementation(async () => {
+  standInScripts();
+  const deployment = standInHosting(async () => {
     await writeFile(path.join(root, 'page.txt'), 'Newer than deployment');
   });
   const publisher = new DesktopPublisher();
@@ -197,7 +195,7 @@ test('New edits and failed deployments stay pending', async (context) => {
   assert.equal((await waitForPublish(publisher, root)).kind, 'done');
   const receipt = await readDeploymentReceipt(root);
   assert.equal((await readPublishAvailability(root)).hosting, 'pending');
-  deployment.mockImplementation(async () => {
+  deployment.use(async () => {
     throw new Error('Deployment failed');
   });
   publisher.start(root, 'hosting');

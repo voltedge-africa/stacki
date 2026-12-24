@@ -15,8 +15,10 @@
 // Wrangler files are the site's own data: parsed with the same bounded parsers as production's, never executed. The
 // project's own file and the built copy's are both read, so a build cannot rename what production is.
 import path from 'node:path';
+import { Data, Effect } from 'effect';
+import { publishFilesystemFailure } from './publishGitCommand';
 import { assert } from '../../shared/core/assert';
-import { err, ok, type Result } from '../../shared/core/result';
+import { err, ok, type AppError, type Result } from '../../shared/core/result';
 import { toArray, toRecord } from '../../shared/core/record';
 import { described, type Described } from '../../shared/properties/i18n/messageRef';
 import { DescribedError } from '../../shared/properties/describedError';
@@ -25,9 +27,28 @@ import { parseDestinationTarget, type Destination } from '../../shared/propertie
 import type { WorkerEnvironment } from '../../shared/properties/publishDestinationDefaults';
 import { destinationSiteHosts, productionSiteHosts } from '../../shared/properties/publishDestinationConflicts';
 import { parsePublishedSiteURL } from '../../shared/properties/publishSite';
-import { readAuthoredWorkerConfig, readWorkerConfig, WORKER_CONFIG_NAMES, type WorkerConfig } from './publishWorkerConfig';
+import { findAuthoredWorkerConfig, findWorkerConfig, WORKER_CONFIG_NAMES, type WorkerConfig, type WorkerConfigFailure } from './publishWorkerConfig';
 
 type Table = Readonly<Record<string, unknown>>;
+
+/** A destination that cannot be published to, or a step of publishing it that did not succeed. */
+export class DestinationFailure extends Data.TaggedError('DestinationFailure')<{ readonly problem: Pick<AppError, 'message' | 'messageRef'> }> {}
+
+export function destinationRefused(problem: Pick<AppError, 'message' | 'messageRef'>): DestinationFailure {
+  return new DestinationFailure({ problem });
+}
+
+/** Something a step could not use, said in its own words, as a destination publish says every such failure. */
+export function destinationUnusable(cause: unknown): DestinationFailure {
+  const failure = publishFilesystemFailure(cause);
+  assert(!failure.ok, 'A filesystem failure is a failure');
+  const { message, messageRef } = failure.error;
+  return destinationRefused({ message, ...(messageRef === undefined ? {} : { messageRef }) });
+}
+
+function configRefused(failure: WorkerConfigFailure): DestinationFailure {
+  return destinationUnusable(failure.cause);
+}
 
 /** Where a Worker destination deploys: an `env.*` section, or a Worker of its own built from the top-level settings. */
 export type WorkerPlace =
@@ -73,11 +94,18 @@ export interface CheckedWorker {
 const ROOTS_MAX = 2;
 
 /** The Wrangler environments the settings can offer. Names that could not be passed to `--env` are left out. */
-export async function readWorkerEnvironments(root: string): Promise<readonly WorkerEnvironment[]> {
-  const authored = await readAuthoredWorkerConfig(root).catch(() => undefined);
-  if (authored === undefined) {
-    return [];
-  }
+export function workerEnvironments(root: string): Effect.Effect<readonly WorkerEnvironment[]> {
+  return findAuthoredWorkerConfig(root).pipe(
+    Effect.orElseSucceed(() => undefined),
+    Effect.map((authored) => (authored === undefined ? [] : environmentsOf(authored))),
+  );
+}
+
+export function readWorkerEnvironments(root: string): Promise<readonly WorkerEnvironment[]> {
+  return Effect.runPromise(workerEnvironments(root));
+}
+
+function environmentsOf(authored: WorkerConfig): readonly WorkerEnvironment[] {
   const environments = toRecord(authored.value['env']) ?? {};
   return Object.entries(environments).flatMap(([name, input]) => {
     const section = toRecord(input);
@@ -185,16 +213,24 @@ function wranglerProductionHosts(production: PublishConfig, files: readonly Tabl
  * Production's hostnames as far as the project's own settings and Wrangler file name them, for a destination that is not
  * a Worker. A route that cannot be read names nothing here; such a destination cannot take a Cloudflare route.
  */
-export async function knownProductionHosts(production: PublishConfig, root: string): Promise<readonly string[]> {
-  const authored = await authoredConfig(root);
-  const routed = authored.ok && authored.value !== undefined ? wranglerProductionHosts(production, [authored.value.value]) : undefined;
+export const productionHostsOf = Effect.fnUntraced(function* (
+  production: PublishConfig,
+  root: string,
+): Effect.fn.Return<readonly string[], DestinationFailure> {
+  const authored = yield* findAuthoredWorkerConfig(root).pipe(
+    Effect.catch((failure) =>
+      // A file that cannot be used names no hostnames here; a fault is the publish's to report.
+      failure.cause instanceof DescribedError ? Effect.succeed(undefined) : Effect.fail(configRefused(failure)),
+    ),
+  );
+  const routed = authored === undefined ? undefined : wranglerProductionHosts(production, [authored.value]);
   const hosts = [...productionSiteHosts(production), ...(routed ?? [])];
   assert(
     hosts.every((host) => host !== ''),
     'A production hostname is never empty',
   );
   return hosts;
-}
+});
 
 /** Whether `worker` in `account` is one of production's Workers. */
 function isProductionWorker(production: PublishConfig, files: readonly Table[], place: { readonly account: string; readonly worker: string }): boolean {
@@ -286,17 +322,14 @@ interface Guard {
   readonly protectedHosts: readonly string[];
 }
 
-async function readGuard(check: WorkerCheck): Promise<Result<Guard, Described>> {
+const readGuard = Effect.fnUntraced(function* (check: WorkerCheck): Effect.fn.Return<Guard, DestinationFailure> {
   assert(check.roots.length > 0, 'Production is judged from at least the project’s own files');
   assert(check.roots.length <= ROOTS_MAX, 'Only the project and its built copy are read');
   const files: Table[] = [];
   for (const root of check.roots) {
-    const authored = await authoredConfig(root);
-    if (!authored.ok) {
-      return authored;
-    }
-    if (authored.value !== undefined) {
-      files.push(authored.value.value);
+    const authored = yield* authoredConfig(root);
+    if (authored !== undefined) {
+      files.push(authored.value);
     }
   }
   const held = heldByOthers(check, files);
@@ -307,18 +340,11 @@ async function readGuard(check: WorkerCheck): Promise<Result<Guard, Described>> 
     ...destinationSiteHosts(check.others),
     ...held.flatMap((entry) => entry.hosts),
   ];
-  return ok({ files, held, productionHosts, protectedHosts: [...new Set(protectedHosts)] });
-}
+  return { files, held, productionHosts, protectedHosts: [...new Set(protectedHosts)] };
+});
 
-async function authoredConfig(root: string): Promise<Result<WorkerConfig | undefined, Described>> {
-  try {
-    return ok(await readAuthoredWorkerConfig(root));
-  } catch (failure: unknown) {
-    if (failure instanceof DescribedError) {
-      return err(failure.problem);
-    }
-    throw failure;
-  }
+function authoredConfig(root: string): Effect.Effect<WorkerConfig | undefined, DestinationFailure> {
+  return findAuthoredWorkerConfig(root).pipe(Effect.mapError(configRefused));
 }
 
 function workerRefusal(check: WorkerCheck, guard: Guard, worker: string): Described | undefined {
@@ -364,42 +390,40 @@ function claimRefusal(check: WorkerCheck, guard: Guard, effective: Table, author
  * Worker the destination deploys to, which is never production's or another destination's, and the hostnames the
  * caller must see the Worker is not serving.
  */
-export async function checkWorkerDestination(check: WorkerCheck): Promise<Result<CheckedWorker, Described>> {
-  const guard = await readGuard(check);
-  if (!guard.ok) {
-    return guard;
-  }
+export const checkWorkerPlace = Effect.fnUntraced(function* (check: WorkerCheck): Effect.fn.Return<CheckedWorker, DestinationFailure> {
+  const guard = yield* readGuard(check);
   const { place, destination } = check;
   const deployed = check.roots.at(-1);
   assert(deployed !== undefined, 'There is a folder being deployed');
-  const read = await authoredConfig(deployed);
-  if (!read.ok) {
-    return read;
-  }
-  const value = read.value?.value ?? {};
-  const { protectedHosts } = guard.value;
+  const read = yield* authoredConfig(deployed);
+  const value = read?.value ?? {};
+  const { protectedHosts } = guard;
   if (place.kind === 'worker') {
-    const refusal = workerRefusal(check, guard.value, place.project);
+    const refusal = workerRefusal(check, guard, place.project);
     if (refusal !== undefined) {
-      return err(refusal);
+      return yield* destinationRefused(refusal);
     }
-    return declaresSharedWork(value)
-      ? err(described('publish.destination.error.separateShared', { label: destination.label }))
-      : ok({ worker: place.project, protectedHosts });
+    if (declaresSharedWork(value)) {
+      return yield* destinationRefused(described('publish.destination.error.separateShared', { label: destination.label }));
+    }
+    return { worker: place.project, protectedHosts };
   }
   const section = toRecord(toRecord(value['env'])?.[place.environment]);
   if (section === undefined) {
-    return err(described('publish.destination.error.noEnvironment', { label: destination.label, environment: place.environment }));
+    return yield* destinationRefused(described('publish.destination.error.noEnvironment', { label: destination.label, environment: place.environment }));
   }
   const worker = environmentWorker(value, section, place.environment);
   if (worker === undefined) {
-    return err(described('publish.destination.error.sameAsProduction', { label: destination.label }));
+    return yield* destinationRefused(described('publish.destination.error.sameAsProduction', { label: destination.label }));
   }
   // What Wrangler will use: the environment's own routes, or the top-level ones it inherits when it has none.
   const effective = { ...section, ...(routeEntries(section) === undefined ? { routes: value['routes'], route: value['route'] } : {}) };
-  const refusal = workerRefusal(check, guard.value, worker) ?? claimRefusal(check, guard.value, effective, value);
-  return refusal === undefined ? ok({ worker, protectedHosts }) : err(refusal);
-}
+  const refusal = workerRefusal(check, guard, worker) ?? claimRefusal(check, guard, effective, value);
+  if (refusal !== undefined) {
+    return yield* destinationRefused(refusal);
+  }
+  return { worker, protectedHosts };
+});
 
 export interface WorkerDeploy {
   readonly arguments: readonly string[];
@@ -413,51 +437,45 @@ export interface WorkerDeploy {
  * The exact deploy for the built copy. A build may have replaced the config with a generated one (the Cloudflare Vite
  * adapter), which is already flattened for one environment: it must say it is this destination's.
  */
-export async function planWorkerDestination(check: WorkerCheck): Promise<Result<WorkerDeploy, Described>> {
-  const checked = await checkWorkerDestination(check);
-  if (!checked.ok) {
-    return checked;
-  }
+export const planWorkerDeploy = Effect.fnUntraced(function* (check: WorkerCheck): Effect.fn.Return<WorkerDeploy, DestinationFailure> {
+  const checked = yield* checkWorkerPlace(check);
   const root = check.roots.at(-1);
   assert(root !== undefined, 'There is a folder being deployed');
-  const config = await readWorkerConfig(root);
-  if (!config.ok) {
-    return config;
-  }
-  const { filename, value } = config.value;
+  const { filename, value } = yield* findWorkerConfig(root).pipe(Effect.mapError(configRefused));
   const generated = !WORKER_CONFIG_NAMES.some((name) => path.resolve(root, name) === path.resolve(filename));
-  const { worker } = checked.value;
+  const { worker } = checked;
   const { place } = check;
   const base = ['deploy', '--name', worker];
   if (place.kind === 'worker') {
-    return planSeparateWorker(check, { filename, value, worker, arguments: base });
+    const planned = planSeparateWorker(check, { filename, value, worker, arguments: base });
+    return planned.ok ? planned.value : yield* destinationRefused(planned.error);
   }
   if (generated) {
     const { label } = check.destination;
     if (value['targetEnvironment'] !== place.environment || value['name'] !== worker) {
-      return err(described('publish.destination.error.builtForProduction', { label, environment: place.environment }));
+      return yield* destinationRefused(described('publish.destination.error.builtForProduction', { label, environment: place.environment }));
     }
-    const guard = await readGuard(check);
-    if (!guard.ok) {
-      return guard;
+    const guard = yield* readGuard(check);
+    const authored = guard.files.at(-1) ?? {};
+    const refusal = claimRefusal(check, guard, value, authored);
+    if (refusal !== undefined) {
+      return yield* destinationRefused(refusal);
     }
-    const authored = guard.value.files.at(-1) ?? {};
-    const refusal = claimRefusal(check, guard.value, value, authored);
-    return refusal === undefined ? ok({ filename, worker, arguments: base, config: { ...value, account_id: place.account } }) : err(refusal);
+    return { filename, worker, arguments: base, config: { ...value, account_id: place.account } };
   }
   const environments = toRecord(value['env']) ?? {};
   const section = toRecord(environments[place.environment]);
   if (section === undefined) {
-    return err(described('publish.destination.error.noEnvironment', { label: check.destination.label, environment: place.environment }));
+    return yield* destinationRefused(described('publish.destination.error.noEnvironment', { label: check.destination.label, environment: place.environment }));
   }
-  return ok({
+  return {
     filename,
     worker,
     arguments: [...base, '--env', place.environment],
     // The account is pinned in both places, so an environment cannot send a destination to another account.
     config: { ...value, account_id: place.account, env: { ...environments, [place.environment]: { ...section, account_id: place.account } } },
-  });
-}
+  };
+});
 
 /** A separate Worker takes the top-level config without anything that would reach production's traffic or jobs. */
 function planSeparateWorker(

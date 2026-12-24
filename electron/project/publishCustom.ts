@@ -4,8 +4,6 @@ import { PLATFORM_LIMITS } from '../../shared/core/limits';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { Data, Effect } from 'effect';
-import { runToResult } from '../lib/processRunner';
-import { err, ok, type Result } from '../../shared/core/result';
 import { described, type Described } from '../../shared/properties/i18n/messageRef';
 import { packageScriptNames } from '../../shared/properties/publishDeployLink';
 
@@ -34,9 +32,4 @@ export const requireDeployScript = Effect.fnUntraced(function* (root: string, sc
 
 export function readPackageScripts(root: string): Promise<readonly string[]> {
   return Effect.runPromise(packageScripts(root));
-}
-
-export async function checkDeployScript(root: string, script: string): Promise<Result<undefined, Described>> {
-  const result = await runToResult(requireDeployScript(root, script));
-  return result.ok ? ok(undefined) : err(result.error.problem);
 }

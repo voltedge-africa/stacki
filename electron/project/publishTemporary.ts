@@ -65,7 +65,8 @@ export function publishTemporaryFolder(seams: PublishTemporarySeams = PUBLISH_TE
   return Effect.acquireRelease(makeTemporary(seams), (directory) => releaseTemporary(directory, seams));
 }
 
-function makeTemporary(seams: PublishTemporarySeams): Effect.Effect<string, PublishTemporaryFailure> {
+/** A fresh publish directory whose removal the caller owns. */
+export function makeTemporary(seams: PublishTemporarySeams): Effect.Effect<string, PublishTemporaryFailure> {
   // The root is asked first: a seam that throws here is a fault, not a folder that could not be made.
   return Effect.suspend(() => {
     const prefix = path.join(seams.temporaryRoot(), PUBLISH_TEMPORARY_PREFIX);
@@ -106,7 +107,7 @@ function releaseTemporary(directory: string, seams: PublishTemporarySeams): Effe
   );
 }
 
-const sweepTemporaries = Effect.fnUntraced(function* (seams: PublishTemporarySeams): Effect.fn.Return<number> {
+export const sweepTemporaries = Effect.fnUntraced(function* (seams: PublishTemporarySeams): Effect.fn.Return<number> {
   const root = seams.temporaryRoot();
   // An unreadable temp folder has nothing to sweep; the next publish tries again.
   const names = yield* Effect.tryPromise(() => seams.list(root)).pipe(Effect.orElseSucceed((): readonly string[] => []));

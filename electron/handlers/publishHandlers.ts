@@ -1,14 +1,15 @@
 import { PublishingAccount } from '../project/publishAccount';
 import { publishingRepositories } from '../project/publishRepositories';
-import { discoverPublishing } from '../project/publishDiscovery';
+import { Effect } from 'effect';
+import { publishingDiscovery } from '../project/publishDiscovery';
 import { ensureToolPath } from '../lib/nodeTools';
 import path from 'node:path';
 import { realpathSync } from 'node:fs';
 import type { MainHost } from './mainHost';
 import { DesktopPublisher } from '../project/publisher';
-import { readPublishAvailability } from '../project/publishAvailability';
+import { publishAvailability } from '../project/publishAvailability';
 import { readProjectMetadata } from '../project/projectMetadata';
-import { publishedProjectSiteURL } from '../project/publishSite';
+import { findProjectSiteURL } from '../project/publishSite';
 import { translateMain } from '../lib/mainLocale';
 import { setUpWorkerHosting } from '../project/publishWorkerSetup';
 import { createNetlifySite } from '../project/publishNetlify';
@@ -23,8 +24,8 @@ import {
 import type { DestinationId } from '../../shared/properties/publishDestinations';
 import { err, type Result } from '../../shared/core/result';
 import type { DeployLinkStore } from '../project/deployLinkStore';
-import { readPackageScripts } from '../project/publishCustom';
-import { readWorkerEnvironments } from '../project/publishDestinationWorker';
+import { packageScripts } from '../project/publishCustom';
+import { workerEnvironments } from '../project/publishDestinationWorker';
 import { readPublishDestinations } from '../project/publishDestination';
 
 export function registerPublishHandlers(host: Pick<MainHost, 'ipcMain' | 'assertInProject'>, deployLinks: DeployLinkStore): void {
@@ -33,7 +34,7 @@ export function registerPublishHandlers(host: Pick<MainHost, 'ipcMain' | 'assert
   host.ipcMain.handle('publish:discover', async (_event, input) => {
     const project = root(input.projectPath);
     await ensureToolPath();
-    return discoverPublishing(project, input.request);
+    return Effect.runPromise(publishingDiscovery(project, input.request));
   });
   const root = (projectPath: string) => {
     const canonical = realpathSync(projectPath);
@@ -63,37 +64,44 @@ export function registerPublishHandlers(host: Pick<MainHost, 'ipcMain' | 'assert
     await ensureToolPath();
     return createNetlifySite(project, input.site);
   });
-  host.ipcMain.handle('publish:custom', (_event, input) => customPublishRequest(root(input.projectPath), input.request, deployLinks));
+  host.ipcMain.handle('publish:custom', (_event, input) => Effect.runPromise(customPublishRequest(root(input.projectPath), input.request, deployLinks)));
   host.ipcMain.handle('publish:start', (_event, input) => publisher.start(root(input.projectPath), input.target, input.commitMessage));
   host.ipcMain.handle('publish:state', (_event, projectPath) => publisher.state(root(projectPath)));
-  host.ipcMain.handle('publish:availability', (_event, projectPath) => readPublishAvailability(root(projectPath)));
+  host.ipcMain.handle('publish:availability', (_event, projectPath) => Effect.runPromise(publishAvailability(root(projectPath))));
   host.ipcMain.handle('publish:siteURL', async (_event, projectPath) => {
     const project = root(projectPath);
     await ensureToolPath();
-    // URL discovery is independent of the local status check, which must stay responsive offline.
-    try {
-      const metadata = readProjectMetadata(project, 'publish');
-      return metadata.ok ? await publishedProjectSiteURL(project, metadata.value.source) : undefined;
-    } catch {
-      return undefined;
-    }
+    return Effect.runPromise(publishedSite(project));
   });
 }
 
+// URL discovery is independent of the local status check, which must stay responsive offline. Whatever keeps the
+// address from being found, there is none to show.
+function publishedSite(project: string): Effect.Effect<string | undefined> {
+  return Effect.suspend(() => {
+    const metadata = readProjectMetadata(project, 'publish');
+    return metadata.ok ? findProjectSiteURL(project, metadata.value.source) : Effect.succeed(undefined);
+  }).pipe(Effect.catchCause(() => Effect.succeed(undefined)));
+}
+
 // Nothing here sends or runs anything: it lists the site's script and environment names and keeps deploy links. Only a publish uses either.
-async function customPublishRequest(project: string, request: CustomPublishRequest, deployLinks: DeployLinkStore): Promise<CustomPublishResult> {
-  await ensureToolPath();
-  const changed = request.action === 'read' ? undefined : await changeDeployLink(project, request, deployLinks);
+const customPublishRequest = Effect.fnUntraced(function* (
+  project: string,
+  request: CustomPublishRequest,
+  deployLinks: DeployLinkStore,
+): Effect.fn.Return<CustomPublishResult> {
+  ensureToolPath();
+  const changed = request.action === 'read' ? undefined : yield* changeDeployLink(project, request, deployLinks);
   if (changed !== undefined && !changed.ok) {
     return { kind: 'failed', ...changed.error };
   }
   return {
     kind: 'ready',
-    scripts: await readPackageScripts(project),
-    environments: await readWorkerEnvironments(project),
-    links: await deployLinkStates(project, deployLinks),
+    scripts: yield* packageScripts(project),
+    environments: yield* workerEnvironments(project),
+    links: yield* deployLinkStates(project, deployLinks),
   };
-}
+});
 
 /** The saved destinations' ids. An unreadable file names none: its destinations cannot be edited or published. */
 function destinationIds(project: string): readonly DestinationId[] {
@@ -104,31 +112,34 @@ function destinationIds(project: string): readonly DestinationId[] {
   }
 }
 
-async function changeDeployLink(
+// The link store speaks Promise; what it rejects with is a fault and rejects the request, as before.
+function changeDeployLink(
   project: string,
   request: Exclude<CustomPublishRequest, { readonly action: 'read' }>,
   deployLinks: DeployLinkStore,
-): Promise<Result<undefined, Described>> {
-  if (request.action === 'removeLink') {
-    // A removed destination is no longer in the file, and its link must still be removable.
-    return deployLinks.remove(project, request.destination);
-  }
-  const ids = destinationIds(project);
-  // Only production and saved destinations keep links, so a project's links stay bounded.
-  if (request.destination !== PRODUCTION_LINK && !ids.includes(request.destination)) {
-    return err(described('publish.destination.error.notSetUp'));
-  }
-  return deployLinks.save(project, request.link, request.destination, ids);
+): Effect.Effect<Result<undefined, Described>> {
+  return Effect.suspend(() => {
+    if (request.action === 'removeLink') {
+      // A removed destination is no longer in the file, and its link must still be removable.
+      return Effect.succeed(deployLinks.remove(project, request.destination));
+    }
+    const ids = destinationIds(project);
+    // Only production and saved destinations keep links, so a project's links stay bounded.
+    if (request.destination !== PRODUCTION_LINK && !ids.includes(request.destination)) {
+      return Effect.succeed(err(described('publish.destination.error.notSetUp')));
+    }
+    return Effect.promise(() => deployLinks.save(project, request.link, request.destination, ids));
+  });
 }
 
-async function deployLinkStates(project: string, deployLinks: DeployLinkStore): Promise<DeployLinkStates> {
+const deployLinkStates = Effect.fnUntraced(function* (project: string, deployLinks: DeployLinkStore): Effect.fn.Return<DeployLinkStates> {
   const destinations: [DestinationId, DeployLinkState][] = [];
   for (const id of destinationIds(project)) {
-    destinations.push([id, await deployLinks.state(project, id)]);
+    destinations.push([id, yield* Effect.promise(() => deployLinks.state(project, id))]);
   }
   return {
-    production: await deployLinks.state(project, PRODUCTION_LINK),
+    production: yield* Effect.promise(() => deployLinks.state(project, PRODUCTION_LINK)),
     destinations: Object.fromEntries(destinations),
     unsaved: deployLinks.unsavedState(),
   };
-}
+});

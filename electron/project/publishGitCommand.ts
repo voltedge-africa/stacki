@@ -1,6 +1,6 @@
 // Publishing's git commands, as effects (AGENTS.md §18). Each runs through the process runner with a lifetime of its
 // own, so closing the project never ends one, and keeps the helpers git may start (a credential daemon, a background gc).
-// Callers that still speak Promise use `runPublishGit` and `readPublishHead`, the thin edges at the end.
+// Callers that still speak Promise use `runPublishGit`, the thin edge at the end.
 import { Data, Effect } from 'effect';
 import type { MessageRef } from '../../shared/core/i18n/messageReference';
 import { err, ok, type AppError, type Result } from '../../shared/core/result';
@@ -125,14 +125,20 @@ export async function runPublishGit(root: string, argumentsList: readonly string
   return result.ok ? result : err(result.error.problem);
 }
 
-/** The Promise edge of `publishHead`. */
-export async function readPublishHead(root: string): Promise<Result<string | undefined>> {
-  const result = await runToResult(publishHead(root));
-  return result.ok ? result : err(result.error.problem);
-}
-
 export function parsePublishObject(value: string): Result<string> {
   return /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(value) ? ok(value) : err({ code: 'git-output', ...described('publish.git.error.invalidObject') });
+}
+
+/** A step of a publish that did not succeed. `problem` is exactly what a `Result` caller answers with. */
+export class PublishStepFailure extends Data.TaggedError('PublishStepFailure')<{ readonly problem: AppError }> {}
+
+export function stepFailure(problem: AppError): PublishStepFailure {
+  return new PublishStepFailure({ problem });
+}
+
+/** A step's `Result`, as the effect a converted caller yields. */
+export function stepResult<Value>(result: Result<Value>): Effect.Effect<Value, PublishStepFailure> {
+  return result.ok ? Effect.succeed(result.value) : Effect.fail(stepFailure(result.error));
 }
 
 export function publishFilesystemFailure(error: unknown): Result<never> {

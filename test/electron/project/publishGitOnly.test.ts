@@ -11,7 +11,9 @@ import { DesktopPublisher } from '#dist/electron/project/publisher.js';
 import { createPublishSource, createPublishSnapshot } from '#dist/electron/project/publishSnapshot.js';
 import { commitPublishSource } from '#dist/electron/project/publishCommit.js';
 import { readPublishAvailability } from '#dist/electron/project/publishAvailability.js';
-import commands from '#dist/electron/project/publishCommands.js';
+import { standInScripts } from '../../helpers/publishStandIns.ts';
+import { Effect } from 'effect';
+import gitCommands from '#dist/electron/project/publishGitCommand.js';
 import github from '#dist/electron/project/publishGitHub.js';
 import { DEFAULT_PUBLISH_CONFIG } from '#dist/shared/properties/publishConfig.js';
 import { PUBLISH_TEMPORARY_SEAMS } from '#dist/electron/project/publishTemporary.js';
@@ -60,7 +62,7 @@ async function waitForPublish(publisher: DesktopPublisher, root: string) {
 for (const target of ['github', 'all'] as const) {
   test(`${target} without hosting skips build, hooks and node_modules`, async (context) => {
     const { root, remote } = await fixture(context);
-    const scripts = vi.spyOn(commands, 'runPublishScripts').mockImplementation(async () => {
+    const scripts = standInScripts(async () => {
       throw new Error('Scripts must not run');
     });
     await writeFile(path.join(root, 'page.txt'), 'Ready');
@@ -189,9 +191,8 @@ test('incoming changes require Pull and preserve local work', async (context) =>
 
 test('bookkeeping failure preserves confirmation of the push', async (context) => {
   const { root, remote } = await fixture(context);
-  vi.spyOn(github, 'recordPublishedGitHub').mockImplementation(async () => {
-    throw new Error('Tracking reference is locked');
-  });
+  const locked = { code: 'git', message: 'Tracking reference is locked', exitCode: 128 } as const;
+  vi.spyOn(github, 'recordPublished').mockImplementation(() => Effect.fail(new gitCommands.PublishGitFailure({ problem: locked })));
   const publisher = new DesktopPublisher();
   publisher.start(root, 'github');
   const state = await waitForPublish(publisher, root);

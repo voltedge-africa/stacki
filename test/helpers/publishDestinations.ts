@@ -2,8 +2,10 @@
 // destinations, and the invariant each publish is held to. Nothing here reaches a host or signs in anywhere.
 import assert from 'node:assert/strict';
 import type { TestContext } from 'vite-plus/test';
+import { Effect } from 'effect';
 import { git } from '#dist/electron/lib/nodeTools.js';
 import { DesktopPublisher } from '#dist/electron/project/publisher.js';
+import { ProviderReplyFailure } from '#dist/electron/project/publishDiscoveryCommand.js';
 import { DESTINATION_SERVICES, type DestinationServices } from '#dist/electron/project/publishDestination.js';
 import { readDeploymentReceipt } from '#dist/electron/project/publishReceipt.js';
 import { PUBLISH_TEMPORARY_SEAMS } from '#dist/electron/project/publishTemporary.js';
@@ -15,8 +17,18 @@ import { fakeLinkStore, finished, publishSite, write, type SiteOptions } from '.
 
 export type Site = Awaited<ReturnType<typeof publishSite>>;
 
+/** A question as a test answers it: a plain function, asynchronous where the real one is an effect. */
+type Answer<Question> = Question extends (...parameters: infer Parameters) => Effect.Effect<infer Value, infer _Failure>
+  ? (...parameters: Parameters) => Promise<Value>
+  : Question;
+
 /** The answers a test gives in place of a host. */
-export type ServiceAnswers = { readonly [Question in Exclude<keyof DestinationServices, 'run'>]?: DestinationServices[Question] };
+export type ServiceAnswers = { readonly [Question in Exclude<keyof DestinationServices, 'run'>]?: Answer<DestinationServices[Question]> };
+
+// An answer that rejects is the host not answering.
+function asked<Parameters extends readonly unknown[], Value>(answer: (...parameters: Parameters) => Promise<Value>) {
+  return (...parameters: Parameters) => Effect.tryPromise({ try: () => answer(...parameters), catch: (cause: unknown) => new ProviderReplyFailure({ cause }) });
+}
 
 /** Production's own hooks, which must never run for a destination. */
 export function production(hosting: Hosting, extra: Pick<PublishConfig, 'customHosting' | 'publishedSite'> = {}): PublishConfig {
@@ -42,8 +54,7 @@ export function answered(hosts: readonly string[] = [], repository?: string): Ho
 
 /** Every question answered the safe way, unless a test answers otherwise. No question reaches a real host. */
 export function services(changes: ServiceAnswers = {}): DestinationServices {
-  return {
-    ...DESTINATION_SERVICES,
+  const answers: Required<ServiceAnswers> = {
     workerToolInstalled: () => true,
     pagesProductionBranch: async () => 'main',
     pagesProject: async () => ({ ...answered(), productionBranch: 'main' }),
@@ -53,6 +64,17 @@ export function services(changes: ServiceAnswers = {}): DestinationServices {
     workerHostnames: async () => [],
     netlifySite: async () => undefined,
     ...changes,
+  };
+  return {
+    ...DESTINATION_SERVICES,
+    workerToolInstalled: answers.workerToolInstalled,
+    pagesProductionBranch: asked(answers.pagesProductionBranch),
+    pagesProject: asked(answers.pagesProject),
+    vercelHasProduction: asked(answers.vercelHasProduction),
+    vercelProject: asked(answers.vercelProject),
+    netlifyProject: asked(answers.netlifyProject),
+    workerHostnames: asked(answers.workerHostnames),
+    netlifySite: (root, hosting) => Effect.promise(() => answers.netlifySite(root, hosting)),
   };
 }
 

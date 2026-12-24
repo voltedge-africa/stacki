@@ -3,7 +3,10 @@ import { readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { count, record, text } from '../../shared/core/boundary';
 import type { PublishConfig } from '../../shared/properties/publishConfig';
-import { git } from '../lib/nodeTools';
+import { Data, Effect } from 'effect';
+import { runOrThrow } from '../lib/processRunner';
+import { DescribedError } from '../../shared/properties/describedError';
+import { gitSentence, publishGit } from './publishGitCommand';
 import { parseDestinationId, type Destination, type DestinationId } from '../../shared/properties/publishDestinations';
 import { parseDeploymentURL } from '../../shared/properties/publishState';
 
@@ -69,8 +72,33 @@ export function destinationConfiguration(config: PublishConfig, destination: Des
     .digest('hex');
 }
 
-export async function readDeploymentReceipt(root: string, destination: ReceiptDestination = 'production'): Promise<DeploymentReceipt | undefined> {
-  const file = await deploymentReceiptPath(root, destination);
+/** A receipt that could not be read or written. `cause` is the error a Promise caller is thrown. */
+export class ReceiptFailure extends Data.TaggedError('ReceiptFailure')<{ readonly cause: unknown }> {}
+
+function receiptFailure(cause: unknown): ReceiptFailure {
+  return new ReceiptFailure({ cause });
+}
+
+export const findReceipt = Effect.fnUntraced(function* (
+  root: string,
+  destination: ReceiptDestination = 'production',
+): Effect.fn.Return<DeploymentReceipt | undefined, ReceiptFailure> {
+  const file = yield* receiptPath(root, destination);
+  return yield* Effect.tryPromise({ try: () => readReceiptFile(file), catch: receiptFailure });
+});
+
+/** Writes the receipt whole. Not interruptible: what was deployed is recorded once the host has it. */
+export const keepReceipt = Effect.fnUntraced(function* (
+  root: string,
+  receipt: DeploymentReceipt,
+  destination: ReceiptDestination = 'production',
+): Effect.fn.Return<void, ReceiptFailure> {
+  const validated = yield* Effect.try({ try: () => parseDeploymentReceipt(receipt), catch: receiptFailure });
+  const file = yield* receiptPath(root, destination);
+  yield* Effect.tryPromise({ try: () => writeReceiptFile(file, validated), catch: receiptFailure });
+}, Effect.uninterruptible);
+
+async function readReceiptFile(file: string): Promise<DeploymentReceipt | undefined> {
   const stats = await stat(file).catch((error: unknown) => {
     if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
       return undefined;
@@ -91,25 +119,44 @@ export async function readDeploymentReceipt(root: string, destination: ReceiptDe
   return parseDeploymentReceipt(input);
 }
 
-export async function recordDeployment(root: string, receipt: DeploymentReceipt, destination: ReceiptDestination = 'production'): Promise<void> {
-  const validated = parseDeploymentReceipt(receipt);
-  const file = await deploymentReceiptPath(root, destination);
+async function writeReceiptFile(file: string, receipt: DeploymentReceipt): Promise<void> {
   const temporary = `${file}.${randomUUID()}.tmp`;
   try {
-    await writeFile(temporary, JSON.stringify(validated), { flag: 'wx', mode: 0o600 });
+    await writeFile(temporary, JSON.stringify(receipt), { flag: 'wx', mode: 0o600 });
     await rename(temporary, file);
   } finally {
     await rm(temporary, { force: true });
   }
 }
 
-async function deploymentReceiptPath(root: string, destination: ReceiptDestination): Promise<string> {
+const receiptPath = Effect.fnUntraced(function* (root: string, destination: ReceiptDestination): Effect.fn.Return<string, ReceiptFailure> {
   // Git's private directory survives app restarts without dirtying the published project.
-  const directory = (await git(root, ['rev-parse', '--absolute-git-dir'])).stdout.trim();
-  if (!path.isAbsolute(directory)) {
-    throw new Error('Git directory must be absolute.');
-  }
-  // The id names a file, so it is held to the destination id rule here too.
-  const name = destination === 'production' ? 'stacki-deployment.json' : `stacki-deployment-${parseDestinationId(destination)}.json`;
-  return path.join(directory, name);
+  const directory = (yield* publishGit(root, ['rev-parse', '--absolute-git-dir']).pipe(
+    Effect.mapError((failure) => receiptFailure(new DescribedError(gitSentence(failure.problem)))),
+  )).trim();
+  return yield* Effect.try({
+    try: () => {
+      if (!path.isAbsolute(directory)) {
+        throw new Error('Git directory must be absolute.');
+      }
+      // The id names a file, so it is held to the destination id rule here too.
+      const name = destination === 'production' ? 'stacki-deployment.json' : `stacki-deployment-${parseDestinationId(destination)}.json`;
+      return path.join(directory, name);
+    },
+    catch: receiptFailure,
+  });
+});
+
+// The Promise edges, for callers not yet converted.
+
+function receiptError(failure: ReceiptFailure): Error {
+  return failure.cause instanceof Error ? failure.cause : new Error(String(failure.cause));
+}
+
+export function readDeploymentReceipt(root: string, destination: ReceiptDestination = 'production'): Promise<DeploymentReceipt | undefined> {
+  return runOrThrow(findReceipt(root, destination), receiptError);
+}
+
+export function recordDeployment(root: string, receipt: DeploymentReceipt, destination: ReceiptDestination = 'production'): Promise<void> {
+  return runOrThrow(keepReceipt(root, receipt, destination), receiptError);
 }

@@ -1,138 +1,121 @@
 // Capture a review commit without staging, committing, or switching the user's branch.
 // The branch name identifies its exact parent and tree, making retries idempotent.
+import { Effect } from 'effect';
 import { run } from '../lib/nodeTools';
-import { err, ok, type Result } from '../../shared/core/result';
+import { runToResult } from '../lib/processRunner';
+import { err, type AppError, type Result } from '../../shared/core/result';
 import { reviewBranch, type ReviewReceipt } from '../../shared/properties/publishReview';
-import { runPublishGit, parsePublishObject, publishFilesystemFailure } from './publishGitCommand';
+import {
+  publishGit,
+  parsePublishObject,
+  publishFilesystemFailure,
+  stepFailure,
+  stepResult,
+  type PublishGitFailure,
+  type PublishStepFailure,
+} from './publishGitCommand';
 import type { PublishSource } from './publishSnapshot';
 import type { PublishRepository } from './publishCommit';
-import { openPublishReview } from './publishReviewRequest';
+import { openReview, type ReviewRequestFailure } from './publishReviewRequest';
 import { described } from '../../shared/properties/i18n/messageRef';
 
+/** What sending a review can fail with. Each carries the value a `Result` caller answers with. */
+export type PublishReviewFailure = PublishStepFailure | PublishGitFailure | ReviewRequestFailure;
+
+export const submitReview = Effect.fnUntraced(function* (
+  root: string,
+  source: PublishSource,
+  repository: PublishRepository,
+  transport: typeof fetch = fetch,
+): Effect.fn.Return<ReviewReceipt, PublishReviewFailure> {
+  const match = /^(?:https:\/\/github\.com\/|git@github\.com:)([\w.-]+\/[\w.-]+?)(?:\.git)?$/.exec(repository.remote);
+  const name = match?.[1];
+  if (!name) {
+    return yield* stepFailure({ code: 'review', ...described('error.publish.reviewNeedsRepository') });
+  }
+  const parent = yield* reviewBase(root, source, repository);
+  const branch = reviewBranch(parent, source.tree);
+  const sha = yield* reviewCommit(root, source.tree, parent, branch, repository);
+  const token = yield* reviewCredential(root, repository.environment);
+  return yield* openReview({ repository: name, token, base: repository.branch, branch, sha }, transport);
+});
+
+const reviewBase = Effect.fnUntraced(function* (
+  root: string,
+  source: PublishSource,
+  repository: PublishRepository,
+): Effect.fn.Return<string, PublishReviewFailure> {
+  const options = { env: repository.environment, timeout: 120000 };
+  const advertised = yield* publishGit(root, ['ls-remote', '--refs', repository.remote, 'refs/heads/' + repository.branch], options);
+  const parent = parsePublishObject(advertised.split('\t')[0] ?? '');
+  if (!parent.ok) {
+    return yield* stepFailure({ code: 'review-base', ...described('error.publish.reviewNeedsPush') });
+  }
+  yield* publishGit(root, ['fetch', '--no-tags', '--no-write-fetch-head', repository.remote, parent.value], options);
+  if (source.head === undefined) {
+    return yield* stepFailure({ code: 'review-base', ...described('error.publish.reviewNeedsBase') });
+  }
+  yield* publishGit(root, ['merge-base', '--is-ancestor', parent.value, source.head]).pipe(
+    Effect.mapError(() => stepFailure({ code: 'review-base', ...described('error.publish.reviewNeedsPull') })),
+  );
+  const original = yield* publishGit(root, ['rev-parse', parent.value + '^{tree}']);
+  if (original.trim() === source.tree) {
+    return yield* stepFailure({ code: 'review-empty', ...described('error.publish.reviewNoChanges') });
+  }
+  return parent.value;
+});
+
+const reviewCommit = Effect.fnUntraced(function* (
+  root: string,
+  tree: string,
+  parent: string,
+  branch: string,
+  repository: PublishRepository,
+): Effect.fn.Return<string, PublishReviewFailure> {
+  const options = { env: repository.environment, timeout: 120000 };
+  const existing = yield* publishGit(root, ['ls-remote', '--refs', repository.remote, 'refs/heads/' + branch], options);
+  if (existing.trim() !== '') {
+    const commit = yield* stepResult(parsePublishObject(existing.split('\t')[0] ?? ''));
+    yield* publishGit(root, ['fetch', '--no-tags', '--no-write-fetch-head', repository.remote, commit], options);
+    const identity = yield* publishGit(root, ['show', '--no-patch', '--format=%T %P', commit]);
+    if (identity.trim() !== `${tree} ${parent}`) {
+      return yield* stepFailure({ code: 'review-changed', ...described('error.publish.reviewBranchChanged') });
+    }
+    return commit;
+  }
+  // i18n-ignore: the commit message is written to the repository history, not shown in Stacki.
+  const created = yield* publishGit(root, ['commit-tree', tree, '-p', parent, '-m', 'Submit website changes for review']);
+  const commit = yield* stepResult(parsePublishObject(created.trim()));
+  yield* publishGit(root, ['push', repository.remote, `${commit}:refs/heads/${branch}`], options);
+  return commit;
+});
+
+const reviewCredential = Effect.fnUntraced(function* (root: string, environment: NodeJS.ProcessEnv): Effect.fn.Return<string, PublishStepFailure> {
+  const configured = environment['GH_TOKEN'];
+  if (configured !== undefined) {
+    if (!/^[\w-]{10,512}$/.test(configured)) {
+      return yield* stepFailure({ code: 'review-auth', ...described('error.publish.reviewInvalidCredential') });
+    }
+    return configured;
+  }
+  const response = yield* Effect.tryPromise({
+    try: (signal) => run('gh', ['auth', 'token', '--hostname', 'github.com'], root, { env: environment, timeout: 30000, signal }),
+    catch: (error: unknown) => error,
+  }).pipe(Effect.catch((error) => stepResult<{ readonly stdout: string }>(publishFilesystemFailure(error))));
+  const token = environment['GH_TOKEN'] ?? response.stdout.trim();
+  if (!/^[\w-]{10,512}$/.test(token)) {
+    return yield* stepFailure({ code: 'review-auth', ...described('error.publish.reviewNeedsSignIn') });
+  }
+  return token;
+});
+
+/** The Promise edge of `submitReview`, for callers not yet converted. */
 export async function submitPublishReview(
   root: string,
   source: PublishSource,
   repository: PublishRepository,
   transport: typeof fetch = fetch,
-): Promise<Result<ReviewReceipt>> {
-  const match = /^(?:https:\/\/github\.com\/|git@github\.com:)([\w.-]+\/[\w.-]+?)(?:\.git)?$/.exec(repository.remote);
-  const name = match?.[1];
-  if (!name) {
-    return err({ code: 'review', ...described('error.publish.reviewNeedsRepository') });
-  }
-  const parent = await reviewBase(root, source, repository);
-  if (!parent.ok) {
-    return parent;
-  }
-  const branch = reviewBranch(parent.value, source.tree);
-  const commit = await reviewCommit(root, source.tree, parent.value, branch, repository);
-  if (!commit.ok) {
-    return commit;
-  }
-  const credential = await reviewCredential(root, repository.environment);
-  if (!credential.ok) {
-    return credential;
-  }
-  return openPublishReview(
-    {
-      repository: name,
-      token: credential.value,
-      base: repository.branch,
-      branch,
-      sha: commit.value,
-    },
-    transport,
-  );
-}
-
-async function reviewBase(root: string, source: PublishSource, repository: PublishRepository): Promise<Result<string>> {
-  const options = { env: repository.environment, timeout: 120000 };
-  const advertised = await runPublishGit(root, ['ls-remote', '--refs', repository.remote, 'refs/heads/' + repository.branch], options);
-  if (!advertised.ok) {
-    return advertised;
-  }
-  const parent = parsePublishObject(advertised.value.split('\t')[0] ?? '');
-  if (!parent.ok) {
-    return err({
-      code: 'review-base',
-      ...described('error.publish.reviewNeedsPush'),
-    });
-  }
-  const fetched = await runPublishGit(root, ['fetch', '--no-tags', '--no-write-fetch-head', repository.remote, parent.value], options);
-  if (!fetched.ok) {
-    return fetched;
-  }
-  if (source.head === undefined) {
-    return err({ code: 'review-base', ...described('error.publish.reviewNeedsBase') });
-  }
-  const ancestor = await runPublishGit(root, ['merge-base', '--is-ancestor', parent.value, source.head]);
-  if (!ancestor.ok) {
-    return err({
-      code: 'review-base',
-      ...described('error.publish.reviewNeedsPull'),
-    });
-  }
-  const original = await runPublishGit(root, ['rev-parse', parent.value + '^{tree}']);
-  if (!original.ok) {
-    return original;
-  }
-  if (original.value.trim() === source.tree) {
-    return err({ code: 'review-empty', ...described('error.publish.reviewNoChanges') });
-  }
-  return parent;
-}
-
-async function reviewCommit(root: string, tree: string, parent: string, branch: string, repository: PublishRepository): Promise<Result<string>> {
-  const options = { env: repository.environment, timeout: 120000 };
-  const existing = await runPublishGit(root, ['ls-remote', '--refs', repository.remote, 'refs/heads/' + branch], options);
-  if (!existing.ok) {
-    return existing;
-  }
-  if (existing.value.trim() !== '') {
-    const commit = parsePublishObject(existing.value.split('\t')[0] ?? '');
-    if (!commit.ok) {
-      return commit;
-    }
-    const fetched = await runPublishGit(root, ['fetch', '--no-tags', '--no-write-fetch-head', repository.remote, commit.value], options);
-    if (!fetched.ok) {
-      return fetched;
-    }
-    const identity = await runPublishGit(root, ['show', '--no-patch', '--format=%T %P', commit.value]);
-    if (!identity.ok) {
-      return identity;
-    }
-    return identity.value.trim() === `${tree} ${parent}`
-      ? commit
-      : err({
-          code: 'review-changed',
-          ...described('error.publish.reviewBranchChanged'),
-        });
-  }
-  // i18n-ignore: the commit message is written to the repository history, not shown in Stacki.
-  const created = await runPublishGit(root, ['commit-tree', tree, '-p', parent, '-m', 'Submit website changes for review']);
-  if (!created.ok) {
-    return created;
-  }
-  const commit = parsePublishObject(created.value.trim());
-  if (!commit.ok) {
-    return commit;
-  }
-  const pushed = await runPublishGit(root, ['push', repository.remote, `${commit.value}:refs/heads/${branch}`], options);
-  return pushed.ok ? commit : pushed;
-}
-
-async function reviewCredential(root: string, environment: NodeJS.ProcessEnv): Promise<Result<string>> {
-  const configured = environment['GH_TOKEN'];
-  if (configured !== undefined) {
-    return /^[\w-]{10,512}$/.test(configured) ? ok(configured) : err({ code: 'review-auth', ...described('error.publish.reviewInvalidCredential') });
-  }
-  const response = await run('gh', ['auth', 'token', '--hostname', 'github.com'], root, {
-    env: environment,
-    timeout: 30000,
-  }).then(ok, publishFilesystemFailure);
-  if (!response.ok) {
-    return response;
-  }
-  const token = environment['GH_TOKEN'] ?? response.value.stdout.trim();
-  return /^[\w-]{10,512}$/.test(token) ? ok(token) : err({ code: 'review-auth', ...described('error.publish.reviewNeedsSignIn') });
+): Promise<Result<ReviewReceipt, AppError>> {
+  const result = await runToResult(submitReview(root, source, repository, transport));
+  return result.ok ? result : err(result.error.problem);
 }

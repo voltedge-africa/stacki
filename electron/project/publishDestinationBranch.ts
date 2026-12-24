@@ -6,11 +6,11 @@
 // (asked of GitHub at the moment of pushing, and refused when it cannot be told), and not a conventional production
 // name. A branch holding someone's own commits is refused as diverged. Commits Stacki made for a destination carry a
 // trailer, so its next publish (from any computer) may build on them; their history stays in the branch.
-import { err, ok, type Result } from '../../shared/core/result';
+import { Data, Effect } from 'effect';
 import { described, type Described } from '../../shared/properties/i18n/messageRef';
 import { isProductionBranchName } from '../../shared/properties/publishDestinationConflicts';
 import type { Destination } from '../../shared/properties/publishDestinations';
-import { parsePublishObject, runPublishGit } from './publishGitCommand';
+import { gitSentence, parsePublishObject, publishGit, type PublishGitFailure } from './publishGitCommand';
 import type { PublishRepository } from './publishCommit';
 import type { PublishSource } from './publishSnapshot';
 
@@ -30,110 +30,110 @@ export interface DestinationBranchCheck {
   readonly remoteHead: string | undefined;
 }
 
+/** A destination's branch cannot be published to. `problem` is the sentence a caller shows. */
+export class DestinationBranchFailure extends Data.TaggedError('DestinationBranchFailure')<{ readonly problem: Problem }> {}
+
+function refused(problem: Problem): DestinationBranchFailure {
+  return new DestinationBranchFailure({ problem });
+}
+
+// Git's own failure keeps only its sentence here: the destination's answer carries no code.
+function git(root: string, argumentsList: readonly string[], options: Parameters<typeof publishGit>[2] = {}): Effect.Effect<string, DestinationBranchFailure> {
+  return publishGit(root, argumentsList, options).pipe(Effect.mapError((failure: PublishGitFailure) => refused(gitSentence(failure.problem))));
+}
+
 /** Everything that can be refused before building: a production branch, or a branch with other people's work. */
-export async function checkDestinationBranch(
+export const checkBranch = Effect.fnUntraced(function* (
   root: string,
   repository: PublishRepository,
   target: DestinationBranchTarget,
   head: string | undefined,
-): Promise<Result<DestinationBranchCheck, Problem>> {
+): Effect.fn.Return<DestinationBranchCheck, DestinationBranchFailure> {
   const { branch, label, productionBranches } = target;
-  const same = () => err(described('publish.destination.error.sameAsProduction', { label }));
+  const same = () => refused(described('publish.destination.error.sameAsProduction', { label }));
   if (isProductionBranchName(branch, productionBranches)) {
-    return same();
+    return yield* same();
   }
   if (isProductionBranchName(branch, [repository.branch])) {
-    return err(described('publish.destination.error.currentBranch', { label, branch }));
+    return yield* refused(described('publish.destination.error.currentBranch', { label, branch }));
   }
   const options = { env: repository.environment, timeout: 120_000 };
-  const symbolic = await runPublishGit(root, ['ls-remote', '--symref', repository.remote, 'HEAD'], options);
-  if (!symbolic.ok) {
-    return symbolic;
-  }
-  const defaultBranch = /^ref: refs\/heads\/(\S+)\tHEAD$/m.exec(symbolic.value)?.[1];
+  const symbolic = yield* git(root, ['ls-remote', '--symref', repository.remote, 'HEAD'], options);
+  const defaultBranch = /^ref: refs\/heads\/(\S+)\tHEAD$/m.exec(symbolic)?.[1];
   // In an empty repository the first branch pushed becomes the default one, so a destination must never go first.
   if (defaultBranch === undefined) {
-    return err(described('publish.destination.error.defaultUnknown', { label }));
+    return yield* refused(described('publish.destination.error.defaultUnknown', { label }));
   }
   if (isProductionBranchName(branch, [defaultBranch])) {
-    return same();
+    return yield* same();
   }
   const reference = `refs/heads/${branch}`;
-  const advertised = await runPublishGit(root, ['ls-remote', '--refs', repository.remote, reference], options);
-  if (!advertised.ok) {
-    return advertised;
+  const advertised = yield* git(root, ['ls-remote', '--refs', repository.remote, reference], options);
+  if (advertised.trim() === '') {
+    return { remoteHead: undefined };
   }
-  if (advertised.value.trim() === '') {
-    return ok({ remoteHead: undefined });
-  }
-  const [commit, name] = advertised.value.trim().split('\t');
+  const [commit, name] = advertised.trim().split('\t');
   const parsed = parsePublishObject(commit ?? '');
   if (!parsed.ok || name !== reference) {
-    return err(described('publish.git.error.differentRemote'));
+    return yield* refused(described('publish.git.error.differentRemote'));
   }
-  const fetched = await runPublishGit(root, ['fetch', '--no-tags', '--no-write-fetch-head', repository.remote, parsed.value], options);
-  if (!fetched.ok) {
-    return fetched;
+  yield* git(root, ['fetch', '--no-tags', '--no-write-fetch-head', repository.remote, parsed.value], options);
+  if (head !== undefined && (yield* isAncestor(root, parsed.value, head))) {
+    return { remoteHead: parsed.value };
   }
-  if (head !== undefined && (await isAncestor(root, parsed.value, head))) {
-    return ok({ remoteHead: parsed.value });
+  const message = yield* git(root, ['show', '--no-patch', '--format=%B', parsed.value]);
+  const ours = message.split('\n').some((line) => line.trim() === DESTINATION_TRAILER);
+  if (!ours) {
+    return yield* refused(described('publish.destination.error.diverged', { branch }));
   }
-  const message = await runPublishGit(root, ['show', '--no-patch', '--format=%B', parsed.value]);
-  if (!message.ok) {
-    return message;
-  }
-  const ours = message.value.split('\n').some((line) => line.trim() === DESTINATION_TRAILER);
-  return ours ? ok({ remoteHead: parsed.value }) : err(described('publish.destination.error.diverged', { branch }));
-}
+  return { remoteHead: parsed.value };
+});
 
 /** Pushes the captured files to the destination's branch only. Checked again here, because a build may have taken minutes. */
-export async function pushDestinationBranch(
+export const pushBranch = Effect.fnUntraced(function* (
   root: string,
   repository: PublishRepository,
   target: DestinationBranchTarget,
   source: PublishSource,
-): Promise<Result<undefined, Problem>> {
-  const { branch } = target;
-  const checked = await checkDestinationBranch(root, repository, target, source.head);
-  if (!checked.ok) {
-    return checked;
+): Effect.fn.Return<void, DestinationBranchFailure> {
+  const checked = yield* checkBranch(root, repository, target, source.head);
+  const commit = yield* destinationCommit(root, source, checked.remoteHead, target.label);
+  if (commit === checked.remoteHead) {
+    return;
   }
-  const commit = await destinationCommit(root, source, checked.value.remoteHead, target.label);
-  if (!commit.ok) {
-    return commit;
-  }
-  if (commit.value === checked.value.remoteHead) {
-    return ok(undefined);
-  }
-  const refspec = `${commit.value}:refs/heads/${branch}`;
+  const refspec = `${commit}:refs/heads/${target.branch}`;
   // Tags are never pushed along: a tag can start a production release.
-  const pushed = await runPublishGit(root, ['push', '--no-follow-tags', repository.remote, refspec], { env: repository.environment, timeout: 120_000 });
-  return pushed.ok ? ok(undefined) : pushed;
-}
+  yield* git(root, ['push', '--no-follow-tags', repository.remote, refspec], { env: repository.environment, timeout: 120_000 });
+});
 
-async function destinationCommit(root: string, source: PublishSource, remoteHead: string | undefined, label: string): Promise<Result<string, Problem>> {
-  if (remoteHead !== undefined && (await tree(root, remoteHead)) === source.tree) {
-    return ok(remoteHead);
+const destinationCommit = Effect.fnUntraced(function* (
+  root: string,
+  source: PublishSource,
+  remoteHead: string | undefined,
+  label: string,
+): Effect.fn.Return<string, DestinationBranchFailure> {
+  if (remoteHead !== undefined && (yield* tree(root, remoteHead)) === source.tree) {
+    return remoteHead;
   }
-  const behind = remoteHead === undefined || (source.head !== undefined && (await isAncestor(root, remoteHead, source.head)));
-  if (behind && source.head !== undefined && (await tree(root, source.head)) === source.tree) {
-    return ok(source.head);
+  const behind = remoteHead === undefined || (source.head !== undefined && (yield* isAncestor(root, remoteHead, source.head)));
+  if (behind && source.head !== undefined && (yield* tree(root, source.head)) === source.tree) {
+    return source.head;
   }
   // A commit of its own, so uncommitted work reaches the branch without being committed to the person's branch.
   const parents = [...(behind ? [] : [remoteHead]), source.head].flatMap((parent) => (parent === undefined ? [] : ['-p', parent]));
   // i18n-ignore: the commit message is written to the repository history, not shown in Stacki.
-  const created = await runPublishGit(root, ['commit-tree', source.tree, ...parents, '-m', `Publish to ${label}`, '-m', DESTINATION_TRAILER]);
-  if (!created.ok) {
-    return created;
+  const created = yield* git(root, ['commit-tree', source.tree, ...parents, '-m', `Publish to ${label}`, '-m', DESTINATION_TRAILER]);
+  const parsed = parsePublishObject(created.trim());
+  if (!parsed.ok) {
+    return yield* refused(parsed.error);
   }
-  return parsePublishObject(created.value.trim());
+  return parsed.value;
+});
+
+function isAncestor(root: string, commit: string, descendant: string): Effect.Effect<boolean> {
+  return publishGit(root, ['merge-base', '--is-ancestor', commit, descendant]).pipe(Effect.match({ onSuccess: () => true, onFailure: () => false }));
 }
 
-async function isAncestor(root: string, commit: string, descendant: string): Promise<boolean> {
-  return (await runPublishGit(root, ['merge-base', '--is-ancestor', commit, descendant])).ok;
-}
-
-async function tree(root: string, commit: string): Promise<string | undefined> {
-  const result = await runPublishGit(root, ['rev-parse', `${commit}^{tree}`]);
-  return result.ok ? result.value.trim() : undefined;
+function tree(root: string, commit: string): Effect.Effect<string | undefined> {
+  return publishGit(root, ['rev-parse', `${commit}^{tree}`]).pipe(Effect.match({ onSuccess: (output) => output.trim(), onFailure: () => undefined }));
 }

@@ -270,11 +270,6 @@ export const bindDeployLink = Effect.fnUntraced(function* (projectRoot: string):
   return { project, repository: repositoryIdentity(origin) };
 });
 
-/** The Promise edge of `bindDeployLink`, for callers not yet converted. */
-export function deployLinkBinding(projectRoot: string): Promise<Binding> {
-  return runOrThrow(bindDeployLink(projectRoot), folderError);
-}
-
 /** One identity for the HTTPS and SSH spellings of a GitHub repository, whose names ignore case. */
 export function repositoryIdentity(origin: string): string {
   const match = /^(?:https:\/\/(?:[^/@]*@)?github\.com\/|(?:ssh:\/\/)?git@github\.com[:/])([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/i.exec(origin);

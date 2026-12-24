@@ -8,7 +8,7 @@
 // with the app's blue insertion line; astro.config's order decides nothing, so its rows do not drag. Rules other
 // files hold are listed below, read-only. This screen is the one home of Astro's `redirects` option; Astro's other
 // redirect option (building redirect pages) is one menu row away, in Config.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import type { RedirectProblem } from '../../../shared/properties/redirects/redirectChecks';
 import type { RedirectEdit, RedirectsState, RedirectView } from '../../../shared/properties/redirects/redirectsContract';
 import { isNewAddress, isOldAddress } from '../../../shared/properties/redirects/redirectValues';
@@ -31,6 +31,7 @@ import { useCodeToggle } from '../../ui/seo/useCodeToggle';
 import { SourceCodeView } from '../../ui/settingsSource/SourceCodeView';
 import TipAnchor from '../../ui/TipAnchor';
 import useListReorder from '../../ui/useListReorder';
+import { rowIndexOf, useElement, useScrollBox, useWindowedList } from '../../ui/useWindowedList';
 import { ImportDialog } from './ImportDialog';
 import { OtherRedirects } from './OtherRedirects';
 import { RedirectDialog, type RedirectDraftForm } from './RedirectDialog';
@@ -39,11 +40,17 @@ import { RedirectRow, type AddressField } from './RedirectRow';
 import { REDIRECT_ERROR_KEYS, targetText } from './redirectsText';
 import { TestDialog } from './TestDialog';
 import { useRedirects, type RedirectsScreen as Screen } from './useRedirects';
-import { ROW_HEIGHT_PX, useRedirectWindow } from './useRedirectWindow';
 import './redirects.css';
 
 const RedirectsIcon = centralIcon(centralArrowRight);
 const NO_PROBLEMS: readonly RedirectProblem[] = [];
+// Every row is one height (redirects.css `.redirects-row`). A list is never cut short (AGENTS.md rule 11), so a
+// 40,000-line `_redirects` draws only the rows in view; a short one draws whole, so find-in-page and screen readers
+// reach each.
+const ROW_HEIGHT_PX = 28;
+const WHOLE_UP_TO_ROWS = 300;
+const OVERSCAN_ROWS = 20;
+const FALLBACK_VIEW_PX = 1200;
 
 type Window =
   | { readonly kind: 'none' }
@@ -175,8 +182,11 @@ function ReadyScreen({
     }
     return byRule;
   }, [state.problems]);
-  const listRef = useRef<HTMLOListElement>(null);
-  const drawn = useRedirectWindow(shown.length, listRef);
+  const [list, listRef] = useElement<HTMLOListElement>();
+  const scroller = useScrollBox(list);
+  // The row the focus is in (its rename field too) and the dragged one stay drawn when scrolled away from.
+  const [focused, setFocused] = useState<number | undefined>(undefined);
+  const rowKey = useCallback((index: number) => shown[index]?.rule.id ?? index, [shown]);
   // Order decides which rule wins only in `_redirects`; Astro sorts its own routes.
   const orderMatters = state.target.kind === 'file' && editable && state.rules.length > 1;
   const write = (edit: RedirectEdit, message: string): Promise<boolean> => screen.write(edit, message);
@@ -199,6 +209,18 @@ function ReadyScreen({
     const next = { from: rule.from, to: rule.to, status: editableStatus(rule.status), [field]: value };
     void write({ kind: 'update', id: rule.id, rule: next }, translate('redirects.saved'));
   };
+  const windowed = useWindowedList({
+    count: shown.length,
+    rowSizePx: ROW_HEIGHT_PX,
+    rowKey,
+    scroller,
+    list,
+    overscan: OVERSCAN_ROWS,
+    wholeUpTo: WHOLE_UP_TO_ROWS,
+    fallbackViewPx: FALLBACK_VIEW_PX,
+    // A drag is only offered while nothing is filtered, so a rule's index is its place in the list shown.
+    pinned: [focused, reorder.dragIndex],
+  });
   const lineGap = reorder.dragIndex === undefined ? undefined : reorder.dropIndex;
   const made = targetText(translate, state.target);
   const menu = [
@@ -297,43 +319,55 @@ function ReadyScreen({
               {translate('redirects.noMatch')}
             </div>
           ) : (
-            <ol ref={listRef} className="redirects-list" data-list="mine" data-rows={shown.length} aria-label={translate('redirects.title')}>
-              {drawn.start > 0 && <li className="redirects-spacer" aria-hidden="true" style={{ height: drawn.start * ROW_HEIGHT_PX }} />}
-              {shown.slice(drawn.start, drawn.end).map(({ rule, index }) => {
+            <ol
+              ref={listRef}
+              className="redirects-list"
+              data-list="mine"
+              data-rows={shown.length}
+              aria-label={translate('redirects.title')}
+              onFocus={(event) => setFocused(rowIndexOf(event.target))}
+            >
+              {windowed.rows.map((drawn) => {
+                const entry = shown[drawn.index];
+                if (entry === undefined) {
+                  return undefined;
+                }
+                const { rule, index } = entry;
                 const problems = problemsOf.get(index) ?? NO_PROBLEMS;
                 return (
-                  <RedirectRow
-                    key={rule.id}
-                    rule={rule}
-                    problems={problems}
-                    editable={editable}
-                    draggable={orderMatters && !filtering}
-                    rowProps={reorder.rowProps(index)}
-                    rowClass={reorder.dragIndex === index ? 'is-dragging' : ''}
-                    gap={lineGap === index ? 'before' : lineGap === state.rules.length && index === state.rules.length - 1 ? 'after' : undefined}
-                    actions={{
-                      onEdit: () => setOpen({ kind: 'edit', form: editForm(rule) }),
-                      onRemove: () => void write({ kind: 'remove', id: rule.id }, translate('redirects.removed')),
-                      onFix: () => {
-                        const first = problems[0];
-                        if (first === undefined) {
-                          return;
-                        }
-                        const fix = fixFor(rule, first);
-                        if (fix.kind === 'write') {
-                          void write(fix.edit, translate('redirects.fixed'));
-                        } else {
-                          setOpen({ kind: 'edit', form: editForm(rule) });
-                        }
-                      },
-                      onRename: (field, value) => rename(rule, field, value),
-                    }}
-                  />
+                  <Fragment key={rule.id}>
+                    {drawn.gapBeforePx > 0 && <li className="redirects-spacer" aria-hidden="true" style={{ height: drawn.gapBeforePx }} />}
+                    <RedirectRow
+                      position={drawn.index}
+                      rule={rule}
+                      problems={problems}
+                      editable={editable}
+                      draggable={orderMatters && !filtering}
+                      rowProps={reorder.rowProps(index)}
+                      rowClass={reorder.dragIndex === index ? 'is-dragging' : ''}
+                      gap={lineGap === index ? 'before' : lineGap === state.rules.length && index === state.rules.length - 1 ? 'after' : undefined}
+                      actions={{
+                        onEdit: () => setOpen({ kind: 'edit', form: editForm(rule) }),
+                        onRemove: () => void write({ kind: 'remove', id: rule.id }, translate('redirects.removed')),
+                        onFix: () => {
+                          const first = problems[0];
+                          if (first === undefined) {
+                            return;
+                          }
+                          const fix = fixFor(rule, first);
+                          if (fix.kind === 'write') {
+                            void write(fix.edit, translate('redirects.fixed'));
+                          } else {
+                            setOpen({ kind: 'edit', form: editForm(rule) });
+                          }
+                        },
+                        onRename: (field, value) => rename(rule, field, value),
+                      }}
+                    />
+                  </Fragment>
                 );
               })}
-              {drawn.end < shown.length && (
-                <li className="redirects-spacer" aria-hidden="true" style={{ height: (shown.length - drawn.end) * ROW_HEIGHT_PX }} />
-              )}
+              {windowed.afterPx > 0 && <li className="redirects-spacer" aria-hidden="true" style={{ height: windowed.afterPx }} />}
             </ol>
           )}
           <div className="redirects-footer">

@@ -33,6 +33,7 @@ export function RedirectRow({
   problems,
   editable,
   draggable,
+  position,
   rowProps,
   rowClass,
   gap,
@@ -43,6 +44,8 @@ export function RedirectRow({
   readonly editable: boolean;
   /** The row may be dragged: the list's order decides which rule wins, and it may be changed. */
   readonly draggable: boolean;
+  /** The row's place in a windowed list, which keeps it drawn while the focus is in it. */
+  readonly position?: number;
   readonly rowProps: RowProps;
   readonly rowClass: string;
   /** While a row is dragged: the blue insertion line in the gap above this row, or below the last. */
@@ -98,6 +101,7 @@ export function RedirectRow({
   return (
     <li
       {...rowProps}
+      data-index={position}
       className={['redirects-row', rowClass, problems.length > 0 ? 'has-problem' : ''].filter((name) => name.length > 0).join(' ')}
       data-control="row"
       data-rule={rule.from}

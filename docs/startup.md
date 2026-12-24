@@ -7,8 +7,8 @@ The window stays hidden until that frame exists, so nothing is ever drawn in fro
 
 **The start screen loads only itself.** Its chunk holds no editing code: the project's (`src/app/ProjectApp.tsx`: the editing
 state, the shell, the canvas) loads when a project is chosen, Settings when it is opened, and each dialog of the ways to start when
-it is shown (`src/features/welcome/welcomeDialogs.ts`). Nothing is fetched ahead of time there: whoever only looks at the start
-screen never pays for the editor. `scripts/reports/clientWeight.mts` holds it to a budget.
+it is shown (`src/features/welcome/welcomeDialogs.ts`). Nothing is fetched ahead of a choice there: whoever only looks at the start
+screen never pays for the editor. Pressing a recent project is the choice, so its code starts on the press, not on the click after it. `scripts/reports/clientWeight.mts` holds it to a budget.
 
 **Scripts are written in ASCII** unless they are mostly text in another script (`scripts/build/asciiChunks.mts`): one wide character makes a
 browser keep the whole file at two bytes per character.

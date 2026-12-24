@@ -1,7 +1,7 @@
 // The project window's chunk. The window (the editing state, the editor shell, the canvas, the style engine, the
 // binding picker's models) is most of the renderer's code, and the start screen shows none of it: it is fetched when a
-// project is chosen, in the same moment main is asked for the project itself (state/projectOpening.ts), and never
-// ahead of time. A window that owes a project awaits it before its first render (src/main.tsx), so the first frame is
+// project is chosen, in the same moment main is asked for the project itself (state/projectOpening.ts), or on the press
+// that precedes a click on a recent one (App.tsx), and never ahead of that. A window that owes a project awaits it before its first render (src/main.tsx), so the first frame is
 // the real shell.
 import { importWithMessages } from '../../lib/i18n/desktopCatalogs';
 

@@ -14,7 +14,16 @@ import type { Toasts } from '../state/useToasts';
 import { BusyOverlay } from './BusyOverlay';
 import { SettingsButton } from './SettingsButton';
 
-export function StartScreen({ toasts, openProject }: { readonly toasts: Toasts; readonly openProject: (projectPath: string) => void }) {
+export function StartScreen({
+  toasts,
+  openProject,
+  prepareProject,
+}: {
+  readonly toasts: Toasts;
+  readonly openProject: (projectPath: string) => void;
+  /** A project is about to be opened: fetch what its window is made of. */
+  readonly prepareProject: () => void;
+}) {
   // What main is busy with for this screen, such as installing a new site's packages.
   const [busy, setBusy] = useState<string | undefined>(undefined);
   useEffect(() => onAppProgress(setBusy), []);
@@ -28,7 +37,7 @@ export function StartScreen({ toasts, openProject }: { readonly toasts: Toasts; 
           <BackgroundPublish />
           <SettingsButton />
         </div>
-        <WelcomeScreen onOpen={openProject} showToast={toasts.showToast} />
+        <WelcomeScreen onOpen={openProject} onPress={prepareProject} showToast={toasts.showToast} />
         {/* A `stacki://` link: its confirmation, then the folder's answer, which the start screen routes as a dropped folder's. */}
         <DeepLinkHost route={receiveOpenedFolder} showToast={toasts.showToast} />
         {busy && <BusyOverlay message={busy} />}

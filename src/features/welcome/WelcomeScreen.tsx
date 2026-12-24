@@ -16,10 +16,12 @@ import { failureText } from '../../lib/failureText';
 
 interface WelcomeScreenProps {
   readonly onOpen: (projectPath: string) => void;
+  /** A recent project is being pressed: the click that opens it follows, so what opening needs can start now. */
+  readonly onPress: () => void;
   readonly showToast: (message: string, kind: 'success' | 'error' | 'info') => void;
 }
 
-export default function WelcomeScreen({ onOpen, showToast }: WelcomeScreenProps) {
+export default function WelcomeScreen({ onOpen, onPress, showToast }: WelcomeScreenProps) {
   const translate = useTranslate();
   const [cloning, setCloning] = useState(false);
   const [error, setError] = useState<string | undefined>(undefined);
@@ -44,7 +46,13 @@ export default function WelcomeScreen({ onOpen, showToast }: WelcomeScreenProps)
         startFromGitHub={() => void actions.startFromGitHub()}
         cloneRepository={() => setCloning(true)}
       />
-      <RecentRail projects={recent.projects} refreshing={recent.refreshing} open={onOpen} remove={(projectPath) => void recent.remove(projectPath)} />
+      <RecentRail
+        projects={recent.projects}
+        refreshing={recent.refreshing}
+        open={onOpen}
+        press={onPress}
+        remove={(projectPath) => void recent.remove(projectPath)}
+      />
       <FolderDropHost onChoice={routeFolder} showToast={showToast} />
       {cloning && (
         <CloneRepositoryModal
@@ -316,11 +324,13 @@ function RecentRail({
   projects,
   refreshing,
   open,
+  press,
   remove,
 }: {
   readonly projects: readonly RecentProject[];
   readonly refreshing: ReadonlySet<string>;
   readonly open: (projectPath: string) => void;
+  readonly press: () => void;
   readonly remove: (projectPath: string) => void;
 }) {
   const translate = useTranslate();
@@ -331,11 +341,12 @@ function RecentRail({
     <div className="recents">
       <RecentRailScroller>
         {projects.map((project) => (
-          <div key={project.path} className="recent-card" onClick={() => open(project.path)}>
+          <div key={project.path} className="recent-card" onPointerDown={press} onClick={() => open(project.path)}>
             <button
               className="recent-remove"
               data-tooltip={translate('welcome.recent.remove')}
               aria-label={translate('welcome.recent.remove')}
+              onPointerDown={(event) => event.stopPropagation()}
               onClick={(event) => {
                 event.stopPropagation();
                 remove(project.path);

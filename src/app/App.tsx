@@ -41,6 +41,13 @@ export default function App() {
   );
 }
 
+// The press that ends in the click opening a project. A press lasts about a tenth of a second, which is a good part of what
+// the code takes to load. Hovering is no such sign: a pointer may rest on the start screen all day. A failure is left for
+// the click, which asks again and reports it.
+function prepareProject(): void {
+  loadShell().catch(() => undefined);
+}
+
 // The start screen until a project's code is here: it is real and stays up, with nothing drawn in the project's place.
 function Start({ toasts, show }: { readonly toasts: Toasts; readonly show: (opening: ProjectOpening, ProjectApp: ComponentType<ProjectAppProps>) => void }) {
   const { reportFailure } = toasts;
@@ -88,5 +95,5 @@ function Start({ toasts, show }: { readonly toasts: Toasts; readonly show: (open
       () => undefined,
     );
   }, [open]);
-  return <StartScreen toasts={toasts} openProject={openChosen} />;
+  return <StartScreen toasts={toasts} openProject={openChosen} prepareProject={prepareProject} />;
 }

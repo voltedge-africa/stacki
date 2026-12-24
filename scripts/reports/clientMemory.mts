@@ -208,7 +208,8 @@ async function measure(screen: Screen, url: string, shot: string | undefined): P
   );
   try {
     const portFile = path.join(profile, 'DevToolsActivePort');
-    const port = await until('the browser', () => (fs.existsSync(portFile) ? fs.readFileSync(portFile, 'utf8').split('\n')[0] : undefined));
+    // The file exists a moment before its first line does, and an empty port would be asked for as port 80.
+    const port = await until('the browser', () => (fs.existsSync(portFile) ? /^\d+/.exec(fs.readFileSync(portFile, 'utf8'))?.[0] : undefined));
     const target = await until('a page', async () => {
       const listed: unknown = await fetch(`http://127.0.0.1:${port}/json/list`).then((answer) => answer.json());
       const found: unknown = Array.isArray(listed) ? listed.find((entry: unknown) => field(entry, 'type') === 'page') : undefined;

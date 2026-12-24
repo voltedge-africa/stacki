@@ -3,12 +3,14 @@
 // project is chosen, in the same moment main is asked for the project itself (state/projectOpening.ts), and never
 // ahead of time. A window that owes a project awaits it before its first render (src/main.tsx), so the first frame is
 // the real shell.
+import { importWithMessages } from '../../lib/i18n/desktopCatalogs';
+
 type ProjectAppModule = typeof import('../ProjectApp');
 
 let loaded: ProjectAppModule | undefined;
 
 export function loadShell(): Promise<ProjectAppModule> {
-  return import('../ProjectApp').then((module) => {
+  return importWithMessages(() => import('../ProjectApp')).then((module) => {
     loaded = module;
     return module;
   });

@@ -4,6 +4,7 @@
 // is mounted on both (StartScreen.tsx, ProjectApp.tsx), and the real module (Settings.tsx) arrives on
 // the first request and never before.
 import { useEffect, useState, type ComponentProps } from 'react';
+import { importWithMessages } from '../../lib/i18n/desktopCatalogs';
 import type SettingsHost from './Settings';
 import type { SettingsTab } from './settingsTab';
 
@@ -18,7 +19,7 @@ let mounted: SettingsModule | undefined = undefined;
 
 function loadSettings(): Promise<SettingsModule> {
   if (loading === undefined) {
-    loading = import('./Settings').then(
+    loading = importWithMessages(() => import('./Settings')).then(
       (module) => module,
       (error: unknown) => {
         // A failed fetch is not remembered: the next open asks again.

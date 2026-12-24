@@ -41,7 +41,7 @@ export default function InfoHint({
         ref={button}
         type="button"
         className="settings-info"
-        aria-label={label ?? translate('settings.info.label')}
+        aria-label={label ?? translate('ui.info.label')}
         aria-describedby={descriptionId}
         // An empty tip blanks any `data-tooltip` an ancestor carries: GlobalTooltip reads the nearest one, and would draw a second
         // tip over this one at the same moment. The name and description stay on the aria attributes.

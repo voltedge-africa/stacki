@@ -151,6 +151,7 @@ export const messages = {
   'ui.htmlToolbar.textStyle': 'टेक्स्ट शैली',
   'ui.htmlToolbar.underline': 'रेखांकित',
   'ui.htmlToolbar.undo': 'पूर्ववत करें',
+  'ui.info.label': 'अधिक जानकारी',
   'ui.inlineHtml.reshaped':
     'इस टेक्स्ट में अनुच्छेद, सूची या अन्य ब्लॉक थे जो इस एलिमेंट के अंदर नहीं रखे जा सकते। यह शब्दों की पंक्तियों के रूप में दिखता है, और संपादित करने पर इसी रूप में सहेजा जाएगा।',
   'ui.loading': 'लोड हो रहा है',

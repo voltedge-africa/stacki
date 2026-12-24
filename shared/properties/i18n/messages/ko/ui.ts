@@ -151,6 +151,7 @@ export const messages = {
   'ui.htmlToolbar.textStyle': '텍스트 스타일',
   'ui.htmlToolbar.underline': '밑줄',
   'ui.htmlToolbar.undo': '실행 취소',
+  'ui.info.label': '자세한 정보',
   'ui.inlineHtml.reshaped':
     '이 텍스트에는 이 요소 안에 넣을 수 없는 문단, 목록 또는 다른 블록이 들어 있었습니다. 단어로 이루어진 줄로 표시되며, 편집하면 그 상태로 저장됩니다.',
   'ui.loading': '불러오는 중',

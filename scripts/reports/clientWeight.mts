@@ -19,10 +19,12 @@
 // lists to the scripts the page really fetched. Bytes are the chunks' own, minified, uncompressed, UTF-8. A module's
 // share is an estimate: the bundler records each module's size before minifying, so a chunk's bytes are divided
 // among its modules in that proportion.
+import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { build, type Plugin } from 'vite-plus';
+import { messageNamespaces, START_NAMESPACES } from '../build/messageCatalogs.mts';
 import { assert } from '../policy/assert.mts';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
@@ -34,13 +36,24 @@ const ENTRY = 'index.html';
 const START_SCREEN_IMPORTS: readonly string[] = [];
 
 /** Chunks a window with a project open fetches before any panel is used. */
-const PROJECT_OPEN_IMPORTS: readonly string[] = ['src/app/ProjectApp.tsx'];
+const PROJECT_OPEN_IMPORTS: readonly string[] = ['src/app/ProjectApp.tsx', 'virtual:stacki-messages/en/rest'];
+
+/** What the start screen may show before a project is chosen, each loaded when it is: its words are in its message part too. */
+const START_SCREEN_DIALOGS: readonly string[] = [
+  'src/features/welcome/WelcomeWizards.tsx',
+  'src/features/welcome/GitHubStartDialog.tsx',
+  'src/features/welcome/AstroCopyDialog.tsx',
+  'src/features/welcome/CloneRepositoryModal.tsx',
+  'src/features/publishing/PublishStatus.tsx',
+];
 
 /**
- * The most the start screen may evaluate. Today's own weight, rounded up: this commit only measures, and the ones after
- * it bring the number down with the code.
+ * The most the start screen may evaluate: about what it needs (React, the menus and dialogs, the bridge's contract, the
+ * icons, its own text), with room for it to grow, and far below any one part of the editor. A blank page in the system
+ * webview leaves the start screen some 75 MB (docs/plans/thin-client.md), and each megabyte of code costs several of them.
+ * Over it, an import has pulled something in: `--why` names the edge. It is not raised to let that something through.
  */
-const START_SCREEN_BYTES_MAX = 8_300_000;
+const START_SCREEN_BYTES_MAX = 1_500_000;
 
 interface BuiltModule {
   /** Repository-relative, or the package path for a dependency. */
@@ -147,6 +160,32 @@ function importChain(staticImports: StaticImports, roots: readonly string[], tar
   return undefined;
 }
 
+/** Every module evaluated when `roots` are, by static imports. Ends: a module is visited once. */
+function importedModules(staticImports: StaticImports, roots: readonly string[]): readonly string[] {
+  const reached = new Set(roots);
+  for (const module of reached) {
+    for (const imported of staticImports.get(module) ?? []) {
+      reached.add(imported);
+    }
+  }
+  return [...reached];
+}
+
+/**
+ * The interface modules of the start screen that word themselves from a namespace it does not load. Only `src/`: shared
+ * contracts name messages for whoever shows them, and the window that shows an editor's message has the editor's words.
+ */
+function wordsNotLoaded(staticImports: StaticImports): readonly string[] {
+  const elsewhere = new Set(messageNamespaces().filter((namespace) => !START_NAMESPACES.includes(namespace)));
+  const modules = importedModules(staticImports, [ENTRY, ...START_SCREEN_IMPORTS, ...START_SCREEN_DIALOGS]).filter((id) => /^src\/.*\.tsx?$/.test(id));
+  return modules.flatMap((module) => {
+    // Without its comments: an example in one is not a use.
+    const text = fs.readFileSync(path.join(ROOT, module), 'utf8').replaceAll(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '');
+    const keys = [...text.matchAll(/\b(?:translate|translateRich|messageRef|described)\(\s*'([A-Za-z0-9]+)\.[A-Za-z0-9.]+'/g)];
+    return keys.filter(([, namespace = '']) => elsewhere.has(namespace)).map(([call]) => `${module}: ${call.replaceAll(/\s+/g, '')}`);
+  });
+}
+
 /** Each module's estimated share of its chunk's minified bytes, heaviest first. */
 function moduleShares(chunks: readonly BuiltChunk[]): readonly { readonly id: string; readonly bytes: number }[] {
   return chunks
@@ -212,6 +251,13 @@ async function main(): Promise<void> {
       const chain = importChain(staticImports, roots, target);
       process.stdout.write(`why ${target} (${screen}): ${chain === undefined ? 'not imported' : chain.join('\n    -> ')}\n`);
     }
+  }
+  const unloaded = wordsNotLoaded(staticImports);
+  if (unloaded.length > 0) {
+    process.stderr.write(
+      `The start screen's code uses messages it does not load (START_NAMESPACES in scripts/build/messageCatalogs.mts):\n  ${unloaded.join('\n  ')}\n`,
+    );
+    process.exitCode = 1;
   }
   if (startBytes > START_SCREEN_BYTES_MAX) {
     process.stderr.write(

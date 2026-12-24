@@ -151,6 +151,7 @@ export const messages = {
   'ui.htmlToolbar.textStyle': 'テキストスタイル',
   'ui.htmlToolbar.underline': '下線',
   'ui.htmlToolbar.undo': '取り消す',
+  'ui.info.label': '詳細情報',
   'ui.inlineHtml.reshaped':
     'このテキストには、この要素の中に置けない段落、リスト、その他のブロックが含まれていました。単語の行として表示され、編集すると、その形で保存されます。',
   'ui.loading': '読み込み中',

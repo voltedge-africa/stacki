@@ -371,7 +371,6 @@ export const messages = {
   'settings.folders.cms.info': 'المجموعات وملفات البيانات التي تعرضها لوحة CMS.',
   'settings.folders.collections.info': 'مقروءة من إعداد محتوى Astro.',
   'settings.folders.picker.info': 'عند إيقافه يغادر المصدر منتقي البيانات فقط. وتظل لوحة CMS تعرضه.',
-  'settings.info.label': 'مزيد من المعلومات',
   'settings.instructions.hidden.duplicate': '{pattern} مخفي بالفعل.',
   'settings.instructions.hidden.empty.hint': 'أخفِ مجلدات أو ملفات من Instructions.',
   'settings.instructions.hidden.empty.title': 'لا شيء مخفي',

@@ -324,7 +324,6 @@ export const messages = {
   'settings.folders.cms.info': 'Sammlungen und Datendateien, die das CMS-Panel auflistet.',
   'settings.folders.collections.info': 'Aus Astros Content-Konfiguration gelesen.',
   'settings.folders.picker.info': 'Ausgeschaltet verschwindet eine Quelle nur aus der Datenauswahl. Das CMS-Panel listet sie weiter.',
-  'settings.info.label': 'Weitere Informationen',
   'settings.instructions.hidden.duplicate': '{pattern} ist bereits ausgeblendet.',
   'settings.instructions.hidden.empty.hint': 'Blende Ordner oder Dateien in Anweisungen aus.',
   'settings.instructions.hidden.empty.title': 'Nichts ausgeblendet',

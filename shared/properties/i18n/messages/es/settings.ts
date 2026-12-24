@@ -320,7 +320,6 @@ export const messages = {
   'settings.folders.cms.info': 'Colecciones y archivos de datos que lista el panel CMS.',
   'settings.folders.collections.info': 'Se leen de la configuración de contenido de Astro.',
   'settings.folders.picker.info': 'Si lo desactivas, la fuente sale solo del selector de datos. El panel CMS la sigue listando.',
-  'settings.info.label': 'Más información',
   'settings.instructions.hidden.duplicate': '{pattern} ya está oculto.',
   'settings.instructions.hidden.empty.hint': 'Oculta carpetas o archivos de Instrucciones.',
   'settings.instructions.hidden.empty.title': 'Nada oculto',

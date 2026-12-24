@@ -317,7 +317,6 @@ export const messages = {
   'settings.folders.cms.info': 'CMS panelinin listelediği koleksiyonlar ve veri dosyaları.',
   'settings.folders.collections.info': 'Astro’nun içerik yapılandırmasından okunur.',
   'settings.folders.picker.info': 'Kapatılırsa kaynak yalnızca veri seçiciden çıkar. CMS paneli onu yine de listeler.',
-  'settings.info.label': 'Daha fazla bilgi',
   'settings.instructions.hidden.duplicate': '{pattern} zaten gizli.',
   'settings.instructions.hidden.empty.hint': 'Klasörleri veya dosyaları Talimatlar’dan gizleyin.',
   'settings.instructions.hidden.empty.title': 'Gizlenen bir şey yok',

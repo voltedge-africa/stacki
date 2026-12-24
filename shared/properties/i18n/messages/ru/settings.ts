@@ -354,7 +354,6 @@ export const messages = {
   'settings.folders.cms.info': 'Коллекции и файлы данных, которые показывает панель CMS.',
   'settings.folders.collections.info': 'Читаются из конфигурации контента Astro.',
   'settings.folders.picker.info': 'Выключенный источник пропадает только из выбора данных. Панель CMS по-прежнему его показывает.',
-  'settings.info.label': 'Подробнее',
   'settings.instructions.hidden.duplicate': '{pattern} уже скрыт.',
   'settings.instructions.hidden.empty.hint': 'Скройте папки или файлы из инструкций.',
   'settings.instructions.hidden.empty.title': 'Ничего не скрыто',

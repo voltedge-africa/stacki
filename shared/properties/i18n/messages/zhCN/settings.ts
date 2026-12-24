@@ -298,7 +298,6 @@ export const messages = {
   'settings.folders.cms.info': 'CMS 面板列出的集合和数据文件。',
   'settings.folders.collections.info': '从 Astro 的内容配置中读取。',
   'settings.folders.picker.info': '关闭后，该来源仅从数据选择器中移除。CMS 面板仍会列出它。',
-  'settings.info.label': '更多信息',
   'settings.instructions.hidden.duplicate': '{pattern} 已被隐藏。',
   'settings.instructions.hidden.empty.hint': '从“说明”中隐藏文件夹或文件。',
   'settings.instructions.hidden.empty.title': '没有隐藏的内容',

@@ -151,6 +151,7 @@ export const messages = {
   'ui.htmlToolbar.textStyle': '文字樣式',
   'ui.htmlToolbar.underline': '底線',
   'ui.htmlToolbar.undo': '復原',
+  'ui.info.label': '更多資訊',
   'ui.inlineHtml.reshaped': '此文字包含無法放入此元素的段落、清單或其他區塊。目前以文字行顯示，編輯後將以此形式儲存。',
   'ui.loading': '載入中',
   'ui.multiSelect.chooseShown': { other: '選取顯示的全部 {count} 項' },

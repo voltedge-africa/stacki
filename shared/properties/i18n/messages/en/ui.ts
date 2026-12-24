@@ -151,6 +151,7 @@ export const messages = {
   'ui.htmlToolbar.textStyle': 'Text style',
   'ui.htmlToolbar.underline': 'Underline',
   'ui.htmlToolbar.undo': 'Undo',
+  'ui.info.label': 'More information',
   'ui.inlineHtml.reshaped':
     'This text held paragraphs, a list or other blocks that cannot go inside this element. It is shown as lines of words, and saved that way once you edit it.',
   'ui.loading': 'Loading',

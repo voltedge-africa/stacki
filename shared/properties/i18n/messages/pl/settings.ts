@@ -351,7 +351,6 @@ export const messages = {
   'settings.folders.cms.info': 'Kolekcje i pliki danych wyświetlane w panelu CMS.',
   'settings.folders.collections.info': 'Odczytane z konfiguracji treści Astro.',
   'settings.folders.picker.info': 'Po wyłączeniu źródło zostaje tylko w selektorze danych. Panel CMS nadal je wyświetla.',
-  'settings.info.label': 'Więcej informacji',
   'settings.instructions.hidden.duplicate': '{pattern} jest już ukryte.',
   'settings.instructions.hidden.empty.hint': 'Ukryj foldery lub pliki w Instrukcjach.',
   'settings.instructions.hidden.empty.title': 'Nic nie jest ukryte',

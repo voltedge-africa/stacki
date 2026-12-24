@@ -299,7 +299,6 @@ export const messages = {
   'settings.folders.cms.info': 'CMS 面板列出的集合與資料檔案。',
   'settings.folders.collections.info': '從 Astro 的內容設定讀取。',
   'settings.folders.picker.info': '關閉後，來源只會從資料選擇器中移除。CMS 面板仍會列出它。',
-  'settings.info.label': '更多資訊',
   'settings.instructions.hidden.duplicate': '{pattern} 已隱藏。',
   'settings.instructions.hidden.empty.hint': '從「指示」中隱藏資料夾或檔案。',
   'settings.instructions.hidden.empty.title': '沒有隱藏的項目',

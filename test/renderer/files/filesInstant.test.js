@@ -302,7 +302,7 @@ test('a folder of 50,000 entries draws only the rows in view, and scrolling move
 
     const scrollTo = (px) =>
       act(() => {
-        Object.defineProperty(treeElement, 'scrollTop', { configurable: true, value: px });
+        Object.defineProperty(treeElement, 'scrollTop', { configurable: true, writable: true, value: px });
         treeElement.dispatchEvent(new dom.window.Event('scroll'));
       });
     scrollTo((count - 20) * 32);
@@ -311,6 +311,18 @@ test('a folder of 50,000 entries draws only the rows in view, and scrolling move
     assert.ok(bottom.length <= 20 + 2 * 12 + 1, `the window stays bounded at the end (${bottom.length})`);
     scrollTo(25_000 * 32);
     assert.ok(drawn().includes('file-25000.md'), 'the middle of the folder draws on scroll');
+    // The focused row stays drawn wherever the tree is scrolled, so aria-activedescendant always names an element.
+    const press = (key) => act(() => treeElement.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key, bubbles: true })));
+    press('End');
+    const active = () => document.getElementById(treeElement.getAttribute('aria-activedescendant'));
+    scrollTo(0);
+    assert.equal(active()?.querySelector('.files-name').textContent, `file-${count - 1}.md`);
+    assert.ok(drawn().length <= 20 + 2 * 12 + 2, `one row more than the window, the focused one (${drawn().length})`);
+    // A rename box keeps what was typed while the tree is scrolled away from it.
+    press('F2');
+    const field = app.host.querySelector('.files-row input');
+    scrollTo(25_000 * 32);
+    assert.ok(field?.isConnected, 'the rename box is still drawn');
     app.unmount();
   } finally {
     if (heightDescriptor === undefined) {

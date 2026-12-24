@@ -19,6 +19,7 @@ import { useTranslate } from '../../lib/i18n/useTranslate';
 import FittedTooltip from '../../ui/FittedTooltip';
 import { ChevronDownIcon, ChevronRightIcon } from '../../ui/Icons';
 import Menu, { type MenuEntry } from '../../ui/Menu';
+import { useElement, useWindowedList } from '../../ui/useWindowedList';
 import { registerMenuEditTarget } from '../../ui/menuEditTarget';
 import { currentDesktopPlatform, shortcutLabel } from '../../lib/shortcutLabel';
 import { tooltipAnchor, tooltipHost } from '../../ui/delayedTooltip';
@@ -46,6 +47,8 @@ import { gitMarksOf, updateFilesView, type FilesView } from './filesState';
 export const ROW_PX = 32;
 // Rows drawn above and below the visible window, so a fast scroll never shows a gap.
 const OVERSCAN_ROWS = 12;
+// The tree's height while it reports none.
+const FALLBACK_VIEW_PX = 600;
 // How long a drag rests on a closed folder before the folder opens to receive it.
 const DRAG_OPEN_DELAY_MS = 700;
 const DRAG_TYPE = 'application/x-stacki-files';
@@ -69,25 +72,14 @@ export function FileTree(props: FileTreeProps) {
   const { context, view, editing } = props;
   const translate = useTranslate();
   const { projectPath, platform } = context.host;
-  const tree = useRef<HTMLDivElement>(null);
+  const [tree, treeRef] = useElement<HTMLDivElement>();
   const rows = useMemo(() => visibleRows(view), [view]);
   const display = useMemo(() => withInputRow(rows, editing), [rows, editing]);
-  const [scrollTop, setScrollTop] = useState(0);
-  const [viewportPx, setViewportPx] = useState(600);
+  // A dragged row stays drawn while the tree scrolls under the drag: without it the drag would never be told it ended.
+  const [dragSource, setDragSource] = useState<ExplorerPath | undefined>(undefined);
   const [menu, setMenu] = useState<{ readonly x: number; readonly y: number; readonly row: TreeRow | undefined } | undefined>(undefined);
   const [dropFolder, setDropFolder] = useState<ExplorerPath | undefined>(undefined);
   const dragOpen = useRef<{ readonly path: ExplorerPath; readonly timer: ReturnType<typeof setTimeout> } | undefined>(undefined);
-
-  useLayoutEffect(() => {
-    const element = tree.current;
-    if (element === null || typeof ResizeObserver === 'undefined') {
-      return undefined;
-    }
-    const observer = new ResizeObserver(() => setViewportPx(element.clientHeight));
-    observer.observe(element);
-    setViewportPx(element.clientHeight);
-    return () => observer.disconnect();
-  }, []);
 
   const select = useCallback(
     (next: { readonly selected: ReadonlySet<ExplorerPath>; readonly focused: ExplorerPath; readonly anchor?: ExplorerPath }) =>
@@ -150,24 +142,38 @@ export function FileTree(props: FileTreeProps) {
     [context, projectPath, selectedPaths, view.clipboard],
   );
   useEffect(() => {
-    const element = tree.current;
-    if (element === null) {
+    if (tree === undefined) {
       return undefined;
     }
-    return registerMenuEditTarget(element, { copy: clipboard.copy, paste: () => clipboard.paste(targetFolderOf(rows, view.focused)) });
-  }, [clipboard, rows, view.focused]);
+    return registerMenuEditTarget(tree, { copy: clipboard.copy, paste: () => clipboard.paste(targetFolderOf(rows, view.focused)) });
+  }, [tree, clipboard, rows, view.focused]);
 
+  const indexOfPath = (path: ExplorerPath | undefined): number => display.findIndex((row) => row.kind === 'entry' && row.path === path);
+  const focusedIndex = indexOfPath(view.focused);
+  // The row with the name field, drawn wherever the tree is scrolled so that what was typed is kept.
+  const namingIndex = editing === undefined ? -1 : editing.kind === 'create' ? display.findIndex((row) => row.kind === 'input') : indexOfPath(editing.path);
+  const rowKey = useCallback(
+    (index: number) => {
+      const row = display[index];
+      return row === undefined ? index : row.kind === 'input' ? 'files-input' : row.path;
+    },
+    [display],
+  );
+  const windowed = useWindowedList({
+    count: display.length,
+    rowSizePx: ROW_PX,
+    rowKey,
+    scroller: tree,
+    list: undefined,
+    overscan: OVERSCAN_ROWS,
+    wholeUpTo: 0,
+    fallbackViewPx: FALLBACK_VIEW_PX,
+    pinned: [focusedIndex, namingIndex, dragSource === undefined ? undefined : indexOfPath(dragSource)],
+  });
   const scrollToRow = (path: ExplorerPath): void => {
-    const element = tree.current;
-    const index = display.findIndex((row) => row.kind === 'entry' && row.path === path);
-    if (element === null || index < 0) {
-      return;
-    }
-    const top = index * ROW_PX;
-    if (top < element.scrollTop) {
-      element.scrollTop = top;
-    } else if (top + ROW_PX > element.scrollTop + element.clientHeight) {
-      element.scrollTop = top + ROW_PX - element.clientHeight;
+    const index = indexOfPath(path);
+    if (index >= 0) {
+      windowed.scrollToIndex(index, 'auto');
     }
   };
 
@@ -178,7 +184,8 @@ export function FileTree(props: FileTreeProps) {
     const focusedRow = rows.find((row) => row.kind === 'entry' && row.path === view.focused);
     if (TREE_KEYS.has(event.key)) {
       event.preventDefault();
-      const move = keyMove(rows, view.focused, treeKey(event.key), Math.max(1, Math.floor(viewportPx / ROW_PX) - 1));
+      const pageRows = Math.max(1, Math.floor((tree?.clientHeight ?? 0) / ROW_PX) - 1);
+      const move = keyMove(rows, view.focused, treeKey(event.key), pageRows);
       if (move.kind === 'focus') {
         const extend = event.shiftKey && view.anchor !== undefined;
         select({
@@ -226,8 +233,8 @@ export function FileTree(props: FileTreeProps) {
     if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) {
       event.preventDefault();
       const index = display.indexOf(focusedRow);
-      const box = tree.current?.getBoundingClientRect();
-      setMenu({ x: (box?.left ?? 0) + 24, y: (box?.top ?? 0) + (index + 1) * ROW_PX - (tree.current?.scrollTop ?? 0), row: focusedRow });
+      const box = tree?.getBoundingClientRect();
+      setMenu({ x: (box?.left ?? 0) + 24, y: (box?.top ?? 0) + (index + 1) * ROW_PX - (tree?.scrollTop ?? 0), row: focusedRow });
     }
   };
 
@@ -236,7 +243,7 @@ export function FileTree(props: FileTreeProps) {
     if (path === undefined) {
       return;
     }
-    tree.current?.focus();
+    tree?.focus();
     const toggle = event.metaKey || event.ctrlKey;
     const extend = event.shiftKey;
     select({
@@ -252,7 +259,7 @@ export function FileTree(props: FileTreeProps) {
   const openMenu = (event: MouseEvent, row: TreeRow | undefined): void => {
     event.preventDefault();
     event.stopPropagation();
-    tree.current?.focus();
+    tree?.focus();
     const path = row === undefined ? undefined : rowPath(row);
     if (path !== undefined && !view.selected.has(path)) {
       select({ selected: new Set([path]), focused: path, anchor: path });
@@ -303,6 +310,7 @@ export function FileTree(props: FileTreeProps) {
   const onDrop = (event: DragEvent, row: TreeRow | undefined): void => {
     clearDragOpen();
     setDropFolder(undefined);
+    setDragSource(undefined);
     const folder = dropFolderOf(row);
     if (isProtectedPath(folder)) {
       return;
@@ -335,15 +343,13 @@ export function FileTree(props: FileTreeProps) {
     const transfer = event.dataTransfer;
     transfer.setData(DRAG_TYPE, JSON.stringify(paths));
     transfer.effectAllowed = 'copyMove';
+    setDragSource(path);
   };
 
-  const first = Math.max(0, Math.floor(scrollTop / ROW_PX) - OVERSCAN_ROWS);
-  const last = Math.min(display.length, Math.ceil((scrollTop + viewportPx) / ROW_PX) + OVERSCAN_ROWS);
-  const focusedIndex = display.findIndex((row) => row.kind === 'entry' && row.path === view.focused);
   return (
     <>
       <div
-        ref={tree}
+        ref={treeRef}
         className="files-tree"
         role="tree"
         aria-label={translate('workspace.files.tree')}
@@ -351,7 +357,6 @@ export function FileTree(props: FileTreeProps) {
         aria-activedescendant={focusedIndex >= 0 ? rowId(focusedIndex) : undefined}
         tabIndex={0}
         onKeyDown={onKeyDown}
-        onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
         onContextMenu={(event) => openMenu(event, undefined)}
         onDragOver={(event) => onDragOver(event, undefined)}
         onDragLeave={() => setDropFolder(undefined)}
@@ -364,10 +369,13 @@ export function FileTree(props: FileTreeProps) {
         }}
         data-drop-root={dropFolder === EXPLORER_ROOT ? 'true' : undefined}
       >
-        <div className="files-tree-space" style={{ height: display.length * ROW_PX }}>
-          {display.slice(first, last).map((row, offset) => {
-            const index = first + offset;
-            const top = index * ROW_PX;
+        <div className="files-tree-space" style={{ height: windowed.totalPx }}>
+          {windowed.rows.map((drawn) => {
+            const { index, startPx: top } = drawn;
+            const row = display[index];
+            if (row === undefined) {
+              return undefined;
+            }
             if (row.kind === 'input') {
               return (
                 <div
@@ -424,6 +432,7 @@ export function FileTree(props: FileTreeProps) {
                 onDragEnd={() => {
                   clearDragOpen();
                   setDropFolder(undefined);
+                  setDragSource(undefined);
                 }}
               >
                 <span

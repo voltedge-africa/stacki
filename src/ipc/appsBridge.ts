@@ -96,8 +96,8 @@ export async function listAppRepositories(projectPath: string, account: string):
   return repositoryListing(reply);
 }
 
-/** A repository-list reply as the chooser's listing. Exported for its test. */
-export function repositoryListing(reply: unknown): AppRepositoryListing {
+/** A repository-list reply as the chooser's listing. */
+function repositoryListing(reply: unknown): AppRepositoryListing {
   let result: AppsResult<readonly AppRepository[]>;
   try {
     result = parseAppsResult(reply, parseAppRepositories);

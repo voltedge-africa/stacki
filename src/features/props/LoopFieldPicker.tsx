@@ -121,9 +121,9 @@ export function FieldPicker(props: {
 /**
  * The fields as a tree: a field sits under the field (or the bare name, for a
  * path like `slug.current` whose parent is not a field itself) its path
- * continues. Exported for its test.
+ * continues.
  */
-export function fieldTree(fields: readonly CatalogField[], sample: unknown, usable: (field: CatalogField) => boolean): readonly PickerNode[] {
+function fieldTree(fields: readonly CatalogField[], sample: unknown, usable: (field: CatalogField) => boolean): readonly PickerNode[] {
   assert(fields.length <= LIMITS.treeNodesMax, 'A field tree is bounded');
   interface Building {
     readonly path: string;

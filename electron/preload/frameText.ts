@@ -157,9 +157,7 @@ export function installCanvasText(
   document.addEventListener('avb:morphed', session.reconcile);
 }
 
-// Exported for the regression suite, which hit-tests a rendered instance the
-// way a double click does without standing up a whole frame.
-export function findTextHit(catalog: CanvasTextCatalog, event: Pick<MouseEvent, 'target' | 'clientX' | 'clientY'>): TextHit | undefined {
+function findTextHit(catalog: CanvasTextCatalog, event: Pick<MouseEvent, 'target' | 'clientX' | 'clientY'>): TextHit | undefined {
   if (!(event.target instanceof Element)) {
     return undefined;
   }
@@ -234,8 +232,8 @@ export function findTextHit(catalog: CanvasTextCatalog, event: Pick<MouseEvent, 
 }
 
 // The rich text whose editable box holds the clicked element: the element whose children are an instance's blocks.
-// Of that instance's words, the ones drawn nearest the click open the editor. Exported for the regression suite.
-export function findRichBoxHit(catalog: CanvasTextCatalog, event: Pick<MouseEvent, 'target' | 'clientX' | 'clientY'>): TextHit | undefined {
+// Of that instance's words, the ones drawn nearest the click open the editor.
+function findRichBoxHit(catalog: CanvasTextCatalog, event: Pick<MouseEvent, 'target' | 'clientX' | 'clientY'>): TextHit | undefined {
   const rich = catalog.targets.filter((target) => target.breaks === 'rich' && target.richRoot !== undefined);
   if (rich.length === 0 || !(event.target instanceof Element)) {
     return undefined;
@@ -269,8 +267,8 @@ export function findRichBoxHit(catalog: CanvasTextCatalog, event: Pick<MouseEven
 }
 
 // Rich text with no words to find it by (only an image, an empty paragraph): its box, found by the blocks the catalog
-// says are an instance's. The edit is named by the instance. Exported for the regression suite.
-export function findWordlessHit(catalog: CanvasTextCatalog, event: Pick<MouseEvent, 'target'>): TextHit | undefined {
+// says are an instance's. The edit is named by the instance.
+function findWordlessHit(catalog: CanvasTextCatalog, event: Pick<MouseEvent, 'target'>): TextHit | undefined {
   let box: Element | undefined = event.target instanceof Element ? event.target : undefined;
   for (let depth = 0; box && depth < 32; depth++, box = box.parentElement ?? undefined) {
     for (const root of catalog.boxes ?? []) {
@@ -302,8 +300,8 @@ function wordlessHit(root: string, block: Element): TextHit {
 
 // A double click in the empty space beside typed text that is narrower than its row (a maximum width): on an element
 // around the text, level with it, left or right of its box. As in any text editor, that is typing in the nearest words.
-// Space above or below stays the element's, and opens the component as before. Exported for the regression suite.
-export function findBesideHit(catalog: CanvasTextCatalog, event: Pick<MouseEvent, 'target' | 'clientX' | 'clientY'>): TextHit | undefined {
+// Space above or below stays the element's, and opens the component as before.
+function findBesideHit(catalog: CanvasTextCatalog, event: Pick<MouseEvent, 'target' | 'clientX' | 'clientY'>): TextHit | undefined {
   const around = event.target;
   if (!(around instanceof Element)) {
     return undefined;
@@ -395,11 +393,11 @@ function blockHolding(box: Element, target: CanvasTextTarget): Element | undefin
     .find((element) => pathsOf(element).includes(target.parent));
 }
 
-// Exported for the regression suite, with findTextHit. A double click on text
+// A double click on text
 // printed from data that has no string to write to: the
 // editor says why and where, in the person's language. The element is found by
 // the source path of its words, since there is no text to match.
-export function refuseBlockedText(catalog: CanvasTextCatalog, event: MouseEvent, post: (message: unknown) => void): void {
+function refuseBlockedText(catalog: CanvasTextCatalog, event: MouseEvent, post: (message: unknown) => void): void {
   const clicked = event.target;
   if (!(clicked instanceof Element)) {
     return;

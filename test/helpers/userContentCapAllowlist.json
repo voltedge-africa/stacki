@@ -1216,7 +1216,7 @@
     {
       "kind": "pending",
       "bound": "BOUNDARY_LIMITS.pathLengthMax",
-      "files": ["src/features/assets/assetFlatListing.ts", "src/features/pages/routeName.ts", "src/features/preview/guideSettings.ts"],
+      "files": ["src/features/assets/assetFlatListing.ts", "src/features/preview/guideSettings.ts"],
       "reason": "Found when rule 11 was adopted (release 1.4.25) and not yet converted: derive the bound from the input, or move it to outside-world with its reason."
     },
     {

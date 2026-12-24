@@ -128,9 +128,9 @@ function SectionTitle({ title, extra }: { readonly title: string; readonly extra
  * component, drawn as a block, so it has nothing to lay out and Frame settings shows no Layout for it (the owner's rule;
  * All frames reaches every group, whose layouts would otherwise be offered under a frame that has none). A group around
  * one box has no direction to choose either (owner: direction only matters with two or more), even where All frames
- * also reaches groups of several. Exported for its test.
+ * also reaches groups of several.
  */
-export function frameLayoutTargets(state: CanvasOpen): readonly string[] {
+function frameLayoutTargets(state: CanvasOpen): readonly string[] {
   const tree = groupFrames(state.layout.frames);
   const places = boxPlaces(tree);
   const place = selectedPlace(state, places);

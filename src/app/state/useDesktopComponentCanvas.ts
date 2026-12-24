@@ -413,9 +413,9 @@ function settingsIo(project: string): CanvasSettingsIo {
  * shows except those with a value of their own (componentCanvas.ts withScopeEdit): a This-frame value under All frames
  * stays, and the field says so, with a Reset that gives them the scope's value. A background at a root scope goes to
  * the canvas root. Nothing while the component itself is selected: a frame's size and background are its box's, so
- * only a selected box edits them. Exported for its regression test.
+ * only a selected box edits them.
  */
-export function frameSettingChange(current: CanvasOpen, edit: FrameEdit): CanvasChange | undefined {
+function frameSettingChange(current: CanvasOpen, edit: FrameEdit): CanvasChange | undefined {
   if (edit.kind !== 'field' && edit.kind !== 'background') {
     return undefined;
   }
@@ -442,9 +442,9 @@ export function frameSettingChange(current: CanvasOpen, edit: FrameEdit): Canvas
 
 /**
  * Where a size edit goes while a group's box is selected: its depth, and the groups at that depth the scope reaches.
- * Undefined while a frame's box (or the root) is selected, whose sizes are the frames'. Exported for its test.
+ * Undefined while a frame's box (or the root) is selected, whose sizes are the frames'.
  */
-export function groupSizeTarget(current: CanvasOpen): { readonly depth: number; readonly groups: readonly string[] } | undefined {
+function groupSizeTarget(current: CanvasOpen): { readonly depth: number; readonly groups: readonly string[] } | undefined {
   if (current.subject !== 'frame' || current.picked.kind !== 'group') {
     return undefined;
   }
@@ -462,9 +462,9 @@ export function groupSizeTarget(current: CanvasOpen): { readonly depth: number; 
 
 /**
  * What Reset writes where frames in a section's scope show another value: Frame settings' gives them all the scope's own
- * value, or without one takes theirs away; a preview value's drops what narrower scopes say. Exported for its test.
+ * value, or without one takes theirs away; a preview value's drops what narrower scopes say.
  */
-export function resetChange(current: CanvasOpen, section: CanvasSection, setting: FrameSetting): CanvasChange | undefined {
+function resetChange(current: CanvasOpen, section: CanvasSection, setting: FrameSetting): CanvasChange | undefined {
   const scope = current.scopes[section];
   if (rootTarget(scope, current) !== undefined) {
     return undefined;
@@ -490,15 +490,15 @@ export function resetChange(current: CanvasOpen, section: CanvasSection, setting
   };
 }
 
-/** What the canvas root's class field writes, at the root scope chosen. Exported for its regression test. */
-export function rootClassesChange(current: CanvasOpen, classes: readonly string[] | undefined): CanvasChange {
+/** What the canvas root's class field writes, at the root scope chosen. */
+function rootClassesChange(current: CanvasOpen, classes: readonly string[] | undefined): CanvasChange {
   const component = current.component.file;
   const target = rootTarget(current.scopes.frame, current) ?? { kind: 'component' as const, file: component };
   return (file) => withRootEdit(file, target, { kind: 'classes', value: classes });
 }
 
-/** What the Layout control writes to the levels it arranges, always this component's own. Exported for its test. */
-export function arrangementChange(current: CanvasOpen, targets: readonly string[], arrange: CanvasArrangement | undefined): CanvasChange {
+/** What the Layout control writes to the levels it arranges, always this component's own. */
+function arrangementChange(current: CanvasOpen, targets: readonly string[], arrange: CanvasArrangement | undefined): CanvasChange {
   const component = current.component.file;
   const levels = canvasLevels(groupFrames(current.layout.frames), current.layout.frames);
   assert(targets.length <= CANVAS_LIMITS.entriesMax, 'A canvas has a bounded number of levels');
@@ -507,9 +507,9 @@ export function arrangementChange(current: CanvasOpen, targets: readonly string[
 
 /**
  * How each level a Layout choice reaches is drawn after it: the choice, or each level's own default where it is reset.
- * What the canvas page's script is told at once (canvasChrome.ts `arrange`). Exported for its test.
+ * What the canvas page's script is told at once (canvasChrome.ts `arrange`).
  */
-export function arrangementShown(
+function arrangementShown(
   current: Pick<CanvasOpen, 'layout'>,
   targets: readonly string[],
   arrange: CanvasArrangement | undefined,
@@ -535,15 +535,15 @@ function sayOverridden(
   }
 }
 
-/** Preview values from the Settings panel, written at `scope` only: narrower values survive, as for sizes. Exported for its test. */
-export function valuesChange(current: CanvasOpen, scope: string, edits: readonly FrameEdit[]): CanvasChange {
+/** Preview values from the Settings panel, written at `scope` only: narrower values survive, as for sizes. */
+function valuesChange(current: CanvasOpen, scope: string, edits: readonly FrameEdit[]): CanvasChange {
   assert(edits.length <= LIMITS.attrsPerNodeMax, 'One write holds a bounded number of values');
   const component = current.component.file;
   return (file) => edits.reduce((next, edit) => withFrameEdit(next, component, scope, edit), file);
 }
 
-/** The open canvas over new settings: its frames rebuilt, the selection and scopes kept where they still fit. Exported for its test. */
-export function withSettings(current: CanvasOpen, settings: ComponentCanvasFile): CanvasOpen {
+/** The open canvas over new settings: its frames rebuilt, the selection and scopes kept where they still fit. */
+function withSettings(current: CanvasOpen, settings: ComponentCanvasFile): CanvasOpen {
   const layout = buildCanvasLayout(current.component, settings.components[current.component.file]);
   const frame = layout.frames.some((candidate) => candidate.key === current.frame) ? current.frame : (layout.frames[0]?.key ?? '');
   return { ...current, settings, layout, frame, scopes: keptScopes(current, frame, layout) };
@@ -1169,9 +1169,9 @@ function useCanvasMessages(
  * The frames a resize drag's size reaches on each side, besides the dragged one: every frame Frame settings' scope
  * reaches that will show the size once it is saved, so not one whose own value wins there (sharedOverrides). The canvas
  * page sizes them with the dragged frame while the drag lasts (canvasChrome.ts followers), and writes nothing; the one
- * edit on letting go (resizeEdit) saves it. None while Frame settings speak of the canvas root. Exported for its test.
+ * edit on letting go (resizeEdit) saves it. None while Frame settings speak of the canvas root.
  */
-export function resizeReach(current: CanvasOpen): {
+function resizeReach(current: CanvasOpen): {
   readonly kind: 'frame' | 'group';
   readonly width: readonly string[];
   readonly height: readonly string[];
@@ -1310,7 +1310,7 @@ function useLeaveWhenAway(state: CanvasState, app: ShellView, finish: (restore: 
 // on the page's own scaffolding (its <body>, its styles) is the canvas root. Those move the editor's selection, which
 // belongs to another component, so they wait for the effect.
 /** The canvas host is its one caller. */
-export function useFrameFollowsEditor(
+function useFrameFollowsEditor(
   state: CanvasState,
   app: Pick<ShellView, 'editStack' | 'pathFor' | 'selectedId' | 'model' | 'setSelectedId'>,
   setState: React.Dispatch<React.SetStateAction<CanvasState>>,

@@ -12,8 +12,8 @@ import { reportActionToast } from '../../ui/errorNotices';
 /** Projects already told this session. One entry per project opened, so it grows only with what the person opens. */
 const told = new Set<string>();
 
-/** Whether `projectPath` still needs the notice for `file`, marking it told when it does. Exported for the tests. */
-export function claimRetiredCustomAuditsNotice(projectPath: string, file: Pick<AuditFile, 'retiredCustomAudits'>): boolean {
+/** Whether `projectPath` still needs the notice for `file`, marking it told when it does. */
+function claimRetiredCustomAuditsNotice(projectPath: string, file: Pick<AuditFile, 'retiredCustomAudits'>): boolean {
   if (!hasRetiredCustomAudits(file)) {
     return false;
   }

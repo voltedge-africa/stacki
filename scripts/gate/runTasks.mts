@@ -7,8 +7,9 @@
 // files the last one did, so the checks cost seconds instead of minutes. A changed input is a miss and the check runs
 // in full, so a cached pass never stands in for a check of different files.
 //
-// Only checks whose verdict depends on files alone are here. The two quick scans that read the built dist/ files
-// (adapter-surface, test-timing) run directly: they take a second or two, and dist/ is rebuilt on every full gate.
+// Only checks whose verdict depends on files alone are here. The quick scans whose script is built into dist/
+// (adapter-surface, test-timing, and dead-code, knip over the whole tree in about five seconds) run directly: dist/ is
+// rebuilt on every full gate, and a scan that cheap gains little from a cache.
 
 // The type checks keep what they learned between runs outside dist/, so a clean keeps it: tsc re-checks every file whose
 // own text or dependencies changed, so a warm run reaches the verdict a cold one does, and `tsc --noEmit` shares

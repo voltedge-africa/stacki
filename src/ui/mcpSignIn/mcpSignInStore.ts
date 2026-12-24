@@ -91,11 +91,3 @@ export function useNoticeTeller(next: NoticeTeller): void {
     teller = next;
   }, [next]);
 }
-
-/** Tests start each case from nothing. */
-export function resetMcpSignInStore(): void {
-  unsubscribe?.();
-  unsubscribe = undefined;
-  teller = undefined;
-  store.set({ projectPath: undefined, entries: [] });
-}

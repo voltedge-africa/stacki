@@ -479,8 +479,8 @@ function useUnfinishedCode(onRefused: (name: string) => void): UnfinishedCode {
 // At This component its label says where they come from, as every setting's does: orange while every component's show
 // as borrowed, blue once this component sets its own (its Reset removes that, and the borrowed ones return), plain
 // where neither sets any. Removing a chip edits what shows: removing the last one under every component's classes sets
-// this component to none, so what was removed stays removed. Exported for its regression test.
-export function rootSettings(canvas: ComponentCanvasControl, state: CanvasOpen, translate: Translator): CanvasInstanceSettings {
+// this component to none, so what was removed stays removed.
+function rootSettings(canvas: ComponentCanvasControl, state: CanvasOpen, translate: Translator): CanvasInstanceSettings {
   const project = state.settings.classes ?? [];
   const atComponent = state.scopes.frame === COMPONENT_SCOPE;
   const own = atComponent ? state.settings.components[state.component.file]?.root?.classes : state.settings.classes;

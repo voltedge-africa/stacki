@@ -1068,18 +1068,3 @@ function nextPaint(): Promise<void> {
     requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
   });
 }
-
-/** For tests: the store as a fresh app has it. */
-export function resetPinStore(): void {
-  clearTimeout(saveTimer);
-  saveTimer = undefined;
-  saving = Promise.resolve();
-  stored = new Set();
-  following?.();
-  following = undefined;
-  posting.clear();
-  chatsAsked = new Set();
-  navigator = undefined;
-  mover = undefined;
-  store.set(INITIAL);
-}

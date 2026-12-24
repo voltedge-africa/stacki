@@ -18,7 +18,7 @@ function sourceHash(source: string): string {
   return createHash('sha256').update(source).digest('hex');
 }
 
-export function patchSigningSource(source: string): string {
+function patchSigningSource(source: string): string {
   const digest = sourceHash(source);
   if (digest === PATCHED_HASH) {
     return source;

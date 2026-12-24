@@ -52,8 +52,8 @@ export function reportErrorOverlay(post: (message: unknown) => void): void {
   }
 }
 
-/** Whether `body` holds the overlay, and the overlay's words. Exported for its test. */
-export function overlayOf(body: HTMLElement): OverlayShown {
+/** Whether `body` holds the overlay, and the overlay's words. */
+function overlayOf(body: HTMLElement): OverlayShown {
   let overlay: Element | undefined;
   for (const child of Array.from(body.children)) {
     if (child.localName === OVERLAY_TAG) {

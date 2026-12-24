@@ -31,7 +31,7 @@
 .redirects-lead-last {
   white-space: nowrap;
 }
-/* The code toggle's name for the help audit (redirectHelp.ts); the shared CodeBraceButton inside lays out on its own. */
+/* The code toggle's wrapper; the shared CodeBraceButton inside lays out on its own. */
 .redirects-code-toggle {
   display: contents;
 }

@@ -93,11 +93,6 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
-/** Forgets the in-memory copy, so the next read comes from storage again: for tests, as a fresh window would. */
-export function resetPanelExpansionMemory(): void {
-  memory.clear();
-}
-
 function remember(key: string, value: { readonly expanded: boolean }): void {
   const { expanded } = value;
   memory.delete(key);

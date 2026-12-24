@@ -516,8 +516,8 @@ function routeOf(
   throw new ReferencedError('apps.error.clientIdMissing', { provider: provider.label });
 }
 
-/** A token endpoint's JSON answer (RFC 6749 §5.1, §5.2). Exported for the tests that drive it directly. */
-export function parseTokenResponse(
+/** A token endpoint's JSON answer (RFC 6749 §5.1, §5.2). */
+function parseTokenResponse(
   input: unknown,
   answer: { readonly ok: boolean },
   provider: AppAuthProvider,

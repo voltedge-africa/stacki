@@ -1160,8 +1160,8 @@ export function dismissAiError(): void {
   update((current) => ({ ...current, error: undefined, errorRef: undefined }));
 }
 
-/** Applies one pushed batch; exported for tests, which drive the store without IPC. */
-export function receiveEvents(push: { readonly projectPath: string; readonly chat: ChatId; readonly events: readonly ChatEvent[] }): void {
+/** Applies one pushed batch. */
+function receiveEvents(push: { readonly projectPath: string; readonly chat: ChatId; readonly events: readonly ChatEvent[] }): void {
   if (push.projectPath !== aiState().projectPath) {
     return;
   }

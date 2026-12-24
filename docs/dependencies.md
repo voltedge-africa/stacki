@@ -244,6 +244,18 @@ ships, which must be a deliberate commit.
 **Does:** a DOM for renderer tests under Node. **Why not the platform:** Node has no DOM. **Cost:**
 large tree; tests only.
 
+### `knip`
+
+**Does:** finds files nothing loads and exports nothing imports, for the gate's dead-code check
+(`scripts/gate/deadCode.ts`, configured by `scripts/gate/knipConfig.mts`): unused files are held at zero
+and unused exports and types to a baseline that only shrinks (docs/codebase.md, "Tests"). Adopted at
+the owner's ruling (2026-12-24), after the untyped suites were deleted and left helpers only they used.
+**Why not the platform:** `tsc` reports unused locals, never an unused file or an export no other module
+imports, and a grep cannot follow re-exports, type-only imports or module resolution. **Cost:** build-time
+only (about 18 packages, its own parser and resolver); one run takes about five seconds over the whole
+tree. Pinned to an exact version, because a knip upgrade changes what it reports and so what the gate
+accepts.
+
 ### `prettier`
 
 **Does:** stands in for a project's own Prettier in the tests of the features that run it

@@ -230,8 +230,19 @@ folder, with the simulator in `test/simulator/` and the harnesses in
 A failing renderer suite fails the run while the others finish (a hung
 window cannot hold the gate hostage). The gate is: the builds, then side by
 side `tsc --noEmit` (app and scripts), lint with `--deny-warnings`,
-formatting, the policy scan, and the adapter-surface ratchet, then every test
-suite; it exits non-zero if any non-quarantined suite fails.
+formatting, the policy scan, the adapter-surface ratchet and the dead-code
+check, then every test suite; it exits non-zero if any non-quarantined suite
+fails.
+
+The dead-code check (`scripts/gate/deadCode.ts`, alone: `bun run
+check:dead-code`) runs knip over the tree as `scripts/gate/knipConfig.mts`
+describes it. It fails on any unused file, and when unused exports or unused
+types outnumber `scripts/gate/deadCodeBaseline.json`; a count below its
+baseline is reported, and the baseline is lowered in the same change, so it
+only shrinks. A file loaded only by a path string, a spawn, a fork, a worker or
+an esbuild entry string is invisible to knip: add it to `entry` in the config
+with a comment naming the line that loads it. A file nothing loads is deleted,
+and an export used only in its own file loses `export`.
 
 ## The TypeScript migration (completed 2026-09-16)
 

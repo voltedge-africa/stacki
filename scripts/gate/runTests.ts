@@ -258,6 +258,13 @@ const staticChecks: readonly TestCommand[] = [
     argumentsList: [path.join(root, 'dist/scripts/gate/adapterSurface.js')],
   },
   {
+    // Knip: unused files held at 0, unused exports and types at scripts/gate/deadCodeBaseline.json (only shrinks).
+    name: 'dead-code',
+    command: node,
+    argumentsList: [path.join(root, 'dist/scripts/gate/deadCode.js')],
+    rssBytesMax: POOL_LIMITS.staticCheckRssBytesMax,
+  },
+  {
     // Fixed pauses and absolute-millisecond bounds in test code, against their expiring
     // allowlist (testTimingScan.ts): the two patterns behind the suites that failed only on
     // loaded runners. A grep over the test files: a second or two.

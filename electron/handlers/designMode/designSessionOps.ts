@@ -21,6 +21,7 @@ import { readDraft, removeDraft, saveDraft } from './designDrafts';
 import { copySnapshot, readSnapshot, removeSnapshot, saveSnapshot } from './designSnapshots';
 import { applyFrame, captureChanges, type FrameFiles } from './designFrames';
 import type { DesignSandbox } from './designSandbox';
+import type { IpcEventSend } from '../../../shared/ipc/ipcEvents';
 
 export interface Frame {
   readonly id: DesignFrameId;
@@ -180,7 +181,7 @@ export async function switchFrame(session: Session, id: DesignFrameId): Promise<
  * file holding exactly the bytes the editor last saved for the editor's own save, and showing a frame again writes
  * just those bytes, so the editor would go on editing the other frame's page.
  */
-export function announceShown(live: string, rewritten: readonly string[], send: (channel: string, payload: unknown) => void): void {
+export function announceShown(live: string, rewritten: readonly string[], send: IpcEventSend): void {
   if (rewritten.length === 0) {
     return;
   }

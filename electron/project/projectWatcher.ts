@@ -8,10 +8,11 @@ import { PROJECT_FOLDERS_FILE } from '../../shared/properties/projectFolders';
 import { watchAppFolders } from './appsWatcher';
 import { pagesDirectoryOf } from '../lib/astroConfig';
 import { errorCode } from './projectWalk';
+import type { IpcEventSend } from '../../shared/ipc/ipcEvents';
 
 interface WatchProjectDeps {
   readonly projectPath: string;
-  readonly send: (channel: string, payload: unknown) => void;
+  readonly send: IpcEventSend;
   readonly isSelfWrite: (absolutePath: string) => boolean;
   /** An outside change to a source file: the document actors' hint (plan §7). */
   readonly noteExternalChange: (absolutePath: string) => void;
@@ -195,11 +196,13 @@ function createNotifier(send: WatchProjectDeps['send']): Notifier {
         if (closed) {
           return;
         }
-        const payload = channel === 'fs:changed' ? { files: [...files] } : {};
         if (channel === 'fs:changed') {
+          const changed = [...files];
           files.clear();
+          send(channel, { files: changed });
+        } else {
+          send(channel, {});
         }
-        send(channel, payload);
       }, delayMs),
     );
   };

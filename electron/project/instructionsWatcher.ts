@@ -14,13 +14,14 @@ import fs from 'fs';
 import path from 'path';
 import { assert } from '../../shared/core/assert';
 import { INSTRUCTIONS_FILE, SKIPPED_DIRECTORIES, isCodexAgentFile, isInstructionFileName } from '../../shared/properties/instructions';
+import type { IpcEventSend } from '../../shared/ipc/ipcEvents';
 
 /** The part of `fs.watch` this uses; the filename is checked where it is read. */
 export type WatchFolder = (folder: string, options: { readonly recursive: boolean }, listener: (event: string, filename: unknown) => void) => { close(): void };
 
 interface InstructionsWatchDeps {
   readonly projectPath: string;
-  readonly send: (channel: string, payload: unknown) => void;
+  readonly send: IpcEventSend;
   readonly isSelfWrite: (absolutePath: string) => boolean;
   readonly noteExternalChange: (absolutePath: string) => void;
   readonly platform?: NodeJS.Platform;

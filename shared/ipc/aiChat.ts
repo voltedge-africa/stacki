@@ -550,8 +550,8 @@ export interface AiEventsPush {
 export interface AiStatusPush {
   readonly projectPath: string;
   readonly availability: AgentAvailability;
-  /** The agent's settings, when this push carries what it just reported (a probe, a new session). */
-  readonly options: readonly ChatOption[] | undefined;
+  /** The agent's settings, when this push carries what it just reported (a probe, a new session); a push without them leaves the field out. */
+  readonly options?: readonly ChatOption[] | undefined;
 }
 
 /** A screenshot as main encoded it: base64 of a PNG or JPEG no larger than the attachment bound, and its pixel size. */

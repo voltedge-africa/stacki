@@ -147,6 +147,7 @@ import {
   type WarmTicket,
 } from './sessionPool';
 import type { TreeSnapshots } from './treeSnapshot';
+import type { IpcEventSend } from '../../../shared/ipc/ipcEvents';
 
 /** Whether a list of options carries the agent's own defaults (a new session, a probe) or the values of a chat after a change. */
 type OptionsSource = 'defaults' | 'change';
@@ -201,7 +202,7 @@ type Replay =
 export interface AgentHostDeps {
   readonly userData: string;
   readonly store: ChatStore;
-  readonly send: (channel: string, payload: unknown) => void;
+  readonly send: IpcEventSend;
   readonly files: LedgerFiles;
   readonly snapshots: TreeSnapshots;
   /** The person's shell environment (lib/shellEnvironment.ts), read at each start. */

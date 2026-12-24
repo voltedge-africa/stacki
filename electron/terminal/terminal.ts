@@ -14,6 +14,7 @@ import { toRecord } from '../../shared/core/record';
 import { isPathWithin } from '../lib/platform';
 import { buildShellEnv } from '../lib/shellEnvironment';
 import { translateMain } from '../lib/mainLocale';
+import type { IpcEventSend } from '../../shared/ipc/ipcEvents';
 
 // Embedded terminal — a real login shell in the open project, hosted by
 // node-pty and rendered by xterm in the bottom dock.
@@ -196,7 +197,7 @@ const PROCESS_POLL_MS = 2000;
 const lastProcessName = new Map<string, string>();
 let pollTimer: ReturnType<typeof setInterval> | undefined = undefined;
 
-function pollProcessNames(send: (channel: string, payload: unknown) => void): void {
+function pollProcessNames(send: Send): void {
   if (terminals.size === 0) {
     stopPolling();
     return;
@@ -216,7 +217,7 @@ function pollProcessNames(send: (channel: string, payload: unknown) => void): vo
   }
 }
 
-function startPolling(send: (channel: string, payload: unknown) => void): void {
+function startPolling(send: Send): void {
   if (pollTimer) {
     return;
   }
@@ -248,7 +249,7 @@ function parseSendPayload<T>(channel: string, input: unknown, parse: (input: unk
   }
 }
 
-type Send = (channel: string, payload: unknown) => void;
+type Send = IpcEventSend;
 
 /**
  * @param ipcMain     main's guarded `ipcMain`: a shell answers only the app's own window (lib/ipcSenders.ts)

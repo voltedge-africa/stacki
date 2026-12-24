@@ -9,6 +9,7 @@
 import type { OpenDialogOptions, OpenDialogReturnValue } from 'electron';
 import type { DocumentActors } from '../documents/documentActors';
 import type { createIpcRegistrar } from '../lib/ipcRegistrar';
+import type { IpcEventSend } from '../../shared/ipc/ipcEvents';
 
 export interface MainHost {
   readonly ipcMain: { readonly handle: ReturnType<typeof createIpcRegistrar> };
@@ -24,8 +25,8 @@ export interface MainHost {
   readonly noteProjectRoot: (projectPath: string) => void;
   /** The trailing-slash mode the project's dev server serves. */
   readonly readTrailingSlash: (projectPath: string) => string;
-  /** Sends to the renderer, when its window is open. */
-  readonly send: (channel: string, payload?: unknown) => void;
+  /** Pushes to the page, when one is listening: a channel of the event registry and its payload (shared/ipc/ipcEvents.ts). */
+  readonly send: IpcEventSend;
   /** Moves deleted files to the bin, where they can be got back from, shows a file in the file manager, and opens a web page. */
   readonly shell: Pick<Electron.Shell, 'trashItem' | 'showItemInFolder' | 'openExternal'>;
   readonly showOpenDialog: (options: OpenDialogOptions) => Promise<OpenDialogReturnValue>;

@@ -37,6 +37,7 @@ import { sameFilesystemPath } from './lib/platform';
 import { isInsideProject, projectRootsOf, type ContainmentSystem, type ProjectRoots } from './project/projectContainment';
 import type { BrowserWindow as Window, MessageBoxOptions, OpenDialogOptions } from 'electron';
 import { toRecord } from '../shared/core/record';
+import type { IpcEventChannel, IpcEventPayloads } from '../shared/ipc/ipcEvents';
 import { parseOptionalString, parseRecents, parseSettings } from './app/mainValidation';
 import { HTTP_CACHE_CLEANUP_WAIT_MS_MAX, cleanUpHttpCacheOnce } from './app/httpCacheCleanup';
 import type { AppSettings } from './app/mainValidation';
@@ -714,7 +715,7 @@ function buildMenu() {
     isMac: process.platform === 'darwin',
     isDev,
     translate: translateMain,
-    send: (channel) => send(channel),
+    send: (channel) => send(channel, undefined),
     checkForUpdates: () => void autoUpdates.checkFromMenu(),
     reload: (command) => runReload(command),
   });
@@ -731,13 +732,13 @@ function runReload(command: ReloadCommand): void {
     case 'hardRefreshSite': {
       const action = routeReload({ previewOpen: openProjectRoot !== undefined, hard: command === 'hardRefreshSite' });
       if (action === 'refreshPreview') {
-        send('menu:refreshPreview');
+        send('menu:refreshPreview', undefined);
       } else if (action === 'clearCacheAndRefreshPreview') {
         // A failed clear still refreshes: the person asked for the site, and a soft refresh is the closest thing to it.
         void session.defaultSession
           .clearCache()
           .catch((error: unknown) => console.error('[reload] could not clear the HTTP cache:', error))
-          .finally(() => send('menu:refreshPreview'));
+          .finally(() => send('menu:refreshPreview', undefined));
       }
       return;
     }
@@ -1023,7 +1024,8 @@ app.on('before-quit', (event) => {
 // The renderer's window: what the main process tells it, and its dialogs
 // ---------------------------------------------------------------------------
 
-function send(channel: string, payload?: unknown) {
+// Typed against the event registry (shared/ipc/ipcEvents.ts): a push on a channel that is not there does not compile.
+function send<K extends IpcEventChannel>(channel: K, payload: IpcEventPayloads[K]) {
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send(channel, payload);
   }

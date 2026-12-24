@@ -23,13 +23,6 @@ export const KNOWN_FLAKES: readonly FlakeSignature[] = [
     why: 'Windows holds a handle briefly after a test removes its folder (1.4.2, studio/test/demoAssetMap).',
   },
   {
-    id: 'macos-tooltip-escape',
-    jobPattern: /mac/i,
-    // The probe printed only this one failed check: Escape timing on a loaded macOS runner (1.4.2).
-    logPattern: /app-ui-kit-tooltip: 1 of \d+ failed\n\s*Escape hides it\n/,
-    why: 'The macOS runner sometimes misses the Escape key before the tooltip probe reads (1.4.2, renderer/apps/appUiKitTooltip).',
-  },
-  {
     id: 'npm-registry-network',
     jobPattern: /./,
     logPattern: /npm (?:ERR!|error) (?:code|errno) (?:ECONNRESET|ETIMEDOUT|EAI_AGAIN|ENOTFOUND|E500|E502|E503|E504)\b/,

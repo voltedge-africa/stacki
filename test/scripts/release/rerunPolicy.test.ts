@@ -18,12 +18,6 @@ const REGRESSIONS: readonly { readonly id: string; readonly job: string; readonl
     miss: "Error: EBUSY: resource busy or locked, open 'D:\\a\\file'\n",
   },
   {
-    id: 'macos-tooltip-escape',
-    job: 'tests (macos-latest)',
-    hit: '[212/290] FAIL renderer/apps/appUiKitTooltip (31.0s)\napp-ui-kit-tooltip: 1 of 9 failed\n  Escape hides it\n    {"hovered":1}\n',
-    miss: 'app-ui-kit-tooltip: 2 of 9 failed\n  a press hides it\n  Escape hides it\n',
-  },
-  {
     id: 'npm-registry-network',
     job: 'build-linux',
     hit: 'npm error code ECONNRESET\nnpm error network aborted\n',

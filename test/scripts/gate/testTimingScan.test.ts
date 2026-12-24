@@ -72,7 +72,7 @@ test('a file within its entry passes; above it, or with none, it fails naming ev
   const above = judge(new Map([[file, sites(3)]]), [ENTRY]).problems.join('\n');
   assert.match(above, /3 fixed-pause site\(s\), 2 allowed/);
   assert.match(above, /example\.test\.js:3 {2}await wait\(50\);/);
-  assert.match(above, /test\/helpers\/waitFor\.js/);
+  assert.match(above, /test\/helpers\/waitFor\.mts/);
   const unlisted = judge(new Map([['test/renderer/new.test.js', sites(1, 'absolute-ms')]]), []).problems.join('\n');
   assert.match(unlisted, /new\.test\.js: 1 absolute-ms site\(s\), 0 allowed\. Count operations/);
   assert.match(unlisted, /measureSpeedFactor/);

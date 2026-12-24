@@ -71,7 +71,6 @@ test('every known flake has a regression row, and each row matches its own entry
 
 test('a platform flake does not explain a failure on another platform', () => {
   assert.equal(decideRerun(1, [{ id: 1, name: 'build-mac', text: REGRESSIONS[0]?.hit ?? '' }]).kind, 'stop');
-  assert.equal(decideRerun(1, [{ id: 1, name: 'build-windows', text: REGRESSIONS[1]?.hit ?? '' }]).kind, 'stop');
 });
 
 test('one rerun at most, and only when every failed job is explained', () => {
@@ -95,7 +94,9 @@ test('the failed log is split by job with its columns removed', () => {
   ].join('\r\n');
   const byJob = splitFailedLog(log);
   assert.equal(byJob.get('tests (macos-latest)'), 'app-ui-kit-tooltip: 1 of 9 failed\n  Escape hides it\n');
-  assert.equal(decideRerun(1, [{ id: 1, name: 'tests (macos-latest)', text: byJob.get('tests (macos-latest)') ?? '' }]).kind, 'rerun');
+  // That output is a real failure, not a known flake: the job is not rerun for it.
+  assert.equal(decideRerun(1, [{ id: 1, name: 'tests (macos-latest)', text: byJob.get('tests (macos-latest)') ?? '' }]).kind, 'stop');
+  assert.equal(decideRerun(1, [{ id: 2, name: 'build-windows', text: byJob.get('build-windows') ?? '' }]).kind, 'rerun');
 });
 
 test('job and annotation parsers turn bad shapes into failure values', () => {

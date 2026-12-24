@@ -1,0 +1,34 @@
+// The gate's static checks as Vite+ tasks (`vp run gate:<check>`), so Vite Task caches them: it records every file a
+// check reads, and when none of them changed since the last pass it replays that pass's output instead of running the
+// check again (node_modules/vite-plus/docs/guide/cache.md). runTests.ts runs the checks through these tasks.
+//
+// Why: the checks are the gate's first seven minutes, and Studio's verify alone is six of them. A gate run again on
+// the same tree (after a flaky suite, or a push that follows a passing run with only docs changed) reads exactly the
+// files the last one did, so the checks cost seconds instead of minutes. A changed input is a miss and the check runs
+// in full, so a cached pass never stands in for a check of different files.
+//
+// Only checks whose verdict depends on files alone are here. The two quick scans that read the built dist/ files
+// (adapter-surface, test-timing) run directly: they take a second or two, and dist/ is rebuilt on every full gate.
+
+// The type checks keep what they learned between runs outside dist/, so a clean keeps it: tsc re-checks every file whose
+// own text or dependencies changed, so a warm run reaches the verdict a cold one does, and `tsc --noEmit` shares
+// check:changed's file (scripts/policy/checks.mts), so each warms the other. The task both reads and writes that state,
+// so Vite Task treats it as rebuildable and it never causes a miss by itself.
+const TYPE_CHECK_CACHE = 'node_modules/.cache/tsc';
+
+/** The `run` block of vite.config.mts. */
+export const runTasks = {
+  tasks: {
+    'gate:studio-verify': { command: 'node scripts/policy/studioChecks.mts --full' },
+    'gate:tsc': { command: `node node_modules/typescript/bin/tsc --noEmit --incremental --tsBuildInfoFile ${TYPE_CHECK_CACHE}/root.tsbuildinfo` },
+    // The scripts emit CommonJS, so their build config cannot hold verbatimModuleSyntax; this check-only program holds the full flag set.
+    'gate:tsc-scripts': {
+      command: `node node_modules/typescript/bin/tsc -p scripts/tsconfig.json --incremental --tsBuildInfoFile ${TYPE_CHECK_CACHE}/scripts.tsbuildinfo`,
+    },
+    'gate:lint': { command: 'node node_modules/vite-plus/bin/vp lint --deny-warnings' },
+    // Line width, shell scripts, test headers, the dependency record, one lockfile, agent instructions (docs/enforcement.md).
+    'gate:policy': { command: 'node scripts/policy/scan.mts' },
+    // formatTree.mts names the files through git, so a local exclude list is honoured (issue #78).
+    'gate:format': { command: 'node scripts/policy/formatTree.mts --check' },
+  },
+} as const;

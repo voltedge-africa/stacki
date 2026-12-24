@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig, lazyPlugins, type Plugin } from 'vite-plus';
 import react from '@vitejs/plugin-react';
 import { withContentSecurityPolicy } from './scripts/build/rendererCsp.mts';
+import { runTasks } from './scripts/gate/runTasks.mts';
 import { testConfig } from './scripts/gate/testConfig.mts';
 import { formatConfig } from './scripts/policy/formatConfig.mts';
 import { lintConfig } from './scripts/policy/lintConfig.mts';
@@ -27,6 +28,8 @@ export default defineConfig({
   // The gates' settings live with the other gate files (docs/enforcement.md).
   fmt: formatConfig,
   lint: lintConfig,
+  // The gate's static checks as cached tasks (scripts/gate/runTasks.mts).
+  run: runTasks,
   // Only for a test run (Vitest sets VITEST before it reads this file): it lists every suite, from the built scripts.
   ...(process.env['VITEST'] === undefined ? {} : { test: testConfig(process.env) }),
   // Lazy, so the Vite+ commands that only read settings from this file (`vp run`, `vp install`) load no plugin.

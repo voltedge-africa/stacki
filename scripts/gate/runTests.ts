@@ -194,25 +194,20 @@ const buildCommand = (stage: BuildStage): TestCommand => {
   // Compilers and bundlers hold the whole program, so they get the static checks' memory bound.
   return { name: stage, command: node, argumentsList, rssBytesMax: POOL_LIMITS.staticCheckRssBytesMax };
 };
-// The type checks keep what they learned between runs, outside dist/ so a
-// clean keeps it. tsc re-checks every file whose own text or dependencies
-// changed, so a warm run reaches the verdict a cold one does. `tsc --noEmit`
-// shares check:changed's file (scripts/policy/checks.mts): one program, one
-// cache, so each warms the other.
-const typeCheckCache = path.join(root, 'node_modules', '.cache', 'tsc');
-// The checks only read what the builds produced, so they run side by side.
+// The checks only read what the builds produced, so they run side by side. The six whose verdict rests on files alone
+// run as cached Vite+ tasks (runTasks.mts holds their commands): a check whose inputs did not change replays its pass.
 const staticChecks: readonly TestCommand[] = [
   {
     name: 'studio verify',
     command: node,
-    argumentsList: [path.join(root, 'scripts/policy/studioChecks.mts'), '--full'],
+    argumentsList: [vitePlus, 'run', 'gate:studio-verify'],
     timeoutMs: POOL_LIMITS.studioVerifyMsMax,
     rssBytesMax: POOL_LIMITS.staticCheckRssBytesMax,
   },
   {
     name: 'tsc --noEmit',
     command: node,
-    argumentsList: [typeScript, '--noEmit', '--incremental', '--tsBuildInfoFile', path.join(typeCheckCache, 'root.tsbuildinfo')],
+    argumentsList: [vitePlus, 'run', 'gate:tsc'],
     rssBytesMax: POOL_LIMITS.staticCheckRssBytesMax,
   },
   {
@@ -220,20 +215,13 @@ const staticChecks: readonly TestCommand[] = [
     // verbatimModuleSyntax; this check-only program holds the full flag set.
     name: 'tsc scripts',
     command: node,
-    argumentsList: [
-      typeScript,
-      '-p',
-      path.join('scripts', 'tsconfig.json'),
-      '--incremental',
-      '--tsBuildInfoFile',
-      path.join(typeCheckCache, 'scripts.tsbuildinfo'),
-    ],
+    argumentsList: [vitePlus, 'run', 'gate:tsc-scripts'],
     rssBytesMax: POOL_LIMITS.staticCheckRssBytesMax,
   },
   {
     name: 'lint',
     command: node,
-    argumentsList: [vitePlus, 'lint', '--deny-warnings'],
+    argumentsList: [vitePlus, 'run', 'gate:lint'],
     rssBytesMax: POOL_LIMITS.staticCheckRssBytesMax,
   },
   {
@@ -241,13 +229,13 @@ const staticChecks: readonly TestCommand[] = [
     // lockfile, agent instructions, assertion density (docs/enforcement.md).
     name: 'policy scan',
     command: node,
-    argumentsList: [path.join(root, 'scripts/policy/scan.mts')],
+    argumentsList: [vitePlus, 'run', 'gate:policy'],
   },
   {
     name: 'format',
     command: node,
     // formatTree.mts names the files through git, so a local exclude list is honoured (issue #78).
-    argumentsList: [path.join(root, 'scripts', 'policy', 'formatTree.mts'), '--check'],
+    argumentsList: [vitePlus, 'run', 'gate:format'],
   },
   {
     name: 'adapter-surface',
@@ -379,31 +367,61 @@ async function runGate(): Promise<readonly SuiteOutcome[]> {
   return outcomes;
 }
 
-// The suites run in one Vitest run, which holds the machine's limits: the shared pool, then the suites
-// that open windows, then the ones that must run alone (testConfig.mts). It prints each suite's line as
-// it finishes (gateReporter.mts), and says how each ended in a file (testRun.ts).
+// The suites run in Vitest's three projects (testConfig.mts): `pool`, the suites that open no window;
+// `electron`, the ones that do; and `alone`, the timing suites that must have nothing beside them.
+// `pool` and `electron` run at the same time, as two Vitest runs, and `alone` after both. Why two runs:
+// Vitest refuses projects with different `maxWorkers` in one `sequence.groupOrder`, so inside one run the
+// window suites could only start after the last pool suite, and they took about half the suites' wall
+// time on their own. `--jobs` stays the total of suites at once: the pool takes what the window suites
+// leave. Each run prints each suite's line as it finishes (gateReporter.mts) and writes its outcomes in a
+// folder of its own (testRun.ts), merged here.
 async function runSuites(): Promise<readonly SuiteOutcome[]> {
+  const poolJobs = Math.max(1, jobs - electronJobs);
+  const [pool, electron] = await Promise.all([runVitest(['pool'], poolJobs), runVitest(['electron'], electronJobs)]);
+  const alone = await runVitest(['alone'], 1);
+  const outcomes = outcomesFor(names, [...pool.outcomes, ...electron.outcomes, ...alone.outcomes]);
+  // Vitest can fail for a reason no suite carries (its config, a global setup): that is a failed run too.
+  for (const run of [pool, electron, alone]) {
+    if (run.code !== 0 && outcomes.every((outcome) => outcome.passed)) {
+      throw new Error(`Vitest (${run.projects.join(', ')}) ended with code ${run.code}, though every suite passed; its message is above.`);
+    }
+  }
+  return outcomes;
+}
+
+interface VitestRun {
+  readonly projects: readonly string[];
+  readonly code: number | string;
+  readonly outcomes: readonly SuiteOutcome[];
+}
+
+// One Vitest run over the named projects. A project with none of the selected suites is not an error:
+// a run by name selects only some (`--passWithNoTests`), and a suite that was never reported is still
+// counted failed by `outcomesFor`.
+async function runVitest(projects: readonly string[], projectJobs: number): Promise<VitestRun> {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-test-run-'));
   try {
     writeSelection(
       folder,
       selected.map((suite) => suite.file),
     );
-    const vitest = spawn(node, [vitePlus, 'test', 'run'], {
+    const projectFlags = projects.flatMap((project) => ['--project', project]);
+    const vitest = spawn(node, [vitePlus, 'test', 'run', '--passWithNoTests', ...projectFlags], {
       cwd: root,
-      env: { ...environment, [TEST_RUN_FOLDER]: folder, STACKI_TEST_JOBS: String(jobs), STACKI_TEST_ELECTRON_JOBS: String(electronJobs) },
+      env: {
+        ...environment,
+        [TEST_RUN_FOLDER]: folder,
+        STACKI_TEST_JOBS: String(Math.max(projectJobs, electronJobs)),
+        STACKI_TEST_ELECTRON_JOBS: String(electronJobs),
+        ...(projects.includes('pool') ? { STACKI_TEST_POOL_JOBS: String(projectJobs) } : {}),
+      },
       stdio: ['ignore', 'inherit', 'inherit'],
     });
     const code = await new Promise<number | string>((resolve, reject) => {
       vitest.once('error', reject);
       vitest.once('close', (exitCode, signal) => resolve(exitCode ?? signal ?? 'unknown'));
     });
-    const outcomes = outcomesFor(names, readOutcomes(folder));
-    // Vitest can fail for a reason no suite carries (its config, a global setup): that is a failed run too.
-    if (code !== 0 && outcomes.every((outcome) => outcome.passed)) {
-      throw new Error(`Vitest ended with code ${code}, though every suite passed; its message is above.`);
-    }
-    return outcomes;
+    return { projects, code, outcomes: readOutcomes(folder) };
   } finally {
     fs.rmSync(folder, { recursive: true, force: true });
   }

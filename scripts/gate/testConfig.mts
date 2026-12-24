@@ -5,9 +5,10 @@
 // Everything it loads is loaded by Node as written, because most suites test the compiled CommonJS in
 // dist/ and the modules Node runs with its own type stripping: the same files the app runs.
 //
-// Three projects, run one after another, hold the limits the machine needs (testPool.ts says why):
-// `pool`, everything that opens no window; `electron`, the suites that start real Electron processes,
-// a few at a time; and `alone`, the suites that measure timing, with nothing beside them.
+// Three projects hold the limits the machine needs (testPool.ts says why): `pool`, everything that opens
+// no window; `electron`, the suites that start real Electron processes, a few at a time; and `alone`, the
+// suites that measure timing, with nothing beside them. Inside one Vitest run they go one after another;
+// the gate runs `pool` and `electron` as two runs at once, then `alone` (runTests.ts runSuites).
 
 import { createRequire } from 'node:module';
 import os from 'node:os';
@@ -61,6 +62,9 @@ export function testConfig(environment: NodeJS.ProcessEnv): TestOptions {
   const suites = discovery.suitesFor(discovery.discoverTestFiles(ROOT)).filter((suite) => selected?.has(suite.file) ?? true);
   const jobs = pool.parseJobs(environment['STACKI_TEST_JOBS'], os.availableParallelism());
   const electronJobs = pool.parseElectronJobs(environment['STACKI_TEST_ELECTRON_JOBS'], jobs);
+  // The gate runs `pool` beside `electron` and gives the pool what the window suites leave (runTests.ts).
+  // A run by hand (`vp test`) sets neither, and the pool takes every job.
+  const poolJobs = pool.parseJobs(environment['STACKI_TEST_POOL_JOBS'] ?? String(jobs), os.availableParallelism());
   const alone = suites.filter((suite) => suite.options.phase === 'alone');
   const pooled = suites.filter((suite) => suite.options.phase !== 'alone');
   const electron = pooled.filter((suite) => discovery.startsElectron(ROOT, suite));
@@ -98,6 +102,6 @@ export function testConfig(environment: NodeJS.ProcessEnv): TestOptions {
     ...(runFolder === undefined ? {} : { reporters: [[path.join(ROOT, 'scripts', 'gate', 'gateReporter.mts'), { folder: runFolder }]] }),
     // What a passing suite prints is noise; a failing one's output is its evidence.
     silent: 'passed-only',
-    projects: [project('pool', plain, jobs, 0), project('electron', electron, electronJobs, 1), project('alone', alone, 1, 2)],
+    projects: [project('pool', plain, poolJobs, 0), project('electron', electron, electronJobs, 1), project('alone', alone, 1, 2)],
   };
 }

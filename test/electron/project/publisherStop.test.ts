@@ -6,7 +6,6 @@
 // through the main process's own `project:close` handler.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { test, vi, type TestContext } from 'vite-plus/test';
 import { Effect } from 'effect';
@@ -19,6 +18,7 @@ import { PUBLISH_TEMPORARY_SEAMS } from '#dist/electron/project/publishTemporary
 import { DEFAULT_PUBLISH_CONFIG } from '#dist/shared/properties/publishConfig.js';
 import { parseBackgroundPublish, parsePublishRunId, type DesktopPublishState, type PublishRunId } from '#dist/shared/properties/publishState.js';
 import { mainHarness } from '../../helpers/mainHarness.ts';
+import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
 import { fakeLinkStore, finished, publishSite, REPOSITORY_URL, scriptsRun, write } from '../../helpers/publishSite.ts';
 import { waitFor } from '../../helpers/waitFor.mts';
 
@@ -51,7 +51,7 @@ fs.renameSync(path.join(__dirname, 'pids.tmp'), path.join(__dirname, 'pids'));
 
 /** A program that blocks until released, and the ways to run it from a hook or a package script. */
 function blocker(context: TestContext, source = BLOCKER) {
-  const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-stop-block-')));
+  const directory = longTemporaryFolder('stacki-stop-block-');
   context.onTestFinished(() => fs.rmSync(directory, { recursive: true, force: true }));
   const program = path.join(directory, 'block.cjs');
   fs.writeFileSync(program, source);
@@ -111,7 +111,7 @@ function isolated(
   options: ConstructorParameters<typeof DesktopPublisher>[1] = {},
   remove: (directory: string) => Promise<void> = PUBLISH_TEMPORARY_SEAMS.remove,
 ) {
-  const temporary = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-stop-temporary-')));
+  const temporary = longTemporaryFolder('stacki-stop-temporary-');
   context.onTestFinished(() => fs.rmSync(temporary, { recursive: true, force: true }));
   const publisher = new DesktopPublisher({ ...PUBLISH_TEMPORARY_SEAMS, remove, temporaryRoot: () => temporary, log: () => undefined }, options);
   return { publisher, left: () => fs.readdirSync(temporary) };

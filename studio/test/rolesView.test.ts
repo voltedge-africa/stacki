@@ -37,6 +37,8 @@ async function bundle(): Promise<(props: Record<string, unknown>) => string> {
     jsx: 'automatic',
     loader: { '.css': 'empty', '.svg': 'empty' },
     external: ['react', 'react-dom', 'react/jsx-runtime'],
+    // Base UI brings one CommonJS module that asks for React with `require`, which an ES module has only once it is made.
+    banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },
     logLevel: 'silent',
   });
   const loaded: unknown = await import(pathToFileURL(outfile).href + '?v=' + String(Math.random()));

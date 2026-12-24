@@ -31,8 +31,8 @@ async function repository(context: TestContext, aliases: Readonly<Record<string,
 }
 
 test("a command gets the caller's environment with git's own switches over it, and answers its output whole", posix, async (context) => {
-  const root = await repository(context, { show: 'printf "%s|%s|%s\\n\\n" "$MARK" "$LC_ALL" "$GIT_TERMINAL_PROMPT"' });
-  const result = await runPublishGit(root, ['show'], { env: { ...process.env, MARK: 'mine', LC_ALL: 'fr_FR.UTF-8', GIT_TERMINAL_PROMPT: '1' } });
+  const root = await repository(context, { mark: 'printf "%s|%s|%s\\n\\n" "$MARK" "$LC_ALL" "$GIT_TERMINAL_PROMPT"' });
+  const result = await runPublishGit(root, ['mark'], { env: { ...process.env, MARK: 'mine', LC_ALL: 'fr_FR.UTF-8', GIT_TERMINAL_PROMPT: '1' } });
   assert.deepEqual(result, { ok: true, value: 'mine|C|0\n\n' });
 });
 
@@ -58,8 +58,8 @@ test('a command that reads its input finds it at its end', posix, async (context
 
 // A command that waited for the helper would settle only once the helper had ended, and find it gone.
 test('a command does not wait its time limit for a helper that holds its output, and leaves it running', posix, async (context) => {
-  const root = await repository(context, { daemon: 'sleep 30 & echo $!' });
-  const result = await runPublishGit(root, ['daemon'], { timeout: 60_000 });
+  const root = await repository(context, { helper: 'sleep 30 & echo $!' });
+  const result = await runPublishGit(root, ['helper'], { timeout: 60_000 });
   assert.ok(result.ok, 'The command succeeds');
   const helper = Number(result.value.trim());
   context.onTestFinished(() => {
@@ -71,8 +71,8 @@ test('a command does not wait its time limit for a helper that holds its output,
 });
 
 test('a helper that let go of the output is left running', posix, async (context) => {
-  const root = await repository(context, { daemon: 'sleep 30 >/dev/null 2>&1 & echo $!' });
-  const result = await runPublishGit(root, ['daemon']);
+  const root = await repository(context, { helper: 'sleep 30 >/dev/null 2>&1 & echo $!' });
+  const result = await runPublishGit(root, ['helper']);
   assert.ok(result.ok, 'The command succeeds');
   const helper = Number(result.value.trim());
   context.onTestFinished(() => {

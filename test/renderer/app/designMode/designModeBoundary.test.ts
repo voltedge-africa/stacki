@@ -13,7 +13,8 @@ import { DESIGN_CHANNELS } from '#dist/electron/lib/designMode/designFence.js';
 const NEVER = [
   /^git:/,
   /^github:/,
-  /^publish:(?!state$|availability$)/,
+  // Seeing, stopping and dismissing a publish started before Design mode writes nothing to the project (designFence.ts).
+  /^publish:(?!state$|availability$|background$|stop$|dismiss$)/,
   /^terminal:/,
   /^apps:(?!list$|folders$|checkUpdates$|storageWatch$)/,
   /^secrets:(?!list$)/,

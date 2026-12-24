@@ -398,7 +398,7 @@ export const messages = {
   'publish.status.hostingDone': 'Hostingdeployment voltooid',
   'publish.status.keepOpen': 'Houd Stacki open tot het publiceren klaar is.',
   'publish.status.openPullRequest': 'Pull request openen',
-  'publish.status.project': 'Project: {project}',
+  'publish.status.project': 'Project: {project}', // same
   'publish.status.reviewSent': 'Je wijzigingen zijn ter beoordeling gestuurd. De live site verandert zodra ze zijn goedgekeurd.',
   'publish.status.preparing': 'Publiceren voorbereiden…',
   'publish.status.preparingProject': 'Je project voorbereiden',

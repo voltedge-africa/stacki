@@ -64,6 +64,7 @@ const CLIENT_HOSTS_ALLOWED: Readonly<Record<string, string>> = {
   'app.hubspot.com': "HubSpot's sign-in page for the HubSpot connection apps use, opened only when someone connects HubSpot.",
   'app.netlify.com': "Validates the Netlify CLI's sign-in link before it is opened in the browser (publishAccount.ts); Studio never fetches it.",
   'avatars.githubusercontent.com': "Signed-in collaborators' GitHub profile pictures.",
+  'base-ui.com': "Base UI's error decoder link (production-error), shown only in error text, like React's; never fetched.",
   'claude.com': "Claude Code's install page, opened in the browser from the AI panel's setup step; Studio never fetches it.",
   'cms.example.com': 'Placeholder text in the CMS connection form.',
   'creativecommons.org': 'A licence notice on bundled icons.',

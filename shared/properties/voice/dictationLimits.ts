@@ -58,8 +58,12 @@ export const DICTATION_LIMITS = {
   segmentCharsMax: 4_000,
   /** Decoded segments one session keeps for its history; the session bound ends the session long before. */
   segmentsMax: 400,
-  /** How long the model stays in memory after the last session before the worker is ended. */
-  workerIdleMs: 120_000,
+  /**
+   * How long the models stay in memory after the last session before their workers are ended. They hold about 300 MB
+   * inside the page's own process, a third of what the whole app may use at full load (docs/plans/thin-client.md), so
+   * this covers a pause between two sentences, not a coffee: the next session after it loads them again from this disk.
+   */
+  workerIdleMs: 30_000,
   /** How long loading the model may take before it counts as failed (a 30 s window on a slow disk is far under). */
   modelLoadMsMax: 90_000,
   /** How long one decode may take before the worker is presumed stuck and ended. */

@@ -33,7 +33,7 @@ works the same on macOS, Windows and Linux, in development and packaged builds.
 - **Cost, download:** the model, once, into the app data folder: 97.8 MB (standard, `whisper-base`) or
   43.6 MB (small, `whisper-tiny`), 8-bit weights.
 - **Cost, CPU and memory:** one decode of the standard model holds one core for about 2.5 s; the worker
-  holds roughly 300 MB while loaded and is ended two minutes after the last session.
+  holds roughly 300 MB while loaded. It and the voice detector's worker are ended half a minute after the last session.
 
 ## The model
 

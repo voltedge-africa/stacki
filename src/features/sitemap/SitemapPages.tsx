@@ -11,6 +11,7 @@ import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'r
 import { assert } from '../../../shared/core/assert';
 import type { MessageKey } from '../../lib/i18n/localeContext';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { EmptyState } from '../../ui/EmptyState';
 import Popup from '../../ui/Popup';
 import { SearchField } from '../../ui/SearchField';
@@ -136,9 +137,9 @@ function OptionsDialog({ page, body, onClose }: { readonly page: PageItem; reado
             {body}
           </div>
           <div className="modal-footer">
-            <button type="button" className="primary" onClick={close}>
+            <Button type="button" variant="primary" onClick={close}>
               {translate('sitemapPanel.dialog.done')}
-            </button>
+            </Button>
           </div>
         </>
       )}

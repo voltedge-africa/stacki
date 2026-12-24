@@ -4,6 +4,7 @@ import type { KeyboardEvent, ReactNode } from 'react';
 import VariableConnect from '../VariableConnect';
 import { handleArrowStep } from '../model/numberStep';
 import { commitInPlace } from '../model/commitStyleInPlace';
+import { Input } from '../../../ui/Input';
 import useScrub from './useScrub';
 
 // The panel's value field.
@@ -92,7 +93,7 @@ export default function LiveInput({
           (onVariablePick ?? onCommit)(binding);
         }}
       >
-        <input
+        <Input
           {...scrub.input}
           className="u-input embed-editor_size-input"
           value={draft}

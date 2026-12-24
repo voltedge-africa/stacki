@@ -9,6 +9,8 @@ import { assert } from '../../../../shared/core/assert';
 import { BOUNDARY_LIMITS } from '../../../../shared/core/boundary';
 import type { Translator } from '../../../lib/i18n/localeContext';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { Input } from '../../../ui/Input';
+import { Button } from '../../../ui/Button';
 import { EmptyState } from '../../../ui/EmptyState';
 import { CmsIcon, PlusIcon, SearchIcon } from '../../../ui/Icons';
 import { BulkSetSheet } from './BulkSetSheet';
@@ -124,7 +126,7 @@ export function CmsTable(props: {
         <span className="cms-detail-title">{props.title}</span>
         <label className="cms-table-search">
           <SearchIcon size={12} />
-          <input
+          <Input
             value={query}
             maxLength={BOUNDARY_LIMITS.textLengthMax}
             placeholder={translate('cms.view.search')}
@@ -135,10 +137,10 @@ export function CmsTable(props: {
         {props.toggle}
         {adapter.access.kind === 'read' && <ReadOnlyTools access={adapter.access} />}
         {addItem !== undefined && (
-          <button type="button" className="primary cms-table-new" onClick={addItem} data-tip={translate('cms.view.newItem')}>
+          <Button type="button" variant="primary" className="cms-table-new" onClick={addItem} data-tip={translate('cms.view.newItem')}>
             <PlusIcon size={12} />
             <span className="cms-table-new-label">{translate('cms.view.newItem')}</span>
-          </button>
+          </Button>
         )}
       </div>
       <ViewBar state={tableView} columns={allColumns} panel={panel} onPanel={setPanel} readCount={adapter.readCount} />
@@ -213,10 +215,10 @@ export function CmsTable(props: {
                 {...(adapter.rows.length === 0 && addItem !== undefined
                   ? {
                       action: (
-                        <button type="button" className="primary cms-table-new" onClick={addItem}>
+                        <Button type="button" variant="primary" className="cms-table-new" onClick={addItem}>
                           <PlusIcon size={12} />
                           <span>{translate('cms.view.newItem')}</span>
-                        </button>
+                        </Button>
                       ),
                     }
                   : {})}
@@ -237,9 +239,9 @@ export function CmsTable(props: {
             {translate('ui.cancel')}
           </button>
           {!grid.readOnly && (
-            <button type="button" className="primary" disabled={adapter.bulkColumns.length === 0} onClick={() => grid.setEditing({ kind: 'bulk' })}>
+            <Button type="button" variant="primary" disabled={adapter.bulkColumns.length === 0} onClick={() => grid.setEditing({ kind: 'bulk' })}>
               {translate('cms.table.setField')}
-            </button>
+            </Button>
           )}
         </div>
       )}

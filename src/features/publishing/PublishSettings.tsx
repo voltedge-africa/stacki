@@ -16,6 +16,7 @@ import { findMissingDestinationField, type MissingDestinationField } from '../..
 import { destinationLabelProblem, type Destination, type DestinationId, type LabelProblem } from '../../../shared/properties/publishDestinations';
 import { PublishedSiteField } from './PublishedSiteField';
 import { PublishWorkflow } from './PublishWorkflow';
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { PublishRepositories } from './PublishRepositories';
 import { publishingRepositories } from '../../ipc/publishRepositoryBridge';
@@ -138,9 +139,9 @@ function PublishSettingsSkeleton({ close }: Pick<Props, 'close'>) {
       </div>
       <div className="modal-footer">
         <button onClick={close}>{translate('ui.cancel')}</button>
-        <button className="primary" disabled>
+        <Button variant="primary" disabled>
           {translate('publish.common.save')}
-        </button>
+        </Button>
       </div>
     </>
   );
@@ -528,9 +529,9 @@ function SettingsFooter({
       <button disabled={busy} onClick={close}>
         {translate('ui.cancel')}
       </button>
-      <button className="primary" disabled={busy || discoveringHosting} onClick={() => void save()}>
+      <Button variant="primary" disabled={busy || discoveringHosting} onClick={() => void save()}>
         {saving ? translate('publish.common.saving') : translate('publish.common.save')}
-      </button>
+      </Button>
     </div>
   );
 }

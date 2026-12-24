@@ -3,8 +3,10 @@
 // error look at once, and its reason arrives as one toast when the person tries to submit, never as a
 // row under the field. While the copy runs, the button carries the progress and the log streams below.
 import { useEffect, useRef, useState } from 'react';
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import { CodeInline } from '../../ui/CodeBlock';
-import Popup from '../../ui/Popup';
+import Popup, { useSurface } from '../../ui/Popup';
 import { FolderIcon } from '../../ui/Icons';
 import { reportErrorToast } from '../../ui/errorNotices';
 import { useFormat, useTranslate } from '../../lib/i18n/useTranslate';
@@ -71,11 +73,15 @@ export default function AstroCopyDialog({ source, onClose, onDone }: AstroCopyDi
   const checked = verdict?.key === key && verdict.check.ok;
   const ready = problem === undefined && checked && !running;
 
+  const [surface, attachSurface] = useSurface();
   useEffect(() => {
+    if (surface.current === null) {
+      return; // Not drawn yet: this runs again when it is.
+    }
     if (!running) {
       inputRef.current?.focus();
     }
-  }, [running]);
+  }, [running, surface]);
 
   const submit = async (): Promise<void> => {
     if (running) {
@@ -114,7 +120,13 @@ export default function AstroCopyDialog({ source, onClose, onDone }: AstroCopyDi
   const nameRefused = problem !== undefined && NAME_PROBLEMS.has(problem);
   const locationRefused = problem !== undefined && !NAME_PROBLEMS.has(problem);
   return (
-    <Popup className="modal new-project-modal astro-copy-modal" onClose={onClose} dismissible={!running} label={translate('welcome.copy.title')}>
+    <Popup
+      ref={attachSurface}
+      className="modal new-project-modal astro-copy-modal"
+      onClose={onClose}
+      dismissible={!running}
+      label={translate('welcome.copy.title')}
+    >
       {({ close }) => (
         <>
           <div className="modal-header">{translate('welcome.copy.title')}</div>
@@ -122,7 +134,7 @@ export default function AstroCopyDialog({ source, onClose, onDone }: AstroCopyDi
             <div className="starter-note">{translate('welcome.copy.explain')}</div>
             <label className="starter-field">
               <span>{translate('welcome.copy.name')}</span>
-              <input
+              <Input
                 ref={inputRef}
                 autoFocus
                 value={name}
@@ -143,9 +155,9 @@ export default function AstroCopyDialog({ source, onClose, onDone }: AstroCopyDi
               <div className="astro-copy-location" aria-invalid={locationRefused ? true : undefined} data-tooltip={parentPath}>
                 <FolderIcon size={12} />
                 <CodeInline language="shell" text={shortenLocation(parentPath, source.homePath)} />
-                <button type="button" className="ghost" disabled={running} onClick={() => void chooseLocation()}>
+                <Button type="button" variant="ghost" disabled={running} onClick={() => void chooseLocation()}>
                   {translate('welcome.copy.choose')}
-                </button>
+                </Button>
               </div>
             </div>
             {running && <CreateLog log={log.text || translate('welcome.copy.busy')} running={running} elementRef={log.elementRef} />}
@@ -154,9 +166,9 @@ export default function AstroCopyDialog({ source, onClose, onDone }: AstroCopyDi
             <button onClick={close} disabled={running}>
               {translate('ui.cancel')}
             </button>
-            <button className="primary" aria-busy={running ? true : undefined} disabled={!ready} onClick={() => void submit()}>
+            <Button variant="primary" aria-busy={running ? true : undefined} disabled={!ready} onClick={() => void submit()}>
               {running ? translate('welcome.copy.busy') : translate('welcome.copy.submit')}
-            </button>
+            </Button>
           </div>
         </>
       )}

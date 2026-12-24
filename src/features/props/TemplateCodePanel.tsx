@@ -4,6 +4,7 @@
 // Code panel, whose editor holds the whole file with these lines selected and saves
 // through the page's ordinary source edits. Why it is there is the title's tooltip,
 // not a paragraph (the owner's rule for explanations).
+import { Button } from '../../ui/Button';
 import { CodeBlock, CodeInline } from '../../ui/CodeBlock';
 import { CodeIcon } from '../../ui/Icons';
 import { PanelHeader } from '../../ui/PanelHeader';
@@ -37,9 +38,9 @@ export function TemplateCodePanel({
       </div>
       {onOpenCodePanel !== undefined && (
         <div className="props-field">
-          <button className="primary template-code-edit" onClick={onOpenCodePanel}>
+          <Button variant="primary" className="template-code-edit" onClick={onOpenCodePanel}>
             <CodeIcon size={13} /> {translate('props.sources.editCode')}
-          </button>
+          </Button>
         </div>
       )}
     </div>

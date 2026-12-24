@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { EditorView } from '@codemirror/view';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { Button } from '../../../ui/Button';
 import { CodeBlock } from '../../../ui/CodeBlock';
 import CodeEditor from '../../../ui/CodeEditor';
 import type { CardContext, Family } from './cardContext';
@@ -58,9 +59,9 @@ export function FontCodeView({
         />
       </div>
       <div className="fonts-code-actions">
-        <button
+        <Button
           type="button"
-          className="ghost"
+          variant="ghost"
           disabled={!dirty}
           onClick={() => {
             setDraft(undefined);
@@ -68,7 +69,7 @@ export function FontCodeView({
           }}
         >
           {translate('fonts.code.revert')}
-        </button>
+        </Button>
         <button
           type="button"
           disabled={!dirty}

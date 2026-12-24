@@ -3,6 +3,7 @@
 // package unless asked). The confirm button's tip says what Undo puts back. Cancel changes nothing.
 import { previewOf } from '../../../../shared/properties/siteSettings/changePreview';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { Button } from '../../../ui/Button';
 import Popup from '../../../ui/Popup';
 import { ChangeReview } from '../../../ui/settingsSource/ChangeReview';
 import { Skeleton, SkeletonRows } from '../../../ui/Skeleton';
@@ -69,9 +70,9 @@ export function IntegrationReviewDialog({
               {translate('site.cancel')}
             </button>
             <TipAnchor text={undoNote}>
-              <button
+              <Button
                 type="button"
-                className="primary"
+                variant="primary"
                 disabled={review.kind !== 'ready'}
                 onClick={() =>
                   void onSave().then((written) => {
@@ -82,7 +83,7 @@ export function IntegrationReviewDialog({
                 }
               >
                 {translate('site.review.save')}
-              </button>
+              </Button>
             </TipAnchor>
           </div>
         </>

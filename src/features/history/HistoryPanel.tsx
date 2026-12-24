@@ -4,6 +4,7 @@ import { useTranslate } from '../../lib/i18n/useTranslate';
 import { HistorySection } from './HistorySections';
 import HistoryTimeline from './HistoryTimeline';
 import type { HistoryPanelProps } from './historyPanelTypes';
+import { Button } from '../../ui/Button';
 import { PanelHeader } from '../../ui/PanelHeader';
 
 export default function HistoryPanel(props: HistoryPanelProps) {
@@ -23,9 +24,9 @@ export default function HistoryPanel(props: HistoryPanelProps) {
       <div className="panel-body history-body">
         {props.controls}
         {props.previewRef && (
-          <button className="history-exit-preview primary" onClick={props.onExitPreview}>
+          <Button variant="primary" className="history-exit-preview" onClick={props.onExitPreview}>
             {translate('history.backToNow')}
-          </button>
+          </Button>
         )}
         {props.gitInfo?.isRepo && (
           <HistorySection title={translate('history.versionHistory')} open={timelineOpen} onToggle={() => setTimelineOpen((value) => !value)}>

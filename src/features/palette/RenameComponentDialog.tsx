@@ -7,10 +7,12 @@ import type { Result } from '../../../shared/core/result';
 import type { ComponentOpError } from '../../../shared/properties/componentOps';
 import type { ComponentRenameRequest, ComponentRenameSummary, RenameNoticeKind } from '../../../shared/properties/componentRename';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import Dropdown from '../../ui/Dropdown';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { reportErrorToast } from '../../ui/errorNotices';
-import Popup from '../../ui/Popup';
+import Popup, { useSurface } from '../../ui/Popup';
 import TipAnchor from '../../ui/TipAnchor';
 import { detectFolderStyle, detectNamingStyle } from '../../../shared/properties/componentNaming';
 import { folderInput, renameAvailability, type RenameCandidate } from './renameAvailability';
@@ -73,12 +75,16 @@ export function RenameComponentDialog(props: RenameComponentDialogProps) {
     availability.kind === 'available' && folderProblem === undefined ? { from: props.file, to: availability.path } : undefined;
   const preview = usePreview(request, props.plan);
   const nameRef = useRef<HTMLInputElement>(null);
+  const [surface, attachSurface] = useSurface();
   useEffect(() => {
+    if (surface.current === null) {
+      return; // Not drawn yet: this runs again when it is.
+    }
     nameRef.current?.focus();
     if (props.focus === 'name') {
       nameRef.current?.select();
     }
-  }, [props.focus]);
+  }, [props.focus, surface]);
   const ready = request !== undefined && preview.kind === 'ready';
   const nameChanged = availability.kind === 'available' && availability.fileName !== baseOf(props.file);
   const change = nameChanged ? (chosenFolder === currentFolder ? 'rename' : 'both') : 'move';
@@ -113,13 +119,13 @@ export function RenameComponentDialog(props: RenameComponentDialogProps) {
     }
   };
   return (
-    <Popup className="modal rename-component" onClose={props.onClose} dismissible={true}>
+    <Popup ref={attachSurface} className="modal rename-component" onClose={props.onClose} dismissible={true}>
       {({ close }) => (
         <>
           <div className="modal-header">{translate('palette.rename.title', { name: props.name })}</div>
           <div className="modal-body">
             <label>{translate('palette.rename.name')}</label>
-            <input
+            <Input
               ref={nameRef}
               aria-invalid={nameInvalid || undefined}
               value={name}
@@ -144,7 +150,7 @@ export function RenameComponentDialog(props: RenameComponentDialogProps) {
             />
             {creatingFolder && (
               <>
-                <input
+                <Input
                   value={newFolder}
                   spellCheck={false}
                   aria-label={translate('palette.rename.newFolderName')}
@@ -169,9 +175,9 @@ export function RenameComponentDialog(props: RenameComponentDialogProps) {
           <div className="modal-footer">
             <button onClick={close}>{translate('ui.cancel')}</button>
             <TipAnchor text={ready ? undefined : blockedReason}>
-              <button className="primary" disabled={!ready} onClick={submit}>
+              <Button variant="primary" disabled={!ready} onClick={submit}>
                 {translate(change === 'rename' ? 'palette.rename.submitRename' : change === 'move' ? 'palette.rename.submitMove' : 'palette.rename.submitBoth')}
-              </button>
+              </Button>
             </TipAnchor>
           </div>
         </>
@@ -266,10 +272,10 @@ function PreviewSummary({ preview, active }: { readonly preview: Preview; readon
   const { files, notices } = preview.summary;
   return (
     <div className="rename-files">
-      <button type="button" className="ghost" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <Button type="button" variant="ghost" aria-expanded={open} onClick={() => setOpen(!open)}>
         {files.length === 0 ? translate('palette.rename.onlyFile') : translate('palette.rename.files', { count: files.length })}
         {files.length > 0 && ` · ${translate(open ? 'palette.rename.hideFiles' : 'palette.rename.showFiles')}`}
-      </button>
+      </Button>
       {open && (
         <ul className="rename-file-list">
           {files.map((entry) => (

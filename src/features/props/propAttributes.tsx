@@ -1,3 +1,5 @@
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import { useCodeAccess } from '../../ui/CodeAccess';
 import type { PropPlacements } from '../../editor/editGestures';
 import PropTip from '../../ui/PropTip';
@@ -153,15 +155,15 @@ export function AttributesSection(props: AttributesSectionProps) {
             onRenameVariable={state.onRenameVariable}
           />
         )}
-        <button
-          className="ghost"
+        <Button
+          variant="ghost"
           data-tooltip={translate('props.attributes.add')}
           aria-label={translate('props.attributes.add')}
           data-attribute-editor-trigger
           onClick={() => openEditor(undefined)}
         >
           <PlusIcon size={12} />
-        </button>
+        </Button>
       </div>
 
       {names.length > 0 && (
@@ -736,7 +738,7 @@ function AttributeName({ state }: { readonly state: AttributeState }) {
       </span>
       <ErrorToast message={refused} />
       <div className="attr-name-field" ref={nameRef}>
-        <input
+        <Input
           autoFocus={isNew}
           value={draftName}
           placeholder="data-attribute"
@@ -1056,15 +1058,15 @@ export function ObjectAttrsField(props: ObjectAttrsFieldProps) {
     <div className="props-field" ref={listRef}>
       <div className="props-label-row">
         {pill}
-        <button
-          className="ghost"
+        <Button
+          variant="ghost"
           data-tooltip={translate('props.attributes.add')}
           aria-label={translate('props.attributes.add')}
           data-attribute-editor-trigger
           onClick={() => openEditor(undefined)}
         >
           <PlusIcon size={12} />
-        </button>
+        </Button>
         {menu}
       </div>
 

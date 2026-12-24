@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { cssVariableFor, FALLBACKS, type Fallback } from '../../../shared/properties/fonts/fontNames';
 import type { FontsState } from '../../../shared/properties/fonts/fontsContract';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
 import Dropdown from '../../ui/Dropdown';
 import InfoHint from '../../ui/InfoHint';
 import { ChevronDownIcon, ChevronRightIcon } from '../../ui/Icons';
@@ -50,7 +51,7 @@ export function SetupFields({
             {translate('fonts.setup.family')}
             <InfoHint text={translate('fonts.setup.familyHelp')} />
           </span>
-          <input
+          <Input
             type="text"
             value={draft.family}
             maxLength={100}
@@ -116,7 +117,7 @@ export function SetupFields({
             {translate('fonts.setup.variable')}
             <InfoHint text={translate('fonts.setup.variableHelp')} />
           </span>
-          <input
+          <Input
             type="text"
             className="fonts-mono"
             value={variableOf(draft)}

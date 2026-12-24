@@ -3,6 +3,7 @@
 // but finishing holds them ("Paused") until the person resumes, so nothing sends itself after a failure.
 // They live in this window's memory only, which the tooltip says.
 import { useState } from 'react';
+import { Button } from '../../../ui/Button';
 import { ImageViewer } from '../../../ui/ImageViewer';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
 import { CloseIcon } from '../../../ui/Icons';
@@ -20,9 +21,9 @@ export function QueuedPrompts({ chat, queued, paused }: { readonly chat: ChatId;
       {paused && (
         <div className="ai-queue-paused" role="status">
           <span>{translate('ai.queue.paused')}</span>
-          <button type="button" className="ghost" onClick={() => void resumeQueue(chat)}>
+          <Button type="button" variant="ghost" onClick={() => void resumeQueue(chat)}>
             {translate('ai.queue.resume')}
-          </button>
+          </Button>
         </div>
       )}
       {queued.map((entry) => (
@@ -31,12 +32,18 @@ export function QueuedPrompts({ chat, queued, paused }: { readonly chat: ChatId;
             <ChipWords segments={entry.draft.segments} focus="stop" />
           </span>
           <QueuedImages attachments={entry.draft.attachments} />
-          <button type="button" className="ghost ai-queued-send" onClick={() => void sendQueuedNow(chat, entry.id)}>
+          <Button type="button" variant="ghost" className="ai-queued-send" onClick={() => void sendQueuedNow(chat, entry.id)}>
             {translate('ai.queue.sendNow')}
-          </button>
-          <button type="button" className="ghost ai-queued-remove" aria-label={translate('ai.queue.remove')} onClick={() => removeQueued(chat, entry.id)}>
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            className="ai-queued-remove"
+            aria-label={translate('ai.queue.remove')}
+            onClick={() => removeQueued(chat, entry.id)}
+          >
             <CloseIcon size={10} />
-          </button>
+          </Button>
         </div>
       ))}
     </div>

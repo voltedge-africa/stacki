@@ -17,6 +17,7 @@ import { followWhileRendering, useDebouncedLive } from './model/fieldHooks';
 import { displayOf, displayText, keepImportant, parseImportant, withImportant, type Display } from './model/styleDisplay';
 import { useStyleHint } from './model/computedStyle';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
 import type { MessageKey } from '../../lib/i18n/localeContext';
 
 export type SetProp = (prop: string, value: string, important: boolean) => void;
@@ -137,7 +138,7 @@ export function LivePropField({
           setProp(prop, kept.value, kept.important);
         }}
       >
-        <input
+        <Input
           {...field.scrub.input}
           className="u-input embed-editor_size-input"
           data-prop={prop}

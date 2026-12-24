@@ -7,6 +7,7 @@ import { traceRedirects, type TraceEnd } from '../../../shared/properties/redire
 import type { RedirectsState } from '../../../shared/properties/redirects/redirectsContract';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { Translator } from '../../lib/i18n/localeContext';
+import { Input } from '../../ui/Input';
 import { CodeInline } from '../../ui/CodeBlock';
 import HelpTip from '../../ui/HelpTip';
 import { ArrowRightIcon, ExternalIcon, FileIcon, RepeatIcon, WarningTriangleIcon } from '../../ui/Icons';
@@ -71,7 +72,7 @@ export function TestDialog({ state, start, onClose }: { readonly state: Redirect
                 <span className="redirects-label-text">{translate('redirects.test.address')}</span>
                 <HelpTip text={translate('redirects.test.addressHelp')} />
               </span>
-              <input
+              <Input
                 type="text"
                 className="redirects-input"
                 data-control="test-address"

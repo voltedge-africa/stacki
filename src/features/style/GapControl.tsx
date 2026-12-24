@@ -1,3 +1,4 @@
+import { Input } from '../../ui/Input';
 import { centralIcon } from '../../ui/central/CentralIcon';
 import { lock as centralLock, unlock as centralUnlock } from '../../ui/central/centralGeometry';
 import { useEffect, useRef, useState } from 'react';
@@ -151,7 +152,7 @@ function GapInput({
       canvasProperty={field.prop}
       onPick={(binding) => field.onCommit(binding)}
     >
-      <input {...inputProps} className="u-input embed-editor_size-input" disabled={field.busy} spellCheck={false} placeholder="0" aria-label={ariaLabel} />
+      <Input {...inputProps} className="u-input embed-editor_size-input" disabled={field.busy} spellCheck={false} placeholder="0" aria-label={ariaLabel} />
     </VariableConnect>
   );
 }

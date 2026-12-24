@@ -6,6 +6,7 @@ import type { FontChangeRequest } from '../../../shared/properties/fonts/fontCha
 import type { FontPlan, FontsChanged, FontsResult, FontsState } from '../../../shared/properties/fonts/fontsContract';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { FontsHost } from '../../lib/fontsHost';
+import { Button } from '../../ui/Button';
 import { reportErrorToast } from '../../ui/errorNotices';
 import Popup from '../../ui/Popup';
 import { Skeleton, SkeletonRows } from '../../ui/Skeleton';
@@ -103,9 +104,9 @@ export function ChangeDialog({
             <button type="button" onClick={close}>
               {translate('fonts.cancel')}
             </button>
-            <button type="button" className="primary" disabled={step.kind !== 'review'} onClick={() => void confirm(close)}>
+            <Button type="button" variant="primary" disabled={step.kind !== 'review'} onClick={() => void confirm(close)}>
               {translate('fonts.change.confirm')}
-            </button>
+            </Button>
           </div>
         </>
       )}

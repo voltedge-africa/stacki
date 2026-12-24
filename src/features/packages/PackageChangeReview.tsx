@@ -12,6 +12,7 @@ import { ChangeReview as FileChanges } from '../../ui/settingsSource/ChangeRevie
 import { Skeleton, SkeletonRows } from '../../ui/Skeleton';
 import { Switch } from '../../ui/Switch';
 import { SeoChip } from '../../ui/seo/SeoFrame';
+import { Button } from '../../ui/Button';
 import { USE_KEYS } from './packagesText';
 
 function titleKey(change: PackageChange) {
@@ -137,9 +138,9 @@ export function ChangeReviewDialog({
             <button type="button" data-plain="cancel" onClick={close}>
               {translate('packages.cancelButton')}
             </button>
-            <button
+            <Button
               type="button"
-              className={change.kind === 'remove' ? 'danger' : 'primary'}
+              variant={change.kind === 'remove' ? 'danger' : 'primary'}
               data-help={change.kind === 'remove' ? 'usedIn' : 'updateRisk'}
               disabled={plan === undefined || look}
               onClick={() =>
@@ -151,7 +152,7 @@ export function ChangeReviewDialog({
               }
             >
               {translate(confirmKey)}
-            </button>
+            </Button>
           </div>
         </>
       )}

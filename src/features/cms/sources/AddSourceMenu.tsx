@@ -7,6 +7,7 @@ import { sourceDescriptor, type GeneratedSourceKind } from '../../../../shared/p
 import type { SourceStart } from '../../../../shared/properties/cmsSources/csvSourceContract';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
 import { useCurrentRole } from '../../../lib/useCurrentRole';
+import { Button } from '../../../ui/Button';
 import Menu, { useMenuTrigger, type MenuEntry } from '../../../ui/Menu';
 import { PlusIcon } from '../../../ui/Icons';
 import { kindHint, supportText } from './addSource/AddSourceDialog';
@@ -51,10 +52,10 @@ export function AddSourceMenu(props: {
   ];
   return (
     <>
-      <button
+      <Button
         ref={menu.ref}
         type="button"
-        className="ghost"
+        variant="ghost"
         data-tooltip={translate('cmsSources.menu.add')}
         aria-label={translate('cmsSources.menu.add')}
         aria-haspopup="menu"
@@ -62,7 +63,7 @@ export function AddSourceMenu(props: {
         onClick={menu.toggle}
       >
         <PlusIcon size={14} />
-      </button>
+      </Button>
       <Menu
         open={menu.open}
         anchor={menu.anchor}

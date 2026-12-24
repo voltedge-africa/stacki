@@ -10,6 +10,7 @@
 // The default is edited with the setting's own editor, passed in as `editor`,
 // so it reads and writes exactly as the unlinked setting does.
 
+import { Input } from '../../ui/Input';
 import PropTip from '../../ui/PropTip';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { useCallback, useState } from 'react';
@@ -166,7 +167,7 @@ function PropertySettings(props: {
           {translate('props.loop.binding.name')}
           <PropTip text={translate('props.loop.binding.renameNote')} />
         </span>
-        <input
+        <Input
           value={name}
           spellCheck={false}
           disabled={locked}

@@ -9,6 +9,8 @@
 // memory (secretsCache.ts), so a reopened tab paints its names at once and refreshes behind them; with
 // nothing cached it paints placeholder rows, never a word. Choosing another file remounts the file's view,
 // so nothing revealed or typed for one file is ever shown beside another's names.
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { NoticeToast } from '../../ui/NoticeToast';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
@@ -121,10 +123,10 @@ function SecretsFileView({
         <div className="secrets-head">
           <SecretsHeading file={file} onFileChange={onFileChange} />
           <div className="secrets-actions">
-            <button type="button" className="primary" disabled>
+            <Button type="button" variant="primary" disabled>
               <PlusIcon size={12} />
               {translate('settings.secrets.add')}
-            </button>
+            </Button>
           </div>
         </div>
         <SkeletonRows count={SECRETS_SKELETON_ROWS} row={(widthPercent) => <SecretSkeletonRow widthPercent={widthPercent} />} />
@@ -284,19 +286,19 @@ function SecretsFileView({
         <SecretsHeading file={file} onFileChange={onFileChange} />
         <div className="secrets-actions">
           {listing.entries.length > 0 && (
-            <button type="button" className="ghost" onClick={() => void toggleAll()}>
+            <Button type="button" variant="ghost" onClick={() => void toggleAll()}>
               {translate(everyShown ? 'settings.secrets.hideAll' : 'settings.secrets.revealAll')}
-            </button>
+            </Button>
           )}
-          <button
+          <Button
             type="button"
-            className="primary"
+            variant="primary"
             disabled={draft.kind === 'add' || busy}
             onClick={() => setDraft({ kind: 'add', name: '', value: '', problem: undefined })}
           >
             <PlusIcon size={12} />
             {translate('settings.secrets.add')}
-          </button>
+          </Button>
         </div>
       </div>
       {warnsAboutGit && listing.ignore === 'not-ignored' && (
@@ -512,34 +514,35 @@ function SecretRow({
         </button>
       )}
       <span className="secrets-row-actions">
-        <button
+        <Button
           type="button"
-          className="ghost"
+          variant="ghost"
           aria-pressed={visible}
           aria-label={translate(visible ? 'settings.secrets.hide.action' : 'settings.secrets.reveal.action', { name: entry.name })}
           data-tooltip={translate(visible ? 'settings.secrets.hide.action' : 'settings.secrets.reveal.action', { name: entry.name })}
           onClick={onToggle}
         >
           {visible ? <HideIcon size={14} /> : <PreviewIcon size={14} />}
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
-          className="ghost"
+          variant="ghost"
           aria-label={translate('settings.secrets.edit.action', { name: entry.name })}
           data-tooltip={translate('settings.secrets.edit.action', { name: entry.name })}
           onClick={onEdit}
         >
           <PencilIcon size={14} />
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
-          className="ghost danger"
+          variant="ghost"
+          className="danger"
           aria-label={translate('settings.secrets.delete.action', { name: entry.name })}
           data-tooltip={translate('settings.secrets.delete.action', { name: entry.name })}
           onClick={onDelete}
         >
           <TrashIcon size={14} />
-        </button>
+        </Button>
       </span>
     </div>
   );
@@ -575,7 +578,7 @@ function DraftRow({
   };
   return (
     <div className="secrets-row secrets-draft" role="listitem">
-      <input
+      <Input
         className={`secrets-input secrets-name-input${draft.problem === undefined ? '' : ' is-invalid'}`}
         aria-label={translate('settings.secrets.name')}
         placeholder={SECRET_NAME_EXAMPLE}
@@ -592,7 +595,7 @@ function DraftRow({
           {SECRET_MASK}
         </span>
       ) : (
-        <input
+        <Input
           className={`secrets-input${draft.problem === undefined ? '' : ' is-invalid'}`}
           aria-label={translate('settings.secrets.value')}
           placeholder={translate('settings.secrets.value')}
@@ -606,12 +609,12 @@ function DraftRow({
         />
       )}
       <span className="secrets-row-actions">
-        <button type="button" className="ghost" onClick={onCancel}>
+        <Button type="button" variant="ghost" onClick={onCancel}>
           {translate('settings.secrets.cancel')}
-        </button>
-        <button type="button" className="primary" disabled={busy || loading} onClick={onSubmit}>
+        </Button>
+        <Button type="button" variant="primary" disabled={busy || loading} onClick={onSubmit}>
           {translate('settings.secrets.save')}
-        </button>
+        </Button>
       </span>
       <ErrorToast message={draft.problem} />
     </div>

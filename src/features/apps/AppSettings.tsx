@@ -17,6 +17,8 @@
 // itself while an advanced setting is required and empty, because a field the
 // app cannot start without must never be hidden. The "Set up" prompt lists every
 // setting, advanced or not: it is shown only while something is missing.
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import type { MessageRef } from '../../../shared/core/i18n/messageReference';
 import { useCallback, useEffect, useId, useState, type ReactNode } from 'react';
@@ -193,9 +195,9 @@ function SettingsForm(props: {
       )}
       <ErrorToast message={state.kind === 'failed' ? translateDescribed(state) : undefined} />
       <div className={props.layout === 'rows' ? 'apps-details-section-footer' : 'apps-actions'}>
-        <button type="submit" className="apps-button primary" disabled={!changed || state.kind === 'saving'}>
+        <Button type="submit" variant="primary" className="apps-button" disabled={!changed || state.kind === 'saving'}>
           {state.kind === 'saving' ? translate('apps.settings.saving') : translate('apps.settings.save')}
-        </button>
+        </Button>
         {missing.length > 0 && <span className="apps-note">{translate('apps.settings.requiredEmpty', { count: missing.length })}</span>}
       </div>
     </form>
@@ -253,7 +255,7 @@ function SettingField(props: {
   );
   const input = (
     <span className="apps-setting-input">
-      <input
+      <Input
         id={id}
         type={secret && !revealed ? 'password' : setting.kind === 'url' ? 'url' : 'text'}
         value={props.value}

@@ -9,6 +9,7 @@ import VariableConnect from './VariableConnect';
 import KeywordConnect, { VariableMenuItem } from './KeywordConnect';
 import { keywordIcon } from './keywordIcons';
 // Its bar is drawn with the segmented control's classes (u-segmented).
+import { Input } from '../../ui/Input';
 import '../../ui/segmentedControl.css';
 
 // The value editor for `display`. For values we can represent it shows a
@@ -122,7 +123,7 @@ function CustomValueField({
         onCommit(binding, important);
       }}
     >
-      <input
+      <Input
         ref={inputRef}
         className="embed-editor_value-input embed-editor_display-input"
         value={draft}

@@ -14,6 +14,7 @@ import { uploadRemoteAsset } from '../../ipc/cmsConnectionsBridge';
 import { useFormat, useLocale, useTranslate } from '../../lib/i18n/useTranslate';
 import type { Translator } from '../../lib/i18n/localeContext';
 import type { Formatters } from '../../../shared/core/i18n/format';
+import { Button } from '../../ui/Button';
 import Dropdown from '../../ui/Dropdown';
 import Menu, { useMenuTrigger, type MenuEntry } from '../../ui/Menu';
 import { ErrorToast } from '../../ui/ErrorToast';
@@ -232,9 +233,9 @@ function bodyType(member: RemoteType, item: RemoteValue): RemoteType {
 function RemoveButton(props: { readonly onRemove: () => void }) {
   const translate = useTranslate();
   return (
-    <button
+    <Button
       type="button"
-      className="ghost"
+      variant="ghost"
       data-tooltip={translate('ui.remove')}
       aria-label={translate('ui.remove')}
       onClick={(event) => {
@@ -243,7 +244,7 @@ function RemoveButton(props: { readonly onRemove: () => void }) {
       }}
     >
       <TrashIcon size={11} />
-    </button>
+    </Button>
   );
 }
 

@@ -6,6 +6,7 @@
 // settings string that is not the plain tag and number form is "Set in code" upstream and never reaches here.
 import { ADVANCED_LIMITS, parseTagSettings, tagSettingsText } from '../../../../shared/properties/fonts/fontAdvanced';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { Input } from '../../../ui/Input';
 import { CodeInline } from '../../../ui/CodeBlock';
 import DropdownMulti from '../../../ui/DropdownMulti';
 import { CloseIcon } from '../../../ui/Icons';
@@ -87,7 +88,7 @@ export function FeaturesRow({ setting, editable, version, send, end, support }: 
           return (
             <div key={row.tag} className="fonts-custom-tag" role="listitem" data-tag-row={row.tag}>
               <CodeInline text={row.tag} language="css" />
-              <input
+              <Input
                 type="number"
                 className="fonts-number-input"
                 value={Number.isFinite(row.value) ? String(row.value) : ''}

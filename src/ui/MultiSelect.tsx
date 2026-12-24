@@ -10,6 +10,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
+import { Input } from './Input';
 import Popup from './Popup';
 import { useGrowingSlice } from './growingSlice';
 import { popupBox, POPUP_GAP, type DropdownOption } from './Dropdown';
@@ -146,7 +147,7 @@ export default function MultiSelect<T>(props: MultiSelectProps<T>) {
           </button>
         </span>
       ))}
-      <input
+      <Input
         ref={inputRef}
         className="multi-select-input"
         aria-label={translate('ui.multiSelect.typeToFilter', { label: props.ariaLabel })}

@@ -16,6 +16,7 @@ import {
   type ExplorerPath,
 } from '../../../shared/ipc/fileExplorer';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
 import FittedTooltip from '../../ui/FittedTooltip';
 import { ChevronDownIcon, ChevronRightIcon } from '../../ui/Icons';
 import Menu, { type MenuEntry } from '../../ui/Menu';
@@ -569,7 +570,7 @@ function NameInput(props: { readonly initial: string; readonly platform: string;
   const box = input.current?.getBoundingClientRect();
   return (
     <>
-      <input
+      <Input
         ref={input}
         className="files-name-input"
         aria-label={translate('workspace.files.name')}

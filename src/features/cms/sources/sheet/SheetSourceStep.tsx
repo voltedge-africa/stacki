@@ -11,6 +11,7 @@ import { sheetLinkProblemText } from '../../../../../shared/properties/cmsSource
 import type { Translator } from '../../../../lib/i18n/localeContext';
 import { useTranslate, useTranslateDescribed } from '../../../../lib/i18n/useTranslate';
 import { addSheetSource, sheetPreview } from '../../../../ipc/sheetSource';
+import { Input } from '../../../../ui/Input';
 import { reportErrorToast } from '../../../../ui/errorNotices';
 import InfoHint from '../../../../ui/InfoHint';
 import { LinkIcon } from '../../../../ui/Icons';
@@ -108,7 +109,7 @@ export function SheetLinkField(props: {
         <InfoHint text={translate('cmsSheet.step.linkTip')} />
       </span>
       <span className="csv-field-control">
-        <input
+        <Input
           type="url"
           inputMode="url"
           spellCheck={false}

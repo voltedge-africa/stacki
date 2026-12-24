@@ -1,4 +1,5 @@
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import TipAnchor from '../../ui/TipAnchor';
 import { useState } from 'react';
@@ -53,10 +54,10 @@ function AgentHandoff({ text }: { readonly text: string }) {
         <h4 id="studio-agent-title">{translate('studioSetup.cloud.agentTitle')}</h4>
         <p>{translate('studioSetup.cloud.agentIntro')}</p>
         <TipAnchor text={translate('studioSetup.cloud.agentNote')}>
-          <button className="primary studio-copy-action" disabled={clipboard.status === 'copying'} onClick={() => void clipboard.copy()}>
+          <Button variant="primary" className="studio-copy-action" disabled={clipboard.status === 'copying'} onClick={() => void clipboard.copy()}>
             {clipboard.status === 'copied' ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
             {clipboard.status === 'copied' ? translate('studioSetup.cloud.copiedInstructions') : translate('studioSetup.cloud.copyInstructions')}
-          </button>
+          </Button>
         </TipAnchor>
         {clipboard.status === 'copied' && (
           <span className="studio-command-status" role="status">

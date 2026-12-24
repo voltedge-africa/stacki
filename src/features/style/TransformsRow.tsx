@@ -1,3 +1,4 @@
+import { Input } from '../../ui/Input';
 import { centralIcon } from '../../ui/central/CentralIcon';
 import { add as centralAdd, code as centralCode, filter as centralFilter, more as centralMore } from '../../ui/central/centralGeometry';
 import { CodeBlock, CodeInline } from '../../ui/CodeBlock';
@@ -237,7 +238,7 @@ export function AxisInput(props: AxisInputProps) {
           prop="transform"
           onPick={(binding) => onCommit(binding)}
         >
-          <input
+          <Input
             {...field.scrub.input}
             className="u-input embed-editor_size-input embed-editor_shadow-num"
             value={draft}

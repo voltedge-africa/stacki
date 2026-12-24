@@ -1,6 +1,8 @@
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
 import { DescribedError, problemOf } from '../../../shared/properties/describedError';
 import { useId, useRef, useState } from 'react';
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import Popup from '../../ui/Popup';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { reportErrorToast } from '../../ui/errorNotices';
@@ -39,9 +41,9 @@ export function RenamePageDialog(props: RenamePageDialogProps) {
             <button type="button" disabled={model.busy} onClick={close}>
               {translate('ui.cancel')}
             </button>
-            <button type="submit" className="primary" disabled={!model.canApply}>
+            <Button type="submit" variant="primary" disabled={!model.canApply}>
               {model.busy ? translate('pages.rename.applying') : translate('ui.apply')}
-            </button>
+            </Button>
           </div>
         </form>
       )}
@@ -54,7 +56,7 @@ function RenameFields({ model }: { readonly model: ReturnType<typeof useRenameDi
   return (
     <div className="modal-body">
       <label htmlFor={id}>{translate('pages.rename.urlName')}</label>
-      <input
+      <Input
         id={id}
         autoFocus
         maxLength={200}

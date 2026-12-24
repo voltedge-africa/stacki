@@ -1,3 +1,5 @@
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
 import type { DescribedTranslator, Translator } from '../../lib/i18n/localeContext';
@@ -389,7 +391,7 @@ function EntryList(props: EntryListProps) {
       </div>
       {props.entries.length > 7 && (
         <div className="cms-search">
-          <input value={props.query} placeholder={translate('contentUi.entry.search')} onChange={(event) => props.onQuery(event.target.value)} />
+          <Input value={props.query} placeholder={translate('contentUi.entry.search')} onChange={(event) => props.onQuery(event.target.value)} />
         </div>
       )}
       <div ref={slice.rootRef} className="cms-item-list">
@@ -439,21 +441,22 @@ function DetailHeader(props: EntryDetailProps) {
   const translate = useTranslate();
   return (
     <div className="cms-detail-head">
-      <button className="ghost cms-back" data-tooltip={translate('ui.close')} aria-label={translate('ui.close')} onClick={props.onClose}>
+      <Button variant="ghost" className="cms-back" data-tooltip={translate('ui.close')} aria-label={translate('ui.close')} onClick={props.onClose}>
         <CloseIcon size={13} />
-      </button>
+      </Button>
       <span className="cms-detail-title">{props.entry ? props.entry.title : labelize(props.name)}</span>
       <span className={`cms-saved ${props.saved ? 'on' : ''}`}>
         <CheckIcon size={11} /> {translate('contentUi.entry.saved')}
       </span>
       {props.entry && !props.state.readOnly && (
-        <button
-          className="ghost content-id"
+        <Button
+          variant="ghost"
+          className="content-id"
           data-tooltip={translate('contentUi.entry.idTitle')}
           onClick={() => props.setRename({ to: props.entry?.id ?? '', plan: undefined, error: undefined })}
         >
           {props.entry.id}
-        </button>
+        </Button>
       )}
       <span className="cms-detail-path">{props.entry ? props.entry.file : (props.state.collection.loader?.file ?? '')}</span>
       {props.openAsCode !== undefined && <OpenAsCodeButton onOpen={props.openAsCode} />}
@@ -569,18 +572,18 @@ function RenameEditor(props: EntryDetailProps & { readonly entry: ContentEntry }
     <div className="content-rename">
       <div className="content-rename-row">
         <label>{translate('contentUi.entry.id')}</label>
-        <input
+        <Input
           autoFocus
           value={rename.to}
           spellCheck={false}
           onChange={(event) => props.setRename({ to: event.target.value, plan: undefined, error: undefined })}
         />
-        <button className="ghost" disabled={!rename.to.trim() || rename.to === props.entry.id} onClick={check}>
+        <Button variant="ghost" disabled={!rename.to.trim() || rename.to === props.entry.id} onClick={check}>
           {translate('contentUi.entry.rename.check')}
-        </button>
-        <button className="ghost" onClick={() => props.setRename(undefined)}>
+        </Button>
+        <Button variant="ghost" onClick={() => props.setRename(undefined)}>
           {translate('ui.cancel')}
-        </button>
+        </Button>
       </div>
       {rename.error && <ErrorToast message={rename.error} />}
       {rename.plan && <RenamePlan plan={rename.plan} onRename={execute} />}
@@ -620,9 +623,9 @@ function RenamePlan({ plan, onRename }: { readonly plan: IpcResults['content:ren
         <div className="content-pointer">{translate('contentUi.entry.rename.pointersMore', { count: plan.pointers.length - RENAME_POINTERS_SHOWN_MAX })}</div>
       )}
       {plan.imageEdits.length > 0 && <div>{translate('contentUi.entry.rename.imagePaths', { count: plan.imageEdits.length })}</div>}
-      <button className="primary" onClick={onRename}>
+      <Button variant="primary" onClick={onRename}>
         {translate('contentUi.entry.rename.submit', { count: plan.pointers.length })}
-      </button>
+      </Button>
     </div>
   );
 }

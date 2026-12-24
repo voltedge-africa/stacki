@@ -18,6 +18,7 @@ import { commitInPlace } from './model/commitStyleInPlace';
 import VariableConnect from './VariableConnect';
 import { PositionGrid, NumberField } from './components/PositionGrid';
 import { RadialSizeControl, RepeatIcon, type WriteOptions, AngleControl } from './GradientControls';
+import { Input } from '../../ui/Input';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 export { AngleControl } from './GradientControls';
 
@@ -500,7 +501,7 @@ function StopFields({
           ariaLabel={translate('styleModel.shared.connectVariable', { label: translate('style.gradientEditor.stopColor') })}
           onPick={(binding) => setStop(selectedIndex, { color: binding })}
         >
-          <input
+          <Input
             className="u-input embed-editor_grad-color"
             value={stop.color}
             spellCheck={false}

@@ -13,6 +13,7 @@ import KeywordConnect, { VariableMenuItem } from './KeywordConnect';
 import { useFollowingDraft } from './SizeKit';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 // Its bar is drawn with the segmented control's classes (u-segmented).
+import { Input } from '../../ui/Input';
 import '../../ui/segmentedControl.css';
 
 // Editable free-value field (unset, var(), …) shown in a segment bar's custom mode.
@@ -63,7 +64,7 @@ export function SegmentCustomInput({
         onCommit(binding, false);
       }}
     >
-      <input
+      <Input
         ref={inputRef}
         className="embed-editor_value-input embed-editor_display-input"
         value={draft}

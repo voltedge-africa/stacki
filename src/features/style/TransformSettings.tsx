@@ -1,3 +1,4 @@
+import { Input } from '../../ui/Input';
 import { centralIcon } from '../../ui/central/CentralIcon';
 import { help as centralHelp } from '../../ui/central/centralGeometry';
 import { useEffect, useRef, useState } from 'react';
@@ -217,7 +218,7 @@ function DistanceRow({
           canvasProperty="perspective"
           onPick={(binding) => onCommit(binding)}
         >
-          <input
+          <Input
             className="u-input embed-editor_size-input embed-editor_shadow-num"
             value={draft}
             spellCheck={false}

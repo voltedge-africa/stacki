@@ -15,6 +15,8 @@ import { MCP_PROVIDERS, buildProviderConfig, findMcpProvider, type McpProviderEn
 import { moveLiteralsToSecrets } from '../../../shared/properties/mcpSecrets';
 import type { MessageKey } from '../../lib/i18n/localeContext';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import Dropdown from '../../ui/Dropdown';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { ChevronLeftIcon, HideIcon, PreviewIcon } from '../../ui/Icons';
@@ -121,15 +123,16 @@ function ProviderForm({
   return (
     <div className="mcp-form">
       <div className="mcp-form-head">
-        <button
+        <Button
           type="button"
-          className="ghost mcp-form-back"
+          variant="ghost"
+          className="mcp-form-back"
           aria-label={translate('settings.mcp.cancel')}
           data-tooltip={translate('settings.mcp.cancel')}
           onClick={onDone}
         >
           <ChevronLeftIcon size={14} />
-        </button>
+        </Button>
         <ProviderLogo id={provider.id} name={provider.name} size={20} />
         <strong className="mcp-form-title">{provider.name}</strong>
         <a className="mcp-docs" href={provider.docsUrl} target="_blank" rel="noreferrer">
@@ -138,7 +141,7 @@ function ProviderForm({
       </div>
       <label className="mcp-field">
         <span>{translate('settings.mcp.add.name')}</span>
-        <input
+        <Input
           className={`secrets-input${problem === undefined ? '' : ' is-invalid'}`}
           value={name}
           spellCheck={false}
@@ -149,7 +152,7 @@ function ProviderForm({
       {provider.options.map((option) => (
         <label className="mcp-field" key={option.id}>
           <span>{translate(OPTION_LABEL_KEYS[option.id])}</span>
-          <input
+          <Input
             className="secrets-input"
             placeholder={option.example}
             value={optionValues[option.id] ?? ''}
@@ -169,7 +172,7 @@ function ProviderForm({
               <InfoHint text={translate('settings.mcp.add.secret.note')} />
             </span>
             <div className="mcp-pair mcp-pair-secret">
-              <input
+              <Input
                 className="secrets-input"
                 type={visible ? 'text' : 'password'}
                 aria-label={translate('settings.mcp.add.secret', { name: secret.name })}
@@ -182,9 +185,9 @@ function ProviderForm({
                 autoComplete="off"
                 onChange={(event) => setSecretValues({ ...secretValues, [secret.name]: event.target.value })}
               />
-              <button
+              <Button
                 type="button"
-                className="ghost"
+                variant="ghost"
                 aria-pressed={visible}
                 aria-label={translate(visible ? 'settings.mcp.value.hide' : 'settings.mcp.value.show', { name: secret.name })}
                 data-tooltip={translate(visible ? 'settings.mcp.value.hide' : 'settings.mcp.value.show', { name: secret.name })}
@@ -201,16 +204,16 @@ function ProviderForm({
                 }
               >
                 {visible ? <HideIcon size={14} /> : <PreviewIcon size={14} />}
-              </button>
+              </Button>
             </div>
           </div>
         );
       })}
       <ErrorToast message={problem === undefined ? undefined : translate(problem, DEFAULT_SECRETS_FILE_PARAMS)} />
       <div className="mcp-form-actions">
-        <button type="button" className="primary" disabled={busy} onClick={() => void submit()}>
+        <Button type="button" variant="primary" disabled={busy} onClick={() => void submit()}>
           {translate('settings.mcp.add.submit')}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -303,7 +306,7 @@ function PasteRow({ projectPath, listing, envNames, onAdded, onFailure, onPick }
           }}
         />
         <TipAnchor text={translate('settings.mcp.custom.hint')} className="mcp-add-field">
-          <input
+          <Input
             id="mcp-paste"
             className={`mcp-add-input${committed && parsed?.ok === false ? ' is-invalid' : ''}`}
             aria-label={translate('settings.mcp.custom.label')}
@@ -327,9 +330,9 @@ function PasteRow({ projectPath, listing, envNames, onAdded, onFailure, onPick }
             }}
           />
         </TipAnchor>
-        <button type="button" className="primary mcp-add-button" disabled={busy || parsed?.ok !== true} onClick={() => void confirm()}>
+        <Button type="button" variant="primary" className="mcp-add-button" disabled={busy || parsed?.ok !== true} onClick={() => void confirm()}>
           {translate('settings.mcp.add.submit')}
-        </button>
+        </Button>
       </div>
       <ErrorToast
         message={parsed?.ok === false && committed ? translate(PASTE_PROBLEM_KEYS[parsed.error.code], { detail: parsed.error.detail ?? '' }) : undefined}
@@ -346,7 +349,7 @@ function PasteRow({ projectPath, listing, envNames, onAdded, onFailure, onPick }
           </p>
           <label className="mcp-field">
             <span>{translate('settings.mcp.custom.name')}</span>
-            <input
+            <Input
               className={`secrets-input${problem === undefined ? '' : ' is-invalid'}`}
               value={name}
               spellCheck={false}

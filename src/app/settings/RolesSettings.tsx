@@ -20,6 +20,7 @@ import {
   type ProjectRole,
   type ProjectRoles,
 } from '../../../shared/properties/projectRoles';
+import { Input } from '../../ui/Input';
 import { confirmDialog } from '../../ui/ConfirmDialog';
 import Dropdown, { type DropdownOption } from '../../ui/Dropdown';
 import { ErrorToast } from '../../ui/ErrorToast';
@@ -427,7 +428,7 @@ function RolesEditor(props: {
               }
             }}
           >
-            <input
+            <Input
               aria-label={translate('settings.roles.newRole.label')}
               placeholder={translate('settings.roles.newRole.label')}
               value={newName}

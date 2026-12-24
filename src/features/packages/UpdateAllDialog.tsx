@@ -7,6 +7,7 @@
 import { useId, useState } from 'react';
 import { shortVersion } from '../../../shared/properties/packages/semver';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import Popup from '../../ui/Popup';
 import { helped, PackagesHelp, plain } from './helpTopics';
 import { PackageLogo } from './PackageLogo';
@@ -94,9 +95,9 @@ export function UpdateAllDialog({
             <button type="button" {...plain('cancel')} onClick={close}>
               {translate('packages.cancelButton')}
             </button>
-            <button
+            <Button
               type="button"
-              className="primary"
+              variant="primary"
               data-action="update-all"
               disabled={change === undefined || starting}
               {...helped('undo')}
@@ -121,7 +122,7 @@ export function UpdateAllDialog({
               }}
             >
               {review ? translate('packages.updateAll.review', { count: picks.size }) : translate('packages.updateAll.run', { count: picks.size })}
-            </button>
+            </Button>
           </div>
         </>
       )}

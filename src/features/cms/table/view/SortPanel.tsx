@@ -4,6 +4,7 @@
 // menu's A to Z sets one.
 import { type CmsView, type CmsViewDirection, type CmsViewSort } from '../../../../../shared/properties/cmsViews';
 import { useTranslate } from '../../../../lib/i18n/useTranslate';
+import { Button } from '../../../../ui/Button';
 import Dropdown from '../../../../ui/Dropdown';
 import { CloseIcon, PlusIcon } from '../../../../ui/Icons';
 import type { TableColumn } from '../tableTypes';
@@ -54,21 +55,23 @@ export function SortPanel(props: { readonly view: CmsView; readonly columns: rea
             onChange={(direction) => setSorts(view.sorts.map((entry, at) => (at === index ? { ...entry, direction } : entry)))}
           />
           <span className="cms-grid-panel-actions">
-            <button
+            <Button
               type="button"
-              className="ghost cms-grid-icon-button"
+              variant="ghost"
+              className="cms-grid-icon-button"
               data-tip={translate('cmsGrid.remove')}
               aria-label={translate('cmsGrid.remove')}
               onClick={() => setSorts(view.sorts.filter((_, at) => at !== index))}
             >
               <CloseIcon size={12} />
-            </button>
+            </Button>
           </span>
         </div>
       ))}
-      <button
+      <Button
         type="button"
-        className="ghost cms-grid-add"
+        variant="ghost"
+        className="cms-grid-add"
         disabled={unused === undefined}
         onClick={() => {
           if (unused !== undefined) {
@@ -78,7 +81,7 @@ export function SortPanel(props: { readonly view: CmsView; readonly columns: rea
       >
         <PlusIcon size={12} />
         {translate('cmsGrid.sort.add')}
-      </button>
+      </Button>
     </div>
   );
 }

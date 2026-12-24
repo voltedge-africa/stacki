@@ -2,6 +2,7 @@
 // browser's native `title` box, which is drawn late and unstyled by the operating system.
 import { createPortal } from 'react-dom';
 import type { ReactNode } from 'react';
+import { Button } from '../../ui/Button';
 import { tooltipAnchor, tooltipHost, useDelayedPlacement, type TooltipAnchor } from '../../ui/delayedTooltip';
 import FittedTooltip from '../../ui/FittedTooltip';
 
@@ -14,9 +15,9 @@ export function FilesTipButton(props: { readonly label: string; readonly disable
   const shown = placement.value;
   return (
     <>
-      <button
+      <Button
         type="button"
-        className="ghost"
+        variant="ghost"
         aria-label={props.label}
         disabled={props.disabled}
         data-tooltip=""
@@ -30,7 +31,7 @@ export function FilesTipButton(props: { readonly label: string; readonly disable
         }}
       >
         {props.children}
-      </button>
+      </Button>
       {shown !== undefined
         ? createPortal(
             <FittedTooltip role="tooltip" hidden anchor={shown.anchor}>

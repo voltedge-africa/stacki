@@ -4,6 +4,7 @@
 // holds depends on the panel: Show instances for a component, Roles when the project has a roles file.
 import { useEffect, useMemo } from 'react';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { MoreIcon } from '../../ui/Icons';
 import Menu, { useMenuTrigger, type MenuEntry } from '../../ui/Menu';
 import './roleMenu.css';
@@ -29,10 +30,11 @@ export function PaletteRowMenu(props: {
   }, [open, onOpenChange]);
   return (
     <>
-      <button
+      <Button
         ref={trigger.ref}
         type="button"
-        className={`ghost palette-row-menu${trigger.open ? ' is-open' : ''}`}
+        variant="ghost"
+        className={`palette-row-menu${trigger.open ? ' is-open' : ''}`}
         aria-haspopup="menu"
         aria-expanded={trigger.open}
         aria-label={label}
@@ -45,7 +47,7 @@ export function PaletteRowMenu(props: {
         }}
       >
         <MoreIcon size={14} />
-      </button>
+      </Button>
       <Menu open={trigger.open} anchor={trigger.anchor} entries={rows} label={label} onClose={trigger.close} />
     </>
   );

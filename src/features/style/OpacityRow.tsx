@@ -1,5 +1,6 @@
 // Opacity: a normalized number by default, preserving an explicitly authored percent.
 
+import { Input } from '../../ui/Input';
 import DragSlider from '../../ui/DragSlider';
 import useScrub from './components/useScrub';
 import { useComputedValue } from './model/computedStyle';
@@ -179,7 +180,7 @@ export function OpacityNumberField(props: OpacityFieldProps) {
           setProp('opacity', kept.value, kept.important);
         }}
       >
-        <input
+        <Input
           {...scrub.input}
           className="u-input embed-editor_size-input"
           value={text}

@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import type { ReactNode } from 'react';
+import { Button } from './Button';
 import { MaximizeIcon, MinimizeIcon } from './Icons';
 import { PopupScopeContext, usePopupScope } from './popupScope';
 import { useWindowRectangle } from './useWindowRectangle';
@@ -68,14 +69,15 @@ export default function DockableWindow(props: DockableWindowProps) {
         >
           {props.header}
           {(props.dockToggle ?? 'header') === 'header' && (
-            <button
-              className="ghost dockable-window-toggle"
+            <Button
+              variant="ghost"
+              className="dockable-window-toggle"
               data-tooltip={action}
               aria-label={action}
               onClick={() => props.onModeChange(floating ? 'docked' : 'floating')}
             >
               {floating ? <MaximizeIcon size={14} /> : <MinimizeIcon size={14} />}
-            </button>
+            </Button>
           )}
           {props.trailing}
         </div>

@@ -1,3 +1,5 @@
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import { CodeInline } from '../../ui/CodeBlock';
 import { ErrorToast } from '../../ui/ErrorToast';
 import Popup from '../../ui/Popup';
@@ -61,12 +63,12 @@ export function StarterWizard({ parentPath, onClose, onDone }: WizardProps & { r
       onClose={onClose}
       footer={(close) => (
         <>
-          <button className="ghost" onClick={close} disabled={running}>
+          <Button variant="ghost" onClick={close} disabled={running}>
             {translate('ui.cancel')}
-          </button>
-          <button className="primary" onClick={() => void run()} disabled={running || invalid}>
+          </Button>
+          <Button variant="primary" onClick={() => void run()} disabled={running || invalid}>
             {running ? translate('welcome.creating') : translate('welcome.starter.submit')}
-          </button>
+          </Button>
         </>
       )}
     >
@@ -119,9 +121,9 @@ export function NewProjectWizard({ parentPath, onClose, onDone }: WizardProps & 
           <button onClick={close} disabled={running}>
             {state.kind === 'error' ? translate('ui.close') : translate('ui.cancel')}
           </button>
-          <button className="primary" onClick={() => void run()} disabled={running || invalid}>
+          <Button variant="primary" onClick={() => void run()} disabled={running || invalid}>
             {running ? translate('welcome.creating') : state.kind === 'error' ? translate('welcome.project.tryAgain') : translate('welcome.project.submit')}
-          </button>
+          </Button>
         </>
       )}
     >
@@ -172,7 +174,7 @@ function SiteNameField(props: {
     <>
       <label className="starter-field">
         <span>{translate('welcome.siteName')}</span>
-        <input
+        <Input
           autoFocus
           value={props.name}
           spellCheck={false}

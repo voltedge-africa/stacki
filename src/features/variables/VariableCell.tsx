@@ -10,6 +10,7 @@ import { useTranslate } from '../../lib/i18n/useTranslate';
 import FluidBadge from './FluidBadge';
 import { VariablePreviewContext } from './liveVariableEdits';
 import CustomValue, { doesNotFit, isLong, withBinding } from '../style/CustomValueEditor';
+import { Input } from '../../ui/Input';
 import { reportFailureToast } from '../../ui/errorNotices';
 
 type CellValue = VariableCell & {
@@ -394,7 +395,7 @@ function CellInput({ state }: { readonly state: CellState }) {
       onDraft={(next) => setDraft(next === saved ? undefined : next)}
       {...(saved === undefined ? {} : { savedValue: saved })}
     >
-      <input
+      <Input
         maxLength={VARIABLES_LIMITS.fileCharsMax}
         className="var-input"
         value={value}

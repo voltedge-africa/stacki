@@ -3,6 +3,7 @@
 // its preview, a skeleton while its item is read, or the in-cell text editor; a switch flips on a click, as
 // Airtable's checkbox does. Pinned cells stay at the start edge as the table scrolls sideways.
 import { Fragment, useRef, type CSSProperties } from 'react';
+import { Button } from '../../../ui/Button';
 import type { useElement, WindowedRow } from '../../../ui/useWindowedList';
 import { ChevronDownIcon, ChevronRightIcon } from '../../../ui/Icons';
 import { Skeleton } from '../../../ui/Skeleton';
@@ -101,11 +102,11 @@ function GroupLine(props: {
   const label = props.shown;
   return (
     <div className="cms-table-row cms-table-group" role="row">
-      <button type="button" className="ghost cms-table-group-button" aria-expanded={!props.folded} onClick={() => props.onFold(props.label)}>
+      <Button type="button" variant="ghost" className="cms-table-group-button" aria-expanded={!props.folded} onClick={() => props.onFold(props.label)}>
         {props.folded ? <ChevronRightIcon size={12} /> : <ChevronDownIcon size={12} />}
         <span className="cms-table-group-label">{label}</span>
         <span className="cms-table-group-count">{translate('cmsGrid.group.count', { count: props.count })}</span>
-      </button>
+      </Button>
     </div>
   );
 }
@@ -218,10 +219,11 @@ function BodyCell(props: BodyProps & { readonly row: TableRow; readonly column: 
       )}
       {/* A read-only source opens no item (its editor would offer edits the source refuses), unless it opens to be read. */}
       {title && (adapter.access.kind === 'edit' || adapter.access.items === 'view') && (
-        <button
+        <Button
           type="button"
           tabIndex={-1}
-          className="ghost cms-table-open"
+          variant="ghost"
+          className="cms-table-open"
           data-tip={translate('cms.table.openItem')}
           aria-label={translate('cms.table.openItemNamed', { title: row.title })}
           onPointerDown={(event) => event.stopPropagation()}
@@ -231,7 +233,7 @@ function BodyCell(props: BodyProps & { readonly row: TableRow; readonly column: 
           }}
         >
           <ChevronRightIcon size={11} />
-        </button>
+        </Button>
       )}
     </span>
   );

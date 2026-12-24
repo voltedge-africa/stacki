@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { Translator } from '../../lib/i18n/localeContext';
 import { canConvertAssets } from '../../ipc/editorEnvironment';
+import { Button } from '../../ui/Button';
 import AssetThumb from '../../ui/AssetThumb';
 import { CompressIcon, TrashIcon } from '../../ui/Icons';
 import { convertible, selectableAsset, type AssetBatch } from './AssetBatchTools';
@@ -29,25 +30,25 @@ export function AssetSelectionToolbar({ batch, files }: { readonly batch: AssetB
       <span className="asset-selection-count">{translate('assets.selection.count', { selected: selected.length, total: files.length })}</span>
       <div className="asset-batch-actions">
         {canConvertAssets && (
-          <button
-            className="ghost"
+          <Button
+            variant="ghost"
             data-tooltip={compressTitle(selected.length, compressible.length, skipped, translate)}
             aria-label={translate('assets.selection.compressAria')}
             disabled={busy || compressible.length === 0}
             onClick={() => batch.setCompression(compressible)}
           >
             <CompressIcon />
-          </button>
+          </Button>
         )}
-        <button
-          className="ghost"
+        <Button
+          variant="ghost"
           data-tooltip={translate('assets.selection.delete')}
           aria-label={translate('assets.selection.delete')}
           disabled={busy || selected.length === 0}
           onClick={() => void batch.run(selected, 'delete')}
         >
           <TrashIcon size={16} />
-        </button>
+        </Button>
         <button
           disabled={busy}
           onClick={() => {

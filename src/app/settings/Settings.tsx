@@ -3,11 +3,12 @@
 // an edge only while there is more to scroll past it, so a row is never cut in
 // half against the chrome. Every tab saves each change as it is made, with a
 // "Saved" indicator (SettingsLayout.tsx), so there is nothing to lose on close.
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { CmsConnections } from '../../features/cmsConnections/CmsConnections';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { assert } from '../../../shared/core/assert';
-import Popup from '../../ui/Popup';
+import Popup, { useSurface } from '../../ui/Popup';
 import StudioSetup from '../../features/studioSetup/StudioSetup';
 import { readPreferences, savePreference } from '../../ipc/preferencesBridge';
 import './settings.css';
@@ -151,7 +152,7 @@ function SettingsDialog(props: DialogProps) {
   const [chosen, setChosen] = useState<SettingsTab>(props.tab);
   const tab = shown.includes(chosen) ? chosen : (shown[0] ?? 'roles');
   const tabButtons = useRef(new Map<SettingsTab, HTMLButtonElement>());
-  const scroll = useRef<HTMLDivElement>(null);
+  const [scroll, attachScroll] = useSurface();
   const { edges, measure } = useScrollEdges(scroll);
   const show = useCallback((next: SettingsTab) => {
     setChosen(next);
@@ -164,7 +165,7 @@ function SettingsDialog(props: DialogProps) {
       element.scrollTop = 0;
     }
     measure();
-  }, [tab, measure]);
+  }, [tab, measure, scroll]);
   const { registerSwitch } = props;
   useEffect(() => {
     registerSwitch(show);
@@ -218,11 +219,11 @@ function SettingsDialog(props: DialogProps) {
           <div className="app-settings-main">
             <header className="app-settings-header">
               <h3>{translate(TAB_LABELS[tab])}</h3>
-              <button type="button" className="ghost app-settings-close" aria-label={translate('settings.close')} onClick={close}>
+              <Button type="button" variant="ghost" className="app-settings-close" aria-label={translate('settings.close')} onClick={close}>
                 <CloseIcon size={14} />
-              </button>
+              </Button>
             </header>
-            <div ref={scroll} className="app-settings-scroll" data-edge-top={edges.top} data-edge-bottom={edges.bottom}>
+            <div ref={attachScroll} className="app-settings-scroll" data-edge-top={edges.top} data-edge-bottom={edges.bottom}>
               <div className="app-settings-content">
                 {shown.map((item) => (
                   <div

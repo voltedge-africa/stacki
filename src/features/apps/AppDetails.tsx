@@ -31,10 +31,11 @@ import { appPlacePills } from '../../../shared/properties/appPlace';
 import { repositoryURL } from '../../../shared/properties/appPublish';
 import type { Translator } from '../../../shared/properties/i18n/messageRef';
 import { useTranslate, useTranslateRef } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { confirmDialog } from '../../ui/ConfirmDialog';
 import { GitHubIcon, HelpCircleIcon, RefreshIcon, TrashIcon } from '../../ui/Icons';
 import MoreMenu, { type MenuItem } from '../../ui/MoreMenu';
-import Popup from '../../ui/Popup';
+import Popup, { useSurface } from '../../ui/Popup';
 import { useScrollEdges } from '../../ui/useScrollEdges';
 import { AppCommandSettings } from './AppCommandSettings';
 import { AppConnectionsSection } from './AppConnections';
@@ -106,7 +107,7 @@ export function AppDetails(
   const translate = useTranslate();
   const { manifest } = app;
   assert(manifest.name.length > 0, 'An installed app has a name');
-  const body = useRef<HTMLDivElement>(null);
+  const [body, attachBody] = useSurface();
   const { edges } = useScrollEdges(body);
   useEffect(() => {
     if (section === undefined) {
@@ -121,7 +122,7 @@ export function AppDetails(
     scroll();
     const frame = requestAnimationFrame(scroll);
     return () => cancelAnimationFrame(frame);
-  }, [section]);
+  }, [body, section]);
   return (
     <Popup
       className="modal apps-details-popup"
@@ -145,9 +146,9 @@ export function AppDetails(
                 <AppMeta app={app} avatar={props.avatar} place={props.place} />
               </span>
               <span className="apps-details-header-actions">
-                <button type="button" className="apps-open primary" onClick={() => leave(() => actions.open(app))}>
+                <Button type="button" variant="primary" className="apps-open" onClick={() => leave(() => actions.open(app))}>
                   {translate('ui.open')}
-                </button>
+                </Button>
                 <MoreMenu
                   title={translate('apps.details.options', { name: manifest.name })}
                   width={200}
@@ -155,7 +156,7 @@ export function AppDetails(
                 />
               </span>
             </div>
-            <div ref={body} className="modal-body apps-details-body" data-edge-top={edges.top} data-edge-bottom={edges.bottom}>
+            <div ref={attachBody} className="modal-body apps-details-body" data-edge-top={edges.top} data-edge-bottom={edges.bottom}>
               {APP_DETAILS_SECTION_IDS.map((id) => (
                 // A slot draws no box of its own (`display: contents`): it only marks where its section is.
                 <div key={id} className="apps-details-slot" data-app-details-section={id}>
@@ -430,10 +431,10 @@ function UpdatesSection({ app, actions }: AppDetailsContext) {
             {...(status.kind === 'needs-approval' ? { tone: 'warning' as const } : {})}
           >
             {actions.admin ? (
-              <button type="button" className="apps-button primary apps-update-button" disabled={actions.busy} onClick={() => actions.update(app)}>
+              <Button type="button" variant="primary" className="apps-button apps-update-button" disabled={actions.busy} onClick={() => actions.update(app)}>
                 <RefreshIcon size={12} />
                 {translate('apps.updates.update')}
-              </button>
+              </Button>
             ) : (
               <span className="apps-details-muted">{translate('apps.updates.adminOnly')}</span>
             )}

@@ -14,6 +14,7 @@ import { useCustomFocus } from './model/fieldHooks';
 import { keepImportant, parseImportant } from './model/styleDisplay';
 import { CloseIcon, FloatLeftIcon, FloatRightIcon, ClearLeftIcon, ClearRightIcon, ClearBothIcon } from './PositionIcons';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
 import type { Translator } from '../../lib/i18n/localeContext';
 
 export type SetProp = (prop: string, value: string, important: boolean) => void;
@@ -150,7 +151,7 @@ export function SegmentCustomInput({
         setProp(prop, kept.value, kept.important);
       }}
     >
-      <input
+      <Input
         ref={inputRef}
         className="embed-editor_value-input embed-editor_display-input"
         value={draft}

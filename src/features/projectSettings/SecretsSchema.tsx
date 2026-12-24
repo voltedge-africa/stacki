@@ -8,6 +8,7 @@ import type { EnvField } from '../../../shared/properties/envSchema';
 import type { EnvSchemaHost, EnvSettings } from '../../lib/envSchemaHost';
 import type { Translator } from '../../lib/i18n/localeContext';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { CodeBraceButton } from '../../ui/CodeBraceButton';
 import HelpTip from '../../ui/HelpTip';
 import { PlusIcon } from '../../ui/Icons';
@@ -81,9 +82,9 @@ export function MissingRow({ field, file, onAdd }: { readonly field: EnvField; r
         <span className="secrets-missing-text">{translate('settings.secrets.schema.missing', { file })}</span>
       </span>
       <span className="secrets-row-actions">
-        <button type="button" className="ghost" aria-label={translate('settings.secrets.schema.addMissing', { name: field.name })} onClick={onAdd}>
+        <Button type="button" variant="ghost" aria-label={translate('settings.secrets.schema.addMissing', { name: field.name })} onClick={onAdd}>
           <PlusIcon size={14} />
-        </button>
+        </Button>
       </span>
     </div>
   );

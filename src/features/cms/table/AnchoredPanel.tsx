@@ -2,9 +2,9 @@
 // open below their buttons, and a cell's editor opens over the cell, growing over its neighbours, as Airtable's do.
 // It is the app's popover (Popup.tsx), so focus, Escape, an outside press and nested menus behave as every other
 // popover's do. Where it sits is measured from the anchor once it is drawn, and kept inside the window.
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useLayoutEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { assert } from '../../../../shared/core/assert';
-import Popup from '../../../ui/Popup';
+import Popup, { useSurface } from '../../../ui/Popup';
 import { useTableTips } from './TableTips';
 
 /** `below`: under the anchor, its start edges aligned. `over`: on top of the anchor, at least as wide. */
@@ -26,7 +26,7 @@ export function AnchoredPanel(props: {
   readonly onEscape?: () => void;
   readonly children: ReactNode;
 }) {
-  const surface = useRef<HTMLDivElement>(null);
+  const [surface, attachSurface] = useSurface();
   const [box, setBox] = useState<CSSProperties | undefined>(undefined);
   // The panel is drawn on the body, outside the table's own tip listener, so it carries its own.
   const tips = useTableTips();
@@ -53,10 +53,10 @@ export function AnchoredPanel(props: {
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(place) : undefined;
     observer?.observe(element);
     return () => observer?.disconnect();
-  }, [anchor, placement, widthPxMin]);
+  }, [anchor, placement, surface, widthPxMin]);
   return (
     <Popup
-      ref={surface}
+      ref={attachSurface}
       mode="popover"
       anchor={anchor}
       within={placement === 'below' ? anchor : undefined}

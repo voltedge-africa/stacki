@@ -1,3 +1,5 @@
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import InfoHint from '../../ui/InfoHint';
 import { useTranslate } from '../../lib/i18n/useTranslate';
@@ -83,14 +85,14 @@ function ReferenceList({ field, value, context, onChange }: FieldProps) {
         return (
           <div key={`${id}-${index}`} className="content-chip">
             <span className={target ? '' : 'missing'}>{target ? target.title : translate('contentUi.field.missing', { id })}</span>
-            <button
-              className="ghost"
+            <Button
+              variant="ghost"
               data-tooltip={translate('ui.remove')}
               aria-label={translate('ui.remove')}
               onClick={() => onChange(values.filter((_, itemIndex) => itemIndex !== index))}
             >
               <CloseIcon size={9} />
-            </button>
+            </Button>
           </div>
         );
       })}
@@ -124,17 +126,17 @@ function TagsField({ value, onChange }: Pick<FieldProps, 'value' | 'onChange'>) 
       {values.map((tag, index) => (
         <span key={`${tag}-${index}`} className="content-chip">
           {tag}
-          <button
-            className="ghost"
+          <Button
+            variant="ghost"
             data-tooltip={translate('ui.remove')}
             aria-label={translate('ui.remove')}
             onClick={() => onChange(values.filter((_, itemIndex) => itemIndex !== index))}
           >
             <CloseIcon size={9} />
-          </button>
+          </Button>
         </span>
       ))}
-      <input
+      <Input
         value={draft}
         placeholder={translate('contentUi.field.addPlaceholder')}
         onChange={(event) => setDraft(event.target.value)}
@@ -170,15 +172,16 @@ function RecordField(props: FieldProps) {
       {Object.entries(values).map(([key, value]) => (
         <div key={key} className="content-record-row">
           <div className="content-record-head">
-            <input className="content-key" value={key} onChange={(event) => props.onChange(renameRecordKey(values, key, event.target.value))} />
-            <button
-              className="ghost danger"
+            <Input className="content-key" value={key} onChange={(event) => props.onChange(renameRecordKey(values, key, event.target.value))} />
+            <Button
+              variant="ghost"
+              className="danger"
               data-tooltip={translate('ui.remove')}
               aria-label={translate('ui.remove')}
               onClick={() => props.onChange(omitField(values, key))}
             >
               <TrashIcon size={11} />
-            </button>
+            </Button>
           </div>
           {item && (
             <ItemValue
@@ -192,7 +195,7 @@ function RecordField(props: FieldProps) {
         </div>
       ))}
       <div className="content-record-add">
-        <input
+        <Input
           value={adding}
           placeholder={translate('contentUi.field.newKey')}
           onChange={(event) => setAdding(event.target.value)}
@@ -351,15 +354,16 @@ function SimpleList(props: ListProps) {
               onChange={(next) => props.onChange(props.values.map((old, itemIndex) => (itemIndex === index ? next : old)))}
             />
           )}
-          <button
-            className="ghost danger"
+          <Button
+            variant="ghost"
+            className="danger"
             data-tooltip={translate('ui.remove')}
             aria-label={translate('ui.remove')}
             disabled={props.values.length <= props.minimum}
             onClick={() => props.onChange(props.values.filter((_, itemIndex) => itemIndex !== index))}
           >
             <TrashIcon size={11} />
-          </button>
+          </Button>
         </div>
       ))}
       <AddListButton {...props} />
@@ -389,8 +393,8 @@ function ComplexList(props: ComplexListProps) {
             <DragIcon size={11} />
           </span>
           <span className="cms-repeat-title">{listTitle(props.item, value, index, translate)}</span>
-          <button
-            className="ghost"
+          <Button
+            variant="ghost"
             data-tooltip={translate('ui.remove')}
             aria-label={translate('ui.remove')}
             disabled={props.values.length <= props.minimum}
@@ -401,7 +405,7 @@ function ComplexList(props: ComplexListProps) {
             }}
           >
             <CloseIcon size={10} />
-          </button>
+          </Button>
           <ChevronRightIcon size={10} />
         </div>
       ))}
@@ -476,7 +480,7 @@ function ScalarControl(props: FieldProps) {
     case 'date':
       return <DateField label={field.label} value={typeof value === 'string' ? value : ''} onChange={(next) => onChange(next || undefined)} />;
     case 'const':
-      return <input value={String(field.const)} readOnly />;
+      return <Input value={String(field.const)} readOnly />;
     case 'unknown':
     case 'image':
     case 'reference':
@@ -498,7 +502,7 @@ function ScalarControl(props: FieldProps) {
 
 function NumberField({ field, value, onChange }: FieldProps) {
   return (
-    <input
+    <Input
       type="number"
       step={field.constraints.integer ? 1 : 'any'}
       min={field.constraints.min}
@@ -528,7 +532,7 @@ function EnumField({ field, value, onChange }: FieldProps) {
 
 function TextField({ field, value, onChange }: FieldProps) {
   return (
-    <input
+    <Input
       value={value === null || value === undefined ? '' : String(value)}
       placeholder={'default' in field ? String(field.default) : ''}
       spellCheck={field.control !== 'text'}
@@ -657,9 +661,9 @@ function AddOptionalField(props: FieldProps & { readonly pathKey: string }) {
   const translate = useTranslate();
   return (
     <div className="content-add-field">
-      <button className="ghost" onClick={() => props.context.expand(props.pathKey)}>
+      <Button variant="ghost" onClick={() => props.context.expand(props.pathKey)}>
         <PlusIcon size={10} /> {props.field.label}
-      </button>
+      </Button>
       {'default' in props.field && (
         <span className="content-default">{translate('contentUi.field.defaultsTo', { value: JSON.stringify(props.field.default) })}</span>
       )}

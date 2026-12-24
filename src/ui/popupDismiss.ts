@@ -18,6 +18,10 @@ export const DISMISSED_BY_ATTRIBUTE = 'data-popup-dismissed';
 // lock, usePopupOpen.ts) skips it: a panel that stopped scrolling for as long as a canvas was open could not be used.
 export const POPUP_STANDING_ATTRIBUTE = 'data-popup-standing';
 
+// Marks the boxes Base UI draws around a popover (Popup.tsx). They lay nothing out and have no place on screen, so what asks
+// where a popover sits looks past them.
+export const POPUP_BOX_ATTRIBUTE = 'data-popup-box';
+
 // When an outside press or the page moving last closed a popup, in the canvas's clock (epochNowMs).
 let outsideDismissedAtMs: number | undefined;
 // The window loses focus on the press down, which can read a moment before the frame stamps that press.
@@ -187,7 +191,8 @@ function scrollReference(surface: HTMLElement | undefined, anchor: HTMLElement |
   if (anchor !== undefined) {
     return anchor;
   }
-  const parent = surface?.parentElement ?? undefined;
+  // The nearest ancestor that is not one of those boxes.
+  const parent = surface?.parentElement?.closest<HTMLElement>(`:not([${POPUP_BOX_ATTRIBUTE}])`) ?? undefined;
   if (parent === undefined || parent === popupLayer() || parent instanceof window.HTMLDialogElement) {
     return undefined;
   }

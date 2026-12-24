@@ -1,3 +1,5 @@
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import Popup from '../../ui/Popup';
 import React, { useRef, useState } from 'react';
 import type { Result } from '../../../shared/core/result';
@@ -194,7 +196,7 @@ function FieldControl(props: ControlProps) {
       return <AddressField {...props} type={type} />;
     case 'empty':
     case 'text':
-      return <input value={fieldText(value)} maxLength={BOUNDARY_LIMITS.textLengthMax} onChange={(event) => onChange(event.target.value)} />;
+      return <Input value={fieldText(value)} maxLength={BOUNDARY_LIMITS.textLengthMax} onChange={(event) => onChange(event.target.value)} />;
     default: {
       const exhaustive: never = type;
       return exhaustive;
@@ -234,7 +236,7 @@ function ToggleField({ value, onChange }: ScalarProps) {
 }
 function NumberField({ value, onChange }: ScalarProps) {
   return (
-    <input
+    <Input
       type="number"
       value={fieldText(value)}
       onChange={(event) => {
@@ -283,7 +285,7 @@ function AddressField({
   readonly type: 'link' | 'email' | 'phone';
 }) {
   return (
-    <input
+    <Input
       type={type === 'link' ? 'url' : type === 'email' ? 'email' : 'tel'}
       value={fieldText(value)}
       maxLength={BOUNDARY_LIMITS.textLengthMax}
@@ -329,14 +331,14 @@ function ListEditor({ value, onChange, label }: ListProps & { readonly label: st
               onChange(value.map((item, position) => (position === index ? next : item)));
             }}
           />
-          <button
-            className="ghost"
+          <Button
+            variant="ghost"
             data-tooltip={translate('ui.remove')}
             aria-label={translate('ui.remove')}
             onClick={() => onChange(value.filter((_, position) => position !== index))}
           >
             <CloseIcon size={10} />
-          </button>
+          </Button>
         </div>
       ))}
       <button
@@ -372,7 +374,7 @@ function ListValue({ label, value, onChange }: { readonly label: string; readonl
   if (calendarValue(value)) {
     return <CalendarField value={value} onChange={onChange} />;
   }
-  return <input value={value} maxLength={BOUNDARY_LIMITS.textLengthMax} onChange={(event) => onChange(event.target.value)} />;
+  return <Input value={value} maxLength={BOUNDARY_LIMITS.textLengthMax} onChange={(event) => onChange(event.target.value)} />;
 }
 function GroupEditor({ value, onChange, ...context }: GroupProps) {
   const translate = useTranslate();
@@ -452,8 +454,8 @@ function RepeaterEditor(props: RepeaterProps) {
             <DragIcon size={11} />
           </span>
           <span className="cms-repeat-title">{titleOf(entry, index, translate)}</span>
-          <button
-            className="ghost"
+          <Button
+            variant="ghost"
             data-tooltip={translate('ui.remove')}
             aria-label={translate('ui.remove')}
             onClick={(event) => {
@@ -462,7 +464,7 @@ function RepeaterEditor(props: RepeaterProps) {
             }}
           >
             <CloseIcon size={10} />
-          </button>
+          </Button>
           <ChevronRightIcon size={10} />
         </div>
       ))}
@@ -492,9 +494,9 @@ function NestedItemDialog({ entry, title, onChange, onDelete, onClose, ...contex
         <>
           <div className="modal-header cms-modal-header">
             <span>{title}</span>
-            <button className="ghost" data-tooltip={translate('ui.close')} aria-label={translate('ui.close')} onClick={close}>
+            <Button variant="ghost" data-tooltip={translate('ui.close')} aria-label={translate('ui.close')} onClick={close}>
               <CloseIcon size={12} />
-            </button>
+            </Button>
           </div>
           <div className="modal-body cms-modal-body">
             {fields.map((field) => (
@@ -510,12 +512,12 @@ function NestedItemDialog({ entry, title, onChange, onDelete, onClose, ...contex
             {fields.length === 0 && <div className="cms-empty-inline">{translate('cms.field.noFields')}</div>}
           </div>
           <div className="modal-footer cms-modal-footer">
-            <button className="ghost danger cms-delete-action" onClick={onDelete}>
+            <Button variant="ghost" className="danger cms-delete-action" onClick={onDelete}>
               <TrashIcon size={12} /> {translate('cms.delete')}
-            </button>
-            <button className="primary" onClick={close}>
+            </Button>
+            <Button variant="primary" onClick={close}>
               {translate('cms.settings.done')}
-            </button>
+            </Button>
           </div>
         </>
       )}

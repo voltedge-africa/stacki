@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { searchCatalog, type CatalogFamily } from '../../../../shared/properties/fonts/fontCatalog';
 import { useFormat, useTranslate } from '../../../lib/i18n/useTranslate';
+import { Input } from '../../../ui/Input';
 import InfoHint from '../../../ui/InfoHint';
 import { SearchField } from '../../../ui/SearchField';
 import { Skeleton, SkeletonRows } from '../../../ui/Skeleton';
@@ -145,7 +146,7 @@ export function CatalogPicker({
             {translate('fonts.online.family')}
             <InfoHint text={translate('fonts.online.familyHelp')} />
           </span>
-          <input
+          <Input
             type="text"
             value={family}
             maxLength={100}

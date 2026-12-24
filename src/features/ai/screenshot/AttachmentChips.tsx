@@ -2,6 +2,7 @@
 // image viewer when clicked; every chip has a remove button. The thumbnail and the viewer read the
 // draft's in-memory data URL, so showing an image larger writes nothing anywhere.
 import { useState } from 'react';
+import { Button } from '../../../ui/Button';
 import { CloseIcon } from '../../../ui/Icons';
 import { ImageViewer } from '../../../ui/ImageViewer';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
@@ -26,19 +27,20 @@ export function AttachmentChips({ attachments, onRemove }: { readonly attachment
                 <span>{name}</span>
               </>
             ) : (
-              <button
+              <Button
                 type="button"
-                className="ghost ai-attachment-open"
+                variant="ghost"
+                className="ai-attachment-open"
                 aria-label={translate('ai.screenshot.enlarge', { name })}
                 onClick={() => setEnlarged(entry)}
               >
                 <img src={entry.preview} alt="" />
                 <span>{name}</span>
-              </button>
+              </Button>
             )}
-            <button type="button" className="ghost" aria-label={translate('ai.composer.attach.remove')} onClick={() => onRemove(entry.id)}>
+            <Button type="button" variant="ghost" aria-label={translate('ai.composer.attach.remove')} onClick={() => onRemove(entry.id)}>
               <CloseIcon size={10} />
-            </button>
+            </Button>
           </span>
         );
       })}

@@ -9,6 +9,7 @@ import { MapEditor } from './propNodeEditors';
 import { assetImportOf } from './PropField';
 import { AttributesSection } from './propAttributes';
 import { ConditionExpressionField } from './ConditionExpressionEditor';
+import { Button } from '../../ui/Button';
 import SegmentedControl from '../../ui/SegmentedControl';
 import React, { useEffect, useRef, useState } from 'react';
 import AutoTextarea from '../../ui/AutoTextarea';
@@ -322,9 +323,9 @@ export function RawPanel(props: NodePanelProps<'raw'>) {
         />
       </div>
       <div className="props-field" style={{ marginTop: 4 }}>
-        <button className="primary" style={{ width: '100%' }} onClick={onOpenCode}>
+        <Button variant="primary" style={{ width: '100%' }} onClick={onOpenCode}>
           <CodeIcon size={13} /> {translate('props.sources.editCode')}
-        </button>
+        </Button>
         <div style={{ fontSize: 11, color: 'var(--text-faint)', marginTop: 8, lineHeight: 1.5 }}>{translate('props.sources.rawNote', { language })}</div>
       </div>
     </div>

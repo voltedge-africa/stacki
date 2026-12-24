@@ -4,6 +4,8 @@
 import { useState } from 'react';
 import type { CsvFieldType } from '../../../../../shared/properties/cmsSources/csvFields';
 import { useTranslate } from '../../../../lib/i18n/useTranslate';
+import { Input } from '../../../../ui/Input';
+import { Button } from '../../../../ui/Button';
 import Dropdown from '../../../../ui/Dropdown';
 import Popup from '../../../../ui/Popup';
 import { fieldTypeOptions } from './csvLabels';
@@ -45,7 +47,7 @@ export function ColumnNameDialog(props: {
           <div className="modal-body">
             <label>
               {translate('cmsSources.column.name')}
-              <input autoFocus value={name} onChange={(event) => setName(event.target.value)} />
+              <Input autoFocus value={name} onChange={(event) => setName(event.target.value)} />
             </label>
             {props.naming.kind === 'new' && (
               <div className="csv-field">
@@ -58,9 +60,9 @@ export function ColumnNameDialog(props: {
             <button type="button" onClick={close}>
               {translate('cmsSources.column.cancel')}
             </button>
-            <button type="submit" className="primary" disabled={!ready}>
+            <Button type="submit" variant="primary" disabled={!ready}>
               {translate('cmsSources.column.save')}
-            </button>
+            </Button>
           </div>
         </form>
       )}

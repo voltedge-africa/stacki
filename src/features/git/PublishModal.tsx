@@ -1,5 +1,7 @@
 import { useTranslate, useTranslateRich } from '../../lib/i18n/useTranslate';
 import type { MessageKey, Translator } from '../../lib/i18n/localeContext';
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import Popup from '../../ui/Popup';
 import Dropdown, { type DropdownOption } from '../../ui/Dropdown';
@@ -144,9 +146,9 @@ function PublishDone({
         )}
       </div>
       <div className="modal-footer">
-        <button className="primary" onClick={onClose}>
+        <Button variant="primary" onClick={onClose}>
           {translate('git.done')}
-        </button>
+        </Button>
       </div>
     </>
   );
@@ -180,7 +182,7 @@ function PublishFields({ form }: { readonly form: Form }) {
         <>
           <div>
             <label>{translate('git.publish.repositoryName')}</label>
-            <input
+            <Input
               autoFocus
               maxLength={BOUNDARY_LIMITS.textLengthMax}
               value={form.name}
@@ -266,9 +268,9 @@ function PublishFooter({ form, onClose }: { readonly form: Form; readonly onClos
       <button onClick={onClose} disabled={publishing}>
         {translate('ui.cancel')}
       </button>
-      <button className="primary" disabled={!form.name.trim() || !form.ready || publishing} onClick={() => void form.go()}>
+      <Button variant="primary" disabled={!form.name.trim() || !form.ready || publishing} onClick={() => void form.go()}>
         {publishing ? translate('git.publish.submitting') : error ? translate('git.publish.tryAgain') : translate('git.publish.submit')}
-      </button>
+      </Button>
     </div>
   );
 }

@@ -18,6 +18,7 @@ import { type RemoteDocument, type RemoteDocumentField, type RemoteDocumentSumma
 import type { RemoteValue } from '../../../shared/properties/cmsRemoteSchema';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
 import type { DescribedTranslator, Translator } from '../../lib/i18n/localeContext';
+import { Button } from '../../ui/Button';
 import { ChevronLeftIcon } from '../../ui/Icons';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { reportErrorToast } from '../../ui/errorNotices';
@@ -97,29 +98,30 @@ export function RemotePendingItem(props: {
     <div className="cms-detail remote-cms-item is-pending">
       <div className="cms-detail-head remote-cms-item-head">
         {props.onBack && (
-          <button
-            className="ghost cms-back"
+          <Button
+            variant="ghost"
+            className="cms-back"
             data-tooltip={translate('cmsRemote.item.backToList')}
             aria-label={translate('cmsRemote.item.backToList')}
             onClick={props.onBack}
           >
             <ChevronLeftIcon size={13} />
-          </button>
+          </Button>
         )}
         <span className="cms-detail-title">{pending.title}</span>
         <div className="remote-cms-item-meta">
           <button type="button" disabled={busy} onClick={props.onCancel}>
             {translate('ui.cancel')}
           </button>
-          <button
+          <Button
             type="button"
-            className="primary"
+            variant="primary"
             disabled={busy}
             data-tooltip={blocked ? translate('cmsRemote.pending.blocked') : undefined}
             onClick={() => void create()}
           >
             {busy ? translate('cmsRemote.pending.creating') : translate('cmsRemote.pending.create')}
-          </button>
+          </Button>
         </div>
       </div>
       <div className="cms-detail-body">

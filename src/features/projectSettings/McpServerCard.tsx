@@ -4,6 +4,8 @@
 // the card holds the form: a connection kind, an address or command, and the variables or headers the server
 // is started with. A value is masked until its eye is pressed, as in the Secrets tab; a `${NAME}` reference is
 // not a secret and is always shown.
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import InfoHint from '../../ui/InfoHint';
 import { useState, type ReactNode } from 'react';
@@ -204,7 +206,7 @@ function ServerForm({
         <>
           <label className="mcp-field">
             <span>{translate('settings.mcp.edit.command')}</span>
-            <input
+            <Input
               className={`secrets-input${invalid('command')}`}
               value={draft.command}
               spellCheck={false}
@@ -226,7 +228,7 @@ function ServerForm({
       ) : (
         <label className="mcp-field">
           <span>{translate('settings.mcp.edit.url')}</span>
-          <input
+          <Input
             className={`secrets-input${invalid('url')}`}
             value={draft.url}
             spellCheck={false}
@@ -241,7 +243,7 @@ function ServerForm({
           const visible = shown.has(at) || isShownAlways(pair);
           return (
             <div className="mcp-pair" key={at}>
-              <input
+              <Input
                 className={`secrets-input${invalid('pairs')}`}
                 aria-label={translate('settings.mcp.edit.pairName')}
                 placeholder={translate('settings.mcp.edit.pairName')}
@@ -250,7 +252,7 @@ function ServerForm({
                 autoComplete="off"
                 onChange={(event) => setPair(at, { name: event.target.value })}
               />
-              <input
+              <Input
                 className="secrets-input"
                 type={visible ? 'text' : 'password'}
                 aria-label={translate('settings.mcp.edit.pairValue')}
@@ -260,9 +262,9 @@ function ServerForm({
                 autoComplete="off"
                 onChange={(event) => setPair(at, { value: event.target.value })}
               />
-              <button
+              <Button
                 type="button"
-                className="ghost"
+                variant="ghost"
                 aria-pressed={visible}
                 aria-label={translate(visible ? 'settings.mcp.value.hide' : 'settings.mcp.value.show', { name: pair.name })}
                 data-tooltip={translate(visible ? 'settings.mcp.value.hide' : 'settings.mcp.value.show', { name: pair.name })}
@@ -270,37 +272,39 @@ function ServerForm({
                 onClick={() => toggle(at)}
               >
                 {visible ? <HideIcon size={14} /> : <PreviewIcon size={14} />}
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
-                className="ghost danger"
+                variant="ghost"
+                className="danger"
                 aria-label={translate('settings.mcp.edit.removePair', { name: pair.name })}
                 data-tooltip={translate('settings.mcp.edit.removePair', { name: pair.name })}
                 onClick={() => onChange({ ...draft, pairs: draft.pairs.filter((_, index) => index !== at) })}
               >
                 <TrashIcon size={14} />
-              </button>
+              </Button>
             </div>
           );
         })}
-        <button
+        <Button
           type="button"
-          className="ghost mcp-add-pair"
+          variant="ghost"
+          className="mcp-add-pair"
           disabled={draft.pairs.length >= DRAFT_PAIRS_MAX}
           onClick={() => onChange({ ...draft, pairs: [...draft.pairs, { name: '', value: '' }] })}
         >
           <PlusIcon size={12} />
           {translate('settings.mcp.edit.addPair')}
-        </button>
+        </Button>
       </div>
       <ErrorToast message={problem === undefined ? undefined : translate(PROBLEM_KEYS[problem.code])} />
       <div className="mcp-form-actions">
-        <button type="button" className="ghost" onClick={onCancel}>
+        <Button type="button" variant="ghost" onClick={onCancel}>
           {translate('settings.mcp.cancel')}
-        </button>
-        <button type="button" className="primary" disabled={busy} onClick={onSave}>
+        </Button>
+        <Button type="button" variant="primary" disabled={busy} onClick={onSave}>
           {translate('settings.mcp.edit.save')}
-        </button>
+        </Button>
       </div>
     </div>
   );

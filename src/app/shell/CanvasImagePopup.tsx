@@ -9,6 +9,7 @@ import type { PointerEvent as ReactPointerEvent } from 'react';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { assert } from '../../../shared/core/assert';
+import { Button } from '../../ui/Button';
 import InfoHint from '../../ui/InfoHint';
 import Popup from '../../ui/Popup';
 import { placeMenu } from '../../ui/menuModel';
@@ -176,9 +177,9 @@ export function CanvasImagePopup(props: { readonly shown: CanvasImageShown; read
         <strong>{title}</strong>
         {/* Why the alt text has no field of its own is a tip beside the title, not a paragraph under the fields. */}
         {altTip !== undefined && <InfoHint text={altTip} />}
-        <button type="button" className="ghost" aria-label={translate('preview.image.close')} onClick={props.onClose}>
+        <Button type="button" variant="ghost" aria-label={translate('preview.image.close')} onClick={props.onClose}>
           <CloseIcon size={14} />
-        </button>
+        </Button>
       </header>
       {drag.dragging && createPortal(<div className="canvas-image-shield" />, document.body)}
       <div className="canvas-image-body">

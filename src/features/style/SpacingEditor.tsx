@@ -1,6 +1,7 @@
+import { Input } from '../../ui/Input';
 import { centralIcon } from '../../ui/central/CentralIcon';
 import { more as centralMore } from '../../ui/central/centralGeometry';
-import Popup from '../../ui/Popup';
+import Popup, { useSurface } from '../../ui/Popup';
 // The popover that edits one side of the spacing box: its draft, its live and
 // committed writes, the reset button, focus on open, arrow-key steps, and
 // closing on a press outside unless it lands in a popup of its own
@@ -41,7 +42,7 @@ export function SpacingEditor(props: SpacingEditorProps) {
       onClose={editor.close}
       onEscape={editor.abandon}
       className="embed-editor_spacing-popover"
-      ref={editor.rootRef}
+      ref={editor.attachRoot}
       // Keep the input focused when pressing anywhere in the popover other than the
       // field itself, so an inside click never blurs → commits → closes. The field is
       // not always the <input>: a value with a variable in it draws the rich token
@@ -76,7 +77,7 @@ export function SpacingEditor(props: SpacingEditorProps) {
           canvasProperty={prop}
           onPick={editor.pick}
         >
-          <input
+          <Input
             {...editor.scrub.input}
             ref={editor.inputRef}
             className={`u-input embed-editor_spacing-editor`}
@@ -150,7 +151,7 @@ export function useSpacingEditor({ prop, side, read, setProp, clearProp, liveSet
   const external = spacingExternal(read(prop));
   const { draft, draftRef, setDraftValue } = useEditorDraft(external);
   const inputRef = useRef<HTMLInputElement>(null);
-  const rootRef = useRef<HTMLDivElement>(null);
+  const [rootRef, attachRoot] = useSurface();
   useEditorFocus(rootRef, inputRef);
   const { cancelLive, liveNow, scheduleLive } = useDebouncedLive((value, important) => liveSetProp(prop, value, important));
   const commit = useSpacingCommit({ prop, side, external, draftRef, setProp, clearProp });
@@ -189,7 +190,7 @@ export function useSpacingEditor({ prop, side, read, setProp, clearProp, liveSet
     clearProp,
     onClose,
   });
-  return { draft, rootRef, inputRef, scrub, close, abandon, ...handlers };
+  return { draft, attachRoot, inputRef, scrub, close, abandon, ...handlers };
 }
 
 // Hands the parent a commit that writes the draft without closing anything: the popover it

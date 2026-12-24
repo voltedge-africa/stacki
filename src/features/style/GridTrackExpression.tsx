@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { commitInPlace } from './model/commitStyleInPlace';
 import { checkTrackExpression, type TrackExpressionProblem } from './model/gridTemplate';
+import { Input } from '../../ui/Input';
 import VariableConnect from './VariableConnect';
 
 // The Columns / Rows control for a track list that is not "N equal tracks"
@@ -84,7 +85,7 @@ export default function GridTrackExpression(props: GridTrackExpressionProps) {
           commit(binding);
         }}
       >
-        <input
+        <Input
           className="u-input embed-editor_size-input"
           value={draft}
           spellCheck={false}

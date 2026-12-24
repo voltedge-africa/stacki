@@ -9,6 +9,7 @@
 // draws them and says which was chosen.
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { assert } from '../../../../shared/core/assert';
+import { Button } from '../../../ui/Button';
 import { popupBox } from '../../../ui/Dropdown';
 import { CheckIcon, MoreIcon } from '../../../ui/Icons';
 import Popup from '../../../ui/Popup';
@@ -78,10 +79,11 @@ export function KitMenu(props: {
   };
   return (
     <>
-      <button
+      <Button
         ref={buttonRef}
         type="button"
-        className="ghost stacki-kit-menu-button"
+        variant="ghost"
+        className="stacki-kit-menu-button"
         data-tooltip={props.label}
         aria-label={props.label}
         aria-haspopup="menu"
@@ -90,7 +92,7 @@ export function KitMenu(props: {
         onClick={() => (box === undefined ? show() : close())}
       >
         {props.icon ?? <MoreIcon size={13} />}
-      </button>
+      </Button>
       {box !== undefined && (
         <Popup
           mode="popover"

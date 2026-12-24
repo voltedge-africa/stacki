@@ -2,6 +2,7 @@ import type { PublishConfig } from '../../../shared/properties/publishConfig';
 import { savedPublishedSite } from '../../../shared/properties/publishSite';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { withDetail } from './customHosting';
+import { Input } from '../../ui/Input';
 import { hostingKey } from './PublishHosting';
 
 export function PublishedSiteField({ config, change }: { readonly config: PublishConfig; readonly change: (config: PublishConfig) => void }) {
@@ -13,7 +14,7 @@ export function PublishedSiteField({ config, change }: { readonly config: Publis
     return (
       <label className="publish-field">
         <span className="publish-label">{translate('publish.site.label')}</span>
-        <input
+        <Input
           type="url"
           value={custom.siteUrl ?? ''}
           placeholder="https://example.com"
@@ -30,7 +31,7 @@ export function PublishedSiteField({ config, change }: { readonly config: Publis
   return (
     <label className="publish-field">
       <span className="publish-label">{translate('publish.site.label')}</span>
-      <input
+      <Input
         type="url"
         value={savedPublishedSite(config)?.url ?? ''}
         placeholder="https://example.com"

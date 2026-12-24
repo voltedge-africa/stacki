@@ -3,6 +3,7 @@
 // cell keeps what it held, so a typo never reaches the file. Escape puts the
 // value back without saving.
 import { useEffect, useRef, useState } from 'react';
+import { Input } from '../../../ui/Input';
 import type { CellFinish } from './useTableGrid';
 
 export function InlineEditor(props: {
@@ -31,7 +32,7 @@ export function InlineEditor(props: {
     }
   }, []);
   return (
-    <input
+    <Input
       ref={input}
       className="cms-table-input"
       value={text}

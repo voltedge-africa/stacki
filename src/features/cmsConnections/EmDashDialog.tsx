@@ -5,6 +5,7 @@
 //
 // What it shows: the project as detected (not set up, or the content types, missing pieces and the preview guide), and for a
 // project without EmDash the section that adds it to this project (EmDashInstall) beside the starter command for a new site.
+import { Button } from '../../ui/Button';
 import { NoticeToast } from '../../ui/NoticeToast';
 import { useState } from 'react';
 import { CloseIcon, EmDashIcon } from '../../ui/Icons';
@@ -36,16 +37,17 @@ export function EmDashDialog({ projectPath, project, onProject, onClose }: EmDas
             <EmDashIcon size={16} />
             {/* i18n-ignore: EmDash is a product name. */}
             <h4>EmDash</h4>
-            <button
+            <Button
               type="button"
-              className="ghost emdash-dialog-close"
+              variant="ghost"
+              className="emdash-dialog-close"
               disabled={running}
               aria-label={translate('ui.close')}
               data-tooltip={translate('ui.close')}
               onClick={close}
             >
               <CloseIcon size={13} />
-            </button>
+            </Button>
           </div>
           <div className="modal-body emdash-dialog-body">
             {installed !== undefined && <Outcome installed={installed} projectPath={projectPath} />}

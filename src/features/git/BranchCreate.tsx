@@ -1,5 +1,7 @@
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { useId, useState } from 'react';
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import { CloseIcon, PlusIcon } from '../../ui/Icons';
 import { reportErrorToast } from '../../ui/errorNotices';
 import Popup from '../../ui/Popup';
@@ -91,15 +93,15 @@ function BranchCreateForm(props: BranchCreateProps & { readonly onClose: () => v
     >
       <div className="git-branch-editor-heading">
         <span>{translate('git.branch.new')}</span>
-        <button type="button" className="ghost" aria-label={translate('git.branch.closeNew')} onClick={props.onClose}>
+        <Button type="button" variant="ghost" aria-label={translate('git.branch.closeNew')} onClick={props.onClose}>
           <CloseIcon size={12} />
-        </button>
+        </Button>
       </div>
       <label className="git-create-branch-label" htmlFor={inputId}>
         {translate('git.branch.name')}
       </label>
       <div className="git-create-branch">
-        <input
+        <Input
           id={inputId}
           aria-label={translate('git.branch.newNameLabel')}
           autoFocus
@@ -111,9 +113,9 @@ function BranchCreateForm(props: BranchCreateProps & { readonly onClose: () => v
           aria-invalid={Boolean(error)}
           onChange={(event) => props.onName(sanitizeBranchName(event.target.value))}
         />
-        <button type="submit" className="primary" disabled={disabled}>
+        <Button type="submit" variant="primary" disabled={disabled}>
           {translate('git.branch.create')}
-        </button>
+        </Button>
       </div>
     </form>
   );

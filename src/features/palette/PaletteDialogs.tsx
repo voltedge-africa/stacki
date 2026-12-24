@@ -1,4 +1,6 @@
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import { CodeInline } from '../../ui/CodeBlock';
 import InfoHint from '../../ui/InfoHint';
 import { SegmentedTabs, type SegmentedTab } from '../../ui/SegmentedTabs';
@@ -6,7 +8,7 @@ import { assert } from '../../../shared/core/assert';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { reportActionToast, reportErrorToast } from '../../ui/errorNotices';
 import TipAnchor from '../../ui/TipAnchor';
-import Popup from '../../ui/Popup';
+import Popup, { useSurface } from '../../ui/Popup';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { TypedMessageRef } from '../../../shared/properties/i18n/messageRef';
 import type { ExtractionPlan, ExtractionValue } from '../../editor/extractFrontmatter';
@@ -86,10 +88,14 @@ export function CreateComponentModal(props: CreateComponentModalProps) {
   const plan = useMemo(() => planFor(asProp), [planFor, asProp]);
   const styles = useMoveStyleChoices(props.source.styles);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [surface, attachSurface] = useSurface();
   useEffect(() => {
+    if (surface.current === null) {
+      return; // Not drawn yet: this runs again when it is.
+    }
     inputRef.current?.focus();
     inputRef.current?.select();
-  }, []);
+  }, [surface]);
   const translate = useTranslate();
   const translateDescribed = useTranslateDescribed();
   const name = toComponentName(text);
@@ -122,7 +128,7 @@ export function CreateComponentModal(props: CreateComponentModalProps) {
     }
   };
   return (
-    <Popup className="modal create-component" onClose={props.onClose} dismissible={true}>
+    <Popup ref={attachSurface} className="modal create-component" onClose={props.onClose} dismissible={true}>
       {({ close }) => (
         <>
           <div className="modal-header">{translate('palette.create.title')}</div>
@@ -144,9 +150,9 @@ export function CreateComponentModal(props: CreateComponentModalProps) {
           </div>
           <div className="modal-footer">
             <button onClick={close}>{translate('ui.cancel')}</button>
-            <button className="primary" disabled={blocked} onClick={submit}>
+            <Button variant="primary" disabled={blocked} onClick={submit}>
               {translate('palette.create.submit')}
-            </button>
+            </Button>
           </div>
         </>
       )}
@@ -367,7 +373,7 @@ function ComponentNameField({
     <div>
       <label>{translate('palette.create.name')}</label>
       <TipAnchor text={tip}>
-        <input
+        <Input
           ref={inputRef}
           aria-invalid={error !== undefined || undefined}
           value={text}
@@ -414,7 +420,7 @@ function FolderField(props: {
       <label>{translate('palette.rename.folder')}</label>
       <Dropdown value={props.choice} ariaLabel={translate('palette.rename.folder')} options={options} onChange={props.setChoice} />
       {props.choice === NEW_FOLDER && (
-        <input
+        <Input
           className="create-folder-input"
           value={props.newFolder}
           spellCheck={false}
@@ -585,7 +591,6 @@ function valueNote(value: ExtractionValue): string | undefined {
 }
 
 interface InstancesPopupProps {
-  readonly popupRef: React.RefObject<HTMLDivElement>;
   readonly usage: UsagePopup;
   readonly here: readonly { readonly id: string }[];
   readonly onClose: () => void;
@@ -593,9 +598,10 @@ interface InstancesPopupProps {
   readonly onSelect: (id: string) => void;
 }
 
-export function InstancesPopup({ popupRef, usage, here, onClose, onOpen, onSelect }: InstancesPopupProps) {
+export function InstancesPopup({ usage, here, onClose, onOpen, onSelect }: InstancesPopupProps) {
   const translate = useTranslate();
-  const place = usePopupPlacement(usage, here.length, popupRef);
+  const [surface, attachSurface] = useSurface();
+  const place = usePopupPlacement(usage, here.length, surface);
   return (
     <Popup
       mode="popover"
@@ -605,13 +611,13 @@ export function InstancesPopup({ popupRef, usage, here, onClose, onOpen, onSelec
         left: place?.left ?? usage.anchor.left,
         top: place?.top ?? usage.anchor.bottom + 6,
       }}
-      ref={popupRef}
+      ref={attachSurface}
     >
       <div className="instances-head">
         <span>{translate('palette.instances.title', { name: prettyComponentName(usage.name) })}</span>
-        <button className="ghost" aria-label={translate('ui.close')} onClick={onClose}>
+        <Button variant="ghost" aria-label={translate('ui.close')} onClick={onClose}>
           <CloseIcon size={12} />
-        </button>
+        </Button>
       </div>
       <CurrentInstances name={usage.name} instances={here} onSelect={onSelect} />
       <UsageFiles usage={usage} hasCurrent={here.length > 0} onOpen={onOpen} />

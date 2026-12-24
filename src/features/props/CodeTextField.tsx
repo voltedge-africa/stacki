@@ -1,3 +1,4 @@
+import { Input } from '../../ui/Input';
 import { useCodeAccess } from '../../ui/CodeAccess';
 import ExprInput from '../../ui/ExprInput';
 import type { AttributeLanguage } from '../../ui/attributeLanguage';
@@ -26,7 +27,7 @@ export default function CodeTextField(props: CodeTextFieldProps) {
   const allowed = useCodeAccess();
   if (!allowed || readOnly === true) {
     return (
-      <input
+      <Input
         className={className}
         value={value}
         placeholder={placeholder}

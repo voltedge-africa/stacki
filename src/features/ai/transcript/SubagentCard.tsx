@@ -13,6 +13,7 @@
 // The strip above the transcript asks for a unit by call (`reveal`, a count that grows with each ask):
 // the unit opens and scrolls itself into view.
 import { memo, useEffect, useId, useRef } from 'react';
+import { Button } from '../../../ui/Button';
 import { reportErrorToast } from '../../../ui/errorNotices';
 import type { ChatOption } from '../../../../shared/properties/ai/chatModel';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
@@ -109,9 +110,9 @@ export const SubagentCard = memo(function SubagentCard({ unit, chatId, projectPa
           )}
           {agent.result !== undefined && report === undefined && <PayloadDetails text={agent.result} />}
           {onOpenTranscript !== undefined && (!followUp || children.length > 0) && (
-            <button className="ghost ai-subagent-open" onClick={() => onOpenTranscript(agent.call)}>
+            <Button variant="ghost" className="ai-subagent-open" onClick={() => onOpenTranscript(agent.call)}>
               {translate('ai.subagents.openTranscript')}
-            </button>
+            </Button>
           )}
         </div>
       )}

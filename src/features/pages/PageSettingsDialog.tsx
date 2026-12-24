@@ -7,6 +7,8 @@
 // never a card inside the dialog's card. The header holds Duplicate, Delete and Close. Every step that writes asks first,
 // inside the dialog, with what will happen (the plan main worked out without writing); nothing here is a native dialog.
 // Host-agnostic: Desktop and Studio pass what they can do, and say why in place of what they cannot.
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import { useGrowingSlice } from '../../ui/growingSlice';
 import { useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -237,15 +239,16 @@ function TipButton(props: {
   const tip = props.reason === undefined ? props.label : props.label + ' · ' + props.reason;
   return (
     <span ref={host} className="page-settings-tip" onMouseEnter={tooltip.show} onMouseLeave={tooltip.hide}>
-      <button
+      <Button
         type="button"
-        className="ghost page-settings-icon"
+        variant="ghost"
+        className="page-settings-icon"
         aria-label={tip}
         disabled={props.disabled || props.reason !== undefined}
         onClick={props.onClick}
       >
         {props.children}
-      </button>
+      </Button>
       {tooltip.value !== undefined &&
         createPortal(
           <div className="rail-tooltip below" role="tooltip" style={tooltip.value}>
@@ -345,7 +348,7 @@ function UrlNameField({ model, props }: { readonly model: Model; readonly props:
     }
   };
   const field = (
-    <input
+    <Input
       id={id}
       value={dynamic ? original : name}
       readOnly={dynamic}
@@ -496,9 +499,9 @@ function StepPopover(props: {
           <button type="button" disabled={props.step.kind === 'applying'} onClick={props.cancel}>
             {translate('ui.cancel')}
           </button>
-          <button type="button" className="primary" disabled={!ready} onClick={props.confirm}>
+          <Button type="button" variant="primary" disabled={!ready} onClick={props.confirm}>
             {props.confirmLabel}
-          </button>
+          </Button>
         </div>
       </div>
     </Popup>
@@ -586,14 +589,15 @@ function ConfirmStep({ model, props }: { readonly model: Model; readonly props: 
         <button type="button" disabled={step.kind === 'applying'} onClick={model.cancel}>
           {translate('ui.cancel')}
         </button>
-        <button
+        <Button
           type="button"
-          className={step.action.kind === 'remove' ? 'primary danger' : 'primary'}
+          variant="primary"
+          className={step.action.kind === 'remove' ? 'danger' : undefined}
           disabled={step.kind !== 'confirm'}
           onClick={() => void model.confirm()}
         >
           {step.action.kind === 'remove' ? translate('pages.settings.confirm.delete') : translate('pages.settings.confirm.confirm')}
-        </button>
+        </Button>
       </div>
     </div>
   );

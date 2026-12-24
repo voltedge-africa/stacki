@@ -6,6 +6,7 @@
 // paragraph. Names come from the platform (locales.ts).
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { useState } from 'react';
+import { Input } from '../../ui/Input';
 import Dropdown, { type DropdownOption } from '../../ui/Dropdown';
 import DropdownMulti from '../../ui/DropdownMulti';
 import { CloseIcon } from '../../ui/Icons';
@@ -94,7 +95,7 @@ export function LocaleListControl({ option, view, disabled, propose }: ControlPr
         />
       )}
       {custom !== undefined && (
-        <input
+        <Input
           type="text"
           className="settings-input config-locale-custom"
           aria-label={translate('config.locale.custom')}

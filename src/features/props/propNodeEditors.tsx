@@ -1,4 +1,5 @@
 import type { RefCallback } from 'react';
+import { Input } from '../../ui/Input';
 import { useGrowingSlice } from '../../ui/growingSlice';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { ErrorToast } from '../../ui/ErrorToast';
@@ -372,7 +373,7 @@ function TagFieldView({ state }: { readonly state: ReturnType<typeof useTagField
           {translate('props.map.tag')}
         </span>
       </label>
-      <input
+      <Input
         maxLength={LIMITS.tagNameCharsMax}
         ref={inputRef}
         value={draft}

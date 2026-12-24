@@ -10,6 +10,8 @@ import type { Described } from '../../../shared/properties/i18n/messageRef';
 import { readEmDashProject } from '../../ipc/emdashBridge';
 import { planPageTemplate } from '../../ipc/pageTemplateBridge';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import Dropdown from '../../ui/Dropdown';
 import { ErrorToast } from '../../ui/ErrorToast';
 import Popup from '../../ui/Popup';
@@ -136,7 +138,7 @@ export function EmDashTemplateDialog({ projectPath, layouts, onClose, onCreate }
                 </div>
                 <div>
                   <label>{translate('emdash.template.route')}</label>
-                  <input
+                  <Input
                     value={route}
                     spellCheck={false}
                     placeholder="/blog/[slug]"
@@ -167,9 +169,9 @@ export function EmDashTemplateDialog({ projectPath, layouts, onClose, onCreate }
           </div>
           <div className="modal-footer">
             <button onClick={close}>{translate('ui.cancel')}</button>
-            <button className="primary" disabled={planning.kind !== 'ready' || creating === 'busy'} onClick={() => void create()}>
+            <Button variant="primary" disabled={planning.kind !== 'ready' || creating === 'busy'} onClick={() => void create()}>
               {translate('emdash.template.create')}
-            </button>
+            </Button>
           </div>
         </>
       )}

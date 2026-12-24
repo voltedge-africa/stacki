@@ -2,6 +2,7 @@
 // button that tries again. While the supervisor restarts a server nothing covers the canvas: the page last drawn stays
 // on show and the new one swaps in once it has painted (PreviewFrame.tsx keeps the old document until then). Never a
 // placeholder shape, a spinner or a line of loading text over the frame (docs/ui-loading.md).
+import { Button } from '../../ui/Button';
 import { EmptyState } from '../../ui/EmptyState';
 import { reportErrorToast } from '../../ui/errorNotices';
 import { RefreshIcon } from '../../ui/Icons';
@@ -26,13 +27,13 @@ export function PreviewCover() {
             title={translate('preview.stopped.title')}
             action={
               <div className="preview-cover-actions">
-                <button type="button" className="primary" onClick={restartPreview}>
+                <Button type="button" variant="primary" onClick={restartPreview}>
                   {translate('preview.stopped.restart')}
-                </button>
+                </Button>
                 {failure !== undefined && (
-                  <button type="button" className="ghost" onClick={() => reportErrorToast(failure)}>
+                  <Button type="button" variant="ghost" onClick={() => reportErrorToast(failure)}>
                     {translate('preview.offline.diagnostics')}
-                  </button>
+                  </Button>
                 )}
               </div>
             }

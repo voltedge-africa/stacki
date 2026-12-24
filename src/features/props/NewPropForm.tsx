@@ -18,6 +18,8 @@
 // the instance's list field, `{}` toggle and all: code the list cannot show is
 // written as typed (PropDeclaration.defaultExpression).
 
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { useState } from 'react';
 import { useTranslate } from '../../lib/i18n/useTranslate';
@@ -84,7 +86,7 @@ export default function NewPropForm(props: NewPropFormProps) {
       </div>
       <label className="loop-bind-name">
         <span className="loop-settings-editor-label">{translate('props.newProp.form.name')}</span>
-        <input
+        <Input
           value={name}
           spellCheck={false}
           autoFocus={true}
@@ -140,9 +142,16 @@ export default function NewPropForm(props: NewPropFormProps) {
         <button type="button" className="loop-bind-button" onClick={props.onCancel}>
           {translate('ui.cancel')}
         </button>
-        <button type="button" className="loop-bind-button primary" disabled={problem !== undefined || created} data-tooltip={problem} onClick={form.create}>
+        <Button
+          type="button"
+          variant="primary"
+          className="loop-bind-button"
+          disabled={problem !== undefined || created}
+          data-tooltip={problem}
+          onClick={form.create}
+        >
           {translate('props.newProp.form.create')}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -383,7 +392,7 @@ function DefaultEditor({ form, host }: { readonly form: FormState; readonly host
       );
     case 'number':
       return (
-        <input
+        <Input
           className="new-prop-input"
           inputMode="decimal"
           aria-label={translate('props.newProp.form.default')}
@@ -421,7 +430,7 @@ function DefaultEditor({ form, host }: { readonly form: FormState; readonly host
     case 'image':
       // The path is written relative to the component, as its import reads it.
       return host.projectPath === undefined ? (
-        <input
+        <Input
           className="new-prop-input"
           aria-label={translate('props.newProp.form.default')}
           placeholder={translate('props.newProp.form.imagePlaceholder')}
@@ -451,7 +460,7 @@ export function NumberSettingsEditor(props: { readonly settings: NumberSettings;
   const field = (label: string, key: keyof NumberSettings, placeholder: string) => (
     <label className="loop-bind-name">
       <span className="loop-settings-editor-label">{label}</span>
-      <input
+      <Input
         className="new-prop-input"
         inputMode="decimal"
         aria-label={label}
@@ -487,7 +496,7 @@ function AttributeDefaultValue(props: {
     return <CodeTextField value={props.value} language={language} ariaLabel={props.ariaLabel} placeholder={props.placeholder} onChange={props.onChange} />;
   }
   return (
-    <input
+    <Input
       className="new-prop-input"
       aria-label={props.ariaLabel}
       placeholder={props.placeholder}
@@ -510,7 +519,7 @@ export function AttributeDefaultsEditor(props: {
     <div className="new-prop-attributes">
       {defaults.map((entry, index) => (
         <div className="new-prop-attribute" key={index}>
-          <input
+          <Input
             className="new-prop-input"
             aria-label={translate('props.newProp.form.attributeName')}
             placeholder={translate('props.newProp.form.attributeNameHint')}

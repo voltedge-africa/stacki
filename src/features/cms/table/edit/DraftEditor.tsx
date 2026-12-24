@@ -9,6 +9,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { useTranslate } from '../../../../lib/i18n/useTranslate';
 import { AnchoredPanel } from '../AnchoredPanel';
 import { FieldSheet } from '../FieldSheet';
+import { Button } from '../../../../ui/Button';
 import type { DraftFinish } from '../useTableGrid';
 
 /** Wide enough for a picture picker or a rich text toolbar on one line. */
@@ -48,16 +49,16 @@ export function DraftEditor(props: {
         subtitle={props.subtitle}
         onClose={() => finish({ kind: 'cancel' })}
         footer={(close) => (
-          <button
+          <Button
             type="button"
-            className="primary"
+            variant="primary"
             onClick={() => {
               save();
               close();
             }}
           >
             {translate('cms.settings.done')}
-          </button>
+          </Button>
         )}
       >
         {body}
@@ -90,9 +91,9 @@ export function DraftEditor(props: {
         {body}
       </div>
       <div className="cms-grid-draft-foot">
-        <button type="button" className="primary" onClick={save} data-tip={translate('cmsGrid.edit.doneHint')}>
+        <Button type="button" variant="primary" onClick={save} data-tip={translate('cmsGrid.edit.doneHint')}>
           {translate('cms.settings.done')}
-        </button>
+        </Button>
       </div>
     </AnchoredPanel>
   );

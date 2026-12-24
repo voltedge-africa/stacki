@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import type { ManagedVariable, StaticValue } from '../../../../shared/engine/frontmatterManager/managerTypes';
 import { quoted } from '../../../../shared/engine/frontmatterManager/valueEdit';
 import { FRONTMATTER_MANAGER_LIMITS } from '../../../../shared/engine/frontmatterManager/managerLimits';
+import { Input } from '../../../ui/Input';
 import { CodeInline } from '../../../ui/CodeBlock';
 import { Switch } from '../../../ui/Switch';
 import { assert } from '../../../../shared/core/assert';
@@ -89,7 +90,7 @@ function TextValue(props: {
     }
   };
   return (
-    <input
+    <Input
       className="fm-value-input"
       aria-label={props.label}
       value={draft}
@@ -118,7 +119,7 @@ function NumberValue(props: { readonly value: number; readonly disabled: boolean
     }
   };
   return (
-    <input
+    <Input
       type="number"
       className="fm-value-input"
       aria-label={props.label}

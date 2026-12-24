@@ -8,6 +8,8 @@ import { githubFullName, parseGitHubSource } from '../../../shared/ipc/githubSta
 import { CREATE_FORMATTERS, FORMATTERS } from '../../../shared/properties/formatting/formatterRegistry';
 import { packageManagerLabel, type PackageManager } from '../../../shared/properties/packageManager';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import { CodeInline } from '../../ui/CodeBlock';
 import Dropdown from '../../ui/Dropdown';
 import InfoHint from '../../ui/InfoHint';
@@ -112,7 +114,7 @@ export default function GitHubStartDialog(props: {
             />
             <label className="starter-field">
               <span>{translate('welcome.github.branch')}</span>
-              <input
+              <Input
                 value={branch}
                 spellCheck={false}
                 disabled={running}
@@ -123,7 +125,7 @@ export default function GitHubStartDialog(props: {
             </label>
             <label className="starter-field">
               <span>{translate('welcome.siteName')}</span>
-              <input
+              <Input
                 value={name.value}
                 spellCheck={false}
                 disabled={running}
@@ -142,9 +144,9 @@ export default function GitHubStartDialog(props: {
               <div className="astro-copy-location" data-tooltip={`${parentPath}/${name.value.trim()}`}>
                 <FolderIcon size={12} />
                 <CodeInline language="shell" text={parentPath} />
-                <button type="button" className="ghost" disabled={running} onClick={() => void chooseLocation()}>
+                <Button type="button" variant="ghost" disabled={running} onClick={() => void chooseLocation()}>
                   {translate('welcome.copy.choose')}
-                </button>
+                </Button>
               </div>
             </div>
             <ManagerField
@@ -172,9 +174,9 @@ export default function GitHubStartDialog(props: {
             <button onClick={close} disabled={running}>
               {translate('ui.cancel')}
             </button>
-            <button className="primary" aria-busy={running ? true : undefined} disabled={!ready} onClick={() => void submit()}>
+            <Button variant="primary" aria-busy={running ? true : undefined} disabled={!ready} onClick={() => void submit()}>
               {running ? translate('welcome.creating') : translate('welcome.github.submit')}
-            </button>
+            </Button>
           </div>
         </>
       )}
@@ -271,7 +273,7 @@ function RepositoryField(props: {
         {/* Not connected: how to reach a private repository is a tip beside the label, not a line under the form. */}
         {props.connected === false && <InfoHint text={translate('welcome.github.notConnected')} />}
       </span>
-      <input
+      <Input
         autoFocus
         aria-label={translate('welcome.github.repository')}
         placeholder={translate('welcome.github.repositoryPlaceholder')}

@@ -4,6 +4,7 @@
 // this only once there is one, so the view's own "build first" state is a fallback, never a made-up file.
 import type { GeneratedResult } from '../../../shared/properties/seo/seoGenerated';
 import { useFormat, useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import Popup from '../../ui/Popup';
 import { GeneratedFileView } from '../../ui/seo/GeneratedFileView';
 import type { GeneratedView } from '../../ui/seo/useGenerated';
@@ -51,9 +52,9 @@ export function SitemapFileDialog({
             />
           </div>
           <div className="modal-footer">
-            <button type="button" className="primary" onClick={close}>
+            <Button type="button" variant="primary" onClick={close}>
               {translate('sitemapPanel.dialog.done')}
-            </button>
+            </Button>
           </div>
         </>
       )}

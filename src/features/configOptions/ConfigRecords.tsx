@@ -10,6 +10,7 @@ import type { ConfigLiteral, RecordField } from '../../../shared/properties/conf
 import { parseTextValue } from '../../../shared/properties/configOptions/textFormats';
 import type { Translator } from '../../lib/i18n/localeContext';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
 import Dropdown from '../../ui/Dropdown';
 import { CloseIcon, PlusIcon } from '../../ui/Icons';
 import type { ControlProps } from './ConfigControls';
@@ -194,7 +195,7 @@ function RecordFieldControl({
     }
   };
   return (
-    <input
+    <Input
       type="text"
       className={`settings-input config-record-field config-record-${field.format}`}
       inputMode={field.format === 'port' ? 'numeric' : undefined}

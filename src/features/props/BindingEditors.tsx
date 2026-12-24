@@ -1,5 +1,6 @@
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { pickerTree } from './pickerImports';
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { dataPickerPosition } from './dataPickerPosition';
 import Popup from '../../ui/Popup';
@@ -726,9 +727,9 @@ export function SourceEditorHeader(props: { readonly name: string; readonly file
         </span>
       )}
       <span style={{ flex: 1 }} />
-      <button className="ghost" data-tooltip={translate('ui.close')} aria-label={translate('ui.close')} onClick={onClose}>
+      <Button variant="ghost" data-tooltip={translate('ui.close')} aria-label={translate('ui.close')} onClick={onClose}>
         <CloseIcon size={12} />
-      </button>
+      </Button>
     </div>
   );
 }

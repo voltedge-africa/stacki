@@ -3,6 +3,7 @@
 // input; "/" opens the agent's commands and skills. Below them, what acts on the chat itself: find in
 // it, and copy it as Markdown. Shortcuts are told in each row's tooltip (Menu.tsx), never printed.
 import { currentDesktopPlatform } from '../../../lib/shortcutLabel';
+import { Button } from '../../../ui/Button';
 import { ComponentIcon, CopyIcon, FileIcon, PaperclipIcon, PlusIcon, SearchIcon, SparkleIcon } from '../../../ui/Icons';
 import { chatShortcutLabel } from '../chatShortcuts';
 import Menu, { useMenuTrigger, type MenuEntry } from '../../../ui/Menu';
@@ -58,10 +59,11 @@ export function PlusMenu({
   const trigger = useMenuTrigger();
   return (
     <>
-      <button
+      <Button
         ref={trigger.ref}
         type="button"
-        className={`ghost ai-plus${trigger.open ? ' is-open' : ''}`}
+        variant="ghost"
+        className={`ai-plus${trigger.open ? ' is-open' : ''}`}
         aria-label={translate('ai.composer.add.label')}
         aria-haspopup="menu"
         aria-expanded={trigger.open}
@@ -70,7 +72,7 @@ export function PlusMenu({
         onClick={trigger.toggle}
       >
         <PlusIcon size={14} />
-      </button>
+      </Button>
       <Menu
         open={trigger.open}
         anchor={trigger.anchor}

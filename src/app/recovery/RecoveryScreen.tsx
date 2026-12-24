@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { LogBlock } from '../../ui/LogBlock';
 import { RECOVERY_DETAILS_LIMITS } from './recoveryDetails';
 import { closeProject } from '../../ipc/appBridge';
@@ -62,9 +63,9 @@ export function RecoveryScreen({ reason, details }: RecoveryScreenProps) {
         <p className="recovery-reason">{reason}</p>
         <p className="recovery-reassurance">{translate('recovery.screen.filesSafe')}</p>
         <div className="recovery-actions">
-          <button type="button" className="primary" onClick={() => window.location.reload()}>
+          <Button type="button" variant="primary" onClick={() => window.location.reload()}>
             {translate('recovery.screen.reload')}
-          </button>
+          </Button>
           <button type="button" onClick={openAnother}>
             {translate('recovery.screen.openProject')}
           </button>

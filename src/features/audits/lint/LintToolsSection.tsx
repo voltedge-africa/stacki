@@ -22,6 +22,7 @@
 import { useState } from 'react';
 import { LINT_GATE_TOOLS, type LintGateTool, type LintTool, type LintToolStatus } from '../../../../shared/properties/lintAudits/lintAuditsTypes';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { Button } from '../../../ui/Button';
 import InfoHint from '../../../ui/InfoHint';
 import { PlayIcon, RefreshIcon } from '../../../ui/Icons';
 import { Skeleton, SkeletonRows } from '../../../ui/Skeleton';
@@ -77,9 +78,9 @@ export function LintToolsSection(props: {
             <span className="lint-empty-line">{translate('auditsUi.lint.empty.line')}</span>
             <span className="lint-empty-line">{translate('auditsUi.lint.empty.moved')}</span>
           </span>
-          <button type="button" className="primary lint-empty-button" onClick={() => setPicking(tools.map((entry) => entry.tool))}>
+          <Button type="button" variant="primary" className="lint-empty-button" onClick={() => setPicking(tools.map((entry) => entry.tool))}>
             {translate('auditsUi.lint.addRecommended')}
-          </button>
+          </Button>
         </div>
         {picker}
       </div>

@@ -3,6 +3,8 @@
 // picked from the field's choices, or several picked for "has any of". Changes apply as they are made.
 import { type CmsView, type CmsViewCondition, type CmsViewConjunction, type CmsViewOperator } from '../../../../../shared/properties/cmsViews';
 import { useTranslate } from '../../../../lib/i18n/useTranslate';
+import { Input } from '../../../../ui/Input';
+import { Button } from '../../../../ui/Button';
 import DateTimePicker from '../../../../ui/DateTimePicker';
 import Dropdown from '../../../../ui/Dropdown';
 import MultiSelect from '../../../../ui/MultiSelect';
@@ -51,9 +53,10 @@ export function FilterPanel(props: { readonly view: CmsView; readonly columns: r
           />
         </div>
       ))}
-      <button
+      <Button
         type="button"
-        className="ghost cms-grid-add"
+        variant="ghost"
+        className="cms-grid-add"
         disabled={columns.length === 0}
         onClick={() => {
           const column = columns[0];
@@ -64,7 +67,7 @@ export function FilterPanel(props: { readonly view: CmsView; readonly columns: r
       >
         <PlusIcon size={12} />
         {translate('cmsGrid.filter.add')}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -124,15 +127,16 @@ function ConditionEditor(props: {
       <span className="cms-grid-condition-value">
         <ConditionValue condition={condition} column={column} onChange={(value) => props.onChange({ ...condition, value })} />
       </span>
-      <button
+      <Button
         type="button"
-        className="ghost cms-grid-icon-button"
+        variant="ghost"
+        className="cms-grid-icon-button"
         data-tip={translate('cmsGrid.remove')}
         aria-label={translate('cmsGrid.remove')}
         onClick={props.onRemove}
       >
         <CloseIcon size={12} />
-      </button>
+      </Button>
     </>
   );
 }
@@ -181,7 +185,7 @@ function ConditionValue(props: {
     return <DateTimePicker mode="date" label={label} value={condition.value[0] ?? ''} onChange={(value) => props.onChange(value === '' ? [] : [value])} />;
   }
   return (
-    <input
+    <Input
       className="cms-grid-value-input"
       type="text"
       inputMode={column.kind === 'number' ? 'decimal' : 'text'}

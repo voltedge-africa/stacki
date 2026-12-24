@@ -12,6 +12,7 @@ import { assert } from '../../../../shared/core/assert';
 import { PROJECT_AGENT_LIMITS } from '../../../../shared/properties/projectAgents';
 import type { MessageKey } from '../../../lib/i18n/localeContext';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { Input } from '../../../ui/Input';
 import { reportErrorToast } from '../../../ui/errorNotices';
 import { ChevronDownIcon, CloseIcon, WarningTriangleIcon } from '../../../ui/Icons';
 import TipAnchor from '../../../ui/TipAnchor';
@@ -183,7 +184,7 @@ export function AgentToolsPicker(props: AgentToolsPickerProps) {
           </button>
         </span>
       ))}
-      <input
+      <Input
         ref={inputRef}
         id={props.id}
         className="multi-select-input"

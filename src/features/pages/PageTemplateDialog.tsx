@@ -21,6 +21,8 @@ import type {
 import { readContentCollections, type AppCollection } from '../../ipc/appBridge';
 import { listCmsConnections } from '../../ipc/cmsConnectionsBridge';
 import { planPageTemplate, sampleDataSource, setProjectEnv } from '../../ipc/pageTemplateBridge';
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import { CodeBlock, CodeInline } from '../../ui/CodeBlock';
 import Dropdown from '../../ui/Dropdown';
 import { ErrorToast } from '../../ui/ErrorToast';
@@ -258,9 +260,9 @@ export function PageTemplateDialog({ projectPath, layouts, onClose, onCreate, co
               onClick={() => setShowCode((shown) => !shown)}
             />
             <button onClick={close}>{translate('ui.cancel')}</button>
-            <button className="primary" disabled={!ready} onClick={() => void create()}>
+            <Button variant="primary" disabled={!ready} onClick={() => void create()}>
               {translate('pages.template.create')}
-            </button>
+            </Button>
           </div>
         </>
       )}
@@ -294,7 +296,7 @@ function AddressPreview({ form, set, sample }: { readonly form: TemplateForm; re
         {editing === undefined ? (
           <span className="page-template-address">{address}</span>
         ) : (
-          <input
+          <Input
             autoFocus
             aria-label={translate('pages.template.addressPattern')}
             value={form.route}
@@ -318,9 +320,9 @@ function AddressPreview({ form, set, sample }: { readonly form: TemplateForm; re
             }}
           />
         )}
-        <button className="ghost" onClick={() => (editing === undefined ? setEditing({ route: form.route, routeSource: form.routeSource }) : finish())}>
+        <Button variant="ghost" onClick={() => (editing === undefined ? setEditing({ route: form.route, routeSource: form.routeSource }) : finish())}>
           {editing === undefined ? translate('pages.template.edit') : translate('pages.template.done')}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -410,7 +412,7 @@ export function ContentFields({
         <div>
           <label>{translate('pages.template.collection.name')}</label>
           <TipAnchor text={translate('pages.template.collection.hint')}>
-            <input
+            <Input
               autoFocus
               value={form.newCollection}
               placeholder={translate('pages.template.collection.namePlaceholder')}
@@ -760,7 +762,7 @@ function HttpFields({
       <div>
         <label>{translate('pages.template.http.link')}</label>
         <div className="page-template-row">
-          <input
+          <Input
             value={form.url}
             spellCheck={false}
             placeholder="https://api.example.com/posts"
@@ -782,8 +784,9 @@ function HttpFields({
             }}
           />
           {form.url.trim().length > 0 && (
-            <button
-              className={`ghost page-template-refresh ${sampling.kind === 'loading' ? 'is-loading' : ''}`}
+            <Button
+              variant="ghost"
+              className={`page-template-refresh ${sampling.kind === 'loading' ? 'is-loading' : ''}`}
               data-tooltip={sampling.kind === 'loading' ? translate('pages.template.http.fetching') : translate('pages.template.http.refetch')}
               aria-label={sampling.kind === 'loading' ? translate('pages.template.http.fetching') : translate('pages.template.http.refetch')}
               aria-busy={sampling.kind === 'loading'}
@@ -791,7 +794,7 @@ function HttpFields({
               onClick={refresh}
             >
               <RefreshIcon size={13} />
-            </button>
+            </Button>
           )}
         </div>
         {sampling.kind === 'loading' && chosen === undefined && (
@@ -817,10 +820,14 @@ function HttpFields({
           ))}
           <ErrorToast message={headers.ok ? undefined : headers.error} />
           <TipAnchor text={translate('pages.template.http.headersHint')}>
-            <button className="ghost page-template-add" onClick={() => set((previous) => ({ ...previous, headers: withHeaderRow(previous.headers) }))}>
+            <Button
+              variant="ghost"
+              className="page-template-add"
+              onClick={() => set((previous) => ({ ...previous, headers: withHeaderRow(previous.headers) }))}
+            >
               <PlusIcon size={11} />
               {translate('pages.template.http.addHeader')}
-            </button>
+            </Button>
           </TipAnchor>
         </DetailPopover>
         {chosen !== undefined && <FieldsPopover list={chosen} form={form} set={set} />}
@@ -860,7 +867,7 @@ function HeaderFields({
   return (
     <div className="page-template-header">
       <div className="page-template-header-row">
-        <input
+        <Input
           aria-label={translate('pages.template.header.name')}
           value={row.name}
           spellCheck={false}
@@ -868,21 +875,21 @@ function HeaderFields({
           placeholder="Authorization"
           onChange={(event) => change({ ...row, name: event.currentTarget.value })}
         />
-        <input
+        <Input
           aria-label={translate('pages.template.header.variable')}
           value={row.env}
           spellCheck={false}
           placeholder="API_TOKEN"
           onChange={(event) => change({ ...row, env: event.currentTarget.value })}
         />
-        <button
-          className="ghost"
+        <Button
+          variant="ghost"
           data-tooltip={translate('pages.template.header.remove')}
           aria-label={translate('pages.template.header.remove')}
           onClick={remove}
         >
           <TrashIcon size={12} />
-        </button>
+        </Button>
       </div>
       {`${row.name}${row.env}`.trim().length > 0 && (
         <Dropdown
@@ -925,7 +932,7 @@ function SecretField({ projectPath, name, saved }: { readonly projectPath: strin
   return (
     <div>
       <div className="page-template-row">
-        <input
+        <Input
           type="password"
           value={value}
           autoComplete="off"

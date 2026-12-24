@@ -14,6 +14,7 @@ import type { VariantDefault, VariantDefaultEntry } from '../../../shared/proper
 import type { ConditionalValue } from '../../editor/conditionalValue';
 import { quoteOf } from '../../editor/conditionalValue';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
 import Dropdown from '../../ui/Dropdown';
 import {
   ComputedDefault,
@@ -184,7 +185,7 @@ function DefaultControl({ property, onChange }: DefaultProps) {
   }
   if (property.type === 'number') {
     return (
-      <input
+      <Input
         aria-label={translate('componentProps.default.number')}
         type="number"
         step="any"
@@ -194,7 +195,7 @@ function DefaultControl({ property, onChange }: DefaultProps) {
     );
   }
   return (
-    <input
+    <Input
       aria-label={translate('componentProps.default.text')}
       value={propertyDefaultText(property.defaultValue) ?? ''}
       maxLength={PROPERTY_LIMITS.textCharsMax - 2}

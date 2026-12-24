@@ -3,6 +3,7 @@
 // button is always visible, not a hover affordance; if the clipboard refuses (a locked-down host), nothing changes and the
 // text can still be selected.
 import { useEffect, useRef, useState } from 'react';
+import { Button } from '../../ui/Button';
 import { CodeBlock } from '../../ui/CodeBlock';
 import { CheckIcon, CopyIcon } from '../../ui/Icons';
 import type { CodeLanguage } from '../../ui/codeHighlight';
@@ -50,15 +51,16 @@ export function EmDashCode({
   return (
     <div className="emdash-code" data-wrap={wrap}>
       <CodeBlock text={text} language={language} label={label} />
-      <button
+      <Button
         type="button"
-        className="ghost emdash-code-copy"
+        variant="ghost"
+        className="emdash-code-copy"
         aria-label={translate('emdash.install.copy')}
         data-tooltip={translate('emdash.install.copy')}
         onClick={copy}
       >
         {copied ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
-      </button>
+      </Button>
     </div>
   );
 }

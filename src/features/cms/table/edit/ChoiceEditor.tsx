@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { assert } from '../../../../../shared/core/assert';
 import { useTranslate } from '../../../../lib/i18n/useTranslate';
+import { Input } from '../../../../ui/Input';
 import { CheckIcon, SearchIcon } from '../../../../ui/Icons';
 import { foldForSearch } from '../../../../ui/Dropdown';
 import { useGrowingSlice } from '../../../../ui/growingSlice';
@@ -66,7 +67,7 @@ export function ChoiceEditor(props: {
     >
       <label className="cms-grid-choice-search">
         <SearchIcon size={12} />
-        <input
+        <Input
           ref={input}
           value={query}
           role="combobox"

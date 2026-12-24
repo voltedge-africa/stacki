@@ -2,6 +2,7 @@
 // `{(() => { const x = …; return <p>{x}</p>; })()}`). Its code is the person's, so the panel shows
 // it highlighted and read only, and Edit code opens the Code panel on its lines; the markup it
 // returns is selected and edited as its own rows. Why it is there is the title's tooltip.
+import { Button } from '../../ui/Button';
 import { CodeBlock } from '../../ui/CodeBlock';
 import { CodeIcon } from '../../ui/Icons';
 import { PanelHeader } from '../../ui/PanelHeader';
@@ -22,9 +23,9 @@ export function FunctionCodePanel({ node, onOpenCodePanel }: { readonly node: Fu
       </div>
       {onOpenCodePanel !== undefined && (
         <div className="props-field">
-          <button className="primary template-code-edit" onClick={onOpenCodePanel}>
+          <Button variant="primary" className="template-code-edit" onClick={onOpenCodePanel}>
             <CodeIcon size={13} /> {translate('props.sources.editCode')}
-          </button>
+          </Button>
         </div>
       )}
     </div>

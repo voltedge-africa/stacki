@@ -5,6 +5,7 @@
 // work or poor dot, and a footer saying the numbers are a dev-server
 // approximation and when they were taken), and failed (why, and Retry). "All
 // pages" measures every static page, up to a bound, and lists each one's score.
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { useEffect, useState } from 'react';
 import type { Formatters } from '../../../shared/core/i18n/format';
@@ -244,14 +245,15 @@ export function PerformanceBar(props: { readonly measure: AuditsPanelProps['meas
             ? translate('auditsUi.perf.footer')
             : translate('auditsUi.perf.footerMeasured', { ago: format.formatRelativeTime(performance.measuredAt, now) })}
         </span>
-        <button
-          className="ghost audits-icon-button"
+        <Button
+          variant="ghost"
+          className="audits-icon-button"
           aria-label={translate('auditsUi.perf.measureAgain')}
           data-tooltip={translate('auditsUi.perf.measureAgain')}
           onClick={() => current !== undefined && run([current])}
         >
           <RefreshIcon size={12} />
-        </button>
+        </Button>
       </div>
     </div>
   );

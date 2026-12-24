@@ -6,6 +6,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { LintPlan } from '../../../../shared/properties/lintAudits/lintAuditsTypes';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { Button } from '../../../ui/Button';
 import Popup from '../../../ui/Popup';
 import { InstallNote, PlanContents } from './LintPlanReview';
 
@@ -53,9 +54,9 @@ export function LintPlanDialog(props: {
                 <button onClick={() => finish(() => props.onAnswer(wiringOnly ? { kind: 'not-now' } : { kind: 'apply', wiring: undefined }))}>
                   {translate('auditsUi.lint.wiring.notNow')}
                 </button>
-                <button ref={mainRef} className="primary" onClick={() => finish(() => props.onAnswer({ kind: 'apply', wiring: 'approved' }))}>
+                <Button ref={mainRef} variant="primary" onClick={() => finish(() => props.onAnswer({ kind: 'apply', wiring: 'approved' }))}>
                   {translate('auditsUi.lint.wiring.approve')}
-                </button>
+                </Button>
               </>
             ) : (
               <>
@@ -63,13 +64,13 @@ export function LintPlanDialog(props: {
                   {translate('ui.cancel')}
                 </button>
                 {!wiringOnly && (
-                  <button
+                  <Button
                     ref={mainRef}
-                    className={props.danger === true ? 'danger' : 'primary'}
+                    variant={props.danger === true ? 'danger' : 'primary'}
                     onClick={() => finish(() => props.onAnswer({ kind: 'apply', wiring: undefined }))}
                   >
                     {props.applyLabel}
-                  </button>
+                  </Button>
                 )}
               </>
             )}

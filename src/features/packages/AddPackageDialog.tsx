@@ -9,6 +9,7 @@ import { knownIntegration, knownIntegrations } from '../../../shared/properties/
 import type { PackageChange, PackageDetails, PackageSection, ScriptsChoice, SearchHit } from '../../../shared/properties/packages/packagesContract';
 import { useFormat, useTranslate } from '../../lib/i18n/useTranslate';
 import type { PackagesHost } from '../../lib/packagesHost';
+import { Button } from '../../ui/Button';
 import Dropdown from '../../ui/Dropdown';
 import { reportErrorToast } from '../../ui/errorNotices';
 import HelpTip from '../../ui/HelpTip';
@@ -420,9 +421,9 @@ export function AddPackageDialog({
                   {translate('packages.cancelButton')}
                 </button>
               )}
-              <button
+              <Button
                 type="button"
-                className="primary"
+                variant="primary"
                 data-help="installScripts"
                 disabled={step.kind !== 'details'}
                 onClick={() => {
@@ -435,7 +436,7 @@ export function AddPackageDialog({
                 }}
               >
                 {translate('packages.review.open')}
-              </button>
+              </Button>
             </div>
           </>
         );

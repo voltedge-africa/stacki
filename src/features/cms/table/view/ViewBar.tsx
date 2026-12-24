@@ -6,6 +6,7 @@ import { useState, type ReactNode } from 'react';
 import { CMS_VIEW_ROW_HEIGHTS, type CmsView, type CmsViewRowHeight } from '../../../../../shared/properties/cmsViews';
 import { useTranslate } from '../../../../lib/i18n/useTranslate';
 import type { Translator } from '../../../../lib/i18n/localeContext';
+import { Button } from '../../../../ui/Button';
 import Menu from '../../../../ui/Menu';
 import { ChevronDownIcon, ExpandVerticalIcon, FilterIcon, HelpCircleIcon, HideIcon, SortIcon, TableViewIcon } from '../../../../ui/Icons';
 import { AnchoredPanel } from '../AnchoredPanel';
@@ -40,14 +41,15 @@ export function ViewBar(props: {
   const filters = activeConditions(view.filter, byKey).length;
   const hidden = view.hidden.length;
   const button = (panel: ViewPanel, icon: ReactNode, label: string, state: { readonly on: boolean }) => (
-    <button
+    <Button
       type="button"
       ref={(element) => {
         if (element !== null) {
           anchors.set(panel, element);
         }
       }}
-      className={`ghost cms-grid-bar-button${state.on ? ' is-on' : ''}${props.panel === panel ? ' is-open' : ''}`}
+      variant="ghost"
+      className={`cms-grid-bar-button${state.on ? ' is-on' : ''}${props.panel === panel ? ' is-open' : ''}`}
       aria-expanded={props.panel === panel}
       aria-haspopup="dialog"
       data-tip={label}
@@ -56,20 +58,21 @@ export function ViewBar(props: {
     >
       {icon}
       <span className="cms-grid-bar-label">{label}</span>
-    </button>
+    </Button>
   );
   const panelLabel = (panel: ViewPanel) => barLabel(panel, translate, { filters, hidden, sorts: view.sorts.length, grouped: view.group !== undefined });
   const partial = props.readCount !== undefined && props.readCount.read < props.readCount.total;
   return (
     <div className="cms-grid-bar" role="toolbar" aria-label={translate('cmsGrid.bar.label')}>
-      <button
+      <Button
         type="button"
         ref={(element) => {
           if (element !== null) {
             anchors.set('views', element);
           }
         }}
-        className={`ghost cms-grid-bar-button cms-grid-view-button${props.panel === 'views' ? ' is-open' : ''}`}
+        variant="ghost"
+        className={`cms-grid-bar-button cms-grid-view-button${props.panel === 'views' ? ' is-open' : ''}`}
         aria-expanded={props.panel === 'views'}
         aria-haspopup="dialog"
         data-tip={translate('cmsGrid.view.title')}
@@ -78,20 +81,21 @@ export function ViewBar(props: {
         <TableViewIcon size={12} />
         <span className="cms-grid-view-current">{view.name}</span>
         <ChevronDownIcon size={11} />
-      </button>
+      </Button>
       <span className="cms-grid-bar-gap" aria-hidden="true" />
       {button('fields', hidden > 0 ? <HideIcon size={12} /> : <FieldsIcon size={12} />, panelLabel('fields'), { on: hidden > 0 })}
       {button('filter', <FilterIcon size={12} />, panelLabel('filter'), { on: filters > 0 })}
       {button('group', <GroupIcon size={12} />, panelLabel('group'), { on: view.group !== undefined })}
       {button('sort', <SortIcon size={12} />, panelLabel('sort'), { on: view.sorts.length > 0 })}
-      <button
+      <Button
         type="button"
         ref={(element) => {
           if (element !== null) {
             anchors.set('height', element);
           }
         }}
-        className="ghost cms-grid-bar-button"
+        variant="ghost"
+        className="cms-grid-bar-button"
         data-tip={translate('cmsGrid.height.title')}
         aria-label={translate('cmsGrid.height.title')}
         aria-haspopup="menu"
@@ -99,7 +103,7 @@ export function ViewBar(props: {
       >
         <ExpandVerticalIcon size={12} />
         <span className="cms-grid-bar-label">{translate('cmsGrid.height.title')}</span>
-      </button>
+      </Button>
       {partial && props.readCount !== undefined && (
         <span
           className="cms-grid-bar-partial"
@@ -114,12 +118,12 @@ export function ViewBar(props: {
       {state.dirty && (
         <span className="cms-grid-unsaved" data-tip={state.blocked === undefined ? translate('cmsGrid.view.unsavedHint') : state.blocked}>
           <span className="cms-grid-unsaved-dot" aria-hidden="true" />
-          <button type="button" className="ghost" onClick={state.revert}>
+          <Button type="button" variant="ghost" onClick={state.revert}>
             {translate('cmsGrid.view.revert')}
-          </button>
-          <button type="button" className="primary" disabled={state.blocked !== undefined} onClick={state.save}>
+          </Button>
+          <Button type="button" variant="primary" disabled={state.blocked !== undefined} onClick={state.save}>
             {translate('cmsGrid.view.save')}
-          </button>
+          </Button>
         </span>
       )}
       <Menu

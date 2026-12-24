@@ -16,6 +16,8 @@ import { tellCanvas } from '../../editor/canvasQuery';
 import { dropPlan, stemOf } from './variableRows';
 import { fluidCheck, resolveValue } from './fluid';
 import { getHost, setHost } from '../style/model/host';
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import { CloseIcon, CheckIcon } from '../../ui/Icons';
 import { ErrorToast } from '../../ui/ErrorToast';
 import Sheet from './VariableTable';
@@ -150,9 +152,9 @@ function VariablesWindowHeader({ state }: { readonly state: ReturnType<typeof us
   return (
     <>
       <div className="vars-window-heading">
-        <button className="ghost cms-back" data-tooltip={translate('ui.close')} aria-label={translate('ui.close')} onClick={state.onClose}>
+        <Button variant="ghost" className="cms-back" data-tooltip={translate('ui.close')} aria-label={translate('ui.close')} onClick={state.onClose}>
           <CloseIcon size={13} />
-        </button>
+        </Button>
         <span className="cms-detail-title" data-tooltip={state.group?.label}>
           {state.group?.label}
         </span>
@@ -161,7 +163,7 @@ function VariablesWindowHeader({ state }: { readonly state: ReturnType<typeof us
           <CheckIcon size={11} /> {translate('variables.saved')}
         </span>
       </div>
-      <input
+      <Input
         maxLength={LIMITS.attrCharsMax}
         className="vars-search"
         value={state.query}

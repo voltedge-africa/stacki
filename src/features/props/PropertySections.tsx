@@ -18,6 +18,7 @@
 // - The default items: the very field an instance of the component edits the
 //   list with (PropField), with its `{}` toggle between the list and its code.
 
+import { Input } from '../../ui/Input';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { useRef, type ReactNode } from 'react';
 import { useTranslate } from '../../lib/i18n/useTranslate';
@@ -284,7 +285,7 @@ function ItemFieldRow(props: Omit<RowsProps, 'parent'> & { readonly field: ItemF
   return (
     <>
       <div className="new-prop-list-field">
-        <input
+        <Input
           className="new-prop-input"
           aria-label={translate('props.sections.fieldName')}
           placeholder={translate('props.newProp.form.attributeNameHint')}

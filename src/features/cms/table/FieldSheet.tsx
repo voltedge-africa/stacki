@@ -3,8 +3,9 @@
 // on-screen keyboard is up, the sheet rises above it (the visual viewport says
 // how much of the window the keyboard covers) and the focused control scrolls
 // into what is left, so the field being typed into is never hidden.
-import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
-import Popup from '../../../ui/Popup';
+import { useEffect, type ReactNode, type RefObject } from 'react';
+import { Button } from '../../../ui/Button';
+import Popup, { useSurface } from '../../../ui/Popup';
 import { CloseIcon } from '../../../ui/Icons';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
 
@@ -18,10 +19,10 @@ export function FieldSheet(props: {
   readonly children: ReactNode;
 }) {
   const translate = useTranslate();
-  const surface = useRef<HTMLDivElement>(null);
+  const [surface, attachSurface] = useSurface();
   useKeyboardInset(surface);
   return (
-    <Popup ref={surface} className="modal cms-table-sheet" onClose={props.onClose} dismissible={true} label={props.title}>
+    <Popup ref={attachSurface} className="modal cms-table-sheet" onClose={props.onClose} dismissible={true} label={props.title}>
       {({ close }) => (
         <>
           <div className="modal-header cms-table-sheet-header">
@@ -29,16 +30,23 @@ export function FieldSheet(props: {
               <span className="cms-table-sheet-title">{props.title}</span>
               {props.subtitle !== undefined && <span className="cms-table-sheet-subtitle">{props.subtitle}</span>}
             </span>
-            <button type="button" className="ghost cms-table-sheet-close" data-tip={translate('ui.close')} aria-label={translate('ui.close')} onClick={close}>
+            <Button
+              type="button"
+              variant="ghost"
+              className="cms-table-sheet-close"
+              data-tip={translate('ui.close')}
+              aria-label={translate('ui.close')}
+              onClick={close}
+            >
               <CloseIcon size={12} />
-            </button>
+            </Button>
           </div>
           <div className="modal-body cms-table-sheet-body">{props.children}</div>
           <div className="modal-footer cms-table-sheet-footer">
             {props.footer === undefined ? (
-              <button type="button" className="primary" onClick={close}>
+              <Button type="button" variant="primary" onClick={close}>
                 {translate('cms.settings.done')}
-              </button>
+              </Button>
             ) : (
               props.footer(close)
             )}

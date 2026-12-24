@@ -2,6 +2,7 @@
 // primary sit where every step puts them. The shell says what Cancel does through context, so a step needs to know
 // only its own button. The primary is the app's blue button, which stays blue on hover and press.
 import { createContext, useContext } from 'react';
+import { Button } from '../../../../ui/Button';
 import { useTranslate } from '../../../../lib/i18n/useTranslate';
 
 export interface StepPrimary {
@@ -23,9 +24,9 @@ export function StepFooter(props: { readonly primary: StepPrimary }) {
           {translate('ui.cancel')}
         </button>
       )}
-      <button type="button" className="primary" disabled={props.primary.disabled} onClick={props.primary.onClick}>
+      <Button type="button" variant="primary" disabled={props.primary.disabled} onClick={props.primary.onClick}>
         {props.primary.label}
-      </button>
+      </Button>
     </div>
   );
 }

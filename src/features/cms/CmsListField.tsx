@@ -5,6 +5,8 @@
 import { useState } from 'react';
 import { assert } from '../../../shared/core/assert';
 import { BOUNDARY_LIMITS } from '../../../shared/core/boundary';
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import { ChevronDownIcon, ChevronRightIcon, DragIcon, PencilIcon, PlusIcon, TrashIcon } from '../../ui/Icons';
 import useListReorder from '../../ui/useListReorder';
 import { useTranslate } from '../../lib/i18n/useTranslate';
@@ -49,15 +51,16 @@ export function CmsListField({ value, layout = 'collapsible', onChange }: Props)
               ) : (
                 <OptionLabel text={optionText(entry)} onRename={() => setRenaming(index)} />
               )}
-              <button
+              <Button
                 type="button"
-                className="ghost cms-option-trash"
+                variant="ghost"
+                className="cms-option-trash"
                 data-tooltip={translate('cms.delete')}
                 aria-label={translate('cms.delete')}
                 onClick={() => list.remove(index)}
               >
                 <TrashIcon size={13} />
-              </button>
+              </Button>
             </div>
           ))}
           <button type="button" className="cms-option-add" onClick={list.add}>
@@ -76,15 +79,16 @@ function OptionLabel(props: { readonly text: string; readonly onRename: () => vo
       <span className="cms-option-text" onDoubleClick={props.onRename}>
         {props.text || <em>{translate('cms.list.empty')}</em>}
       </span>
-      <button
+      <Button
         type="button"
-        className="ghost cms-option-rename"
+        variant="ghost"
+        className="cms-option-rename"
         data-tooltip={translate('cms.list.rename')}
         aria-label={translate('cms.list.rename')}
         onClick={props.onRename}
       >
         <PencilIcon size={12} />
-      </button>
+      </Button>
     </>
   );
 }
@@ -93,7 +97,7 @@ function OptionLabel(props: { readonly text: string; readonly onRename: () => vo
 function RenameInput(props: { readonly initial: string; readonly onDone: (text: string) => void; readonly onCancel: () => void }) {
   const [text, setText] = useState(props.initial);
   return (
-    <input
+    <Input
       autoFocus
       className="cms-option-input"
       value={text}

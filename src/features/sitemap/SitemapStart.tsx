@@ -5,6 +5,7 @@ import type { SeoSetup } from '../../../shared/properties/seo/seoContract';
 import { setupNeedsCode } from '../../../shared/properties/seo/seoContract';
 import { webAddress } from '../../../shared/properties/seo/seoValues';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
 import { confirmDialog } from '../../ui/ConfirmDialog';
 import { EmptyState } from '../../ui/EmptyState';
 import InfoHint from '../../ui/InfoHint';
@@ -12,6 +13,7 @@ import { LoaderDots } from '../../ui/LoaderDots';
 import { parsedOrToast } from '../../ui/seo/SeoAddField';
 import { centralIcon } from '../../ui/central/CentralIcon';
 import { listMenu as centralList } from '../../ui/central/centralGeometry';
+import { Button } from '../../ui/Button';
 import type { SitemapContext } from './sitemapChanges';
 
 export const SitemapIcon = centralIcon(centralList);
@@ -52,16 +54,17 @@ export function SitemapSetupButton(props: {
     setRunning(false);
   };
   return (
-    <button
+    <Button
       type="button"
-      className={props.quiet === true ? 'seo-button seo-quiet-button' : props.primary === true ? 'primary seo-wide-button' : 'seo-wide-button'}
+      variant={props.quiet !== true && props.primary === true ? 'primary' : 'plain'}
+      className={props.quiet === true ? 'seo-button seo-quiet-button' : 'seo-wide-button'}
       data-sitemap-setup={setup}
       disabled={running || context.editor.busy}
       onClick={() => void start()}
     >
       {props.label}
       {running && <LoaderDots label={props.label} />}
-    </button>
+    </Button>
   );
 }
 
@@ -82,7 +85,7 @@ export function SitemapStart({ context }: { readonly context: SitemapContext }) 
       {(automatic || list) && state.site === undefined && (
         <label className="sitemap-site">
           <span className="seo-muted">{translate('seo.sitemap.site')}</span>
-          <input
+          <Input
             type="text"
             inputMode="url"
             value={address}

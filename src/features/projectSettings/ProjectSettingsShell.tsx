@@ -26,6 +26,7 @@ import {
   type SettingsViewId,
 } from '../../lib/settingsSections';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { ChevronRightIcon, CollapseVerticalIcon, ExpandVerticalIcon } from '../../ui/Icons';
 import MoreMenu from '../../ui/MoreMenu';
 import { PanelHeader } from '../../ui/PanelHeader';
@@ -198,15 +199,15 @@ export default function ProjectSettingsShell({ projectKey, views, renderView, re
         actions={
           sections.length > 0 && (
             <>
-              <button
+              <Button
                 type="button"
-                className="ghost"
+                variant="ghost"
                 data-tooltip={anyOpen ? translate('settings.collapseAll') : translate('settings.expandAll')}
                 aria-label={anyOpen ? translate('settings.collapseAll') : translate('settings.expandAll')}
                 onClick={anyOpen ? collapseAll : expandAll}
               >
                 {anyOpen ? <CollapseVerticalIcon size={13} /> : <ExpandVerticalIcon size={13} />}
-              </button>
+              </Button>
               <MoreMenu
                 className="ghost"
                 title={translate('settings.options')}

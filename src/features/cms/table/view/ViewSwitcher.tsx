@@ -4,6 +4,8 @@
 import { useState } from 'react';
 import type { CmsView } from '../../../../../shared/properties/cmsViews';
 import { useTranslate } from '../../../../lib/i18n/useTranslate';
+import { Input } from '../../../../ui/Input';
+import { Button } from '../../../../ui/Button';
 import { confirmDialog } from '../../../../ui/ConfirmDialog';
 import { CheckIcon, CopyIcon, PencilIcon, PlusIcon, TrashIcon } from '../../../../ui/Icons';
 import type { TableViewState } from './useTableView';
@@ -32,9 +34,10 @@ export function ViewSwitcher(props: { readonly state: TableViewState; readonly o
                 }}
               />
             ) : (
-              <button
+              <Button
                 type="button"
-                className="ghost cms-grid-view-choose"
+                variant="ghost"
+                className="cms-grid-view-choose"
                 aria-current={view.id === state.view.id}
                 onClick={() => {
                   state.select(view.id);
@@ -43,30 +46,33 @@ export function ViewSwitcher(props: { readonly state: TableViewState; readonly o
               >
                 <span className="cms-grid-view-name">{view.name}</span>
                 {view.id === state.view.id && <CheckIcon size={12} />}
-              </button>
+              </Button>
             )}
             <span className="cms-grid-panel-actions">
-              <button
+              <Button
                 type="button"
-                className="ghost cms-grid-icon-button"
+                variant="ghost"
+                className="cms-grid-icon-button"
                 data-tip={translate('cmsGrid.view.rename')}
                 aria-label={translate('cmsGrid.view.renameNamed', { name: view.name })}
                 onClick={() => setRenaming(view.id)}
               >
                 <PencilIcon size={12} />
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
-                className="ghost cms-grid-icon-button"
+                variant="ghost"
+                className="cms-grid-icon-button"
                 data-tip={translate('cmsGrid.view.duplicate')}
                 aria-label={translate('cmsGrid.view.duplicateNamed', { name: view.name })}
                 onClick={() => state.duplicate(view.id, nextName(translate('cmsGrid.view.copyName', { name: view.name })))}
               >
                 <CopyIcon size={12} />
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
-                className="ghost cms-grid-icon-button"
+                variant="ghost"
+                className="cms-grid-icon-button"
                 disabled={state.views.length <= 1}
                 data-tip={translate('cmsGrid.view.delete')}
                 aria-label={translate('cmsGrid.view.deleteNamed', { name: view.name })}
@@ -84,7 +90,7 @@ export function ViewSwitcher(props: { readonly state: TableViewState; readonly o
                 }
               >
                 <TrashIcon size={12} />
-              </button>
+              </Button>
             </span>
           </div>
         ))}
@@ -102,7 +108,7 @@ export function ViewSwitcher(props: { readonly state: TableViewState; readonly o
         }}
       >
         <PlusIcon size={12} />
-        <input
+        <Input
           value={name}
           placeholder={translate('cmsGrid.view.addPlaceholder')}
           aria-label={translate('cmsGrid.view.add')}
@@ -117,7 +123,7 @@ function NameInput(props: { readonly initial: string; readonly label: string; re
   const [text, setText] = useState(props.initial);
   const finish = (name: string | undefined) => props.onDone(name === undefined || name.trim() === '' ? undefined : name.trim());
   return (
-    <input
+    <Input
       className="cms-grid-view-rename"
       // The person asked to rename: the box takes the keyboard at once, as a rename in a list does.
       autoFocus={true}

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Input } from '../../ui/Input';
 import { useScrolledSlice } from '../../ui/growingSlice';
 import { segmentIndicatorStyle, useSegmentIndicator } from '../../ui/segmentIndicator';
 import { assert } from '../../../shared/core/assert';
@@ -135,7 +136,7 @@ export default function InsertSearch(props: InsertSearchProps) {
       <div ref={paletteRef} className={`insert-palette ${grid ? 'insert-palette-grid' : ''}`} onKeyDown={(event) => insertKey(event, state, choose, onClose)}>
         <div className="insert-search-row">
           <SearchIcon size={14} />
-          <input
+          <Input
             autoFocus
             value={query}
             placeholder={translate(state.tabs === TABS ? 'palette.search.placeholder' : 'palette.search.placeholderApps')}

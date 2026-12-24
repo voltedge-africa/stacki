@@ -2,6 +2,7 @@
 // the swatch opens the style panel's picker, and the text beside it can be
 // typed. A drag in the picker previews in the swatch and is saved on release.
 import ColorSwatch from '../style/components/ColorSwatch';
+import { Input } from '../../ui/Input';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 
 export function CmsColorInput(props: { readonly value: string; readonly label: string; readonly onChange: (value: string) => void }) {
@@ -17,7 +18,7 @@ export function CmsColorInput(props: { readonly value: string; readonly label: s
           }
         }}
       />
-      <input
+      <Input
         value={props.value}
         // i18n-ignore: a hex color example is literal syntax, not a word.
         placeholder="#000000"

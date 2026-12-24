@@ -7,6 +7,8 @@ import { useState } from 'react';
 import type { LintAudit, LintFindingSeverity, LintOperation, LintTool } from '../../../../shared/properties/lintAudits/lintAuditsTypes';
 import type { MessageKey } from '../../../../shared/properties/i18n/messageRef';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { Input } from '../../../ui/Input';
+import { Button } from '../../../ui/Button';
 import CodeEditor from '../../../ui/CodeEditor';
 import Dropdown from '../../../ui/Dropdown';
 import { reportActionToast } from '../../../ui/errorNotices';
@@ -95,9 +97,9 @@ export function LintCustomRuleDialog(props: {
         <>
           <div className="modal-header lint-picker-header">
             <h4>{title}</h4>
-            <button type="button" className="ghost" aria-label={translate('ui.close')} data-tooltip={translate('ui.close')} onClick={close}>
+            <Button type="button" variant="ghost" aria-label={translate('ui.close')} data-tooltip={translate('ui.close')} onClick={close}>
               <CloseIcon size={13} />
-            </button>
+            </Button>
           </div>
           <div className="modal-body lint-options-body">
             <div className="lint-form-field">
@@ -184,9 +186,9 @@ export function LintCustomRuleDialog(props: {
           </div>
           <div className="modal-footer">
             <button onClick={close}>{translate('ui.cancel')}</button>
-            <button className="primary" onClick={() => submit(close)}>
+            <Button variant="primary" onClick={() => submit(close)}>
               {translate('ui.continue')}
-            </button>
+            </Button>
           </div>
         </>
       )}
@@ -205,7 +207,7 @@ function TextField(props: {
   return (
     <label className="lint-form-field">
       <span className="lint-form-label">{props.label}</span>
-      <input
+      <Input
         className={props.invalid === undefined ? undefined : 'invalid'}
         aria-invalid={props.invalid !== undefined}
         data-tooltip={props.invalid}

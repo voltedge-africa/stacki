@@ -10,6 +10,8 @@
 // names that make a rule removable tinted.
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { assert } from '../../../shared/core/assert';
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import Popup from '../../ui/Popup';
 import type { ReactNode } from 'react';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
@@ -220,14 +222,15 @@ function ProjectSelectors({ project, showToast, onRecordUndo }: SelectorsPanelPr
         title={translate('selectors.title')}
         actions={
           <span className="tip-anchor" data-tooltip={unused.length === 0 ? translate('selectors.cleanup.none') : translate('selectors.cleanup.action')}>
-            <button
-              className="ghost selectors-clean"
+            <Button
+              variant="ghost"
+              className="selectors-clean"
               aria-label={translate('selectors.cleanup.action')}
               disabled={unused.length === 0 || checking || busy}
               onClick={() => setConfirming(true)}
             >
               <SweepIcon size={16} />
-            </button>
+            </Button>
           </span>
         }
       />
@@ -242,7 +245,7 @@ function ProjectSelectors({ project, showToast, onRecordUndo }: SelectorsPanelPr
             {tab === undefined ? <FilterTabsSkeleton /> : <FilterTabs report={report} filter={tab} onFilter={setFilter} />}
             <label className="selectors-search">
               <SearchIcon size={13} />
-              <input
+              <Input
                 value={search}
                 placeholder={translate('selectors.search.placeholder')}
                 spellCheck={false}
@@ -712,15 +715,16 @@ function SheetLock({
   const tip = own ? translate('selectors.sheet.unlockTip') : label;
   return (
     <span className="tip-anchor selectors-sheet-lock-anchor" data-tooltip={tip}>
-      <button
-        className={`ghost selectors-sheet-lock ${covering === undefined ? '' : 'on'}`}
+      <Button
+        variant="ghost"
+        className={`selectors-sheet-lock ${covering === undefined ? '' : 'on'}`}
         aria-label={label}
         aria-pressed={covering !== undefined}
         disabled={inherited}
         onClick={() => onToggle(target)}
       >
         <LockIcon size={12} open={covering === undefined} />
-      </button>
+      </Button>
     </span>
   );
 }
@@ -802,9 +806,9 @@ function MoreRows({ onMore }: { readonly onMore: () => void }) {
   return (
     <div ref={marker} className="selectors-more">
       {!watching && (
-        <button className="ghost" onClick={onMore}>
+        <Button variant="ghost" onClick={onMore}>
           {translate('selectors.more')}
-        </button>
+        </Button>
       )}
     </div>
   );
@@ -904,17 +908,19 @@ function SelectorRow({
           // The trash comes first: the lock ends the row, in the same column as every other lock.
           <span className="selectors-actions">
             {removable && (
-              <button
-                className="ghost selectors-remove-one"
+              <Button
+                variant="ghost"
+                className="selectors-remove-one"
                 aria-label={translate('selectors.row.remove', { selector: entry.selector })}
                 onClick={() => onRemove(entry)}
               >
                 <TrashIcon size={12} />
-              </button>
+              </Button>
             )}
             {lockable && (
-              <button
-                className={`ghost selectors-lock ${closed ? 'on' : ''}`}
+              <Button
+                variant="ghost"
+                className={`selectors-lock ${closed ? 'on' : ''}`}
                 aria-label={
                   locked ? translate('selectors.row.unlock', { names: names.join(', ') }) : translate('selectors.row.lock', { names: names.join(', ') })
                 }
@@ -922,7 +928,7 @@ function SelectorRow({
                 onClick={() => onToggleKeep(entry)}
               >
                 <LockIcon size={12} open={!closed} />
-              </button>
+              </Button>
             )}
           </span>
         )}

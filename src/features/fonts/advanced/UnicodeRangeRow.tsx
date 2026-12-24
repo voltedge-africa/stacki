@@ -4,6 +4,7 @@
 // characters the list covers. The list is a draft until "Review changes".
 import { useState } from 'react';
 import { useFormat, useTranslate } from '../../../lib/i18n/useTranslate';
+import { Input } from '../../../ui/Input';
 import DropdownMulti from '../../../ui/DropdownMulti';
 import TipAnchor from '../../../ui/TipAnchor';
 import { DRAFT_PROBLEM_KEYS, ROW_KEYS, sameList, unicodeDraft } from './advancedModel';
@@ -60,7 +61,7 @@ export function UnicodeRangeRow({ setting, editable, version, send, end, support
         }}
       />
       <TipAnchor text={changed ? problem : undefined} className="fonts-setting-input">
-        <input
+        <Input
           type="text"
           className="fonts-mono"
           value={text}

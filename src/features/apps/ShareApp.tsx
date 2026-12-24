@@ -15,6 +15,8 @@
 // exactly what was created. Afterwards the app can switch from its uploaded
 // file to the release (a switch, on by default), so the project hears of new
 // releases; auto-update stays off.
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { useCallback, useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import { assert } from '../../../shared/core/assert';
@@ -326,9 +328,9 @@ function SharePhase(
   const translate = useTranslate();
   const translateDescribed = useTranslateDescribed();
   const back = (
-    <button type="button" className="primary" onClick={props.onRetry}>
+    <Button type="button" variant="primary" onClick={props.onRetry}>
       {translate('apps.share.back')}
-    </button>
+    </Button>
   );
   switch (phase.kind) {
     case 'form':
@@ -368,9 +370,9 @@ function SharePhase(
           onCancel={props.onDone}
           cancel="disabled"
           actions={
-            <button type="button" className="primary" disabled>
+            <Button type="button" variant="primary" disabled>
               {translate('apps.share.sharing')}
-            </button>
+            </Button>
           }
         >
           <StepList states={shareStepStates(phase.step, { failed: false })} visibility={undefined} />
@@ -413,9 +415,9 @@ function SignedOut(props: { readonly onSignIn: (() => void) | undefined }) {
       title={props.onSignIn === undefined ? translate('apps.share.needsDesktop') : translate('apps.share.signInTitle')}
       action={
         props.onSignIn === undefined ? undefined : (
-          <button type="button" className="apps-button primary" onClick={props.onSignIn}>
+          <Button type="button" variant="primary" className="apps-button" onClick={props.onSignIn}>
             <GitHubIcon size={14} /> {translate('apps.connect.signIn')}
-          </button>
+          </Button>
         )
       }
     >
@@ -485,9 +487,9 @@ export function ShareForm(props: ShareFormProps) {
       app={props.app}
       onCancel={props.onCancel}
       actions={
-        <button type="submit" form={formId} className="primary apps-share-submit" disabled={!ready}>
+        <Button type="submit" form={formId} variant="primary" className="apps-share-submit" disabled={!ready}>
           {visibility === 'public' ? translate('apps.share.sharePublicly') : translate('apps.share.sharePrivately')}
-        </button>
+        </Button>
       }
     >
       <form
@@ -512,7 +514,7 @@ export function ShareForm(props: ShareFormProps) {
             <span className="apps-share-slash" aria-hidden="true">
               /
             </span>
-            <input
+            <Input
               className="apps-share-name"
               aria-label={translate('apps.share.nameLabel')}
               aria-invalid={!repositoryNameUsable(status)}
@@ -695,9 +697,9 @@ export function SharedState(
               {translate('apps.share.alsoSubmit')}
             </button>
           )}
-          <button type="button" className="primary" disabled={busy} onClick={() => void finish(undefined)}>
+          <Button type="button" variant="primary" disabled={busy} onClick={() => void finish(undefined)}>
             {busy ? translate('apps.share.switching') : translate('apps.share.done')}
-          </button>
+          </Button>
         </>
       }
     >

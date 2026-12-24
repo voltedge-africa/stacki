@@ -5,6 +5,7 @@ import { useTranslate } from '../../lib/i18n/useTranslate';
 // (GridControls.tsx).
 
 import { useEffect, useRef, useState } from 'react';
+import { Input } from '../../ui/Input';
 import SegmentedControl from '../../ui/SegmentedControl';
 import { useHighlight } from './model/computedStyle';
 import VariableConnect from './VariableConnect';
@@ -214,7 +215,7 @@ export function GridCustomInput({
         onCommitCustom(binding, false);
       }}
     >
-      <input
+      <Input
         ref={inputRef}
         className="embed-editor_value-input embed-editor_display-input"
         value={draft}
@@ -374,7 +375,7 @@ export function CountField({ value, busy, ariaLabel, onCommit }: { value: number
   };
   return (
     <div className="embed-editor_grid-count">
-      <input
+      <Input
         className="u-input embed-editor_size-input"
         value={text}
         inputMode="numeric"

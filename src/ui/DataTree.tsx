@@ -7,6 +7,7 @@
 import type { ReactNode, Ref } from 'react';
 import { assert } from '../../shared/core/assert';
 import { LIMITS } from '../../shared/core/limits';
+import { Input } from './Input';
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, SearchIcon } from './Icons';
 import { useTranslate } from '../lib/i18n/useTranslate';
 import RichPreview, { hasRichMarkup } from './richPreview/RichPreview';
@@ -204,7 +205,7 @@ export function DataSearch({
   return (
     <div className="dp-search">
       <SearchIcon size={12} />
-      <input
+      <Input
         ref={inputRef}
         value={value}
         placeholder={translate('ui.dataTree.search')}

@@ -14,6 +14,7 @@ import { usePublishConfiguration, configuredPublishAvailability } from './usePub
 import { cachedPublishingDiscovery } from './publishDiscoveryCache';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { PublishAction } from '../../../shared/properties/projectRoles';
+import { Button } from '../../ui/Button';
 import './publishing.css';
 
 interface Props {
@@ -170,25 +171,26 @@ function PublishButtons(props: {
   return (
     <div className="stacki-publish-split" data-state={resting ? props.state : 'ready'}>
       <span className="stacki-publish-main" data-tooltip={current ? rest : undefined}>
-        <button
-          className={resting ? undefined : 'primary'}
+        <Button
+          variant={resting ? 'plain' : 'primary'}
           disabled={props.busy || props.checking || current}
           aria-description={current ? rest : undefined}
           onClick={props.publish}
         >
           {publishButtonLabel(props.action, { busy: props.busy }, translate)}
-        </button>
+        </Button>
       </span>
       {props.action === 'publish' && (
-        <button
-          className={resting ? 'stacki-publish-arrow' : 'primary stacki-publish-arrow'}
+        <Button
+          variant={resting ? 'plain' : 'primary'}
+          className="stacki-publish-arrow"
           aria-label={translate('publish.moreOptions')}
           aria-expanded={props.open}
           disabled={props.busy || props.checking}
           onClick={props.toggle}
         >
           <ChevronDownIcon size={12} />
-        </button>
+        </Button>
       )}
     </div>
   );

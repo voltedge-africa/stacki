@@ -12,6 +12,7 @@ import { sourceDescriptor, type GeneratedSourceKind } from '../../../../../share
 import { sourcePlan, sourceStart } from '../../../../ipc/remoteSource';
 import { useTranslate, useTranslateDescribed } from '../../../../lib/i18n/useTranslate';
 import type { Translator } from '../../../../lib/i18n/localeContext';
+import { Button } from '../../../../ui/Button';
 import { reportErrorToast } from '../../../../ui/errorNotices';
 import { CloseIcon, CodeIcon } from '../../../../ui/Icons';
 import Popup from '../../../../ui/Popup';
@@ -90,9 +91,9 @@ export function AddSourceDialog(props: AddSourceDialogProps) {
             {phase.kind !== 'choose' && <SourceKindIcon kind={phase.source} size={14} />}
             <h4>{titleOf(phase, translate)}</h4>
             <StepMarks phase={phase} translate={translate} />
-            <button type="button" className="ghost" aria-label={translate('ui.close')} data-tooltip={translate('ui.close')} onClick={close}>
+            <Button type="button" variant="ghost" aria-label={translate('ui.close')} data-tooltip={translate('ui.close')} onClick={close}>
               <CloseIcon size={13} />
-            </button>
+            </Button>
           </div>
           <PhaseBody
             {...props}
@@ -298,9 +299,9 @@ function DialogFooter(props: {
         </button>
       )}
       {props.primary !== undefined && (
-        <button type="button" className="primary" disabled={props.primary.disabled} onClick={props.primary.onClick}>
+        <Button type="button" variant="primary" disabled={props.primary.disabled} onClick={props.primary.onClick}>
           {props.primary.label}
-        </button>
+        </Button>
       )}
     </div>
   );

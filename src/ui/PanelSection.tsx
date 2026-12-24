@@ -4,6 +4,7 @@
 // the empty line are the caller's. Sections are set apart by spacing, never by a border or a divider.
 import type { ReactNode } from 'react';
 import { Collapsible } from '@base-ui/react/collapsible';
+import { Button } from './Button';
 import { ChevronDownIcon, ChevronRightIcon } from './Icons';
 import './panelSection.css';
 
@@ -45,9 +46,9 @@ export function PanelSection({ id, title, icon, count, open, onToggle, actions, 
 /** A section header's icon button. */
 export function PanelSectionAction({ label, icon, onClick }: { readonly label: string; readonly icon: ReactNode; readonly onClick: () => void }) {
   return (
-    <button type="button" className="ghost" data-tooltip={label} aria-label={label} onClick={onClick}>
+    <Button type="button" variant="ghost" data-tooltip={label} aria-label={label} onClick={onClick}>
       {icon}
-    </button>
+    </Button>
   );
 }
 

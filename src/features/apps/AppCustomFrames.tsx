@@ -7,6 +7,7 @@
 // tells the opener `frame.close` with no result.
 import { useMemo } from 'react';
 import type { AppSummary } from '../../../shared/properties/apps';
+import { Button } from '../../ui/Button';
 import Popup from '../../ui/Popup';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { CloseIcon } from '../../ui/Icons';
@@ -46,15 +47,16 @@ function CustomFrameWindow({ frame, app }: { readonly frame: CustomFrame; readon
       <header className="app-custom-frame-header">
         <AppTile manifest={app.manifest} size={18} />
         <h2 id={labelId}>{app.manifest.name}</h2>
-        <button
+        <Button
           type="button"
-          className="ghost apps-icon-button"
+          variant="ghost"
+          className="apps-icon-button"
           onClick={close}
           data-tooltip={translate('ui.close')}
           aria-label={translate('apps.frame.closeNamed', { name: app.manifest.name })}
         >
           <CloseIcon size={13} />
-        </button>
+        </Button>
       </header>
       <AppFrame app={app} path={frame.page} title={app.manifest.name} className="app-custom-frame-page" frame={info} />
     </>

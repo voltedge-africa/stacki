@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
+import { Input } from '../../ui/Input';
 import DragSlider from '../../ui/DragSlider';
 import ColorSwatch from './components/ColorSwatch';
 import useScrub from './components/useScrub';
@@ -73,7 +74,7 @@ function ShadowTextInput({
       prop={prop}
       onPick={(binding) => onCommit(binding)}
     >
-      <input
+      <Input
         {...field.scrub.input}
         className={className}
         value={field.draft}

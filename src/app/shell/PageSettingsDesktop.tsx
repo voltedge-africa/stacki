@@ -22,6 +22,7 @@ import { applyPageSettings, planPageSettings, readPageTemplateSettings, retarget
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
 import { pageDisplayLabel } from '../../lib/pageName';
 import { useCurrentRole } from '../../lib/useCurrentRole';
+import { Button } from '../../ui/Button';
 import { CodeBlock } from '../../ui/CodeBlock';
 import { ErrorToast } from '../../ui/ErrorToast';
 import TipAnchor from '../../ui/TipAnchor';
@@ -350,9 +351,9 @@ function ContentTemplateForm(props: {
     props.reread();
   };
   const applyButton = (
-    <button type="button" className="primary" disabled={!changed || slug === undefined || isNew || busy} onClick={() => void apply()}>
+    <Button type="button" variant="primary" disabled={!changed || slug === undefined || isNew || busy} onClick={() => void apply()}>
       {translate('pages.settings.template.apply')}
-    </button>
+    </Button>
   );
   return (
     <div className="page-settings-field page-template-dialog">

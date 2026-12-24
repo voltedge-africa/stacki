@@ -1,3 +1,4 @@
+import { Input } from '../../ui/Input';
 import { centralIcon } from '../../ui/central/CentralIcon';
 import { close as centralClose } from '../../ui/central/centralGeometry';
 // The fields one background layer is edited with: its longhands, type, size,
@@ -68,7 +69,7 @@ export function LayerLonghandField({
       canvasProperty={prop}
       onPick={(binding) => setProp(prop, binding, false)}
     >
-      <input
+      <Input
         {...scrub.input}
         className="u-input embed-editor_size-input"
         value={draft}
@@ -263,7 +264,7 @@ export function BgPartInput({
         onCommit(binding);
       }}
     >
-      <input
+      <Input
         {...scrub.input}
         className={`u-input embed-editor_size-input ${disabled ? 'is-inactive' : ''}`}
         value={draft}
@@ -737,7 +738,7 @@ export function OverlayColorInput({
         write(binding, { live: false });
       }}
     >
-      <input
+      <Input
         className="u-input embed-editor_size-input"
         value={draft}
         onChange={(event) => {

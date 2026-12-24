@@ -1,3 +1,4 @@
+import { Input } from '../../../vendor/stacki/src/ui/Input';
 import DateField from '../../../vendor/stacki/src/ui/DateField';
 import HtmlField from '../../../vendor/stacki/src/ui/HtmlField';
 import { calendarValue } from '../../../vendor/stacki/src/ui/dateFieldModel';
@@ -49,7 +50,7 @@ export function ValueFields({ value, change, label, depth = 0, template }: Props
   }
   if (typeof value === 'number') {
     return (
-      <input
+      <Input
         aria-label={label}
         type="number"
         value={value}

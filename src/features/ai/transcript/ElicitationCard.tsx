@@ -3,6 +3,7 @@ import { useId, useRef, useState } from 'react';
 import { AI_LIMITS } from '../../../../shared/properties/ai/aiLimits';
 import type { ElicitationAnswer } from '../../../../shared/properties/ai/elicitation';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { Input } from '../../../ui/Input';
 import type { ElicitationItem } from '../chatReducer';
 
 export function ElicitationCard({
@@ -73,7 +74,7 @@ export function ElicitationCard({
             <legend>{field.choices === undefined ? <label htmlFor={inputId}>{field.label}</label> : field.label}</legend>
             {description}
             {field.choices === undefined ? (
-              <input
+              <Input
                 className="ai-elicitation-text"
                 id={inputId}
                 name={field.id}

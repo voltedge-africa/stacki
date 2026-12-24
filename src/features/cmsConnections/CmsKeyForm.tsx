@@ -3,6 +3,8 @@
 // its key goes in). The key is sent once, encrypted where it is kept, and never
 // shown again.
 import { useState } from 'react';
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import Popup from '../../ui/Popup';
 import Dropdown from '../../ui/Dropdown';
 import { ErrorToast } from '../../ui/ErrorToast';
@@ -140,7 +142,7 @@ export function CmsKeyForm(props: { readonly projectPath: string; readonly cms: 
             {error && <ErrorToast message={error} />}
             <label>
               {translate('settings.cms.payload.name')}
-              <input {...field('label')} placeholder={defaultName(props.cms, translate)} />
+              <Input {...field('label')} placeholder={defaultName(props.cms, translate)} />
             </label>
             <KindFields cms={props.cms} field={field} fields={fields} setFields={setFields} detected={detected} onDetect={() => void detect()} />
             {payload ? (
@@ -148,7 +150,7 @@ export function CmsKeyForm(props: { readonly projectPath: string; readonly cms: 
             ) : (
               <label>
                 {props.cms === 'custom' ? translate('cmsConnections.form.customKey') : translate('settings.cms.payload.apiKey')}
-                <input {...field('secret')} type="password" autoComplete="off" spellCheck={false} />
+                <Input {...field('secret')} type="password" autoComplete="off" spellCheck={false} />
               </label>
             )}
             <p className="hint-text">
@@ -156,9 +158,9 @@ export function CmsKeyForm(props: { readonly projectPath: string; readonly cms: 
                 ? translate(fields.auth === 'apiKey' ? 'settings.cms.payload.hint.apiKey' : 'settings.cms.payload.hint.password')
                 : translate(KEY_HINTS[props.cms])}
             </p>
-            <button type="submit" className="primary" disabled={busy}>
+            <Button type="submit" variant="primary" disabled={busy}>
               {translate(busy ? 'settings.cms.payload.saving' : 'settings.cms.payload.save')}
-            </button>
+            </Button>
           </form>
         </>
       )}
@@ -205,11 +207,11 @@ function KindFields(props: {
         <>
           <label>
             {translate('cmsConnections.form.projectId')}
-            <input {...field('projectId')} spellCheck={false} />
+            <Input {...field('projectId')} spellCheck={false} />
           </label>
           <label>
             {translate('cmsConnections.form.dataset')}
-            <input {...field('dataset')} spellCheck={false} />
+            <Input {...field('dataset')} spellCheck={false} />
           </label>
         </>
       );
@@ -220,11 +222,11 @@ function KindFields(props: {
         <>
           <label>
             {translate('cmsConnections.form.draftEndpoint')}
-            <input {...field('baseUrl')} placeholder="https://cms.example.com/stacki/drafts" />
+            <Input {...field('baseUrl')} placeholder="https://cms.example.com/stacki/drafts" />
           </label>
           <label>
             {translate('cmsConnections.form.keyHeader')}
-            <input {...field('header')} spellCheck={false} />
+            <Input {...field('header')} spellCheck={false} />
           </label>
         </>
       );
@@ -260,7 +262,7 @@ function PayloadFields(props: {
     <>
       <label>
         {translate('settings.cms.payload.address')}
-        <input {...field('baseUrl')} placeholder="https://cms.example.com" spellCheck={false} />
+        <Input {...field('baseUrl')} placeholder="https://cms.example.com" spellCheck={false} />
       </label>
       <p className="hint-text">{translate('settings.cms.payload.addressHint')}</p>
       <div className="cms-form-row">
@@ -277,12 +279,12 @@ function PayloadFields(props: {
       </div>
       <label>
         {translate('settings.cms.payload.authCollection')}
-        <input {...field('collection')} spellCheck={false} />
+        <Input {...field('collection')} spellCheck={false} />
       </label>
       <label>
         {translate('settings.cms.payload.collections')}
         {/* i18n-ignore: example collection slugs. */}
-        <input {...field('collections')} placeholder="posts, pages" spellCheck={false} />
+        <Input {...field('collections')} placeholder="posts, pages" spellCheck={false} />
       </label>
       <p className="hint-text">{translate('settings.cms.payload.collectionsHint')}</p>
       <div className="cms-form-row">
@@ -315,7 +317,7 @@ function PayloadSecretFields(props: { readonly field: FieldProps; readonly auth:
     return (
       <label>
         {translate('settings.cms.payload.apiKey')}
-        <input {...field('secret')} type="password" autoComplete="off" spellCheck={false} />
+        <Input {...field('secret')} type="password" autoComplete="off" spellCheck={false} />
       </label>
     );
   }
@@ -323,11 +325,11 @@ function PayloadSecretFields(props: { readonly field: FieldProps; readonly auth:
     <>
       <label>
         {translate('settings.cms.payload.email')}
-        <input {...field('email')} type="email" autoComplete="off" spellCheck={false} />
+        <Input {...field('email')} type="email" autoComplete="off" spellCheck={false} />
       </label>
       <label>
         {translate('settings.cms.payload.password')}
-        <input {...field('secret')} type="password" autoComplete="off" spellCheck={false} />
+        <Input {...field('secret')} type="password" autoComplete="off" spellCheck={false} />
       </label>
     </>
   );

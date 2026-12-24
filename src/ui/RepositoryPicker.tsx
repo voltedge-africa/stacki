@@ -1,3 +1,4 @@
+import { Input } from './Input';
 import { ErrorToast } from './ErrorToast';
 import { useEffect, useState } from 'react';
 import { readRepositories } from '../ipc/repositoryBridge';
@@ -39,7 +40,7 @@ export default function RepositoryPicker(props: { readonly value: string; readon
         placeholder={state.kind === 'loading' ? translate('ui.repositoryPicker.loading') : props.value || translate('ui.repositoryPicker.choose')}
         onChange={props.onChange}
       />
-      <input
+      <Input
         aria-label={translate('ui.repositoryPicker.ownerName')}
         placeholder="owner/repository" // i18n-ignore: the owner/name form GitHub uses
         maxLength={140}

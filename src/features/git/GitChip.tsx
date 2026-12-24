@@ -8,6 +8,7 @@ import { assert } from '../../../shared/core/assert';
 import { translateFailure, translateReference } from '../../lib/i18n/translateErrorText';
 import { deleteBranchAction, mergeBranchAction } from './gitActions';
 import { checkoutGitBranch, commitGitChanges, initializeGit, readGitStatus } from './gitChipBridge';
+import { Button } from '../../ui/Button';
 import { BranchIcon } from '../../ui/Icons';
 import { SkeletonRows } from '../../ui/Skeleton';
 import GitChipView from './GitChipView';
@@ -95,10 +96,10 @@ function InitializeGitChip({
     );
   };
   return (
-    <button className="primary git-initialize" disabled={busy !== undefined} onClick={initialize}>
+    <Button variant="primary" className="git-initialize" disabled={busy !== undefined} onClick={initialize}>
       {busy ? <span className="mini-spinner" /> : <BranchIcon size={12} />}
       {busy ?? translate('git.chip.initialize')}
-    </button>
+    </Button>
   );
 }
 

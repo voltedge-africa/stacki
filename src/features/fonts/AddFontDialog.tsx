@@ -8,6 +8,7 @@ import { useState } from 'react';
 import type { FontPlan, FontsChanged, FontsResult, FontsState } from '../../../shared/properties/fonts/fontsContract';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { FontsHost } from '../../lib/fontsHost';
+import { Button } from '../../ui/Button';
 import { reportErrorToast } from '../../ui/errorNotices';
 import Popup from '../../ui/Popup';
 import SegmentedControl from '../../ui/SegmentedControl';
@@ -162,9 +163,9 @@ export function AddFontDialog({
                 <button type="button" disabled={step.kind === 'writing'} onClick={() => setStep({ kind: 'font' })}>
                   {translate('fonts.back')}
                 </button>
-                <button type="button" className="primary" disabled={step.kind === 'writing'} onClick={() => void confirm(close)}>
+                <Button type="button" variant="primary" disabled={step.kind === 'writing'} onClick={() => void confirm(close)}>
                   {translate(mode.kind === 'add' ? 'fonts.addDialog.confirm' : 'fonts.change.confirm')}
-                </button>
+                </Button>
               </>
             )}
           </div>

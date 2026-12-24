@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
 import { PREVIEW_WIDTH_LIMITS, parsePreviewWidth } from './previewViewport';
 
 export interface PreviewSizeControlsProps {
@@ -35,7 +36,7 @@ export function PreviewSizeControls({ width, scale, onWidth, onFit }: PreviewSiz
   return (
     <div className="preview-size-controls">
       <label className="preview-width-field" data-tooltip={translate('preview.size.widthTip')}>
-        <input
+        <Input
           type="text"
           inputMode="numeric"
           aria-label={translate('preview.size.width')}

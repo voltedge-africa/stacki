@@ -12,6 +12,7 @@ const os = require('os');
 const path = require('path');
 const cssVars = require('#dist/electron/project/cssVars.js');
 const { repoPath } = require('../../helpers/sources.js');
+require('../../helpers/browserGlobals.js');
 
 const failures = [];
 let checked = 0;

@@ -5,6 +5,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { ScanComponent } from '../../shared/properties/projectScan';
 import { useTranslate } from '../lib/i18n/useTranslate';
+import { Input } from './Input';
 import { useMenuEnd } from './Dropdown';
 import { foldForSearch } from './dropdownSearch';
 import { useGrowingSlice } from './growingSlice';
@@ -59,7 +60,7 @@ export function MdxComponentPicker(props: {
       label={translate('ui.richMdx.insert')}
       style={pickerStyle(props.anchor)}
     >
-      <input
+      <Input
         // The search takes the keys as soon as the menu is there: the popup mounts its content after it opens, so an
         // effect on `open` runs before this field exists.
         ref={(element) => {

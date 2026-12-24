@@ -11,6 +11,8 @@ import type { ComponentProperties, PropertyChange } from '../../../shared/proper
 import { boundAttributes } from '../../editor/attributesBinding';
 import { attributeDefaultsProblem, type AttributeDefault } from '../../editor/propDeclaration';
 import { useTranslate, useTranslateRich } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import { CodeInline } from '../../ui/CodeBlock';
 import Popup from '../../ui/Popup';
 import { ErrorToast } from '../../ui/ErrorToast';
@@ -165,20 +167,20 @@ function AttributeDefaultRows({
       <div className="property-attribute-defaults-title">
         <span>{translate('componentProps.attributes.defaults')}</span>
         {editable.allowed && (
-          <button
+          <Button
             type="button"
-            className="ghost"
+            variant="ghost"
             aria-label={translate('componentProps.attributes.addDefault')}
             data-tooltip={translate('componentProps.attributes.addDefault')}
             onClick={() => onChange([...rows, { name: '', value: '' }], 'typing')}
           >
             <PlusIcon size={12} />
-          </button>
+          </Button>
         )}
       </div>
       {rows.map((row, index) => (
         <div className="property-attribute-default" key={index}>
-          <input
+          <Input
             aria-label={translate('componentProps.attributes.defaultName', { number: index + 1 })}
             placeholder={translate('componentProps.attributes.namePlaceholder')}
             value={row.name}
@@ -188,7 +190,7 @@ function AttributeDefaultRows({
             onChange={(event) => edit(index, { ...row, name: event.target.value })}
           />
           {attributeLanguage(row.name) === undefined ? (
-            <input
+            <Input
               aria-label={translate('componentProps.attributes.defaultValue', { number: index + 1 })}
               placeholder={translate('componentProps.attributes.valuePlaceholder')}
               value={row.value}
@@ -209,9 +211,9 @@ function AttributeDefaultRows({
             />
           )}
           {editable.allowed && (
-            <button
+            <Button
               type="button"
-              className="ghost"
+              variant="ghost"
               aria-label={translate('componentProps.attributes.removeDefault', { name: row.name || String(index + 1) })}
               data-tooltip={translate('ui.remove')}
               onClick={() =>
@@ -222,7 +224,7 @@ function AttributeDefaultRows({
               }
             >
               <TrashIcon size={12} />
-            </button>
+            </Button>
           )}
         </div>
       ))}

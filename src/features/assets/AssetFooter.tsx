@@ -8,6 +8,7 @@
 import type { ReactNode } from 'react';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { Translator } from '../../lib/i18n/localeContext';
+import { Button } from '../../ui/Button';
 import Menu, { useMenuTrigger, type MenuEntry } from '../../ui/Menu';
 import { ChevronDownIcon, CompactListViewIcon, GridViewIcon, ListViewIcon } from '../../ui/Icons';
 import { ASSET_SORTS, ASSET_VIEWS, FOLDER_VIEW_SORTS, effectiveSort, type AssetSort, type AssetView } from './assetOrder';
@@ -34,10 +35,11 @@ export function AssetFooter({
   const viewLabel = viewText(choice.view, translate);
   return (
     <div className="asset-footer">
-      <button
+      <Button
         ref={sortMenu.ref}
         type="button"
-        className="ghost asset-footer-sort"
+        variant="ghost"
+        className="asset-footer-sort"
         aria-label={translate('assets.sort.label', { sort: sortLabel })}
         data-tooltip={translate('assets.sort.menu')}
         aria-haspopup="menu"
@@ -46,12 +48,13 @@ export function AssetFooter({
       >
         <span className="asset-footer-sort-label">{sortLabel}</span>
         <ChevronDownIcon size={11} />
-      </button>
+      </Button>
       {filter}
-      <button
+      <Button
         ref={viewMenu.ref}
         type="button"
-        className="ghost asset-footer-view"
+        variant="ghost"
+        className="asset-footer-view"
         aria-label={translate('assets.view.label', { view: viewLabel })}
         data-tooltip={translate('assets.view.label', { view: viewLabel })}
         aria-haspopup="menu"
@@ -59,7 +62,7 @@ export function AssetFooter({
         onClick={viewMenu.toggle}
       >
         {viewIcon(choice.view)}
-      </button>
+      </Button>
       <Menu
         open={sortMenu.open}
         anchor={sortMenu.anchor}

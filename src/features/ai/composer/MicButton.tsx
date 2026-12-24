@@ -3,6 +3,7 @@
 // draws it as the bottom segment of the capture bar, a comment pin's popover on its own. The tip is the app's own
 // (FittedTooltip keeps it inside the window), never a native `title`.
 import { createPortal } from 'react-dom';
+import { Button } from '../../../ui/Button';
 import { centralIcon } from '../../../ui/central/CentralIcon';
 import { microphone as centralMicrophone } from '../../../ui/central/centralGeometry';
 import FittedTooltip from '../../../ui/FittedTooltip';
@@ -20,10 +21,11 @@ export function MicButton({ dictation, disabled }: { readonly dictation: Compose
   const { voice, resetHistory } = dictation;
   return (
     <>
-      <button
+      <Button
         type="button"
         disabled={disabled}
-        className={`ghost ai-tool-button${voice.listening ? ' is-listening' : ''}${voice.downloadPercent === undefined ? '' : ' is-downloading'}${voice.decoding && voice.interim === '' ? ' is-decoding' : ''}`}
+        variant="ghost"
+        className={`ai-tool-button${voice.listening ? ' is-listening' : ''}${voice.downloadPercent === undefined ? '' : ' is-downloading'}${voice.decoding && voice.interim === '' ? ' is-decoding' : ''}`}
         aria-label={
           voice.downloadPercent !== undefined
             ? translate('dictation.mic.downloading', { percent: voice.downloadPercent })
@@ -64,7 +66,7 @@ export function MicButton({ dictation, disabled }: { readonly dictation: Compose
             label={translate('dictation.mic.downloading', { percent: voice.downloadPercent })}
           />
         )}
-      </button>
+      </Button>
       {micTip.value !== undefined &&
         createPortal(
           <FittedTooltip role="tooltip" anchor={micTip.value} preferred="left">

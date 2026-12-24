@@ -12,6 +12,7 @@ import { CodeBlock } from '../CodeBlock';
 import { EmptyState } from '../EmptyState';
 import InfoHint from '../InfoHint';
 import { Skeleton, SkeletonRows } from '../Skeleton';
+import { Button } from '../Button';
 import { effectiveChoice, rawText, resultOf, type ResultChoice } from './generatedChoice';
 import type { GeneratedView } from './useGenerated';
 
@@ -49,9 +50,9 @@ function NothingYet({ host, reply, icon }: { readonly host: SeoHost; readonly re
         title={translate('seo.generated.nothing')}
         action={
           canStart ? (
-            <button type="button" className="primary" data-seo-start onClick={start}>
+            <Button type="button" variant="primary" data-seo-start onClick={start}>
               {translate('seo.generated.start')}
-            </button>
+            </Button>
           ) : (
             <span className="seo-muted seo-nothing-why">
               <InfoHint text={translate(host.preview === undefined ? 'seo.generated.nothingStudio' : 'seo.generated.nothingHelp')} />

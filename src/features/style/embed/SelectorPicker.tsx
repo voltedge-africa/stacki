@@ -1,10 +1,11 @@
+import { Input } from '../../../ui/Input';
 import { centralIcon } from '../../../ui/central/CentralIcon';
 import { ENGLISH_TRANSLATE } from '../../../../shared/properties/i18n/englishTranslator';
 import type { Translator } from '../../../../shared/properties/i18n/messageRef';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
 import { add as centralAdd } from '../../../ui/central/centralGeometry';
 import { ErrorToast } from '../../../ui/ErrorToast';
-import Popup from '../../../ui/Popup';
+import Popup, { useSurface } from '../../../ui/Popup';
 // The selector well: the chips a selection is styled by, picking and adding
 // one, and filtering global selectors (EmbedEditor.tsx).
 
@@ -117,6 +118,7 @@ export function SelectorPicker({
                 add={add}
                 inputRef={field.inputRef}
                 listRef={field.listRef}
+                attachList={field.attachList}
                 busy={busy}
                 inTabOrder={showInput}
                 onFocus={field.onFocus}
@@ -321,7 +323,7 @@ export function useAddSelectorField({
   // The text Enter last refused; the refusal shows until the text changes.
   const [refused, setRefused] = useState<string | undefined>(undefined);
   const [inputOpen, setInputOpen] = useState(false);
-  const listRef = useRef<HTMLDivElement>(null);
+  const [listRef, attachList] = useSurface();
   const inputRef = useRef<HTMLInputElement>(null);
   const wantFocus = useRef(false);
   // The selector that was active when the add input took focus — restored on blur
@@ -438,7 +440,7 @@ export function useAddSelectorField({
     return removeChip(entry, 'stay');
   };
   const add = { draft, setDraft, open, setOpen, highlight, setHighlight, typed, list, refusal, setRefused, showList };
-  return { add, showInput, listRef, inputRef, onWellMouseDown, apply, onFocus, onBlur, onCaretKey };
+  return { add, showInput, listRef, attachList, inputRef, onWellMouseDown, apply, onFocus, onBlur, onCaretKey };
 }
 
 // Clicking empty space in the well reveals + focuses the add input; clicks on a chip
@@ -857,6 +859,7 @@ export function SelectorAddField({
   add,
   inputRef,
   listRef,
+  attachList,
   busy,
   inTabOrder,
   onFocus,
@@ -867,6 +870,7 @@ export function SelectorAddField({
   add: AddSelectorState;
   inputRef: React.RefObject<HTMLInputElement>;
   listRef: React.RefObject<HTMLDivElement>;
+  attachList: React.RefCallback<HTMLDivElement>;
   busy: boolean;
   /** False until the well is opened: Tab passed over the field when it was not drawn yet, and still does. */
   inTabOrder: boolean;
@@ -879,7 +883,7 @@ export function SelectorAddField({
   const { draft, setHighlight, showList } = add;
   return (
     <div className="embed-editor_selector-field">
-      <input
+      <Input
         ref={inputRef}
         className="u-input embed-editor_selector-add"
         value={draft}
@@ -917,7 +921,7 @@ export function SelectorAddField({
       />
       {/* A name that cannot be a class: the field takes the error look and the reason is one toast, never a row in the list. */}
       <ErrorToast message={add.refusal ? translate('styleModel.embed.picker.classRefusal') : undefined} />
-      {showList ? <SelectorSuggestions add={add} listRef={listRef} apply={apply} /> : undefined}
+      {showList ? <SelectorSuggestions add={add} listRef={listRef} attachList={attachList} apply={apply} /> : undefined}
     </div>
   );
 }
@@ -1089,10 +1093,12 @@ export interface QueryComboProps {
 function SelectorSuggestions({
   add,
   listRef,
+  attachList,
   apply,
 }: {
   readonly add: AddSelectorState;
   readonly listRef: React.RefObject<HTMLDivElement>;
+  readonly attachList: React.RefCallback<HTMLDivElement>;
   readonly apply: (text: string) => void;
 }) {
   const translate = useTranslate();
@@ -1110,7 +1116,7 @@ function SelectorSuggestions({
       portal={false}
       onClose={() => add.setOpen(false)}
       className="embed-editor_selector-suggest"
-      ref={listRef}
+      ref={attachList}
       role="listbox"
       label={translate('styleModel.embed.picker.suggestions')}
     >

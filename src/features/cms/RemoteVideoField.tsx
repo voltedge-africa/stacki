@@ -13,6 +13,8 @@ import { bunnyStreamFileURL, ticketHeaders, videoTitleOf, type MediaConnection }
 import { listMediaConnections, startVideoUpload } from '../../ipc/mediaHostingBridge';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
 import { tusUpload } from '../../lib/tusUpload';
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import Dropdown from '../../ui/Dropdown';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { CloseIcon, TrashIcon, UploadIcon } from '../../ui/Icons';
@@ -178,7 +180,7 @@ export function RemoteVideoField(props: {
           onChange={setChosen}
         />
       )}
-      <input
+      <Input
         className="remote-cms-video-link"
         value={link}
         spellCheck={false}
@@ -204,9 +206,9 @@ function UploadProgress(props: { readonly upload: Upload; readonly onCancel: () 
       <div className="remote-cms-video-progress-row">
         <span className="remote-cms-asset-name">{upload.name}</span>
         <span>{upload.kind === 'starting' ? translate('cmsRemote.video.starting') : `${percent}%`}</span>
-        <button type="button" className="ghost" data-tooltip={translate('ui.cancel')} aria-label={translate('ui.cancel')} onClick={props.onCancel}>
+        <Button type="button" variant="ghost" data-tooltip={translate('ui.cancel')} aria-label={translate('ui.cancel')} onClick={props.onCancel}>
           <CloseIcon size={12} />
-        </button>
+        </Button>
       </div>
       <progress max={100} value={percent} />
     </div>

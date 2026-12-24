@@ -1,3 +1,5 @@
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { useEffect, useState } from 'react';
 import { RefreshIcon } from '../../ui/Icons';
@@ -146,7 +148,7 @@ function NewRepository(props: NewRepositoryProps) {
           <div className="modal-body publish-fields" aria-busy={state === 'creating'}>
             <label>
               {translate('publish.repositories.create.name')}
-              <input value={name} maxLength={100} disabled={state === 'creating'} onChange={(event) => setName(event.target.value)} />
+              <Input value={name} maxLength={100} disabled={state === 'creating'} onChange={(event) => setName(event.target.value)} />
             </label>
             <OwnerField {...props} owner={owner} setOwner={setOwner} disabled={state === 'creating'} />
             <div className="publish-field">
@@ -171,9 +173,9 @@ function NewRepository(props: NewRepositoryProps) {
             <button type="button" disabled={state === 'creating'} onClick={close}>
               {translate('ui.cancel')}
             </button>
-            <button type="button" className="primary" disabled={!name || state === 'creating'} onClick={() => void create()}>
+            <Button type="button" variant="primary" disabled={!name || state === 'creating'} onClick={() => void create()}>
               {state === 'creating' ? translate('publish.repositories.create.creating') : translate('publish.repositories.create.submit')}
-            </button>
+            </Button>
           </div>
         </>
       )}

@@ -7,6 +7,7 @@
 // at the useful one (Block where the group allows everything, Allow where it blocks everything), and a choice that
 // would change nothing says so in a tip. Pages and folders are picked many at a time, or a pattern is typed in plain
 // words (robotsPatterns.ts); either way it is one change, one review, one undo. Read only, each rule is plain words.
+import { Input } from '../../ui/Input';
 import { useScrolledSlice } from '../../ui/growingSlice';
 import { useState } from 'react';
 import { accessOf, groupsFor } from '../../../shared/properties/seo/robots/robotsAccess';
@@ -283,7 +284,7 @@ function AddRules(props: {
             onChange={setPicked}
           />
         ) : (
-          <input
+          <Input
             className="seo-commit robots-pattern-input"
             aria-label={translate(MODE_WORDS[mode])}
             placeholder={MODE_PLACEHOLDERS[mode]}

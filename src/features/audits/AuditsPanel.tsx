@@ -21,6 +21,7 @@ import { assert } from '../../../shared/core/assert';
 import { createContext, useContext, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { PageNode } from '../../../shared/page/pageNode';
 import { nodeAt } from '../../../shared/page/auditTrace';
+import { Button } from '../../ui/Button';
 import { describeNode } from '../../ui/navigatorLabel';
 import { AUDIT_PRIORITIES, type AuditCheckId, type AuditFinding, type AuditPriority, type AuditRuleGroup } from '../../../shared/page/auditFindings';
 import { brokenLink, copyNumbers, ignoresWithout, namedRoutes, nodeWords, placeKind, routesUsing } from './auditPlaces';
@@ -267,8 +268,8 @@ export default function AuditsPanel(props: AuditsPanelProps) {
         }
         actions={
           <>
-            <button
-              className="ghost"
+            <Button
+              variant="ghost"
               aria-label={translate('auditsUi.again')}
               data-tooltip={translate('auditsUi.again')}
               disabled={state.running}
@@ -279,7 +280,7 @@ export default function AuditsPanel(props: AuditsPanelProps) {
               }}
             >
               <RefreshIcon size={14} className={state.running ? 'audits-spin' : undefined} />
-            </button>
+            </Button>
             <MoreMenu
               title={translate('auditsUi.options')}
               width={200}
@@ -1248,14 +1249,15 @@ function Occurrence(props: {
               {translate('auditsUi.fix')}
             </button>
           )}
-          <button
-            className="ghost audits-icon-button"
+          <Button
+            variant="ghost"
+            className="audits-icon-button"
             aria-label={translate('auditsUi.fixWithAI')}
             data-tooltip={translate('auditsUi.fixWithAI')}
             onClick={() => void actions.handOff([finding])}
           >
             <SparkleIcon size={12} />
-          </button>
+          </Button>
           <MoreMenu
             className="audits-icon-button"
             title={translate('auditsUi.more')}

@@ -1,3 +1,4 @@
+import { Input } from '../../../ui/Input';
 import { centralIcon } from '../../../ui/central/CentralIcon';
 import {
   chevronDown as centralChevronDown,
@@ -224,7 +225,7 @@ export function PresetDropdown({ editor }: EditorProps) {
 // The presets, each with its icon; hovering one makes it the active option.
 export function PresetList({ editor }: EditorProps) {
   const translate = useTranslate();
-  const { presetListRef, activePresetOptionId, onPresetListKeyDown, activePreset } = editor;
+  const { attachPresetList, activePresetOptionId, onPresetListKeyDown, activePreset } = editor;
   const { activePresetIndex, setActivePresetIndex, choosePreset } = editor;
   return (
     <Popup
@@ -233,7 +234,7 @@ export function PresetList({ editor }: EditorProps) {
       onClose={editor.closePresetDropdown}
       anchor={editor.presetButtonRef.current ?? undefined}
       id="clip-path_preset-listbox"
-      ref={presetListRef}
+      ref={attachPresetList}
       className="clip-path_preset-list"
       role="listbox"
       tabIndex={-1}
@@ -350,7 +351,7 @@ export function ShapeVariableInput({
         prop={prop}
         onPick={(binding) => apply(formatShapeVariableField(binding))}
       >
-        <input
+        <Input
           id={id}
           className="u-input clip-path_variable-input"
           value={value}

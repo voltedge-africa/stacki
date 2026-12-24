@@ -32,6 +32,8 @@ import { ChangeReview } from '../settingsSource/ChangeReview';
 import { Skeleton, SkeletonRows } from '../Skeleton';
 import { Switch } from '../Switch';
 import TipAnchor from '../TipAnchor';
+import { Button } from '../Button';
+import { Input } from '../Input';
 import './settingTrace.css';
 import { CodeBraceButton } from '../CodeBraceButton';
 
@@ -294,7 +296,7 @@ export function SettingCodeValue({ path, fallback, tone, openLabel, openCode, op
       />
     ) : edit.kind === 'typing' ? (
       <span className="settings-read-only setting-trace-edit" data-tone="code">
-        <input
+        <Input
           className="setting-trace-input"
           aria-label={translate('settingsSource.trace.editLabel')}
           value={edit.text}
@@ -382,15 +384,15 @@ export function SettingCodeValue({ path, fallback, tone, openLabel, openCode, op
                 <button type="button" onClick={close} disabled={edit.saving}>
                   {translate('settingsSource.trace.cancel')}
                 </button>
-                <button
+                <Button
                   type="button"
-                  className="primary"
+                  variant="primary"
                   disabled={edit.plan === undefined || edit.saving}
                   // A saved change ends the review, which takes the dialog away.
                   onClick={() => void save()}
                 >
                   {translate('settingsSource.save')}
-                </button>
+                </Button>
               </div>
             </>
           )}
@@ -435,7 +437,7 @@ function LiteralField({
     }
   };
   return (
-    <input
+    <Input
       type="text"
       className="settings-input setting-trace-field"
       aria-label={label}

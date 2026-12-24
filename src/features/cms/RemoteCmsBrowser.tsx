@@ -4,6 +4,8 @@
 // of them says so and offers the first. A collection opens in the main view (RemoteCmsView.tsx),
 // as a table of its items; one holding a single item opens that item. The open
 // collection stays highlighted here.
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import React, { useEffect, useState } from 'react';
 import { cmsTransport } from '../../ipc/editorEnvironment';
@@ -194,14 +196,14 @@ function BrowserHeader(props: {
       actions={
         props.addSource ??
         (props.onCreate && (
-          <button
-            className="ghost"
+          <Button
+            variant="ghost"
             data-tooltip={translate('cmsRemote.collection.new')}
             aria-label={translate('cmsRemote.collection.new')}
             onClick={props.onCreate}
           >
             <PlusIcon size={14} />
-          </button>
+          </Button>
         ))
       }
     />
@@ -251,9 +253,10 @@ function CollectionList(props: {
           <ChevronRightIcon size={10} />
         </span>
         {props.files && (
-          <button
+          <Button
             type="button"
-            className="ghost cms-collection-settings"
+            variant="ghost"
+            className="cms-collection-settings"
             data-tooltip={translate('cmsRemote.collection.settings')}
             aria-label={translate('cmsRemote.collection.settings')}
             onClick={(event) => {
@@ -262,7 +265,7 @@ function CollectionList(props: {
             }}
           >
             <GearIcon size={13} />
-          </button>
+          </Button>
         )}
       </span>
     </div>
@@ -299,7 +302,7 @@ function CreateCollectionRow(props: {
     <>
       <div className="cms-collection">
         <ContentCollectionIcon size={14} />
-        <input
+        <Input
           autoFocus
           value={name}
           disabled={busy}
@@ -329,9 +332,9 @@ function EmptyContent(props: { readonly onCreate: () => void }) {
       <h3 className="cms-empty-title">{translate('cmsRemote.collection.noneTitle')}</h3>
       <p>{translate('cmsRemote.collection.noneBody')}</p>
       <div className="cms-empty-action">
-        <button className="primary" onClick={props.onCreate}>
+        <Button variant="primary" onClick={props.onCreate}>
           {translate('cmsRemote.collection.new')}
-        </button>
+        </Button>
       </div>
     </div>
   );

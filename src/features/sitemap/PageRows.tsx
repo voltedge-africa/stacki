@@ -12,6 +12,7 @@ import { assert } from '../../../shared/core/assert';
 import type { ScanPage } from '../../../shared/properties/projectScan';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { pageFolderDisplayName } from '../../lib/pageName';
+import { Input } from '../../ui/Input';
 import { copyText } from '../../ui/copyText';
 import { reportErrorToast } from '../../ui/errorNotices';
 import {
@@ -481,7 +482,7 @@ function AddressEdit({ url, onDone, onSave }: { readonly url: string; readonly o
     }
   };
   return (
-    <input
+    <Input
       type="text"
       className="sitemap-address-edit"
       value={text}

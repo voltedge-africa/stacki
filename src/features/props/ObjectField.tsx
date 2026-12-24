@@ -5,6 +5,7 @@ import type { ObjectRow } from './arrayValue';
 import { assert } from '../../../shared/core/assert';
 import { LIMITS } from '../../../shared/core/limits';
 import ListField from './ListField';
+import { Input } from '../../ui/Input';
 import SegSwitch from '../../ui/SegSwitch';
 import { commitInPlace } from '../../ui/commitInPlace';
 
@@ -89,7 +90,7 @@ function ObjectRowControl({ field, onChange }: RowProps) {
     );
   }
   return (
-    <input
+    <Input
       className="object-field-input"
       value={text}
       spellCheck={false}

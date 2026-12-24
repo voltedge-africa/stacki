@@ -7,6 +7,7 @@ import type { SourcePlan, SourceStart } from '../../../../../shared/properties/c
 import type { RestConnection } from '../../../../../shared/properties/cmsSources/rest/restSourceContract';
 import { sourcePlan } from '../../../../ipc/remoteSource';
 import { useTranslate, useTranslateDescribed } from '../../../../lib/i18n/useTranslate';
+import { Button } from '../../../../ui/Button';
 import { reportActionToast, reportErrorToast } from '../../../../ui/errorNotices';
 import Popup from '../../../../ui/Popup';
 import { SkeletonRows } from '../../../../ui/Skeleton';
@@ -100,9 +101,9 @@ export function EditRestDialog(props: { readonly projectPath: string; readonly c
                 <button type="button" onClick={() => setPhase({ kind: 'step', previous: phase.ready })}>
                   {translate('cmsSources.dialog.back')}
                 </button>
-                <button
+                <Button
                   type="button"
-                  className="primary"
+                  variant="primary"
                   disabled={phase.plan === undefined || busy}
                   onClick={() => {
                     if (phase.plan !== undefined) {
@@ -111,7 +112,7 @@ export function EditRestDialog(props: { readonly projectPath: string; readonly c
                   }}
                 >
                   {translate('cmsRest.edit.save')}
-                </button>
+                </Button>
               </div>
             </>
           )}

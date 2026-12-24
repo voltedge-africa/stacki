@@ -1,6 +1,7 @@
 // A saved Payload connection's card details: whether the account works (checked on demand, never behind
 // the person's back: a check is a login for a password connection), what it can reach, and how to use the
 // same server from the site's own pages. The key never appears here; only the address and the variable names.
+import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { NoticeToast } from '../../ui/NoticeToast';
 import { useState } from 'react';
@@ -50,12 +51,12 @@ export function PayloadStatus(props: { readonly projectPath: string; readonly co
         <button type="button" disabled={state.kind === 'testing'} onClick={() => void test()}>
           {translate(state.kind === 'testing' ? 'settings.cms.payload.testing' : 'settings.cms.payload.test')}
         </button>
-        <button type="button" className="ghost" onClick={() => setSnippet(!snippet)} aria-expanded={snippet}>
+        <Button type="button" variant="ghost" onClick={() => setSnippet(!snippet)} aria-expanded={snippet}>
           {translate('settings.cms.payload.snippet.title')}
-        </button>
-        <button type="button" className="ghost" onClick={props.onDisconnect}>
+        </Button>
+        <Button type="button" variant="ghost" onClick={props.onDisconnect}>
           {translate('settings.cms.payload.disconnect')}
-        </button>
+        </Button>
       </div>
       <ErrorToast message={state.kind === 'failed' ? state.message : undefined} />
       {live.length > 0 && (

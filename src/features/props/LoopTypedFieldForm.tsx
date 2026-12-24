@@ -5,6 +5,7 @@
 // is ever cut, and its controls shrink with the pop-up rather than run past it.
 
 import { useState } from 'react';
+import { Button } from '../../ui/Button';
 import { reportErrorToast } from '../../ui/errorNotices';
 import Dropdown from '../../ui/Dropdown';
 import CodeTextField from './CodeTextField';
@@ -73,9 +74,9 @@ export function TypedFieldForm(props: { readonly item: string | undefined; reado
         onChange={setKind}
       />
       <div className="loop-typed-actions">
-        <button type="button" className="primary" onClick={use}>
+        <Button type="button" variant="primary" onClick={use}>
           {translate('props.loop.typed.use')}
-        </button>
+        </Button>
       </div>
     </div>
   );

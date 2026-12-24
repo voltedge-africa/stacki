@@ -1,3 +1,5 @@
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import Popup from '../../ui/Popup';
 import React, { useState } from 'react';
 import type { ScanComponent } from '../../../shared/properties/projectScan';
@@ -30,7 +32,7 @@ export function NewPageModal({
           <div className="modal-body">
             <div>
               <label>{translate('pages.new.nameLabel')}</label>
-              <input
+              <Input
                 autoFocus
                 value={name}
                 onChange={(event) => setName(event.currentTarget.value)}
@@ -53,9 +55,9 @@ export function NewPageModal({
           </div>
           <div className="modal-footer">
             <button onClick={close}>{translate('ui.cancel')}</button>
-            <button className="primary" disabled={!name.trim()} onClick={submit}>
+            <Button variant="primary" disabled={!name.trim()} onClick={submit}>
               {translate('pages.new.create')}
-            </button>
+            </Button>
           </div>
         </>
       )}

@@ -10,6 +10,7 @@ import VariableConnect from './VariableConnect';
 import { commitInPlace } from './model/commitStyleInPlace';
 import { parseImportant } from './model/styleDisplay';
 import { useStyleHint } from './model/computedStyle';
+import { Input } from '../../ui/Input';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 
 // ─────────────────────────── Live text input ───────────────────────────
@@ -46,7 +47,7 @@ export function LiveInput({
       {...(canvasProperty === undefined ? {} : { canvasProperty })}
       onPick={(binding) => onCommit(binding, false)}
     >
-      <input
+      <Input
         {...field.scrub.input}
         ref={inputRef}
         className={className}

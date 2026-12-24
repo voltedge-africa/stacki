@@ -7,6 +7,7 @@ import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import type { PropField } from '../../shared/properties/propSchema';
 import type { ScanComponent } from '../../shared/properties/projectScan';
 import { useTranslate } from '../lib/i18n/useTranslate';
+import { Input } from './Input';
 import { CodeInline } from './CodeBlock';
 import Dropdown from './Dropdown';
 import { readMdxTag, writeMdxProp, type MdxAttribute, type MdxPropWrite } from './mdxComponentSource';
@@ -146,7 +147,7 @@ function PropRow(props: {
       return (
         <div className="props-field">
           <label>{label}</label>
-          <input
+          <Input
             type="text"
             inputMode={editor.kind === 'number' ? 'decimal' : undefined}
             value={shown ?? ''}

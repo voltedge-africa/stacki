@@ -5,6 +5,7 @@
 // repeat it. A type describes one commit, so a successful commit sets it back to
 // none, like the message, scope and breaking mark.
 import { useState } from 'react';
+import { Input } from '../../ui/Input';
 import Dropdown, { type DropdownOption } from '../../ui/Dropdown';
 import { SwitchRow } from '../../ui/Switch';
 import { CodeInline } from '../../ui/CodeBlock';
@@ -185,7 +186,7 @@ export function CommitTypeDetails({ control, disabled }: { readonly control: Com
   const invalid = control.state.kind === 'invalid';
   return (
     <div className="git-commit-details-row">
-      <input
+      <Input
         className="git-commit-scope"
         placeholder={translate('git.type.scopePlaceholder')}
         aria-label={translate('git.type.scopeLabel')}

@@ -1,3 +1,4 @@
+import { Input } from '../../ui/Input';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { Translator } from '../../lib/i18n/localeContext';
@@ -368,7 +369,7 @@ function GuideField({
     },
   });
   const input = (
-    <input
+    <Input
       {...scrub.input}
       className="u-input embed-editor_size-input"
       value={draft}

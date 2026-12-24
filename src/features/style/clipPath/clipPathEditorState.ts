@@ -5,6 +5,7 @@
 // its own fields added; ClipPath.tsx composes them in order.
 
 import { type MutableRefObject, useMemo, useRef, useState } from 'react';
+import { useSurface } from '../../../ui/Popup';
 import { assert } from '../../../../shared/core/assert';
 import { type CodeEditorTokenHighlight } from '../components/CssCodeEditor';
 import type { BreakpointId, StyleHandle } from './webflowDesigner';
@@ -219,7 +220,8 @@ export function useCanvasRefs() {
   const shortcutHelpRef = useRef<HTMLDivElement>(null);
   const presetDropdownRef = useRef<HTMLDivElement>(null);
   const presetButtonRef = useRef<HTMLButtonElement>(null);
-  const presetListRef = useRef<HTMLDivElement>(null);
+  // The ref for what waits a frame before focusing the list; the surface for an effect that must run once it is drawn.
+  const [presetListSurface, attachPresetList, presetListRef] = useSurface();
   const presetTypeaheadRef = useRef('');
   const presetTypeaheadTimerRef = useRef<number | undefined>(undefined);
   const dragTargetRef = useRef<DragTarget | undefined>(undefined);
@@ -236,6 +238,8 @@ export function useCanvasRefs() {
     presetDropdownRef,
     presetButtonRef,
     presetListRef,
+    presetListSurface,
+    attachPresetList,
     presetTypeaheadRef,
     presetTypeaheadTimerRef,
     dragTargetRef,

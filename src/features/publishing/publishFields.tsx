@@ -1,5 +1,6 @@
 // The small fields the publish settings are built from.
 import { useState, type ReactNode } from 'react';
+import { Input } from '../../ui/Input';
 import Dropdown, { type DropdownOption } from '../../ui/Dropdown';
 import InfoHint from '../../ui/InfoHint';
 import { PlusIcon } from '../../ui/Icons';
@@ -26,7 +27,7 @@ export function TextField(props: {
   return (
     <div className="publish-field">
       <FieldLabel label={props.label} hint={props.hint} />
-      <input
+      <Input
         aria-label={props.label}
         aria-invalid={props.invalid === true ? true : undefined}
         value={props.value}
@@ -55,7 +56,7 @@ export function ScriptListField({
   return (
     <div className="publish-field">
       <FieldLabel label={label} hint={hint} />
-      <input
+      <Input
         aria-label={label}
         value={draft}
         spellCheck={false}

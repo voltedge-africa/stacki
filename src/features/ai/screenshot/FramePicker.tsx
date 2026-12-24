@@ -21,6 +21,7 @@
 // SCRUB_REST_MS) into a bounded cache (FULL_FRAMES_CACHED); until a frame's own is there, a full neighbour within
 // SHARP_NEIGHBOUR_FRAMES stands in, else its 640 px thumbnail, in the same box. A click toggles the frame.
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { Button } from '../../../ui/Button';
 import { fitContain } from '../../../ui/fitContain';
 import { assert } from '../../../../shared/core/assert';
 import type { RecordedFrame } from '../../../../shared/ipc/aiChat';
@@ -34,7 +35,7 @@ import {
   stop as centralStop,
 } from '../../../ui/central/centralGeometry';
 import Menu, { useMenuTrigger } from '../../../ui/Menu';
-import Popup from '../../../ui/Popup';
+import Popup, { useSurface } from '../../../ui/Popup';
 import { useFormat, useTranslate } from '../../../lib/i18n/useTranslate';
 import { aiRecord } from '../aiBridge';
 import { EMPTY_SELECTION, everyNth, extendTo, toggleFrame, type FrameSelection } from './frameSelection';
@@ -111,8 +112,8 @@ export function FramePicker({
   const first = frames[0];
   const last = Math.max(0, frames.length - 1);
   const seconds = useCallback((atMs: number): string => format.formatNumber(atMs / 1000, { minimumFractionDigits: 1, maximumFractionDigits: 1 }), [format]);
-  const stage = useMeasuredBox<HTMLDivElement>({ width: STAGE_WIDTH_UNMEASURED_PX, height: STAGE_HEIGHT_PX });
-  const timeline = useMeasuredBox<HTMLDivElement>({ width: TIMELINE_WIDTH_UNMEASURED_PX, height: TILE_HEIGHT_PX });
+  const stage = useMeasuredBox({ width: STAGE_WIDTH_UNMEASURED_PX, height: STAGE_HEIGHT_PX });
+  const timeline = useMeasuredBox({ width: TIMELINE_WIDTH_UNMEASURED_PX, height: TILE_HEIGHT_PX });
   const fitted = first === undefined ? { width: 0, height: 0 } : fitContain(first, stage.box);
   const tileWidth = first === undefined ? TILE_WIDTH_PX.min : tileWidthFor(first);
   const tiles = useMemo(
@@ -276,7 +277,7 @@ export function FramePicker({
           <div className="ai-frame-empty">{translate('ai.record.noFrames')}</div>
         ) : (
           <>
-            <div ref={stage.ref} className="ai-frame-stage" data-frame={frame.index}>
+            <div ref={stage.attach} className="ai-frame-stage" data-frame={frame.index}>
               {shown !== undefined && (
                 <img
                   ref={preview}
@@ -288,36 +289,39 @@ export function FramePicker({
               )}
             </div>
             <div className="ai-frame-controls">
-              <button
+              <Button
                 type="button"
-                className="ghost ai-frame-icon"
+                variant="ghost"
+                className="ai-frame-icon"
                 aria-label={playing ? translate('ai.record.pause') : translate('ai.record.play')}
                 aria-pressed={playing}
                 onClick={() => setPlaying((now) => !now)}
               >
                 {playing ? <PauseGlyph size={14} /> : <PlayGlyph size={14} />}
-              </button>
+              </Button>
               <span ref={timeLabel} className="ai-frame-time">
                 {translate('ai.record.elapsed', { seconds: seconds(frame.atMs) })}
               </span>
-              <button
+              <Button
                 type="button"
-                className="ghost ai-frame-icon ai-frame-step"
+                variant="ghost"
+                className="ai-frame-icon ai-frame-step"
                 aria-label={translate('ai.record.previous')}
                 disabled={current === 0}
                 onClick={() => step(-1)}
               >
                 <PreviousGlyph size={14} />
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
-                className="ghost ai-frame-icon ai-frame-step"
+                variant="ghost"
+                className="ai-frame-icon ai-frame-step"
                 aria-label={translate('ai.record.next')}
                 disabled={current === last}
                 onClick={() => step(1)}
               >
                 <NextGlyph size={14} />
-              </button>
+              </Button>
               <span className="ai-frame-spacer" />
               <button
                 type="button"
@@ -328,17 +332,18 @@ export function FramePicker({
                 <CheckGlyph size={14} />
                 <span>{isChosen ? translate('ai.record.used') : translate('ai.record.use')}</span>
               </button>
-              <button
+              <Button
                 ref={evenly.ref}
                 type="button"
-                className={`ghost ai-frame-evenly${evenly.open ? ' is-open' : ''}`}
+                variant="ghost"
+                className={`ai-frame-evenly${evenly.open ? ' is-open' : ''}`}
                 aria-haspopup="menu"
                 aria-expanded={evenly.open}
                 onClick={evenly.toggle}
               >
                 <span>{translate('ai.record.every.label')}</span>
                 <ChevronDownGlyph size={12} />
-              </button>
+              </Button>
               <Menu
                 open={evenly.open}
                 anchor={evenly.anchor}
@@ -376,7 +381,7 @@ export function FramePicker({
                 onPointerCancel={onPointerUp}
               >
                 <div
-                  ref={timeline.ref}
+                  ref={timeline.attach}
                   className="ai-frame-strip"
                   role="slider"
                   aria-label={translate('ai.record.timeline')}
@@ -394,17 +399,18 @@ export function FramePicker({
           </>
         )}
         <div className="ai-frame-actions">
-          <button type="button" className="ghost ai-frame-discard" onClick={onDiscard}>
+          <Button type="button" variant="ghost" className="ai-frame-discard" onClick={onDiscard}>
             {translate('ai.record.discard')}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
-            className="primary ai-frame-add"
+            variant="primary"
+            className="ai-frame-add"
             disabled={chosen.length === 0}
             onClick={() => onAdd(chosen.map((index) => frames[index]).filter((entry): entry is RecordedFrame => entry !== undefined))}
           >
             {translate('ai.record.add', { count: chosen.length })}
-          </button>
+          </Button>
         </div>
       </div>
     </Popup>
@@ -474,11 +480,11 @@ export function positionPercent(index: number, frameCount: number): number {
 }
 
 // An element's size, read on mount and on resize only (never while scrubbing); `fallback` until it lays out.
-function useMeasuredBox<T extends HTMLElement>(fallback: { readonly width: number; readonly height: number }) {
-  const ref = useRef<T>(null);
+function useMeasuredBox(fallback: { readonly width: number; readonly height: number }) {
+  const [surface, attach] = useSurface();
   const [box, setBox] = useState(fallback);
   useEffect(() => {
-    const element = ref.current;
+    const element = surface.current;
     if (element === null) {
       return undefined;
     }
@@ -496,8 +502,8 @@ function useMeasuredBox<T extends HTMLElement>(fallback: { readonly width: numbe
     return () => observer.disconnect();
     // The fallback is a constant per call site.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `fallback` is a fresh literal each render with constant values.
-  }, []);
-  return { ref, box };
+  }, [surface]);
+  return { ref: surface, attach, box };
 }
 
 // Every thumbnail as an object URL made once (decoded ahead with `decode()` where the platform has it), so showing

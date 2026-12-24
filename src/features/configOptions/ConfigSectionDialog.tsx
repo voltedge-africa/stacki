@@ -6,15 +6,16 @@
 // section" drafts every option set here back to Astro's default. "Open as code" opens astro.config at the section's
 // first written line. A dialog opened by "Find a setting" opens the cluster or fold that holds the option, scrolls
 // to it and marks it. The footer stays put while the body scrolls.
-import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useState } from 'react';
 import { CONFIG_GROUP_WORDS } from '../../../shared/properties/configOptions/configGroups';
 import { placeOfOption, type ConfigCluster as ConfigClusterSpec, type ConfigSection } from '../../../shared/properties/configOptions/configSections';
 import type { ConfigOptionsState } from '../../../shared/properties/configOptions/configOptionsContract';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { ConfigOtherView } from '../../lib/configOptionsHost';
+import { Button } from '../../ui/Button';
 import { CodeInline } from '../../ui/CodeBlock';
 import { BracesIcon, ChevronDownIcon, ChevronRightIcon, CloseIcon } from '../../ui/Icons';
-import Popup from '../../ui/Popup';
+import Popup, { useSurface } from '../../ui/Popup';
 import { SettingsIconAction } from '../../ui/settingsList/SettingsRowParts';
 import TipAnchor from '../../ui/TipAnchor';
 import { addressPreview, pageAddressNote } from './configAddress';
@@ -94,7 +95,7 @@ export function ConfigSectionDialog(props: ConfigSectionDialogProps) {
   const title = translate(words.label);
   // A section without settings to lead with (Other options) shows its list straight away.
   const [moreOpen, setMoreOpen] = useState(() => moreAtFirst(section, props.focus) || section.primary.length === 0);
-  const body = useRef<HTMLDivElement>(null);
+  const [body, attachBody] = useSurface();
   // Every way to code from inside the dialog (a row's `{}`, a value's source line, an add-on's lines, the footer's
   // "Open as code") applies the dialog's edits and closes it first, so the code window opens on top with its line
   // marked, keeps focus, and shows the edits; nothing drafted is lost.
@@ -120,7 +121,7 @@ export function ConfigSectionDialog(props: ConfigSectionDialogProps) {
       const row = [...(body.current?.querySelectorAll<HTMLElement>('[data-option]') ?? [])].find((each) => each.dataset['option'] === focus);
       row?.scrollIntoView({ block: 'center' });
     }
-  }, [props.focus]);
+  }, [body, props.focus]);
 
   // One row per option: a dialog has no sub-groups of its own.
   const cluster = (each: ConfigClusterSpec) =>
@@ -155,7 +156,7 @@ export function ConfigSectionDialog(props: ConfigSectionDialogProps) {
             </TipAnchor>
             <SettingsIconAction label={translate('configSection.close')} icon={<CloseIcon size={12} />} presence="always" onClick={close} />
           </div>
-          <div ref={body} className="modal-body config-section-body">
+          <div ref={attachBody} className="modal-body config-section-body">
             <SettingTraceContext.Provider value={closingTrace}>
               {section.primary.map(cluster)}
               {address !== undefined && (
@@ -201,9 +202,9 @@ export function ConfigSectionDialog(props: ConfigSectionDialogProps) {
                 {translate('configSection.pending', { count: props.pending })}
               </span>
             )}
-            <button type="button" className="primary" onClick={props.onDone}>
+            <Button type="button" variant="primary" onClick={props.onDone}>
               {translate('configSection.done')}
-            </button>
+            </Button>
           </div>
         </>
       )}

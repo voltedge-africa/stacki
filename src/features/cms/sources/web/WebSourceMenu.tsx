@@ -12,6 +12,7 @@ import type { MessageKey } from '../../../../../shared/properties/i18n/messageRe
 import { canFetchWebSources } from '../../../../ipc/editorEnvironment';
 import { useTranslate } from '../../../../lib/i18n/useTranslate';
 import { useCurrentRole } from '../../../../lib/useCurrentRole';
+import { Button } from '../../../../ui/Button';
 import { ExternalIcon, LinkIcon, MoreIcon, TrashIcon } from '../../../../ui/Icons';
 import Menu, { useMenuTrigger, type MenuEntry } from '../../../../ui/Menu';
 import { reportFailureToast } from '../../../../ui/errorNotices';
@@ -86,10 +87,11 @@ export function WebSourceMenu(props: {
   const { Remove } = props.actions;
   return (
     <>
-      <button
+      <Button
         ref={menu.ref}
         type="button"
-        className="ghost cms-source-refresh"
+        variant="ghost"
+        className="cms-source-refresh"
         data-tooltip={translate('cmsSources.web.menu')}
         aria-label={translate('cmsSources.web.menu')}
         aria-haspopup="menu"
@@ -97,7 +99,7 @@ export function WebSourceMenu(props: {
         onClick={menu.toggle}
       >
         <MoreIcon size={12} />
-      </button>
+      </Button>
       <Menu
         open={menu.open}
         anchor={menu.anchor}

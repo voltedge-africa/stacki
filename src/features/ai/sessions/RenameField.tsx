@@ -3,6 +3,7 @@
 // quietly; one longer than the limit is refused and the field stays, since the person can still shorten it.
 // A commit happens at most once: Enter closes the field, which would otherwise blur it and commit again.
 import { useRef } from 'react';
+import { Input } from '../../../ui/Input';
 import { checkName } from './sessionsModel';
 
 export interface RenameFieldProps {
@@ -38,7 +39,7 @@ export function RenameField({ initial, limit, label, className, onCommit, onCanc
     }
   };
   return (
-    <input
+    <Input
       ref={(element) => {
         // Once, when the field first mounts: focus it with the whole name selected, ready to type over.
         if (element !== null && !focused.current) {

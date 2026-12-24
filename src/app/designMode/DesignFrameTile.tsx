@@ -8,6 +8,7 @@ import { nodeBox } from './designFrameDom';
 import type { SnapGuide } from './designElementMath';
 import { EMPTY_FRAME, frameWidthPx, type DesignEdge } from './designFrameWidth';
 import { parsePreviewWidth } from '../../features/preview/previewViewport';
+import { Input } from '../../ui/Input';
 import { useDesignWords } from './i18n/designWords';
 
 /** The picked element's resize handles: its right edge, its bottom edge and their corner. */
@@ -161,7 +162,7 @@ function WidthField({
     }
   };
   return (
-    <input
+    <Input
       className="dm-title-input dm-width-input"
       inputMode="numeric"
       aria-label={words('frame.width')}
@@ -195,7 +196,7 @@ function RenameField({ name, zoom, onDone }: { readonly name: string; readonly z
     }
   };
   return (
-    <input
+    <Input
       className="dm-title-input"
       aria-label={words('frame.renameLabel')}
       value={draft}

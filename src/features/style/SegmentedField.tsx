@@ -8,6 +8,7 @@ import { useCustomFocus } from './model/fieldHooks';
 import { parseImportant, withImportant } from './model/styleDisplay';
 import VariableConnect from './VariableConnect';
 import KeywordConnect, { VariableMenuItem } from './KeywordConnect';
+import { Input } from '../../ui/Input';
 import { commitInPlace } from './model/commitStyleInPlace';
 
 // A segmented button-list with a trailing dropdown arrow whose menu offers a
@@ -62,7 +63,7 @@ function CustomField({
         onCommit(binding, important);
       }}
     >
-      <input
+      <Input
         ref={inputRef}
         className="embed-editor_value-input embed-editor_display-input"
         value={draft}

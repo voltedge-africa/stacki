@@ -10,6 +10,7 @@
 // nothing is reported about values that are not the selected item's. Every
 // write names the document its form shows, not the selection, which may have
 // moved on by the time an edit is saved.
+import { Button } from '../../ui/Button';
 import { NoticeToast } from '../../ui/NoticeToast';
 import { useMemo, useState, type ReactNode } from 'react';
 import { ChevronLeftIcon } from '../../ui/Icons';
@@ -236,14 +237,15 @@ function ItemHeader(props: {
   return (
     <div className="cms-detail-head remote-cms-item-head">
       {props.onBack && (
-        <button
-          className="ghost cms-back"
+        <Button
+          variant="ghost"
+          className="cms-back"
           data-tooltip={translate('cmsRemote.item.backToList')}
           aria-label={translate('cmsRemote.item.backToList')}
           onClick={props.onBack}
         >
           <ChevronLeftIcon size={13} />
-        </button>
+        </Button>
       )}
       <span className="cms-detail-title">{props.selection.item?.title}</span>
       {document && (

@@ -3,6 +3,7 @@
 import { previewOf } from '../../../shared/properties/siteSettings/changePreview';
 import type { SeoPlanned } from '../../../shared/properties/seo/seoContract';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import Popup from '../../ui/Popup';
 import { ChangeReview } from '../../ui/settingsSource/ChangeReview';
 
@@ -31,9 +32,9 @@ export function RobotsReviewDialog({
             <button type="button" onClick={close} disabled={saving}>
               {translate('seo.cancel')}
             </button>
-            <button
+            <Button
               type="button"
-              className="primary"
+              variant="primary"
               disabled={saving}
               onClick={() =>
                 void onSave().then((written) => {
@@ -44,7 +45,7 @@ export function RobotsReviewDialog({
               }
             >
               {translate('seo.robots.review.save')}
-            </button>
+            </Button>
           </div>
         </>
       )}

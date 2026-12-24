@@ -16,6 +16,8 @@ import {
 import { normalizeWords } from '../../../shared/properties/voice/dictationVocabulary';
 import { aiMentions } from '../../features/ai/aiBridge';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import { confirmDialog } from '../../ui/ConfirmDialog';
 import { reportErrorToast } from '../../ui/errorNotices';
 import { ListViewIcon, PencilIcon, PlusIcon, SearchIcon, TextIcon, TrashIcon } from '../../ui/Icons';
@@ -86,22 +88,22 @@ function VocabularySection({
                   <span className="dictation-row-detail">{translate('dictation.words.vocabulary.misheard', { misheard: entry.misheard })}</span>
                 )}
               </span>
-              <button
+              <Button
                 type="button"
-                className="ghost"
+                variant="ghost"
                 aria-label={translate('dictation.words.vocabulary.edit', { word: entry.word })}
                 onClick={() => setWordEdit({ kind: 'edit', entry })}
               >
                 <PencilIcon size={12} />
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
-                className="ghost"
+                variant="ghost"
                 aria-label={translate('dictation.words.vocabulary.remove', { word: entry.word })}
                 onClick={() => onChange({ ...words, vocabulary: words.vocabulary.filter((each) => each !== entry) })}
               >
                 <TrashIcon size={12} />
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
@@ -195,22 +197,22 @@ function SnippetsSection({ words, onChange }: { readonly words: DictationWords; 
                     <span className="dictation-row-title">{snippet.trigger}</span>
                     <span className="dictation-row-detail">{snippet.expansion.replace(/\s+/gu, ' ')}</span>
                   </span>
-                  <button
+                  <Button
                     type="button"
-                    className="ghost"
+                    variant="ghost"
                     aria-label={translate('dictation.words.snippets.edit', { trigger: snippet.trigger })}
                     onClick={() => setSnippetEdit({ kind: 'edit', snippet })}
                   >
                     <PencilIcon size={12} />
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
-                    className="ghost"
+                    variant="ghost"
                     aria-label={translate('dictation.words.snippets.delete', { trigger: snippet.trigger })}
                     onClick={() => void removeSnippet(snippet)}
                   >
                     <TrashIcon size={12} />
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>
@@ -327,7 +329,7 @@ function WordDialog({
           <div className="modal-body dictation-words-dialog-body">
             <label className="dictation-words-field">
               <span>{translate('dictation.words.dialog.word')}</span>
-              <input
+              <Input
                 autoFocus
                 value={word}
                 maxLength={VOCABULARY_LIMITS.wordCharsMax}
@@ -346,7 +348,7 @@ function WordDialog({
             {correcting && (
               <label className="dictation-words-field">
                 <span>{translate('dictation.words.dialog.misheard')}</span>
-                <input
+                <Input
                   value={misheard}
                   maxLength={VOCABULARY_LIMITS.wordCharsMax}
                   placeholder={translate('dictation.words.dialog.misheardPlaceholder')}
@@ -363,9 +365,9 @@ function WordDialog({
             <button type="button" onClick={close}>
               {translate('ui.cancel')}
             </button>
-            <button type="submit" className="primary">
+            <Button type="submit" variant="primary">
               {translate(initial === undefined ? 'dictation.words.dialog.add' : 'dictation.words.dialog.saveWord')}
-            </button>
+            </Button>
           </div>
         </form>
       )}
@@ -429,7 +431,7 @@ function SnippetDialog({
           <div className="modal-body dictation-words-dialog-body">
             <label className="dictation-words-field">
               <span>{translate('dictation.words.dialog.trigger')}</span>
-              <input
+              <Input
                 autoFocus
                 value={trigger}
                 maxLength={VOCABULARY_LIMITS.triggerCharsMax}
@@ -459,9 +461,9 @@ function SnippetDialog({
             <button type="button" onClick={close}>
               {translate('ui.cancel')}
             </button>
-            <button type="submit" className="primary">
+            <Button type="submit" variant="primary">
               {translate('dictation.words.dialog.save')}
-            </button>
+            </Button>
           </div>
         </form>
       )}

@@ -2,6 +2,8 @@ import { useContext, useState } from 'react';
 import type { Hosting } from '../../../shared/properties/publishConfig';
 import type { PublishProject } from '../../../shared/properties/publishDiscovery';
 import { WORKER_NAME_PATTERN } from '../../../shared/properties/publishWorkerSetup';
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import Popup from '../../ui/Popup';
 import { reportErrorToast, reportFailureToast } from '../../ui/errorNotices';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
@@ -59,7 +61,7 @@ export function AddWorker(props: Props) {
             <p>{translate('publish.worker.account', { account: props.accountName })}</p>
             <label>
               {translate('publish.worker.name')}
-              <input
+              <Input
                 value={name}
                 maxLength={63}
                 onChange={(event) => setName(event.target.value)}
@@ -102,9 +104,10 @@ export function WorkerSetupButton(props: {
   readonly run: () => void;
 }) {
   return (
-    <button
+    <Button
       type="button"
-      className="primary publish-setup-button"
+      variant="primary"
+      className="publish-setup-button"
       disabled={props.disabled}
       aria-busy={props.busy}
       aria-label={props.busy ? props.busyLabel : undefined}
@@ -116,6 +119,6 @@ export function WorkerSetupButton(props: {
     >
       {props.busy && <span className="mini-spinner" aria-hidden="true" />}
       {props.label}
-    </button>
+    </Button>
   );
 }

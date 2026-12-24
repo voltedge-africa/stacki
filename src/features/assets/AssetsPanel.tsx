@@ -3,6 +3,8 @@ import type { Translator } from '../../lib/i18n/localeContext';
 import { messageRef, type TypedMessageRef } from '../../../shared/properties/i18n/messageRef';
 import { createPanelCache, usePanelData, type PanelData } from '../../lib/usePanelData';
 import { assetCache } from './assetListingCache';
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import { PanelReadStatus } from '../../ui/PanelReadStatus';
 import { SelectableAssetTile } from './AssetSelection';
 import { AssetBatchTools, useAssetBatch, convertible, type AssetBatch } from './AssetBatchTools';
@@ -613,24 +615,24 @@ function AssetHeader({
               {translate('assets.header.select')}
             </button>
           )}
-          <button
-            className="ghost"
+          <Button
+            variant="ghost"
             data-tooltip={newFolderTitle(scope, cwd, translate)}
             aria-label={translate('assets.header.newFolder')}
             disabled={scope === 'all' || !cwd}
             onClick={() => state.setNewFolder(true)}
           >
             <FolderPlusIcon size={14} />
-          </button>
-          <button
-            className="ghost"
+          </Button>
+          <Button
+            variant="ghost"
             data-tooltip={uploadTitle(scope, uploadTarget, translate)}
             aria-label={translate('assets.header.upload')}
             disabled={!uploadTarget}
             onClick={() => void actions.pickUpload(uploadTarget)}
           >
             <UploadCloudIcon size={14} />
-          </button>
+          </Button>
           <AssetExpandButton expansion={expansion} />
         </>
       }
@@ -685,9 +687,9 @@ function PickBanner({ pick, onCancel }: { readonly pick?: AssetRequest | undefin
   return (
     <div className="asset-picking" role="status">
       <span>{pick.replacing === undefined ? pickPrompt(pick.mediaKind, translate) : translate('assets.pick.replacing', { name: pick.replacing })}</span>
-      <button className="ghost" onClick={onCancel}>
+      <Button variant="ghost" onClick={onCancel}>
         {translate('ui.cancel')}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -852,7 +854,7 @@ function NewFolderRow({ state, actions }: { readonly state: AssetPanelState; rea
   return (
     <div className="asset-folder">
       <FolderIcon size={14} />
-      <input
+      <Input
         autoFocus
         placeholder={translate('assets.folderName')}
         onBlur={(event) => {
@@ -1041,9 +1043,9 @@ function MissingAssets({ navigation, onUpload }: { readonly navigation: Navigati
       <div className="props-empty">
         {translateRich('assets.missing.message', { folder: <code>public/</code> })}
         <div style={{ marginTop: 10 }}>
-          <button className="primary" onClick={onUpload}>
+          <Button variant="primary" onClick={onUpload}>
             {translate('assets.missing.upload')}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1053,7 +1055,7 @@ function MissingAssets({ navigation, onUpload }: { readonly navigation: Navigati
 function RenameInput({ entry, onCommit }: { readonly entry: AssetPanelEntry; readonly onCommit: (entry: AssetPanelEntry, value: string) => void }) {
   const [value, setValue] = useState(entry.name);
   return (
-    <input
+    <Input
       autoFocus
       value={value}
       spellCheck={false}

@@ -7,6 +7,7 @@ import type { ReactNode, Ref } from 'react';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
 import { ariaKeyShortcuts } from '../../../lib/shortcutLabel';
 import { tooltipAnchor, tooltipHost, useDelayedPlacement, type TooltipAnchor } from '../../../ui/delayedTooltip';
+import { Button } from '../../../ui/Button';
 import FittedTooltip from '../../../ui/FittedTooltip';
 
 interface TipPlacement {
@@ -40,10 +41,11 @@ export function TipButton(props: TipButtonProps) {
   const text = props.shortcut === undefined ? props.label : translate('ui.shortcutTip', { label: props.label, shortcut: props.shortcut });
   return (
     <>
-      <button
+      <Button
         ref={props.buttonRef}
         type="button"
-        className={props.className === undefined ? 'ghost' : `ghost ${props.className}`}
+        variant="ghost"
+        className={props.className}
         aria-label={props.label}
         disabled={props.disabled}
         aria-pressed={props.pressed}
@@ -63,7 +65,7 @@ export function TipButton(props: TipButtonProps) {
         }}
       >
         {props.children}
-      </button>
+      </Button>
       {shown !== undefined && props.menu?.open !== true
         ? createPortal(
             <FittedTooltip role="tooltip" hidden anchor={shown.anchor}>

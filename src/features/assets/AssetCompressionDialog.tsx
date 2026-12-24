@@ -1,3 +1,4 @@
+import { Button } from '../../ui/Button';
 import Popup from '../../ui/Popup';
 import { useId, useState } from 'react';
 import { useTranslate } from '../../lib/i18n/useTranslate';
@@ -25,9 +26,9 @@ export default function AssetCompressionDialog({
         <>
           <div className="modal-header">
             <h2 id={titleId}>{translate('assets.compress.title', { count: files.length })}</h2>
-            <button className="ghost" aria-label={translate('assets.compress.close')} onClick={close}>
+            <Button variant="ghost" aria-label={translate('assets.compress.close')} onClick={close}>
               <CloseIcon size={16} />
-            </button>
+            </Button>
           </div>
           <div className="modal-body">
             <p>{translate('assets.compress.description')}</p>
@@ -38,9 +39,9 @@ export default function AssetCompressionDialog({
             <button autoFocus onClick={close}>
               {translate('ui.cancel')}
             </button>
-            <button className="primary" disabled={targets.length === 0} onClick={() => onCompress(targets, format)}>
+            <Button variant="primary" disabled={targets.length === 0} onClick={() => onCompress(targets, format)}>
               {translate('assets.compress.action')}
-            </button>
+            </Button>
           </div>
         </>
       )}

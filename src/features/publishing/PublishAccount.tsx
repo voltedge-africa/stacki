@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
 import { described, type MessageKey } from '../../../shared/properties/i18n/messageRef';
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import InfoHint from '../../ui/InfoHint';
 import { publishingAccount, openAccountSignIn } from '../../ipc/publishAccountBridge';
 import { ErrorToast } from '../../ui/ErrorToast';
@@ -83,12 +85,12 @@ function AccountDeviceCode({ code }: { readonly code: string }) {
       <p>{translate('publish.account.deviceCode.intro')}</p>
       <label>
         {translate('publish.account.deviceCode.label')}
-        <input className="publish-account-code" value={code} readOnly onFocus={(event) => event.currentTarget.select()} />
+        <Input className="publish-account-code" value={code} readOnly onFocus={(event) => event.currentTarget.select()} />
       </label>
       <p className="hint-text">{translate('publish.account.deviceCode.hint')}</p>
-      <button
+      <Button
         type="button"
-        className="primary"
+        variant="primary"
         onClick={() => {
           setError('');
           void openAccountSignIn().catch(() => {
@@ -97,7 +99,7 @@ function AccountDeviceCode({ code }: { readonly code: string }) {
         }}
       >
         {translate('publish.account.continueBrowser')}
-      </button>
+      </Button>
       <p className="hint-text">{translate('publish.account.waiting')}</p>
       {error && <ErrorToast message={error} />}
     </>
@@ -195,9 +197,9 @@ function BrowserSignIn(props: { readonly provider: Exclude<AccountProvider, 'git
       </div>
       {state.kind === 'failed' ? (
         <>
-          <button type="button" className="primary" onClick={props.retry}>
+          <Button type="button" variant="primary" onClick={props.retry}>
             {tryAgain}
-          </button>
+          </Button>
           <ErrorToast message={translateDescribed(state)} recovery={[{ label: tryAgain, run: props.retry }]} />
         </>
       ) : (
@@ -216,9 +218,9 @@ function SignInStepButton({ state }: { readonly state: Exclude<AccountState, { r
   const translate = useTranslate();
   const busy = accountSignInPending(state);
   return (
-    <button type="button" className="primary publish-setup-button" aria-busy={busy} aria-disabled={true} aria-live="polite">
+    <Button type="button" variant="primary" className="publish-setup-button" aria-busy={busy} aria-disabled={true} aria-live="polite">
       {busy && <span className="mini-spinner" aria-hidden="true" />}
       {translate(BROWSER_STEP_LABELS[state.kind])}
-    </button>
+    </Button>
   );
 }

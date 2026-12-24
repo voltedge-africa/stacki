@@ -10,6 +10,7 @@ import type { IntegrationView, SeoPlanned, SitemapState } from '../../../shared/
 import type { SitemapEdit } from '../../../shared/properties/seo/sitemap/sitemapEdits';
 import type { MessageKey, Translator } from '../../lib/i18n/localeContext';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { reportErrorToast } from '../../ui/errorNotices';
 import Popup from '../../ui/Popup';
 import { ChangeReview } from '../../ui/settingsSource/ChangeReview';
@@ -141,9 +142,9 @@ function ReviewDialog({ review, onCancel, onSave }: { readonly review: Review; r
             <button type="button" onClick={close} disabled={review.saving}>
               {translate('seo.cancel')}
             </button>
-            <button
+            <Button
               type="button"
-              className="primary"
+              variant="primary"
               disabled={review.saving}
               data-sitemap-review-save
               onClick={() =>
@@ -155,7 +156,7 @@ function ReviewDialog({ review, onCancel, onSave }: { readonly review: Review; r
               }
             >
               {translate('seo.sitemap.review.save')}
-            </button>
+            </Button>
           </div>
         </>
       )}

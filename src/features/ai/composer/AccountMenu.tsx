@@ -6,6 +6,7 @@ import type { AgentId } from '../../../../shared/properties/ai/agentIds';
 import { AGENTS, agentLabel } from '../../../../shared/properties/ai/agentIds';
 import type { ChatId } from '../../../../shared/properties/ai/chatModel';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { Button } from '../../../ui/Button';
 import { LockIcon, MailIcon, MoreIcon } from '../../../ui/Icons';
 import Menu, { useMenuTrigger, type MenuEntry } from '../../../ui/Menu';
 import { accountLabel } from '../SetupCard';
@@ -59,10 +60,11 @@ export function AccountMenu({
   const title = account === undefined ? agentLabel(agent) : `${agentLabel(agent)} · ${accountLabel(agent, account, translate)}`;
   return (
     <>
-      <button
+      <Button
         ref={trigger.ref}
         type="button"
-        className={`ghost ai-chip ai-account-more${trigger.open ? ' is-open' : ''}`}
+        variant="ghost"
+        className={`ai-chip ai-account-more${trigger.open ? ' is-open' : ''}`}
         aria-haspopup="menu"
         aria-expanded={trigger.open}
         aria-label={translate('ai.account.options')}
@@ -70,7 +72,7 @@ export function AccountMenu({
         onClick={trigger.toggle}
       >
         <MoreIcon size={14} />
-      </button>
+      </Button>
       <Menu
         open={trigger.open}
         anchor={trigger.anchor}

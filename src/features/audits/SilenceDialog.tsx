@@ -6,6 +6,8 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { assert } from '../../../shared/core/assert';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import { CheckIcon } from '../../ui/Icons';
 import Popup from '../../ui/Popup';
 
@@ -96,7 +98,7 @@ export function SilenceDialog(props: SilenceDialogProps) {
             {chosen?.reason === 'kept' ? (
               <label className="lint-form-field silence-reason">
                 <span className="lint-form-label">{translate('auditsUi.silence.reason')}</span>
-                <input
+                <Input
                   value={reasonText}
                   placeholder={translate('auditsUi.silence.reasonPlaceholder')}
                   onChange={(event) => setReasonText(event.currentTarget.value)}
@@ -110,9 +112,9 @@ export function SilenceDialog(props: SilenceDialogProps) {
           </div>
           <div className="modal-footer">
             <button onClick={close}>{translate('ui.cancel')}</button>
-            <button
+            <Button
               ref={mainRef}
-              className="primary"
+              variant="primary"
               disabled={scope === undefined || busy}
               onClick={() => {
                 assert(scope !== undefined, 'SilenceDialog: Silence is offered only with a choice');
@@ -126,7 +128,7 @@ export function SilenceDialog(props: SilenceDialogProps) {
               }}
             >
               {translate('auditsUi.silence.apply')}
-            </button>
+            </Button>
           </div>
         </>
       )}

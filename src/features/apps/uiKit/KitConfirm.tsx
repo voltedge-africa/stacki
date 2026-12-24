@@ -11,7 +11,8 @@
 // (Popup.tsx restores it).
 import { useEffect, useId, useRef, type CSSProperties, type KeyboardEvent } from 'react';
 import { assert } from '../../../../shared/core/assert';
-import Popup from '../../../ui/Popup';
+import Popup, { useSurface } from '../../../ui/Popup';
+import { Button } from '../../../ui/Button';
 import { anchoredBox } from './KitMenu';
 
 /** A question's tone: `danger` draws the confirm button red and starts on Cancel. */
@@ -41,16 +42,21 @@ export function KitConfirm(props: { readonly question: KitConfirmQuestion; reado
   const cancelRef = useRef<HTMLButtonElement>(null);
   const headingId = useId();
   const danger = question.tone === 'danger';
+  const [surface, attachSurface] = useSurface();
   useEffect(() => {
+    if (surface.current === null) {
+      return; // Not drawn yet: this runs again when it is.
+    }
     const start = danger ? cancelRef.current : confirmRef.current;
     assert(start !== null, 'The question has its buttons when it opens');
     start.focus();
-  }, [danger]);
+  }, [danger, surface]);
   const anchor = question.anchor;
   const box: CSSProperties | undefined =
     anchor === undefined ? undefined : anchoredBox(anchor.getBoundingClientRect(), { heightPx: CONFIRM_HEIGHT_PX_WANTED, widthPxMin: CONFIRM_WIDTH_PX_MIN });
   return (
     <Popup
+      ref={attachSurface}
       mode={anchor === undefined ? 'modal' : 'popover'}
       open={true}
       anchor={anchor}
@@ -74,14 +80,15 @@ export function KitConfirm(props: { readonly question: KitConfirmQuestion; reado
             <button ref={cancelRef} type="button" onClick={close}>
               {question.cancelLabel}
             </button>
-            <button
+            <Button
               ref={confirmRef}
               type="button"
-              className={danger ? 'primary stacki-kit-confirm-danger' : 'primary'}
+              variant="primary"
+              className={danger ? 'stacki-kit-confirm-danger' : undefined}
               onClick={() => finish(() => props.onAnswer(true))}
             >
               {question.confirmLabel}
-            </button>
+            </Button>
           </div>
         </>
       )}

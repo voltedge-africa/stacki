@@ -9,6 +9,8 @@ import type { CmsSourceKind } from '../../../shared/properties/cmsSources/source
 import { RemoveSourceDialog } from './sources/RemoveSourceDialog';
 import { webSourceActionsOf } from './sources/web/registerWebSource';
 import { webSourceUnavailable } from './sources/web/WebSourceMenu';
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import TipAnchor from '../../ui/TipAnchor';
 import InfoHint from '../../ui/InfoHint';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -65,14 +67,15 @@ export function RemoteCollectionSettings(props: {
   return (
     <div className="cms-detail remote-cms-settings">
       <div className="cms-detail-head remote-cms-toolbar">
-        <button
-          className="ghost cms-back"
+        <Button
+          variant="ghost"
+          className="cms-back"
           data-tooltip={translate('cmsRemote.settings.backToItems')}
           aria-label={translate('cmsRemote.settings.backToItems')}
           onClick={() => props.onSelect({ ...selection, mode: undefined })}
         >
           <ChevronLeftIcon size={13} />
-        </button>
+        </Button>
         <span className="cms-detail-title">{translate('cmsRemote.settings.title', { collection: labelize(selection.collection) })}</span>
         {/* Cancel drops any changes and leaves the settings, as a CMS's own does. */}
         <button
@@ -84,9 +87,9 @@ export function RemoteCollectionSettings(props: {
         >
           {translate('ui.cancel')}
         </button>
-        <button className="primary" disabled={!editing.dirty || editing.blocked || editing.saving} onClick={() => void editing.save()}>
+        <Button variant="primary" disabled={!editing.dirty || editing.blocked || editing.saving} onClick={() => void editing.save()}>
           {translate(editing.saving ? 'cmsRemote.settings.saving' : 'cmsRemote.settings.save')}
-        </button>
+        </Button>
       </div>
       <div className="cms-detail-body">
         <div className="remote-cms-settings-body">
@@ -121,9 +124,9 @@ export function RemoteCollectionSettings(props: {
                     onRemove={() => setRemoving(true)}
                   />
                 ) : (
-                  <button className="danger" disabled={editing.saving} onClick={() => void editing.remove()}>
+                  <Button variant="danger" disabled={editing.saving} onClick={() => void editing.remove()}>
                     <TrashIcon size={12} /> {translate('cmsRemote.settings.deleteCollection')}
-                  </button>
+                  </Button>
                 )}
               </div>
             </>
@@ -181,9 +184,9 @@ function RemoveSourceButton(props: { readonly saving: boolean; readonly unavaila
   const translate = useTranslate();
   return (
     <TipAnchor text={props.unavailable === undefined ? undefined : translate(props.unavailable)}>
-      <button className="danger" disabled={props.saving || props.unavailable !== undefined} onClick={props.onRemove}>
+      <Button variant="danger" disabled={props.saving || props.unavailable !== undefined} onClick={props.onRemove}>
         <TrashIcon size={12} /> {translate('cmsSources.remove.action')}
-      </button>
+      </Button>
     </TipAnchor>
   );
 }
@@ -361,7 +364,7 @@ function CollectionName(props: { readonly settings: CollectionSettings; readonly
             }
           />
         </span>
-        <input id={inputId} value={props.name} onChange={(event) => props.onName(event.target.value)} />
+        <Input id={inputId} value={props.name} onChange={(event) => props.onName(event.target.value)} />
       </label>
     </section>
   );
@@ -460,27 +463,29 @@ function FieldEditor(props: {
         <span className="remote-cms-settings-name">{field.name}</span>
         <span className="remote-cms-settings-kind">({translate(KIND_LABELS[field.kind])})</span>
         <span className="remote-cms-settings-spacer" />
-        <button
-          className="ghost remote-cms-settings-tool"
+        <Button
+          variant="ghost"
+          className="remote-cms-settings-tool"
           data-tooltip={translate('cmsRemote.settings.deleteField')}
           aria-label={translate('cmsRemote.settings.deleteField')}
           onClick={() => void removeField(props, translate)}
         >
           <TrashIcon size={13} />
-        </button>
-        <button
-          className="ghost remote-cms-settings-tool"
+        </Button>
+        <Button
+          variant="ghost"
+          className="remote-cms-settings-tool"
           data-tooltip={translate('cmsRemote.settings.duplicateField')}
           aria-label={translate('cmsRemote.settings.duplicateField')}
           disabled={!duplicable(field.kind)}
           onClick={() => duplicateField(props)}
         >
           <CopyIcon size={13} />
-        </button>
+        </Button>
         <button onClick={props.onClose}>{translate('ui.cancel')}</button>
-        <button className="primary" disabled={state.kind !== 'ready'} onClick={save}>
+        <Button variant="primary" disabled={state.kind !== 'ready'} onClick={save}>
           {translate('cmsRemote.settings.saveField')}
-        </button>
+        </Button>
       </div>
       <FieldInputs field={field} draft={draft} nameProblem={state.kind === 'invalid' ? translateDescribed(state) : undefined} onDraft={setDraft} />
     </div>
@@ -505,9 +510,9 @@ function AddField(props: {
         <div className="remote-cms-settings-editor-head">
           <span className="remote-cms-settings-name">{translate('cmsRemote.settings.selectFieldType')}</span>
           <span className="remote-cms-settings-spacer" />
-          <button className="ghost" onClick={props.onClose}>
+          <Button variant="ghost" onClick={props.onClose}>
             {translate('ui.cancel')}
-          </button>
+          </Button>
         </div>
         <div className="remote-cms-settings-kinds">
           {NEW_KINDS.map((option) => (
@@ -626,9 +631,9 @@ function NewFieldForm(props: {
         </span>
         <span className="remote-cms-settings-spacer" />
         <button onClick={props.onBack}>{translate('cmsRemote.settings.back')}</button>
-        <button className="primary" disabled={state.kind !== 'ready'} onClick={add}>
+        <Button variant="primary" disabled={state.kind !== 'ready'} onClick={add}>
           {translate('cmsRemote.settings.addField')}
-        </button>
+        </Button>
       </div>
       {pointing && (
         <label className="remote-cms-settings-label">

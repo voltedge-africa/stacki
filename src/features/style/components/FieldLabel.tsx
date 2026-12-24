@@ -1,9 +1,9 @@
 import { useTranslate } from '../../../lib/i18n/useTranslate';
 import { centralIcon } from '../../../ui/central/CentralIcon';
 import { arrowRotateCounterClockwise as centralArrowRotateCounterClockwise } from '../../../ui/central/centralGeometry';
-import Popup from '../../../ui/Popup';
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import type { MouseEvent, ReactNode, RefObject } from 'react';
+import Popup, { useSurface } from '../../../ui/Popup';
+import { useEffect, useId, useLayoutEffect, useState } from 'react';
+import type { MouseEvent, ReactNode, RefCallback, RefObject } from 'react';
 import { useInheritedSource } from '../model/computedStyle';
 import InheritedPropertyLabel from './InheritedPropertyLabel';
 import { panelBounds } from '../model/panelBox';
@@ -69,7 +69,7 @@ function ClearableFieldLabel(props: Props) {
   const translate = useTranslate();
   const { children, active, disabled = false, title, onMouseDown, scrubProps, tooltip } = props;
   const [open, setOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
+  const [menuRef, attachMenu] = useSurface();
   const menuId = useId();
   // The hover tooltip anchors to whichever element this state renders (the dim
   // caption's span or the active pill's wrapper) and swallows the native `title`.
@@ -126,7 +126,7 @@ function ClearableFieldLabel(props: Props) {
       {open ? (
         <FieldLabelMenu
           id={menuId}
-          menuRef={menuRef}
+          attachMenu={attachMenu}
           dropUp={dropUp}
           resetLabel={props.resetLabel ?? translate('ui.reset')}
           menuNote={props.menuNote}
@@ -226,7 +226,7 @@ function useMenuPlacement({
 
 function FieldLabelMenu({
   id,
-  menuRef,
+  attachMenu,
   dropUp,
   resetLabel,
   menuNote,
@@ -234,7 +234,7 @@ function FieldLabelMenu({
   onClose,
 }: {
   id: string;
-  menuRef: RefObject<HTMLDivElement>;
+  attachMenu: RefCallback<HTMLDivElement>;
   dropUp: boolean;
   resetLabel: string;
   menuNote: Props['menuNote'];
@@ -250,7 +250,7 @@ function FieldLabelMenu({
       portal={false}
       onClose={onClose}
       id={id}
-      ref={menuRef}
+      ref={attachMenu}
       className={['u-field-label-menu', dropUp ? 'is-up' : ''].filter(Boolean).join(' ')}
       role="menu"
     >

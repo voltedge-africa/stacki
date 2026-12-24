@@ -7,6 +7,7 @@ import type { CrawlerKind } from '../../../shared/properties/seo/robots/robotsCr
 import { assert } from '../../../shared/core/assert';
 import type { MessageKey } from '../../lib/i18n/localeContext';
 import { useFormat, useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import { CodeBlock } from '../../ui/CodeBlock';
 import HelpTip from '../../ui/HelpTip';
 import { CodeIcon, WarningTriangleIcon } from '../../ui/Icons';
@@ -80,9 +81,9 @@ export function RobotsPreview({ file, text }: { readonly file: string; readonly 
                 <CodeBlock text={text} language="robots" filename={file} label={file} />
               </div>
               <div className="modal-footer">
-                <button type="button" className="primary" onClick={close}>
+                <Button type="button" variant="primary" onClick={close}>
                   {translate('seo.robots.preview.done')}
-                </button>
+                </Button>
               </div>
             </>
           )}

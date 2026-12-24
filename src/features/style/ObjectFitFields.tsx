@@ -1,3 +1,4 @@
+import { Input } from '../../ui/Input';
 import { centralIcon } from '../../ui/central/CentralIcon';
 import { more as centralMore } from '../../ui/central/centralGeometry';
 // How an image fills its box: object-fit, with Custom asking for the caret
@@ -95,7 +96,7 @@ export function ObjectPositionInput({
       canvasProperty="object-position"
       onPick={(binding) => onCommit(binding)}
     >
-      <input
+      <Input
         {...scrub.input}
         className="u-input embed-editor_size-input"
         value={draft}

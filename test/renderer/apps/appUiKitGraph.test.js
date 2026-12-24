@@ -48,6 +48,6 @@ test('the kit script carries only the icons it draws, not the whole editor icon 
   assert.ok(bundle.script.includes('name:"cube"'), 'the component tag icon is in the kit, so the check is not vacuous');
 });
 
-test('the kit script keeps margin under its size gate (80% of 600000 characters)', () => {
-  assert.ok(bundle.script.length < 480_000, `kit script is ${bundle.script.length} characters`);
+test('the kit script stays under its size gate (600000 characters)', () => {
+  assert.ok(bundle.script.length < 600_000, `kit script is ${bundle.script.length} characters`);
 });

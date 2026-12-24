@@ -11,6 +11,7 @@ import {
   type StudioAuthKind,
   type StudioAuthProblem,
 } from '../../../shared/ipc/studioAuth';
+import { Input } from '../../ui/Input';
 import { CodeBlock, CodeInline } from '../../ui/CodeBlock';
 import { ErrorToast } from '../../ui/ErrorToast';
 import TipAnchor from '../../ui/TipAnchor';
@@ -115,7 +116,7 @@ function FieldRow({ form, field }: { readonly form: SignInForm; readonly field: 
   const shown = form.attempted || problem?.code === 'customDomain';
   const list = field === 'allowedDomains' || field === 'allowedEmails';
   const input = (
-    <input
+    <Input
       type="text"
       value={draftFieldValue(form.draft, field)}
       placeholder={placeholder(form.draft.kind, field)}

@@ -22,6 +22,8 @@ import { useCurrentRole } from '../../lib/useCurrentRole';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
 import { SETTINGS_SECTION_TITLE_KEYS, type SettingsSectionId, type SettingsSectionsContext } from '../../lib/settingsSections';
 import { instructionsListingCache } from './instructionsListingCache';
+import { Input } from '../../ui/Input';
+import { Button } from '../../ui/Button';
 import Dropdown from '../../ui/Dropdown';
 import { ErrorToast } from '../../ui/ErrorToast';
 import InfoHint from '../../ui/InfoHint';
@@ -442,7 +444,7 @@ function SkillForm(props: FormProps & { readonly home: string }) {
       onSubmit={() => void submit().catch((failure: unknown) => props.onError(String(failure)))}
       onCancel={() => props.onDone(undefined)}
     >
-      <input
+      <Input
         type="text"
         aria-label={translate('instructionsPanel.form.skillName')}
         placeholder="skill-name"
@@ -507,7 +509,7 @@ function RuleForm(props: FormProps & { readonly kind: 'rule' | 'rule-folder'; re
       onSubmit={() => void submit().catch((failure: unknown) => props.onError(String(failure)))}
       onCancel={() => props.onDone(undefined)}
     >
-      <input
+      <Input
         type="text"
         aria-label={props.kind === 'rule' ? translate('instructionsPanel.form.ruleName') : translate('instructionsPanel.form.folderName')}
         placeholder={props.kind === 'rule' ? 'testing.md' : 'frontend'}
@@ -548,7 +550,7 @@ function DocumentForm(props: FormProps) {
       onSubmit={() => void submit().catch((failure: unknown) => props.onError(String(failure)))}
       onCancel={() => props.onDone(undefined)}
     >
-      <input
+      <Input
         type="text"
         aria-label={translate('instructionsPanel.form.docPath')}
         placeholder="docs/guide.md"
@@ -588,9 +590,9 @@ function CreateForm(props: {
         <button type="button" onClick={props.onCancel}>
           {translate('ui.cancel')}
         </button>
-        <button type="submit" className="primary">
+        <Button type="submit" variant="primary">
           {translate('instructionsPanel.form.create')}
-        </button>
+        </Button>
       </div>
     </form>
   );

@@ -7,6 +7,7 @@ import type { Result } from '../../../shared/core/result';
 import type { ComponentOpError } from '../../../shared/properties/componentOps';
 import type { ComponentRenameRequest, ComponentRenameSummary, RenameNoticeKind } from '../../../shared/properties/componentRename';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import Dropdown from '../../ui/Dropdown';
 import { ErrorToast } from '../../ui/ErrorToast';
@@ -120,7 +121,7 @@ export function RenameComponentDialog(props: RenameComponentDialogProps) {
           <div className="modal-header">{translate('palette.rename.title', { name: props.name })}</div>
           <div className="modal-body">
             <label>{translate('palette.rename.name')}</label>
-            <input
+            <Input
               ref={nameRef}
               aria-invalid={nameInvalid || undefined}
               value={name}
@@ -145,7 +146,7 @@ export function RenameComponentDialog(props: RenameComponentDialogProps) {
             />
             {creatingFolder && (
               <>
-                <input
+                <Input
                   value={newFolder}
                   spellCheck={false}
                   aria-label={translate('palette.rename.newFolderName')}

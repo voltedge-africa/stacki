@@ -13,6 +13,7 @@
 import { PLATFORM_LIMITS } from '../../../../shared/core/limits';
 import { useEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode, type RefCallback } from 'react';
 import { assert } from '../../../../shared/core/assert';
+import { Input } from '../../../ui/Input';
 import MoreMenu, { type MenuHeader, type MenuItem } from '../../../ui/MoreMenu';
 import TipAnchor from '../../../ui/TipAnchor';
 import { ChevronDownIcon, ChevronRightIcon, DragIcon, MoreVerticalIcon } from '../../../ui/Icons';
@@ -226,7 +227,7 @@ function RenameBox(props: {
     props.onDone();
   };
   return (
-    <input
+    <Input
       ref={input}
       className="fm-row-rename"
       aria-label={props.label}

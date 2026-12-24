@@ -21,6 +21,7 @@ import { useTranslate } from '../../lib/i18n/useTranslate';
 import { searchGitHubUsers } from '../../ipc/githubUserSearchBridge';
 import CommitAvatar from '../../features/history/CommitAvatar';
 import { memberAvatarURL, rememberMemberAvatar } from './memberAvatars';
+import { Input } from '../../ui/Input';
 import './memberPicker.css';
 
 // The English texts, for tests; the picker shows them translated (settings.roles.members.unavailable, .noMatches).
@@ -132,7 +133,7 @@ export function MemberPicker(props: {
     >
       <div className="app-role-member-field">
         <PersonPlusIcon />
-        <input
+        <Input
           role="combobox"
           aria-label={translate('settings.roles.members.add.label', { name: roleName })}
           aria-autocomplete="list"

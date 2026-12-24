@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Input } from '../../ui/Input';
 import { useElement, useWindowedList } from '../../ui/useWindowedList';
 import type { VariableBlock, VariableCell, VariableGroup, VariableRow } from '../../ipc/variablesBridge';
 import type { WireColumn } from '../../../shared/ipc/ipcResults';
@@ -210,7 +211,7 @@ function EditableNameView({ state }: { readonly state: ReturnType<typeof useEdit
     );
   }
   return (
-    <input
+    <Input
       ref={inputRef}
       className={`vars-rename-input ${className || ''}`}
       value={text}
@@ -484,7 +485,7 @@ function NewVariableView({ state }: { readonly state: ReturnType<typeof useNewVa
       <span />
       <span className="vars-add-field">
         <span className="vars-add-stem">{block.kind === 'matrix' ? '…-' : stemOf(block)}</span>
-        <input
+        <Input
           maxLength={LIMITS.attrCharsMax}
           ref={inputRef}
           value={word}

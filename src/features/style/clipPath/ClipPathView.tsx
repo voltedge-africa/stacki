@@ -1,3 +1,4 @@
+import { Input } from '../../../ui/Input';
 import { centralIcon } from '../../../ui/central/CentralIcon';
 import {
   chevronDown as centralChevronDown,
@@ -350,7 +351,7 @@ export function ShapeVariableInput({
         prop={prop}
         onPick={(binding) => apply(formatShapeVariableField(binding))}
       >
-        <input
+        <Input
           id={id}
           className="u-input clip-path_variable-input"
           value={value}

@@ -1,3 +1,4 @@
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { cmsTransport } from '../../ipc/editorEnvironment';
@@ -347,7 +348,7 @@ function CmsItems({ model, snapshot, actions }: ItemProps) {
       </div>
       {!collection.single && items.length > 7 && (
         <div className="cms-search">
-          <input
+          <Input
             value={model.query}
             placeholder={translate('cms.view.search')}
             maxLength={BOUNDARY_LIMITS.textLengthMax}

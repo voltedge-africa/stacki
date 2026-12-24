@@ -2,6 +2,7 @@
 // or a minmax), auto-fit, and the popover it opens in (GridSettings.tsx).
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Input } from '../../ui/Input';
 import Popup from '../../ui/Popup';
 import type { ReactNode } from 'react';
 import SegmentedControl, { type SegmentedOption } from '../../ui/SegmentedControl';
@@ -112,7 +113,7 @@ export function TrackInput({
       prop="grid-template-columns"
       onPick={(binding) => onCommit(binding)}
     >
-      <input
+      <Input
         {...scrub.input}
         className="u-input embed-editor_size-input"
         value={text}

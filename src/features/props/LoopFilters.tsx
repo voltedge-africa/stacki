@@ -3,6 +3,7 @@
 
 import { useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
+import { Input } from '../../ui/Input';
 import DateTimePicker from '../../ui/DateTimePicker';
 import Dropdown from '../../ui/Dropdown';
 import { useLocale, useTranslate } from '../../lib/i18n/useTranslate';
@@ -534,7 +535,7 @@ function ValueRow(props: {
   } else {
     const numeric = kind === 'number' || operator === 'greater' || operator === 'less' || operator === 'atLeast' || operator === 'atMost';
     control = (
-      <input
+      <Input
         type={numeric ? 'number' : 'text'}
         value={draft.value}
         placeholder={numeric ? '0' : translate('props.loop.value')}

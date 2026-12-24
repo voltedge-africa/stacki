@@ -1,4 +1,5 @@
 import { usePanelData, type PanelData } from '../../lib/usePanelData';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { PanelReadStatus } from '../../ui/PanelReadStatus';
 import { cmsTransport } from '../../ipc/editorEnvironment';
@@ -527,7 +528,7 @@ function CreateRow({ onCreate }: { readonly onCreate: (name: string) => Promise<
   return (
     <div className="cms-collection">
       <CmsIcon size={14} />
-      <input
+      <Input
         autoFocus
         placeholder={translate('cms.panel.collectionName')}
         onBlur={(event) => void onCreate(event.currentTarget.value)}

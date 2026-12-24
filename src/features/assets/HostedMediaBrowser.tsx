@@ -8,6 +8,7 @@
 // replacing or reordering.
 // Every call goes through the main process, which holds the keys
 // (src/ipc/mediaHostingBridge.ts).
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { useGrowingSlice } from '../../ui/growingSlice';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -339,7 +340,7 @@ function NewHostedFolder({ browser }: { readonly browser: Browser }) {
   return (
     <div className="asset-folder">
       <FolderIcon size={14} />
-      <input
+      <Input
         autoFocus
         placeholder={translate('assets.folderName')}
         onBlur={(event) => {
@@ -538,7 +539,7 @@ function PreviewMedia({ file }: { readonly file: MediaFile }) {
 function NameInput({ name, onCommit }: { readonly name: string; readonly onCommit: (value: string) => void }) {
   const [value, setValue] = useState(name);
   return (
-    <input
+    <Input
       autoFocus
       value={value}
       spellCheck={false}

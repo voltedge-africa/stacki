@@ -10,6 +10,7 @@ import { type Breakpoint, type BreakpointDirection } from '../../../shared/prope
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { breakpointUsageAvailable, scanBreakpointUsageRequest } from '../../ipc/breakpointSyncBridge';
 import { deviceIconComponent } from '../../features/preview/deviceIcons';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import type { DeviceIconKind } from '../../features/preview/breakpointDevices';
 
@@ -60,7 +61,7 @@ export function BreakpointAddCard(props: Props) {
         <Icon size={ICON_SIZE_PX} />
       </span>
       <div className="breakpoints-text">
-        <input
+        <Input
           className="breakpoints-name-input"
           type="text"
           value={props.draft.name}
@@ -85,7 +86,7 @@ export function BreakpointAddCard(props: Props) {
         {usage !== undefined && <span className="breakpoints-usage-line">{usage}</span>}
       </div>
       <div className="breakpoints-field">
-        <input
+        <Input
           ref={valueInput}
           className="breakpoints-input"
           type="text"

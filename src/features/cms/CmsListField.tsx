@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { assert } from '../../../shared/core/assert';
 import { BOUNDARY_LIMITS } from '../../../shared/core/boundary';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { ChevronDownIcon, ChevronRightIcon, DragIcon, PencilIcon, PlusIcon, TrashIcon } from '../../ui/Icons';
 import useListReorder from '../../ui/useListReorder';
@@ -96,7 +97,7 @@ function OptionLabel(props: { readonly text: string; readonly onRename: () => vo
 function RenameInput(props: { readonly initial: string; readonly onDone: (text: string) => void; readonly onCancel: () => void }) {
   const [text, setText] = useState(props.initial);
   return (
-    <input
+    <Input
       autoFocus
       className="cms-option-input"
       value={text}

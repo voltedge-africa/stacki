@@ -26,6 +26,7 @@
 import { createRoot, type Root } from 'react-dom/client';
 import type { ReactNode } from 'react';
 import { assert } from '../../../../shared/core/assert';
+import { Input } from '../../../ui/Input';
 import Dropdown, { type DropdownOption } from '../../../ui/Dropdown';
 import { ResetLabel } from '../../../ui/ResetLabel';
 import { SearchField } from '../../../ui/SearchField';
@@ -477,7 +478,7 @@ class StackiInput extends KitElement {
   }
   protected view(): ReactNode {
     return (
-      <input
+      <Input
         type={this.attribute('type') ?? 'text'}
         defaultValue={this.attribute('value') ?? ''}
         placeholder={this.attribute('placeholder')}

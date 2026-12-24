@@ -7,6 +7,7 @@ import { useRef, useState } from 'react';
 import { assert } from '../../../shared/core/assert';
 import type { MessageKey } from '../../lib/i18n/localeContext';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
 import Dropdown, { type DropdownOption } from '../../ui/Dropdown';
 import { reportErrorToast } from '../../ui/errorNotices';
 import { CmsIcon, FileIcon } from '../../ui/Icons';
@@ -109,7 +110,7 @@ export function SitemapAddPage(props: {
           add();
         }}
       >
-        <input
+        <Input
           ref={field}
           type="text"
           value={value}

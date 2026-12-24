@@ -11,6 +11,7 @@
 // plain box for a value the picker cannot show.
 import { useContext, useState, type ReactNode } from 'react';
 import type { Attr } from '../../../shared/page/pageNodeTypes';
+import { Input } from '../../ui/Input';
 import { CodeAccess } from '../../ui/CodeAccess';
 import { DropletIcon, FieldSwitchIcon } from '../../ui/Icons';
 import { CmsColorInput } from './CmsColorInput';
@@ -114,7 +115,7 @@ function CmsColorField(props: {
       plain={{ on: plain, onToggle: () => setPlain(!plain), useTitle: translate('cms.prop.useColorPicker') }}
     >
       {plain ? (
-        <input value={props.value} onChange={(event) => change(event.target.value)} />
+        <Input value={props.value} onChange={(event) => change(event.target.value)} />
       ) : (
         <CmsColorInput value={props.value} label={props.name} onChange={change} />
       )}

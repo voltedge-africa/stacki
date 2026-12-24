@@ -11,6 +11,7 @@ import type { ComponentProperties, PropertyChange } from '../../../shared/proper
 import { boundAttributes } from '../../editor/attributesBinding';
 import { attributeDefaultsProblem, type AttributeDefault } from '../../editor/propDeclaration';
 import { useTranslate, useTranslateRich } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { CodeInline } from '../../ui/CodeBlock';
 import Popup from '../../ui/Popup';
@@ -179,7 +180,7 @@ function AttributeDefaultRows({
       </div>
       {rows.map((row, index) => (
         <div className="property-attribute-default" key={index}>
-          <input
+          <Input
             aria-label={translate('componentProps.attributes.defaultName', { number: index + 1 })}
             placeholder={translate('componentProps.attributes.namePlaceholder')}
             value={row.name}
@@ -189,7 +190,7 @@ function AttributeDefaultRows({
             onChange={(event) => edit(index, { ...row, name: event.target.value })}
           />
           {attributeLanguage(row.name) === undefined ? (
-            <input
+            <Input
               aria-label={translate('componentProps.attributes.defaultValue', { number: index + 1 })}
               placeholder={translate('componentProps.attributes.valuePlaceholder')}
               value={row.value}

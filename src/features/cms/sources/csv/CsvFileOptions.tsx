@@ -8,6 +8,7 @@ import type { TableDelimiter } from '../../../../../shared/properties/cmsSources
 import type { CsvDelimiterChoice } from '../../../../../shared/properties/dataSources/csv/csvTypes';
 import { useFormat, useTranslate } from '../../../../lib/i18n/useTranslate';
 import type { Translator } from '../../../../lib/i18n/localeContext';
+import { Input } from '../../../../ui/Input';
 import Dropdown, { type DropdownOption } from '../../../../ui/Dropdown';
 import { WarningTriangleIcon } from '../../../../ui/Icons';
 import { SwitchRow } from '../../../../ui/Switch';
@@ -139,7 +140,7 @@ export function CollectionNameField(props: { readonly value: string; readonly in
   return (
     <label className="csv-field">
       <span className="csv-field-label">{translate('cmsSources.csvStep.name')}</span>
-      <input
+      <Input
         className={props.invalid ? 'is-invalid' : undefined}
         aria-invalid={props.invalid}
         value={props.value}

@@ -3,6 +3,7 @@ import type { Dispatch, MutableRefObject, PointerEvent as ReactPointerEvent, Set
 import { assert } from '../../../shared/core/assert';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { Translator } from '../../../shared/properties/i18n/messageRef';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import Dropdown from '../../ui/Dropdown';
 import type { DropdownOption } from '../../ui/Dropdown';
@@ -322,7 +323,7 @@ function TerminalSettings(props: Pick<TerminalBarProps, 'settings' | 'onClose'>)
   return (
     <div className="term-bar-right">
       {settings.mode === 'custom' && (
-        <input
+        <Input
           className="term-custom"
           value={settings.custom}
           placeholder={translate('workspace.terminal.customPlaceholder')}

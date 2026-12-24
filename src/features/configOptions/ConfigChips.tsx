@@ -7,6 +7,7 @@ import { parseOptionValue } from '../../../shared/properties/configOptions/confi
 import { parseTextValue } from '../../../shared/properties/configOptions/textFormats';
 import type { ConfigLiteral } from '../../../shared/properties/configOptions/optionTypes';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
 import { CodeInline } from '../../ui/CodeBlock';
 import Dropdown from '../../ui/Dropdown';
 import { CloseIcon } from '../../ui/Icons';
@@ -134,7 +135,7 @@ export function ChipsControl({ option, view, disabled, propose, suggestions }: C
       ))}
       {!disabled &&
         (suggestions === undefined ? (
-          <input
+          <Input
             type="text"
             className="config-chip-input"
             inputMode={option.type.kind === 'numberList' ? 'numeric' : undefined}

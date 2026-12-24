@@ -8,6 +8,7 @@ import { PropTip } from './components/CssPropertyTip';
 import type { SelectOption } from './components/Select';
 import { VariableSelect } from './KeywordConnect';
 import VariableConnect from './VariableConnect';
+import { Input } from '../../ui/Input';
 import { HoverTooltip } from '../../ui/SegmentedControl';
 import GridSettings from './GridSettings';
 import type { ResolvedProp } from './model/resolved';
@@ -141,7 +142,7 @@ function GridAxisCustomInput({
         onCommit(binding);
       }}
     >
-      <input
+      <Input
         className="u-select-custom-input"
         value={draft}
         onChange={(event) => setDraft(event.target.value)}

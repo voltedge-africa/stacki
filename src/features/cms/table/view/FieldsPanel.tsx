@@ -4,6 +4,7 @@
 // Moving a field here and dragging its header in the table change the same view.
 import { useState } from 'react';
 import { useTranslate } from '../../../../lib/i18n/useTranslate';
+import { Input } from '../../../../ui/Input';
 import { Button } from '../../../../ui/Button';
 import { foldForSearch } from '../../../../ui/Dropdown';
 import { DragIcon, PinIcon, SearchIcon } from '../../../../ui/Icons';
@@ -37,7 +38,7 @@ export function FieldsPanel(props: {
     <div className="cms-grid-panel-body is-fields">
       <label className="cms-grid-panel-search">
         <SearchIcon size={12} />
-        <input
+        <Input
           value={query}
           placeholder={translate('cmsGrid.fields.find')}
           aria-label={translate('cmsGrid.fields.find')}

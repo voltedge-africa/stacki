@@ -1,3 +1,4 @@
+import { Input } from './Input';
 import Popup from './Popup';
 import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, MutableRefObject, ReactNode, RefCallback, RefObject } from 'react';
@@ -686,7 +687,7 @@ function DropdownPopup<T>({ control, props, position, onKey }: PopupProps<T>) {
       style={menuStyle(position)}
     >
       {props.searchable && (
-        <input
+        <Input
           ref={control.searchRef}
           className="dd-search"
           value={control.query}
@@ -763,7 +764,7 @@ function DropdownCreate<T>({
     <div className="dd-create-edit" role="group">
       <div className="dd-create-field">
         {row.icon && <span className="dd-icon">{row.icon}</span>}
-        <input
+        <Input
           autoFocus
           value={mode.text}
           maxLength={DROPDOWN_CREATE_CHARS_MAX}

@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { parseHiddenPattern, withHidden, withoutHidden, type InstructionSettings } from '../../../shared/properties/instructions';
 import { can } from '../../../shared/properties/projectRoles';
 import { useCurrentRole } from '../../lib/useCurrentRole';
+import { Input } from '../../ui/Input';
 import { CloseIcon, HideIcon } from '../../ui/Icons';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { reportErrorToast } from '../../ui/errorNotices';
@@ -162,7 +163,7 @@ export function InstructionsSettings({ projectPath }: { readonly projectPath: st
                 }
               }}
             >
-              <input
+              <Input
                 type="text"
                 aria-label={translate('settings.instructions.hidden.input')}
                 aria-invalid={draftState.kind === 'invalid' ? true : undefined}

@@ -16,6 +16,7 @@ import { CloseIcon, RelativeIcon, AbsoluteIcon, FixedIcon, StickyIcon } from './
 import { type SetProp, type ClearProp, type LiveSetProp, type Read, type Props, SegmentedIconControl, floatSegments, clearSegments } from './PositionSegments';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { MessageKey } from '../../lib/i18n/localeContext';
+import { Input } from '../../ui/Input';
 import { useHoverPreview } from './connectFieldHelpers';
 
 // The Position section: a position-type dropdown (with a Custom escape hatch), an
@@ -76,7 +77,7 @@ function LiveField({
         setProp(prop, kept.value, kept.important);
       }}
     >
-      <input
+      <Input
         {...field.scrub.input}
         className="u-input embed-editor_position-input"
         value={field.draft}
@@ -251,7 +252,7 @@ function PositionCustomField({ read, busy, setProp }: { read: Read; busy: boolea
         setProp('position', kept.value, kept.important);
       }}
     >
-      <input
+      <Input
         className="embed-editor_value-input embed-editor_display-input"
         value={draft}
         placeholder={translate('style.positionSection.customValuePlaceholder')}

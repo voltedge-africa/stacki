@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Input } from '../../ui/Input';
 import type { SegmentedOption } from '../../ui/SegmentedControl';
 import ColorSwatch from './components/ColorSwatch';
 import { useLiveColor } from './model/liveColor';
@@ -304,7 +305,7 @@ function StyleCustomField({
       canvasProperty="border-style"
       onPick={(binding) => write(binding, { live: false })}
     >
-      <input
+      <Input
         ref={inputRef}
         className="embed-editor_value-input embed-editor_display-input"
         value={draft}

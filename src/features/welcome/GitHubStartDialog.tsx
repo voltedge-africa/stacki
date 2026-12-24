@@ -8,6 +8,7 @@ import { githubFullName, parseGitHubSource } from '../../../shared/ipc/githubSta
 import { CREATE_FORMATTERS, FORMATTERS } from '../../../shared/properties/formatting/formatterRegistry';
 import { packageManagerLabel, type PackageManager } from '../../../shared/properties/packageManager';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { CodeInline } from '../../ui/CodeBlock';
 import Dropdown from '../../ui/Dropdown';
@@ -113,7 +114,7 @@ export default function GitHubStartDialog(props: {
             />
             <label className="starter-field">
               <span>{translate('welcome.github.branch')}</span>
-              <input
+              <Input
                 value={branch}
                 spellCheck={false}
                 disabled={running}
@@ -124,7 +125,7 @@ export default function GitHubStartDialog(props: {
             </label>
             <label className="starter-field">
               <span>{translate('welcome.siteName')}</span>
-              <input
+              <Input
                 value={name.value}
                 spellCheck={false}
                 disabled={running}
@@ -272,7 +273,7 @@ function RepositoryField(props: {
         {/* Not connected: how to reach a private repository is a tip beside the label, not a line under the form. */}
         {props.connected === false && <InfoHint text={translate('welcome.github.notConnected')} />}
       </span>
-      <input
+      <Input
         autoFocus
         aria-label={translate('welcome.github.repository')}
         placeholder={translate('welcome.github.repositoryPlaceholder')}

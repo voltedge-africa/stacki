@@ -2,6 +2,7 @@
 // remove from and pick the page address column in. The table starts with no rows; rows are added in the CMS table.
 import type { CsvFieldType } from '../../../../../shared/properties/cmsSources/csvFields';
 import { useTranslate } from '../../../../lib/i18n/useTranslate';
+import { Input } from '../../../../ui/Input';
 import { Button } from '../../../../ui/Button';
 import Dropdown from '../../../../ui/Dropdown';
 import { PlusIcon, TrashIcon } from '../../../../ui/Icons';
@@ -37,7 +38,7 @@ export function CsvNewTable(props: { readonly state: NewState; readonly onChange
         <ol className="csv-columns">
           {state.columns.map((column, index) => (
             <li key={index} className={column === state.idColumn ? 'is-address' : undefined}>
-              <input
+              <Input
                 value={column}
                 aria-label={translate('cmsSources.csvStep.columnName', { number: index + 1 })}
                 onChange={(event) => setColumn(index, event.target.value)}

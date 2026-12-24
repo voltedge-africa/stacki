@@ -4,6 +4,7 @@
 // collection's items with a search and a checkbox each, and Select all.
 // Every change writes the selection at once (LoopSettings.tsx applies it).
 
+import { Input } from '../../ui/Input';
 import { useGrowingSlice } from '../../ui/growingSlice';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode, RefCallback } from 'react';
@@ -220,7 +221,7 @@ function ItemPicker(props: {
     <div className="loop-settings-picker">
       <label className="loop-settings-picker-search">
         <SearchIcon size={12} />
-        <input
+        <Input
           value={search}
           placeholder={translate('props.loop.items.search')}
           spellCheck={false}

@@ -9,6 +9,7 @@ import type { CmsSourceKind } from '../../../shared/properties/cmsSources/source
 import { RemoveSourceDialog } from './sources/RemoveSourceDialog';
 import { webSourceActionsOf } from './sources/web/registerWebSource';
 import { webSourceUnavailable } from './sources/web/WebSourceMenu';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import TipAnchor from '../../ui/TipAnchor';
 import InfoHint from '../../ui/InfoHint';
@@ -363,7 +364,7 @@ function CollectionName(props: { readonly settings: CollectionSettings; readonly
             }
           />
         </span>
-        <input id={inputId} value={props.name} onChange={(event) => props.onName(event.target.value)} />
+        <Input id={inputId} value={props.name} onChange={(event) => props.onName(event.target.value)} />
       </label>
     </section>
   );

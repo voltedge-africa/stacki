@@ -3,6 +3,7 @@
 // into an address field. A bare domain or an email is accepted as typed and
 // written as the link it means (richTextModel.linkAddress).
 import { useState } from 'react';
+import { Input } from './Input';
 import { Button } from './Button';
 import { ExternalIcon, PencilIcon } from './Icons';
 import { UnlinkIcon } from './richTextIcons';
@@ -90,7 +91,7 @@ function LinkForm(props: {
         }
       }}
     >
-      <input
+      <Input
         aria-label={translate('ui.htmlLink.address')}
         placeholder={translate('ui.htmlLink.placeholder')}
         value={typed}

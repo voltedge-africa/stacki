@@ -3,6 +3,7 @@
 // error look at once, and its reason arrives as one toast when the person tries to submit, never as a
 // row under the field. While the copy runs, the button carries the progress and the log streams below.
 import { useEffect, useRef, useState } from 'react';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { CodeInline } from '../../ui/CodeBlock';
 import Popup from '../../ui/Popup';
@@ -123,7 +124,7 @@ export default function AstroCopyDialog({ source, onClose, onDone }: AstroCopyDi
             <div className="starter-note">{translate('welcome.copy.explain')}</div>
             <label className="starter-field">
               <span>{translate('welcome.copy.name')}</span>
-              <input
+              <Input
                 ref={inputRef}
                 autoFocus
                 value={name}

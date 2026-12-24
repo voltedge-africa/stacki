@@ -22,6 +22,7 @@ import {
 import { checksFor, FIELD_CHECKS, type FieldCheckKey, type FieldChecks } from '../../../shared/properties/fieldChecks';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
 import type { MessageKey, Translator } from '../../lib/i18n/localeContext';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import Dropdown from '../../ui/Dropdown';
 import { ErrorToast } from '../../ui/ErrorToast';
@@ -62,7 +63,7 @@ export function FieldInputs(props: {
             wide
             hint={props.field.editable ? savedKeyHint(draft.name, translate) : translate('cmsRemote.fieldSettings.methodNote')}
           >
-            <input
+            <Input
               autoFocus={props.autoFocusName === true}
               aria-invalid={nameProblem !== undefined}
               value={draft.name}
@@ -203,7 +204,7 @@ function CheckInput(props: {
     case 'text':
       return (
         <Labelled label={label} wide={name === 'pattern'}>
-          <input
+          <Input
             type={type === 'text' ? 'text' : type}
             placeholder={exampleText(name, translate)}
             value={value === undefined || typeof value === 'boolean' ? '' : value}
@@ -289,7 +290,7 @@ function DefaultInput(props: { readonly draft: SettingsField; readonly onDraft: 
   const number = draft.kind === 'number';
   return (
     <Labelled label={translate('cmsRemote.fieldSettings.default')}>
-      <input
+      <Input
         type={number ? 'number' : 'text'}
         placeholder={translate('cmsRemote.fieldSettings.defaultPlaceholder')}
         value={current}
@@ -483,7 +484,7 @@ function MemberRow(props: {
           <DragIcon size={12} />
         </span>
         <KindIcon kind={member.kind} />
-        <input
+        <Input
           aria-label={translate('cmsRemote.items.fieldName')}
           placeholder={translate('cmsRemote.items.fieldName')}
           disabled={!member.editable}

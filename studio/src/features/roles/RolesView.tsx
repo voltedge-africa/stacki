@@ -17,6 +17,7 @@ import {
   type ProjectRoles,
 } from '../../../vendor/stacki/shared/properties/projectRoles';
 import { identityKey } from '../../../vendor/stacki/shared/properties/memberIdentity';
+import { Input } from '../../../vendor/stacki/src/ui/Input';
 import { Button } from '../../../vendor/stacki/src/ui/Button';
 import Dropdown, { type DropdownOption } from '../../../vendor/stacki/src/ui/Dropdown';
 import { SkeletonRows } from '../../../vendor/stacki/src/ui/Skeleton';
@@ -351,7 +352,7 @@ function InviteForm(props: {
     >
       <label>
         {label}
-        <input
+        <Input
           value={identifier}
           onChange={(event) => setIdentifier(event.target.value)}
           maxLength={233}
@@ -362,7 +363,7 @@ function InviteForm(props: {
       {form.kind === 'passkey-handle' && (
         <label>
           {translate('roles.studio.field.displayName')}
-          <input value={displayName} onChange={(event) => setDisplayName(event.target.value)} maxLength={80} />
+          <Input value={displayName} onChange={(event) => setDisplayName(event.target.value)} maxLength={80} />
         </label>
       )}
       <label>

@@ -10,6 +10,7 @@ import { checkRedirects, type RedirectProblem, type RedirectProblemCode } from '
 import { isNewAddress, isOldAddress, type RedirectStatus } from '../../../shared/properties/redirects/redirectValues';
 import type { RedirectEdit, RedirectsState } from '../../../shared/properties/redirects/redirectsContract';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { reportErrorToast } from '../../ui/errorNotices';
 import HelpTip from '../../ui/HelpTip';
@@ -170,7 +171,7 @@ export function RedirectDialog({
                   custom={{
                     label: translate('redirects.dialog.custom'),
                     field: (
-                      <input
+                      <Input
                         type="text"
                         className="redirects-input"
                         data-control="dialog-from"
@@ -224,7 +225,7 @@ export function RedirectDialog({
                   />
                 </div>
               ) : (
-                <input
+                <Input
                   type="text"
                   className="redirects-input"
                   data-control="dialog-to"

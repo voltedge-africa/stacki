@@ -8,6 +8,7 @@
 // choice. "Check release" downloads and checks the bundle and shows its icon,
 // name and version; "Install" installs exactly those bytes. Studio has no
 // sign-in, so there the pasted repository is the whole path.
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import React, { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -351,7 +352,7 @@ export function RepositoryChooser(props: RepositoryChooserProps) {
             onChange={props.onAccount}
           />
         )}
-        <input
+        <Input
           type="search"
           role="combobox"
           aria-label={translate('apps.connect.searchLabel')}

@@ -4,6 +4,7 @@
 // the card holds the form: a connection kind, an address or command, and the variables or headers the server
 // is started with. A value is masked until its eye is pressed, as in the Secrets tab; a `${NAME}` reference is
 // not a secret and is always shown.
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import InfoHint from '../../ui/InfoHint';
@@ -205,7 +206,7 @@ function ServerForm({
         <>
           <label className="mcp-field">
             <span>{translate('settings.mcp.edit.command')}</span>
-            <input
+            <Input
               className={`secrets-input${invalid('command')}`}
               value={draft.command}
               spellCheck={false}
@@ -227,7 +228,7 @@ function ServerForm({
       ) : (
         <label className="mcp-field">
           <span>{translate('settings.mcp.edit.url')}</span>
-          <input
+          <Input
             className={`secrets-input${invalid('url')}`}
             value={draft.url}
             spellCheck={false}
@@ -242,7 +243,7 @@ function ServerForm({
           const visible = shown.has(at) || isShownAlways(pair);
           return (
             <div className="mcp-pair" key={at}>
-              <input
+              <Input
                 className={`secrets-input${invalid('pairs')}`}
                 aria-label={translate('settings.mcp.edit.pairName')}
                 placeholder={translate('settings.mcp.edit.pairName')}
@@ -251,7 +252,7 @@ function ServerForm({
                 autoComplete="off"
                 onChange={(event) => setPair(at, { name: event.target.value })}
               />
-              <input
+              <Input
                 className="secrets-input"
                 type={visible ? 'text' : 'password'}
                 aria-label={translate('settings.mcp.edit.pairValue')}

@@ -6,6 +6,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { useFormat, useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
 import { assert } from '../../../vendor/stacki/shared/core/assert';
 import type { Translator } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
+import { Input } from '../../../vendor/stacki/src/ui/Input';
 import { confirmDialog } from '../../../vendor/stacki/src/ui/ConfirmDialog';
 import { DropLine } from '../../../vendor/stacki/src/ui/DropLine';
 import { MoreIcon, PinIcon, PlusIcon } from '../../../vendor/stacki/src/ui/Icons';
@@ -262,7 +263,7 @@ function RenameField({ initial, onCommit, onCancel }: { readonly initial: string
     }
   };
   return (
-    <input
+    <Input
       ref={(element) => {
         // Once, when the field first mounts: focus it with the whole name selected, ready to type over.
         if (element !== null && !focused.current) {

@@ -13,6 +13,7 @@ import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate
 import type { MessageRef } from '../../../shared/core/i18n/messageReference';
 import { SETUP_CODE_CHARS_MAX, type SetupState, type SignedOutReason } from '../../../shared/ipc/aiChat';
 import { AGENTS, agentLabel, type AgentId } from '../../../shared/properties/ai/agentIds';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { centralIcon } from '../../ui/central/CentralIcon';
 import { lock as centralLock } from '../../ui/central/centralGeometry';
@@ -364,7 +365,7 @@ function CodeField({ agent }: { readonly agent: AgentId }) {
         }
       }}
     >
-      <input
+      <Input
         aria-label={translate('ai.signIn.codeLabel')}
         placeholder={translate('ai.signIn.codePlaceholder')}
         maxLength={SETUP_CODE_CHARS_MAX}

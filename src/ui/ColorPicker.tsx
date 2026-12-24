@@ -1,5 +1,6 @@
 import { useTranslate } from '../lib/i18n/useTranslate';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Input } from './Input';
 import Popup from './Popup';
 import { colorMode, formatColor, formatHex, hsvaToRgba, parseColor, rgbaToHsl, rgbaToHsva, type ColorMode, type HSVA, type RGBA } from '../lib/colorSpace';
 import { dragNote, endDragNotes } from './sound';
@@ -97,7 +98,7 @@ function Field({ label, value, onChange, wide }: { label: string; value: string;
   }, [value]);
   return (
     <label className={`u-color-field ${wide ? 'is-wide' : ''}`}>
-      <input
+      <Input
         className="u-color-field-input"
         value={text}
         spellCheck={false}

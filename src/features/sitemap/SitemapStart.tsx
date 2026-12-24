@@ -5,6 +5,7 @@ import type { SeoSetup } from '../../../shared/properties/seo/seoContract';
 import { setupNeedsCode } from '../../../shared/properties/seo/seoContract';
 import { webAddress } from '../../../shared/properties/seo/seoValues';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
 import { confirmDialog } from '../../ui/ConfirmDialog';
 import { EmptyState } from '../../ui/EmptyState';
 import InfoHint from '../../ui/InfoHint';
@@ -84,7 +85,7 @@ export function SitemapStart({ context }: { readonly context: SitemapContext }) 
       {(automatic || list) && state.site === undefined && (
         <label className="sitemap-site">
           <span className="seo-muted">{translate('seo.sitemap.site')}</span>
-          <input
+          <Input
             type="text"
             inputMode="url"
             value={address}

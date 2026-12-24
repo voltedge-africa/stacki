@@ -15,6 +15,7 @@
 // exactly what was created. Afterwards the app can switch from its uploaded
 // file to the release (a switch, on by default), so the project hears of new
 // releases; auto-update stays off.
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { useCallback, useEffect, useId, useMemo, useState, type ReactNode } from 'react';
@@ -513,7 +514,7 @@ export function ShareForm(props: ShareFormProps) {
             <span className="apps-share-slash" aria-hidden="true">
               /
             </span>
-            <input
+            <Input
               className="apps-share-name"
               aria-label={translate('apps.share.nameLabel')}
               aria-invalid={!repositoryNameUsable(status)}

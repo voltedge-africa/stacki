@@ -7,6 +7,7 @@
 // never a card inside the dialog's card. The header holds Duplicate, Delete and Close. Every step that writes asks first,
 // inside the dialog, with what will happen (the plan main worked out without writing); nothing here is a native dialog.
 // Host-agnostic: Desktop and Studio pass what they can do, and say why in place of what they cannot.
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { useGrowingSlice } from '../../ui/growingSlice';
 import { useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
@@ -347,7 +348,7 @@ function UrlNameField({ model, props }: { readonly model: Model; readonly props:
     }
   };
   const field = (
-    <input
+    <Input
       id={id}
       value={dynamic ? original : name}
       readOnly={dynamic}

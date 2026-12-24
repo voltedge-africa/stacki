@@ -28,6 +28,7 @@ import type { MessageKey } from '../../../shared/properties/i18n/messageRef';
 import { cmsTransport } from '../../ipc/editorEnvironment';
 import { useLocale, useTranslate } from '../../lib/i18n/useTranslate';
 import type { Translator } from '../../lib/i18n/localeContext';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { CodeBlock, CodeInline } from '../../ui/CodeBlock';
 import { confirmDialog } from '../../ui/ConfirmDialog';
@@ -464,7 +465,7 @@ function NewFieldEditor(props: {
       </div>
       <label className="remote-cms-settings-label">
         {translate('cms.fileFields.name')}
-        <input
+        <Input
           autoFocus
           value={draft.name}
           spellCheck={false}
@@ -497,7 +498,7 @@ function NewFieldEditor(props: {
       {props.listing.style.descriptionComments && (
         <label className="remote-cms-settings-label">
           {translate('cms.fileFields.description')}
-          <input
+          <Input
             value={draft.description}
             placeholder={translate('cms.fileFields.descriptionPlaceholder')}
             onChange={(event) => change({ description: event.target.value })}
@@ -555,7 +556,7 @@ function ValueInput(props: { readonly draft: Draft; readonly onChange: (next: Dr
       return (
         <label className="remote-cms-settings-label">
           {translate('cms.fileFields.value')}
-          <input
+          <Input
             value={draft.text}
             inputMode={draft.type === 'number' ? 'decimal' : 'text'}
             onChange={(event) => props.onChange({ text: event.target.value })}

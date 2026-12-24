@@ -17,6 +17,7 @@ import { useState } from 'react';
 import { assert } from '../../../shared/core/assert';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { MessageKey } from '../../lib/i18n/localeContext';
+import { Input } from '../../ui/Input';
 import MoreMenu, { type MenuItem } from '../../ui/MoreMenu';
 import { PlusIcon } from '../../ui/Icons';
 import { reportActionToast } from '../../ui/errorNotices';
@@ -124,7 +125,7 @@ function FieldNameInput({ onDone }: { readonly onDone: (typed: string) => void }
   const translate = useTranslate();
   const [typed, setTyped] = useState('');
   return (
-    <input
+    <Input
       className="shape-field-name"
       // The person just asked to name a field; the box they asked for takes the keys.
       autoFocus

@@ -1,7 +1,7 @@
 // Goal: the app's button is one component, and moving a button onto it changes nothing a person or a stylesheet sees. Its variant
 // becomes the class controls.css styles, first, before the caller's own; it stays a real button that takes a ref, a click and every
 // attribute; a disabled one is natively disabled; and it never sends a form unless it says so. No screen styles a raw button as a
-// variant again.
+// variant again, and no screen writes a raw one-line field: Input (src/ui/Input.tsx) is that one component.
 // Method: the component is rendered to markup and mounted in jsdom inside a form; then every component's source is read for a raw
 // `<button>` that names a variant class. The scan is a source scan on purpose: a raw one looks right today and drifts later. It is run
 // on text that must fail, too.
@@ -24,13 +24,34 @@ const EXCEPTIONS = new Map(
 
 const rawVariants = (source) => [...source.matchAll(RAW_VARIANT)].length;
 
-test('no screen styles a raw button as a variant', () => {
-  const files = ['src', 'studio/src'].flatMap((root) =>
+const FIELD_EXCEPTIONS = new Map([
+  ...['PublishAccount', 'PublishDeployLinkField', 'PublishNetlifySite', 'PublishRepositories', 'PublishWorker', 'PublishedSiteField', 'publishFields'].map(
+    (name) => [`src/features/publishing/${name}.tsx`, 'As above: the publish screens move after the Stop button work.'],
+  ),
+  ['src/app/shell/AppShell.tsx', 'As above: the Stop button work adds to the title bar; its address field moves after.'],
+]);
+// An input ends at its own `/>`. A checkbox, a radio and a file picker are drawn by controls.css and are no field.
+const withoutComments = (source) => source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
+const rawFields = (source) =>
+  (withoutComments(source).match(/<input\b[\s\S]*?\/>/g) ?? []).filter((tag) => !/type=\{?["'](?:checkbox|radio|file)["']/.test(tag)).length;
+
+const components = () =>
+  ['src', 'studio/src'].flatMap((root) =>
     readdirSync(path.join(REPOSITORY, root), { recursive: true, encoding: 'utf8' })
       .filter((file) => file.endsWith('.tsx'))
       .map((file) => `${root}/${file.split(path.sep).join('/')}`),
   );
-  const found = files.filter((file) => rawVariants(readFileSync(path.join(REPOSITORY, file), 'utf8')) > 0);
+
+test('no screen writes a raw one-line field', () => {
+  const found = components().filter((file) => file !== 'src/ui/Input.tsx' && rawFields(readFileSync(path.join(REPOSITORY, file), 'utf8')) > 0);
+  assert.deepEqual(found.sort(), [...FIELD_EXCEPTIONS.keys()].sort(), 'use Input (src/ui/Input.tsx)');
+  assert.equal(rawFields('<input value={a} onChange={(event) => set(event.target.value)} />'), 1);
+  assert.equal(rawFields('<input type="checkbox" checked />'), 0);
+  assert.equal(rawFields('<Input value={a} />'), 0);
+});
+
+test('no screen styles a raw button as a variant', () => {
+  const found = components().filter((file) => rawVariants(readFileSync(path.join(REPOSITORY, file), 'utf8')) > 0);
   assert.deepEqual(found.sort(), [...EXCEPTIONS.keys()].sort(), 'use Button (src/ui/Button.tsx) with its variant');
   assert.equal(rawVariants('<button type="button" className="primary">'), 1);
   assert.equal(rawVariants('<button\n  className="apps-button primary"\n>'), 1);

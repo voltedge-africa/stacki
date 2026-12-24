@@ -1,6 +1,7 @@
 // The formatting buttons over a text selection, shared by the Settings Content
 // field and the canvas, so both offer the same presses in the same order.
 import React, { useState } from 'react';
+import { Input } from '../../ui/Input';
 import { ElementLinkIcon } from '../../ui/Icons';
 import { InlineCodeIcon, SubscriptIcon, SuperscriptIcon } from '../../ui/richTextIcons';
 import type { FormatState, RichCommand, RichWrapTag } from './richFormat';
@@ -101,7 +102,7 @@ interface RichLinkFieldProps {
 export function RichLinkField(props: RichLinkFieldProps) {
   const { value, onChange, onApply, onCancel } = props;
   return (
-    <input
+    <Input
       autoFocus
       onBlur={props.onBlur}
       className="rich-bubble-url"

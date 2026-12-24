@@ -1,3 +1,4 @@
+import { Input } from '../../ui/Input';
 import { centralIcon } from '../../ui/central/CentralIcon';
 import { more as centralMore } from '../../ui/central/centralGeometry';
 import Popup from '../../ui/Popup';
@@ -76,7 +77,7 @@ export function SpacingEditor(props: SpacingEditorProps) {
           canvasProperty={prop}
           onPick={editor.pick}
         >
-          <input
+          <Input
             {...editor.scrub.input}
             ref={editor.inputRef}
             className={`u-input embed-editor_spacing-editor`}

@@ -24,6 +24,7 @@ import {
   type FrameLength,
   type SharedSetting,
 } from '../../../../shared/properties/componentCanvas';
+import { Input } from '../../../ui/Input';
 import { ArrowDownIcon, ArrowRightIcon, RowWrapIcon } from '../../../ui/Icons';
 import InfoHint from '../../../ui/InfoHint';
 import SegmentedControl from '../../../ui/SegmentedControl';
@@ -592,7 +593,7 @@ function BackgroundInput({
         onCommit(binding);
       }}
     >
-      <input
+      <Input
         className="u-input"
         value={draft}
         placeholder={placeholder}
@@ -659,7 +660,7 @@ function CommitInput({
   };
   return (
     <span className="component-canvas-input">
-      <input
+      <Input
         className="u-input"
         value={draft}
         aria-label={ariaLabel}

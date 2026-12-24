@@ -1,3 +1,4 @@
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import Popup from '../../ui/Popup';
 import React, { useRef, useState } from 'react';
@@ -195,7 +196,7 @@ function FieldControl(props: ControlProps) {
       return <AddressField {...props} type={type} />;
     case 'empty':
     case 'text':
-      return <input value={fieldText(value)} maxLength={BOUNDARY_LIMITS.textLengthMax} onChange={(event) => onChange(event.target.value)} />;
+      return <Input value={fieldText(value)} maxLength={BOUNDARY_LIMITS.textLengthMax} onChange={(event) => onChange(event.target.value)} />;
     default: {
       const exhaustive: never = type;
       return exhaustive;
@@ -235,7 +236,7 @@ function ToggleField({ value, onChange }: ScalarProps) {
 }
 function NumberField({ value, onChange }: ScalarProps) {
   return (
-    <input
+    <Input
       type="number"
       value={fieldText(value)}
       onChange={(event) => {
@@ -284,7 +285,7 @@ function AddressField({
   readonly type: 'link' | 'email' | 'phone';
 }) {
   return (
-    <input
+    <Input
       type={type === 'link' ? 'url' : type === 'email' ? 'email' : 'tel'}
       value={fieldText(value)}
       maxLength={BOUNDARY_LIMITS.textLengthMax}
@@ -373,7 +374,7 @@ function ListValue({ label, value, onChange }: { readonly label: string; readonl
   if (calendarValue(value)) {
     return <CalendarField value={value} onChange={onChange} />;
   }
-  return <input value={value} maxLength={BOUNDARY_LIMITS.textLengthMax} onChange={(event) => onChange(event.target.value)} />;
+  return <Input value={value} maxLength={BOUNDARY_LIMITS.textLengthMax} onChange={(event) => onChange(event.target.value)} />;
 }
 function GroupEditor({ value, onChange, ...context }: GroupProps) {
   const translate = useTranslate();

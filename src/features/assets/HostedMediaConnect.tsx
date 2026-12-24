@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
 import type { MessageKey } from '../../lib/i18n/localeContext';
 import { useMediaErrorText } from './useMediaErrorText';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import Popup from '../../ui/Popup';
 import Dropdown from '../../ui/Dropdown';
@@ -153,7 +154,7 @@ export function HostedMediaConnect(props: {
               >
                 <label>
                   {translate('assets.connect.name')}
-                  <input {...field('label')} placeholder={providerName(kind, translate)} />
+                  <Input {...field('label')} placeholder={providerName(kind, translate)} />
                 </label>
                 <ProviderFields kind={kind} field={field} fields={fields} setFields={setFields} />
                 <p className="hint-text">{translate(HINTS[kind])}</p>
@@ -267,7 +268,7 @@ function AccountConnect(props: {
       </button>
       <label>
         {translate(text.keyLabel)}
-        <input value={key} type="password" autoComplete="off" spellCheck={false} onChange={(event) => setKey(event.target.value)} />
+        <Input value={key} type="password" autoComplete="off" spellCheck={false} onChange={(event) => setKey(event.target.value)} />
       </label>
       {choices === undefined ? (
         <Button type="button" variant="primary" disabled={busy || key.trim() === ''} onClick={() => void find()}>
@@ -281,11 +282,11 @@ function AccountConnect(props: {
           </div>
           <label>
             {translate(text.publicLabel)}
-            <input value={publicBaseUrl} spellCheck={false} placeholder="https://…" onChange={(event) => setPublicBaseUrl(event.target.value)} />
+            <Input value={publicBaseUrl} spellCheck={false} placeholder="https://…" onChange={(event) => setPublicBaseUrl(event.target.value)} />
           </label>
           <label>
             {translate('assets.connect.name')}
-            <input value={label} placeholder={providerName(props.provider, translate)} onChange={(event) => setLabel(event.target.value)} />
+            <Input value={label} placeholder={providerName(props.provider, translate)} onChange={(event) => setLabel(event.target.value)} />
           </label>
           <Button type="button" variant="primary" disabled={busy || choice === ''} onClick={() => void connect()}>
             {busy ? translate('assets.connect.connecting') : translate(text.button)}
@@ -336,15 +337,15 @@ function ProviderFields(props: {
         <>
           <label>
             {translate('assets.connect.accountId')}
-            <input {...field('accountId')} placeholder={translate('assets.connect.accountIdPlaceholder')} />
+            <Input {...field('accountId')} placeholder={translate('assets.connect.accountIdPlaceholder')} />
           </label>
           <label>
             {translate('assets.connect.bucket')}
-            <input {...field('bucket')} />
+            <Input {...field('bucket')} />
           </label>
           <label>
             {translate('assets.connect.r2.publicLabel')}
-            <input {...field('publicBaseUrl')} placeholder={translate('assets.connect.bucketUrlPlaceholder')} />
+            <Input {...field('publicBaseUrl')} placeholder={translate('assets.connect.bucketUrlPlaceholder')} />
           </label>
           <KeyPairFields field={field} />
         </>
@@ -354,7 +355,7 @@ function ProviderFields(props: {
         <>
           <label>
             {translate('assets.connect.bunny.choose')}
-            <input {...field('storageZone')} />
+            <Input {...field('storageZone')} />
           </label>
           <div className="publish-field">
             {translate('assets.connect.region')}
@@ -366,11 +367,11 @@ function ProviderFields(props: {
           </div>
           <label>
             {translate('assets.connect.bunny.publicLabel')}
-            <input {...field('publicBaseUrl')} placeholder={translate('assets.connect.pullZonePlaceholder')} />
+            <Input {...field('publicBaseUrl')} placeholder={translate('assets.connect.pullZonePlaceholder')} />
           </label>
           <label>
             {translate('assets.connect.zonePassword')}
-            <input {...field('accessKey', { secret: true })} />
+            <Input {...field('accessKey', { secret: true })} />
           </label>
         </>
       );
@@ -379,15 +380,15 @@ function ProviderFields(props: {
         <>
           <label>
             {translate('assets.connect.libraryId')}
-            <input {...field('libraryId')} inputMode="numeric" />
+            <Input {...field('libraryId')} inputMode="numeric" />
           </label>
           <label>
             {translate('assets.connect.cdnHost')}
-            <input {...field('publicBaseUrl')} placeholder="vz-12345678-abc.b-cdn.net" />
+            <Input {...field('publicBaseUrl')} placeholder="vz-12345678-abc.b-cdn.net" />
           </label>
           <label>
             {translate('assets.connect.libraryKey')}
-            <input {...field('accessKey', { secret: true })} />
+            <Input {...field('accessKey', { secret: true })} />
           </label>
         </>
       );
@@ -396,15 +397,15 @@ function ProviderFields(props: {
         <>
           <label>
             {translate('assets.connect.endpoint')}
-            <input {...field('endpoint')} placeholder={translate('assets.connect.endpointPlaceholder')} />
+            <Input {...field('endpoint')} placeholder={translate('assets.connect.endpointPlaceholder')} />
           </label>
           <label>
             {translate('assets.connect.region')}
-            <input {...field('region')} placeholder="us-east-1" />
+            <Input {...field('region')} placeholder="us-east-1" />
           </label>
           <label>
             {translate('assets.connect.bucket')}
-            <input {...field('bucket')} />
+            <Input {...field('bucket')} />
           </label>
           <div className="publish-field">
             {translate('assets.connect.bucketAddress')}
@@ -419,7 +420,7 @@ function ProviderFields(props: {
           </div>
           <label>
             {translate('assets.connect.publicUrl')}
-            <input {...field('publicBaseUrl')} placeholder={translate('assets.connect.bucketUrlPlaceholder')} />
+            <Input {...field('publicBaseUrl')} placeholder={translate('assets.connect.bucketUrlPlaceholder')} />
           </label>
           <KeyPairFields field={field} />
         </>
@@ -437,11 +438,11 @@ function KeyPairFields({ field }: { readonly field: FieldProps }) {
     <>
       <label>
         {translate('assets.connect.accessKeyId')}
-        <input {...field('accessKeyId')} />
+        <Input {...field('accessKeyId')} />
       </label>
       <label>
         {translate('assets.connect.secretAccessKey')}
-        <input {...field('secretAccessKey', { secret: true })} />
+        <Input {...field('secretAccessKey', { secret: true })} />
       </label>
     </>
   );

@@ -33,6 +33,7 @@ import { Skeleton, SkeletonRows } from '../Skeleton';
 import { Switch } from '../Switch';
 import TipAnchor from '../TipAnchor';
 import { Button } from '../Button';
+import { Input } from '../Input';
 import './settingTrace.css';
 import { CodeBraceButton } from '../CodeBraceButton';
 
@@ -295,7 +296,7 @@ export function SettingCodeValue({ path, fallback, tone, openLabel, openCode, op
       />
     ) : edit.kind === 'typing' ? (
       <span className="settings-read-only setting-trace-edit" data-tone="code">
-        <input
+        <Input
           className="setting-trace-input"
           aria-label={translate('settingsSource.trace.editLabel')}
           value={edit.text}
@@ -436,7 +437,7 @@ function LiteralField({
     }
   };
   return (
-    <input
+    <Input
       type="text"
       className="settings-input setting-trace-field"
       aria-label={label}

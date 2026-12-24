@@ -6,6 +6,7 @@ import { useLayoutEffect, useState, type ReactNode } from 'react';
 import type { AstroImageProp } from '../../shared/page/markdownAstro';
 import type { MessageKey } from '../lib/i18n/localeContext';
 import { useTranslate } from '../lib/i18n/useTranslate';
+import { Input } from './Input';
 import { ASTRO_FITS, ASTRO_LAYOUTS, ASTRO_LOADINGS, settingValue, supportedSettings, withSetting, type AstroImageSetting } from './astroImageSettings';
 import Dropdown from './Dropdown';
 import { ReplaceIcon, TrashIcon } from './Icons';
@@ -294,7 +295,7 @@ function TextRow(props: {
   return (
     <label className="html-image-row">
       <span className="html-image-label">{props.label}</span>
-      <input
+      <Input
         className="html-image-input"
         value={props.value}
         placeholder={props.placeholder}
@@ -308,7 +309,7 @@ function TextRow(props: {
 
 function SizeInput(props: { readonly name: string; readonly label: string; readonly value: string; readonly onChange: (value: string) => void }) {
   return (
-    <input
+    <Input
       className="html-image-input html-image-size"
       name={props.name}
       aria-label={props.label}

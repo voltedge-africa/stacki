@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { assert } from '../../../shared/core/assert';
+import { Input } from '../../ui/Input';
 import Dropdown from '../../ui/Dropdown';
 import { ChevronDownIcon, CodeIcon, RepeatIcon } from '../../ui/Icons';
 import {
@@ -499,7 +500,7 @@ function NumberRow(props: {
       {/* Text, not type=number: the native spinner can't be styled. The
           steppers are the props panel's own (.num-field, styles.css). */}
       <div className="num-field">
-        <input
+        <Input
           type="text"
           inputMode="numeric"
           value={draft}

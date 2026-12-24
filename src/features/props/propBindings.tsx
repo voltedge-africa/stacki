@@ -1,5 +1,6 @@
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { pickerTree } from './pickerImports';
+import { Input } from '../../ui/Input';
 import Popup from '../../ui/Popup';
 import { dataPickerPosition } from './dataPickerPosition';
 import { useEffect, useRef, useState } from 'react';
@@ -109,7 +110,7 @@ function ClientBindField({ value, onChange, placeholder }: BindFieldProps) {
   if (value && value.type !== 'string') {
     return <ManagedValue />;
   }
-  return <input value={value?.value ?? ''} placeholder={placeholder ?? ''} onChange={(event) => onChange({ type: 'string', value: event.target.value })} />;
+  return <Input value={value?.value ?? ''} placeholder={placeholder ?? ''} onChange={(event) => onChange({ type: 'string', value: event.target.value })} />;
 }
 function EditableBindField(props: BindFieldProps) {
   const state = useBindFieldModel(props);

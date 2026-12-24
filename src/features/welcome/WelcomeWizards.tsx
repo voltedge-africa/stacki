@@ -1,3 +1,4 @@
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { CodeInline } from '../../ui/CodeBlock';
 import { ErrorToast } from '../../ui/ErrorToast';
@@ -173,7 +174,7 @@ function SiteNameField(props: {
     <>
       <label className="starter-field">
         <span>{translate('welcome.siteName')}</span>
-        <input
+        <Input
           autoFocus
           value={props.name}
           spellCheck={false}

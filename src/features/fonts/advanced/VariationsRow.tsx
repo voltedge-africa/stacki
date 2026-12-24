@@ -4,6 +4,7 @@
 // adds a registered axis or any other by its tag. Rows are a draft until "Review changes".
 import { parseTagSettings, tagSettingsText } from '../../../../shared/properties/fonts/fontAdvanced';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { Input } from '../../../ui/Input';
 import { CodeInline } from '../../../ui/CodeBlock';
 import { CloseIcon } from '../../../ui/Icons';
 import { AddAxisPicker } from './AddAxisPicker';
@@ -48,7 +49,7 @@ export function VariationsRow({ setting, editable, version, send, end, support }
                   <CodeInline text={row.tag} language="css" className="fonts-axis-tag" />
                 </span>
                 <span className="fonts-axis-values">
-                  <input
+                  <Input
                     type="number"
                     className="fonts-number-input"
                     value={Number.isFinite(row.value) ? String(row.value) : ''}

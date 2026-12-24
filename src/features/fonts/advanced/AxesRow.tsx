@@ -7,6 +7,7 @@
 import { useState } from 'react';
 import type { AxisRange } from '../../../../shared/properties/fonts/fontAdvanced';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { Input } from '../../../ui/Input';
 import { CodeInline } from '../../../ui/CodeBlock';
 import { CloseIcon } from '../../../ui/Icons';
 import TipAnchor from '../../../ui/TipAnchor';
@@ -50,7 +51,7 @@ function AxisRow({
       </span>
       <TipAnchor text={order} className="fonts-axis-values-tip">
         <span className="fonts-axis-values" data-axis-values="">
-          <input
+          <Input
             type="number"
             className="fonts-number-input"
             value={Number.isFinite(range.min) ? String(range.min) : ''}
@@ -63,7 +64,7 @@ function AxisRow({
             data-axis-end="min"
             onChange={(event) => onChange({ ...range, min: numberOf(event.target.value) })}
           />
-          <input
+          <Input
             type="number"
             className="fonts-number-input"
             value={Number.isFinite(range.max) ? String(range.max) : ''}

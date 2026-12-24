@@ -10,6 +10,7 @@
 // names that make a rule removable tinted.
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { assert } from '../../../shared/core/assert';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import Popup from '../../ui/Popup';
 import type { ReactNode } from 'react';
@@ -244,7 +245,7 @@ function ProjectSelectors({ project, showToast, onRecordUndo }: SelectorsPanelPr
             {tab === undefined ? <FilterTabsSkeleton /> : <FilterTabs report={report} filter={tab} onFilter={setFilter} />}
             <label className="selectors-search">
               <SearchIcon size={13} />
-              <input
+              <Input
                 value={search}
                 placeholder={translate('selectors.search.placeholder')}
                 spellCheck={false}

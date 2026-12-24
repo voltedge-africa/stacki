@@ -12,6 +12,7 @@ import { RemoteColumnPicker } from './RemoteColumnPicker';
 import { RemoteCollectionSettings } from './RemoteCollectionSettings';
 import { cellText, nextSort, sortItems, tableGrid, useColumnChoice, type RemoteColumn, type RemoteSort, type RemoteSortKey } from './remoteColumns';
 import './remoteCms.css';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { ChevronDownIcon, ChevronLeftIcon, CmsIcon, DragIcon, ElementImageIcon, PlusIcon, SearchIcon, TrashIcon } from '../../ui/Icons';
 import { ErrorToast } from '../../ui/ErrorToast';
@@ -395,7 +396,7 @@ export function TableHead(props: {
       <span className="cms-detail-title">{props.title}</span>
       <label className="remote-cms-search">
         <SearchIcon size={12} />
-        <input
+        <Input
           value={props.query}
           placeholder={translate('cmsRemote.view.search', { collection: props.title.toLocaleLowerCase(locale) })}
           onChange={(event) => props.onQuery(event.target.value)}

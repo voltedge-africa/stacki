@@ -1,3 +1,4 @@
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import InfoHint from '../../ui/InfoHint';
@@ -135,7 +136,7 @@ function TagsField({ value, onChange }: Pick<FieldProps, 'value' | 'onChange'>) 
           </Button>
         </span>
       ))}
-      <input
+      <Input
         value={draft}
         placeholder={translate('contentUi.field.addPlaceholder')}
         onChange={(event) => setDraft(event.target.value)}
@@ -171,7 +172,7 @@ function RecordField(props: FieldProps) {
       {Object.entries(values).map(([key, value]) => (
         <div key={key} className="content-record-row">
           <div className="content-record-head">
-            <input className="content-key" value={key} onChange={(event) => props.onChange(renameRecordKey(values, key, event.target.value))} />
+            <Input className="content-key" value={key} onChange={(event) => props.onChange(renameRecordKey(values, key, event.target.value))} />
             <Button
               variant="ghost"
               className="danger"
@@ -194,7 +195,7 @@ function RecordField(props: FieldProps) {
         </div>
       ))}
       <div className="content-record-add">
-        <input
+        <Input
           value={adding}
           placeholder={translate('contentUi.field.newKey')}
           onChange={(event) => setAdding(event.target.value)}
@@ -479,7 +480,7 @@ function ScalarControl(props: FieldProps) {
     case 'date':
       return <DateField label={field.label} value={typeof value === 'string' ? value : ''} onChange={(next) => onChange(next || undefined)} />;
     case 'const':
-      return <input value={String(field.const)} readOnly />;
+      return <Input value={String(field.const)} readOnly />;
     case 'unknown':
     case 'image':
     case 'reference':
@@ -501,7 +502,7 @@ function ScalarControl(props: FieldProps) {
 
 function NumberField({ field, value, onChange }: FieldProps) {
   return (
-    <input
+    <Input
       type="number"
       step={field.constraints.integer ? 1 : 'any'}
       min={field.constraints.min}
@@ -531,7 +532,7 @@ function EnumField({ field, value, onChange }: FieldProps) {
 
 function TextField({ field, value, onChange }: FieldProps) {
   return (
-    <input
+    <Input
       value={value === null || value === undefined ? '' : String(value)}
       placeholder={'default' in field ? String(field.default) : ''}
       spellCheck={field.control !== 'text'}

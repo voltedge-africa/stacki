@@ -6,6 +6,7 @@ import { PropPreviewContext } from './propPreviewContext';
 // imported asset, an object, a list, an expression or text (PropField.tsx).
 
 import React, { useContext, useEffect, useRef, useState } from 'react';
+import { Input } from '../../ui/Input';
 import { CodeInline } from '../../ui/CodeBlock';
 import { assert } from '../../../shared/core/assert';
 import { definedFields } from '../../../shared/core/boundary';
@@ -437,7 +438,7 @@ export function NumberControlView({ state }: { readonly state: ReturnType<typeof
             the modifier steps, and its scroll-to-change fires while scrolling
             the panel. inputMode keeps the numeric keypad on touch. */}
       <div className="num-field">
-        <input
+        <Input
           type="text"
           inputMode="decimal"
           value={numberText}
@@ -684,7 +685,7 @@ export function ColorControl({ state }: { readonly state: PropControlState }) {
             onClose={picking.close}
           />
         )}
-        <input
+        <Input
           value={own}
           placeholder={fallback || '#000000'}
           spellCheck={false}
@@ -807,7 +808,7 @@ export function TextControl({ state }: { readonly state: PropControlState }) {
       {long ? (
         <AutoTextarea value={text} placeholder={placeholderFor(field)} onChange={(event) => onChange({ type: 'string', value: event.target.value })} />
       ) : (
-        <input
+        <Input
           type={format === 'email' ? 'email' : format === 'phone' ? 'tel' : 'text'}
           value={text}
           placeholder={placeholderFor(field)}

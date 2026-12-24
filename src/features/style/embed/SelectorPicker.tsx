@@ -1,3 +1,4 @@
+import { Input } from '../../../ui/Input';
 import { centralIcon } from '../../../ui/central/CentralIcon';
 import { ENGLISH_TRANSLATE } from '../../../../shared/properties/i18n/englishTranslator';
 import type { Translator } from '../../../../shared/properties/i18n/messageRef';
@@ -879,7 +880,7 @@ export function SelectorAddField({
   const { draft, setHighlight, showList } = add;
   return (
     <div className="embed-editor_selector-field">
-      <input
+      <Input
         ref={inputRef}
         className="u-input embed-editor_selector-add"
         value={draft}

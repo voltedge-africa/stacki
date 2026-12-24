@@ -4,6 +4,7 @@
 
 import { useTranslate } from '../../../lib/i18n/useTranslate';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Input } from '../../../ui/Input';
 import Popup from '../../../ui/Popup';
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent } from 'react';
 import useScrub from '../components/useScrub';
@@ -182,7 +183,7 @@ export function PropertyCombobox(props: PropertyComboboxProps) {
 
   return (
     <div className="embed-editor_propcombo">
-      <input
+      <Input
         ref={inputRef}
         className="u-input embed-editor_prop-input"
         value={value}
@@ -493,7 +494,7 @@ export function NewValueInput({
 }) {
   const translate = useTranslate();
   return (
-    <input
+    <Input
       ref={valueRef}
       className="u-input embed-editor_value-input"
       value={value}

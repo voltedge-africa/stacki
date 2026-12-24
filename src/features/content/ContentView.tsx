@@ -1,3 +1,4 @@
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
@@ -390,7 +391,7 @@ function EntryList(props: EntryListProps) {
       </div>
       {props.entries.length > 7 && (
         <div className="cms-search">
-          <input value={props.query} placeholder={translate('contentUi.entry.search')} onChange={(event) => props.onQuery(event.target.value)} />
+          <Input value={props.query} placeholder={translate('contentUi.entry.search')} onChange={(event) => props.onQuery(event.target.value)} />
         </div>
       )}
       <div ref={slice.rootRef} className="cms-item-list">
@@ -571,7 +572,7 @@ function RenameEditor(props: EntryDetailProps & { readonly entry: ContentEntry }
     <div className="content-rename">
       <div className="content-rename-row">
         <label>{translate('contentUi.entry.id')}</label>
-        <input
+        <Input
           autoFocus
           value={rename.to}
           spellCheck={false}

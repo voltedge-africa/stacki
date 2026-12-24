@@ -16,6 +16,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
 import { BranchIcon, CodeIcon } from '../../ui/Icons';
 import { FieldTypeIcon } from './FieldTypeIcon';
 import Dropdown, { type DropdownOption } from '../../ui/Dropdown';
@@ -421,7 +422,7 @@ function ValueInput(props: { readonly row: ConditionRowDraft; readonly type: Con
     );
   }
   return (
-    <input
+    <Input
       className="conditional-value-input"
       aria-label={translate('props.condition.value')}
       placeholder={

@@ -27,6 +27,7 @@ import { VariablePicker } from './VariablePicker';
 import { useSharedVars } from './sharedVars';
 import { useFieldPreview } from './connectFieldHelpers';
 import VariableConnect, { ConnectDot } from './VariableConnect';
+import { Input } from '../../ui/Input';
 import { commitInPlace } from './model/commitStyleInPlace';
 
 /** The list row that opens the variable picker; never a value of the property. */
@@ -287,7 +288,7 @@ export function KeywordVariableField({ prop, value, busy, ariaLabel, onCommit, o
         onCommit(binding);
       }}
     >
-      <input
+      <Input
         className="u-input embed-editor_size-input"
         value={draft}
         disabled={busy}

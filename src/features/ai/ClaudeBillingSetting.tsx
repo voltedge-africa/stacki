@@ -11,6 +11,7 @@
 import { useState } from 'react';
 import { parseClaudeApiKey, CLAUDE_API_KEY_LIMITS } from '../../../shared/properties/ai/claudeApiKey';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { confirmDialog } from '../../ui/ConfirmDialog';
 import Dropdown, { type DropdownOption } from '../../ui/Dropdown';
@@ -144,7 +145,7 @@ function KeyDialog({ onCancel, onKey }: { readonly onCancel: () => void; readonl
           <div className="modal-header">{translate('ai.apiBilling.key.title')}</div>
           <div className="modal-body confirm-body">
             <p>{translate('ai.apiBilling.key.body')}</p>
-            <input
+            <Input
               type="password"
               className="ai-billing-key"
               aria-label={translate('ai.apiBilling.key.label')}

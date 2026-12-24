@@ -3,6 +3,7 @@
 // (src/features/apps/uiKit/kitElements.tsx), so an app's search is this one.
 // A caller that passes `clearLabel` also gets the panel search's clear button inside the field while it holds
 // text, and Escape empties it (PanelSearch.tsx behaves the same), for the person working with the pointer.
+import { Input } from './Input';
 import { Button } from './Button';
 import { CloseIcon, SearchIcon } from './Icons';
 import './searchField.css';
@@ -30,7 +31,7 @@ export function SearchField({
   return (
     <label className={classes}>
       <SearchIcon size={14} className="ui-search-icon" />
-      <input
+      <Input
         type="search"
         aria-label={label}
         placeholder={placeholder ?? label}

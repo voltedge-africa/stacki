@@ -18,6 +18,7 @@ import {
   type StaticAccessFeature,
 } from '../../../shared/properties/projectRoles';
 import { FeatureIcon } from '../featureIcons';
+import { Input } from '../../ui/Input';
 import MoreMenu from '../../ui/MoreMenu';
 import { ChevronRightIcon, CopyIcon, ElementComponentIcon, GearIcon, PinIcon } from '../../ui/Icons';
 import { useTranslate } from '../../lib/i18n/useTranslate';
@@ -248,7 +249,7 @@ function RoleNameField(props: {
     }
   };
   return (
-    <input
+    <Input
       className="app-role-name"
       aria-label={translate('settings.roles.name.label')}
       // Focus moves here because the person just clicked the name, chose Rename, or duplicated the role, to rename it.

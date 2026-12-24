@@ -3,6 +3,7 @@
 // it. An edit is written when the row is left or Enter is pressed, not on
 // every key, so typing a word is one undo step rather than one per letter.
 
+import { Input } from '../../ui/Input';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { useEffect, useState } from 'react';
 import useListReorder from '../../ui/useListReorder';
@@ -170,7 +171,7 @@ function LiteralInput(props: { readonly value: string; readonly onCommit: (value
     props.onCommit(draft);
   };
   return (
-    <input
+    <Input
       className="loop-settings-literal-input"
       value={draft}
       spellCheck={false}

@@ -1,5 +1,6 @@
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { ChevronDownIcon, ChevronRightIcon, FolderIcon, FolderOpenIcon } from '../../ui/Icons';
 import FileStatus from '../../ui/GitStatus';
@@ -193,7 +194,7 @@ export default function FileBrowser<T extends BrowserFile>(props: FileBrowserPro
   return (
     <div className="file-browser">
       <div className="fb-search">
-        <input
+        <Input
           ref={inputRef}
           value={query}
           placeholder={translate('git.browser.search')}

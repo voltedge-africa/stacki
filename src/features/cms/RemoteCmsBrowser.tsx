@@ -4,6 +4,7 @@
 // of them says so and offers the first. A collection opens in the main view (RemoteCmsView.tsx),
 // as a table of its items; one holding a single item opens that item. The open
 // collection stays highlighted here.
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import React, { useEffect, useState } from 'react';
@@ -301,7 +302,7 @@ function CreateCollectionRow(props: {
     <>
       <div className="cms-collection">
         <ContentCollectionIcon size={14} />
-        <input
+        <Input
           autoFocus
           value={name}
           disabled={busy}

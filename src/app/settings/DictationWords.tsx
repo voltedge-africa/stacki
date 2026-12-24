@@ -16,6 +16,7 @@ import {
 import { normalizeWords } from '../../../shared/properties/voice/dictationVocabulary';
 import { aiMentions } from '../../features/ai/aiBridge';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { confirmDialog } from '../../ui/ConfirmDialog';
 import { reportErrorToast } from '../../ui/errorNotices';
@@ -328,7 +329,7 @@ function WordDialog({
           <div className="modal-body dictation-words-dialog-body">
             <label className="dictation-words-field">
               <span>{translate('dictation.words.dialog.word')}</span>
-              <input
+              <Input
                 autoFocus
                 value={word}
                 maxLength={VOCABULARY_LIMITS.wordCharsMax}
@@ -347,7 +348,7 @@ function WordDialog({
             {correcting && (
               <label className="dictation-words-field">
                 <span>{translate('dictation.words.dialog.misheard')}</span>
-                <input
+                <Input
                   value={misheard}
                   maxLength={VOCABULARY_LIMITS.wordCharsMax}
                   placeholder={translate('dictation.words.dialog.misheardPlaceholder')}
@@ -430,7 +431,7 @@ function SnippetDialog({
           <div className="modal-body dictation-words-dialog-body">
             <label className="dictation-words-field">
               <span>{translate('dictation.words.dialog.trigger')}</span>
-              <input
+              <Input
                 autoFocus
                 value={trigger}
                 maxLength={VOCABULARY_LIMITS.triggerCharsMax}

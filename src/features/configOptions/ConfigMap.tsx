@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import type { ConfigLiteral } from '../../../shared/properties/configOptions/optionTypes';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
 import { reportErrorToast } from '../../ui/errorNotices';
 import { CloseIcon, PlusIcon } from '../../ui/Icons';
 import Dropdown from '../../ui/Dropdown';
@@ -86,7 +87,7 @@ export function MapControl({ option, view, disabled, propose, chosen }: ControlP
           {option.formats.key === 'locale' ? (
             languagePart(index, 'key', row.key)
           ) : (
-            <input
+            <Input
               type="text"
               className="settings-input"
               value={row.key}
@@ -101,7 +102,7 @@ export function MapControl({ option, view, disabled, propose, chosen }: ControlP
           {option.formats.value === 'locale' ? (
             languagePart(index, 'value', row.value)
           ) : (
-            <input
+            <Input
               type="text"
               className="settings-input"
               value={row.value}

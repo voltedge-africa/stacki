@@ -13,6 +13,7 @@
 // include the entry before it, and text carried over reads as already taken.
 import { useContext, useEffect, useState } from 'react';
 import { checkEntrySlug, ENTRY_SLUG_LIMITS, slugNote, slugProblem, type EntrySlug } from '../../../shared/properties/entrySlug';
+import { Input } from '../../ui/Input';
 import { reportErrorToast } from '../../ui/errorNotices';
 import { TagIcon } from '../../ui/Icons';
 import { CmsFieldFrame } from './CmsPropField';
@@ -75,7 +76,7 @@ export function EntrySlugField(props: {
         <CmsFieldFrame name={slugName} help={note === undefined ? slugHelp : `${slugHelp} ${note}`} icon={<TagIcon size={12} />} set={text !== ''}>
           <div className="entry-slug-input">
             {slug.folder !== '' && <span className="entry-slug-folder">{slug.folder}</span>}
-            <input
+            <Input
               value={text}
               type="text"
               spellCheck={false}

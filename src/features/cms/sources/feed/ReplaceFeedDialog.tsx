@@ -7,6 +7,7 @@ import type { DiscoveredFeed } from '../../../../../shared/properties/cmsSources
 import { feedPreview, replaceFeedLink } from '../../../../ipc/feedSource';
 import { sourcePlan } from '../../../../ipc/remoteSource';
 import { useTranslate, useTranslateDescribed } from '../../../../lib/i18n/useTranslate';
+import { Input } from '../../../../ui/Input';
 import { Button } from '../../../../ui/Button';
 import Dropdown from '../../../../ui/Dropdown';
 import { reportErrorToast } from '../../../../ui/errorNotices';
@@ -103,7 +104,7 @@ export function ReplaceFeedDialog(props: { readonly projectPath: string; readonl
                 {translate('cmsFeed.step.address')}
               </label>
               <span className="csv-field-control">
-                <input
+                <Input
                   id="feed-replace-address"
                   type="text"
                   inputMode="url"

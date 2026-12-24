@@ -4,6 +4,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, MutableRefObject } from 'react';
+import { Input } from '../../ui/Input';
 import { SkeletonRows } from '../../ui/Skeleton';
 import { SearchIcon } from '../../ui/Icons';
 import { arrangeNames, shortLabel, type NameBlock } from '../../../shared/properties/variableGroups';
@@ -304,7 +305,7 @@ export function VariablePicker({
         <div className="embed-editor_varpicker-searchrow">
           <div className="embed-editor_varpicker-searchbox">
             <SearchIcon size={16} className="embed-editor_varpicker-search-icon" />
-            <input
+            <Input
               ref={searchRef}
               className="embed-editor_varpicker-search"
               value={search}

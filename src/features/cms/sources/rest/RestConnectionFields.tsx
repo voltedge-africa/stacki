@@ -5,6 +5,7 @@
 import { useId } from 'react';
 import type { RestKeyPlacement } from '../../../../../shared/properties/cmsSources/rest/restKey';
 import { useTranslate } from '../../../../lib/i18n/useTranslate';
+import { Input } from '../../../../ui/Input';
 import Dropdown from '../../../../ui/Dropdown';
 import { LockIcon } from '../../../../ui/Icons';
 import TipAnchor from '../../../../ui/TipAnchor';
@@ -29,7 +30,7 @@ export function RestAddressField(props: {
         </label>
       </TipAnchor>
       <span className="csv-field-control">
-        <input
+        <Input
           id={id}
           type="url"
           inputMode="url"
@@ -88,7 +89,7 @@ export function RestKeyFields(props: {
       {named && (
         <label className="csv-field">
           <span className="csv-field-label">{translate(state.send === 'header' ? 'cmsRest.step.keyName.header' : 'cmsRest.step.keyName.query')}</span>
-          <input
+          <Input
             value={state.keyName}
             spellCheck={false}
             autoComplete="off"
@@ -113,7 +114,7 @@ export function RestKeyFields(props: {
               </button>
             </span>
           ) : (
-            <input
+            <Input
               id={valueId}
               type="password"
               autoComplete="off"

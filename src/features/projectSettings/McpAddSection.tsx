@@ -15,6 +15,7 @@ import { MCP_PROVIDERS, buildProviderConfig, findMcpProvider, type McpProviderEn
 import { moveLiteralsToSecrets } from '../../../shared/properties/mcpSecrets';
 import type { MessageKey } from '../../lib/i18n/localeContext';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import Dropdown from '../../ui/Dropdown';
 import { ErrorToast } from '../../ui/ErrorToast';
@@ -140,7 +141,7 @@ function ProviderForm({
       </div>
       <label className="mcp-field">
         <span>{translate('settings.mcp.add.name')}</span>
-        <input
+        <Input
           className={`secrets-input${problem === undefined ? '' : ' is-invalid'}`}
           value={name}
           spellCheck={false}
@@ -151,7 +152,7 @@ function ProviderForm({
       {provider.options.map((option) => (
         <label className="mcp-field" key={option.id}>
           <span>{translate(OPTION_LABEL_KEYS[option.id])}</span>
-          <input
+          <Input
             className="secrets-input"
             placeholder={option.example}
             value={optionValues[option.id] ?? ''}
@@ -171,7 +172,7 @@ function ProviderForm({
               <InfoHint text={translate('settings.mcp.add.secret.note')} />
             </span>
             <div className="mcp-pair mcp-pair-secret">
-              <input
+              <Input
                 className="secrets-input"
                 type={visible ? 'text' : 'password'}
                 aria-label={translate('settings.mcp.add.secret', { name: secret.name })}
@@ -305,7 +306,7 @@ function PasteRow({ projectPath, listing, envNames, onAdded, onFailure, onPick }
           }}
         />
         <TipAnchor text={translate('settings.mcp.custom.hint')} className="mcp-add-field">
-          <input
+          <Input
             id="mcp-paste"
             className={`mcp-add-input${committed && parsed?.ok === false ? ' is-invalid' : ''}`}
             aria-label={translate('settings.mcp.custom.label')}
@@ -348,7 +349,7 @@ function PasteRow({ projectPath, listing, envNames, onAdded, onFailure, onPick }
           </p>
           <label className="mcp-field">
             <span>{translate('settings.mcp.custom.name')}</span>
-            <input
+            <Input
               className={`secrets-input${problem === undefined ? '' : ' is-invalid'}`}
               value={name}
               spellCheck={false}

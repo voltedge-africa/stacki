@@ -12,6 +12,7 @@ import { cmsTransport } from '../../ipc/editorEnvironment';
 import { record } from '../../../shared/core/boundary';
 import { parseIpcPayload } from '../../../shared/ipc/ipcPayloads';
 import { toArray, toRecord } from '../../../shared/core/record';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { CodeBlock } from '../../ui/CodeBlock';
 import { BracesIcon, CloseIcon, ReplaceIcon, SearchIcon } from '../../ui/Icons';
@@ -138,7 +139,7 @@ export function FindReplace(props: Pick<AuditsPanelProps, 'project' | 'fixDeps' 
       </div>
       <label className="audits-find-field">
         <SearchIcon size={14} className="audits-find-icon" />
-        <input
+        <Input
           type="text"
           aria-label={translate('auditsUi.find.find')}
           placeholder={translate('auditsUi.find.find')}
@@ -162,7 +163,7 @@ export function FindReplace(props: Pick<AuditsPanelProps, 'project' | 'fixDeps' 
       </label>
       <label className="audits-find-field">
         <ReplaceIcon size={14} className="audits-find-icon" />
-        <input
+        <Input
           type="text"
           aria-label={translate('auditsUi.find.replaceWith')}
           placeholder={translate('auditsUi.find.replaceWith')}

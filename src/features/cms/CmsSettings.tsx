@@ -1,3 +1,4 @@
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import Popup from '../../ui/Popup';
 import InfoHint from '../../ui/InfoHint';
@@ -245,7 +246,7 @@ function SchemaRow({ field, index, reorder, ...props }: SchemaRowProps) {
 }
 function SchemaName({ field, path, onRenameField }: Pick<SchemaRowProps, 'field' | 'path' | 'onRenameField'>) {
   return (
-    <input
+    <Input
       key={field.key}
       className="cms-schema-name"
       defaultValue={field.label}
@@ -393,7 +394,7 @@ function NewFieldName({ type, name, setName, onAdd, onClose }: NewFieldNameProps
             {translate('cms.settings.nameLabel')}
             {keyFor(name) && <InfoHint text={translate('cms.settings.codeKey', { key: keyFor(name) })} />}
           </label>
-          <input
+          <Input
             id={nameId}
             autoFocus
             value={name}

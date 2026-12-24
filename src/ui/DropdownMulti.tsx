@@ -13,6 +13,7 @@ import type { KeyboardEvent, ReactNode } from 'react';
 import { assert } from '../../shared/core/assert';
 import { LIMITS } from '../../shared/core/limits';
 import { useTranslate } from '../lib/i18n/useTranslate';
+import { Input } from './Input';
 import { CodeInline } from './CodeBlock';
 import { foldForSearch, popupBox, useMenuEnd, type DropdownOption } from './Dropdown';
 import { CheckIcon, ChevronDownIcon } from './Icons';
@@ -234,7 +235,7 @@ export default function DropdownMulti<T>(props: DropdownMultiProps<T>) {
           style={{ ...box, width: 'max-content', minWidth: box.width, maxWidth: window.innerWidth - box.left - POPUP_EDGE_PX }}
         >
           {searchable && (
-            <input
+            <Input
               ref={searchRef}
               className="dd-search"
               value={query}

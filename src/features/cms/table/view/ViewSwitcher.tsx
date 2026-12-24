@@ -4,6 +4,7 @@
 import { useState } from 'react';
 import type { CmsView } from '../../../../../shared/properties/cmsViews';
 import { useTranslate } from '../../../../lib/i18n/useTranslate';
+import { Input } from '../../../../ui/Input';
 import { Button } from '../../../../ui/Button';
 import { confirmDialog } from '../../../../ui/ConfirmDialog';
 import { CheckIcon, CopyIcon, PencilIcon, PlusIcon, TrashIcon } from '../../../../ui/Icons';
@@ -107,7 +108,7 @@ export function ViewSwitcher(props: { readonly state: TableViewState; readonly o
         }}
       >
         <PlusIcon size={12} />
-        <input
+        <Input
           value={name}
           placeholder={translate('cmsGrid.view.addPlaceholder')}
           aria-label={translate('cmsGrid.view.add')}
@@ -122,7 +123,7 @@ function NameInput(props: { readonly initial: string; readonly label: string; re
   const [text, setText] = useState(props.initial);
   const finish = (name: string | undefined) => props.onDone(name === undefined || name.trim() === '' ? undefined : name.trim());
   return (
-    <input
+    <Input
       className="cms-grid-view-rename"
       // The person asked to rename: the box takes the keyboard at once, as a rename in a list does.
       autoFocus={true}

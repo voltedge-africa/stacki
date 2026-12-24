@@ -10,6 +10,7 @@ import type { ConfigChange, OptionView } from '../../../shared/properties/config
 import type { ConfigLiteral } from '../../../shared/properties/configOptions/optionTypes';
 import { parseTextValue } from '../../../shared/properties/configOptions/textFormats';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
 import Dropdown from '../../ui/Dropdown';
 import { reportErrorToast } from '../../ui/errorNotices';
 import { Switch } from '../../ui/Switch';
@@ -132,7 +133,7 @@ export function TextControl({ option, view, disabled, propose }: ControlProps) {
     }
   };
   return (
-    <input
+    <Input
       type="text"
       inputMode={option.type.kind === 'number' ? 'numeric' : undefined}
       className="settings-input"

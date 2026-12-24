@@ -15,6 +15,7 @@
 import { useCallback, useState } from 'react';
 import type { RefCallback } from 'react';
 import { createPortal } from 'react-dom';
+import { Input } from '../../ui/Input';
 import { tooltipHost, useDelayedTooltip } from '../../ui/delayedTooltip';
 import FittedTooltip from '../../ui/FittedTooltip';
 import { ErrorToast } from '../../ui/ErrorToast';
@@ -275,7 +276,7 @@ function AttributesSettings(props: AttributesPropProps & { readonly local: strin
         {props.onRenameVariable === undefined ? (
           <span className="loop-bind-chip">{props.local}</span>
         ) : (
-          <input
+          <Input
             value={name}
             spellCheck={false}
             aria-label={translate('props.newProp.form.name')}

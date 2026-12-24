@@ -10,6 +10,7 @@
 // The model (dateTimePickerModel.ts) holds every rule; this file draws it.
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
+import { Input } from './Input';
 import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon } from './Icons';
 import Popup from './Popup';
 import {
@@ -178,7 +179,7 @@ function PickerControl(
       >
         <CalendarIcon size={13} />
       </button>
-      <input
+      <Input
         aria-label={props.label}
         value={props.draft ?? formatPicked(props.mode, props.value)}
         // i18n-ignore: the typed format parseTyped accepts, the same in every language.

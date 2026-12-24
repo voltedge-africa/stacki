@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import type { FontPackage, PackageFamily } from '../../../../shared/properties/fonts/fontProviderRequests';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
 import type { FontsHost } from '../../../lib/fontsHost';
+import { Input } from '../../../ui/Input';
 import Dropdown from '../../../ui/Dropdown';
 import { reportErrorToast } from '../../../ui/errorNotices';
 import InfoHint from '../../../ui/InfoHint';
@@ -125,7 +126,7 @@ export function PackagePicker({
               onChange={(name) => onFamily(families.find((each) => each.family === name) ?? name)}
             />
           ) : (
-            <input
+            <Input
               type="text"
               value={family}
               maxLength={100}

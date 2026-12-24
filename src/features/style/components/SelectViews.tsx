@@ -1,4 +1,5 @@
 import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { Input } from '../../../ui/Input';
 import { centralIcon } from '../../../ui/central/CentralIcon';
 import { check as centralCheck, chevronDown as centralChevronDown } from '../../../ui/central/centralGeometry';
 import Popup from '../../../ui/Popup';
@@ -389,7 +390,7 @@ export function SelectList<T extends string>(list: SelectListProps<T>) {
     >
       {searchable ? (
         <div className="u-select-search">
-          <input
+          <Input
             ref={list.searchRef}
             type="text"
             className="u-select-search-input"

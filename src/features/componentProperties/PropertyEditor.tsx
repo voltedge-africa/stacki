@@ -1,4 +1,5 @@
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { NoticeToast } from '../../ui/NoticeToast';
@@ -430,7 +431,7 @@ function PropertyIdentity({ form, creating, inherited }: { readonly form: Proper
     <>
       <label>
         {translate('componentProps.editor.name')}
-        <input
+        <Input
           value={form.nameText}
           aria-invalid={form.nameError !== '' ? true : undefined}
           maxLength={PROPERTY_LIMITS.nameCharsMax}

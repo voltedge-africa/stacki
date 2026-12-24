@@ -3,6 +3,7 @@
 // field's tip, never in a paragraph. Used for custom variable axes and for OpenType tags without a friendly name.
 import { useState } from 'react';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { Input } from '../../../ui/Input';
 import { PlusIcon } from '../../../ui/Icons';
 import TipAnchor from '../../../ui/TipAnchor';
 
@@ -40,7 +41,7 @@ export function CustomTagAdder({
           : undefined;
   return (
     <TipAnchor text={problem ?? translate('fonts.advanced.tagHelp')}>
-      <input
+      <Input
         type="text"
         className="fonts-tag-input fonts-mono"
         value={typing}

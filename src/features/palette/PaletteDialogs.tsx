@@ -1,4 +1,5 @@
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { CodeInline } from '../../ui/CodeBlock';
 import InfoHint from '../../ui/InfoHint';
@@ -368,7 +369,7 @@ function ComponentNameField({
     <div>
       <label>{translate('palette.create.name')}</label>
       <TipAnchor text={tip}>
-        <input
+        <Input
           ref={inputRef}
           aria-invalid={error !== undefined || undefined}
           value={text}
@@ -415,7 +416,7 @@ function FolderField(props: {
       <label>{translate('palette.rename.folder')}</label>
       <Dropdown value={props.choice} ariaLabel={translate('palette.rename.folder')} options={options} onChange={props.setChoice} />
       {props.choice === NEW_FOLDER && (
-        <input
+        <Input
           className="create-folder-input"
           value={props.newFolder}
           spellCheck={false}

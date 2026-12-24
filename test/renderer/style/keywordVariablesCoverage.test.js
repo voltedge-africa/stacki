@@ -6,7 +6,7 @@
 //   node test/renderer/style/keywordVariablesCoverage.test.js
 //
 // Method: a mechanical scan of every .tsx file under src/features/style. Each file's
-// input primitives are counted (`<input`, `<textarea`, `<Select`, `<SegmentedControl`,
+// input primitives are counted (`<Input`, `<input`, `<textarea`, `<Select`, `<SegmentedControl`,
 // `role="radio"` segments). The registry below states those counts and what each
 // control edits, so:
 //   - a file with primitives that is not registered fails (a new input component);
@@ -25,7 +25,7 @@ const AUDIT_PATH = repoPath('docs/style-panel-variables.md');
 const FILES_MAX = 2000;
 
 const PRIMITIVES = {
-  input: /<input\b/g,
+  input: /<[iI]nput\b/g,
   textarea: /<textarea\b/g,
   select: /<Select\b/g,
   segmented: /<SegmentedControl\b/g,

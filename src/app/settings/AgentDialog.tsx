@@ -9,6 +9,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
 import type { AgentFields, PairedAgent } from '../../../shared/properties/projectAgents';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { ClaudeLogo, CodexLogo } from '../../ui/agentLogos';
 import { confirmDialog } from '../../ui/ConfirmDialog';
@@ -128,7 +129,7 @@ export function AgentDialog(props: {
                   invalid={invalidOf('name')}
                 >
                   {(describedBy) => (
-                    <input
+                    <Input
                       id={`${ids}-name`}
                       aria-invalid={invalidOf('name') ? true : undefined}
                       aria-describedby={describedBy}
@@ -148,7 +149,7 @@ export function AgentDialog(props: {
                   invalid={invalidOf('description')}
                 >
                   {(describedBy) => (
-                    <input
+                    <Input
                       id={`${ids}-description`}
                       aria-invalid={invalidOf('description') ? true : undefined}
                       aria-describedby={describedBy}
@@ -224,7 +225,7 @@ export function AgentDialog(props: {
                       invalid={invalidOf('codexModel')}
                     >
                       {() => (
-                        <input
+                        <Input
                           id={`${ids}-codexModel`}
                           aria-invalid={invalidOf('codexModel') ? true : undefined}
                           aria-label={translate('settings.agents.form.codexModel')}

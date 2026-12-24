@@ -7,6 +7,7 @@ import { useState } from 'react';
 import type { Data } from '../../../../shared/core/boundary';
 import type { LintAudit } from '../../../../shared/properties/lintAudits/lintAuditsTypes';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { Input } from '../../../ui/Input';
 import { Button } from '../../../ui/Button';
 import CodeEditor from '../../../ui/CodeEditor';
 import { reportActionToast } from '../../../ui/errorNotices';
@@ -59,7 +60,7 @@ export function LintOptionsDialog(props: {
             {mode === 'field' && field !== undefined && (
               <label className="lint-form-field">
                 <span className="lint-form-label">{translate(fieldLabel(field))}</span>
-                <input
+                <Input
                   className={fieldOptions === undefined ? 'invalid' : undefined}
                   aria-invalid={fieldOptions === undefined}
                   data-tooltip={fieldOptions === undefined ? problem : undefined}

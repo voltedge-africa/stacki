@@ -9,6 +9,7 @@
 
 import { useState } from 'react';
 import type { ReactNode } from 'react';
+import { Input } from '../../ui/Input';
 import AutoTextarea from '../../ui/AutoTextarea';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { NoticeToast } from '../../ui/NoticeToast';
@@ -158,7 +159,7 @@ function NumberSettingField(props: {
   return (
     <label data-tooltip={props.title}>
       {props.label}
-      <input
+      <Input
         aria-label={props.label}
         inputMode="decimal"
         placeholder={props.placeholder}

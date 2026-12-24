@@ -19,6 +19,7 @@ import { useLiveColor } from './model/liveColor';
 import type { Contributor, ResolvedProp } from './model/resolved';
 import { commitInPlace } from './model/commitStyleInPlace';
 import { displayOf, displayText, keepImportant, parseImportant, withImportant, type Display } from './model/styleDisplay';
+import { Input } from '../../ui/Input';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 
 export type SetProp = (prop: string, value: string, important: boolean) => void;
@@ -329,7 +330,7 @@ export function BgFieldInput({ prop, label, placeholder, field }: { prop: string
       canvasProperty={prop}
       onPick={field.pick}
     >
-      <input
+      <Input
         {...field.scrub.input}
         className="u-input embed-editor_size-input"
         data-prop={prop}

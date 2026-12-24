@@ -3,6 +3,7 @@
 // is shown under the field: it never changes.
 import { useState, type FormEvent } from 'react';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { Input } from '../../../ui/Input';
 import { Button } from '../../../ui/Button';
 import { CloseIcon } from '../../../ui/Icons';
 import Popup from '../../../ui/Popup';
@@ -47,7 +48,7 @@ export function LintRenameDialog(props: {
           <div className="modal-body">
             <label className="lint-form-field">
               <span className="lint-form-label">{translate('auditsUi.lint.rename.label')}</span>
-              <input
+              <Input
                 value={text}
                 placeholder={props.original}
                 onFocus={(event) => event.currentTarget.select()}

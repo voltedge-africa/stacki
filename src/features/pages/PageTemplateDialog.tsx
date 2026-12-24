@@ -21,6 +21,7 @@ import type {
 import { readContentCollections, type AppCollection } from '../../ipc/appBridge';
 import { listCmsConnections } from '../../ipc/cmsConnectionsBridge';
 import { planPageTemplate, sampleDataSource, setProjectEnv } from '../../ipc/pageTemplateBridge';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { CodeBlock, CodeInline } from '../../ui/CodeBlock';
 import Dropdown from '../../ui/Dropdown';
@@ -295,7 +296,7 @@ function AddressPreview({ form, set, sample }: { readonly form: TemplateForm; re
         {editing === undefined ? (
           <span className="page-template-address">{address}</span>
         ) : (
-          <input
+          <Input
             autoFocus
             aria-label={translate('pages.template.addressPattern')}
             value={form.route}
@@ -411,7 +412,7 @@ export function ContentFields({
         <div>
           <label>{translate('pages.template.collection.name')}</label>
           <TipAnchor text={translate('pages.template.collection.hint')}>
-            <input
+            <Input
               autoFocus
               value={form.newCollection}
               placeholder={translate('pages.template.collection.namePlaceholder')}
@@ -761,7 +762,7 @@ function HttpFields({
       <div>
         <label>{translate('pages.template.http.link')}</label>
         <div className="page-template-row">
-          <input
+          <Input
             value={form.url}
             spellCheck={false}
             placeholder="https://api.example.com/posts"
@@ -866,7 +867,7 @@ function HeaderFields({
   return (
     <div className="page-template-header">
       <div className="page-template-header-row">
-        <input
+        <Input
           aria-label={translate('pages.template.header.name')}
           value={row.name}
           spellCheck={false}
@@ -874,7 +875,7 @@ function HeaderFields({
           placeholder="Authorization"
           onChange={(event) => change({ ...row, name: event.currentTarget.value })}
         />
-        <input
+        <Input
           aria-label={translate('pages.template.header.variable')}
           value={row.env}
           spellCheck={false}
@@ -931,7 +932,7 @@ function SecretField({ projectPath, name, saved }: { readonly projectPath: strin
   return (
     <div>
       <div className="page-template-row">
-        <input
+        <Input
           type="password"
           value={value}
           autoComplete="off"

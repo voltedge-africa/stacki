@@ -6,6 +6,7 @@ import { useEffect, useState, type KeyboardEvent } from 'react';
 import type { IntegrationOption, OptionValue } from '../../../../shared/properties/siteIntegrations';
 import type { CodeReveal } from '../../../lib/codeReveal';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { Input } from '../../../ui/Input';
 import { CodeInline } from '../../../ui/CodeBlock';
 import { reportErrorToast } from '../../../ui/errorNotices';
 import { CloseIcon } from '../../../ui/Icons';
@@ -147,7 +148,7 @@ function TextControl({
     }
   };
   return (
-    <input
+    <Input
       type="text"
       inputMode={typeof value === 'number' ? 'decimal' : undefined}
       className="settings-input"
@@ -196,7 +197,7 @@ function ListControl({
         </SettingsChip>
       ))}
       {propose !== undefined && (
-        <input
+        <Input
           type="text"
           className="settings-input site-addon-list-add"
           value={draft}

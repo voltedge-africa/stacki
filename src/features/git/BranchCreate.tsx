@@ -1,5 +1,6 @@
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { useId, useState } from 'react';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { CloseIcon, PlusIcon } from '../../ui/Icons';
 import { reportErrorToast } from '../../ui/errorNotices';
@@ -100,7 +101,7 @@ function BranchCreateForm(props: BranchCreateProps & { readonly onClose: () => v
         {translate('git.branch.name')}
       </label>
       <div className="git-create-branch">
-        <input
+        <Input
           id={inputId}
           aria-label={translate('git.branch.newNameLabel')}
           autoFocus

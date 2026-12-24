@@ -10,6 +10,7 @@ import BranchActions from './BranchActions';
 import type FileBrowser from './FileBrowser';
 import CommitFilePicker, { ChangesList, hasGitChanges, useGitChanges, type ChangesSource } from './CommitFilePicker';
 import { CommitSubjectPreview, CommitTypeDetails, CommitTypeScopeError, CommitTypeSelect, type CommitTypeControl } from './CommitTypePicker';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { BranchIcon } from '../../ui/Icons';
 import Tooltip from '../../ui/Tooltip';
@@ -173,7 +174,7 @@ function CommitControls({
       </h3>
       <div className="dropdown-row" style={{ flexDirection: 'column', gap: 6 }}>
         <CommitReminderNote reminder={reminder} />
-        <input
+        <Input
           placeholder={translate('git.commit.message')}
           aria-label={translate('git.commit.message')}
           disabled={working}

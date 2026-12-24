@@ -9,6 +9,7 @@ import type { RedirectProblem } from '../../../shared/properties/redirects/redir
 import { isPattern } from '../../../shared/properties/redirects/redirectMatch';
 import type { RedirectView } from '../../../shared/properties/redirects/redirectsContract';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
 import { CodeInline } from '../../ui/CodeBlock';
 import { DropLine } from '../../ui/DropLine';
 import { ArrowRightIcon, ClockIcon, LockIcon, PencilIcon, TrashIcon, WarningTriangleIcon } from '../../ui/Icons';
@@ -178,7 +179,7 @@ export function RedirectRow({
 function RenameInput({ field, start, onDone }: { readonly field: AddressField; readonly start: string; readonly onDone: (next: string | undefined) => void }) {
   const [value, setValue] = useState(start);
   return (
-    <input
+    <Input
       className="redirects-rename"
       data-control={field === 'from' ? 'row-from' : 'row-to'}
       aria-label={start}

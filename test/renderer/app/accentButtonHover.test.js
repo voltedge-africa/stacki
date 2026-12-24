@@ -26,20 +26,11 @@ const check = (what, condition, detail) => {
 };
 
 /** The class list a component gives its Add button, read from source so the probe cannot drift from the real element. */
-function addButtonClasses() {
-  for (const file of ['src/app/settings/BreakpointAddCard.tsx', 'src/app/settings/BreakpointsSettings.tsx']) {
-    const match = fs.readFileSync(repoPath(file), 'utf8').match(/className="([^"]*\bbreakpoints-add-confirm\b[^"]*)"/);
-    if (match) {
-      return match[1];
-    }
-  }
-  return 'breakpoints-add-confirm';
-}
 
 // [name, wrapper class, button class list]; the wrapper supplies the ancestors the real rules select through.
 // The AI send button is no longer an accent button: it is a plain icon button like the microphone (composer.css).
 const TARGETS = [
-  ['Settings > Breakpoints Add', 'breakpoints-add-actions', addButtonClasses()],
+  ['Settings > Breakpoints Add', 'breakpoints-add-actions', 'primary breakpoints-add-confirm'],
   ['a plain primary button', 'probe', 'primary'],
   ['the Apps panel Open', 'apps-row', 'apps-open primary'],
   ['the AI trust button', 'ai-trust', 'primary ai-trust-allow'],

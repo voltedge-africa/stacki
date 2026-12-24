@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { FeedIdSource } from '../../../../../shared/properties/dataSources/feed/feedRead';
 import { addFeedSource, feedPreview } from '../../../../ipc/feedSource';
 import { useTranslate, useTranslateDescribed } from '../../../../lib/i18n/useTranslate';
+import { Input } from '../../../../ui/Input';
 import Dropdown from '../../../../ui/Dropdown';
 import { reportErrorToast } from '../../../../ui/errorNotices';
 import { SearchIcon } from '../../../../ui/Icons';
@@ -54,7 +55,7 @@ export function FeedSourceStep(props: KindStepProps) {
             {translate('cmsFeed.step.address')}
           </label>
           <span className="csv-field-control">
-            <input
+            <Input
               id="feed-step-address"
               type="text"
               inputMode="url"

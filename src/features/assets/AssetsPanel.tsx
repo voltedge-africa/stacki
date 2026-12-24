@@ -3,6 +3,7 @@ import type { Translator } from '../../lib/i18n/localeContext';
 import { messageRef, type TypedMessageRef } from '../../../shared/properties/i18n/messageRef';
 import { createPanelCache, usePanelData, type PanelData } from '../../lib/usePanelData';
 import { assetCache } from './assetListingCache';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { PanelReadStatus } from '../../ui/PanelReadStatus';
 import { SelectableAssetTile } from './AssetSelection';
@@ -853,7 +854,7 @@ function NewFolderRow({ state, actions }: { readonly state: AssetPanelState; rea
   return (
     <div className="asset-folder">
       <FolderIcon size={14} />
-      <input
+      <Input
         autoFocus
         placeholder={translate('assets.folderName')}
         onBlur={(event) => {
@@ -1054,7 +1055,7 @@ function MissingAssets({ navigation, onUpload }: { readonly navigation: Navigati
 function RenameInput({ entry, onCommit }: { readonly entry: AssetPanelEntry; readonly onCommit: (entry: AssetPanelEntry, value: string) => void }) {
   const [value, setValue] = useState(entry.name);
   return (
-    <input
+    <Input
       autoFocus
       value={value}
       spellCheck={false}

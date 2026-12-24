@@ -1,4 +1,5 @@
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import Popup from '../../ui/Popup';
 import React, { useState } from 'react';
@@ -56,7 +57,7 @@ function SwitchBranchBody({
 
             <div>
               <label>{translate('git.switch.commitFirstLabel')}</label>
-              <input
+              <Input
                 autoFocus
                 maxLength={BOUNDARY_LIMITS.textLengthMax}
                 // i18n-ignore: the default commit message Stacki writes into the user's git history stays English.

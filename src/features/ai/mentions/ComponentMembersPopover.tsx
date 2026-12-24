@@ -18,6 +18,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { assert } from '../../../../shared/core/assert';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { Input } from '../../../ui/Input';
 import Popup from '../../../ui/Popup';
 import { placeMenu } from '../../../ui/menuModel';
 import { CheckIcon, ElementSlotIcon } from '../../../ui/Icons';
@@ -107,7 +108,7 @@ export function ComponentMembersPopover(props: ComponentMembersPopoverProps) {
     >
       {empty && <div className="component-members-empty">{translate('ai.mention.members.none', { name: component.name })}</div>}
       {searchable && (
-        <input
+        <Input
           type="search"
           className="component-members-search"
           aria-label={translate('ai.mention.members.search')}
@@ -229,7 +230,7 @@ function PlainField({ prop, value, onChange }: Parameters<MemberFieldRenderer>[0
   return (
     <label className="component-members-plain">
       <span className="component-members-label">{prop.name}</span>
-      <input
+      <Input
         type="text"
         aria-label={translate('ai.mention.members.valueLabel', { name: prop.name })}
         placeholder={prop.field.default === undefined ? '' : String(prop.field.default)}

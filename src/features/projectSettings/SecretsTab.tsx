@@ -9,6 +9,7 @@
 // memory (secretsCache.ts), so a reopened tab paints its names at once and refreshes behind them; with
 // nothing cached it paints placeholder rows, never a word. Choosing another file remounts the file's view,
 // so nothing revealed or typed for one file is ever shown beside another's names.
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { NoticeToast } from '../../ui/NoticeToast';
@@ -577,7 +578,7 @@ function DraftRow({
   };
   return (
     <div className="secrets-row secrets-draft" role="listitem">
-      <input
+      <Input
         className={`secrets-input secrets-name-input${draft.problem === undefined ? '' : ' is-invalid'}`}
         aria-label={translate('settings.secrets.name')}
         placeholder={SECRET_NAME_EXAMPLE}
@@ -594,7 +595,7 @@ function DraftRow({
           {SECRET_MASK}
         </span>
       ) : (
-        <input
+        <Input
           className={`secrets-input${draft.problem === undefined ? '' : ' is-invalid'}`}
           aria-label={translate('settings.secrets.value')}
           placeholder={translate('settings.secrets.value')}

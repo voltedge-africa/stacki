@@ -1,4 +1,5 @@
 import type { RefCallback } from 'react';
+import { Input } from '../../ui/Input';
 import { useGrowingSlice } from '../../ui/growingSlice';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import Popup from '../../ui/Popup';
@@ -436,7 +437,7 @@ function ClassCaret({ state }: { readonly state: ClassState }) {
   // its blur commits a half-typed class at the old place.
   const order = 2 * at - 1;
   return (
-    <input
+    <Input
       key="caret"
       ref={inputRef}
       className={`class-input-field ${emptyAmongTags ? 'empty' : ''}`}

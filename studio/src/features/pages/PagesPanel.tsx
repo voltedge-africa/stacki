@@ -13,6 +13,7 @@ import { useTranslate, useTranslateRich } from '../../../vendor/stacki/src/lib/i
 import type { Peer } from '../collaboration/presence';
 import { PageFileList } from './PageFileList';
 import { CreateFileDialog } from './CreateFileDialog';
+import { Input } from '../../../vendor/stacki/src/ui/Input';
 import { Button } from '../../../vendor/stacki/src/ui/Button';
 import { CodeInline } from '../../../vendor/stacki/src/ui/CodeBlock';
 import { PlusIcon } from '../../../vendor/stacki/src/ui/Icons';
@@ -52,7 +53,7 @@ export function PagesPanel({ project, flushSave, peers, file, open, refresh, err
     <div className="panel-section grow">
       <PagesHeader collection={collection} create={() => setCreating(!creating)} />
       <div className="panel-search">
-        <input
+        <Input
           aria-label={translate('pages.studio.searchFiles')}
           maxLength={512}
           placeholder={collection ? translate('pages.studio.searchCollections') : translate('pages.switcher.searchPlaceholder')}

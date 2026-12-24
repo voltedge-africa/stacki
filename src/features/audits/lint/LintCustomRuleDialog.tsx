@@ -7,6 +7,7 @@ import { useState } from 'react';
 import type { LintAudit, LintFindingSeverity, LintOperation, LintTool } from '../../../../shared/properties/lintAudits/lintAuditsTypes';
 import type { MessageKey } from '../../../../shared/properties/i18n/messageRef';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { Input } from '../../../ui/Input';
 import { Button } from '../../../ui/Button';
 import CodeEditor from '../../../ui/CodeEditor';
 import Dropdown from '../../../ui/Dropdown';
@@ -206,7 +207,7 @@ function TextField(props: {
   return (
     <label className="lint-form-field">
       <span className="lint-form-label">{props.label}</span>
-      <input
+      <Input
         className={props.invalid === undefined ? undefined : 'invalid'}
         aria-invalid={props.invalid !== undefined}
         data-tooltip={props.invalid}

@@ -1,3 +1,4 @@
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { useCodeAccess } from '../../ui/CodeAccess';
 import type { PropPlacements } from '../../editor/editGestures';
@@ -737,7 +738,7 @@ function AttributeName({ state }: { readonly state: AttributeState }) {
       </span>
       <ErrorToast message={refused} />
       <div className="attr-name-field" ref={nameRef}>
-        <input
+        <Input
           autoFocus={isNew}
           value={draftName}
           placeholder="data-attribute"

@@ -1,5 +1,6 @@
 import { useTranslate, useTranslateRich } from '../../lib/i18n/useTranslate';
 import type { MessageKey, Translator } from '../../lib/i18n/localeContext';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import Popup from '../../ui/Popup';
@@ -181,7 +182,7 @@ function PublishFields({ form }: { readonly form: Form }) {
         <>
           <div>
             <label>{translate('git.publish.repositoryName')}</label>
-            <input
+            <Input
               autoFocus
               maxLength={BOUNDARY_LIMITS.textLengthMax}
               value={form.name}

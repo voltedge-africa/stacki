@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Input } from '../../ui/Input';
 import { GearIcon } from '../../ui/Icons';
 import PanelSheet from './components/PanelSheet';
 import type { PointerEvent as ReactPointerEvent } from 'react';
@@ -447,7 +448,7 @@ function EasingValueField({
         ariaLabel={translate('style.easingEditor.timingFunction')}
         onPick={(binding) => setDraft(binding)}
       >
-        <input
+        <Input
           className="u-input embed-editor_ease-input"
           value={draft ?? bezierToEasing(bezier)}
           spellCheck={false}

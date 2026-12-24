@@ -13,6 +13,7 @@ import { assert } from '../../../../shared/core/assert';
 import type { Result } from '../../../../shared/core/result';
 import { checkFamilyRename, checkVariableRename, type RenameRefusal } from '../../../../shared/properties/fonts/fontRename';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { Input } from '../../../ui/Input';
 import { CHIP_KIND_ICONS } from '../../../ui/chipKind/chipIcons';
 import { CodeInline } from '../../../ui/CodeBlock';
 import TipAnchor from '../../../ui/TipAnchor';
@@ -94,7 +95,7 @@ export function InlineNameField({
   };
   const KindIcon = field === 'variable' ? CHIP_KIND_ICONS.expression : CHIP_KIND_ICONS.text;
   const input = (
-    <input
+    <Input
       id={id}
       type="text"
       className={field === 'variable' ? 'fonts-name-input is-code' : 'fonts-name-input'}

@@ -13,6 +13,7 @@ import { bunnyStreamFileURL, ticketHeaders, videoTitleOf, type MediaConnection }
 import { listMediaConnections, startVideoUpload } from '../../ipc/mediaHostingBridge';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
 import { tusUpload } from '../../lib/tusUpload';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import Dropdown from '../../ui/Dropdown';
 import { ErrorToast } from '../../ui/ErrorToast';
@@ -179,7 +180,7 @@ export function RemoteVideoField(props: {
           onChange={setChosen}
         />
       )}
-      <input
+      <Input
         className="remote-cms-video-link"
         value={link}
         spellCheck={false}

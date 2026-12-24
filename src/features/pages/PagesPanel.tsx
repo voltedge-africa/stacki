@@ -1,4 +1,5 @@
 import { PageTreeRenameDialog } from './PageTreeRenameDialog';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { useScrolledSlice } from '../../ui/growingSlice';
 import { can } from '../../../shared/properties/projectRoles';
@@ -104,7 +105,7 @@ export default function PagesPanel(props: PagesPanelProps) {
         toggleSelecting={props.bulkRemove === undefined ? undefined : selection.active ? selection.stop : selection.start}
       />
       <div style={{ padding: '0 12px 8px' }}>
-        <input
+        <Input
           value={query}
           maxLength={512}
           placeholder={translate('pages.panel.search')}

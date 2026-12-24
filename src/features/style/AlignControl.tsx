@@ -12,6 +12,7 @@ import ImportantMark from './components/ImportantMark';
 import { displayOf } from './model/styleDisplay';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { Translator } from '../../lib/i18n/localeContext';
+import { Input } from '../../ui/Input';
 import { useHoverPreview } from './connectFieldHelpers';
 
 // Webflow's flex-alignment control: a live preview grid on the left (3×3 click
@@ -252,7 +253,7 @@ function CustomInput({
         onCommit(binding);
       }}
     >
-      <input
+      <Input
         className="u-select-custom-input"
         value={draft}
         onChange={(event) => {

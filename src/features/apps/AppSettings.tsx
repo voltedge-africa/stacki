@@ -17,6 +17,7 @@
 // itself while an advanced setting is required and empty, because a field the
 // app cannot start without must never be hidden. The "Set up" prompt lists every
 // setting, advanced or not: it is shown only while something is missing.
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import type { MessageRef } from '../../../shared/core/i18n/messageReference';
@@ -254,7 +255,7 @@ function SettingField(props: {
   );
   const input = (
     <span className="apps-setting-input">
-      <input
+      <Input
         id={id}
         type={secret && !revealed ? 'password' : setting.kind === 'url' ? 'url' : 'text'}
         value={props.value}

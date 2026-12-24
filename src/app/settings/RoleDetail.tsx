@@ -17,6 +17,7 @@ import {
   type ProjectRole,
 } from '../../../shared/properties/projectRoles';
 import CommitAvatar from '../../features/history/CommitAvatar';
+import { Input } from '../../ui/Input';
 import { ChevronLeftIcon, CloseIcon, SearchIcon } from '../../ui/Icons';
 import { Switch } from '../../ui/Switch';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
@@ -168,7 +169,7 @@ function DetailSearch(props: { readonly section: RoleSection; readonly query: st
   return (
     <label className="app-role-search">
       <SearchIcon size={12} />
-      <input
+      <Input
         value={props.query}
         placeholder={label}
         aria-label={label}

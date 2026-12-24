@@ -46,6 +46,7 @@ import type { MessageKey, Translator } from '../../lib/i18n/localeContext';
 import { useCurrentRole } from '../../lib/useCurrentRole';
 import { useProjectBreakpoints } from '../../ipc/useProjectBreakpoints';
 import { readMetadata } from '../../ipc/projectMetadataBridge';
+import { Input } from '../../ui/Input';
 import { confirmDialog } from '../../ui/ConfirmDialog';
 import { ErrorToast } from '../../ui/ErrorToast';
 import InfoHint from '../../ui/InfoHint';
@@ -373,7 +374,7 @@ export function BreakpointsSettings({
           <Icon size={ICON_SIZE_PX} />
         </span>
         <div className="breakpoints-text">
-          <input
+          <Input
             className="breakpoints-name-input"
             type="text"
             value={names[breakpoint.id] ?? name}
@@ -406,7 +407,7 @@ export function BreakpointsSettings({
           />
         </div>
         <div className="breakpoints-field">
-          <input
+          <Input
             className="breakpoints-input"
             type="text"
             autoComplete="off"
@@ -466,7 +467,7 @@ export function BreakpointsSettings({
           </span>
         </div>
         <div className="breakpoints-field">
-          <input
+          <Input
             className="breakpoints-input"
             type="text"
             autoComplete="off"

@@ -1,3 +1,4 @@
+import { Input } from '../../ui/Input';
 import { centralIcon } from '../../ui/central/CentralIcon';
 import { arrowLeft as centralArrowLeft, arrowUp as centralArrowUp } from '../../ui/central/centralGeometry';
 import { ArrowDownIcon, ArrowRightIcon, RowWrapIcon } from '../../ui/Icons';
@@ -244,7 +245,7 @@ function CustomField({
         onCommit(binding, important);
       }}
     >
-      <input
+      <Input
         ref={inputRef}
         className="embed-editor_value-input embed-editor_display-input"
         value={draft}

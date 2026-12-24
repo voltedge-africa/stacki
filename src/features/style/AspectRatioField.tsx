@@ -12,6 +12,7 @@ import { displayOf, parseImportant } from './model/styleDisplay';
 import { type SetProp, type ClearProp, type LiveSetProp, type Props, SizeLabel, withImportant, useFollowingDraft, stepSizeKey } from './SizeKit';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { MessageKey, Translator } from '../../lib/i18n/localeContext';
+import { Input } from '../../ui/Input';
 import { useHoverPreview } from './connectFieldHelpers';
 
 // ─────────────────────────── Aspect ratio ───────────────────────────
@@ -86,7 +87,7 @@ export function RatioNumberInput({
   });
 
   return (
-    <input
+    <Input
       {...scrub.input}
       className="u-input embed-editor_ratio-input"
       value={draft}
@@ -194,7 +195,7 @@ export function RatioOtherInput({
       canvasProperty={prop}
       onPick={(binding) => onCommit(binding, false)}
     >
-      <input
+      <Input
         ref={inputRef}
         className="u-select-custom-input"
         value={draft}

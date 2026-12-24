@@ -10,6 +10,7 @@
 // until a page passes another.
 
 import { PLATFORM_LIMITS } from '../../../shared/core/limits';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { useCallback, useState } from 'react';
@@ -148,7 +149,7 @@ export function NewProperty(props: {
       </div>
       <label className="loop-bind-name">
         <span className="loop-settings-editor-label">{translate('props.loop.binding.name')}</span>
-        <input
+        <Input
           value={name}
           spellCheck={false}
           autoFocus={true}

@@ -9,6 +9,7 @@ import { assert } from '../../../../shared/core/assert';
 import { BOUNDARY_LIMITS } from '../../../../shared/core/boundary';
 import type { Translator } from '../../../lib/i18n/localeContext';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { Input } from '../../../ui/Input';
 import { Button } from '../../../ui/Button';
 import { EmptyState } from '../../../ui/EmptyState';
 import { CmsIcon, PlusIcon, SearchIcon } from '../../../ui/Icons';
@@ -125,7 +126,7 @@ export function CmsTable(props: {
         <span className="cms-detail-title">{props.title}</span>
         <label className="cms-table-search">
           <SearchIcon size={12} />
-          <input
+          <Input
             value={query}
             maxLength={BOUNDARY_LIMITS.textLengthMax}
             placeholder={translate('cms.view.search')}

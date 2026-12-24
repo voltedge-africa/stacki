@@ -1,3 +1,4 @@
+import { Input } from '../../../ui/Input';
 import { centralIcon } from '../../../ui/central/CentralIcon';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
 import { check as centralCheck, chevronDown as centralChevronDown } from '../../../ui/central/centralGeometry';
@@ -70,7 +71,7 @@ export function QueryCombo(props: QueryComboProps) {
 
   return (
     <div className="embed-editor_add-query-field">
-      <input
+      <Input
         ref={inputRef}
         className="u-input embed-editor_add-query-input"
         value={draft}
@@ -362,7 +363,7 @@ export function AddQueryForm({
         })}
       </div>
       <div className="embed-editor_aq-custom">
-        <input
+        <Input
           className="u-input embed-editor_aq-input"
           value={draft}
           placeholder={translate('styleModel.embed.query.customPlaceholder')}

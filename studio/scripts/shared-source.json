@@ -2986,6 +2986,7 @@
     "src/ui/IconBase.tsx",
     "src/ui/Icons.tsx",
     "src/ui/ImageViewer.tsx",
+    "src/ui/Input.tsx",
     "src/ui/InfoHint.tsx",
     "src/ui/KeptTabPanel.tsx",
     "src/ui/ListFieldRow.tsx",

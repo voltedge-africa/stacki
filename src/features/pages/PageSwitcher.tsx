@@ -1,3 +1,4 @@
+import { Input } from '../../ui/Input';
 import Popup from '../../ui/Popup';
 import { useGrowingSlice } from '../../ui/growingSlice';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -141,7 +142,7 @@ function PageMenu<T extends Page>({ state, currentPage }: { readonly state: Page
   };
   return (
     <Popup mode="popover" portal={false} onClose={() => state.setOpen(false)} ref={state.popupRef} className="page-menu" style={state.position ?? undefined}>
-      <input
+      <Input
         ref={state.inputRef}
         className="page-menu-search"
         aria-label={translate('pages.switcher.search')}

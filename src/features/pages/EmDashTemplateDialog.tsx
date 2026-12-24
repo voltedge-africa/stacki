@@ -10,6 +10,7 @@ import type { Described } from '../../../shared/properties/i18n/messageRef';
 import { readEmDashProject } from '../../ipc/emdashBridge';
 import { planPageTemplate } from '../../ipc/pageTemplateBridge';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import Dropdown from '../../ui/Dropdown';
 import { ErrorToast } from '../../ui/ErrorToast';
@@ -137,7 +138,7 @@ export function EmDashTemplateDialog({ projectPath, layouts, onClose, onCreate }
                 </div>
                 <div>
                   <label>{translate('emdash.template.route')}</label>
-                  <input
+                  <Input
                     value={route}
                     spellCheck={false}
                     placeholder="/blog/[slug]"

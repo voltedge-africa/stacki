@@ -1,6 +1,7 @@
 // A field that adds one value: Enter or the button. A value the parser refuses stays in the field and a toast
 // says what is expected; nothing is sent.
 import { useState } from 'react';
+import { Input } from '../Input';
 import { reportErrorToast } from '../errorNotices';
 
 export interface SeoAddFieldProps {
@@ -37,7 +38,7 @@ export function SeoAddField({ label, placeholder, buttonLabel, invalid, parse, o
         }
       }}
     >
-      <input
+      <Input
         type="text"
         value={value}
         placeholder={placeholder}
@@ -77,7 +78,7 @@ export function SeoCommitField(props: {
     }
   };
   return (
-    <input
+    <Input
       type="text"
       className="seo-commit"
       value={text}

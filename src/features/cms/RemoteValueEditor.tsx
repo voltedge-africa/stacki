@@ -8,6 +8,7 @@ import { useRef } from 'react';
 import { remoteObject, type RemoteOption, type RemoteType, type RemoteValue } from '../../../shared/properties/cmsRemoteSchema';
 import type { RemoteAsset } from '../../../shared/properties/cmsRemote';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
 import AutoTextarea from '../../ui/AutoTextarea';
 import CalendarField from '../../ui/DateField';
 import DateTimePicker from '../../ui/DateTimePicker';
@@ -121,7 +122,7 @@ function TextControl(
     return <AutoTextarea value={shown} minRows={3} onChange={(event) => emit(event.target.value)} />;
   }
   return (
-    <input
+    <Input
       value={shown}
       type={kind === 'url' ? 'url' : kind === 'email' ? 'email' : 'text'}
       spellCheck={kind === 'string'}
@@ -132,7 +133,7 @@ function TextControl(
 
 function NumberControl(props: { readonly value: RemoteValue | undefined; readonly onChange: (value: RemoteValue | undefined) => void }) {
   return (
-    <input
+    <Input
       type="number"
       value={typeof props.value === 'number' ? String(props.value) : ''}
       onChange={(event) => {
@@ -204,7 +205,7 @@ function GeopointControl(props: { readonly value: RemoteValue | undefined; reado
       {(['lat', 'lng'] as const).map((axis) => (
         <label key={axis}>
           <span>{translate(axis === 'lat' ? 'cmsRemote.value.latitude' : 'cmsRemote.value.longitude')}</span>
-          <input
+          <Input
             type="number"
             step="any"
             value={typeof point[axis] === 'number' ? String(point[axis]) : ''}

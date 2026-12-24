@@ -4,6 +4,7 @@
 // public stylesheet that every page using the project already shows, so it is not a secret.
 import { isAdobeProjectId } from '../../../../shared/properties/fonts/fontProviderRegistry';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { Input } from '../../../ui/Input';
 import InfoHint from '../../../ui/InfoHint';
 import TipAnchor from '../../../ui/TipAnchor';
 
@@ -33,7 +34,7 @@ export function AdobeProjectField({
         <InfoHint text={translate('fontOrigins.adobe.projectHelp')} />
       </span>
       <div className="fonts-inline-field">
-        <input
+        <Input
           id="fonts-adobe-project"
           type="text"
           className="fonts-mono"

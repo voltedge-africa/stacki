@@ -14,6 +14,7 @@ const os = require('os');
 const path = require('path');
 const cssVars = require('#dist/electron/project/cssVars.js');
 const { repoPath } = require('../../helpers/sources.js');
+require('../../helpers/browserGlobals.js');
 const { waitFor } = require('../../helpers/waitFor.js');
 
 const failures = [];

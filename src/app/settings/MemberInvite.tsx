@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { inviteFormFor, parseInviteIdentifier } from '../../features/roles/memberInvite';
 import type { ProjectRole } from '../../../shared/properties/projectRoles';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
 import { reportErrorToast } from '../../ui/errorNotices';
 import { PlusIcon } from '../../ui/Icons';
 import { useAuthProvider } from './authProvider';
@@ -66,7 +67,7 @@ function EmailInvite(props: { readonly role: ProjectRole; readonly provider: 'ac
       >
         <div className="app-role-member-field">
           <PlusIcon size={14} />
-          <input
+          <Input
             aria-label={translate('settings.roles.invite.email.label', { name: props.role.name })}
             placeholder={translate('settings.roles.invite.email.placeholder')}
             spellCheck={false}

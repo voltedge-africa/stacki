@@ -7,6 +7,7 @@ import { parseAreas, serializeAreas, areaLabel, nextAreaName, type GridArea, typ
 import { type SetProp, type ClearProp, type LabelProps, resolvedValue, PlusIcon, TrashIcon } from './GridSettingsKit';
 import { TrackPopover } from './TrackEditor';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Input } from '../../ui/Input';
 import { commitInPlace } from './model/commitStyleInPlace';
 
 // A crosshair marker for area rows (Webflow's area glyph).
@@ -38,7 +39,7 @@ export function AreaNameInput({ value, busy, onCommit }: { value: string; busy: 
     }
   };
   return (
-    <input
+    <Input
       className="u-input embed-editor_size-input"
       value={text}
       spellCheck={false}
@@ -80,7 +81,7 @@ export function AreaNumberInput({ value, ariaLabel, busy, onCommit }: { value: n
     onCommit(clampCell(parsed));
   };
   return (
-    <input
+    <Input
       className="u-input embed-editor_size-input embed-editor_grid-area-num"
       value={text}
       inputMode="numeric"

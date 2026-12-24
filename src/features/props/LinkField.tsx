@@ -4,6 +4,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Attr } from '../../../shared/page/pageNode';
 import { assert } from '../../../shared/core/assert';
 import { LIMITS } from '../../../shared/core/limits';
+import { Input } from '../../ui/Input';
 import Dropdown from '../../ui/Dropdown';
 import AssetField from '../../ui/AssetField';
 import { ElementLinkIcon, FileIcon, PhoneIcon, ElementImageIcon } from '../../ui/Icons';
@@ -112,7 +113,7 @@ function LinkControl({
   const translate = useTranslate();
   switch (type) {
     case 'url':
-      return <input value={text} placeholder={placeholder} spellCheck={false} onChange={(event) => commit(event.target.value)} />;
+      return <Input value={text} placeholder={placeholder} spellCheck={false} onChange={(event) => commit(event.target.value)} />;
     case 'page':
       return (
         <LinkPageChooser
@@ -128,7 +129,7 @@ function LinkControl({
       return <LinkEmail text={text} commit={commit} />;
     case 'phone':
       return (
-        <input
+        <Input
           value={text.startsWith('tel:') ? text.slice(4) : ''}
           placeholder={translate('props.link.examplePhone')}
           spellCheck={false}
@@ -173,13 +174,13 @@ function LinkEmail({ text, commit }: { readonly text: string; readonly commit: C
   const { email, subject } = parseMailto(text);
   return (
     <>
-      <input
+      <Input
         value={email}
         placeholder={translate('props.link.exampleEmail')}
         spellCheck={false}
         onChange={(event) => commit(`mailto:${event.target.value.trim()}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`)}
       />
-      <input
+      <Input
         value={subject}
         placeholder={translate('props.link.subject')}
         onChange={(event) => commit(`mailto:${email}${event.target.value ? `?subject=${encodeURIComponent(event.target.value)}` : ''}`)}

@@ -1,3 +1,4 @@
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import Popup from '../../ui/Popup';
 import React, { useState } from 'react';
@@ -31,7 +32,7 @@ export function NewPageModal({
           <div className="modal-body">
             <div>
               <label>{translate('pages.new.nameLabel')}</label>
-              <input
+              <Input
                 autoFocus
                 value={name}
                 onChange={(event) => setName(event.currentTarget.value)}

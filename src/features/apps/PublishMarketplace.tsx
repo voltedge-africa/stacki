@@ -13,6 +13,7 @@
 // one without the MIT license offers "Add MIT license". Once every check passes,
 // a summary with Notes, Contact and the terms checkbox, then Submit. A
 // marketplace that cannot take submissions yet gets its own state and the web form.
+import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import type { MessageRef } from '../../../shared/core/i18n/messageReference';
@@ -240,7 +241,7 @@ function PublishChooser(props: {
             onChange={props.onAccount}
           />
         )}
-        <input
+        <Input
           type="search"
           role="combobox"
           aria-label={translate('apps.publish.searchLabel')}

@@ -24,6 +24,7 @@ import { displayOf, displayText, keepImportant, parseImportant } from './model/s
 import ImportantMark from './components/ImportantMark';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { MessageKey, Translator } from '../../lib/i18n/localeContext';
+import { Input } from '../../ui/Input';
 import { useHoverPreview } from './connectFieldHelpers';
 
 export type SetProp = (prop: string, value: string, important: boolean) => void;
@@ -291,7 +292,7 @@ export function LiveText({ prop, placeholder, props, dragging }: { prop: string;
         setProp(prop, kept.value, kept.important);
       }}
     >
-      <input
+      <Input
         {...scrub.input}
         className="u-input embed-editor_size-input embed-editor_eff-value"
         data-prop={prop}
@@ -479,7 +480,7 @@ export function CustomInput(props: CustomInputProps) {
         setProp(prop, kept.value, kept.important);
       }}
     >
-      <input
+      <Input
         className="u-input u-select-custom-input"
         value={draft}
         autoFocus={props.autoFocus}

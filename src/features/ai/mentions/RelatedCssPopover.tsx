@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { assert } from '../../../../shared/core/assert';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { Input } from '../../../ui/Input';
 import { EmptyState } from '../../../ui/EmptyState';
 import { useGrowingSlice } from '../../../ui/growingSlice';
 import { CheckIcon, SearchIcon } from '../../../ui/Icons';
@@ -124,7 +125,7 @@ export function RelatedCssPopover(props: RelatedCssPopoverProps) {
       }}
     >
       {searchable && (
-        <input
+        <Input
           type="search"
           className="related-css-search"
           aria-label={translate('ai.mention.related.search')}

@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
+import { Input } from './Input';
 import { AssetPickPresentationContext } from './assetPickPresentation';
 import { ElementImageIcon } from './Icons';
 import { listAssetEntries, onAssetEntriesChanged } from '../ipc/assetBridge';
@@ -148,7 +149,7 @@ export default function AssetField(props: AssetFieldProps) {
       <div className="asset-field">
         {toggle}
         {remoteCard}
-        <input
+        <Input
           value={props.value ?? ''}
           placeholder={state.isFallback ? state.current : 'https://…'}
           spellCheck={false}

@@ -28,7 +28,7 @@ import {
 } from '#dist/shared/properties/voice/whisperModels.js';
 import { classifyWorkerError, parseFromWorker, parseToWorker, tidyWhisperText } from '#dist/shared/properties/voice/whisperWorkerProtocol.js';
 import { parseFromVad, parseToVad } from '#dist/shared/properties/voice/vadWorkerProtocol.js';
-import { VAD_FILE } from '#dist/shared/properties/voice/whisperModels.js';
+import { modelRootOf, VAD_FILE } from '#dist/shared/properties/voice/whisperModels.js';
 
 const base = WHISPER_MODELS.base;
 const BASE_TOTAL = 100_038_511;
@@ -124,11 +124,19 @@ const load = { kind: 'load', modelBase: `stacki-model://whisper/base/${base.revi
 
 test('the worker accepts a pinned load and bounded audio, nothing else', () => {
   assert.deepEqual(parseToWorker(load), load);
+  // The same model from the server's route, as a page in a browser tab names it (src/lib/hostAddresses.ts).
+  const served = { ...load, modelBase: `http://127.0.0.1:47610/model/whisper/base/${base.revision}/` };
+  assert.deepEqual(parseToWorker(served), served);
+  assert.equal(modelRootOf(served.modelBase), 'http://127.0.0.1:47610/model/whisper/');
+  assert.equal(modelRootOf(load.modelBase), 'stacki-model://whisper/');
+  assert.equal(modelRootOf('http://127.0.0.1:47610/asset/whisper/base/'), undefined);
   const audio = new Float32Array(16_000);
   assert.equal(parseToWorker({ kind: 'transcribe', requestId: 1, audio, language: 'auto' }).kind, 'transcribe');
   const bad = [
     { ...load, modelBase: 'https://example.com/model/' },
     { ...load, modelBase: 'stacki-model://whisper/base/main/' },
+    { ...load, modelBase: `http://127.0.0.1:47610/whisper/base/${base.revision}/` },
+    { ...load, modelBase: `http://127.0.0.1:47610/model/whisper/base/${base.revision}/extra/` },
     { ...load, devices: ['cuda'] },
     { ...load, devices: [] },
     { ...load, threads: 0 },
@@ -219,6 +227,8 @@ test('the voice detector ships with each model, pinned to its own repository', (
 test('the voice detector worker accepts the pinned model and bounded audio; the page accepts probabilities in range', () => {
   const modelURL = `stacki-model://whisper/base/${base.revision}/vad/silero_vad.onnx`;
   assert.deepEqual(parseToVad({ kind: 'load', modelURL }), { kind: 'load', modelURL });
+  const servedURL = `http://localhost:47610/model/whisper/base/${base.revision}/vad/silero_vad.onnx`;
+  assert.deepEqual(parseToVad({ kind: 'load', modelURL: servedURL }), { kind: 'load', modelURL: servedURL });
   assert.equal(parseToVad({ kind: 'frames', id: 1, audio: new Float32Array(1_600) }).kind, 'frames');
   for (const bad of [
     { kind: 'load', modelURL: 'https://example.com/vad.onnx' },

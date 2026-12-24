@@ -140,10 +140,8 @@ export function UploadFaces({
   const drop = (event: DragEvent<HTMLDivElement>): void => {
     event.preventDefault();
     setOver(false);
-    const paths = [...event.dataTransfer.files].map(host.pathOf).filter((each): each is string => each !== undefined && each.length > 0);
-    if (paths.length > 0) {
-      void take(() => host.inspect({ paths, projectFiles: [] }));
-    }
+    // The files are read off the event now: a drop's files are gone once its handler returns.
+    void host.pathsOf([...event.dataTransfer.files]).then((paths) => (paths.length > 0 ? take(() => host.inspect({ paths, projectFiles: [] })) : undefined));
   };
 
   return (

@@ -1,5 +1,6 @@
 // Desktop's door for the Fonts screen: each request is checked before it leaves and each reply parsed before
 // use.
+import { droppedFilePaths } from './droppedFiles';
 import { parseIpcPayload } from '../../shared/ipc/ipcPayloads';
 import { parseCatalogReply } from '../../shared/properties/fonts/fontCatalog';
 import { parsePackageFonts } from '../../shared/properties/fonts/fontProviderRequests';
@@ -29,7 +30,7 @@ export function desktopFontsHost(options: {
     inspect: async (request) =>
       parseFontsResult(await window.avb.inspectFonts(parseIpcPayload('fonts:inspect', { projectPath, request })), parseFontInspection),
     choose: async () => parseFontsResult(await window.avb.chooseFonts(parseIpcPayload('fonts:choose', { projectPath })), parseFontInspection),
-    pathOf: (file) => window.avb.getFilePath(file),
+    pathsOf: droppedFilePaths,
     preview: async (request) => parseFontsResult(await window.avb.previewFontSetup(parseIpcPayload('fonts:preview', { projectPath, request })), parseFontPlan),
     setUp: async (request) => parseFontsResult(await window.avb.setUpFont(parseIpcPayload('fonts:setUp', { projectPath, request })), parseFontsChanged),
     revert: async (request) => {

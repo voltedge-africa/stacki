@@ -34,8 +34,8 @@ export interface FontsHost {
   readonly inspect: (request: FontInspectRequest) => Promise<FontsResult<FontInspection>>;
   /** Opens the system file picker; an empty inspection when the person cancels. */
   readonly choose: () => Promise<FontsResult<FontInspection>>;
-  /** The absolute path of a dropped file, where the platform gives one. */
-  readonly pathOf: (file: File) => string | undefined;
+  /** Where the services can read each dropped file, in order: its own path, or the server's copy in a browser tab. */
+  readonly pathsOf: (files: readonly File[]) => Promise<readonly string[]>;
   readonly preview: (request: FontSetupRequest) => Promise<FontsResult<FontPlan>>;
   readonly setUp: (request: FontSetupRequest) => Promise<FontsResult<FontsChanged>>;
   readonly revert: (request: FontRevertRequest) => Promise<FontsResult<FontsChanged>>;

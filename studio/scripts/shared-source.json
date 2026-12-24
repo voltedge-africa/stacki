@@ -2931,6 +2931,8 @@
     "src/lib/seoHost.ts",
     "src/lib/settingsSections.ts",
     "src/lib/shortcutLabel.ts",
+    "src/lib/clientPlatform.ts",
+    "src/lib/hostAddresses.ts",
     "src/lib/siteFonts.ts",
     "src/lib/useCurrentRole.ts",
     "src/lib/readStore.ts",

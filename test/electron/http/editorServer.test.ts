@@ -10,17 +10,10 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { test, type TestContext } from 'vite-plus/test';
-import {
-  BOOT_ELEMENT_ID,
-  parseHandOff,
-  SOCKET_PATH,
-  startEditorServer,
-  withBootBlock,
-  type EditorServer,
-  type HandOff,
-} from '#dist/electron/http/editorServer.js';
+import { parseHandOff, startEditorServer, withBootBlock, type EditorServer, type HandOff } from '#dist/electron/http/editorServer.js';
 import { createPageChannels } from '#dist/electron/http/pageChannels.js';
 import { decodeWire } from '#dist/shared/ipc/wireCodec.js';
+import { BOOT_ELEMENT_ID, PAGE_ROUTES, parseBootBlock, parseUploadReply } from '#dist/shared/ipc/wireProtocol.js';
 import { openWirePage } from '../../helpers/wirePage.ts';
 
 const INDEX =
@@ -153,7 +146,8 @@ test('the interface is served to the session, with what the page must know befor
   // Text in the seed cannot end the block: no `<` survives in it, and the block comes before the first real script.
   assert.equal(block.includes('<'), false);
   assert.ok(html.indexOf(BOOT_ELEMENT_ID) < html.indexOf('type="module"'));
-  assert.deepStrictEqual(decodeWire(block), {
+  // Read as the page reads it (src/ipc/transport/browserBridge.ts).
+  assert.deepStrictEqual(parseBootBlock(decodeWire(block)), {
     seed: { pendingProject: project, snapshots: [], note: '</script><script>alert(1)</script>' },
     platform: 'linux',
   });
@@ -259,10 +253,7 @@ test('a later launch hands over a folder or a link with the hand-off token, and 
 /** The path the server answered an upload with. */
 function uploadedPath(body: Buffer): string {
   const answer: unknown = JSON.parse(body.toString('utf8'));
-  assert.ok(typeof answer === 'object' && answer !== null);
-  const file: unknown = Reflect.get(answer, 'path');
-  assert.ok(typeof file === 'string');
-  return file;
+  return parseUploadReply(answer);
 }
 
 /** The first line of the answer to a WebSocket handshake written by hand. */
@@ -295,13 +286,13 @@ function handshake(server: EditorServer, target: string, headers: Readonly<Recor
 test('the socket opens for the page that holds the session, and for no other', async (context) => {
   const { server, cookie } = await world(context);
   const own = `http://127.0.0.1:${String(server.port)}`;
-  assert.match(await handshake(server, SOCKET_PATH, { cookie, origin: own }), / 101 /);
+  assert.match(await handshake(server, PAGE_ROUTES.socket, { cookie, origin: own }), / 101 /);
   const refusals: readonly (readonly [string, string, Readonly<Record<string, string>>])[] = [
-    ['no session', SOCKET_PATH, { origin: own }],
-    ["another site's page", SOCKET_PATH, { cookie, origin: 'https://evil.example' }],
-    ['the previewed site', SOCKET_PATH, { cookie, origin: `http://127.0.0.1:${String(server.port + 1)}` }],
-    ['a sandboxed frame', SOCKET_PATH, { cookie, origin: 'null' }],
-    ['another name for this computer', SOCKET_PATH, { cookie, origin: own, host: `evil.example:${String(server.port)}` }],
+    ['no session', PAGE_ROUTES.socket, { origin: own }],
+    ["another site's page", PAGE_ROUTES.socket, { cookie, origin: 'https://evil.example' }],
+    ['the previewed site', PAGE_ROUTES.socket, { cookie, origin: `http://127.0.0.1:${String(server.port + 1)}` }],
+    ['a sandboxed frame', PAGE_ROUTES.socket, { cookie, origin: 'null' }],
+    ['another name for this computer', PAGE_ROUTES.socket, { cookie, origin: own, host: `evil.example:${String(server.port)}` }],
     ['another path', '/other', { cookie, origin: own }],
   ];
   for (const [what, target, headers] of refusals) {
@@ -311,7 +302,7 @@ test('the socket opens for the page that holds the session, and for no other', a
 
 test('a call over the socket reaches the services and is answered', async (context) => {
   const { server, cookie, settings } = await world(context);
-  const tab = await openWirePage({ port: server.port, path: SOCKET_PATH, cookie });
+  const tab = await openWirePage({ port: server.port, path: PAGE_ROUTES.socket, cookie });
   context.onTestFinished(() => tab.close());
   assert.deepStrictEqual(await tab.invoke('settings:get'), { kind: 'result', id: 1, ok: true, value: { sound: false } });
   assert.deepStrictEqual(settings, [undefined]);

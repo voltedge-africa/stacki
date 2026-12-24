@@ -32,6 +32,57 @@ export type ServerMessage =
   /** What Electron did by reloading its window (PlatformPage.reload): every page of this server starts over. */
   | { readonly kind: 'reload' };
 
+/** Where the page finds its socket and sends a dropped file, under the origin it was served from. */
+export const PAGE_ROUTES = { socket: '/socket', upload: '/upload' } as const;
+
+/**
+ * The id of the data block the server writes into the page before any script: what the page must know before its
+ * first render and cannot ask for, since asking takes a turn of the socket.
+ */
+export const BOOT_ELEMENT_ID = 'stacki-boot';
+
+/** What the data block holds. */
+export interface BootBlock {
+  /** The first render's seed (src/lib/bootSeed.ts), untrusted until that file parses it. */
+  readonly seed: unknown;
+  /** The server's operating system, which `window.avb.platform` answers: paths are the server's. */
+  readonly platform: NodeJS.Platform;
+}
+
+// Node's own list (`NodeJS.Platform`): a server runs on one of these.
+const PLATFORMS = [
+  'aix',
+  'android',
+  'cygwin',
+  'darwin',
+  'freebsd',
+  'haiku',
+  'linux',
+  'netbsd',
+  'openbsd',
+  'sunos',
+  'win32',
+] as const satisfies readonly NodeJS.Platform[];
+
+/** The decoded data block. Throws on anything else: a page without it cannot start. */
+export function parseBootBlock(input: unknown): BootBlock {
+  const fields = record(input);
+  const platform = PLATFORMS.find((known) => known === fields['platform']);
+  if (platform === undefined) {
+    throw new Error('wire: the boot block names no platform');
+  }
+  return { seed: fields['seed'], platform };
+}
+
+/** The path of the server's copy of a file the page sent (`PAGE_ROUTES.upload`). Throws on anything else. */
+export function parseUploadReply(input: unknown): string {
+  const path = record(input)['path'];
+  if (typeof path !== 'string' || path === '') {
+    throw new Error('wire: an upload answers the path of its copy');
+  }
+  return path;
+}
+
 /** What the page sent. Throws on anything else. */
 export function parseClientMessage(input: unknown): ClientMessage {
   const fields = record(input);

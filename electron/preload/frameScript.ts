@@ -8,10 +8,12 @@
 // adds to the page and could interfere with it. It is first in the document, so its listeners are in place before
 // any of them runs, and it keeps nothing a site could misuse: all it does is report to and answer the frame's parent.
 import { installFrameHalf } from './frameHalf';
+import { forwardMenuKeys } from './frameMenuKeys';
 import { isDesignFrameDocument } from './designMode/designSnapshotFrame'; // Design mode (experimental)
 
 // Only in a frame: the same document opened in a tab of its own is the person's site and nothing else. A frame on
 // design mode's canvas is a still copy of a page and gets nothing, as under Electron.
 if (window.parent !== window && !isDesignFrameDocument()) {
   installFrameHalf();
+  forwardMenuKeys();
 }

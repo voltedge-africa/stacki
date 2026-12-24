@@ -10,7 +10,8 @@
 //     lists folders for one);
 //   - a notice that needs an answer is refused: there is no window to show it on;
 //   - "show in folder" and "open in the browser" start the system's opener, which a computer without a desktop lacks;
-//   - the clipboard, the editing commands and the microphone are the browser's own in a page, so they do nothing here;
+//   - the editing commands and the microphone are the browser's own in a page, so they do nothing here, and a copy
+//     the server is asked to make is refused: the clipboard is the browser's too;
 //   - an attached image keeps its name without a small preview: decoding is asynchronous in host/node/imageOps.ts
 //     and the transcript's preview is made synchronously;
 //   - the product does not update itself.
@@ -64,8 +65,9 @@ export async function nodePlatformHost(options: NodeHostOptions): Promise<Platfo
       // The Dock's and the taskbar's recent lists belong to a desktop app's icon; a server has none.
       noteRecentProject: () => undefined,
     },
-    // A page copies with the browser's own clipboard, which needs no server (src/ipc/transport).
-    clipboard: { writeText: async () => undefined },
+    // The clipboard is the browser's, on the person's computer; a server has none to write. Refused, so the one
+    // caller (the selection's file and line trail) says the copy failed instead of that it happened.
+    clipboard: { writeText: () => Promise.reject(new Error('This server has no clipboard to copy to.')) }, // i18n-ignore: an error's own text, shown as every channel failure's is.
     dialogs: {
       // As a person who closed the picker would: the caller offers the choice again.
       showOpenDialog: async () => ({ canceled: true, filePaths: [] }),

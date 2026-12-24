@@ -1,3 +1,5 @@
+import { clientPlatform } from './clientPlatform';
+
 type ShortcutModifier = 'primary' | 'primary-shift' | 'primary-alt';
 
 // Each modifier as a Mac label writes it (glyphs, ⌘ first, as the rest of the app does) and as Windows and Linux do.
@@ -7,11 +9,9 @@ const MODIFIER_PREFIXES = {
   'primary-alt': { mac: '⌘⌥', other: 'Ctrl+Alt+' },
 } as const satisfies Record<ShortcutModifier, { readonly mac: string; readonly other: string }>;
 
+/** The system the shortcuts on screen are written for: the person's keyboard (clientPlatform.ts), not the project's computer. */
 export function currentDesktopPlatform(): NodeJS.Platform {
-  if (typeof window === 'undefined') {
-    return 'linux';
-  }
-  return window.avb?.platform ?? (/Mac|iPhone|iPad/.test(navigator.platform) ? 'darwin' : /Win/.test(navigator.platform) ? 'win32' : 'linux');
+  return clientPlatform();
 }
 
 export function shortcutLabel(key: string, modifier: ShortcutModifier, platform: NodeJS.Platform): string {

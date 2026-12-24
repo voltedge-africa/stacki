@@ -27,6 +27,7 @@ import path from 'node:path';
 import type { Duplex } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { encodeWireText } from '../../shared/ipc/wireCodec';
+import { BOOT_ELEMENT_ID, PAGE_ROUTES, type BootBlock } from '../../shared/ipc/wireProtocol';
 import { serveModelRequest } from '../app/dictationProtocol';
 import { APP_SCHEME, serveAppRequest } from '../handlers/appsHandlers';
 import { sendFile, sendStatus, sendWebResponse } from './fileResponse';
@@ -34,10 +35,6 @@ import { createLaunchAccess, isOwnHost, type LaunchAccess } from './localAccess'
 import type { PageChannels } from './pageChannels';
 import { acceptWebSocket, isWebSocketUpgrade } from './webSocket';
 
-/** The page's socket. */
-export const SOCKET_PATH = '/socket';
-/** The id of the data block the boot seed and the server's facts are inlined in (src/ipc/transport reads it). */
-export const BOOT_ELEMENT_ID = 'stacki-boot';
 const HAND_OFF_PATH = '/shell/open';
 /** A hand-off names one folder or one link: another program's input, so it is bounded. */
 const HAND_OFF_BYTES_MAX = 64 * 1024;
@@ -97,7 +94,10 @@ export async function startEditorServer(options: EditorServerOptions): Promise<E
   server.on('upgrade', (request: IncomingMessage, socket: Duplex, head: Buffer) => {
     const pathname = new URL(request.url ?? '/', origin).pathname;
     const allowed =
-      pathname === SOCKET_PATH && isWebSocketUpgrade(request) && access.fromOwnPage('GET', request.headers, 'own-origin') && access.hasSession(request.headers);
+      pathname === PAGE_ROUTES.socket &&
+      isWebSocketUpgrade(request) &&
+      access.fromOwnPage('GET', request.headers, 'own-origin') &&
+      access.hasSession(request.headers);
     if (!allowed) {
       socket.end('HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n');
       return;
@@ -177,7 +177,7 @@ class Routes {
       sendNoSession(response);
       return;
     }
-    if (method === 'POST' && url.pathname === '/upload') {
+    if (method === 'POST' && url.pathname === PAGE_ROUTES.upload) {
       await this.upload(request, response, url);
       return;
     }
@@ -365,7 +365,7 @@ export function parseHandOff(body: string): HandOff | undefined {
  * nothing to say of it) holding what the page must know before its first render. `<` is written as an escape, so
  * no text in the seed can end the block.
  */
-export function withBootBlock(html: string, boot: { readonly seed: unknown; readonly platform: string }): string {
+export function withBootBlock(html: string, boot: BootBlock): string {
   const at = html.indexOf('<script');
   if (at < 0) {
     throw new Error('withBootBlock: the interface has no script to put the seed before');

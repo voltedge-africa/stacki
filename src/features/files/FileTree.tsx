@@ -27,6 +27,7 @@ import { tooltipAnchor, tooltipHost } from '../../ui/delayedTooltip';
 import { FileEntryIcon } from '../../ui/ElementIcons';
 import { GitStatusBadge, gitTone, gitWords } from '../../ui/GitStatus';
 import { fileGitMark } from './fileGitMarks';
+import { droppedFilePaths } from '../../ipc/droppedFiles';
 import { importInto, trashPaths, transferInto, type FilesActionContext } from './filesActions';
 import { revealEntry } from './filesBridge';
 import { openInCanvas, openInEditor } from './fileEditorControl';
@@ -329,10 +330,8 @@ export function FileTree(props: FileTreeProps) {
       }
       return;
     }
-    const sources = [...event.dataTransfer.files]
-      .map((file) => window.avb.getFilePath(file))
-      .filter((each): each is string => typeof each === 'string' && each.length > 0);
-    void importInto(context, sources, folder);
+    // The files are read off the event now: a drop's files are gone once its handler returns.
+    void droppedFilePaths([...event.dataTransfer.files]).then((sources) => importInto(context, sources, folder));
   };
   const onDragStart = (event: DragEvent, row: TreeRow): void => {
     const path = rowPath(row);

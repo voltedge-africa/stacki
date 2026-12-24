@@ -1,4 +1,5 @@
 import { assetSources } from '../ipc/editorEnvironment';
+import { assetAddress } from '../lib/hostAddresses';
 import React, { useRef, useState } from 'react';
 import { assert } from '../../shared/core/assert';
 import { BOUNDARY_LIMITS } from '../../shared/core/boundary';
@@ -60,8 +61,7 @@ const fileURL = (encodedPath: string): string => (encodedPath.startsWith('//') ?
 // packaged build, but in dev the renderer is on http and Chromium blocks
 // file:// subresources from it. Try our scheme first, then fall back to
 // file:// so a packaged build still works if the scheme is unavailable.
-export const sourceCandidates = (abs: string): readonly [string, string] =>
-  assetSources(abs, [`stacki-asset://local/${encodePath(abs)}`, fileURL(encodePath(abs))]);
+export const sourceCandidates = (abs: string): readonly [string, string] => assetSources(abs, [assetAddress(encodePath(abs)), fileURL(encodePath(abs))]);
 
 // Formats Chromium can load through FontFace. .eot can't, so it keeps the
 // badge. A font tile draws "Aa" in the file itself (fontPreview.ts holds the

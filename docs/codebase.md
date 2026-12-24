@@ -356,7 +356,7 @@ batching/queueing write path (already the right shape).
 | `electron/app/` | main.ts's payload validation, window bounds and auto update |
 | `src/main.tsx` | The renderer's entry: mounts `src/app/App.tsx` |
 | `src/lib/` | Generic utilities that know nothing of pages or features |
-| `src/ipc/` | The typed bridges to main that more than one feature uses |
+| `src/ipc/` | The typed bridges to main that more than one feature uses; `transport/` builds `window.avb` over a WebSocket for a page a browser loaded from the server (`electron/serve.ts`), where no preload made one |
 | `src/editor/` | The page-editing core: model and view, edits, persistence, tree, canvas queries |
 | `src/ui/` | Widgets more than one feature draws |
 | `src/features/<feature>/` | One folder per feature: its panel, components, models, bridge and CSS |

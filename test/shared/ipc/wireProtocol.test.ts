@@ -5,7 +5,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 import { decodeWire, encodeWire } from '#dist/shared/ipc/wireCodec.js';
-import { BOOT_SEND_CHANNELS, parseClientMessage, parseServerMessage, type ClientMessage, type ServerMessage } from '#dist/shared/ipc/wireProtocol.js';
+import {
+  BOOT_SEND_CHANNELS,
+  parseBootBlock,
+  parseClientMessage,
+  parseServerMessage,
+  parseUploadReply,
+  type ClientMessage,
+  type ServerMessage,
+} from '#dist/shared/ipc/wireProtocol.js';
 
 const fromPage = (message: ClientMessage): ClientMessage => parseClientMessage(decodeWire(encodeWire(message)));
 const fromServer = (message: ServerMessage): ServerMessage => parseServerMessage(decodeWire(encodeWire(message)));
@@ -61,4 +69,17 @@ test("a message that is not the server's is refused", () => {
   assert.throws(() => parseServerMessage({ kind: 'result', ok: true, value: 1 }), /whole number/);
   assert.throws(() => parseServerMessage({ kind: 'event', payload: 1 }), /short name/);
   assert.throws(() => parseServerMessage({ kind: 'previews', routes: [] }), /unknown message from the server/);
+});
+
+test('the boot block names the seed and the server\u2019s system, and an upload answers a path', () => {
+  const seed = { pendingProject: '/site', snapshots: [] };
+  assert.deepStrictEqual(parseBootBlock(decodeWire(encodeWire({ seed, platform: 'win32' }))), { seed, platform: 'win32' });
+  // A seed is whatever the server had, absent included: src/lib/bootSeed.ts parses it.
+  assert.deepStrictEqual(parseBootBlock({ platform: 'linux' }), { seed: undefined, platform: 'linux' });
+  assert.throws(() => parseBootBlock({ seed }), /names no platform/);
+  assert.throws(() => parseBootBlock({ seed, platform: 'toString' }), /names no platform/);
+  assert.throws(() => parseBootBlock('linux'));
+  assert.equal(parseUploadReply({ path: '/tmp/uploads/ab/hero.png' }), '/tmp/uploads/ab/hero.png');
+  assert.throws(() => parseUploadReply({ path: '' }), /path of its copy/);
+  assert.throws(() => parseUploadReply({ file: '/x' }), /path of its copy/);
 });

@@ -2,6 +2,7 @@
 // folders. Desktop asks the main process, which holds the keys and makes every
 // network call; Stacki Studio replaces this module (studio/scripts/shared-source.json).
 // Every reply is parsed before a component sees it.
+import { droppedFilePaths } from './droppedFiles';
 import { parseIpcPayload } from '../../shared/ipc/ipcPayloads';
 import { parseOkResult } from '../../shared/ipc/ipcContract';
 import { parseMediaAccountChoices, type MediaAccountChoices, type MediaAccountConnect, type MediaAccountKey } from '../../shared/properties/mediaAccounts';
@@ -67,7 +68,7 @@ export async function pickUploadHostedMedia(target: HostedFolder): Promise<Media
 
 /** Uploads files dropped from the system, by their paths on disk. */
 export async function uploadHostedMedia(target: HostedFolder, files: readonly File[]): Promise<MediaResult<MediaListing>> {
-  const filePaths = files.map((file) => window.avb.getFilePath(file)).filter((file): file is string => file !== undefined && file !== '');
+  const filePaths = await droppedFilePaths(files);
   if (filePaths.length === 0) {
     return { ok: false, ...described('error.bridge.noFilePaths') };
   }

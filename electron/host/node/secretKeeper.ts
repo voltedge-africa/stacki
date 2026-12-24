@@ -11,7 +11,7 @@
 import { err, ok, type Result } from '../../../shared/core/result';
 import { powerShellCommand, type CommandEnd, type RunCommand } from './command';
 
-export type KeyringRead =
+type KeyringRead =
   | { readonly kind: 'found'; readonly key: Buffer }
   /** The keyring answered, and holds no key of Stacki's. */
   | { readonly kind: 'absent' }

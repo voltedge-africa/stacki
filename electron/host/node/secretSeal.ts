@@ -19,7 +19,7 @@ import { runCommand, type RunCommand } from './command';
 import { readKeyRecord, setKeyRecordAside, writeKeyRecord, type KeyRecord } from './secretKeyFile';
 import { KEY_BYTES, systemKeyring, windowsProtection, type Keyring } from './secretKeeper';
 
-export type SecretProtection =
+type SecretProtection =
   /** The system's keyring, or on Windows the account's own encryption, holds the key. */
   | { readonly kind: 'keyring' }
   /** The key is in a file only this person's account may read; `detail` says why there is no keyring. */
@@ -28,14 +28,14 @@ export type SecretProtection =
   | { readonly kind: 'unavailable'; readonly detail: string };
 
 /** What the stores take (`CmsCrypt`, `DeployLinkCrypt`, `ClaudeBillingCrypt`). */
-export interface SecretCrypt {
+interface SecretCrypt {
   readonly available: () => boolean;
   readonly encrypt: (text: string) => Buffer;
   readonly decrypt: (data: Buffer) => string;
 }
 
 /** What app settings take (`SecretSeal` in electron/project/appSettingsStore.ts). */
-export interface TextSeal {
+interface TextSeal {
   readonly refusal: () => string | undefined;
   readonly seal: (value: string) => string;
   readonly open: (sealed: string) => string;

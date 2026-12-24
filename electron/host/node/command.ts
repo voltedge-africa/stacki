@@ -31,7 +31,7 @@ export interface CommandEnd {
 }
 
 /** `not-started`: there is no such program here (`ENOENT`), or it may not be run. */
-export type CommandFailure = { readonly kind: 'not-started'; readonly code: string } | { readonly kind: 'timeout' };
+type CommandFailure = { readonly kind: 'not-started'; readonly code: string } | { readonly kind: 'timeout' };
 
 export type RunCommand = (request: CommandRequest) => Promise<Result<CommandEnd, CommandFailure>>;
 

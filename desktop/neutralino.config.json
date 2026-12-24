@@ -1,0 +1,53 @@
+{
+  "$schema": "https://raw.githubusercontent.com/neutralinojs/neutralinojs/main/schemas/neutralino.config.schema.json",
+  "applicationId": "com.stacki.editor",
+  "version": "0.0.0",
+  "defaultMode": "window",
+  "enableServer": true,
+  "enableNativeAPI": true,
+  "documentRoot": "/nothing-is-served/",
+  "tokenSecurity": "one-time",
+  "exportAuthInfo": false,
+  "dataLocation": "system",
+  "storageLocation": "system",
+  "logging": { "enabled": false, "writeToLogFile": false },
+  "enableExtensions": true,
+  "extensions": [{ "id": "stackiServer" }],
+  "nativeAllowList": [
+    "app.exit",
+    "clipboard.readText",
+    "clipboard.writeText",
+    "os.setTray",
+    "os.showFolderDialog",
+    "os.showOpenDialog",
+    "os.showSaveDialog",
+    "window.exitFullScreen",
+    "window.focus",
+    "window.getPosition",
+    "window.getSize",
+    "window.isFullScreen",
+    "window.isMaximized",
+    "window.maximize",
+    "window.minimize",
+    "window.move",
+    "window.setFullScreen",
+    "window.setSize",
+    "window.setTitle",
+    "window.show",
+    "window.unmaximize"
+  ],
+  "modes": {
+    "window": {
+      "title": "Stacki",
+      "icon": "/icon.png",
+      "resizable": true,
+      "exitProcessOnClose": false,
+      "useSavedState": false,
+      "enableInspector": false,
+      "openInspectorOnStartup": false,
+      "injectGlobals": false,
+      "injectClientLibrary": false,
+      "newWindowPolicy": "custom"
+    }
+  }
+}

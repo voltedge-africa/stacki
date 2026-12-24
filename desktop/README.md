@@ -1,0 +1,239 @@
+# The desktop shell
+
+Stacki on the desktop is a native window on the local server, and nothing else. The window is
+[Neutralinojs](https://neutralino.js.org) on the system's own webview. Everything the editor does is in the server
+(`docs/plans/thin-client.md`), and the page in the window is the page a browser tab shows.
+
+```text
+desktop/
+  bridge/       what the server uses: the native services as typed calls, the window's lifetime, the lock file
+  launcher/     what a click starts: finds the running Stacki, or starts the server and the window, and ends
+  update/       what the server uses to find and download a new version
+  scripts/      fetching Neutralino, packaging, the smoke test, a stub server
+  neutralino.config.json   the fixed part of the window's configuration
+  neutralino.lock.json     the pinned Neutralino release and its checksums
+```
+
+This is plain TypeScript, not Effect (AGENTS.md §18), on purpose. The bridge has to work with nothing else of the
+repository beside it, and the launcher is started for every click and every link, where loading a library costs more
+than all of its own work.
+
+## Commands
+
+Run from the repository's root. The smoke test needs Linux, a display that is awake, `wmctrl`, `xprop` and ImageMagick.
+
+```sh
+node desktop/scripts/fetchNeutralino.mts                      # the checked Neutralino program for this computer
+node desktop/scripts/smokeTest.mts                            # the real window around a stub server
+node desktop/scripts/smokeTest.mts --measure-only             # only launch time and memory
+node desktop/scripts/packageApp.mts --archive                 # release/desktop/: the app folder and its .tar.gz
+node desktop/scripts/packageApp.mts --runtime="$(node -p process.execPath)" --server=<the server's bundle>
+env -u ELECTRON_RUN_AS_NODE bun run test desktop/             # the suites; they open no window
+```
+
+## A launch
+
+1. The launcher takes the lock file, `instance.json` in the user data folder (the one Stacki always had:
+   `~/.config/Stacki`, `~/Library/Application Support/Stacki`, `%APPDATA%\Stacki`). If a running Stacki holds it, the
+   folder or link of this launch is posted to its server, and the launcher ends. A lock whose process has ended, or whose
+   server does not answer, is replaced.
+2. It puts a downloaded update in place, if there is one.
+3. It starts the guard and the server, and waits for the server's ready line.
+4. It starts the window on the server's address, writes both processes into the lock file, tells the server how to reach
+   the window, and ends.
+
+From then on the server and the window look after each other:
+
+| What ends | Who notices | What happens |
+|---|---|---|
+| The person closes the window | the server, by an event | it may ask first, then closes the window and stops |
+| The window's process dies | the server, by its socket closing | it stops |
+| The server is told to stop | the server | it closes the window |
+| The server dies (SIGKILL, out of memory, a native crash) | the guard | the window and whatever the server started are ended, and a message says so |
+| The launcher is stopped halfway | the launcher | it stops what it started |
+
+**The guard** is a program every system already has, blocked on reading a pipe whose other end only the server holds:
+`xargs` on macOS and Linux, `cmd` on Windows. The kernel closes the pipe when the server ends, in whatever way, and the
+guard then starts the launcher with `--after-server` to clean up. It costs 0.2 MB.
+
+### Why the launcher does not stay
+
+Measured on 2026-12-24 (Linux, Node 26.15.1), it would be a second JavaScript runtime with nothing to do:
+
+| | Memory |
+|---|---|
+| Launcher stays | 39 MB PSS, of which 33.5 MB is its own on every computer |
+| Launcher hands over (chosen), guard included | 0.2 MB |
+
+An AppImage is the exception: it is a disk that is only mounted while its first process runs, so there the launcher
+waits. Prefer the archive.
+
+## Measurements
+
+The same day and computer (12 cores, NVIDIA, X11, GNOME 46), `smokeTest.mts --measure-only` three times on the real
+display, with a stub page and a stub server. PSS in MB:
+
+| Shell | WebKit web | WebKit network | Guard | Window in all | Stub server |
+|---|---|---|---|---|---|
+| 59.0 | 69.3 | 16.9 | 0.2 | **145.4** | 42.9 |
+
+That leaves about 154 MB of the 300 MB idle limit for the server and for what the real page adds to WebKit. The window
+was on the screen 519 to 576 ms after the click and the page had drawn after 591 to 668 ms, files already in the disk
+cache; about 300 ms of that is the stub server starting. PSS divides shared pages among all programs that use them, so
+the same build reads higher where nothing else has GTK or WebKit loaded (159 MB on a bare X server).
+
+`WEBKIT_DISABLE_DMABUF_RENDERER=1` saved 7 MB more in one run, by giving up drawing on the graphics card. It is not set.
+
+## What the server must do
+
+`desktop/scripts/stubServer.mts` is the smallest program that keeps this contract.
+
+1. **Print the ready line** on standard output once it answers requests: one line of JSON, made with `formatReadyLine`.
+   Other output may come before it.
+
+   ```json
+   {"type":"stacki-ready","url":"http://127.0.0.1:4321/?token=<one-time token>","handOffToken":"<another token>"}
+   ```
+
+   The address must be `http://127.0.0.1:<port>`. The hand-off token is used by every later launch, so it is not the
+   one-time token. Standard output and error go to `logs/server.log` in the user data folder; the run before is
+   `server.log.previous`.
+2. **Call `startShellSession({ input: process.stdin, onCloseRequested, onGone })`** (`bridge/shellSession.ts`) right after
+   that. The launcher writes one line to the server's standard input with the window's port, its process and the data
+   folder; the session reads it. The bridge's address is never in the environment or on a command line. If standard
+   input ends without that line the launch failed, and `onGone` is called.
+   - `onGone`: stop. `session.end()` is part of every orderly stop: it remembers the window's place, closes it, and
+     gives the lock back. A server that ends without it counts as crashed.
+   - `onCloseRequested`: answer `stay` to keep the window open. A second click on the close button closes it anyway.
+   - `session.firstFrame()`: call it when the page says it has drawn (macOS and Windows show the window then, or after
+     5 seconds).
+   - `session.bridge`: the native services. In a browser tab, or without a shell, each answers `{ kind: 'detached' }`.
+   - `openRequested` events are links that wanted a new window. The shell opens nothing by itself; `bridge.openExternal`
+     does.
+3. **Answer `POST /shell/open`** with `Authorization: Bearer <handOffToken>` and a body `parseLaunchRequest` reads:
+   `{"kind":"folder","folder":"/…"}`, `{"kind":"link","link":"stacki://…"}` or `{"kind":"focus"}`. Answer 2xx within
+   5 seconds, before opening anything, and bring the window to the front (`bridge.window.focus()`). Any other answer
+   means "not our server", and the launch replaces this one. The link is passed on as it came: its rules are the
+   server's (`docs/deep-links.md`).
+4. **Stop in order on SIGTERM and SIGINT**, with everything it started, and keep its children in its own process group,
+   so the guard can end them after a crash.
+5. **Use the same port at every launch** where it can, or keep nothing in `localStorage`. WebKit keeps website data on
+   disk (checked), but for one address including the port: with a new port every setting in `localStorage` is gone.
+6. **Paint the page's background dark at once**, in the first bytes of the HTML. On Linux the window is transparent until
+   then.
+
+The bridge's files import each other with their `.ts` names, so that Node can run them as they are. A bundler takes
+that as it is; `tsc` needs `"rewriteRelativeImportExtensions": true` (checked with `electron/tsconfig.json`'s settings).
+
+## The app folder
+
+`packageApp.mts` makes it for the system it runs on. `app.json` at its top names every part and the commands; it is the
+one place that says how the server is started.
+
+```text
+stacki-<version>-<platform>-<architecture>/     on macOS: Stacki.app/Contents/Resources/app/
+  app.json                    the manifest
+  shell/                      Neutralino, its configuration, the icon
+  launcher/launcher.mjs       the launcher, one file
+  runtime/node                placeholder: the program that runs the server and the launcher (Node 22.18 or later)
+  server/main.js              placeholder: the server's bundle, and the interface it serves
+  AppRun, stacki.desktop, stacki.png      Linux only: what `appimagetool` needs
+```
+
+```json
+{
+  "version": "1.4.34",
+  "platform": "linux-x64",
+  "server": ["./runtime/node", "./server/main.js", "--shell"],
+  "launcher": ["./runtime/node", "./launcher/launcher.mjs"],
+  "shell": "./shell/stacki",
+  "shellConfig": "./shell/neutralino.config.json",
+  "icon": "./shell/icon.png",
+  "parts": [{ "path": "server", "what": "…", "state": "placeholder" }]
+}
+```
+
+An entry that starts with `./` is a path in the folder. To fill a placeholder, pass `--runtime` or `--server`, or put the
+files there and change nothing else. The runtime must be Node's own binary, not a version manager's `node`.
+
+## Links and folders
+
+The launcher registers its own app folder: `<app>/runtime/node <app>/launcher/launcher.mjs --integrate`, and
+`--remove-integration` takes it away again.
+
+| System | How | State |
+|---|---|---|
+| Linux | `~/.local/share/applications/stacki.desktop` with `x-scheme-handler/stacki`, and `xdg-mime default` | works: the smoke test opens a link with `xdg-open` |
+| Windows | keys under `HKCU\Software\Classes\stacki`; the installer calls `--integrate` | not run |
+| macOS | `CFBundleURLTypes` in the bundle. The link comes as an event, which Neutralino does not hear, so the outer bundle is an AppleScript applet that starts the launcher with it | not run |
+
+## Updates
+
+The server makes `createUpdates` (`update/updates.ts`) with the address of a static file:
+
+```json
+{ "version": "1.5.0", "files": { "linux-x64": { "url": "stacki-1.5.0-linux-x64.tar.gz", "sha512": "<128 hex digits>" } } }
+```
+
+It checks 5 seconds after launch and every 6 hours, and when the menu asks, and speaks the states of
+`shared/ipc/updateState.ts`. A newer version is downloaded beside the app folder, checked against its SHA-512 and
+unpacked. The next launch renames the folders, so the shell and the server are always of one version; the version before
+is kept as `<app>.previous` until the new one has started. "Restart to update" is `session.restart()` followed by an
+orderly stop.
+
+Limits: the folder that holds the app folder has to be writable. The hash is only as good as the HTTPS address of the
+feed; signing the feed is the next step. An update that is put in place and then does not start is not rolled back: the
+version before is still there as `<app>.previous`. Not done yet:
+
+- **macOS**: the whole signed bundle has to be replaced, not the folder in it.
+- **Windows**: a folder cannot be renamed while its `node.exe` runs, so the update is dropped with a line in the log. An
+  installer that runs after Stacki has ended is the way.
+- **AppImage**: the image is read-only.
+
+## Signing
+
+| System | What it needs |
+|---|---|
+| Linux | nothing to run. A detached GPG signature beside the archive is customary |
+| macOS | a Developer ID Application certificate. Sign from the inside out with the hardened runtime: native modules, `runtime/node` (with the JIT entitlements in `resources/entitlements.mac.plist`), the inner `Stacki.app`, then the outer one. Notarize with `notarytool` and staple. Changing the applet's `Info.plist` breaks the signature `osacompile` gave it, so an unsigned build does not open by a double click |
+| Windows | an Authenticode certificate for `shell/stacki.exe`, `runtime/node.exe` and the installer. `packageApp.mts` marks `node.exe` as a program with a window (or every launch flashes a console), which breaks Node's own signature |
+
+A Windows installer (NSIS, say) copies the folder to `%LOCALAPPDATA%\Programs\Stacki`, makes a shortcut to
+`runtime\node.exe launcher\launcher.mjs`, runs `--integrate`, and undoes both. WebView2 is part of Windows 11; for
+Windows 10 the installer has to bring Microsoft's bootstrapper.
+
+## Neutralino's faults, and what is done about them
+
+Each was seen in 6.11.0 on Linux, or read in its source.
+
+- **Its web server cannot be off.** The native API is served by it: with `enableServer: false` the window opens and no
+  bridge can attach. It listens on 127.0.0.1 only.
+- **That server gives out any file the person can read**, to any program or user on the computer, when resources are a
+  folder (`/..%2f..%2f…`). So each launch writes a bundle instead, and `documentRoot` points nowhere.
+- **The access token is given to whoever asks first.** The bridge asks within milliseconds of the start. If somebody was
+  faster the window is closed and the server stops.
+- **`os.open` and `newWindowPolicy: "browser"` build a shell command from an address**, so a link in the edited site
+  could run a program. Neither is used, and `nativeAllowList` has no method that runs commands or reads files.
+- **On Linux it calls GTK from the wrong thread.** Calls sent back to back, or while the window appears, crashed it. The
+  bridge leaves 50 ms between calls and leaves a new window alone until it has settled. Keep calls few. `app.exit` has the
+  same fault (one close in about seventy crashed), so on Linux the window is ended by SIGTERM, which Neutralino answers
+  by leaving at once.
+- **On GNOME a window that starts hidden stays invisible for good**, while every question about it is answered as if it
+  were there. So on Linux it starts visible with a transparent inside.
+- **A close click needs an answer** (`exitProcessOnClose: false`), which is why a dead server's window has to be ended
+  from outside.
+- **It answers nothing while a file dialog is open.** Calls wait in line, and `quit` does not.
+- **It has no way to say yes to the microphone on Linux**: `getUserMedia` fails with `NotAllowedError`. Dictation needs
+  another way there, such as recording in the server or opening Stacki in a browser.
+- `gtk_window` size is ignored while GNOME has blanked the screen, so do not run the smoke test on a sleeping display.
+
+Neutralino does not start the server as its extension, although it could. It would have to be running first, the
+window's address is only known once the server is, and the server would lose its way to outlive a restart of the window.
+The extension is listed without a command; the server connects as that extension by itself.
+
+## Not run
+
+macOS and Windows: nothing in this folder has run there. The paths are written and their pure parts are tested. On Linux:
+Wayland sessions (a program cannot place its windows there, so only size and the maximized state would be kept), other
+desktops than GNOME and Metacity, more than one real screen, a doubled display scale (`xrandr` counts in other pixels
+than GTK then), and the tray icon beyond its call.

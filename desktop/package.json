@@ -1,0 +1,5 @@
+{
+  "//": "Not a package of its own: it tells Node that the .ts files below are ES modules, so it does not parse each one twice to find out.",
+  "private": true,
+  "type": "module"
+}

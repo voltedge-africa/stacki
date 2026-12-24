@@ -18,6 +18,7 @@ const fs = require('node:fs');
 const { buildSync } = require('esbuild');
 const { JSDOM } = require('jsdom');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
+const { waitFor } = require('../../helpers/waitFor.js');
 
 const output = repoPath('node_modules/.stacki-test/date-time-picker.cjs');
 fs.mkdirSync(path.dirname(output), { recursive: true });
@@ -144,12 +145,18 @@ async function mount(props) {
 
 const button = (text) => [...document.querySelectorAll('.date-time-popover button')].find((element) => element.textContent.trim() === text);
 const click = (element) => act(async () => element.click());
-// The popup plays its exit before it leaves; the bound only ends a wait that will never succeed.
-const CLOSE_TURNS_MAX = 100;
+// The popup plays its exit before it leaves: wait on the popup itself, one task boundary inside act per poll so
+// its queued state updates land, never a fixed pause (scripts/gate/testTimingScan.ts).
+const settle = () => act(async () => new Promise((resolve) => setImmediate(resolve)));
 async function closed() {
-  for (let turn = 0; turn < CLOSE_TURNS_MAX && document.querySelector('.date-time-popover') !== null; turn += 1) {
-    await act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
-  }
+  await waitFor({
+    what: 'the date-time popup to close',
+    read: async () => {
+      await settle();
+      return document.querySelector('.date-time-popover') === null;
+    },
+    until: (gone) => gone,
+  });
 }
 
 test('a date-time is picked day first, then hour, minute and half of the day', async () => {

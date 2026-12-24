@@ -1,6 +1,6 @@
 // Goal: in the real app, the Assets panel fills the editor and returns at the width it had, its All assets grid lists
 // every asset of nested folders, searches across them, sorts and selects, a tile dragged from the flat grid inserts
-// into the page, and a project past the grid's bound gets a toast saying so, live, when files arrive on disk.
+// into the page, and thousands of files arriving on disk are all listed, live, while only a window of them is drawn.
 //
 // Method: a copy of the Studio fixture's site in a temporary directory (never the owner's projects) with nested asset
 // folders added (public/images/team, src/assets/images, an equal name in two folders); the built app launched by
@@ -303,26 +303,20 @@ async function waitFor(read, what, timeoutMs = WAIT_MS) {
     await shot('04-flat-expanded-sort-menu.png');
     await window.keyboard.press('Escape');
 
-    // The bound, live: 5,001 more files arrive on disk; the grid lists 5,000 and a toast says so.
+    // No bound, live: thousands more files arrive on disk; the grid lists every one of them and draws a window of them.
+    const listed = () => window.evaluate(() => document.querySelector('.asset-tile')?.getAttribute('aria-setsize'));
+    const before = Number(await listed());
     const bulk = path.join(project, 'public/bulk');
     fs.mkdirSync(bulk, { recursive: true });
     for (let index = 0; index < BULK_COUNT; index++) {
       fs.writeFileSync(path.join(bulk, `b${index}.png`), PIXEL_PNG);
     }
-    results.toast = await waitFor(
-      () =>
-        window.evaluate(
-          () =>
-            [...document.querySelectorAll('[role="status"], [role="alert"], .toast, .notice-toast')]
-              .map((node) => node.textContent)
-              .find((text) => /Showing the first 5,000/.test(text ?? '')) ?? '',
-        ),
-      'the truncation toast',
-    ).catch(() => '');
-    check('a toast says the grid is cut', /Showing the first 5,000 of/.test(results.toast), results.toast);
-    results.setSize = await window.evaluate(() => document.querySelector('.asset-tile')?.getAttribute('aria-setsize'));
-    check('the grid lists 5,000', results.setSize === '5000', results.setSize);
-    await shot('05-truncation-toast.png');
+    const expected = String(before + BULK_COUNT);
+    results.setSize = await waitFor(async () => ((await listed()) === expected ? expected : ''), 'every file listed').catch(listed);
+    check('the grid lists every file', results.setSize === expected, `${results.setSize} of ${expected}`);
+    const drawn = await window.evaluate(() => document.querySelectorAll('.asset-tile').length);
+    check('only the tiles in view are drawn', drawn > 0 && drawn < 500, String(drawn));
+    await shot('05-every-file.png');
 
     // Narrow window: return to the side panel and shrink the window.
     await window.locator('.asset-panel-expand').click();

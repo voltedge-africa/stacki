@@ -51,6 +51,8 @@ try {
   await waitValue(second, '--brand-500', '#123456');
   assert.equal(await readSource(first), original.replace('--brand-500: #c6fb50', '--brand-500: #123456'));
   await first.locator('.cms-saved.on').waitFor({ state: 'hidden' });
+  // Focus stays in the field after Enter, where the shortcut undoes the field's own text. Leave it to undo the edit.
+  await value.blur();
   await first.keyboard.press('Meta+z');
   await waitValue(first, '--brand-500', '#c6fb50');
   await waitValue(second, '--brand-500', '#c6fb50');
@@ -76,6 +78,8 @@ try {
     .locator('.cms-collection')
     .filter({ hasText: /^Theme/ })
     .click();
+  // The window opens docked, where these columns fit and need no scrollbar; only the floating window overflows.
+  await first.getByRole('button', { name: 'Undock window', exact: true }).click();
   await checkScrollbar(first);
   await first.setViewportSize({ width: 390, height: 844 });
   await checkScrollbar(first);
@@ -96,19 +100,6 @@ try {
   assert.ok(await first.locator('.studio-left').isVisible());
   assert.deepEqual(errors, []);
   console.log('Variables: modes, search, source edits, two-browser refresh, undo/redo, add, rename and mobile passed.');
-} catch (error: unknown) {
-  console.error(
-    'Scrollbar geometry at failure:',
-    await first.locator('.vars-horizontal-scroll, .vars-scroll-head, .vars-scroll-rows').evaluateAll((elements) =>
-      elements.map((element) => ({
-        className: element.getAttribute('class') ?? '',
-        viewport: element.clientWidth,
-        maximum: element.scrollWidth - element.clientWidth,
-        left: element.scrollLeft,
-      })),
-    ),
-  );
-  throw error;
 } finally {
   if (original !== undefined) {
     const base = await readSource(first);
@@ -145,6 +136,24 @@ async function checkGroupMenu(page: Page) {
   await input.press('Escape');
 }
 async function checkScrollbar(page: Page) {
+  try {
+    await checkScrollbarAlignment(page);
+  } catch (error: unknown) {
+    console.error(
+      'Scrollbar geometry at failure:',
+      await page.locator('.vars-horizontal-scroll, .vars-scroll-head, .vars-scroll-rows').evaluateAll((elements) =>
+        elements.map((element) => ({
+          className: element.getAttribute('class') ?? '',
+          viewport: element.clientWidth,
+          maximum: element.scrollWidth - element.clientWidth,
+          left: element.scrollLeft,
+        })),
+      ),
+    );
+    throw error;
+  }
+}
+async function checkScrollbarAlignment(page: Page) {
   const bar = page.locator('.vars-horizontal-scroll');
   await bar.waitFor({ state: 'visible' });
   await page.waitForFunction(() => {

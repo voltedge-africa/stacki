@@ -12,7 +12,8 @@ import { variableFileListed, type VariablePlace } from '../../editor/variablePla
 import { assert } from '../../../shared/core/assert';
 import { FileTypeIcon } from '../../ui/ElementIcons';
 import { PanelHeader } from '../../ui/PanelHeader';
-import { useVariableTreeView, VariableTreeRows, VariableViewToggle } from './VariableTreeRows';
+import { useVariableTreeView, VariablePanelRows, VariableTreeRows, VariableViewToggle } from './VariableTreeRows';
+import { useElement } from '../../ui/useWindowedList';
 
 export interface VariablesPanelProps {
   readonly project: { readonly path: string };
@@ -53,6 +54,9 @@ function VariableFilesPanel(props: VariablesPanelProps) {
   const open = openFile ? files.find((file) => file.rel === openFile) : undefined;
   // The tree is another drawing of the same files; it is offered only where the files span folders.
   const tree = useVariableTreeView(project.path, files, selected?.file);
+  const [body, bodyRef] = useElement<HTMLDivElement>();
+  const fileKey = useCallback((index: number) => files[index]?.rel ?? index, [files]);
+  const groupKey = useCallback((index: number) => `${open?.groups[index]?.label ?? ''}-${index}`, [open]);
   return (
     <div className="panel-section grow">
       <PanelHeader
@@ -71,21 +75,39 @@ function VariableFilesPanel(props: VariablesPanelProps) {
         }
         actions={!open && tree.applies ? <VariableViewToggle view={tree.view} onChange={tree.choose} /> : undefined}
       />
-      <div className="panel-body">
-        {!open &&
-          tree.rows === undefined &&
-          files.map((file) => <VariableFileRow key={file.rel} file={file} selected={selected} onOpen={setOpenFile} onSelect={onSelect} />)}
+      <div ref={bodyRef} className="panel-body">
+        {!open && tree.rows === undefined && (
+          <VariablePanelRows
+            key="files"
+            scroller={body}
+            count={files.length}
+            rowKey={fileKey}
+            renderRow={(index) => {
+              const file = files[index];
+              return file === undefined ? undefined : <VariableFileRow file={file} selected={selected} onOpen={setOpenFile} onSelect={onSelect} />;
+            }}
+          />
+        )}
         {!open && tree.rows !== undefined && (
           <VariableTreeRows
+            scroller={body}
             rows={tree.rows}
             onToggle={tree.toggle}
             renderFile={(file, indentPx) => <VariableFileRow file={file} selected={selected} onOpen={setOpenFile} onSelect={onSelect} indentPx={indentPx} />}
           />
         )}
-        {open &&
-          open.groups.map((group, index) => (
-            <VariableGroupRow key={`${group.label}-${index}`} group={group} file={open.rel} index={index} selected={selected} onSelect={onSelect} />
-          ))}
+        {open && (
+          <VariablePanelRows
+            key="groups"
+            scroller={body}
+            count={open.groups.length}
+            rowKey={groupKey}
+            renderRow={(index) => {
+              const group = open.groups[index];
+              return group === undefined ? undefined : <VariableGroupRow group={group} file={open.rel} index={index} selected={selected} onSelect={onSelect} />;
+            }}
+          />
+        )}
         <PanelReadStatus state={state} label={translate('variables.panel.cssVariables')} retry={refresh} />
         {state.kind === 'ready' && files.length === 0 && <div className="props-empty">{translate('variables.panel.empty', { tag: '<style>' })}</div>}
       </div>

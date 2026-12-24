@@ -5,6 +5,7 @@
 // The switch appears only where a tree differs from the list (variableTreeApplies), so a project whose files share
 // one folder draws today's panel unchanged. A remembered tree that no longer applies falls back to the list.
 import { Fragment, useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useElement, useWindowedList } from '../../ui/useWindowedList';
 import type { VariableFile } from '../../ipc/variablesBridge';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { FileEntryIcon } from '../../ui/ElementIcons';
@@ -82,20 +83,80 @@ export function VariableViewToggle({ view, onChange }: { readonly view: Variable
   );
 }
 
+// Every row of the panel is one .cms-collection line (styles.css). A panel with many of them draws the ones in view.
+const PANEL_ROW_PX = 34;
+const PANEL_WHOLE_UP_TO_ROWS = 150;
+const PANEL_OVERSCAN_ROWS = 10;
+const PANEL_FALLBACK_VIEW_PX = 800;
+
+export interface VariablePanelRowsProps {
+  /** The panel body the rows scroll in (useElement). */
+  readonly scroller: HTMLElement | undefined;
+  readonly count: number;
+  /** A row's name among its siblings; the same function until the rows change. */
+  readonly rowKey: (index: number) => string | number;
+  readonly renderRow: (index: number) => ReactNode;
+}
+
+/** The panel's rows: the file list, the tree, or an open file's groups. */
+export function VariablePanelRows({ scroller, count, rowKey, renderRow }: VariablePanelRowsProps) {
+  const [start, startRef] = useElement<HTMLDivElement>();
+  const windowed = useWindowedList({
+    count,
+    rowSizePx: PANEL_ROW_PX,
+    rowKey,
+    scroller,
+    list: start,
+    overscan: PANEL_OVERSCAN_ROWS,
+    wholeUpTo: PANEL_WHOLE_UP_TO_ROWS,
+    fallbackViewPx: PANEL_FALLBACK_VIEW_PX,
+    // No row takes the focus or holds anything typed, so none is kept when it is scrolled away from.
+    pinned: [],
+  });
+  return (
+    <>
+      <div ref={startRef} aria-hidden="true" style={{ height: windowed.rows[0]?.gapBeforePx ?? 0 }} />
+      {windowed.rows.map((row) => (
+        <Fragment key={row.key}>{renderRow(row.index)}</Fragment>
+      ))}
+      <div aria-hidden="true" style={{ height: windowed.afterPx }} />
+    </>
+  );
+}
+
 export interface VariableTreeRowsProps {
+  readonly scroller: HTMLElement | undefined;
   readonly rows: readonly VariableTreeRow[];
   readonly onToggle: (path: string, open: boolean) => void;
   /** Draws a file row (the panel's VariableFileRow) with its start padding. */
   readonly renderFile: (file: VariableFile, indentPx: number) => ReactNode;
 }
 
-export function VariableTreeRows({ rows, onToggle, renderFile }: VariableTreeRowsProps) {
-  return rows.map((row) =>
-    row.kind === 'folder' ? (
-      <VariableFolderRow key={`folder:${row.folder.path}`} folder={row.folder} depth={row.depth} open={row.open} onToggle={onToggle} />
-    ) : (
-      <Fragment key={`file:${row.file.rel}`}>{renderFile(row.file, fileIndentPx(row.depth))}</Fragment>
-    ),
+export function VariableTreeRows({ scroller, rows, onToggle, renderFile }: VariableTreeRowsProps) {
+  const rowKey = useCallback(
+    (index: number) => {
+      const row = rows[index];
+      return row === undefined ? index : row.kind === 'folder' ? `folder:${row.folder.path}` : `file:${row.file.rel}`;
+    },
+    [rows],
+  );
+  return (
+    <VariablePanelRows
+      scroller={scroller}
+      count={rows.length}
+      rowKey={rowKey}
+      renderRow={(index) => {
+        const row = rows[index];
+        if (row === undefined) {
+          return undefined;
+        }
+        return row.kind === 'folder' ? (
+          <VariableFolderRow folder={row.folder} depth={row.depth} open={row.open} onToggle={onToggle} />
+        ) : (
+          renderFile(row.file, fileIndentPx(row.depth))
+        );
+      }}
+    />
   );
 }
 

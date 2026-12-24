@@ -91,7 +91,7 @@ export const messages = {
   'error.projectSettings.changedDuringSave': '저장하는 동안 프로젝트 설정이 변경되었습니다. 다시 불러와서 확인하세요.',
   'error.projectSettings.inaccessible': '프로젝트 설정에 접근할 수 없습니다.',
   'error.projectSettings.symlink': '프로젝트 설정은 심볼릭 링크일 수 없습니다.',
-  'error.publish.anotherRunning': '다른 프로젝트를 게시하는 중입니다. 완료될 때까지 기다리세요.',
+  'error.publish.anotherRunning': '다른 프로젝트를 게시하는 중입니다. 완료될 때까지 기다리거나 중지하세요.',
   'error.publish.chooseBranch': 'GitHub에 게시하기 전에 브랜치를 선택하세요.',
   'error.publish.chooseHosting': '게시 설정에서 호스팅 제공자를 선택하세요.',
   'error.publish.commandFailed': 'Git {command}이(가) 실패했습니다. 접근 권한을 확인하고 다시 시도하세요.',

@@ -7,6 +7,7 @@ import path from 'node:path';
 import { configuredWorkerSiteURL } from '#dist/electron/project/publishLinkedProject.js';
 import { test, vi, type TestContext } from 'vite-plus/test';
 import { DEFAULT_PUBLISH_CONFIG } from '#dist/shared/properties/publishConfig.js';
+import type { PublishDiscovery } from '#dist/shared/properties/publishDiscovery.js';
 import { publishedProjectSiteURL } from '#dist/electron/project/publishSite.js';
 import { standInDiscovery, standInProviderCommand } from '../../helpers/providerStandIn.ts';
 import { publishedSiteURL, preferredSiteDomain } from '#dist/electron/project/publishSite.js';
@@ -158,7 +159,7 @@ test('URL discovery uses the same unsaved provider link as the menu', async (con
 });
 
 test('ambiguous and failed linked discovery never guess a public URL', async () => {
-  const results: readonly Awaited<ReturnType<typeof discovery.discoverPublishing>>[] = [
+  const results: readonly PublishDiscovery[] = [
     { kind: 'failed', reason: 'network', message: 'Offline' },
     { kind: 'ready', accounts: [], projects: [] },
     {

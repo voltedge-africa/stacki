@@ -2192,7 +2192,36 @@ the dropdown's explicit destination actions do not change the saved preference.
 `commitMessage` (1–4000 trimmed characters); `publish:state` accepts
 that project path. Both return `DesktopPublishState`, parsed by `publishState.ts` before renderer
 use. One Desktop job runs at a time. Failures preserve which external actions completed, so a
-hosting retry cannot be mistaken for rolling back a successful GitHub push. Studio's publish
+hosting retry cannot be mistaken for rolling back a successful GitHub push.
+
+A publish carries on after its project is closed: `project:close` and quitting never stop or wait
+for it. Only Stop ends one. Each started run has a `run` id, which Desktop states carry. A run stays
+`running` (with `stop: 'requested'` once asked) until its processes are gone and its temporary folder
+is released, and no other publish starts before that.
+
+- `publish:stop` accepts `{ run }` and answers that run's state; `idle`, with no effect, for a stale id.
+- `publish:background` accepts the open project's path or nothing, and answers `BackgroundPublish`
+  (`parseBackgroundPublish`): the publish of a different project, with its folder's name, or `none`.
+- `publish:dismiss` accepts `{ run }` and forgets that run's outcome. A running one is left alone.
+
+None of the three writes to the project, so all pass the Design mode fence.
+
+A stopped run ends `stopped`, saying what was confirmed (`github`, `hosting`), a `commit: 'local'` that
+was not pushed, and `interrupted` (`github`, `hosting`, `review`, `scripts`, `afterScripts`) for a step
+whose effect outside this computer cannot be told. `ownCode: 'started'` means the project's build,
+scripts or Git hooks had started: "nothing was sent" is then said of Stacki only. `skipped:
+'afterScripts'` means something was published and those scripts did not run. If everything had
+completed, the run is `done` or `review-open` instead. Once the outcome is decided and only cleanup is
+left, the running state carries `stop: 'unavailable'`. A failure is decided where it happens, so a stop
+during the cleanup that follows cannot replace it.
+
+- Stop never cuts `git add` and `write-tree` on the real index, the record of a confirmed deploy, or
+  cleanup. A cut commit is read back from `HEAD`. A cut push is checked with one `ls-remote`.
+- A deploy is confirmed only when its command has finished, output closed. An exit code alone confirms
+  nothing: what the program left holding its output may be the upload, and Windows, or a process that
+  left the group, can survive the stop. A build or before-publish script in that state is
+  `interrupted: 'scripts'`.
+- A stop during `git add` or a commit hook leaves the changes staged, as a failed hook does. Studio's publish
 route accepts the same target and reads the same config before selecting Git-only or hosting work.
 Desktop resolves `github`, and `all` with hosting `none`, to a Git-only plan. It captures a bounded
 private index/tree without checking out files or running build/publish scripts. Hosting plans

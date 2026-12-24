@@ -91,7 +91,7 @@ export const messages = {
   'error.projectSettings.changedDuringSave': '保存期间项目设置发生了变化，请重新加载以查看。',
   'error.projectSettings.inaccessible': '无法访问项目设置。',
   'error.projectSettings.symlink': '项目设置不能是符号链接。',
-  'error.publish.anotherRunning': '另一个项目正在发布，请等待其完成。',
+  'error.publish.anotherRunning': '另一个项目正在发布，请等待其完成，或将其停止。',
   'error.publish.chooseBranch': '发布到 GitHub 前请先选择分支。',
   'error.publish.chooseHosting': '请在发布设置中选择托管服务商。',
   'error.publish.commandFailed': 'Git {command} 失败。请检查访问权限后重试。',

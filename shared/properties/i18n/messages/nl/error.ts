@@ -93,7 +93,7 @@ export const messages = {
   'error.projectSettings.changedDuringSave': 'De projectinstellingen zijn tijdens het opslaan gewijzigd. Laad opnieuw om ze te bekijken.',
   'error.projectSettings.inaccessible': 'Geen toegang tot de projectinstellingen.',
   'error.projectSettings.symlink': 'Projectinstellingen kunnen geen symbolische links zijn.',
-  'error.publish.anotherRunning': 'Een ander project wordt gepubliceerd. Wacht tot het klaar is.',
+  'error.publish.anotherRunning': 'Een ander project wordt gepubliceerd. Wacht tot het klaar is of stop het.',
   'error.publish.chooseBranch': 'Kies een branch voordat je naar GitHub publiceert.',
   'error.publish.chooseHosting': 'Kies een hostingprovider in de publicatie-instellingen.',
   'error.publish.commandFailed': 'Git {command} is mislukt. Controleer de toegang en probeer het opnieuw.',

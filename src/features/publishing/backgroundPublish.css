@@ -1,0 +1,14 @@
+/* The title bar's chip for another project's publish: as wide as its words, and the first to give way. */
+.titlebar-btn.publish-background {
+  width: auto;
+  min-width: 0;
+  max-width: 260px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+.titlebar-btn.publish-background > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

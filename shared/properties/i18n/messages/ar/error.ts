@@ -103,7 +103,7 @@ export const messages = {
   'error.projectSettings.changedDuringSave': 'تغيّرت إعدادات المشروع أثناء الحفظ. أعد التحميل لفحصها.',
   'error.projectSettings.inaccessible': 'تعذّر الوصول إلى إعدادات المشروع.',
   'error.projectSettings.symlink': 'لا يمكن أن تكون إعدادات المشروع روابط رمزية.',
-  'error.publish.anotherRunning': 'مشروع آخر قيد النشر. انتظر حتى ينتهي.',
+  'error.publish.anotherRunning': 'مشروع آخر قيد النشر. انتظر حتى ينتهي أو أوقفه.',
   'error.publish.chooseBranch': 'اختر فرعًا قبل النشر إلى GitHub.',
   'error.publish.chooseHosting': 'اختر مزوّد استضافة في إعدادات النشر.',
   'error.publish.commandFailed': 'فشل أمر Git {command}. تحقق من الصلاحيات وحاول مرة أخرى.',

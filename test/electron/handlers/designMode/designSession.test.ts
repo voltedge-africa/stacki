@@ -223,6 +223,10 @@ test('the fence refuses unlisted channels, the project and climbing paths, and l
     assert.throws(() => checkDesignFence('publish:start', { projectPath: live }), { message: REFUSAL });
     assert.throws(() => checkDesignFence('publish:netlifySite', { projectPath: live, site: { team: 'acme', name: 'x' } }), { message: REFUSAL });
     assert.throws(() => checkDesignFence('terminal:start', {}), { message: REFUSAL });
+    // A publish begun before Design mode stays in sight and can still be stopped.
+    assert.deepEqual(checkDesignFence('publish:background', live), { kind: 'run' });
+    assert.deepEqual(checkDesignFence('publish:stop', { run: 1 }), { kind: 'run' });
+    assert.deepEqual(checkDesignFence('publish:dismiss', { run: 1 }), { kind: 'run' });
     assert.throws(() => checkDesignFence('ai:prompt', { projectPath: live }), { message: REFUSAL });
     assert.throws(() => checkDesignFence('a:channelAddedLater', {}), { message: REFUSAL });
     assert.throws(() => checkDesignFence('page:edit', { projectPath: project, edits: [] }), { message: REFUSAL });

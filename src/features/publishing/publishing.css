@@ -364,6 +364,15 @@
 .publish-status .modal-footer:has(> span) {
   justify-content: center;
 }
+/* Stop keeps focus while it cannot be pressed, so it is dimmed here as a disabled button is. */
+.publish-status .modal-footer button[aria-disabled='true'] {
+  opacity: 0.4;
+}
+/* A running publish that can be stopped: its note takes the room the buttons leave. */
+.publish-status .modal-footer:has(> span):has(> button) > span {
+  flex: 1;
+  min-width: 0;
+}
 .publish-status-body h2 {
   margin: 0;
   font-size: 18px;

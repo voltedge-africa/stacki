@@ -66,7 +66,10 @@ export function registerPublishHandlers(host: Pick<MainHost, 'ipcMain' | 'assert
   });
   host.ipcMain.handle('publish:custom', (_event, input) => Effect.runPromise(customPublishRequest(root(input.projectPath), input.request, deployLinks)));
   host.ipcMain.handle('publish:start', (_event, input) => publisher.start(root(input.projectPath), input.target, input.commitMessage));
-  host.ipcMain.handle('publish:state', (_event, projectPath) => publisher.state(root(projectPath)));
+  host.ipcMain.handle('publish:state', (_event, projectPath) => publisher.report(root(projectPath)));
+  host.ipcMain.handle('publish:stop', (_event, input) => publisher.stop(input.run));
+  host.ipcMain.handle('publish:background', (_event, openProject) => publisher.background(typeof openProject === 'string' ? root(openProject) : undefined));
+  host.ipcMain.handle('publish:dismiss', (_event, input) => publisher.dismiss(input.run));
   host.ipcMain.handle('publish:availability', (_event, projectPath) => Effect.runPromise(publishAvailability(root(projectPath))));
   host.ipcMain.handle('publish:siteURL', async (_event, projectPath) => {
     const project = root(projectPath);

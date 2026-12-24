@@ -9,7 +9,7 @@ import { requestedDestination, type PublishRequestTarget } from '../../../shared
 import type { DesktopPublishState } from '../../../shared/properties/publishState';
 import { described, type Described } from '../../../shared/properties/i18n/messageRef';
 import { PublishControl } from '../../features/publishing/PublishControl';
-import { startPublish, readPublishState } from '../../features/publishing/publishBridge';
+import { startPublish, readPublishState, stopPublish, dismissPublish } from '../../features/publishing/publishBridge';
 import { readGitInfo } from '../../features/git/gitChipBridge';
 import { PublishRepositorySetup } from '../../features/git/PublishRepositorySetup';
 import { BranchIndicator } from '../../features/git/BranchIndicator';
@@ -60,6 +60,7 @@ function DesktopPublishSession(props: Props) {
   const action = useDesktopPublishAction({ projectPath, flushSave, refresh }, state, setState);
   const availability = usePublishAvailability(projectPath, state.kind, saveState, repository, settingsRevision);
   usePublishPolling(projectPath, state, setState, refresh);
+  const popup = usePublishPopup(state, setState, action.setVisible);
   useBuildStopToast(projectPath, state, props.onOpenAudits);
   // Every way of starting a publish passes through the gate, so a branch nobody chose is asked about before anything is sent.
   const gate = usePublishBranchGate({ projectPath, repository, flushSave, refresh, withBranchChange, onBranchSwitched });
@@ -71,7 +72,8 @@ function DesktopPublishSession(props: Props) {
     try {
       const problem = await setUpSavedPublishWorker(projectPath, translate);
       if (problem === undefined) {
-        action.setVisible(false);
+        // The old failure is dealt with: dismissed, so it does not come back when the project is reopened.
+        popup.close();
         setState({ kind: 'idle' });
         setSettingsRevision((revision) => revision + 1);
         const target = action.lastTarget.current;
@@ -99,7 +101,7 @@ function DesktopPublishSession(props: Props) {
       />
       {gate.dialog}
       {(action.visible || state.kind === 'running') && (
-        <PublishStatus state={action.starting ? PREPARING_STATE : state} close={() => action.setVisible(false)} setUpWorker={setUpSavedWorker} />
+        <PublishStatus state={action.starting ? PREPARING_STATE : state} close={popup.close} stop={popup.stop} setUpWorker={setUpSavedWorker} />
       )}
       {action.setup?.kind === 'commit' && (
         <PublishCommitMessage
@@ -168,6 +170,33 @@ function useDesktopPublishAction(
     }
   }
   return { starting, visible, setVisible, setup, setSetup, publish, lastTarget };
+}
+
+/**
+ * A run's outcome is shown until it is read, also when the run ended while its project was closed; closing the popup
+ * dismisses it. Stop acts at once.
+ */
+function usePublishPopup(state: DesktopPublishState, setState: (state: DesktopPublishState) => void, setVisible: (visible: boolean) => void) {
+  const run = state.kind === 'idle' ? undefined : state.run;
+  const finished = state.kind !== 'idle' && state.kind !== 'running';
+  useEffect(() => {
+    if (finished && run !== undefined) {
+      setVisible(true);
+    }
+  }, [finished, run, setVisible]);
+  const close = () => {
+    setVisible(false);
+    if (finished && run !== undefined) {
+      setState({ kind: 'idle' });
+      void dismissPublish(run).catch(reportFailureToast);
+    }
+  };
+  const stop = () => {
+    if (run !== undefined) {
+      stopPublish(run).then(setState).catch(reportFailureToast);
+    }
+  };
+  return { close, stop };
 }
 
 /** Sets up the saved Worker; undefined when it is ready, else the sentence that says why it is not. */

@@ -96,7 +96,7 @@ export const messages = {
   'error.projectSettings.changedDuringSave': 'Les réglages du projet ont changé pendant l’enregistrement. Rechargez pour les examiner.',
   'error.projectSettings.inaccessible': 'Impossible d’accéder aux réglages du projet.',
   'error.projectSettings.symlink': 'Les réglages du projet ne peuvent pas être des liens symboliques.',
-  'error.publish.anotherRunning': 'Un autre projet est en cours de publication. Attendez qu’il se termine.',
+  'error.publish.anotherRunning': 'Un autre projet est en cours de publication. Attendez qu’il se termine ou arrêtez-le.',
   'error.publish.chooseBranch': 'Choisissez une branche avant de publier sur GitHub.',
   'error.publish.chooseHosting': 'Choisissez un hébergeur dans les réglages de publication.',
   'error.publish.commandFailed': 'Git {command} a échoué. Vérifiez l’accès et réessayez.',

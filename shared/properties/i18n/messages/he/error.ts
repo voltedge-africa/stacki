@@ -97,7 +97,7 @@ export const messages = {
   'error.projectSettings.changedDuringSave': 'הגדרות הפרויקט השתנו במהלך השמירה. יש לטעון מחדש כדי לבדוק אותן.',
   'error.projectSettings.inaccessible': 'לא ניתן לגשת להגדרות הפרויקט.',
   'error.projectSettings.symlink': 'הגדרות הפרויקט לא יכולות להיות קישורים סימבוליים.',
-  'error.publish.anotherRunning': 'פרויקט אחר מתפרסם כרגע. יש להמתין לסיום.',
+  'error.publish.anotherRunning': 'פרויקט אחר מתפרסם כרגע. יש להמתין לסיום או לעצור אותו.',
   'error.publish.chooseBranch': 'יש לבחור branch לפני פרסום ל־GitHub.',
   'error.publish.chooseHosting': 'יש לבחור ספק אחסון בהגדרות הפרסום.',
   'error.publish.commandFailed': 'הפקודה Git {command} נכשלה. יש לבדוק הרשאות ולנסות שוב.',

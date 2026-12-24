@@ -15,7 +15,8 @@ import {
   type PublishStepFailure,
 } from './publishGitCommand';
 import type { PublishSource } from './publishSnapshot';
-import type { PublishRepository } from './publishCommit';
+import { remoteHolds, type PublishRepository } from './publishCommit';
+import type { PublishRun } from './publishRun';
 import { openReview, type ReviewRequestFailure } from './publishReviewRequest';
 import { described } from '../../shared/properties/i18n/messageRef';
 
@@ -27,6 +28,7 @@ export const submitReview = Effect.fnUntraced(function* (
   source: PublishSource,
   repository: PublishRepository,
   transport: typeof fetch = fetch,
+  run?: PublishRun,
 ): Effect.fn.Return<ReviewReceipt, PublishReviewFailure> {
   const match = /^(?:https:\/\/github\.com\/|git@github\.com:)([\w.-]+\/[\w.-]+?)(?:\.git)?$/.exec(repository.remote);
   const name = match?.[1];
@@ -35,9 +37,16 @@ export const submitReview = Effect.fnUntraced(function* (
   }
   const parent = yield* reviewBase(root, source, repository);
   const branch = reviewBranch(parent, source.tree);
-  const sha = yield* reviewCommit(root, source.tree, parent, branch, repository);
+  const sha = yield* reviewCommit(root, source.tree, parent, branch, repository, run);
   const token = yield* reviewCredential(root, repository.environment);
-  return yield* openReview({ repository: name, token, base: repository.branch, branch, sha }, transport);
+  const open = openReview({ repository: name, token, base: repository.branch, branch, sha }, transport);
+  if (run === undefined) {
+    return yield* open;
+  }
+  run.sending('review');
+  return yield* run.attempt(open, {
+    confirmed: (receipt) => Effect.sync(() => (receipt === undefined ? undefined : run.decide({ kind: 'review-open', ...receipt }))),
+  });
 });
 
 const reviewBase = Effect.fnUntraced(function* (
@@ -71,6 +80,7 @@ const reviewCommit = Effect.fnUntraced(function* (
   parent: string,
   branch: string,
   repository: PublishRepository,
+  run: PublishRun | undefined,
 ): Effect.fn.Return<string, PublishReviewFailure> {
   const options = { env: repository.environment, timeout: 120000 };
   const existing = yield* publishGit(root, ['ls-remote', '--refs', repository.remote, 'refs/heads/' + branch], options);
@@ -86,7 +96,17 @@ const reviewCommit = Effect.fnUntraced(function* (
   // i18n-ignore: the commit message is written to the repository history, not shown in Stacki.
   const created = yield* publishGit(root, ['commit-tree', tree, '-p', parent, '-m', 'Submit website changes for review']);
   const commit = yield* stepResult(parsePublishObject(created.trim()));
-  yield* publishGit(root, ['push', repository.remote, `${commit}:refs/heads/${branch}`], options);
+  const push = publishGit(root, ['push', repository.remote, `${commit}:refs/heads/${branch}`], options);
+  if (run === undefined) {
+    yield* push;
+    return commit;
+  }
+  run.runningOwnCode();
+  run.sending('github');
+  yield* run.attempt(push, {
+    landed: remoteHolds(root, repository, branch, commit),
+    confirmed: () => Effect.sync(() => run.parts.add('github')),
+  });
   return commit;
 });
 

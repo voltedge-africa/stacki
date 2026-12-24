@@ -9,6 +9,7 @@
 // run that asked for a lifetime of its own (`lifetime: 'run'`), which only its own time limit and caller can end.
 // Effects stay inside main: callers that speak Promise use `runProcessResult`, or `runToResult` for any effect.
 import { spawn, type ChildProcess } from 'node:child_process';
+import type { EventEmitter } from 'node:events';
 import { Data, Effect, Schedule } from 'effect';
 
 import { assert } from '../../shared/core/assert';
@@ -59,6 +60,8 @@ export interface ProcessSpec {
   readonly outputCharsMax: number;
   readonly onOutput?: (text: string, stream: 'stdout' | 'stderr') => void;
   readonly onStart?: (input: ProcessInput) => void;
+  /** Told as the program ends, which may be long before the run does: something it started can hold its output. */
+  readonly onExit?: (exit: ProgramExit) => void;
   /** Tries again after a failure that was not a cancel. */
   readonly retry?: { readonly timesMax: number; readonly delayMs: number };
   /**
@@ -427,7 +430,11 @@ function startChild(spec: ProcessSpec, capture: Capture): Started {
         resolve(spawnError(spec.command, error));
       }
     });
-    child.once('exit', (code) => resolve({ exitCode: code ?? undefined }));
+    child.once('exit', (code) => {
+      const exit = { exitCode: code ?? undefined };
+      spec.onExit?.(exit);
+      resolve(exit);
+    });
   });
   let hasClosed = false;
   const closed = new Promise<void>((resolve) => {
@@ -508,7 +515,7 @@ function signalAndSee(child: ChildProcess, signal: 'SIGTERM' | 'SIGKILL', waitMs
  * rest of its tree has, and nothing else says when they have. It and the program share the one wait.
  */
 export function goneWithin(
-  killer: Pick<ChildProcess, 'on'> | undefined,
+  killer: Pick<EventEmitter, 'on'> | undefined,
   programGone: Effect.Effect<'gone' | 'running'>,
   waitMs: number,
 ): Effect.Effect<'gone' | 'running'> {

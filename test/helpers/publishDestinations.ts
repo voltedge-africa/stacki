@@ -20,7 +20,7 @@ import { fakeLinkStore, finished, publishSite, write, type SiteOptions } from '.
 export type Site = Awaited<ReturnType<typeof publishSite>>;
 
 /** A question as a test answers it: a plain function, asynchronous where the real one is an effect. */
-type Answer<Question> = Question extends (...parameters: infer Parameters) => Effect.Effect<infer Value, infer _Failure>
+type Answer<Question> = Question extends (...parameters: infer Parameters) => Effect.Effect<infer Value, unknown>
   ? (...parameters: Parameters) => Promise<Value>
   : Question;
 

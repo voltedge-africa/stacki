@@ -1,10 +1,11 @@
 // Goal: what stands in the way of a second job is refused as before: while a project publishes, its repository cannot
 // be changed and Worker setup cannot run, and no other project can start to publish.
 // Method: the real IPC handlers on a temporary site whose build waits for a file, so the publish is still running
-// while each request is made. The handlers are taken from a stand-in for Electron's ipcMain.
+// while each request is made. The app's own registrar parses each request, over a stand-in for Electron's ipcMain.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 import { registerPublishHandlers } from '#dist/electron/handlers/publishHandlers.js';
+import { createIpcRegistrar } from '#dist/electron/lib/ipcRegistrar.js';
 import { DEFAULT_PUBLISH_CONFIG } from '#dist/shared/properties/publishConfig.js';
 import { record } from '#dist/shared/core/boundary.js';
 import { fakeLinkStore, publishSite, write } from '../../helpers/publishSite.ts';
@@ -20,18 +21,24 @@ test('a running publish refuses repository changes, Worker setup and a second pr
   const release = `${site.directory}/release`;
   write(site.root, 'package.json', JSON.stringify({ scripts: { build: 'node wait.cjs', ship: 'node wait.cjs' } }));
   write(site.root, 'wait.cjs', WAIT.replace('RELEASE', JSON.stringify(release)));
-  const handlers = new Map<string, (event: unknown, input: unknown) => unknown>();
+  const handlers = new Map<string, (...args: never[]) => unknown>();
+  const electron: Parameters<typeof createIpcRegistrar>[0] = {
+    handle: (channel, listener) => {
+      handlers.set(channel, listener);
+    },
+  };
   registerPublishHandlers(
     {
-      ipcMain: { handle: (channel: string, handler: (event: unknown, input: unknown) => unknown) => void handlers.set(channel, handler) },
-      assertInProject: () => undefined,
+      ipcMain: { handle: createIpcRegistrar(electron) },
+      assertInProject: (file: string) => file,
     },
     fakeLinkStore(site.userData),
   );
   const ask = async (channel: string, input: unknown): Promise<unknown> => {
     const handler = handlers.get(channel);
     assert.ok(handler !== undefined, channel);
-    return handler(undefined, input);
+    // The registrar's listener takes Electron's event first, which these handlers never read.
+    return Reflect.apply(handler, undefined, [{}, input]);
   };
   const state = async () => record(await ask('publish:state', site.root));
   assert.equal(record(await ask('publish:start', { projectPath: site.root, target: 'hosting' }))['kind'], 'running');

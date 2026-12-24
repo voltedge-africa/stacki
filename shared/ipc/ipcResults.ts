@@ -61,7 +61,7 @@ import type { EmDashInstallPlan, EmDashInstallResult } from '../properties/emdas
 import type { AstroRemoteEditAnswer, AstroRemoteReadAnswer } from '../properties/astroContent';
 import type { RepositoryResult } from '../ipc/publishRepository';
 import type { PublishDiscovery } from '../properties/publishDiscovery';
-import type { DesktopPublishState, PublishAvailability } from '../properties/publishState';
+import type { BackgroundPublish, DesktopPublishState, PublishAvailability } from '../properties/publishState';
 import type { WorkerSetupResult } from '../properties/publishWorkerSetup';
 import type { NetlifySiteResult } from '../properties/publishNetlify';
 import type { CustomPublishResult } from '../properties/publishDeployLink';
@@ -634,6 +634,9 @@ export interface IpcResults extends AiResults, AgentResults, FileExplorerResults
   readonly 'deps:output': { readonly log: string; readonly running: boolean };
   readonly 'publish:start': DesktopPublishState;
   readonly 'publish:state': DesktopPublishState;
+  readonly 'publish:stop': DesktopPublishState;
+  readonly 'publish:background': BackgroundPublish;
+  readonly 'publish:dismiss': DesktopPublishState;
   readonly 'publish:availability': PublishAvailability;
   readonly 'publish:siteURL': string | undefined;
   readonly 'publish:repository': RepositoryResult;

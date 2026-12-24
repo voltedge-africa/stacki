@@ -17,6 +17,7 @@ import {
   type PublishStepFailure,
 } from './publishGitCommand';
 import { described } from '../../shared/properties/i18n/messageRef';
+import type { PublishRun } from './publishRun';
 import { MAIN_LIMITS } from '../lib/mainLimits';
 
 export interface PublishRepository {
@@ -78,6 +79,7 @@ export const commitSource = Effect.fnUntraced(function* (
   source: PublishSource,
   branch: string,
   message: string | undefined,
+  run?: PublishRun,
 ): Effect.fn.Return<string, PublishCommitFailure> {
   assert(parsePublishObject(source.tree).ok, 'Publish source carries a valid tree');
   assert(branch.length > 0, 'Publish commits belong to a named branch');
@@ -86,13 +88,19 @@ export const commitSource = Effect.fnUntraced(function* (
   if (current !== source.tree) {
     return yield* changedProject();
   }
-  yield* publishGit(root, ['add', '--all', '--', '.'], { timeout: 600_000 });
-  const stagedTree = yield* publishGit(root, ['write-tree']);
+  // The real index is written here. Git killed in the middle can leave its lock behind, so a stop waits for these two.
+  const stagedTree = yield* Effect.uninterruptible(
+    publishGit(root, ['add', '--all', '--', '.'], { timeout: 600_000 }).pipe(
+      Effect.andThen(publishGit(root, ['write-tree'])),
+      // A stop waiting behind these would replace their failure.
+      Effect.tapError((failure) => Effect.sync(() => run?.fail(failure.problem))),
+    ),
+  );
   if (stagedTree.trim() !== source.tree) {
     return yield* changedProject();
   }
   yield* checkIdentity(root, source, branch);
-  yield* commitChanges(root, source, message);
+  yield* commitChanges(root, source, message, run);
   return yield* verifyCommit(root, source.tree, branch);
 });
 
@@ -100,6 +108,7 @@ const commitChanges = Effect.fnUntraced(function* (
   root: string,
   source: PublishSource,
   message: string | undefined,
+  run: PublishRun | undefined,
 ): Effect.fn.Return<void, PublishCommitFailure> {
   if (source.head !== undefined) {
     const headTree = yield* publishGit(root, ['rev-parse', `${source.head}^{tree}`]);
@@ -115,11 +124,37 @@ const commitChanges = Effect.fnUntraced(function* (
   yield* Effect.tryPromise({ try: () => writeFile(file, message, 'utf8'), catch: (error: unknown) => error }).pipe(
     Effect.catch((error) => stepResult<void>(publishFilesystemFailure(error))),
   );
-  yield* publishGit(root, ['commit', '--quiet', '--file', file], {
+  const commit = publishGit(root, ['commit', '--quiet', '--file', file], {
     // Commit hooks run here as they do from the Git panel, so publishing allows them the same time.
     timeout: MAIN_LIMITS.commitTimeoutMs,
   });
+  if (run === undefined) {
+    yield* commit;
+    return;
+  }
+  run.runningOwnCode();
+  // A hook may still be running after the commit is made, so a stop asks HEAD whether it was.
+  yield* run.attempt(commit, {
+    landed: publishHead(root).pipe(
+      Effect.map((head) => head !== source.head),
+      Effect.orElseSucceed(() => false),
+    ),
+    confirmed: () => Effect.sync(() => run.madeCommit()),
+  });
 });
+
+/** Time for one question to GitHub after a stopped push; the run stays running meanwhile. */
+const PUSH_CHECK_TIMEOUT_MS = 20_000;
+
+/** Whether the branch on GitHub is at this commit: asked after a stopped push. Not knowing is `false`. */
+export function remoteHolds(root: string, repository: PublishRepository, branch: string, commit: string): Effect.Effect<boolean> {
+  const reference = `refs/heads/${branch}`;
+  const options = { env: repository.environment, timeout: PUSH_CHECK_TIMEOUT_MS };
+  return publishGit(root, ['ls-remote', '--refs', repository.remote, reference], options).pipe(
+    Effect.map((advertised) => advertised.trim() === `${commit}\t${reference}`),
+    Effect.orElseSucceed(() => false),
+  );
+}
 
 const checkIdentity = Effect.fnUntraced(function* (root: string, source: PublishSource, branch: string): Effect.fn.Return<void, PublishCommitFailure> {
   const currentBranch = yield* publishGit(root, ['symbolic-ref', '--short', 'HEAD']);

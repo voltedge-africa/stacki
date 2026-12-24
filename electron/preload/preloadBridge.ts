@@ -129,6 +129,9 @@ function projectBridge() {
 
     publishStart: invoke('publish:start'),
     publishState: invoke('publish:state'),
+    publishStop: invoke('publish:stop'),
+    publishBackground: invoke('publish:background'),
+    publishDismiss: invoke('publish:dismiss'),
     publishAvailability: invoke('publish:availability'),
     publishedSiteURL: invoke('publish:siteURL'),
     publishingRepositories: invoke('publish:repository'),

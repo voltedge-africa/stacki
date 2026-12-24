@@ -20,14 +20,28 @@ export { publishEnvironment };
 /** A publish command that did not succeed. `problem` is the sentence a caller shows. */
 export class PublishCommandFailure extends Data.TaggedError('PublishCommandFailure')<{ readonly problem: Described }> {}
 
+/** What a publish that can be stopped is told about a command whose effects reach outside this computer. */
+export interface CommandWatch {
+  /** The program is about to start. */
+  readonly started?: () => void;
+  /**
+   * The program has ended, though the run may still be waiting for what it left holding its output, which may be
+   * sending something. Its exit code confirms nothing for that reason.
+   */
+  readonly exited?: (exitCode: number | undefined) => void;
+  /** It did not succeed: told at once, before the run unwinds. */
+  readonly failed?: (problem: Described) => void;
+}
+
 export const publishScripts = Effect.fnUntraced(function* (
   root: string,
   scripts: readonly string[],
   environment: Readonly<Record<string, string>> = {},
   withheld: readonly string[] = [],
+  watch: CommandWatch = {},
 ): Effect.fn.Return<void, PublishCommandFailure> {
   for (const script of scripts) {
-    yield* publishCommand(root, { ...scriptCommand(script), environment, withheld }, 'discard');
+    yield* publishCommand(root, { ...scriptCommand(script), environment, withheld }, 'discard', watch);
   }
 });
 
@@ -65,25 +79,26 @@ export const deployToHosting = Effect.fnUntraced(function* (
   root: string,
   config: PublishConfig,
   environment: Readonly<Record<string, string>> = {},
+  watch: CommandWatch = {},
 ): Effect.fn.Return<void, HostingFailure> {
   if (config.customHosting?.deploy === 'script') {
     // The same contract as the publish hooks: a package.json script by name, never a command from the settings file.
-    return yield* publishScripts(root, [config.customHosting.script], environment);
+    return yield* publishScripts(root, [config.customHosting.script], environment, [], watch);
   }
   if (config.hosting.provider === 'none') {
     return yield* new PublishCommandFailure({ problem: described('error.publish.chooseHosting') });
   }
   if (config.hosting.provider === 'netlify') {
     // Netlify checks the site, picks how to build, and reads back which site it deployed (publishNetlifyDeploy.ts).
-    return yield* deployToNetlify(root, config.hosting, (command) => publishCommand(root, command, 'keep'));
+    return yield* deployToNetlify(root, config.hosting, (command) => publishCommand(root, command, 'keep', watch));
   }
   const command = hostingCommand(config.hosting);
   if (config.hosting.provider === 'cloudflare-workers') {
     yield* deployWithWorkerAccount(root, config.hosting.accountId, (configuration) =>
-      publishCommand(root, { ...command, arguments: [...command.arguments, '--config', configuration] }, 'discard').pipe(Effect.asVoid),
+      publishCommand(root, { ...command, arguments: [...command.arguments, '--config', configuration] }, 'discard', watch).pipe(Effect.asVoid),
     );
   } else {
-    yield* publishCommand(root, command, 'discard');
+    yield* publishCommand(root, command, 'discard', watch);
   }
 });
 
@@ -136,6 +151,7 @@ export const publishCommand = Effect.fnUntraced(function* (
   root: string,
   command: ExecutableCommand,
   output: 'keep' | 'discard',
+  watch: CommandWatch = {},
 ): Effect.fn.Return<string, PublishCommandFailure> {
   const resolved = yield* locatePublishExecutable(root, command).pipe(Effect.mapError((failure) => new PublishCommandFailure({ problem: failure.problem })));
   const prepared = prepareCommand(command, resolved);
@@ -155,6 +171,7 @@ export const publishCommand = Effect.fnUntraced(function* (
       }
     }
   };
+  watch.started?.();
   yield* runProcess(
     {
       command: prepared.executable,
@@ -167,12 +184,16 @@ export const publishCommand = Effect.fnUntraced(function* (
       // The runner's own copy is not read; `keep` holds what is wanted.
       outputCharsMax: 1,
       onOutput: keep,
+      onExit: (exit) => watch.exited?.(exit.exitCode),
       lifetime: 'run',
       leftovers: 'keep',
       graceMs: 0,
     },
     { signal: overflow.signal },
-  ).pipe(Effect.mapError((failure) => new PublishCommandFailure({ problem: commandProblem(command.executable, failure) })));
+  ).pipe(
+    Effect.mapError((failure) => new PublishCommandFailure({ problem: commandProblem(command.executable, failure) })),
+    Effect.tapError((failure) => Effect.sync(() => watch.failed?.(failure.problem))),
+  );
   return printed.join('');
 });
 

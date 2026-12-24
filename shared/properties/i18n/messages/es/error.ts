@@ -93,7 +93,7 @@ export const messages = {
   'error.projectSettings.changedDuringSave': 'Los ajustes del proyecto cambiaron al guardar. Recarga para revisarlos.',
   'error.projectSettings.inaccessible': 'No se pudo acceder a los ajustes del proyecto.',
   'error.projectSettings.symlink': 'Los ajustes del proyecto no pueden ser enlaces simbólicos.',
-  'error.publish.anotherRunning': 'Otro proyecto se está publicando. Espera a que termine.',
+  'error.publish.anotherRunning': 'Otro proyecto se está publicando. Espera a que termine o detenlo.',
   'error.publish.chooseBranch': 'Elige una rama antes de publicar en GitHub.',
   'error.publish.chooseHosting': 'Elige un proveedor de alojamiento en los ajustes de publicación.',
   'error.publish.commandFailed': 'Git {command} falló. Comprueba el acceso e inténtalo de nuevo.',

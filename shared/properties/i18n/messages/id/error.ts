@@ -92,7 +92,7 @@ export const messages = {
   'error.projectSettings.changedDuringSave': 'Pengaturan proyek berubah saat menyimpan. Muat ulang untuk memeriksanya.',
   'error.projectSettings.inaccessible': 'Tidak dapat mengakses pengaturan proyek.',
   'error.projectSettings.symlink': 'Pengaturan proyek tidak boleh berupa tautan simbolis.',
-  'error.publish.anotherRunning': 'Proyek lain sedang dipublikasikan. Tunggu hingga selesai.',
+  'error.publish.anotherRunning': 'Proyek lain sedang dipublikasikan. Tunggu hingga selesai, atau hentikan.',
   'error.publish.chooseBranch': 'Pilih branch sebelum memublikasikan ke GitHub.',
   'error.publish.chooseHosting': 'Pilih penyedia hosting di pengaturan Publikasi.',
   'error.publish.commandFailed': 'Git {command} gagal. Periksa akses lalu coba lagi.',

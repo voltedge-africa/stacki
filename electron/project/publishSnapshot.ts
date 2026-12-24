@@ -93,8 +93,12 @@ const materializeSource = Effect.fnUntraced(function* (
   return { ...source, root: snapshot };
 });
 
+// A stop waits for these: an abandoned one could make its folder or link while the publish directory is being removed.
 function filesystem<Value>(work: () => Promise<Value>): Effect.Effect<Value, PublishStepFailure> {
-  return Effect.tryPromise({ try: work, catch: (error: unknown) => error }).pipe(Effect.catch((error) => stepResult<Value>(publishFilesystemFailure(error))));
+  return Effect.tryPromise({ try: work, catch: (error: unknown) => error }).pipe(
+    Effect.catch((error) => stepResult<Value>(publishFilesystemFailure(error))),
+    Effect.uninterruptible,
+  );
 }
 
 // The Promise edges, for callers not yet converted. A directory they answer with is the caller's to remove.

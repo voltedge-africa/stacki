@@ -108,6 +108,8 @@ export const DESIGN_CHANNELS: ReadonlySet<string> = new Set([
   // What the shell polls as it opens a project, read only: answered from the copy, so no refusal reaches the
   // person as a toast for something they never asked for. Their panels are out of reach (designRole.ts).
   ...['apps:list', 'apps:folders', 'apps:checkUpdates', 'apps:storageWatch', 'publish:state', 'publish:availability', 'secrets:list'],
+  // A publish started before Design mode can still be seen, stopped and dismissed. None writes to the project.
+  ...['publish:background', 'publish:stop', 'publish:dismiss'],
 ]);
 
 /**

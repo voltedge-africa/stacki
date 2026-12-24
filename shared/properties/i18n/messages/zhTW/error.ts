@@ -91,7 +91,7 @@ export const messages = {
   'error.projectSettings.changedDuringSave': '儲存期間專案設定已變更。請重新載入以檢查。',
   'error.projectSettings.inaccessible': '無法存取專案設定。',
   'error.projectSettings.symlink': '專案設定不能是符號連結。',
-  'error.publish.anotherRunning': '另一個專案正在發佈。請等待其完成。',
+  'error.publish.anotherRunning': '另一個專案正在發佈。請等待其完成，或將其停止。',
   'error.publish.chooseBranch': '發佈至 GitHub 前請先選擇分支。',
   'error.publish.chooseHosting': '請在發佈設定中選擇託管服務。',
   'error.publish.commandFailed': 'Git {command} 失敗。請檢查存取權限後再試一次。',

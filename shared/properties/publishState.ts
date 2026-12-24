@@ -1,5 +1,6 @@
 import { boolean, count, list, object, optional, record, text } from '../core/boundary';
 import { assert } from '../core/assert';
+import type { Brand } from '../core/brand';
 import { parseReviewReceipt, type ReviewReceipt } from './publishReview';
 import { CUSTOM_DEPLOYS, type CustomDeploy, type PublishTarget } from './publishConfig';
 import { parseDestinationId, parseDestinationLabel, type DestinationId } from './publishDestinations';
@@ -160,11 +161,34 @@ function parseDestinationState(input: unknown): PublishDestinationState {
   }
 }
 
+/** One started publish, so a later stop or dismissal cannot reach the run that replaced it. */
+export type PublishRunId = Brand<number, 'PublishRunId'>;
+
+export function parsePublishRunId(input: unknown): PublishRunId {
+  const value = count(input);
+  assert(value > 0, 'Publish runs are numbered from one');
+  return value as PublishRunId;
+}
+
+/**
+ * The step a stop cut off whose effect outside this computer cannot be told. `scripts` is a build or before-publish
+ * script that had ended and left something running.
+ */
+export const PUBLISH_INTERRUPTIONS = ['github', 'hosting', 'review', 'scripts', 'afterScripts'] as const;
+export type PublishInterruption = (typeof PUBLISH_INTERRUPTIONS)[number];
+
+// `run` is absent from Studio, which never stops or dismisses a publish.
 export type DesktopPublishState =
-  | ({ readonly kind: 'review-open' } & ReviewReceipt)
+  | ({ readonly kind: 'review-open'; readonly run?: PublishRunId | undefined } & ReviewReceipt)
   | { readonly kind: 'idle' }
   | {
       readonly kind: 'running';
+      readonly run?: PublishRunId | undefined;
+      /**
+       * `requested` from the moment Stop is asked until the run's processes are gone; `unavailable` once the outcome is
+       * decided and only cleanup is left.
+       */
+      readonly stop?: 'requested' | 'unavailable' | undefined;
       readonly step: string;
       /** The translatable form of `step`; absent from older producers, which show the English `step`. */
       readonly stepRef?: MessageRef | undefined;
@@ -174,6 +198,7 @@ export type DesktopPublishState =
     }
   | {
       readonly kind: 'done';
+      readonly run?: PublishRunId | undefined;
       readonly github: boolean;
       readonly hosting: boolean;
       /** Set for a custom host, so the popup says only what Stacki saw happen, never that the site is live. */
@@ -183,6 +208,7 @@ export type DesktopPublishState =
     }
   | {
       readonly kind: 'failed';
+      readonly run?: PublishRunId | undefined;
       readonly message: string;
       /** The translatable form of `message` when Stacki wrote the sentence; free-form tool output has none. */
       readonly messageRef?: MessageRef | undefined;
@@ -190,7 +216,49 @@ export type DesktopPublishState =
       readonly hosting: boolean;
       readonly handoff?: CustomDeploy | undefined;
       readonly destination?: PublishedDestination | undefined;
+    }
+  | {
+      readonly kind: 'stopped';
+      readonly run?: PublishRunId | undefined;
+      /** What was confirmed before the stop. */
+      readonly github: boolean;
+      readonly hosting: boolean;
+      /** A commit this run made that was not pushed. */
+      readonly commit?: 'local' | undefined;
+      /** Absent when nothing outside this computer was cut off. */
+      readonly interrupted?: PublishInterruption | undefined;
+      /** The project's own build, scripts or Git hooks had started, and may have sent something. */
+      readonly ownCode?: 'started' | undefined;
+      /** A step that was still to come after something had been published. */
+      readonly skipped?: 'afterScripts' | undefined;
+      readonly handoff?: CustomDeploy | undefined;
+      readonly destination?: PublishedDestination | undefined;
     };
+
+/** The publish of a project that is not open: how it is found and stopped after its project is closed. */
+export type BackgroundPublish =
+  | { readonly kind: 'none' }
+  | {
+      readonly kind: 'publish';
+      readonly run: PublishRunId;
+      readonly projectName: string;
+      readonly state: Exclude<DesktopPublishState, { readonly kind: 'idle' }>;
+    };
+
+export function parseBackgroundPublish(input: unknown): BackgroundPublish {
+  const value = record(input);
+  switch (value['kind']) {
+    case 'none':
+      return { kind: 'none' };
+    case 'publish': {
+      const state = parseDesktopPublishState(value['state']);
+      assert(state.kind !== 'idle', 'A background publish has something to say');
+      return { kind: 'publish', run: parsePublishRunId(value['run']), projectName: text(value['projectName']), state };
+    }
+    default:
+      throw new Error('Invalid background publish.');
+  }
+}
 
 /** The destination a publish is about, with the label it had when the publish started. */
 export interface PublishedDestination {
@@ -215,13 +283,15 @@ export function parseDesktopPublishState(input: unknown): DesktopPublishState {
   const value = record(input);
   switch (value['kind']) {
     case 'review-open':
-      return { kind: 'review-open', ...parseReviewReceipt(value) };
+      return { kind: 'review-open', ...parseReviewReceipt(value), ...runField(value['run']) };
     case 'idle':
       return { kind: 'idle' };
     case 'running':
       return {
         kind: 'running',
         ...object({ step: text, progress: optional(parseDesktopPublishProgress) })(value),
+        ...runField(value['run']),
+        ...stopField(value['stop']),
         ...destinationField(value['destination']),
         ...stepRefField(optionalRef(value, 'stepRef')),
       };
@@ -229,6 +299,7 @@ export function parseDesktopPublishState(input: unknown): DesktopPublishState {
       return {
         kind: 'done',
         ...object({ github: boolean, hosting: boolean })(value),
+        ...runField(value['run']),
         ...handoffField(value['handoff']),
         ...destinationField(value['destination']),
       };
@@ -236,13 +307,71 @@ export function parseDesktopPublishState(input: unknown): DesktopPublishState {
       return {
         kind: 'failed',
         ...object({ message: text, github: boolean, hosting: boolean })(value),
+        ...runField(value['run']),
         ...handoffField(value['handoff']),
         ...destinationField(value['destination']),
         ...messageRefField(optionalRef(value, 'messageRef')),
       };
+    case 'stopped':
+      return {
+        kind: 'stopped',
+        ...object({ github: boolean, hosting: boolean })(value),
+        ...runField(value['run']),
+        ...commitField(value['commit']),
+        ...interruptedField(value['interrupted']),
+        ...ownCodeField(value['ownCode']),
+        ...skippedField(value['skipped']),
+        ...handoffField(value['handoff']),
+        ...destinationField(value['destination']),
+      };
     default:
       throw new Error('Invalid publish status.');
   }
+}
+
+function runField(input: unknown): { readonly run?: PublishRunId } {
+  return input === undefined ? {} : { run: parsePublishRunId(input) };
+}
+
+function stopField(input: unknown): { readonly stop?: 'requested' | 'unavailable' } {
+  if (input === undefined) {
+    return {};
+  }
+  assert(input === 'requested' || input === 'unavailable', 'Unknown publish stop');
+  return { stop: input };
+}
+
+function ownCodeField(input: unknown): { readonly ownCode?: 'started' } {
+  if (input === undefined) {
+    return {};
+  }
+  assert(input === 'started', 'Unknown publish code state');
+  return { ownCode: 'started' };
+}
+
+function skippedField(input: unknown): { readonly skipped?: 'afterScripts' } {
+  if (input === undefined) {
+    return {};
+  }
+  assert(input === 'afterScripts', 'Unknown skipped publish step');
+  return { skipped: 'afterScripts' };
+}
+
+function commitField(input: unknown): { readonly commit?: 'local' } {
+  if (input === undefined) {
+    return {};
+  }
+  assert(input === 'local', 'Unknown publish commit');
+  return { commit: 'local' };
+}
+
+function interruptedField(input: unknown): { readonly interrupted?: PublishInterruption } {
+  if (input === undefined) {
+    return {};
+  }
+  const interrupted = PUBLISH_INTERRUPTIONS.find((entry) => entry === input);
+  assert(interrupted !== undefined, 'Unknown publish interruption');
+  return { interrupted };
 }
 
 function destinationField(input: unknown): { readonly destination?: PublishedDestination } {

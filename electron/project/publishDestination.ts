@@ -31,7 +31,7 @@ import { WORKER_SETUP_NEEDED_KEY } from '../../shared/properties/publishWorkerSe
 import { readProjectMetadata } from './projectMetadata';
 import { publishToolInstalled } from './publishExecutable';
 import { providerError } from './publishDiscoveryCommand';
-import { publishCommand, publishScripts, type PublishCommandFailure } from './publishCommands';
+import { publishCommand, publishScripts, type CommandWatch, type PublishCommandFailure } from './publishCommands';
 import { checkBuildOutput, checkNetlifySite, netlifyDeployCommand, netlifyDeployResult, planNetlifyBuild, NetlifyDeployFailure } from './publishNetlifyDeploy';
 import {
   checkWorkerPlace,
@@ -59,14 +59,14 @@ type Checked = Effect.Effect<void, DestinationFailure>;
 /** The host's answers and the tools; a test stands in for them so nothing reaches a real host. */
 export interface DestinationServices extends HostQuestions {
   readonly workerToolInstalled: (root: string) => boolean;
-  readonly run: (root: string, command: ExecutableCommand) => Effect.Effect<string, PublishCommandFailure>;
+  readonly run: (root: string, command: ExecutableCommand, watch?: CommandWatch) => Effect.Effect<string, PublishCommandFailure>;
   readonly netlifySite: typeof checkNetlifySite;
 }
 
 export const DESTINATION_SERVICES: DestinationServices = {
   ...HOST_QUESTIONS,
   workerToolInstalled: (root) => publishToolInstalled(root, 'wrangler'),
-  run: (root, command) => publishCommand(root, command, 'keep'),
+  run: (root, command, watch) => publishCommand(root, command, 'keep', watch),
   netlifySite: checkNetlifySite,
 };
 
@@ -110,8 +110,13 @@ export function destinationEnvironment(destination: Destination): Readonly<Recor
   };
 }
 
-export function destinationScripts(root: string, destination: Destination, scripts: readonly string[]): Effect.Effect<void, PublishCommandFailure> {
-  return publishScripts(root, scripts, destinationEnvironment(destination), WITHHELD);
+export function destinationScripts(
+  root: string,
+  destination: Destination,
+  scripts: readonly string[],
+  watch?: CommandWatch,
+): Effect.Effect<void, PublishCommandFailure> {
+  return publishScripts(root, scripts, destinationEnvironment(destination), WITHHELD, watch);
 }
 
 /** The destination's own readiness, asked before anything is built or pushed. Git and deploy links are checked apart. */
@@ -355,6 +360,7 @@ type Run = (command: ExecutableCommand) => Effect.Effect<string, DestinationFail
 export const deployDestination = Effect.fnUntraced(function* (
   job: DestinationJob,
   services: DestinationServices,
+  watch: CommandWatch = {},
 ): Effect.fn.Return<Deployed, DestinationFailure> {
   // Asked again at the moment of deploying: hooks and the build ran project code.
   yield* checkDestination(job, services);
@@ -362,11 +368,11 @@ export const deployDestination = Effect.fnUntraced(function* (
   const { target } = destination;
   const place = workerPlace(config, destination);
   if (place !== undefined) {
-    return yield* deployWorker(job, place, services);
+    return yield* deployWorker(job, place, services, watch);
   }
   const run: Run = (command) =>
     services
-      .run(job.root, { ...command, environment: { ...command.environment, ...destinationEnvironment(destination) }, withheld: WITHHELD })
+      .run(job.root, { ...command, environment: { ...command.environment, ...destinationEnvironment(destination) }, withheld: WITHHELD }, watch)
       .pipe(Effect.mapError((failure) => destinationRefused(failure.problem)));
   switch (target.kind) {
     case 'cloudflare-pages':
@@ -378,7 +384,7 @@ export const deployDestination = Effect.fnUntraced(function* (
     case 'host':
       return yield* deployOwnProject(job, target.hosting, services, run);
     case 'script':
-      yield* destinationScripts(job.root, destination, [target.script]).pipe(Effect.mapError((failure) => destinationRefused(failure.problem)));
+      yield* destinationScripts(job.root, destination, [target.script], watch).pipe(Effect.mapError((failure) => destinationRefused(failure.problem)));
       return {};
     case 'github-branch':
     case 'link':
@@ -403,18 +409,23 @@ const deployWorker = Effect.fnUntraced(function* (
   job: DestinationJob,
   place: WorkerPlace,
   services: DestinationServices,
+  watch: CommandWatch,
 ): Effect.fn.Return<Deployed, DestinationFailure> {
   const plan = yield* planWorkerDeploy(workerCheck(job, place));
   // The generated config of an adapter build is already the environment's: naming one again would pick it twice.
   const { CLOUDFLARE_ENV: selected, ...announced } = destinationEnvironment(job.destination);
   void selected;
   const output = yield* deployWithTemporaryConfig(plan.filename, plan.config, (configuration) =>
-    services.run(job.root, {
-      executable: 'wrangler',
-      arguments: [...plan.arguments, '--config', configuration],
-      environment: { ...announced, CLOUDFLARE_ACCOUNT_ID: place.account },
-      withheld: WITHHELD,
-    }),
+    services.run(
+      job.root,
+      {
+        executable: 'wrangler',
+        arguments: [...plan.arguments, '--config', configuration],
+        environment: { ...announced, CLOUDFLARE_ACCOUNT_ID: place.account },
+        withheld: WITHHELD,
+      },
+      watch,
+    ),
   ).pipe(Effect.mapError((failure) => (failure._tag === 'PublishCommandFailure' ? destinationRefused(failure.problem) : destinationUnusable(failure.cause))));
   return addressIn(output, WORKER_ADDRESS);
 });

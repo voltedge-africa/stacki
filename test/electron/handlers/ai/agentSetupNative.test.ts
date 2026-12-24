@@ -308,7 +308,7 @@ process.stdin.on('data', (text) => {
     setup.stopAll();
     fs.rmSync(bin, { recursive: true, force: true });
   });
-  await setup.act('gemini', { kind: 'sign-in' });
+  await setup.act('gemini', { kind: 'signIn' });
   const [processId, browser] = await startedTree(ids);
   assert.ok(processId !== undefined);
   assert.ok(browser !== undefined);

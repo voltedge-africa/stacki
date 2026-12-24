@@ -100,7 +100,7 @@ export const messages = {
   'error.projectSettings.changedDuringSave': 'Ustawienia projektu zmieniły się podczas zapisywania. Wczytaj ponownie, aby je sprawdzić.',
   'error.projectSettings.inaccessible': 'Nie można uzyskać dostępu do ustawień projektu.',
   'error.projectSettings.symlink': 'Ustawienia projektu nie mogą być dowiązaniami symbolicznymi.',
-  'error.publish.anotherRunning': 'Inny projekt jest publikowany. Poczekaj na zakończenie.',
+  'error.publish.anotherRunning': 'Inny projekt jest publikowany. Poczekaj na zakończenie lub zatrzymaj go.',
   'error.publish.chooseBranch': 'Wybierz gałąź przed publikowaniem w GitHub.',
   'error.publish.chooseHosting': 'Wybierz dostawcę hostingu w ustawieniach publikowania.',
   'error.publish.commandFailed': 'Git {command} nie powiodło się. Sprawdź dostęp i spróbuj ponownie.',

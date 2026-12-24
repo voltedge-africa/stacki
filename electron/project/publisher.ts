@@ -1,5 +1,6 @@
 import { realpath } from 'node:fs/promises';
-import { Data, Effect, type Scope } from 'effect';
+import path from 'node:path';
+import { Cause, Data, Effect, Exit, type Scope } from 'effect';
 import { submitReview } from './publishReview';
 import { assert } from '../../shared/core/assert';
 import type { AppError } from '../../shared/core/result';
@@ -7,21 +8,29 @@ import { described, type Described } from '../../shared/properties/i18n/messageR
 import { DescribedError } from '../../shared/properties/describedError';
 import { readPublishConfig } from './publishConfig';
 import { ensureToolPath } from '../lib/nodeTools';
-import { deploysFromStacki, parsePublishCommitMessage, type CustomDeploy, type PublishConfig, type PublishTarget } from '../../shared/properties/publishConfig';
+import { deploysFromStacki, parsePublishCommitMessage, type PublishConfig, type PublishTarget } from '../../shared/properties/publishConfig';
 import type { DeployLinkStore } from './deployLinkStore';
 import { findDestination, requestedDestination, type DestinationId, type PublishRequestTarget } from '../../shared/properties/publishDestinations';
 import { DESTINATION_SERVICES, readPublishDestinations, type DestinationServices } from './publishDestination';
-import { publishDestinationJob, published, type Part } from './publisherDestination';
+import { publishDestinationJob, published } from './publisherDestination';
+import { PublishRun, type PublishOutcome } from './publishRun';
 import { DEPLOY_TRANSPORT, postDeployRequest, type DeployTransport } from './deployRequest';
-import { parseDesktopPublishProgress, type DesktopPublishState, type PublishedDestination } from '../../shared/properties/publishState';
-import { deployToHosting, publishScripts, requireHostingReady } from './publishCommands';
+import {
+  parseDesktopPublishProgress,
+  parsePublishRunId,
+  type BackgroundPublish,
+  type DesktopPublishState,
+  type PublishedDestination,
+  type PublishRunId,
+} from '../../shared/properties/publishState';
+import { deployToHosting, publishScripts, requireHostingReady, type CommandWatch } from './publishCommands';
 import { publishSnapshot, publishSource, type PublishCaptureFailure, type PublishSource, type PublishSnapshot } from './publishSnapshot';
 import { publishingEnvironment, publishingRemote, recordPublished } from './publishGitHub';
 import { deploymentConfiguration, keepReceipt } from './publishReceipt';
 import { PUBLISH_TEMPORARY_SEAMS, sweepTemporaries, type PublishTemporarySeams } from './publishTemporary';
 import { publishFilesystemFailure, publishGit } from './publishGitCommand';
 import { faultForLog } from './publishFaultLog';
-import { checkIncoming, commitSource, requireMessage, type PublishRepository } from './publishCommit';
+import { checkIncoming, commitSource, remoteHolds, requireMessage, type PublishRepository } from './publishCommit';
 import { translateMain } from '../lib/mainLocale';
 
 type PublishPlan =
@@ -61,16 +70,16 @@ function jobProblem(failure: { readonly problem: Problem } | { readonly cause: u
   return 'problem' in failure ? jobFailed(failure.problem) : jobUnusable(failure.cause);
 }
 
-// One job per desktop process bounds concurrency and prevents overlapping commits and pushes.
+// One job per desktop process bounds concurrency and prevents overlapping commits and pushes. A run stays `running`
+// until its processes are gone and its temporary folder is released, so the next one cannot overlap it.
 export class DesktopPublisher {
   private project = '';
   private current: DesktopPublishState = { kind: 'idle' };
 
   private readonly deployLinks: DeployLinkSender;
   private readonly destinationServices: DestinationServices;
-  /** The running job's custom host, if it has one, so every outcome says what was only handed over. */
-  private custom: CustomDeploy | undefined;
-  /** Counts started runs, so a late throw from a finished one cannot end the run that replaced it. */
+  /** The newest started run; its id is how a stop or a dismissal names it. */
+  private active: PublishRun | undefined;
   private runs = 0;
 
   // The seams let a test make directory removal fail the way Windows does, without a real lock, and stand in
@@ -87,57 +96,119 @@ export class DesktopPublisher {
     return this.project === root ? this.current : { kind: 'idle' };
   }
 
+  /** The state with the run it belongs to, for a caller that may stop or dismiss it. */
+  report(root: string): DesktopPublishState {
+    const state = this.state(root);
+    const run = this.active;
+    if (state.kind === 'idle' || run === undefined) {
+      return state;
+    }
+    // Once the outcome is decided only cleanup is left, and there is nothing for Stop to do.
+    if (state.kind === 'running' && state.stop === undefined && run.outcome !== undefined) {
+      return { ...state, run: run.id, stop: 'unavailable' };
+    }
+    return { ...state, run: run.id };
+  }
+
   start(root: string, target: PublishRequestTarget, commitMessage?: string): DesktopPublishState {
     if (this.current.kind === 'running') {
       if (this.project === root) {
-        return this.current;
+        return this.report(root);
       }
       throw new Error(translateMain('error.publish.anotherRunning'));
     }
     const message = commitMessage === undefined ? undefined : parsePublishCommitMessage(commitMessage);
     this.project = root;
-    this.custom = undefined;
-    const preparing = described('error.publish.preparing');
+    this.runs += 1;
     const destination = requestedDestination(target);
+    const run = new PublishRun(parsePublishRunId(this.runs), destination === undefined ? 'production' : 'destination', this.temporary.log);
+    this.active = run;
+    const preparing = described('error.publish.preparing');
     const named = destination === undefined ? {} : namedDestination(root, destination);
     this.current = { kind: 'running', step: preparing.message, stepRef: preparing.messageRef, ...named };
     if (destination !== undefined) {
       // A flow of its own: nothing production's publish does (a commit, a push of this branch) can happen here.
-      void this.run((parts) => this.publishDestination(root, destination, parts));
+      void this.run(run, this.publishDestination(root, destination, run));
     } else {
       assert(target === 'all' || target === 'github' || target === 'hosting', 'A request without a destination is production’s');
-      void this.run((parts) => this.publish(root, target, message, parts));
+      void this.run(run, this.publish(root, target, message, run));
     }
-    return this.current;
+    return this.report(root);
+  }
+
+  /** Stops that run by interrupting it. A stale id has no effect, and neither does a second stop or a finished run. */
+  stop(id: PublishRunId): DesktopPublishState {
+    const run = this.active;
+    if (run === undefined || run.id !== id) {
+      return { kind: 'idle' };
+    }
+    const state = this.current;
+    if (state.kind === 'running' && state.stop === undefined && run.outcome === undefined) {
+      const stopping = described('publish.status.step.stopping');
+      this.current = { ...state, step: stopping.message, stepRef: stopping.messageRef, stop: 'requested' };
+      run.stop();
+    }
+    return this.report(this.project);
+  }
+
+  /** The publish of a project other than the one that is open, which may have been closed since it started. */
+  background(openProject: string | undefined): BackgroundPublish {
+    const run = this.active;
+    if (run === undefined || this.project === openProject) {
+      return { kind: 'none' };
+    }
+    const state = this.report(this.project);
+    return state.kind === 'idle' ? { kind: 'none' } : { kind: 'publish', run: run.id, projectName: path.basename(this.project), state };
+  }
+
+  /** Forgets how that run ended, once it has been read. A running one is left alone. */
+  dismiss(id: PublishRunId): DesktopPublishState {
+    if (this.active?.id !== id) {
+      return { kind: 'idle' };
+    }
+    if (this.current.kind !== 'running') {
+      this.current = { kind: 'idle' };
+    }
+    return this.report(this.project);
   }
 
   /**
-   * Every started run ends in a terminal state. Expected failures are Results handled inside the work; anything
-   * thrown is unexpected, possibly a broken invariant. It is logged with its stack, so a programmer error stays
-   * loud, and it also fails the run: left running, the dialog could never be dismissed, no other project could
-   * publish, and only a restart would recover. It is not converted to a Result, so no caller can carry on from it.
+   * Every started run ends in a terminal state, set once, after the work and its cleanup. Expected failures are Results
+   * handled inside the work; anything thrown is unexpected, possibly a broken invariant. It is logged with its stack, so
+   * a programmer error stays loud, and it also fails the run: left running, the dialog could never be dismissed, no
+   * other project could publish, and only a restart would recover.
    */
-  private async run(work: (parts: Set<Part>) => Effect.Effect<void>): Promise<void> {
-    this.runs += 1;
-    const run = this.runs;
-    // What the run has confirmed so far, so a throw from any depth still reports it.
-    const parts = new Set<Part>();
-    try {
-      await Effect.runPromise(work(parts));
-    } catch (error: unknown) {
-      this.temporary.log(`[publish] unexpected error: ${faultForLog(error)}`);
-      // An outcome already decided stands: a throw during later cleanup does not undo what was published.
-      if (run === this.runs && this.current.kind === 'running') {
-        const { destination } = this.current;
-        this.fail(unexpectedProblem(error), completedParts(parts));
-        if (destination !== undefined) {
-          this.current = { ...this.current, destination };
-        }
+  private async run(run: PublishRun, work: Effect.Effect<void>): Promise<void> {
+    const exit = await Effect.runPromiseExit(work, { signal: run.signal });
+    if (Exit.isFailure(exit) && Cause.hasDies(exit.cause)) {
+      this.temporary.log(`[publish] unexpected error: ${faultForLog(Cause.squash(exit.cause))}`);
+    }
+    assert(run === this.active, 'No run starts while another is running');
+    assert(this.current.kind === 'running', 'A run is running until it ends here');
+    const { destination } = this.current;
+    const named = destination === undefined ? {} : { destination };
+    // An outcome already decided stands: neither a stop nor a throw during later cleanup undoes what was published.
+    if (run.outcome === undefined) {
+      assert(Exit.isFailure(exit), 'Work that succeeds has decided its outcome');
+      if (run.signal.aborted && Cause.hasInterrupts(exit.cause) && !Cause.hasDies(exit.cause)) {
+        this.current = { ...run.stopped(), ...named };
+        return;
       }
+      run.fail(unexpectedProblem(Cause.squash(exit.cause)));
+    }
+    const { outcome } = run;
+    assert(outcome !== undefined, 'A run that was not stopped has its outcome');
+    this.current = { ...outcome, ...named };
+  }
+
+  /** A running step. A run that is stopping keeps saying so. */
+  private showStep(state: DesktopPublishState): void {
+    if (this.current.kind === 'running' && this.current.stop === undefined) {
+      this.current = state;
     }
   }
 
-  private publishDestination(root: string, id: DestinationId, parts: Set<Part>): Effect.Effect<void> {
+  private publishDestination(root: string, id: DestinationId, run: PublishRun): Effect.Effect<void> {
     return Effect.gen({ self: this }, function* () {
       const { temporary } = this;
       ensureToolPath();
@@ -149,16 +220,20 @@ export class DesktopPublisher {
         }),
       );
       if ('failure' in canonical) {
-        this.fail(canonical.failure.problem, { github: false, hosting: false });
+        run.fail(canonical.failure.problem);
         return;
       }
       yield* publishDestinationJob({
         root: canonical.folder,
         id,
         show: (state) => {
-          this.current = state;
+          if (state.kind === 'done' || state.kind === 'failed' || state.kind === 'review-open') {
+            run.decide(state);
+          } else {
+            this.showStep(state);
+          }
         },
-        parts,
+        run,
         temporary,
         services: this.destinationServices,
         deployLinks: this.deployLinks.store,
@@ -168,24 +243,24 @@ export class DesktopPublisher {
   }
 
   /** Production's publish. A step that fails ends the run with its sentence and what had already been confirmed. */
-  private publish(root: string, target: PublishTarget, message: string | undefined, parts: Set<Part>): Effect.Effect<void> {
-    const failed = (failure: PublishJobFailure) => Effect.sync(() => this.fail(failure.problem, completedParts(parts)));
+  private publish(root: string, target: PublishTarget, message: string | undefined, run: PublishRun): Effect.Effect<void> {
+    const failed = (failure: PublishJobFailure) => Effect.sync(() => run.fail(failure.problem));
     return Effect.gen({ self: this }, function* () {
       ensureToolPath();
       // Leftovers from earlier publishes whose cleanup was blocked; bounded and never failing.
       yield* sweepTemporaries(this.temporary);
       const job = yield* preparePublishJob(root, target, message);
-      this.custom = job.config.customHosting?.deploy;
+      run.handsTo(job.config.customHosting?.deploy);
       if (job.plan.kind === 'hosting') {
         // Before any build or push: a site that cannot deploy says so now, and the dialog can offer to set it up.
         yield* this.checkReady(job);
       }
-      // The outcome is set inside the scope, so it stands before the private folder is removed.
-      yield* Effect.scoped(this.publishCaptured(job, parts).pipe(Effect.catchTag('PublishJobFailure', failed)));
+      // The outcome is decided inside the scope, so it stands whatever removing the private folder does.
+      yield* Effect.scoped(this.publishCaptured(job, run).pipe(Effect.catchTag('PublishJobFailure', failed)));
     }).pipe(Effect.catchTag('PublishJobFailure', failed));
   }
 
-  private publishCaptured(job: PublishJob, parts: Set<Part>): Effect.Effect<void, PublishJobFailure, Scope.Scope> {
+  private publishCaptured(job: PublishJob, run: PublishRun): Effect.Effect<void, PublishJobFailure, Scope.Scope> {
     return Effect.gen({ self: this }, function* () {
       // A deploy link with no hooks runs nothing here, so it needs no checkout and no installed dependencies.
       const checkout = job.plan.kind === 'hosting' && needsCheckout(job.config);
@@ -195,22 +270,16 @@ export class DesktopPublisher {
         : { ...(yield* publishSource(job.root, this.temporary).pipe(Effect.mapError(captured))), root: job.root };
       if (job.config.githubWorkflow?.kind === 'pull-request') {
         assert(job.plan.repository !== undefined, 'Review submission has a repository');
-        const review = yield* submitReview(job.root, snapshot, job.plan.repository).pipe(Effect.mapError((failure) => jobFailed(failure.problem)));
-        this.current = { kind: 'review-open', ...review };
+        yield* submitReview(job.root, snapshot, job.plan.repository, fetch, run).pipe(Effect.mapError((failure) => jobFailed(failure.problem)));
         return;
       }
       if (job.plan.kind === 'github') {
-        const pushed = yield* this.push(job, snapshot, job.plan.repository);
-        parts.add('github');
-        const completed = completedParts(parts);
-        if (pushed.warning !== undefined) {
-          this.fail(pushed.warning, completed);
-        } else {
-          this.current = { kind: 'done', ...completed, ...this.handoff(completed) };
-        }
+        yield* this.push(job, snapshot, job.plan.repository, run, (warning) =>
+          Effect.sync(() => (warning === undefined ? run.decide(doneState(run)) : run.fail(warning))),
+        );
         return;
       }
-      yield* this.deploy(job, snapshot, parts);
+      yield* this.deploy(job, snapshot, run);
     });
   }
 
@@ -241,91 +310,108 @@ export class DesktopPublisher {
   }
 
   /** The destination's own step: its provider's tool, the chosen script, or one request to the deploy link. */
-  private runDeployment(job: PublishJob, root: string): Effect.Effect<void, PublishJobFailure> {
+  private runDeployment(job: PublishJob, root: string, run: PublishRun, watch: CommandWatch): Effect.Effect<void, PublishJobFailure> {
     if (job.config.customHosting?.deploy !== 'link') {
-      return deployToHosting(root, job.config, productionEnvironment(job.target)).pipe(Effect.mapError(jobProblem));
+      return deployToHosting(root, job.config, productionEnvironment(job.target), watch).pipe(Effect.mapError(jobProblem));
     }
     // Read again at the moment of sending: the repository may have been reconnected while the push ran.
     return this.deployLink(job.root).pipe(
+      Effect.tap(() => Effect.sync(() => run.sending('hosting'))),
       Effect.flatMap((link) => postDeployRequest(link, this.deployLinks.transport).pipe(Effect.mapError((failure) => jobFailed(failure.problem)))),
     );
   }
 
-  private handoff(completed: { readonly hosting: boolean }): { readonly handoff?: CustomDeploy } {
-    if (this.custom === undefined) {
-      return {};
-    }
-    return { handoff: completed.hosting ? this.custom : 'github' };
-  }
-
-  private push(job: PublishJob, source: PublishSource, repository: PublishRepository): Effect.Effect<PublishPush, PublishJobFailure> {
+  /** Commits and pushes production's branch. `pushed` runs as soon as GitHub is known to hold the commit. */
+  private push(
+    job: PublishJob,
+    source: PublishSource,
+    repository: PublishRepository,
+    run: PublishRun,
+    pushed: (warning: Described | undefined) => Effect.Effect<void>,
+  ): Effect.Effect<PublishPush, PublishJobFailure> {
     return Effect.gen({ self: this }, function* () {
       const refused = <Value, Failure extends { readonly problem: Problem }>(step: Effect.Effect<Value, Failure>) =>
         step.pipe(Effect.mapError((failure) => jobFailed(failure.problem)));
       yield* refused(requireMessage(job.root, source, job.message));
       const total = job.plan.kind === 'github' ? 3 : 5;
-      this.current = runningState(described('publish.status.step.checkingIncoming'), 1, total);
+      this.showStep(runningState(described('publish.status.step.checkingIncoming'), 1, total));
       yield* refused(checkIncoming(job.root, repository, source.head));
-      this.current = runningState(described('publish.status.step.committingAndPushing'), 2, total);
-      const committed = yield* refused(commitSource(job.root, source, repository.branch, job.message));
-      yield* refused(
-        publishGit(job.root, ['push', repository.remote, `${committed}:refs/heads/${repository.branch}`], {
-          env: repository.environment,
-          timeout: 120_000,
-        }),
-      );
+      this.showStep(runningState(described('publish.status.step.committingAndPushing'), 2, total));
+      const committed = yield* refused(commitSource(job.root, source, repository.branch, job.message, run));
+      const push = publishGit(job.root, ['push', repository.remote, `${committed}:refs/heads/${repository.branch}`], {
+        env: repository.environment,
+        timeout: 120_000,
+      });
+      let warning: Described | undefined;
       // A bookkeeping failure must not pretend the external push failed or retry that push.
-      const warning = yield* recordPublished(job.root, repository.branch, committed).pipe(
+      const record = recordPublished(job.root, repository.branch, committed).pipe(
         Effect.match({ onSuccess: () => undefined, onFailure: () => described('error.publish.localStatusStale') }),
+      );
+      run.runningOwnCode();
+      run.sending('github');
+      yield* refused(
+        run.attempt(push, {
+          landed: remoteHolds(job.root, repository, repository.branch, committed),
+          confirmed: () =>
+            Effect.sync(() => run.parts.add('github')).pipe(
+              Effect.andThen(record),
+              Effect.flatMap((stale) => {
+                warning = stale;
+                return pushed(stale);
+              }),
+            ),
+        }),
       );
       return { warning };
     });
   }
 
-  private deploy(job: PublishJob, snapshot: PublishSnapshot, parts: Set<Part>): Effect.Effect<void, PublishJobFailure> {
+  private deploy(job: PublishJob, snapshot: PublishSnapshot, run: PublishRun): Effect.Effect<void, PublishJobFailure> {
     return Effect.gen({ self: this }, function* () {
       const repository = job.plan.repository;
+      if (job.config.afterPublish.length > 0) {
+        run.owesAfterScripts();
+      }
       if (repository !== undefined) {
         yield* requireMessage(job.root, snapshot, job.message).pipe(Effect.mapError((failure) => jobFailed(failure.problem)));
       }
-      this.current = runningState(buildStep(job.config), 1, 5);
-      yield* buildSnapshot(job, snapshot);
+      this.showStep(runningState(buildStep(job.config), 1, 5));
+      yield* buildSnapshot(job, snapshot, run);
       if (repository !== undefined) {
-        const pushed = yield* this.push(job, snapshot, repository);
-        parts.add('github');
+        const pushed = yield* this.push(job, snapshot, repository, run, (warning) =>
+          Effect.sync(() => (warning === undefined ? undefined : run.fail(warning))),
+        );
         if (pushed.warning !== undefined) {
-          this.fail(pushed.warning, completedParts(parts));
           return;
         }
       }
-      this.current = runningState(deployStep(job.config), 3, 5);
-      yield* this.runDeployment(job, snapshot.root);
-      parts.add('hosting');
-      const push = parts.has('github') ? 'pushed' : 'not-pushed';
-      yield* recordCompletedDeployment(job, snapshot, push);
-      this.current = runningState(described('publish.status.step.afterScripts'), 4, 5);
-      yield* publishScripts(snapshot.root, job.config.afterPublish, productionEnvironment(job.target)).pipe(
-        Effect.mapError((failure) => jobFailed(failure.problem)),
-      );
-      const completed = completedParts(parts);
-      this.current = { kind: 'done', ...completed, ...this.handoff(completed) };
+      this.showStep(runningState(deployStep(job.config), 3, 5));
+      const after = job.config.afterPublish;
+      // Said as soon as nothing is left to do, so a stop that arrives afterwards does not call a finished publish stopped.
+      const finish = Effect.sync(() => run.decide(doneState(run)));
+      const watch = run.watch(() => run.sending('hosting'));
+      yield* run.attempt(this.runDeployment(job, snapshot.root, run, watch), {
+        confirmed: () =>
+          Effect.suspend(() => {
+            run.parts.add('hosting');
+            const push = run.parts.has('github') ? 'pushed' : 'not-pushed';
+            return recordCompletedDeployment(job, snapshot, push).pipe(Effect.andThen(after.length === 0 ? finish : Effect.void));
+          }),
+      });
+      this.showStep(runningState(described('publish.status.step.afterScripts'), 4, 5));
+      if (after.length === 0) {
+        return;
+      }
+      const scripts = publishScripts(snapshot.root, after, productionEnvironment(job.target), [], run.afterScriptsWatch());
+      yield* run.attempt(scripts.pipe(Effect.mapError((failure) => jobFailed(failure.problem))), {
+        confirmed: () => finish,
+      });
     });
-  }
-
-  private fail(problem: Problem, completed: { readonly github: boolean; readonly hosting: boolean }): void {
-    this.current = {
-      kind: 'failed',
-      message: problem.message,
-      ...(problem.messageRef === undefined ? {} : { messageRef: problem.messageRef }),
-      github: completed.github,
-      hosting: completed.hosting,
-      ...this.handoff(completed),
-    };
   }
 }
 
-function completedParts(parts: ReadonlySet<Part>): { readonly github: boolean; readonly hosting: boolean } {
-  return { github: parts.has('github'), hosting: parts.has('hosting') };
+function doneState(run: PublishRun): PublishOutcome {
+  return { kind: 'done', ...run.completed(), ...run.handoff() };
 }
 
 /**
@@ -453,12 +539,12 @@ const preparePublishRepository = Effect.fnUntraced(function* (root: string, conf
   return { branch: branch.trim(), remote, environment };
 });
 
-const buildSnapshot = Effect.fnUntraced(function* (job: PublishJob, snapshot: PublishSnapshot): Effect.fn.Return<void, PublishJobFailure> {
-  const run = (scripts: readonly string[], environment: Readonly<Record<string, string>>) =>
-    publishScripts(snapshot.root, scripts, environment).pipe(Effect.mapError((failure) => jobFailed(failure.problem)));
-  yield* run(job.config.beforePublish, productionEnvironment(job.target));
+const buildSnapshot = Effect.fnUntraced(function* (job: PublishJob, snapshot: PublishSnapshot, run: PublishRun): Effect.fn.Return<void, PublishJobFailure> {
+  const scripts = (names: readonly string[], environment: Readonly<Record<string, string>>) =>
+    run.local((watch) => publishScripts(snapshot.root, names, environment, [], watch).pipe(Effect.mapError((failure) => jobFailed(failure.problem))));
+  yield* scripts(job.config.beforePublish, productionEnvironment(job.target));
   // The host behind a deploy link does its own build from GitHub.
   if (job.config.customHosting?.deploy !== 'link') {
-    yield* run([job.config.buildScript], { STACKI_PUBLISH_ENV: 'production' });
+    yield* scripts([job.config.buildScript], { STACKI_PUBLISH_ENV: 'production' });
   }
 });

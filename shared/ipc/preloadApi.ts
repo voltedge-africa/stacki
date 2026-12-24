@@ -274,6 +274,9 @@ interface InvokeChannels {
   readonly dependencyOutput: 'deps:output';
   readonly publishStart: 'publish:start';
   readonly publishState: 'publish:state';
+  readonly publishStop: 'publish:stop';
+  readonly publishBackground: 'publish:background';
+  readonly publishDismiss: 'publish:dismiss';
   readonly publishAvailability: 'publish:availability';
   readonly publishedSiteURL: 'publish:siteURL';
   readonly publishingRepositories: 'publish:repository';

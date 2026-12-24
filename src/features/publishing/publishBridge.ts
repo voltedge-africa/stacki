@@ -1,6 +1,6 @@
 import { parseIpcPayload } from '../../../shared/ipc/ipcPayloads';
 import type { PublishRequestTarget } from '../../../shared/properties/publishDestinations';
-import { parseDesktopPublishState } from '../../../shared/properties/publishState';
+import { parseBackgroundPublish, parseDesktopPublishState, type PublishRunId } from '../../../shared/properties/publishState';
 import { parsePublishAvailability, type PublishAvailability } from '../../../shared/properties/publishState';
 import type { Result } from '../../../shared/core/result';
 import { parsePublishedSiteURL } from '../../../shared/properties/publishSite';
@@ -37,4 +37,22 @@ export async function startPublish(projectPath: string, target: PublishRequestTa
 export async function readPublishState(projectPath: string) {
   const input = parseIpcPayload('publish:state', projectPath);
   return parseDesktopPublishState(await window.avb.publishState(input));
+}
+
+/** Stops that run. A stale id changes nothing and answers idle. */
+export async function stopPublish(run: PublishRunId) {
+  const input = parseIpcPayload('publish:stop', { run });
+  return parseDesktopPublishState(await window.avb.publishStop(input));
+}
+
+/** The publish of a project other than the open one. */
+export async function readBackgroundPublish(openProject: string | undefined) {
+  const input = parseIpcPayload('publish:background', openProject);
+  return parseBackgroundPublish(await window.avb.publishBackground(input));
+}
+
+/** Says a finished run's outcome has been read. */
+export async function dismissPublish(run: PublishRunId) {
+  const input = parseIpcPayload('publish:dismiss', { run });
+  return parseDesktopPublishState(await window.avb.publishDismiss(input));
 }

@@ -3,7 +3,7 @@ import { NoticeToast } from '../../ui/NoticeToast';
 import Popup from '../../ui/Popup';
 import { CheckIcon, CloseIcon, UploadCloudIcon } from '../../ui/Icons';
 import { PublishProviderIcon } from './PublishProviderIcon';
-import type { DesktopPublishState } from '../../../shared/properties/publishState';
+import type { DesktopPublishState, PublishInterruption } from '../../../shared/properties/publishState';
 import { publishNeedsWorkerSetup } from '../../../shared/properties/publishWorkerSetup';
 import { WorkerSetupButton } from './PublishWorker';
 import { useState } from 'react';
@@ -33,9 +33,16 @@ interface Props {
    * send for review, is told what happens next instead, since the repository is not theirs to open.
    */
   readonly reviewReader?: 'maintainer' | 'requester';
+  /** Stops the running publish, at once. A host that cannot stop one leaves it out. */
+  readonly stop?: (() => void) | undefined;
+  /** Names the project where the popup may be about another one than is open. */
+  readonly projectName?: string;
+  /** A running publish can be closed: set where it is followed from elsewhere, so closing loses nothing. */
+  readonly closableWhileRunning?: boolean;
 }
 
-export function PublishStatus({ state, close, note, runningNote, setUpWorker, reviewReader = 'maintainer' }: Props) {
+export function PublishStatus(props: Props) {
+  const { state, close, note, runningNote, setUpWorker, reviewReader = 'maintainer', stop, closableWhileRunning = false, projectName } = props;
   const translate = useTranslate();
   const translateDescribed = useTranslateDescribed();
   const [settingUp, setSettingUp] = useState(false);
@@ -48,7 +55,7 @@ export function PublishStatus({ state, close, note, runningNote, setUpWorker, re
   const needsSetup = publishNeedsWorkerSetup(state);
   const fix = needsSetup ? setUpWorker : undefined;
   return (
-    <Popup className="modal publish-status" label={title} onClose={close} dismissible={!busy && !settingUp}>
+    <Popup className="modal publish-status" label={title} onClose={close} dismissible={(!busy || closableWhileRunning) && !settingUp}>
       {({ close: dismiss }) => (
         <>
           <div className="modal-body publish-status-body" data-state={state.kind}>
@@ -56,6 +63,8 @@ export function PublishStatus({ state, close, note, runningNote, setUpWorker, re
               <PublishStatusSymbol state={state} />
             </div>
             <h2>{title}</h2>
+            {/* The name keeps its own direction inside the sentence: it may read the other way. */}
+            {projectName !== undefined && <p>{translate('publish.status.project', { project: `\u2068${projectName}\u2069` })}</p>}
             {label !== undefined && <span className="publish-status-destination">{label}</span>}
             {busy ? (
               <PublishRunning state={state} />
@@ -76,16 +85,17 @@ export function PublishStatus({ state, close, note, runningNote, setUpWorker, re
                   </p>
                 )}
                 <PublishResults state={state} />
+                <PublishStopped state={state} />
               </>
             )}
             <NoticeToast message={note} kind="info" />
           </div>
           <div className="modal-footer">
             {busy ? (
-              <span>{footerNote}</span>
+              <PublishRunningFooter state={state} note={footerNote} stop={stop} close={closableWhileRunning ? dismiss : undefined} />
             ) : fix !== undefined ? (
               <>
-                <button type="button" onClick={dismiss} disabled={settingUp}>
+                <button type="button" autoFocus={stop !== undefined} onClick={dismiss} disabled={settingUp}>
                   {translate('ui.close')}
                 </button>
                 <WorkerSetupButton
@@ -100,7 +110,7 @@ export function PublishStatus({ state, close, note, runningNote, setUpWorker, re
                 />
               </>
             ) : (
-              <button className="primary" onClick={dismiss}>
+              <button className="primary" autoFocus={stop !== undefined} onClick={dismiss}>
                 {state.kind === 'done' ? translate('publish.common.done') : translate('ui.close')}
               </button>
             )}
@@ -108,6 +118,34 @@ export function PublishStatus({ state, close, note, runningNote, setUpWorker, re
         </>
       )}
     </Popup>
+  );
+}
+
+function PublishRunningFooter(props: {
+  readonly state: DesktopPublishState;
+  readonly note: string;
+  readonly stop: (() => void) | undefined;
+  readonly close: (() => void) | undefined;
+}) {
+  const translate = useTranslate();
+  const asked = props.state.kind === 'running' ? props.state.stop : undefined;
+  // Until the main process has answered there is no run to stop.
+  const off = asked !== undefined || props.state.kind !== 'running' || props.state.run === undefined;
+  return (
+    <>
+      <span>{props.note}</span>
+      {props.close !== undefined && (
+        <button type="button" onClick={props.close}>
+          {translate('ui.close')}
+        </button>
+      )}
+      {props.stop !== undefined && (
+        // `aria-disabled` rather than `disabled`: a disabled button drops focus out of the popup.
+        <button type="button" onClick={off ? undefined : props.stop} aria-disabled={off}>
+          {translate(asked === 'requested' ? 'publish.stop.stopping' : 'publish.stop.action')}
+        </button>
+      )}
+    </>
   );
 }
 
@@ -120,6 +158,7 @@ export function publishStatusBusy(state: DesktopPublishState): boolean {
     case 'done':
     case 'failed':
     case 'review-open':
+    case 'stopped':
       return false;
   }
 }
@@ -138,6 +177,8 @@ export function publishStatusTitle(state: DesktopPublishState, translate: Transl
       return translate(doneTitle(state), { label: state.destination?.label ?? '' });
     case 'failed':
       return translate('publish.status.title.failed');
+    case 'stopped':
+      return translate('publish.status.title.stopped');
   }
 }
 
@@ -158,7 +199,7 @@ function doneTitle(state: Extract<DesktopPublishState, { kind: 'done' }>): Messa
 
 /** The destination's label where the title does not already say it: after a script, a request or a failure. */
 function unnamedDestination(state: DesktopPublishState): string | undefined {
-  if (state.kind === 'failed') {
+  if (state.kind === 'failed' || state.kind === 'stopped') {
     return state.destination?.label;
   }
   if (state.kind === 'done') {
@@ -167,7 +208,9 @@ function unnamedDestination(state: DesktopPublishState): string | undefined {
   return undefined;
 }
 
-function hostingResult(state: Extract<DesktopPublishState, { kind: 'done' | 'failed' }>): MessageKey {
+type Finished = Extract<DesktopPublishState, { kind: 'done' | 'failed' | 'stopped' }>;
+
+function hostingResult(state: Finished): MessageKey {
   switch (state.handoff) {
     case 'script':
       return 'publish.status.title.scriptDone';
@@ -184,6 +227,7 @@ function PublishStatusSymbol({ state }: { readonly state: DesktopPublishState })
     case 'done':
       return <CheckIcon size={24} />;
     case 'failed':
+    case 'stopped':
       return <CloseIcon size={24} />;
     case 'idle':
     case 'running':
@@ -223,7 +267,7 @@ function PublishRunning({ state }: { readonly state: DesktopPublishState }) {
 
 function PublishResults({ state }: { readonly state: DesktopPublishState }) {
   const translate = useTranslate();
-  if (state.kind === 'done' || state.kind === 'failed') {
+  if (state.kind === 'done' || state.kind === 'failed' || state.kind === 'stopped') {
     return (
       <div className="publish-status-results" role="status" aria-live="polite">
         {state.github && (
@@ -244,4 +288,31 @@ function PublishResults({ state }: { readonly state: DesktopPublishState }) {
     );
   }
   return undefined;
+}
+
+const INTERRUPTED_SENTENCES = {
+  github: 'publish.stopped.pushUnconfirmed',
+  hosting: 'publish.stopped.deployUnconfirmed',
+  review: 'publish.stopped.reviewUnconfirmed',
+  scripts: 'publish.stopped.scripts',
+  afterScripts: 'publish.stopped.afterScripts',
+} as const satisfies Record<PublishInterruption, MessageKey>;
+
+/** What a stop left behind. "Nothing was sent" is said only when no step that sends was confirmed or cut off. */
+function PublishStopped({ state }: { readonly state: DesktopPublishState }) {
+  const translate = useTranslate();
+  if (state.kind !== 'stopped') {
+    return undefined;
+  }
+  // Something a script left running is not something known to have gone out.
+  const went = state.github || state.hosting || (state.interrupted !== undefined && state.interrupted !== 'scripts');
+  const unsent = state.ownCode === undefined ? 'publish.stopped.nothingRan' : 'publish.stopped.nothingSent';
+  return (
+    <>
+      {state.interrupted !== undefined && <p>{translate(INTERRUPTED_SENTENCES[state.interrupted])}</p>}
+      {state.commit === 'local' && <p>{translate('publish.stopped.committed')}</p>}
+      {state.skipped === 'afterScripts' && <p>{translate('publish.stopped.afterScriptsSkipped')}</p>}
+      <p>{translate(went ? 'publish.stopped.final' : unsent)}</p>
+    </>
+  );
 }

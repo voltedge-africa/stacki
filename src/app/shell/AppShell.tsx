@@ -25,6 +25,7 @@ import { ComponentCanvasFramePopup } from '../../features/preview/componentCanva
 import { canvasNavigatorView } from './canvasFrameSettings';
 import { ComponentCanvasBack, ComponentCanvasZoom } from '../../features/preview/componentCanvas/ComponentCanvasControls';
 import { DesktopPublishButton } from './DesktopPublishButton';
+import { BackgroundPublish } from '../../features/publishing/BackgroundPublish';
 import { ToastStack } from '../../features/notifications/ToastStack';
 import { ProjectFolderDrop } from './ProjectFolderDrop';
 // The app's frame: the welcome view, the shell and its overlays, the title
@@ -448,6 +449,7 @@ export function TitleBar({ app }: { readonly app: ShellView }) {
         beside={<ServerStatusDot />}
       />
       <span className="spacer" />
+      <BackgroundPublish key={app.project.path} openProject={app.project.path} publishButton={canPublish} />
       <ViewAsChip />
       <TitleActions app={app} />
       {canPublish && (

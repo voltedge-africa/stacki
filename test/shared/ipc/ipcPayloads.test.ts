@@ -36,6 +36,7 @@ const noPayload = new Set([
 ]);
 const pathPayload = new Set([
   'publish:state',
+  'publish:background',
   'publish:availability',
   'publish:siteURL',
   'studio:status',
@@ -546,6 +547,8 @@ const metadataSamples: Readonly<Record<string, unknown>> = {
   },
   'publish:workerSetup': { projectPath: '/site', worker: { accountId: 'account', project: 'my-site' } },
   'publish:netlifySite': { projectPath: '/site', site: { team: 'acme', name: 'my-site' } },
+  'publish:stop': { run: 1 },
+  'publish:dismiss': { run: 1 },
   'publish:custom': { projectPath: '/site', request: { action: 'saveLink', destination: 'staging', link: 'https://example.com/hook' } },
   'publish:repository': {
     projectPath: '/site',
@@ -1006,4 +1009,15 @@ test('page settings payloads refuse paths that leave the pages folder, unknown k
   assert.throws(() => parseIpcPayload('page:setRendering', { projectPath: '/site', page: '../astro.config.mjs', mode: 'server' }));
   assert.throws(() => parseIpcPayload('page:planAdapter', { projectPath: '/site', page: 'about.astro', adapter: 'deno' }));
   assert.throws(() => parseIpcPayload('page:addAdapter', { projectPath: '/site', page: 'about.astro' }));
+});
+
+test('a publish is stopped and dismissed by a counted run id', () => {
+  for (const channel of ['publish:stop', 'publish:dismiss'] as const) {
+    assert.deepEqual(parseIpcPayload(channel, { run: 4 }), { run: 4 });
+    assert.throws(() => parseIpcPayload(channel, { run: 0 }), /numbered from one/);
+    assert.throws(() => parseIpcPayload(channel, { run: '4' }), /Expected number/);
+    assert.throws(() => parseIpcPayload(channel, {}), /Expected/);
+  }
+  assert.equal(parseIpcPayload('publish:background', undefined), undefined);
+  assert.throws(() => parseIpcPayload('publish:background', 'a\0b'), /Path contains NUL/);
 });

@@ -92,7 +92,7 @@ export const messages = {
   'error.projectSettings.changedDuringSave': 'सहेजते समय प्रोजेक्ट सेटिंग बदल गईं। देखने के लिए रीलोड करें।',
   'error.projectSettings.inaccessible': 'प्रोजेक्ट सेटिंग तक पहुँचा नहीं जा सका।',
   'error.projectSettings.symlink': 'प्रोजेक्ट सेटिंग symbolic link नहीं हो सकतीं।',
-  'error.publish.anotherRunning': 'कोई दूसरा प्रोजेक्ट प्रकाशित हो रहा है। उसके पूरा होने तक प्रतीक्षा करें।',
+  'error.publish.anotherRunning': 'कोई दूसरा प्रोजेक्ट प्रकाशित हो रहा है। उसके पूरा होने तक प्रतीक्षा करें या उसे रोकें।',
   'error.publish.chooseBranch': 'GitHub पर प्रकाशित करने से पहले ब्रांच चुनें।',
   'error.publish.chooseHosting': 'प्रकाशन सेटिंग में होस्टिंग प्रदाता चुनें।',
   'error.publish.commandFailed': 'Git {command} विफल रहा। पहुँच जाँचें और फिर कोशिश करें।',

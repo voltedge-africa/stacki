@@ -92,7 +92,7 @@ export const messages = {
   'error.projectSettings.changedDuringSave': 'Proje ayarları kaydedilirken değişti. İncelemek için yeniden yükleyin.',
   'error.projectSettings.inaccessible': 'Proje ayarlarına erişilemedi.',
   'error.projectSettings.symlink': 'Proje ayarları sembolik bağlantı olamaz.',
-  'error.publish.anotherRunning': 'Başka bir proje yayımlanıyor. Bitmesini bekleyin.',
+  'error.publish.anotherRunning': 'Başka bir proje yayımlanıyor. Bitmesini bekleyin veya durdurun.',
   'error.publish.chooseBranch': 'GitHub’a yayımlamadan önce bir dal seçin.',
   'error.publish.chooseHosting': 'Yayımlama ayarlarında bir barındırma sağlayıcısı seçin.',
   'error.publish.commandFailed': 'Git {command} başarısız oldu. Erişimi kontrol edip yeniden deneyin.',

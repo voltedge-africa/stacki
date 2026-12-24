@@ -94,7 +94,7 @@ export const messages = {
   'error.projectSettings.changedDuringSave': 'Die Projekteinstellungen haben sich beim Speichern geändert. Lade neu, um sie zu prüfen.',
   'error.projectSettings.inaccessible': 'Auf die Projekteinstellungen konnte nicht zugegriffen werden.',
   'error.projectSettings.symlink': 'Projekteinstellungen dürfen keine symbolischen Links sein.',
-  'error.publish.anotherRunning': 'Ein anderes Projekt wird gerade veröffentlicht. Warte, bis es fertig ist.',
+  'error.publish.anotherRunning': 'Ein anderes Projekt wird gerade veröffentlicht. Warte, bis es fertig ist, oder stoppe es.',
   'error.publish.chooseBranch': 'Wähle einen Branch, bevor du auf GitHub veröffentlichst.',
   'error.publish.chooseHosting': 'Wähle in den Veröffentlichungseinstellungen einen Hosting-Anbieter.',
   'error.publish.commandFailed': 'Git {command} ist fehlgeschlagen. Prüfe den Zugriff und versuche es erneut.',

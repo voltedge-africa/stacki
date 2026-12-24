@@ -11,7 +11,8 @@ import { described, type Described } from '../../shared/properties/i18n/messageR
 import { isProductionBranchName } from '../../shared/properties/publishDestinationConflicts';
 import type { Destination } from '../../shared/properties/publishDestinations';
 import { gitSentence, parsePublishObject, publishGit, type PublishGitFailure } from './publishGitCommand';
-import type { PublishRepository } from './publishCommit';
+import { remoteHolds, type PublishRepository } from './publishCommit';
+import type { PublishRun } from './publishRun';
 import type { PublishSource } from './publishSnapshot';
 
 /** The name is the preview build's, kept so branches it published to stay publishable. */
@@ -89,21 +90,37 @@ export const checkBranch = Effect.fnUntraced(function* (
   return { remoteHead: parsed.value };
 });
 
+/** A push a stoppable publish makes: `confirmed` runs once GitHub is known to hold the files. */
+export interface TrackedPush<Failure extends { readonly problem: Problem }> {
+  readonly run: PublishRun;
+  readonly confirmed: Effect.Effect<void, Failure>;
+}
+
 /** Pushes the captured files to the destination's branch only. Checked again here, because a build may have taken minutes. */
-export const pushBranch = Effect.fnUntraced(function* (
+export const pushBranch = Effect.fnUntraced(function* <Failure extends { readonly problem: Problem } = never>(
   root: string,
   repository: PublishRepository,
   target: DestinationBranchTarget,
   source: PublishSource,
-): Effect.fn.Return<void, DestinationBranchFailure> {
+  tracked?: TrackedPush<Failure>,
+): Effect.fn.Return<void, DestinationBranchFailure | Failure> {
   const checked = yield* checkBranch(root, repository, target, source.head);
   const commit = yield* destinationCommit(root, source, checked.remoteHead, target.label);
   if (commit === checked.remoteHead) {
+    // GitHub already holds these files, so what follows is bookkeeping of a publish that happened: a stop never cuts it.
+    yield* Effect.uninterruptible(tracked?.confirmed ?? Effect.void);
     return;
   }
   const refspec = `${commit}:refs/heads/${target.branch}`;
   // Tags are never pushed along: a tag can start a production release.
-  yield* git(root, ['push', '--no-follow-tags', repository.remote, refspec], { env: repository.environment, timeout: 120_000 });
+  const push = git(root, ['push', '--no-follow-tags', repository.remote, refspec], { env: repository.environment, timeout: 120_000 });
+  if (tracked === undefined) {
+    yield* push;
+    return;
+  }
+  tracked.run.runningOwnCode();
+  tracked.run.sending('github');
+  yield* tracked.run.attempt(push, { landed: remoteHolds(root, repository, target.branch, commit), confirmed: () => tracked.confirmed });
 });
 
 const destinationCommit = Effect.fnUntraced(function* (

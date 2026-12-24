@@ -20,7 +20,7 @@ import {
   type PublishDestinations,
 } from '../../shared/properties/publishDestinations';
 import { destinationConflict } from '../../shared/properties/publishDestinationConflicts';
-import type { PublishConfig } from '../../shared/properties/publishConfig';
+import type { CustomDeploy, PublishConfig } from '../../shared/properties/publishConfig';
 import { parseDesktopPublishProgress, type DesktopPublishState, type PublishedDestination } from '../../shared/properties/publishState';
 import { readPublishConfig } from './publishConfig';
 import { publishSnapshot, publishSource, type PublishSource } from './publishSnapshot';
@@ -41,18 +41,17 @@ import { destinationRefused, destinationUnusable, type DestinationFailure } from
 import { checkBranch, pushBranch, type DestinationBranchTarget } from './publishDestinationBranch';
 import type { DeployLinkStore } from './deployLinkStore';
 import { postDeployRequest, type DeployTransport } from './deployRequest';
+import type { PublishRun } from './publishRun';
+import type { CommandWatch } from './publishCommands';
 
 type Problem = Pick<AppError, 'message' | 'messageRef'>;
-export type Part = 'github' | 'hosting';
-/** Told as each external step is confirmed, so a later failure still says what already happened. */
-type Reached = (part: Part) => void;
 
 export interface DestinationPublish {
   readonly root: string;
   readonly id: DestinationId;
   readonly show: (state: DesktopPublishState) => void;
-  /** Filled as parts are confirmed. The caller owns it, so it can still report them if this job throws. */
-  readonly parts: Set<Part>;
+  /** Told what is confirmed and what is under way. The caller owns it, so it can report them if this job ends early. */
+  readonly run: PublishRun;
   readonly temporary: PublishTemporarySeams;
   readonly services: DestinationServices;
   readonly deployLinks: DeployLinkStore | undefined;
@@ -72,7 +71,6 @@ interface Job extends Settings {
 }
 
 export const publishDestinationJob = Effect.fnUntraced(function* (publish: DestinationPublish): Effect.fn.Return<void> {
-  const { parts } = publish;
   const settings = readSettings(publish);
   const named: { readonly destination?: PublishedDestination } = settings.ok ? { destination: published(settings.value.destination) } : {};
   // Every state of this publish says which destination it is about.
@@ -83,7 +81,7 @@ export const publishDestinationJob = Effect.fnUntraced(function* (publish: Desti
       return yield* destinationRefused(settings.error);
     }
     const job = yield* prepareJob(labelled, settings.value);
-    return yield* runJob(labelled, job, (part) => parts.add(part));
+    return yield* runJob(labelled, job);
   });
   const outcome = yield* work.pipe(
     Effect.match({
@@ -91,16 +89,24 @@ export const publishDestinationJob = Effect.fnUntraced(function* (publish: Desti
       onFailure: (failure: DestinationFailure) => ({ ok: false as const, problem: failure.problem }),
     }),
   );
-  const completed = { github: parts.has('github'), hosting: parts.has('hosting') };
   if (!outcome.ok) {
     const { message, messageRef } = outcome.problem;
-    show({ kind: 'failed', message, ...(messageRef === undefined ? {} : { messageRef }), ...completed });
+    show({ kind: 'failed', message, ...(messageRef === undefined ? {} : { messageRef }), ...publish.run.completed() });
     return;
   }
-  const { kind } = outcome.job.destination.target;
-  const handoff = kind === 'script' ? 'script' : kind === 'link' ? 'link' : kind === 'github-branch' ? 'github' : undefined;
-  show({ kind: 'done', ...completed, ...(handoff === undefined ? {} : { handoff }) });
+  show(doneState(publish.run, outcome.job.destination));
 });
+
+function doneState(run: PublishRun, destination: Destination): DesktopPublishState {
+  const handoff = handedTo(destination);
+  return { kind: 'done', ...run.completed(), ...(handoff === undefined ? {} : { handoff }) };
+}
+
+/** What a destination with a host of its own was handed, which is all Stacki can say happened. */
+function handedTo(destination: Destination): CustomDeploy | undefined {
+  const { kind } = destination.target;
+  return kind === 'script' ? 'script' : kind === 'link' ? 'link' : kind === 'github-branch' ? 'github' : undefined;
+}
 
 export function published(destination: Destination): PublishedDestination {
   return { id: destination.id, label: destination.label };
@@ -220,20 +226,25 @@ const settingsNow = Effect.fnUntraced(function* (publish: DestinationPublish, jo
   return now.value;
 });
 
-const runJob = Effect.fnUntraced(function* (publish: DestinationPublish, job: Job, reached: Reached): Effect.fn.Return<Job, DestinationFailure> {
+const runJob = Effect.fnUntraced(function* (publish: DestinationPublish, job: Job): Effect.fn.Return<Job, DestinationFailure> {
   const { destination } = job;
+  publish.run.handsTo(handedTo(destination));
+  if (destination.afterPublish.length > 0) {
+    publish.run.owesAfterScripts();
+  }
   const hooks = destination.beforePublish.length + destination.afterPublish.length > 0;
   // A destination its host builds, with no hooks, runs nothing here: no checkout, no installed dependencies needed.
   const checkout = destinationBuildsLocally(destination.target) || hooks;
   const work = Effect.gen(function* () {
     if (checkout) {
       const snapshot = yield* publishSnapshot(publish.root, publish.temporary).pipe(Effect.mapError((failure) => destinationRefused(failure.problem)));
-      return yield* publishCaptured(publish, job, snapshot, snapshot.root, reached);
+      return yield* publishCaptured(publish, job, snapshot, snapshot.root);
     }
     const source = yield* publishSource(publish.root, publish.temporary).pipe(Effect.mapError((failure) => destinationRefused(failure.problem)));
-    return yield* publishCaptured(publish, job, source, publish.root, reached);
+    return yield* publishCaptured(publish, job, source, publish.root);
   });
-  yield* Effect.scoped(work);
+  // Decided before the publish folder is removed: a stop during the removal must not replace a failure.
+  yield* Effect.scoped(work.pipe(Effect.tapError((failure) => Effect.sync(() => publish.run.fail(failure.problem)))));
   return job;
 });
 
@@ -242,42 +253,58 @@ const publishCaptured = Effect.fnUntraced(function* (
   job: Job,
   source: PublishSource,
   directory: string,
-  reached: Reached,
 ): Effect.fn.Return<void, DestinationFailure> {
   const { destination } = job;
   const { label } = destination;
+  const { run } = publish;
   publish.show(running(described('publish.destination.step.building', { label }), 1));
   const build = destinationBuildsLocally(destination.target) ? [destination.buildScript] : [];
-  yield* scripts(directory, destination, [...destination.beforePublish, ...build]);
+  yield* run.local((watch) => scripts(directory, destination, [...destination.beforePublish, ...build], watch));
+  // Said as soon as nothing is left to do, so a stop that arrives afterwards does not call a finished publish stopped.
+  const finishIfLast = Effect.sync(() => {
+    if (destination.afterPublish.length === 0) {
+      publish.show(doneState(run, destination));
+    }
+  });
+  const record = (url: string | undefined) =>
+    keepReceipt(
+      publish.root,
+      {
+        version: 1,
+        tree: source.tree,
+        configuration: destinationConfiguration(job.config, destination),
+        publishedAtMs: Date.now(),
+        ...(url === undefined ? {} : { url }),
+      },
+      destination.id,
+    ).pipe(Effect.mapError((failure) => destinationUnusable(failure.cause)));
+  const branchOnly = destination.target.kind === 'github-branch';
   if (job.branch !== undefined) {
     const { target, repository } = job.branch;
     assert(destinationBranch(destination.target) === target.branch, 'The pushed branch is the destination’s saved branch');
     publish.show(running(described('publish.destination.step.pushing', { branch: target.branch }), 2));
-    yield* pushCaptured(publish, job, repository, source);
-    reached('github');
+    const reached = Effect.sync(() => run.parts.add('github'));
+    // For a destination that is only its branch, the push is the publish: it is recorded with it.
+    const recorded = record(undefined).pipe(Effect.andThen(finishIfLast));
+    yield* pushCaptured(publish, job, repository, source, reached.pipe(Effect.andThen(branchOnly ? recorded : Effect.void)));
   }
-  const deployed = yield* deployStep(publish, job, directory);
-  if (deployed.hosting === 'reached') {
-    reached('hosting');
+  if (!branchOnly) {
+    const watch = run.watch(() => run.sending('hosting'));
+    yield* run.attempt(deployStep(publish, job, directory, watch), {
+      confirmed: (deployed) => Effect.sync(() => run.parts.add('hosting')).pipe(Effect.andThen(record(deployed?.url)), Effect.andThen(finishIfLast)),
+    });
   }
-  const { url } = deployed;
-  yield* keepReceipt(
-    publish.root,
-    {
-      version: 1,
-      tree: source.tree,
-      configuration: destinationConfiguration(job.config, destination),
-      publishedAtMs: Date.now(),
-      ...(url === undefined ? {} : { url }),
-    },
-    destination.id,
-  ).pipe(Effect.mapError((failure) => destinationUnusable(failure.cause)));
   publish.show(running(described('publish.status.step.afterScripts'), 4));
-  yield* scripts(directory, destination, destination.afterPublish);
+  if (destination.afterPublish.length === 0) {
+    return;
+  }
+  yield* run.attempt(scripts(directory, destination, destination.afterPublish, run.afterScriptsWatch()), {
+    confirmed: () => Effect.sync(() => publish.show(doneState(run, destination))),
+  });
 });
 
-function scripts(directory: string, destination: Destination, names: readonly string[]): Effect.Effect<void, DestinationFailure> {
-  return destinationScripts(directory, destination, names).pipe(Effect.mapError((failure) => destinationRefused(failure.problem)));
+function scripts(directory: string, destination: Destination, names: readonly string[], watch?: CommandWatch): Effect.Effect<void, DestinationFailure> {
+  return destinationScripts(directory, destination, names, watch).pipe(Effect.mapError((failure) => destinationRefused(failure.problem)));
 }
 
 const pushCaptured = Effect.fnUntraced(function* (
@@ -285,28 +312,27 @@ const pushCaptured = Effect.fnUntraced(function* (
   job: Job,
   repository: PublishRepository,
   source: PublishSource,
+  confirmed: Effect.Effect<void, DestinationFailure>,
 ): Effect.fn.Return<void, DestinationFailure> {
   const now = yield* settingsNow(publish, job);
   // The host's production branch is asked again too: the build may have taken minutes.
   const production = yield* productionBranchNames(publish, now);
   assert(job.branch !== undefined, 'Only a destination with a branch pushes one');
-  yield* pushBranch(publish.root, repository, { ...job.branch.target, productionBranches: production }, source).pipe(
-    Effect.mapError((failure) => destinationRefused(failure.problem)),
+  const target = { ...job.branch.target, productionBranches: production };
+  yield* pushBranch(publish.root, repository, target, source, { run: publish.run, confirmed }).pipe(
+    Effect.mapError((failure) => (failure._tag === 'DestinationBranchFailure' ? destinationRefused(failure.problem) : failure)),
   );
 });
 
-interface Deployed {
-  /** Whether anything beyond a push reached the host. */
-  readonly hosting: 'reached' | 'not-asked';
-  readonly url?: string;
-}
-
 /** The destination's own last step: its deploy link, its provider or its script. A pushed branch needs none. */
-const deployStep = Effect.fnUntraced(function* (publish: DestinationPublish, job: Job, directory: string): Effect.fn.Return<Deployed, DestinationFailure> {
+const deployStep = Effect.fnUntraced(function* (
+  publish: DestinationPublish,
+  job: Job,
+  directory: string,
+  watch: CommandWatch,
+): Effect.fn.Return<{ readonly url?: string }, DestinationFailure> {
   const { kind } = job.destination.target;
-  if (kind === 'github-branch') {
-    return { hosting: 'not-asked' };
-  }
+  assert(kind !== 'github-branch', 'A destination that is only its branch has no deploy step');
   const { label } = job.destination;
   const step =
     kind === 'link'
@@ -318,11 +344,11 @@ const deployStep = Effect.fnUntraced(function* (publish: DestinationPublish, job
   const now = yield* settingsNow(publish, job);
   if (kind === 'link') {
     const link = yield* destinationLink(publish, now);
+    publish.run.sending('hosting');
     yield* postDeployRequest(link, publish.transport).pipe(Effect.mapError((failure) => destinationRefused(failure.problem)));
-    return { hosting: 'reached' };
+    return {};
   }
-  const deployed = yield* deployDestination(checkedAt(publish, now, directory), publish.services);
-  return { hosting: 'reached', ...deployed };
+  return yield* deployDestination(checkedAt(publish, now, directory), publish.services, watch);
 });
 
 function running(step: Described, completed: number): DesktopPublishState {

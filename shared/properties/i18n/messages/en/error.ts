@@ -92,7 +92,7 @@ export const messages = {
   'error.projectSettings.changedDuringSave': 'Project settings changed during save. Reload to inspect them.',
   'error.projectSettings.inaccessible': 'Could not access project settings.',
   'error.projectSettings.symlink': 'Project settings cannot be symbolic links.',
-  'error.publish.anotherRunning': 'Another project is publishing. Wait for it to finish.',
+  'error.publish.anotherRunning': 'Another project is publishing. Wait for it to finish, or stop it.',
   'error.publish.chooseBranch': 'Choose a branch before publishing to GitHub.',
   'error.publish.chooseHosting': 'Choose a hosting provider in Publish settings.',
   'error.publish.commandFailed': 'Git {command} failed. Check access and try again.',

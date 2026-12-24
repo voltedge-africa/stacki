@@ -93,7 +93,7 @@ export const messages = {
   'error.projectSettings.changedDuringSave': 'Le impostazioni del progetto sono cambiate durante il salvataggio. Ricarica per controllarle.',
   'error.projectSettings.inaccessible': 'Impossibile accedere alle impostazioni del progetto.',
   'error.projectSettings.symlink': 'Le impostazioni del progetto non possono essere collegamenti simbolici.',
-  'error.publish.anotherRunning': 'Un altro progetto è in fase di pubblicazione. Attendi che finisca.',
+  'error.publish.anotherRunning': 'Un altro progetto è in fase di pubblicazione. Attendi che finisca oppure interrompilo.',
   'error.publish.chooseBranch': 'Scegli un branch prima di pubblicare su GitHub.',
   'error.publish.chooseHosting': 'Scegli un provider di hosting nelle impostazioni di pubblicazione.',
   'error.publish.commandFailed': 'Git {command} non è riuscito. Controlla l’accesso e riprova.',

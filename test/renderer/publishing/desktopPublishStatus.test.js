@@ -4,7 +4,7 @@
 // render Studio's job stages through Studio's mapping into that same popup and compare the markup.
 // A failure and a host note are toasts (owner rule: nothing is
 // appended into the popup), so those cases read the captured toasts and check the popup holds no alert or note node.
-import { test } from 'vite-plus/test';
+import { test, vi } from 'vite-plus/test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -12,6 +12,7 @@ const { build } = require('esbuild');
 const { JSDOM } = require('jsdom');
 const { ROOT, repoPath } = require('../../helpers/sources');
 const { toastMessages } = require('../../helpers/toastCapture');
+const { waitFor } = require('../../helpers/waitFor');
 const React = require('react');
 const { act } = React;
 
@@ -46,11 +47,15 @@ async function bundle(entry, name) {
   return require(output);
 }
 
+const COMPONENTS = {
+  PublishStatus: ['src/features/publishing/PublishStatus.tsx', 'publish-status'],
+  DesktopPublishButton: ['src/app/shell/DesktopPublishButton.tsx', 'desktop-publish-button'],
+  BackgroundPublish: ['src/features/publishing/BackgroundPublish.tsx', 'background-publish'],
+};
+
 async function fixture(context, component = 'PublishStatus') {
-  const Component =
-    component === 'PublishStatus'
-      ? (await bundle('src/features/publishing/PublishStatus.tsx', 'publish-status')).PublishStatus
-      : (await bundle('src/app/shell/DesktopPublishButton.tsx', 'desktop-publish-button'))[component];
+  const [entry, name] = COMPONENTS[component];
+  const Component = (await bundle(entry, name))[component];
   globalThis.stackiCapturedToasts = [];
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { pretendToBeVisual: true });
   require('../../helpers/popupDom').installPopupDOM(dom.window);
@@ -272,7 +277,12 @@ test('Desktop’s fix runs the same Worker setup for the saved Worker, then offe
   };
   window.avb.publishStart = async (input) => {
     view.starts.push(input);
-    return SETUP_NEEDED;
+    return { ...SETUP_NEEDED, run: 3 };
+  };
+  const dismissed = [];
+  window.avb.publishDismiss = async (input) => {
+    dismissed.push(input);
+    return { kind: 'idle' };
   };
   window.avb.setUpPublishWorker = async (input) => {
     setups.push(input);
@@ -286,6 +296,7 @@ test('Desktop’s fix runs the same Worker setup for the saved Worker, then offe
   assert.ok(fix, 'the failed publish offers the fix');
   await act(async () => fix.click());
   assert.deepEqual(setups, [{ projectPath: '/project', worker: { accountId: 'account', project: 'my-site' } }]);
+  assert.deepEqual(dismissed, [{ run: 3 }], 'the old failure does not come back');
   assert.equal(writes.length, 0, 'the saved Worker is already the destination');
   assert.equal(document.querySelector('.publish-status') ?? undefined, undefined, 'success closes the dialog');
   assert.match(toastMessages(), /Cloudflare is set up/);
@@ -368,4 +379,159 @@ test('A host note and running footer have their own place in the popup', async (
   assert.equal(document.querySelector('.modal-footer > span').textContent, 'Keep going.');
   await show({ kind: 'running', step: 'Saving to GitHub…' });
   assert.equal(document.querySelector('.modal-footer > span').textContent, 'Keep Stacki open until publishing finishes.');
+});
+
+const RUNNING = { kind: 'running', run: 3, step: 'Deploying…' };
+
+test('A running publish stops at once, only where the host can stop it', async (context) => {
+  const show = await fixture(context);
+  const stops = [];
+  const stop = () => stops.push('stop');
+  const button = () => [...document.querySelectorAll('.modal-footer button')].find((element) => /Stop/.test(element.textContent));
+  await show({ state: RUNNING });
+  assert.equal(button(), undefined, 'a host without stop, as Studio, offers none');
+  await show({ state: { kind: 'running', step: 'Preparing publish…' }, stop });
+  assert.equal(button().getAttribute('aria-disabled'), 'true', 'there is no run to stop yet');
+  await show({ state: RUNNING, stop });
+  await act(async () => button().click());
+  assert.deepEqual(stops, ['stop'], 'no confirmation');
+  await show({ state: { ...RUNNING, stop: 'requested', step: 'Stopping publish…' }, stop });
+  assert.equal(button().textContent, 'Stopping…');
+  assert.equal(button().getAttribute('aria-disabled'), 'true');
+  await act(async () => button().click());
+  assert.deepEqual(stops, ['stop'], 'a disabled Stop does nothing');
+  await show({ state: { ...RUNNING, stop: 'unavailable' }, stop });
+  assert.equal(button().textContent, 'Stop');
+  assert.equal(button().getAttribute('aria-disabled'), 'true', 'only cleanup is left');
+  assert.match(document.body.textContent, /Stopping publish…/);
+});
+
+test('A stopped publish says what went out and never claims nothing did when it is not known', async (context) => {
+  const show = await fixture(context);
+  const text = () => document.body.textContent;
+  await show({ kind: 'stopped', github: false, hosting: false });
+  assert.match(text(), /Publishing stopped/);
+  assert.match(text(), /Nothing was sent to GitHub or your host\./);
+  await show({ kind: 'stopped', github: false, hosting: false, ownCode: 'started' });
+  assert.match(text(), /Stacki sent nothing to GitHub or your host\. Your own build, scripts and Git hooks may have sent things/);
+  assert.doesNotMatch(text(), /Nothing was sent/);
+  await show({ kind: 'stopped', github: false, hosting: false, ownCode: 'started', interrupted: 'scripts' });
+  assert.match(text(), /A build or script left something running\./);
+  assert.match(text(), /Stacki sent nothing/);
+  await show({ kind: 'stopped', github: false, hosting: true, skipped: 'afterScripts' });
+  assert.match(text(), /After-publish scripts did not run\./);
+  await show({ kind: 'stopped', github: false, hosting: false, commit: 'local' });
+  assert.match(text(), /A commit was made on this computer but not pushed/);
+  await show({ kind: 'stopped', github: false, hosting: false, interrupted: 'github' });
+  assert.match(text(), /GitHub may or may not have received it/);
+  assert.doesNotMatch(text(), /Nothing was sent/);
+  await show({ kind: 'stopped', github: true, hosting: false, interrupted: 'hosting' });
+  assert.match(text(), /Changes pushed to GitHub/);
+  assert.match(text(), /Your host may still finish what it already received/);
+  assert.match(text(), /What already went out stays/);
+  assert.doesNotMatch(text(), /Nothing was sent/);
+  assert.equal(document.querySelector('.modal-footer button').textContent, 'Close');
+});
+
+test('An outcome reached while the project was closed is shown, and closing it dismisses it', async (context) => {
+  const render = await fixture(context, 'DesktopPublishButton');
+  const dismissed = [];
+  window.avb = {
+    projectMetadata: async () => ({ ok: true, value: {} }),
+    publishAvailability: async () => ({ github: 'pending', hosting: 'unconfigured' }),
+    publishState: async () => ({ kind: 'stopped', run: 3, github: true, hosting: false }),
+    publishDismiss: async (input) => {
+      dismissed.push(input);
+      return { kind: 'idle' };
+    },
+    gitInfo: async () => ({ isRepo: false }),
+    onFsChanged: () => () => {},
+    onAssetsChanged: () => () => {},
+    onCmsChanged: () => () => {},
+    onCssChanged: () => () => {},
+  };
+  await render({ projectPath: '/project', flushSave: async () => {}, refresh: async () => {}, saveState: undefined, repository: undefined });
+  assert.match(document.body.textContent, /Publishing stopped/);
+  await act(async () => document.querySelector('.publish-status .modal-footer button').click());
+  await waitFor({ what: 'the dismissal', read: () => dismissed.length, until: (count) => count === 1 });
+  assert.deepEqual(dismissed, [{ run: 3 }]);
+});
+
+test('A closed project’s publish is named in the title bar and can be stopped there', async (context) => {
+  const render = await fixture(context, 'BackgroundPublish');
+  const stopped = [];
+  window.avb = {
+    publishBackground: async () => ({ kind: 'publish', run: 3, projectName: 'website', state: RUNNING }),
+    publishStop: async (input) => {
+      stopped.push(input);
+      return { ...RUNNING, stop: 'requested', step: 'Stopping publish…' };
+    },
+  };
+  await render({});
+  const chip = () => document.querySelector('.publish-background');
+  assert.equal(chip().textContent, 'Publishing \u2068website\u2069…');
+  assert.equal(chip().getAttribute('data-tooltip'), 'Publishing \u2068website\u2069…');
+  await act(async () => chip().click());
+  await waitFor({ what: 'the popup', read: () => document.querySelector('.publish-status') !== null, until: Boolean });
+  assert.match(document.querySelector('.publish-status').textContent, /Project: \u2068website\u2069/, 'the popup says whose publish it is');
+  const buttons = () => [...document.querySelectorAll('.publish-status .modal-footer button')].map((button) => button.textContent);
+  assert.deepEqual(buttons(), ['Close', 'Stop']);
+  await act(async () => document.querySelector('.publish-status .modal-footer button:last-child').click());
+  assert.deepEqual(stopped, [{ run: 3 }]);
+  assert.deepEqual(buttons(), ['Close', 'Stopping…']);
+});
+
+test('Focus stays in the popup when Stop disables itself and when the run ends', async (context) => {
+  const show = await fixture(context);
+  const stop = () => {};
+  await show({ state: RUNNING, stop });
+  const button = document.querySelector('.modal-footer button');
+  button.focus();
+  await show({ state: { ...RUNNING, stop: 'requested' }, stop });
+  assert.equal(document.activeElement, button);
+  await show({ state: { kind: 'stopped', run: 3, github: false, hosting: false }, stop });
+  assert.equal(document.querySelector('.publish-status').contains(document.activeElement), true);
+});
+
+test('The chip asks until the run ends, and closing its outcome dismisses it', async (context) => {
+  const render = await fixture(context, 'BackgroundPublish');
+  const dismissed = [];
+  let asked = 0;
+  window.avb = {
+    publishBackground: async () => {
+      asked += 1;
+      const state = asked === 1 ? RUNNING : { kind: 'done', run: 3, github: true, hosting: false };
+      return { kind: 'publish', run: 3, projectName: 'website', state };
+    },
+    publishDismiss: async (input) => {
+      dismissed.push(input);
+      return { kind: 'idle' };
+    },
+  };
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  context.onTestFinished(() => vi.useRealTimers());
+  await render({});
+  await act(async () => vi.advanceTimersByTimeAsync(2000));
+  await act(async () => vi.advanceTimersByTimeAsync(20000));
+  assert.equal(asked, 2, 'a finished run is not asked about again');
+  vi.useRealTimers();
+  await act(async () => document.querySelector('.publish-background').click());
+  await waitFor({ what: 'the popup', read: () => document.querySelector('.publish-status') !== null, until: Boolean });
+  await act(async () => document.querySelector('.publish-status .modal-footer button').click());
+  await waitFor({ what: 'the chip to go', read: () => document.querySelector('.publish-background') === null, until: Boolean });
+  assert.deepEqual(dismissed, [{ run: 3 }]);
+});
+
+test('A role without a Publish button sees the open project’s publish in the chip', async (context) => {
+  const render = await fixture(context, 'BackgroundPublish');
+  const asked = [];
+  window.avb = {
+    publishBackground: async (openProject) => {
+      asked.push(openProject);
+      return { kind: 'none' };
+    },
+  };
+  await render({ openProject: '/website', publishButton: true });
+  await render({ openProject: '/website', publishButton: false });
+  assert.deepEqual(asked, ['/website', undefined]);
 });

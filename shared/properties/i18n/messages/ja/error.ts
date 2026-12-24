@@ -92,7 +92,7 @@ export const messages = {
   'error.projectSettings.changedDuringSave': '保存中にプロジェクト設定が変更されました。再読み込みして確認してください。',
   'error.projectSettings.inaccessible': 'プロジェクト設定にアクセスできませんでした。',
   'error.projectSettings.symlink': 'プロジェクト設定にシンボリックリンクは使用できません。',
-  'error.publish.anotherRunning': '別のプロジェクトを公開中です。完了するまでお待ちください。',
+  'error.publish.anotherRunning': '別のプロジェクトを公開中です。完了を待つか、停止してください。',
   'error.publish.chooseBranch': 'GitHubに公開する前にブランチを選択してください。',
   'error.publish.chooseHosting': '公開設定でホスティングプロバイダを選択してください。',
   'error.publish.commandFailed': 'Git {command}に失敗しました。アクセス権を確認して、もう一度お試しください。',

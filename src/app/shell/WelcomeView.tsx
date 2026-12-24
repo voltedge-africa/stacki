@@ -13,6 +13,7 @@ import { currentDesktopPlatform, shortcutLabel } from '../../lib/shortcutLabel';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { openAppSettings } from '../settings/LazySettings';
 import { BusyOverlay } from './BusyOverlay';
+import { BackgroundPublish } from '../../features/publishing/BackgroundPublish';
 
 export function WelcomeView({ app }: { readonly app: AppView }) {
   // The welcome mode floats the title bar over the start screen so the
@@ -21,6 +22,7 @@ export function WelcomeView({ app }: { readonly app: AppView }) {
     <div className="app welcome-mode">
       <div className="titlebar">
         <span className="spacer" />
+        <BackgroundPublish />
         <SettingsButton />
       </div>
       <WelcomeScreen onOpen={app.onOpenProject} showToast={app.showToast} />

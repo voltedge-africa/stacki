@@ -100,7 +100,7 @@ export const messages = {
   'error.projectSettings.changedDuringSave': 'Настройки проекта изменились во время сохранения. Перезагрузите их, чтобы проверить.',
   'error.projectSettings.inaccessible': 'Нет доступа к настройкам проекта.',
   'error.projectSettings.symlink': 'Настройки проекта не могут быть символическими ссылками.',
-  'error.publish.anotherRunning': 'Публикуется другой проект. Дождитесь завершения.',
+  'error.publish.anotherRunning': 'Публикуется другой проект. Дождитесь завершения или остановите его.',
   'error.publish.chooseBranch': 'Выберите ветку перед публикацией на GitHub.',
   'error.publish.chooseHosting': 'Выберите хостинг в настройках публикации.',
   'error.publish.commandFailed': 'Команда Git {command} не выполнена. Проверьте доступ и повторите попытку.',

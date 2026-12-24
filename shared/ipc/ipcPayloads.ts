@@ -101,6 +101,7 @@ import { parseDiscoveryRequest } from '../properties/publishDiscovery';
 import { parseWorkerSetupRequest } from '../properties/publishWorkerSetup';
 import { parseNetlifySiteRequest } from '../properties/publishNetlify';
 import { parsePublishCommitMessage } from '../properties/publishConfig';
+import { parsePublishRunId } from '../properties/publishState';
 import { parsePublishRequestTarget } from '../properties/publishDestinations';
 import { parseCustomPublishRequest } from '../properties/publishDeployLink';
 import { metadataKind, parseMetadataWrite } from '../properties/projectMetadata';
@@ -559,6 +560,11 @@ export const IPC_PAYLOADS = {
     commitMessage: optional(parsePublishCommitMessage),
   }),
   'publish:state': pathText,
+  // A run is named by its id, not by a project: its project may be closed.
+  'publish:stop': object({ run: parsePublishRunId }),
+  // The open project, whose own publish its title bar already shows.
+  'publish:background': maybePath,
+  'publish:dismiss': object({ run: parsePublishRunId }),
   'publish:availability': pathText,
   'publish:siteURL': pathText,
   'publish:repository': object({ ...project, request: parseRepositoryRequest }),

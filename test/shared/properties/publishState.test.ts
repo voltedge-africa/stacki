@@ -4,7 +4,7 @@
 // written out by hand, then check that any change at all brings the button back to "ready".
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
-import { parseDesktopPublishState, publishButtonState } from '#dist/shared/properties/publishState.js';
+import { parseBackgroundPublish, parseDesktopPublishState, parsePublishRunId, publishButtonState } from '#dist/shared/properties/publishState.js';
 
 const GITHUB = ['current', 'pending', 'unknown'] as const;
 const HOSTING = ['current', 'pending', 'unknown', 'unconfigured'] as const;
@@ -57,4 +57,43 @@ test('a publish state keeps a valid message reference and drops an invalid one',
   const broken = parseDesktopPublishState({ ...failed, messageRef: { key: 'not a key' } });
   assert.deepEqual(broken, { kind: 'failed', message: 'Publish failed.', github: false, hosting: false });
   assert.deepEqual(parseDesktopPublishState({ ...running, stepRef: 7 }), { kind: 'running', step: 'Building website…' });
+});
+
+// Stop is Desktop's: its fields are optional on the wire, and each is one of a closed set.
+test('a stopped publish says what went out and what is unconfirmed, and refuses anything else', () => {
+  const stopped = { kind: 'stopped', run: 2, github: true, hosting: false, interrupted: 'hosting' };
+  assert.deepEqual(parseDesktopPublishState(stopped), stopped);
+  const local = { kind: 'stopped', github: false, hosting: false, commit: 'local' };
+  assert.deepEqual(parseDesktopPublishState(local), local);
+  assert.throws(() => parseDesktopPublishState({ ...stopped, interrupted: 'build' }), /Unknown publish interruption/);
+  assert.throws(() => parseDesktopPublishState({ ...local, commit: 'pushed' }), /Unknown publish commit/);
+  assert.throws(() => parseDesktopPublishState({ ...stopped, github: 'yes' }));
+  assert.throws(() => parseDesktopPublishState({ ...stopped, run: 0 }), /numbered from one/);
+});
+
+test('a running publish carries its run and whether it is stopping', () => {
+  const stopping = { kind: 'running', run: 1, stop: 'requested', step: 'Stopping publish…' };
+  assert.deepEqual(parseDesktopPublishState(stopping), stopping);
+  assert.throws(() => parseDesktopPublishState({ ...stopping, stop: true }), /Unknown publish stop/);
+  assert.throws(() => parsePublishRunId(1.5));
+});
+
+test('a background publish names its run and project, and is never idle', () => {
+  const background = { kind: 'publish', run: 3, projectName: 'site', state: { kind: 'running', run: 3, step: 'Deploying…' } };
+  assert.deepEqual(parseBackgroundPublish(background), background);
+  assert.deepEqual(parseBackgroundPublish({ kind: 'none' }), { kind: 'none' });
+  assert.throws(() => parseBackgroundPublish({ ...background, state: { kind: 'idle' } }), /something to say/);
+  assert.throws(() => parseBackgroundPublish({ ...background, run: undefined }));
+  assert.throws(() => parseBackgroundPublish({ kind: 'other' }), /Invalid background publish/);
+});
+
+test('a stopped publish says whether the project’s code ran and which scripts did not', () => {
+  const stopped = { kind: 'stopped', github: false, hosting: true, ownCode: 'started', skipped: 'afterScripts' };
+  assert.deepEqual(parseDesktopPublishState(stopped), stopped);
+  const left = { kind: 'stopped', github: false, hosting: false, ownCode: 'started', interrupted: 'scripts' };
+  assert.deepEqual(parseDesktopPublishState(left), left);
+  assert.throws(() => parseDesktopPublishState({ ...stopped, ownCode: true }), /Unknown publish code state/);
+  assert.throws(() => parseDesktopPublishState({ ...stopped, skipped: 'build' }), /Unknown skipped publish step/);
+  const cleaning = { kind: 'running', run: 1, stop: 'unavailable', step: 'Deploying…' };
+  assert.deepEqual(parseDesktopPublishState(cleaning), cleaning);
 });

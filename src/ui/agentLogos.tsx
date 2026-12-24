@@ -7,7 +7,7 @@
 //   https://www.anthropic.com/press-kit (Anthropic logos / Claude logos / 3 Claude Spark / SVG).
 // - Codex: the OpenAI mark as OpenAI's own Codex documentation shows it in its header,
 //   https://developers.openai.com/codex (openai.com/brand refused automated download).
-// - Gemini, Antigravity and OpenCode: the Central icon system's own brand glyphs (central/centralGeometry.tsx), monochrome
+// - Gemini, Antigravity and OpenCode: the Central icon system's own brand glyphs (central/centralGeometry.ts), monochrome
 //   in the text color like the OpenAI mark.
 import type { ReactNode } from 'react';
 import type { AgentId } from '../../shared/properties/ai/agentIds';

@@ -1,7 +1,7 @@
 import { Compartment, Facet, StateEffect, StateField, type Extension, type Range } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, WidgetType, type DecorationSet, type PluginValue, type ViewUpdate } from '@codemirror/view';
 import { createElement, type ComponentType } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { staticMarkup } from '../../../ui/staticMarkup';
 import { assert } from '../../../../shared/core/assert';
 import type { Translator } from '../../../lib/i18n/localeContext';
 import { MiniCurve } from '../EasingEditor';
@@ -344,7 +344,7 @@ const LayersGlyph = centralIcon(centralLayers);
 // keyword's own icon, so it never reads as a value it is not (the list glyph was cursor: context-menu's).
 const KeywordGlyph = centralIcon(centralMore);
 function iconMarkup(key: string, icon: ComponentType): string {
-  return glyphMarkup(key, () => renderToStaticMarkup(createElement(icon)));
+  return glyphMarkup(key, () => staticMarkup(createElement(icon)));
 }
 
 function chipFace(chip: CssValueChip, context: DrawContext): ChipFace {
@@ -365,12 +365,12 @@ function chipFace(chip: CssValueChip, context: DrawContext): ChipFace {
       };
     }
     case 'easing': {
-      const markup = glyphMarkup(`ease|${chip.value}`, () => renderToStaticMarkup(createElement(MiniCurve, { b: easingToBezier(chip.value) })));
+      const markup = glyphMarkup(`ease|${chip.value}`, () => staticMarkup(createElement(MiniCurve, { b: easingToBezier(chip.value) })));
       return { key: `easing|${chip.value}`, label: translate('style.easingEditor.easingEditor'), build: () => iconChip('is-ease', markup) };
     }
     case 'clipPath': {
       const type = clipPathType(chip.value);
-      const markup = glyphMarkup(`clip|${type}`, () => renderToStaticMarkup(createElement(ClipGlyph, { type })));
+      const markup = glyphMarkup(`clip|${type}`, () => staticMarkup(createElement(ClipGlyph, { type })));
       return { key: `clip|${type}`, label: translate('style.clipPathRow.clipPath'), build: () => iconChip('is-clip', markup) };
     }
     case 'boxShadow': {
@@ -414,7 +414,7 @@ function keywordMarkup(property: KeywordPropertyName, value: string, translate: 
   if (icon === undefined || icon === null) {
     return iconMarkup('icon|keyword', KeywordGlyph);
   }
-  return glyphMarkup(`keyword|${property}|${value.toLowerCase()}`, () => renderToStaticMarkup(createElement('span', { className: 'code-chip-glyph' }, icon)));
+  return glyphMarkup(`keyword|${property}|${value.toLowerCase()}`, () => staticMarkup(createElement('span', { className: 'code-chip-glyph' }, icon)));
 }
 
 // The glyph of a layered property's whole-list chip: the icon its Style panel rows draw.
@@ -423,7 +423,7 @@ function layersMarkup(property: LayeredProperty): string {
     case 'transition':
       return iconMarkup('icon|clock', ClockIcon);
     case 'transform':
-      return glyphMarkup('icon|transform', () => renderToStaticMarkup(createElement('span', { className: 'code-chip-glyph' }, transformTypeIcon('move'))));
+      return glyphMarkup('icon|transform', () => staticMarkup(createElement('span', { className: 'code-chip-glyph' }, transformTypeIcon('move'))));
     case 'filter':
     case 'backdrop-filter':
       return iconMarkup('icon|filter', FilterGlyph);

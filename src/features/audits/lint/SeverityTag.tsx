@@ -1,6 +1,6 @@
 // How loud a lint audit is, drawn the one way everywhere it shows: a tag with its icon and its word, red for Error
 // (an exclamation in a circle), orange for Warning (the warning triangle), neutral for Off (the hidden eye). Both icons
-// are from the Central set (src/ui/central/centralGeometry.tsx). Settings → Audits switches a rule's severity with
+// are from the Central set (src/ui/central/centralGeometry.ts). Settings → Audits switches a rule's severity with
 // `SeverityDropdown` (Error, Warning, Off); the recommended picker offers Error and Warning before a rule is added, and
 // shows an already-set rule's severity as the read-only `SeverityTag`. Fills, never borders (lint.css `.lint-severity-tag`).
 import type { LintSeverity } from '../../../../shared/properties/lintAudits/lintAuditsTypes';

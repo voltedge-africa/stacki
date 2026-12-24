@@ -1,5 +1,5 @@
 // The Config screen's group heading icons, by the names the catalog uses (shared/properties/configOptions/configGroups.ts):
-// all Central outlines (src/ui/central/centralGeometry.tsx, docs/central-icons.md), none drawn here, one distinct
+// all Central outlines (src/ui/central/centralGeometry.ts, docs/central-icons.md), none drawn here, one distinct
 // icon per group and none on rows. A record over every name, so a new one is a compile error here until it has its
 // drawing.
 import type { ConfigIcon } from '../../../shared/properties/configOptions/configGroups';

@@ -225,5 +225,5 @@ which belong to comment pins too. Nothing outside the lists above changes.
 No test holds these lists (`designModeBoundary.test.ts` checks only the fence's channels), so search the source for
 `designMode`, `designSession`, `inlineDefault` and `aiHold` to find a use the lists miss.
 
-Left behind: the `brush` entry of `src/ui/central/centralGeometry.tsx` (Central's "brush, color"), which only
+Left behind: the `brush` entry of `src/ui/central/centralGeometry.ts` (Central's "brush, color"), which only
 Design mode draws (its header button). Delete that entry too, unless another icon has come to use it.

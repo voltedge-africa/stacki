@@ -1,7 +1,9 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import type { Readable } from 'node:stream';
+import { Data, Effect } from 'effect';
 import { assert } from '../../shared/core/assert';
-import { err, ok, type Result } from '../../shared/core/result';
+import { runToResult } from '../lib/processRunner';
+import { err, ok, type AppError, type Result } from '../../shared/core/result';
 import { described, type Described } from '../../shared/properties/i18n/messageRef';
 
 // Git listings are structured data, not logs. A record (one path) and a chunk are bounded; the number of them is the
@@ -50,13 +52,68 @@ export class PublishRecords {
   }
 }
 
-/** The host supplies PATH; await each visitor so filesystem work cannot build a queue. */
+/** A listing that could not be read whole. `problem` is exactly what a `Result` caller answers with. */
+export class PublishRecordsFailure extends Data.TaggedError('PublishRecordsFailure')<{ readonly problem: AppError }> {}
+
+/** Runs a git listing and visits each record in turn. The host supplies PATH; no visit starts before the last ended. */
+export function publishRecords<Failure>(
+  root: string,
+  argumentsList: readonly string[],
+  environment: NodeJS.ProcessEnv,
+  visit: (record: string) => Effect.Effect<void, Failure>,
+): Effect.Effect<void, PublishRecordsFailure | Failure> {
+  return Effect.scoped(
+    Effect.gen(function* () {
+      const listing = yield* Effect.acquireRelease(
+        Effect.sync(() => startListing(root, argumentsList, environment)),
+        (started) => Effect.promise(() => started.dispose()),
+      );
+      const records = new PublishRecords();
+      const chunks: AsyncIterator<unknown> = listing.output[Symbol.asyncIterator]();
+      // The loop ends when the stream does.
+      for (let done = false; !done;) {
+        // Catch only pipe I/O. Assertions and visitor errors never pass through this adapter.
+        const next = yield* Effect.tryPromise({
+          try: () => chunks.next(),
+          catch: () => recordsFailure({ code: 'git-output', ...described('publish.git.error.listingUnreadable') }),
+        });
+        done = next.done === true;
+        if (!done) {
+          for (const record of yield* fromResult(records.accept(next.value))) {
+            yield* fromResult(listing.failure());
+            yield* visit(record);
+          }
+        }
+      }
+      const completed = yield* Effect.promise(() => listing.completion);
+      yield* fromResult(listing.failure());
+      yield* fromResult(completed);
+      yield* fromResult(records.finish());
+    }),
+  );
+}
+
+/** The Promise edge of `publishRecords`, for callers not yet converted. */
 export async function readPublishRecords(
   root: string,
   argumentsList: readonly string[],
   environment: NodeJS.ProcessEnv,
   visit: (record: string) => Promise<Result<void>>,
 ): Promise<Result<void>> {
+  const visitor = (record: string) => Effect.promise(() => visit(record)).pipe(Effect.flatMap(fromResult));
+  const result = await runToResult(publishRecords(root, argumentsList, environment, visitor));
+  return result.ok ? result : err(result.error.problem);
+}
+
+function recordsFailure(problem: AppError): PublishRecordsFailure {
+  return new PublishRecordsFailure({ problem });
+}
+
+function fromResult<Value>(result: Result<Value>): Effect.Effect<Value, PublishRecordsFailure> {
+  return result.ok ? Effect.succeed(result.value) : Effect.fail(recordsFailure(result.error));
+}
+
+function startListing(root: string, argumentsList: readonly string[], environment: NodeJS.ProcessEnv) {
   const child = spawn('git', [...argumentsList], {
     cwd: root,
     env: environment,
@@ -64,37 +121,15 @@ export async function readPublishRecords(
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   const monitor = monitorPublishRecords(child);
-  const records = new PublishRecords();
-  try {
-    for await (const chunk of readPublishChunks(child.stdout)) {
-      if (!chunk.ok) {
-        return chunk;
-      }
-      const decoded = records.accept(chunk.value);
-      if (!decoded.ok) {
-        return decoded;
-      }
-      for (const record of decoded.value) {
-        const failure = monitor.failure();
-        if (!failure.ok) {
-          return failure;
-        }
-        const visited = await visit(record);
-        if (!visited.ok) {
-          return visited;
-        }
-      }
-    }
-    const completed = await monitor.completion;
-    const failure = monitor.failure();
-    if (!failure.ok) {
-      return failure;
-    }
-    return completed.ok ? records.finish() : completed;
-  } finally {
-    child.stdout.destroy();
-    await monitor.dispose();
-  }
+  return {
+    output: child.stdout,
+    completion: monitor.completion,
+    failure: monitor.failure,
+    dispose: async () => {
+      child.stdout.destroy();
+      await monitor.dispose();
+    },
+  };
 }
 
 function monitorPublishRecords(child: Pick<ChildProcess, 'once' | 'kill'> & { readonly stderr: Readable }) {
@@ -126,24 +161,6 @@ function monitorPublishRecords(child: Pick<ChildProcess, 'once' | 'kill'> & { re
       clearTimeout(timer);
     },
   };
-}
-
-// The loop ends when the stream does.
-async function* readPublishChunks(stream: Readable): AsyncGenerator<Result<unknown>> {
-  const iterator = stream[Symbol.asyncIterator]();
-  for (let done = false; !done;) {
-    // Catch only pipe I/O. Assertions and visitor errors never pass through this adapter.
-    const next = await iterator.next().then(ok, () => err({ code: 'git-output', ...described('publish.git.error.listingUnreadable') }));
-    if (!next.ok) {
-      yield next;
-      return;
-    }
-    done = next.value.done === true;
-    if (!done) {
-      const value: unknown = next.value.value;
-      yield ok(value);
-    }
-  }
 }
 
 function decodeRecord(bytes: Buffer): Result<string> {

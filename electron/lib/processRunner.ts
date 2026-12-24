@@ -65,6 +65,8 @@ export interface ProcessSpec {
    * left alone. A time limit, a cancel or an interruption still stops the tree.
    */
   readonly leftovers?: 'stop' | 'keep';
+  /** How long a tree that is being stopped gets after SIGTERM before it is killed; 0 kills it at once. */
+  readonly graceMs?: number;
 }
 
 export interface ProcessOutput {
@@ -186,6 +188,81 @@ export async function runToResult<Value, Failure>(effect: Effect.Effect<Value, F
   throw Cause.squash(exit.cause);
 }
 
+/** The Promise edge for a caller that expects a throw: the failure becomes the error `toError` makes of it. */
+export async function runOrThrow<Value, Failure>(effect: Effect.Effect<Value, Failure>, toError: (failure: Failure) => Error): Promise<Value> {
+  const result = await runToResult(effect);
+  if (result.ok) {
+    return result.value;
+  }
+  throw toError(result.error);
+}
+
+/** A captured run that did not succeed, told as Node's `execFile` tells it, which the callers' classifiers read. */
+export class ProcessCaptureFailure extends Data.TaggedError('ProcessCaptureFailure')<{
+  /** The exit code; `ENOENT` and the like when it could not start; `ERR_CHILD_PROCESS_STDIO_MAXBUFFER` past `bytesMax`. */
+  readonly code: number | string | undefined;
+  /** It was stopped at its time limit. */
+  readonly killed: boolean;
+  /** Node's own words when the program could not be started. */
+  readonly reason: string | undefined;
+  readonly stdout: string;
+  readonly stderr: string;
+}> {}
+
+/**
+ * Runs a program for its output, kept whole up to `bytesMax` bytes of UTF-8 for each stream. As with `execFile`, a program that exited
+ * cleanly has succeeded, though a helper it left behind held the output until the time limit.
+ */
+export const captureProcess = Effect.fnUntraced(function* (
+  spec: Omit<ProcessSpec, 'onOutput' | 'outputCharsMax' | 'retry'>,
+  bytesMax: number,
+): Effect.fn.Return<{ readonly stdout: string; readonly stderr: string }, ProcessCaptureFailure> {
+  const printed: Readonly<Record<'stdout' | 'stderr', { readonly chunks: string[]; bytes: number }>> = {
+    stdout: { chunks: [], bytes: 0 },
+    stderr: { chunks: [], bytes: 0 },
+  };
+  const overflow = new AbortController();
+  const keep = (text: string, stream: 'stdout' | 'stderr'): void => {
+    const kept = printed[stream];
+    // The stream's decoder joins a character split between reads, so each piece's bytes are counted whole.
+    kept.bytes += Buffer.byteLength(text, 'utf8');
+    if (kept.bytes > bytesMax) {
+      overflow.abort();
+    } else {
+      kept.chunks.push(text);
+    }
+  };
+  // The runner's own copy is not read.
+  const run = runProcess({ ...spec, outputCharsMax: 1, onOutput: keep }, { signal: overflow.signal });
+  const failed = yield* run.pipe(Effect.match({ onSuccess: () => undefined, onFailure: (failure: ProcessError) => capturedFailure(failure) }));
+  const streams = { stdout: printed.stdout.chunks.join(''), stderr: printed.stderr.chunks.join('') };
+  if (failed === undefined) {
+    return streams;
+  }
+  return yield* new ProcessCaptureFailure({ ...failed, ...streams });
+});
+
+// Absent when the program succeeded after all.
+function capturedFailure(
+  failure: ProcessError,
+): { readonly code: number | string | undefined; readonly killed: boolean; readonly reason: string | undefined } | undefined {
+  switch (failure._tag) {
+    case 'ProcessSpawnError':
+      return { code: failure.code, killed: false, reason: failure.message };
+    case 'ProcessExitError':
+      return { code: failure.exitCode, killed: false, reason: undefined };
+    case 'ProcessTimeoutError':
+      return failure.exited?.exitCode === 0 ? undefined : { code: failure.exited?.exitCode, killed: true, reason: undefined };
+    case 'ProcessCancelledError':
+      // A captured run is cancelled by nobody else: the cancel is its own, for too much output.
+      return { code: 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER', killed: false, reason: undefined };
+    default: {
+      const exhaustive: never = failure;
+      return exhaustive;
+    }
+  }
+}
+
 // What a run printed, the newest end of each stream.
 class Capture {
   private stdout = '';
@@ -259,7 +336,8 @@ interface Started {
 }
 
 const toEnd = Effect.fnUntraced(function* (spec: ProcessSpec, capture: Capture, noteExit: (exit: ProgramExit) => void) {
-  const started = yield* Effect.acquireRelease(start(spec, capture), (running) => stop(running, spec.leftovers ?? 'stop'));
+  const stopping = { leftovers: spec.leftovers ?? 'stop', graceMs: spec.graceMs ?? PROCESS_LIMITS.graceMs } as const;
+  const started = yield* Effect.acquireRelease(start(spec, capture), (running) => stop(running, stopping));
   const ended = yield* Effect.promise(() => started.ended);
   if (ended instanceof ProcessSpawnError) {
     return yield* ended;
@@ -338,14 +416,13 @@ function spawnError(command: string, error: unknown): ProcessSpawnError {
 }
 
 // The finalizer: asked, waited for, killed, waited for. Bounded at every step.
-const stop = Effect.fnUntraced(function* (started: Started, leftovers: 'stop' | 'keep') {
+const stop = Effect.fnUntraced(function* (started: Started, stopping: { readonly leftovers: 'stop' | 'keep'; readonly graceMs: number }) {
   const { child } = started;
   if (child.pid !== undefined) {
     // Kept leftovers have let go of the pipes; before that, the run has not ended and the tree is stopped like any other.
-    const keeps = leftovers === 'keep' && started.isClosed();
+    const keeps = stopping.leftovers === 'keep' && started.isClosed();
     if (!keeps && treeRuns(child)) {
-      signalTree(child, 'SIGTERM');
-      const asked = yield* gone(child, PROCESS_LIMITS.graceMs);
+      const asked = stopping.graceMs > 0 ? yield* askToEnd(child, stopping.graceMs) : ('running' as const);
       if (asked === 'running') {
         signalTree(child, 'SIGKILL');
         yield* gone(child, PROCESS_LIMITS.killWaitMs);
@@ -358,6 +435,11 @@ const stop = Effect.fnUntraced(function* (started: Started, leftovers: 'stop' | 
   }
   started.release();
 });
+
+function askToEnd(child: ChildProcess, graceMs: number) {
+  signalTree(child, 'SIGTERM');
+  return gone(child, graceMs);
+}
 
 const gone = Effect.fnUntraced(function* (child: ChildProcess, waitMs: number) {
   const asks = Math.ceil(waitMs / PROCESS_LIMITS.pollMs);

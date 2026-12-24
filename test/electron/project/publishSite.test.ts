@@ -6,10 +6,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { configuredWorkerSiteURL } from '#dist/electron/project/publishLinkedProject.js';
 import { test, vi, type TestContext } from 'vite-plus/test';
-import discovery from '#dist/electron/project/publishDiscovery.js';
 import { DEFAULT_PUBLISH_CONFIG } from '#dist/shared/properties/publishConfig.js';
 import { publishedProjectSiteURL } from '#dist/electron/project/publishSite.js';
-import command from '#dist/electron/project/publishDiscoveryCommand.js';
+import { standInDiscovery, standInProviderCommand } from '../../helpers/providerStandIn.ts';
 import { publishedSiteURL, preferredSiteDomain } from '#dist/electron/project/publishSite.js';
 import { parsePublishedSiteURL } from '#dist/shared/properties/publishSite.js';
 import { parseIpcPayload } from '#dist/shared/ipc/ipcPayloads.js';
@@ -17,7 +16,7 @@ import { parseIpcPayload } from '#dist/shared/ipc/ipcPayloads.js';
 const worker = { provider: 'cloudflare-workers', accountId: 'account', project: 'site' } as const;
 
 function cloudflare(context: TestContext, responses: Readonly<Record<string, unknown>>) {
-  vi.spyOn(command, 'discoveryCommand').mockImplementation(async () => ({
+  standInProviderCommand(async () => ({
     type: 'oauth',
     token: 'private-token',
   }));
@@ -88,7 +87,7 @@ test('Pages prefers custom domains over its project subdomain', async (context) 
 });
 
 test('Vercel follows bounded pages and selects verified production domains', async () => {
-  vi.spyOn(command, 'discoveryCommand').mockImplementation(async (_root: string, executable: string, args: readonly string[]) => {
+  standInProviderCommand(async (_root: string, executable: string, args: readonly string[]) => {
     assert.equal(executable, 'vercel');
     assert.deepEqual(args.slice(2), ['--method', 'GET', '--raw', '--scope', 'team']);
     if (args[1]?.includes('until=')) {
@@ -145,7 +144,7 @@ test('URL contracts reject malformed and unsafe origins and bound provider input
 });
 
 test('URL discovery uses the same unsaved provider link as the menu', async (context) => {
-  vi.spyOn(discovery, 'discoverPublishing').mockImplementation(async () => ({
+  standInDiscovery(async () => ({
     kind: 'ready',
     accounts: [],
     projects: [{ name: 'site', hosting: worker }],
@@ -172,7 +171,7 @@ test('ambiguous and failed linked discovery never guess a public URL', async () 
     },
   ];
   for (const result of results) {
-    const mocked = vi.spyOn(discovery, 'discoverPublishing').mockImplementation(async () => result);
+    const mocked = standInDiscovery(async () => result);
     assert.equal(await publishedProjectSiteURL('/project', undefined), undefined);
     mocked.mockRestore();
   }
@@ -195,7 +194,7 @@ test('unsaved Wrangler custom domain opens without provider credentials', async 
         routes: [{ pattern: 'new.example.com', custom_domain: true }],
       }),
   );
-  const unavailable = vi.spyOn(command, 'discoveryCommand').mockImplementation(async () => {
+  const unavailable = standInProviderCommand(async () => {
     throw new Error('Authentication error');
   });
   assert.equal(await publishedProjectSiteURL(root, undefined), 'https://new.example.com');

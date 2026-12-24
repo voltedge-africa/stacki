@@ -7,45 +7,62 @@ import {
   type PublishAccount,
   type PublishProject,
 } from '../../shared/properties/publishDiscovery';
-import { discoveryCommand } from './publishDiscoveryCommand';
+import { Effect } from 'effect';
+import { providerCommand, readReply, ProviderReplyFailure, type ProviderFailure } from './publishDiscoveryCommand';
 
 // Pages uses ten entries per page, matching Wrangler's own project listing.
 const PROJECTS_PER_PAGE = 10;
 const PROJECT_PAGES_MAX = Math.ceil(DISCOVERY_LIMITS.itemsMax / PROJECTS_PER_PAGE);
 
-export async function cloudflareAccounts(root: string): Promise<readonly PublishAccount[]> {
-  const user = record(await discoveryCommand(root, 'wrangler', ['whoami', '--json']));
-  return discoveryList(user['accounts']).map((entry) => {
-    const value = record(entry);
-    return { id: discoveryIdentifier(value['id']), name: discoveryLabel(value['name']) };
-  });
-}
+export const findCloudflareAccounts = Effect.fnUntraced(function* (root: string): Effect.fn.Return<readonly PublishAccount[], ProviderFailure> {
+  const answer = yield* providerCommand(root, 'wrangler', ['whoami', '--json']);
+  return yield* readReply(() =>
+    discoveryList(record(answer)['accounts']).map((entry) => {
+      const value = record(entry);
+      return { id: discoveryIdentifier(value['id']), name: discoveryLabel(value['name']) };
+    }),
+  );
+});
 
-export async function cloudflareProjects(root: string, account: string): Promise<readonly PublishProject[]> {
-  const credentials = record(await discoveryCommand(root, 'wrangler', ['auth', 'token', '--json']));
-  const headers = cloudflareHeaders(credentials);
+/** The headers of one signed-in reader of Cloudflare's API. */
+export const signInCloudflare = Effect.fnUntraced(function* (root: string): Effect.fn.Return<Readonly<Record<string, string>>, ProviderFailure> {
+  const answer = yield* providerCommand(root, 'wrangler', ['auth', 'token', '--json']);
+  return yield* readReply(() => cloudflareHeaders(record(answer)));
+});
+
+export const findCloudflarePages = Effect.fnUntraced(function* (root: string, account: string): Effect.fn.Return<readonly PublishProject[], ProviderFailure> {
+  const headers = yield* signInCloudflare(root);
   const projects: PublishProject[] = [];
   for (let page = 1; page <= PROJECT_PAGES_MAX; page++) {
     const endpoint = `https://api.cloudflare.com/client/v4/accounts/${account}/pages/projects`;
-    const result = record(await cloudflareRequest(`${endpoint}?per_page=${PROJECTS_PER_PAGE}&page=${page}`, headers));
-    if (result['success'] !== true) {
-      throw new Error('Cloudflare could not list Pages projects. Check account permissions.');
-    }
-    const values = discoveryList(result['result']);
-    projects.push(...values.map((value) => parseCloudflareProject(value, account)));
-    discoveryList(projects);
-    const info = result['result_info'];
-    if (info !== undefined) {
-      const pages = record(info)['total_pages'];
-      if (typeof pages === 'number' && Number.isSafeInteger(pages) && pages <= page) {
-        return projects;
-      }
-    }
-    if (values.length < PROJECTS_PER_PAGE) {
+    const answer = yield* cloudflareRead(`${endpoint}?per_page=${PROJECTS_PER_PAGE}&page=${page}`, headers);
+    const last = yield* readReply(() => takeCloudflarePage(answer, account, page, projects));
+    if (last) {
       return projects;
     }
   }
-  throw new Error('Cloudflare has too many projects to list. Use manual configuration.');
+  return yield* readReply((): never => {
+    throw new Error('Cloudflare has too many projects to list. Use manual configuration.');
+  });
+});
+
+// Adds one page's projects and says whether it was the last.
+function takeCloudflarePage(answer: unknown, account: string, page: number, projects: PublishProject[]): boolean {
+  const result = record(answer);
+  if (result['success'] !== true) {
+    throw new Error('Cloudflare could not list Pages projects. Check account permissions.');
+  }
+  const values = discoveryList(result['result']);
+  projects.push(...values.map((value) => parseCloudflareProject(value, account)));
+  discoveryList(projects);
+  const info = result['result_info'];
+  if (info !== undefined) {
+    const pages = record(info)['total_pages'];
+    if (typeof pages === 'number' && Number.isSafeInteger(pages) && pages <= page) {
+      return true;
+    }
+  }
+  return values.length < PROJECTS_PER_PAGE;
 }
 
 export function parseCloudflareProject(input: unknown, account: string): PublishProject {
@@ -85,12 +102,25 @@ function credential(input: unknown): string {
   return value;
 }
 
-export async function cloudflareRequest(url: string, headers: Readonly<Record<string, string>>) {
+/** One read of Cloudflare's API, given up at the discovery limit. */
+export function cloudflareRead(url: string, headers: Readonly<Record<string, string>>): Effect.Effect<unknown, ProviderReplyFailure> {
+  return Effect.tryPromise({
+    try: (signal) => readCloudflare(url, headers, signal),
+    catch: (cause: unknown) => new ProviderReplyFailure({ cause }),
+  }).pipe(
+    Effect.timeoutOrElse({
+      duration: DISCOVERY_LIMITS.timeoutMs,
+      orElse: () => Effect.fail(new ProviderReplyFailure({ cause: new Error('Cloudflare did not answer in time.') })),
+    }),
+  );
+}
+
+async function readCloudflare(url: string, headers: Readonly<Record<string, string>>, signal: AbortSignal): Promise<unknown> {
   const response = await fetch(url, {
     method: 'GET',
     headers,
     redirect: 'error',
-    signal: AbortSignal.timeout(DISCOVERY_LIMITS.timeoutMs),
+    signal,
   });
   if (!response.ok || !response.body) {
     throw new Error('Cloudflare could not list projects. Check your sign-in and connection.');
@@ -121,14 +151,17 @@ export async function cloudflareRequest(url: string, headers: Readonly<Record<st
   }
 }
 
-export async function cloudflareWorkers(root: string, account: string): Promise<readonly PublishProject[]> {
-  const credentials = record(await discoveryCommand(root, 'wrangler', ['auth', 'token', '--json']));
-  const result = record(await cloudflareRequest(`https://api.cloudflare.com/client/v4/accounts/${account}/workers/scripts`, cloudflareHeaders(credentials)));
-  if (result['success'] !== true) {
-    throw new Error('Cloudflare could not list Workers. Check account permissions.');
-  }
-  return discoveryList(result['result']).map((input) => {
-    const name = discoveryIdentifier(record(input)['id']);
-    return { name, hosting: { provider: 'cloudflare-workers', accountId: account, project: name } };
+export const findCloudflareWorkers = Effect.fnUntraced(function* (root: string, account: string): Effect.fn.Return<readonly PublishProject[], ProviderFailure> {
+  const headers = yield* signInCloudflare(root);
+  const answer = yield* cloudflareRead(`https://api.cloudflare.com/client/v4/accounts/${account}/workers/scripts`, headers);
+  return yield* readReply(() => {
+    const result = record(answer);
+    if (result['success'] !== true) {
+      throw new Error('Cloudflare could not list Workers. Check account permissions.');
+    }
+    return discoveryList(result['result']).map((input): PublishProject => {
+      const name = discoveryIdentifier(record(input)['id']);
+      return { name, hosting: { provider: 'cloudflare-workers', accountId: account, project: name } };
+    });
   });
-}
+});

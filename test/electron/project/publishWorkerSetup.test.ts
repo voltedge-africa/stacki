@@ -4,13 +4,14 @@
 // runs before it builds, so setup and Publish are held to one answer. Refusals cover sites that cannot be set up,
 // authored configs that name nothing to deploy, install failures, and an install that leaves the tool missing.
 import assert from 'node:assert/strict';
+import { Effect } from 'effect';
 import { test, vi, type TestContext } from 'vite-plus/test';
 import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { setUpWorkerHosting, outputDirectory, workerConfigSource, compatibilityDate } from '#dist/electron/project/publishWorkerSetup.js';
 import { checkWorkerReady, workerConfigParse } from '#dist/electron/project/publishWorkerConfig.js';
-import { checkHostingReady } from '#dist/electron/project/publishCommands.js';
+import { checkHostingReady, PublishCommandFailure } from '#dist/electron/project/publishCommands.js';
 import { DEFAULT_PUBLISH_CONFIG } from '#dist/shared/properties/publishConfig.js';
 import { parseIpcPayload } from '#dist/shared/ipc/ipcPayloads.js';
 import { parseWorkerSetupRequest, parseWorkerSetupResult, publishNeedsWorkerSetup } from '#dist/shared/properties/publishWorkerSetup.js';
@@ -37,13 +38,15 @@ function fakeTool(options: { readonly installed: boolean; readonly installWorks:
     seams: {
       toolInstalled: () => installed,
       today,
-      install: async (root: string, command: { readonly executable: string; readonly arguments: readonly string[] }) => {
-        installs.push({ root, executable: command.executable, arguments: command.arguments });
-        if (!options.installWorks) {
-          throw new Error('npm ERR! //registry.example/:_authToken=secret');
-        }
-        installed = options.installLeavesTool ?? true;
-      },
+      install: (root: string, command: { readonly executable: string; readonly arguments: readonly string[] }) =>
+        Effect.suspend(() => {
+          installs.push({ root, executable: command.executable, arguments: command.arguments });
+          if (!options.installWorks) {
+            return Effect.fail(new PublishCommandFailure({ problem: { message: 'npm ERR! //registry.example/:_authToken=secret' } }));
+          }
+          installed = options.installLeavesTool ?? true;
+          return Effect.void;
+        }),
     },
   };
 }

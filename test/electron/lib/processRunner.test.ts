@@ -11,7 +11,16 @@ import * as path from 'node:path';
 import { Effect, Fiber } from 'effect';
 import { test, type TestContext } from 'vite-plus/test';
 import { spawnSupervisedPipeProcess } from '#dist/electron/handlers/ai/agentSetup.js';
-import { killAllProcessesNow, processesRunning, runProcess, runProcessResult, stopAllProcesses, type ProcessSpec } from '#dist/electron/lib/processRunner.js';
+import {
+  captureProcess,
+  killAllProcessesNow,
+  processesRunning,
+  runProcess,
+  runProcessResult,
+  runToResult,
+  stopAllProcesses,
+  type ProcessSpec,
+} from '#dist/electron/lib/processRunner.js';
 import { DependencyInstalls } from '#dist/electron/project/dependencies/dependencyInstalls.js';
 import { RUN_CANCELLED, runCreateCommand } from '#dist/electron/project/starter.js';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
@@ -221,3 +230,20 @@ test(
     assertGone(processIds);
   },
 );
+
+test('captured output is limited in bytes, and a character split between reads comes out whole', async () => {
+  // Three bytes a character, so reads of the pipe end inside one.
+  const spec = {
+    command: process.execPath,
+    args: ['-e', `process.stdout.write('€'.repeat(100000))`],
+    env: process.env,
+    input: 'none',
+    timeoutMs: 60_000,
+  } as const;
+  const whole = await runToResult(captureProcess(spec, 300_000));
+  assert.ok(whole.ok);
+  assert.equal(whole.value.stdout, '€'.repeat(100_000));
+  const over = await runToResult(captureProcess(spec, 299_999));
+  assert.ok(!over.ok);
+  assert.equal(over.error.code, 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER');
+});

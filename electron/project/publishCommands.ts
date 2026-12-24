@@ -1,75 +1,118 @@
 import { PLATFORM_LIMITS } from '../../shared/core/limits';
 import { spawn } from 'node:child_process';
+import { Data, Effect } from 'effect';
+import { runOrThrow, runProcess, runToResult, type ProcessError } from '../lib/processRunner';
 import { PUBLISH_LIMITS } from '../../shared/properties/publishConfig';
 import type { PublishConfig } from '../../shared/properties/publishConfig';
 import { hostingCommand, scriptCommand } from '../../shared/properties/publishCommands';
-import { resolvePublishExecutable, type ExecutableCommand } from './publishExecutable';
-import { checkWorkerReady, withWorkerAccount } from './publishWorkerConfig';
+import { locatePublishExecutable, type ExecutableCommand } from './publishExecutable';
+import { deployWithWorkerAccount, requireWorkerReady, type WorkerConfigFailure } from './publishWorkerConfig';
 import { described, type Described } from '../../shared/properties/i18n/messageRef';
-import { ok, type Result } from '../../shared/core/result';
+import { err, ok, type Result } from '../../shared/core/result';
 import { netlifyEnvironment, publishEnvironment } from './publishEnvironment';
-import { checkDeployScript } from './publishCustom';
-import { deployNetlify, netlifyBuildPlan } from './publishNetlifyDeploy';
+import { requireDeployScript, type DeployScriptMissing } from './publishCustom';
+import { deployToNetlify, planNetlifyBuild, NetlifyDeployFailure } from './publishNetlifyDeploy';
+import type { SiteFileFailure } from './publishSiteBuild';
 import { DescribedError } from '../../shared/properties/describedError';
 
 export { publishEnvironment };
 
-export async function runPublishScripts(
+/** A publish command that did not succeed. `problem` is the sentence a caller shows. */
+export class PublishCommandFailure extends Data.TaggedError('PublishCommandFailure')<{ readonly problem: Described }> {}
+
+export const publishScripts = Effect.fnUntraced(function* (
+  root: string,
+  scripts: readonly string[],
+  environment: Readonly<Record<string, string>> = {},
+  withheld: readonly string[] = [],
+): Effect.fn.Return<void, PublishCommandFailure> {
+  for (const script of scripts) {
+    yield* publishCommand(root, { ...scriptCommand(script), environment, withheld }, 'discard');
+  }
+});
+
+/** The Promise edge of `publishScripts`, for callers not yet converted. */
+export function runPublishScripts(
   root: string,
   scripts: readonly string[],
   environment: Readonly<Record<string, string>> = {},
   withheld: readonly string[] = [],
 ): Promise<void> {
-  for (const script of scripts) {
-    await runPublishCommand(root, { ...scriptCommand(script), environment, withheld });
-  }
+  return runOrThrow(publishScripts(root, scripts, environment, withheld), commandError);
 }
+
+function commandError(failure: PublishCommandFailure): DescribedError {
+  return new DescribedError(failure.problem);
+}
+
+type HostingFailure = DeployScriptMissing | WorkerConfigFailure | NetlifyDeployFailure | SiteFileFailure | PublishCommandFailure;
 
 /**
  * Whether the saved hosting can deploy from this site right now, asked before Publish builds or pushes anything. A Worker
- * uses checkWorkerReady, the same check Add Worker ends with, so setup and Publish cannot disagree about a site.
+ * uses requireWorkerReady, the same check Add Worker ends with, so setup and Publish cannot disagree about a site.
  */
-export async function checkHostingReady(root: string, config: PublishConfig): Promise<Result<void, Described>> {
+export const requireHostingReady = Effect.fnUntraced(function* (root: string, config: PublishConfig): Effect.fn.Return<void, HostingFailure> {
   if (config.customHosting?.deploy === 'script') {
-    const script = await checkDeployScript(root, config.customHosting.script);
-    return script.ok ? ok(undefined) : script;
+    yield* requireDeployScript(root, config.customHosting.script);
+  } else if (config.hosting.provider === 'cloudflare-workers') {
+    yield* requireWorkerReady(root);
+  } else if (config.hosting.provider === 'netlify') {
+    yield* planNetlifyBuild(root);
   }
-  if (config.hosting.provider === 'cloudflare-workers') {
-    const ready = await checkWorkerReady(root);
-    return ready.ok ? ok(undefined) : ready;
-  }
-  if (config.hosting.provider === 'netlify') {
-    const plan = await netlifyBuildPlan(root);
-    return plan.ok ? ok(undefined) : plan;
-  }
-  return ok(undefined);
-}
+});
 
-export async function deployHosting(root: string, config: PublishConfig, environment: Readonly<Record<string, string>> = {}): Promise<void> {
+export const deployToHosting = Effect.fnUntraced(function* (
+  root: string,
+  config: PublishConfig,
+  environment: Readonly<Record<string, string>> = {},
+): Effect.fn.Return<void, HostingFailure> {
   if (config.customHosting?.deploy === 'script') {
     // The same contract as the publish hooks: a package.json script by name, never a command from the settings file.
-    await runPublishScripts(root, [config.customHosting.script], environment);
-    return;
+    return yield* publishScripts(root, [config.customHosting.script], environment);
   }
   if (config.hosting.provider === 'none') {
-    throw new DescribedError(described('error.publish.chooseHosting'));
+    return yield* new PublishCommandFailure({ problem: described('error.publish.chooseHosting') });
   }
   if (config.hosting.provider === 'netlify') {
     // Netlify checks the site, picks how to build, and reads back which site it deployed (publishNetlifyDeploy.ts).
-    await deployNetlify(root, config.hosting, (command) => runPublishCommandOutput(root, command));
-    return;
+    return yield* deployToNetlify(root, config.hosting, (command) => publishCommand(root, command, 'keep'));
   }
   const command = hostingCommand(config.hosting);
   if (config.hosting.provider === 'cloudflare-workers') {
-    await withWorkerAccount(root, config.hosting.accountId, (configuration) =>
-      runPublishCommand(root, {
-        ...command,
-        arguments: [...command.arguments, '--config', configuration],
-      }),
+    yield* deployWithWorkerAccount(root, config.hosting.accountId, (configuration) =>
+      publishCommand(root, { ...command, arguments: [...command.arguments, '--config', configuration] }, 'discard').pipe(Effect.asVoid),
     );
   } else {
-    await runPublishCommand(root, command);
+    yield* publishCommand(root, command, 'discard');
   }
+});
+
+// The Promise edges, for callers not yet converted.
+
+function hostingError(failure: HostingFailure): Error {
+  if ('problem' in failure) {
+    return new DescribedError(failure.problem);
+  }
+  return failure.cause instanceof Error ? failure.cause : new Error(String(failure.cause));
+}
+
+export async function checkHostingReady(root: string, config: PublishConfig): Promise<Result<void, Described>> {
+  const result = await runToResult(requireHostingReady(root, config));
+  if (result.ok) {
+    return ok(undefined);
+  }
+  if ('problem' in result.error) {
+    return err(result.error.problem);
+  }
+  // A config that could not be read for an expected reason is an answer; anything else is a fault and stays thrown.
+  if (result.error.cause instanceof DescribedError) {
+    return err(result.error.cause.problem);
+  }
+  throw hostingError(result.error);
+}
+
+export function deployHosting(root: string, config: PublishConfig, environment: Readonly<Record<string, string>> = {}): Promise<void> {
+  return runOrThrow(deployToHosting(root, config, environment), hostingError);
 }
 
 /**
@@ -77,16 +120,63 @@ export async function deployHosting(root: string, config: PublishConfig, environ
  * here too, when Worker setup adds the deploy tool to the site as a development dependency.
  */
 export async function runPublishCommand(root: string, command: ExecutableCommand): Promise<void> {
-  await runPublishProcess(root, command, 'discard');
+  await runOrThrow(publishCommand(root, command, 'discard'), commandError);
 }
 
 /** The same run, returning standard output for a command that reports its result there. It stays in this process. */
-export async function runPublishCommandOutput(root: string, command: ExecutableCommand): Promise<string> {
-  return runPublishProcess(root, command, 'keep');
+export function runPublishCommandOutput(root: string, command: ExecutableCommand): Promise<string> {
+  return runOrThrow(publishCommand(root, command, 'keep'), commandError);
 }
 
-async function runPublishProcess(root: string, command: ExecutableCommand, output: 'keep' | 'discard'): Promise<string> {
-  const resolved = resolvePublishExecutable(root, command);
+/**
+ * One publish command. It has a lifetime of its own, so closing the project never ends it; at its time limit the whole
+ * tree is killed outright; a helper it leaves running once it has ended and let go of its output is left alone.
+ */
+export const publishCommand = Effect.fnUntraced(function* (
+  root: string,
+  command: ExecutableCommand,
+  output: 'keep' | 'discard',
+): Effect.fn.Return<string, PublishCommandFailure> {
+  const resolved = yield* locatePublishExecutable(root, command).pipe(Effect.mapError((failure) => new PublishCommandFailure({ problem: failure.problem })));
+  const prepared = prepareCommand(command, resolved);
+  // Logs may contain credentials from third-party hooks. Keep them out of IPC and UI errors. A build may log a line per
+  // page, so output is read and dropped however long it is. Only what is kept as the command's answer is held, up to
+  // what one string can hold.
+  const printed: string[] = [];
+  let keptBytes = 0;
+  const overflow = new AbortController();
+  const keep = (text: string, stream: 'stdout' | 'stderr'): void => {
+    if (output === 'keep' && stream === 'stdout' && !overflow.signal.aborted) {
+      keptBytes += Buffer.byteLength(text);
+      if (keptBytes > PLATFORM_LIMITS.stringUnitsMax) {
+        overflow.abort();
+      } else {
+        printed.push(text);
+      }
+    }
+  };
+  yield* runProcess(
+    {
+      command: prepared.executable,
+      args: prepared.arguments,
+      cwd: root,
+      env: prepared.environment,
+      shell: false,
+      input: 'none',
+      timeoutMs: PUBLISH_LIMITS.commandTimeoutMs,
+      // The runner's own copy is not read; `keep` holds what is wanted.
+      outputCharsMax: 1,
+      onOutput: keep,
+      lifetime: 'run',
+      leftovers: 'keep',
+      graceMs: 0,
+    },
+    { signal: overflow.signal },
+  ).pipe(Effect.mapError((failure) => new PublishCommandFailure({ problem: commandProblem(command.executable, failure) })));
+  return printed.join('');
+});
+
+function prepareCommand(command: ExecutableCommand, resolved: { readonly executable: string; readonly arguments: readonly string[] }) {
   const inherited = command.executable === 'netlify' ? netlifyEnvironment() : publishEnvironment();
   for (const name of command.withheld ?? []) {
     delete inherited[name];
@@ -103,50 +193,25 @@ async function runPublishProcess(root: string, command: ExecutableCommand, outpu
   if (command.executable === 'vercel' && token) {
     argumentsList.push('--token', token);
   }
-  return new Promise((resolve, reject) => {
-    const child = spawn(resolved.executable, argumentsList, {
-      cwd: root,
-      env: environment,
-      shell: false,
-      detached: process.platform !== 'win32',
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-    // Logs may contain credentials from third-party hooks. Keep them out of IPC and UI errors.
-    let keptBytes = 0;
-    const printed: Buffer[] = [];
-    let failure: Described | undefined;
-    const stop = (problem: Described) => {
-      failure = problem;
-      stopPublishProcess(child.pid);
-      child.kill('SIGKILL');
-    };
-    // A build may log a line per page, so output is read and dropped however long it is. Only what is kept as the
-    // command's answer is held, up to what one string can hold.
-    child.stdout.on('data', (chunk: Buffer) => {
-      if (output === 'keep' && failure === undefined) {
-        keptBytes += chunk.length;
-        if (keptBytes > PLATFORM_LIMITS.stringUnitsMax) {
-          stop(described('publish.command.outputLimit'));
-        } else {
-          printed.push(chunk);
-        }
-      }
-    });
-    child.stderr.resume();
-    const timer = setTimeout(() => stop(described('publish.command.timeLimit')), PUBLISH_LIMITS.commandTimeoutMs);
-    child.once('error', () => {
-      clearTimeout(timer);
-      reject(new DescribedError(described('publish.command.startFailed', { executable: command.executable })));
-    });
-    child.once('close', (code) => {
-      clearTimeout(timer);
-      if (code === 0 && failure === undefined) {
-        resolve(Buffer.concat(printed).toString('utf8'));
-      } else {
-        reject(new DescribedError(failure ?? described('publish.command.exitFailed', { executable: command.executable, code: String(code) })));
-      }
-    });
-  });
+  return { executable: resolved.executable, arguments: argumentsList, environment };
+}
+
+function commandProblem(executable: string, failure: ProcessError): Described {
+  switch (failure._tag) {
+    case 'ProcessSpawnError':
+      return described('publish.command.startFailed', { executable });
+    case 'ProcessExitError':
+      return described('publish.command.exitFailed', { executable, code: failure.exitCode === undefined ? 'null' : String(failure.exitCode) });
+    case 'ProcessTimeoutError':
+      return described('publish.command.timeLimit');
+    case 'ProcessCancelledError':
+      // Nothing outside can cancel the run, so the cancel is its own: the answer outgrew one string.
+      return described('publish.command.outputLimit');
+    default: {
+      const exhaustive: never = failure;
+      return exhaustive;
+    }
+  }
 }
 
 export function stopPublishProcess(pid: number | undefined): void {

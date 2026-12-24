@@ -14,7 +14,7 @@ export interface FakeNetlifyChanges {
   /** What each `login --check` answers, in order; the last one repeats. */
   readonly checks?: readonly ('pending' | 'authorized' | 'denied' | 'offline' | 'hang')[];
   readonly request?: 'ok' | 'offline' | 'foreign-url';
-  readonly deploy?: 'ok' | 'build-failure' | 'other-site' | 'no-result';
+  readonly deploy?: 'ok' | 'build-failure' | 'other-site' | 'no-result' | 'hang';
   readonly create?: 'ok' | 'hang' | 'garbled';
   readonly teams?: readonly { readonly slug: string; readonly name: string }[];
   readonly sites?: readonly FakeNetlifySite[];
@@ -121,7 +121,9 @@ if (command === 'login' && rest[0] === '--request') {
     fail('Error while running build');
   }
   if (!argv.includes('--no-build')) process.stdout.write('Netlify Build\n  build.command completed\n');
-  if (scenario.deploy !== 'no-result') {
+  if (scenario.deploy === 'hang') {
+    hang();
+  } else if (scenario.deploy !== 'no-result') {
     const siteId = scenario.deploy === 'other-site' ? 'some-other-site' : argv[argv.indexOf('--site') + 1];
     json({ site_id: siteId, site_name: 'my-astro-site', deploy_id: 'deploy1', deploy_url: 'https://deploy1--my-astro-site.netlify.app',
       logs: 'https://app.netlify.com/sites/my-astro-site/deploys/deploy1', function_logs: '', edge_function_logs: '', url: 'https://my-astro-site.netlify.app' });

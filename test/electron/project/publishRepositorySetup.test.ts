@@ -8,7 +8,7 @@ import path from 'node:path';
 import tools, { git, setToolPathHome } from '#dist/electron/lib/nodeTools.js';
 import { connectPublishingRepository, publishingRepositories, repositoryState } from '#dist/electron/project/publishRepositories.js';
 import { discoverPublishing } from '#dist/electron/project/publishDiscovery.js';
-import discovery from '#dist/electron/project/publishDiscoveryCommand.js';
+import { standInProviderCommand } from '../../helpers/providerStandIn.ts';
 setToolPathHome(homedir());
 async function fixture(context: TestContext) {
   const root = await mkdtemp(path.join(tmpdir(), 'stacki-repository-'));
@@ -68,7 +68,7 @@ test('creation pins the account without committing or reconnecting', async (cont
 });
 test('automatic account choice matches the remote owner instead of list order', async (context) => {
   const root = await fixture(context);
-  vi.spyOn(discovery, 'discoveryCommand').mockImplementation(async () => ({
+  standInProviderCommand(async () => ({
     hosts: {
       'github.com': [
         { login: 'personal', state: 'success' },

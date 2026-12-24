@@ -66,3 +66,21 @@ test("a commit is explained only by what concerns committing, never by its hooks
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('a commit with no name or email says so', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'stacki-publish-identity-'));
+  try {
+    execFileSync('git', ['init', '--quiet'], { cwd: root });
+    // Git would otherwise guess an identity from the computer's account.
+    execFileSync('git', ['config', 'user.useConfigOnly', 'true'], { cwd: root });
+    const env: NodeJS.ProcessEnv = { ...process.env, GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1' };
+    for (const name of ['GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL', 'GIT_COMMITTER_NAME', 'GIT_COMMITTER_EMAIL', 'EMAIL']) {
+      delete env[name];
+    }
+    const result = await runPublishGit(root, ['commit', '--allow-empty', '--message', 'x'], { env });
+    assert.ok(!result.ok, 'Git refuses to commit');
+    assert.equal(result.error.messageRef?.key, 'git.error.identityMissing');
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

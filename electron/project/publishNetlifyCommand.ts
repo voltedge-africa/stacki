@@ -2,12 +2,12 @@
 // What the CLI prints is classified here and goes no further: its errors can quote requests, so only a reason
 // crosses back to the caller.
 import { PLATFORM_LIMITS } from '../../shared/core/limits';
-import { execFile } from 'node:child_process';
+import { Data, Effect } from 'effect';
+import { captureProcess } from '../lib/processRunner';
 import { assert } from '../../shared/core/assert';
-import { err, ok, type Result } from '../../shared/core/result';
 import { DISCOVERY_LIMITS, type ConnectionFailure } from '../../shared/properties/publishDiscovery';
 import { netlifyEnvironment } from './publishEnvironment';
-import { resolvePublishExecutable } from './publishExecutable';
+import { locatePublishExecutable } from './publishExecutable';
 
 /**
  * Why a run failed: a connection problem, or Netlify answering no. `refused` is HTTP 422 (a site name that is taken
@@ -27,6 +27,9 @@ interface Run {
   readonly stderr: string;
   readonly failure: { readonly code?: unknown; readonly killed?: boolean } | undefined;
 }
+
+/** A Netlify call that did not answer, reduced to why. */
+export class NetlifyCallFailure extends Data.TaggedError('NetlifyCallFailure')<{ readonly reason: NetlifyFailure }> {}
 
 export function classifyNetlifyFailure(error: { readonly code?: unknown; readonly killed?: boolean }, output: string): NetlifyFailure {
   assert(output.length <= 2 * FAILURE_CHARS_MAX + 1, 'Classified output stays bounded');
@@ -55,65 +58,66 @@ export function classifyNetlifyFailure(error: { readonly code?: unknown; readonl
 }
 
 /** Calls one Netlify API method through the CLI, which holds the sign-in. Data travels as one JSON argument, never a shell string. */
-export async function netlifyAPI(
+export const netlifyCall = Effect.fnUntraced(function* (
   root: string,
   method: 'listAccountsForUser' | 'listSitesForAccount' | 'getSite' | 'createSiteInTeam',
   data: Readonly<Record<string, unknown>>,
-): Promise<Result<unknown, NetlifyFailure>> {
+): Effect.fn.Return<unknown, NetlifyCallFailure> {
   const payload = JSON.stringify(data);
   assert(payload.length <= DATA_CHARS_MAX, 'A Netlify API request stays small');
-  const run = await runNetlify(root, ['api', method, '--data', payload]);
+  const run = yield* runNetlify(root, ['api', method, '--data', payload]);
   if (run.failure !== undefined) {
     const reason = classifyNetlifyFailure(run.failure, failureText(run));
     // The API answers 401 both when nobody is signed in and when a sign-in has expired; `status` tells them apart.
-    return err(reason === 'expired' ? await signInProblem(root) : reason);
+    return yield* new NetlifyCallFailure({ reason: reason === 'expired' ? yield* signInProblem(root) : reason });
   }
-  try {
-    const value: unknown = JSON.parse(run.stdout);
-    return ok(value);
-  } catch {
-    return err('unknown');
-  }
-}
+  return yield* Effect.try({
+    try: (): unknown => JSON.parse(run.stdout),
+    catch: () => new NetlifyCallFailure({ reason: 'unknown' }),
+  });
+});
 
 // `netlify status --json` prints NOT_LOGGED_IN when there is no sign-in, and for a dead one also says the session expired.
-async function signInProblem(root: string): Promise<'signed-out' | 'expired'> {
-  const run = await runNetlify(root, ['status', '--json']);
+const signInProblem = Effect.fnUntraced(function* (root: string): Effect.fn.Return<'signed-out' | 'expired'> {
+  const run = yield* runNetlify(root, ['status', '--json']);
   const output = failureText(run);
   if (/session has expired/i.test(output)) {
     return 'expired';
   }
   return output.includes('NOT_LOGGED_IN') ? 'signed-out' : 'expired';
-}
+});
 
 function failureText(run: Run): string {
   return `${run.stderr.slice(0, FAILURE_CHARS_MAX)}\n${run.stdout.slice(0, FAILURE_CHARS_MAX)}`;
 }
 
-function runNetlify(root: string, argumentsList: readonly string[]): Promise<Run> {
-  let resolved: { readonly executable: string; readonly arguments: readonly string[] };
-  try {
-    resolved = resolvePublishExecutable(root, { executable: 'netlify', arguments: argumentsList, environment: {} });
-  } catch {
-    // Windows resolves the CLI's entry before starting it, so a missing tool is found here.
-    return Promise.resolve({ stdout: '', stderr: '', failure: { code: 'ENOENT' } });
+// Never fails: how the run ended is part of its answer, since a failed command's output is classified too.
+const runNetlify = Effect.fnUntraced(function* (root: string, argumentsList: readonly string[]): Effect.fn.Return<Run> {
+  // Windows resolves the CLI's entry before starting it, so a missing tool is found here.
+  const resolved = yield* locatePublishExecutable(root, { executable: 'netlify', arguments: argumentsList, environment: {} }).pipe(
+    Effect.orElseSucceed(() => undefined),
+  );
+  if (resolved === undefined) {
+    return { stdout: '', stderr: '', failure: { code: 'ENOENT' } };
   }
-  return new Promise((resolve) => {
-    const child = execFile(
-      resolved.executable,
-      [...resolved.arguments],
-      {
-        cwd: root,
-        env: netlifyEnvironment(),
-        shell: false,
-        encoding: 'utf8',
-        timeout: DISCOVERY_LIMITS.timeoutMs,
-        maxBuffer: OUTPUT_BYTES_MAX,
-        killSignal: 'SIGKILL',
-        windowsHide: true,
-      },
-      (error, stdout, stderr) => resolve({ stdout, stderr, failure: error ?? undefined }),
-    );
-    child.stdin?.end();
-  });
-}
+  return yield* captureProcess(
+    {
+      command: resolved.executable,
+      args: resolved.arguments,
+      cwd: root,
+      env: netlifyEnvironment(),
+      shell: false,
+      input: 'none',
+      timeoutMs: DISCOVERY_LIMITS.timeoutMs,
+      lifetime: 'run',
+      leftovers: 'keep',
+      graceMs: 0,
+    },
+    OUTPUT_BYTES_MAX,
+  ).pipe(
+    Effect.match({
+      onSuccess: (output): Run => ({ ...output, failure: undefined }),
+      onFailure: (failure): Run => ({ stdout: failure.stdout, stderr: failure.stderr, failure }),
+    }),
+  );
+});

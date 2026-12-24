@@ -1,69 +1,77 @@
-import { execFile } from 'node:child_process';
+import { Data, Effect } from 'effect';
+import { captureProcess, type ProcessCaptureFailure } from '../lib/processRunner';
 import { assert } from '../../shared/core/assert';
 import { DISCOVERY_LIMITS, type ConnectionFailure } from '../../shared/properties/publishDiscovery';
-import { resolvePublishExecutable } from './publishExecutable';
+import { locatePublishExecutable } from './publishExecutable';
 import { publishEnvironment } from './publishCommands';
 
 /** A failed read command, reduced to why it failed. The CLI's output stays in this process. */
-export class DiscoveryCommandError extends Error {
-  constructor(
-    readonly reason: ConnectionFailure,
-    executable: string,
-  ) {
-    super(`Could not read ${executable} accounts (${reason}).`);
+export class DiscoveryCommandError extends Data.TaggedError('DiscoveryCommandError')<{ readonly reason: ConnectionFailure; readonly message: string }> {
+  constructor(reason: ConnectionFailure, executable: string) {
+    super({ reason, message: `Could not read ${executable} accounts (${reason}).` });
   }
+}
+
+/** A provider answered with something that cannot be used. `cause` is the parser's error, thrown to a Promise caller. */
+export class ProviderReplyFailure extends Data.TaggedError('ProviderReplyFailure')<{ readonly cause: unknown }> {}
+
+export type ProviderFailure = DiscoveryCommandError | ProviderReplyFailure;
+
+/** Reads a provider's answer: what a parser refuses is that provider's failure, not a fault of Stacki's. */
+export function readReply<Value>(parse: () => Value): Effect.Effect<Value, ProviderReplyFailure> {
+  return Effect.try({ try: parse, catch: (cause: unknown) => new ProviderReplyFailure({ cause }) });
+}
+
+/** The error a Promise caller is thrown. */
+export function providerError(failure: ProviderFailure): Error {
+  if (failure instanceof DiscoveryCommandError) {
+    return failure;
+  }
+  return failure.cause instanceof Error ? failure.cause : new Error(String(failure.cause));
 }
 
 // Only this much of a failed command's error output is classified; the rest is discarded unread.
 const FAILURE_CHARS_MAX = 8192;
+// A list of accounts or projects is a few hundred KiB at most.
+const OUTPUT_BYTES_MAX = 1_048_576;
 
 /** Only fixed read commands reach this runner; credentials never reach renderer diagnostics. */
-export async function discoveryCommand(root: string, executable: 'wrangler' | 'vercel' | 'gh', argumentsList: readonly string[]): Promise<unknown> {
-  let resolved: { readonly executable: string; readonly arguments: readonly string[] };
-  try {
-    resolved =
-      executable === 'gh'
-        ? { executable: 'gh', arguments: argumentsList }
-        : resolvePublishExecutable(root, { executable, arguments: argumentsList, environment: {} });
-  } catch {
-    // Windows resolves the CLI's entry before starting it, so a missing tool is found here.
-    throw new DiscoveryCommandError('missing-cli', executable);
-  }
+export const providerCommand = Effect.fnUntraced(function* (
+  root: string,
+  executable: 'wrangler' | 'vercel' | 'gh',
+  argumentsList: readonly string[],
+): Effect.fn.Return<unknown, ProviderFailure> {
+  // Windows resolves the CLI's entry before starting it, so a missing tool is found here.
+  const resolved =
+    executable === 'gh'
+      ? { executable: 'gh', arguments: argumentsList }
+      : yield* locatePublishExecutable(root, { executable, arguments: argumentsList, environment: {} }).pipe(
+          Effect.mapError(() => new DiscoveryCommandError('missing-cli', executable)),
+        );
   const args = [...resolved.arguments];
   if (executable === 'vercel' && process.env['VERCEL_TOKEN']) {
     args.push('--token', process.env['VERCEL_TOKEN']);
   }
-  const output = await new Promise<string>((resolve, reject) => {
-    const child = execFile(
-      resolved.executable,
+  const output = yield* captureProcess(
+    {
+      command: resolved.executable,
       args,
-      {
-        cwd: root,
-        env: { ...publishEnvironment(), CI: 'true', NO_COLOR: '1', WRANGLER_SEND_METRICS: 'false' },
-        shell: false,
-        encoding: 'utf8',
-        timeout: DISCOVERY_LIMITS.timeoutMs,
-        maxBuffer: 1_048_576,
-        killSignal: 'SIGKILL',
-        windowsHide: true,
-      },
-      (error, stdout, stderr) => {
-        if (error) {
-          reject(
-            new DiscoveryCommandError(
-              classifyCommandFailure(error, `${stderr.slice(0, FAILURE_CHARS_MAX)}\n${stdout.slice(0, FAILURE_CHARS_MAX)}`),
-              executable,
-            ),
-          );
-        } else {
-          resolve(stdout);
-        }
-      },
-    );
-    child.stdin?.end();
-  });
-  const value: unknown = JSON.parse(output);
-  return value;
+      cwd: root,
+      env: { ...publishEnvironment(), CI: 'true', NO_COLOR: '1', WRANGLER_SEND_METRICS: 'false' },
+      shell: false,
+      input: 'none',
+      timeoutMs: DISCOVERY_LIMITS.timeoutMs,
+      lifetime: 'run',
+      leftovers: 'keep',
+      graceMs: 0,
+    },
+    OUTPUT_BYTES_MAX,
+  ).pipe(Effect.mapError((failure) => new DiscoveryCommandError(commandReason(failure), executable)));
+  return yield* readReply((): unknown => JSON.parse(output.stdout));
+});
+
+function commandReason(failure: ProcessCaptureFailure): ConnectionFailure {
+  return classifyCommandFailure(failure, `${failure.stderr.slice(0, FAILURE_CHARS_MAX)}\n${failure.stdout.slice(0, FAILURE_CHARS_MAX)}`);
 }
 
 /**

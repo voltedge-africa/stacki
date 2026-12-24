@@ -6,8 +6,10 @@
 // https origin, so the link's secret never reaches another host. Only the status is read; the body is dropped.
 //
 // The link is a secret, so no failure carries the transport's own error, which can quote the address.
+import { Data, Effect } from 'effect';
 import { assert } from '../../shared/core/assert';
 import { err, ok, type Result } from '../../shared/core/result';
+import { runToResult } from '../lib/processRunner';
 import { described, type Described } from '../../shared/properties/i18n/messageRef';
 import { parseDeployLink } from '../../shared/properties/publishDeployLink';
 
@@ -42,57 +44,65 @@ export async function deployResponse(response: Response): Promise<DeployResponse
   return { status: response.status, location: response.headers.get('location') ?? undefined };
 }
 
-export async function sendDeployRequest(
+/** A deploy request the host did not accept. `problem` never carries the transport's error, which can quote the link. */
+export class DeployRequestFailure extends Data.TaggedError('DeployRequestFailure')<{ readonly problem: Described }> {}
+
+function requestFailure(problem: Described): DeployRequestFailure {
+  return new DeployRequestFailure({ problem });
+}
+
+export const postDeployRequest = Effect.fnUntraced(function* (
   link: string,
   transport: DeployTransport = DEPLOY_TRANSPORT,
   timeoutMs: number = DEPLOY_REQUEST_LIMITS.timeoutMs,
-): Promise<Result<undefined, Described>> {
+): Effect.fn.Return<void, DeployRequestFailure> {
   const checked = parseDeployLink(link);
   assert(checked.ok, 'Only a checked deploy link is sent');
   assert(timeoutMs > 0, 'A deploy request has a deadline');
   assert(timeoutMs <= DEPLOY_REQUEST_LIMITS.timeoutMs, 'A deploy request is time limited');
   // One deadline covers every hop.
-  const signal = AbortSignal.timeout(timeoutMs);
+  const deadline = AbortSignal.timeout(timeoutMs);
   const origin = new URL(checked.value).origin;
   let address = checked.value;
   for (let hop = 0; hop <= DEPLOY_REQUEST_LIMITS.redirectsMax; hop++) {
-    const answered = await sendOnce(address, transport, signal);
-    if (!answered.ok) {
-      return answered;
-    }
-    const { status, location } = answered.value;
+    const { status, location } = yield* sendOnce(address, transport, deadline);
     if (status >= 200 && status < 300) {
-      return ok(undefined);
+      return;
     }
     if (status < 300 || status >= 400) {
-      return err(described('publish.custom.request.refused', { status: String(status) }));
+      return yield* requestFailure(described('publish.custom.request.refused', { status: String(status) }));
     }
     const next = status === 307 || status === 308 ? redirectTarget(location, address, origin) : undefined;
     if (next === undefined) {
-      return err(described('publish.custom.request.redirected'));
+      return yield* requestFailure(described('publish.custom.request.redirected'));
     }
     address = next;
   }
-  return err(described('publish.custom.request.redirected'));
+  return yield* requestFailure(described('publish.custom.request.redirected'));
+});
+
+/** The Promise edge of `postDeployRequest`, for callers not yet converted. */
+export async function sendDeployRequest(
+  link: string,
+  transport: DeployTransport = DEPLOY_TRANSPORT,
+  timeoutMs: number = DEPLOY_REQUEST_LIMITS.timeoutMs,
+): Promise<Result<undefined, Described>> {
+  const result = await runToResult(postDeployRequest(link, transport, timeoutMs));
+  return result.ok ? ok(undefined) : err(result.error.problem);
 }
 
-async function sendOnce(
-  address: string,
-  transport: DeployTransport,
-  signal: AbortSignal,
-): Promise<Result<{ readonly status: number; readonly location: string | undefined }, Described>> {
-  try {
-    const response = await transport(address, {
-      method: 'POST',
-      redirect: 'manual',
-      credentials: 'omit',
-      headers: { 'user-agent': 'Stacki' },
-      signal,
-    });
-    return ok(response);
-  } catch {
-    return err(described(signal.aborted ? 'publish.custom.request.timedOut' : 'publish.custom.request.unreachable'));
-  }
+function sendOnce(address: string, transport: DeployTransport, deadline: AbortSignal): Effect.Effect<DeployResponse, DeployRequestFailure> {
+  return Effect.tryPromise({
+    try: (interrupted) =>
+      transport(address, {
+        method: 'POST',
+        redirect: 'manual',
+        credentials: 'omit',
+        headers: { 'user-agent': 'Stacki' },
+        signal: AbortSignal.any([deadline, interrupted]),
+      }),
+    catch: () => requestFailure(described(deadline.aborted ? 'publish.custom.request.timedOut' : 'publish.custom.request.unreachable')),
+  });
 }
 
 function redirectTarget(location: string | undefined, from: string, origin: string): string | undefined {

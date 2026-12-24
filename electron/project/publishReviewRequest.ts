@@ -1,6 +1,8 @@
 // A deterministic branch lets retries recover a successful push or PR creation
 // after a lost response. Closed reviews remain closed; new content gets a new branch.
-import { err, ok, type Result } from '../../shared/core/result';
+import { Data, Effect } from 'effect';
+import { err, ok, type AppError, type Result } from '../../shared/core/result';
+import { runToResult } from '../lib/processRunner';
 import { parseReviewReceipt, type ReviewReceipt } from '../../shared/properties/publishReview';
 import { record, text } from '../../shared/core/boundary';
 import { described } from '../../shared/properties/i18n/messageRef';
@@ -13,9 +15,24 @@ export interface ReviewRequest {
   readonly sha: string;
 }
 
-export async function openPublishReview(input: ReviewRequest, transport: typeof fetch = fetch): Promise<Result<ReviewReceipt>> {
+/** A review that could not be opened. `problem` is exactly what a `Result` caller answers with. */
+export class ReviewRequestFailure extends Data.TaggedError('ReviewRequestFailure')<{ readonly problem: AppError }> {}
+
+function reviewFailure(problem: AppError): ReviewRequestFailure {
+  return new ReviewRequestFailure({ problem });
+}
+
+function fromResult<Value>(result: Result<Value>): Effect.Effect<Value, ReviewRequestFailure> {
+  return result.ok ? Effect.succeed(result.value) : Effect.fail(reviewFailure(result.error));
+}
+
+/** Answers the branch's pull request, opening one when there is none. */
+export const openReview = Effect.fnUntraced(function* (
+  input: ReviewRequest,
+  transport: typeof fetch = fetch,
+): Effect.fn.Return<ReviewReceipt, ReviewRequestFailure> {
   if (!/^[\w.-]+\/[\w.-]+$/.test(input.repository)) {
-    return err({ code: 'review', ...described('publish.review.error.invalidRepository') });
+    return yield* reviewFailure({ code: 'review', ...described('publish.review.error.invalidRepository') });
   }
   const owner = input.repository.split('/')[0];
   const endpoint = `https://api.github.com/repos/${input.repository}/pulls`;
@@ -25,18 +42,15 @@ export async function openPublishReview(input: ReviewRequest, transport: typeof 
     base: input.base,
     per_page: '100',
   });
-  const existing = await reviewRequest(endpoint + '?' + query, input.token, undefined, transport);
-  if (!existing.ok) {
-    return existing;
+  const existing = yield* reviewRequest(endpoint + '?' + query, input.token, undefined, transport);
+  if (!Array.isArray(existing) || existing.length >= 100) {
+    return yield* reviewFailure({ code: 'review', ...described('publish.review.error.incompleteList') });
   }
-  if (!Array.isArray(existing.value) || existing.value.length >= 100) {
-    return err({ code: 'review', ...described('publish.review.error.incompleteList') });
-  }
-  const previous: unknown = existing.value[0];
+  const previous: unknown = existing[0];
   if (previous !== undefined) {
-    return reviewReceipt(input, previous);
+    return yield* fromResult(reviewReceipt(input, previous));
   }
-  const created = await reviewRequest(
+  const created = yield* reviewRequest(
     endpoint,
     input.token,
     {
@@ -49,7 +63,13 @@ export async function openPublishReview(input: ReviewRequest, transport: typeof 
     },
     transport,
   );
-  return created.ok ? reviewReceipt(input, created.value) : created;
+  return yield* fromResult(reviewReceipt(input, created));
+});
+
+/** The Promise edge of `openReview`, for callers not yet converted. */
+export async function openPublishReview(input: ReviewRequest, transport: typeof fetch = fetch): Promise<Result<ReviewReceipt>> {
+  const result = await runToResult(openReview(input, transport));
+  return result.ok ? result : err(result.error.problem);
 }
 
 function reviewReceipt(input: ReviewRequest, data: unknown): Result<ReviewReceipt> {
@@ -72,11 +92,24 @@ function reviewReceipt(input: ReviewRequest, data: unknown): Result<ReviewReceip
   }
 }
 
-async function reviewRequest(
+// One deadline covers the answer and its body; an interruption ends the request as well.
+function reviewRequest(
   url: string,
   token: string,
   body: Readonly<Record<string, string>> | undefined,
   transport: typeof fetch,
+): Effect.Effect<unknown, ReviewRequestFailure> {
+  return Effect.promise((interrupted) => sendReviewRequest(url, token, body, transport, AbortSignal.any([interrupted, AbortSignal.timeout(30000)]))).pipe(
+    Effect.flatMap(fromResult),
+  );
+}
+
+async function sendReviewRequest(
+  url: string,
+  token: string,
+  body: Readonly<Record<string, string>> | undefined,
+  transport: typeof fetch,
+  signal: AbortSignal,
 ): Promise<Result<unknown>> {
   const response = await transport(url, {
     method: body === undefined ? 'GET' : 'POST',
@@ -90,7 +123,7 @@ async function reviewRequest(
       'User-Agent': 'Stacki',
     },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    signal: AbortSignal.timeout(30000),
+    signal,
   }).then(ok, () =>
     err({
       code: 'review-network',

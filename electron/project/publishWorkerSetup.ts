@@ -8,16 +8,23 @@ import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { assert } from '../../shared/core/assert';
 import { record } from '../../shared/core/boundary';
-import { err, ok, type Result } from '../../shared/core/result';
 import { described, type Described } from '../../shared/properties/i18n/messageRef';
-import { problemOf } from '../../shared/properties/describedError';
+import { DescribedError, problemOf } from '../../shared/properties/describedError';
 import { WORKER_NAME_PATTERN, workerHosting, type WorkerSetupRequest, type WorkerSetupResult } from '../../shared/properties/publishWorkerSetup';
 import { detectPackageManager } from './packageManager';
 import { wranglerInstallArguments } from './publishAccount';
-import { runPublishCommand } from './publishCommands';
+import { Data, Effect } from 'effect';
+import { publishCommand, type PublishCommandFailure } from './publishCommands';
 import type { ExecutableCommand } from './publishExecutable';
-import { astroConfigSource, outputDirectory, siteFile } from './publishSiteBuild';
-import { WORKER_CONFIG_NAMES, WORKER_READINESS_SEAMS, checkWorkerReady, readWorkerConfig, type WorkerReadinessSeams } from './publishWorkerConfig';
+import { readAstroConfig, outputDirectory, readSiteFile, type SiteFileFailure } from './publishSiteBuild';
+import {
+  WORKER_CONFIG_NAMES,
+  WORKER_READINESS_SEAMS,
+  findWorkerConfig,
+  requireWorkerReady,
+  type WorkerConfigFailure,
+  type WorkerReadinessSeams,
+} from './publishWorkerConfig';
 
 /** Astro adapters that build the site for another host; a site using one cannot deploy as a Worker without changing it. */
 const OTHER_HOST_ADAPTERS = ['@astrojs/node', '@astrojs/vercel', '@astrojs/netlify', '@deno/astro-adapter'] as const;
@@ -27,83 +34,101 @@ export const WORKER_CONFIG_WRITTEN = 'wrangler.jsonc';
 
 export interface WorkerSetupSeams extends WorkerReadinessSeams {
   /** Runs a package manager in the site; a test fakes it so no network or process is involved. */
-  readonly install: (root: string, command: ExecutableCommand) => Promise<void>;
+  readonly install: (root: string, command: ExecutableCommand) => Effect.Effect<void, PublishCommandFailure>;
   /** Today, for the config's compatibility date. */
   readonly today: () => Date;
 }
 
 export const WORKER_SETUP_SEAMS: WorkerSetupSeams = {
   ...WORKER_READINESS_SEAMS,
-  install: runPublishCommand,
+  install: (root, command) => publishCommand(root, command, 'discard').pipe(Effect.asVoid),
   today: () => new Date(),
 };
 
-export async function setUpWorkerHosting(root: string, request: WorkerSetupRequest, seams: WorkerSetupSeams = WORKER_SETUP_SEAMS): Promise<WorkerSetupResult> {
+/** Why the site cannot be set up. `problem` is the sentence the screen shows. */
+export class WorkerSetupRefused extends Data.TaggedError('WorkerSetupRefused')<{ readonly problem: Described }> {}
+
+function refused(problem: Described): WorkerSetupRefused {
+  return new WorkerSetupRefused({ problem });
+}
+
+type SetupFailure = WorkerSetupRefused | WorkerConfigFailure | SiteFileFailure;
+
+export function setUpWorkerHosting(root: string, request: WorkerSetupRequest, seams: WorkerSetupSeams = WORKER_SETUP_SEAMS): Promise<WorkerSetupResult> {
+  const setup = setUpWorker(root, request, seams).pipe(
+    Effect.catchTag('WorkerSetupRefused', (failure) => Effect.succeed(failed(failure.problem))),
+    Effect.catchTag('WorkerConfigFailure', (failure) =>
+      // An expected answer about the site is said; a fault is thrown on.
+      failure.cause instanceof DescribedError ? Effect.succeed(failed(failure.cause.problem)) : Effect.die(failure.cause),
+    ),
+    Effect.catchTag('SiteFileFailure', (failure) => Effect.die(failure.cause)),
+  );
+  return Effect.runPromise(setup);
+}
+
+const setUpWorker = Effect.fnUntraced(function* (
+  root: string,
+  request: WorkerSetupRequest,
+  seams: WorkerSetupSeams,
+): Effect.fn.Return<WorkerSetupResult, SetupFailure> {
   assert(path.isAbsolute(root), 'Worker setup runs on an absolute site folder');
   assert(WORKER_NAME_PATTERN.test(request.project), 'Worker setup has a valid Worker name');
   const hosting = workerHosting(request);
-  const configured = await ensureWorkerConfig(root, request.project, seams.today());
-  if (!configured.ok) {
-    return failed(configured.error);
-  }
-  const tool = await ensureWorkerTool(root, seams);
-  if (!tool.ok) {
-    return failed(tool.error);
-  }
+  yield* ensureWorkerConfig(root, request.project, seams.today());
+  yield* ensureWorkerTool(root, seams);
   // The same check Publish runs before it builds: setup succeeds only when Publish would go ahead.
-  const ready = await checkWorkerReady(root, seams);
-  if (!ready.ok) {
-    return failed(ready.error);
-  }
+  yield* requireWorkerReady(root, seams);
   return { kind: 'ready', hosting };
-}
+});
 
-async function ensureWorkerConfig(root: string, project: string, today: Date): Promise<Result<void, Described>> {
-  const existing = await readWorkerConfig(root);
-  if (existing.ok) {
-    return ok(undefined);
+const ensureWorkerConfig = Effect.fnUntraced(function* (root: string, project: string, today: Date): Effect.fn.Return<void, SetupFailure> {
+  const unusable = yield* findWorkerConfig(root).pipe(Effect.match({ onSuccess: () => undefined, onFailure: (failure) => failure }));
+  if (unusable === undefined) {
+    return;
+  }
+  if (!(unusable.cause instanceof DescribedError)) {
+    return yield* unusable;
   }
   if (WORKER_CONFIG_NAMES.some((name) => existsSync(path.join(root, name)))) {
     // An authored config is the developer's: setup never rewrites it, only says what it cannot use.
-    return existing.error.messageRef?.key === 'publish.worker.setup.needed' ? err(described('publish.worker.setup.existingConfig')) : existing;
+    const needsSetup = unusable.cause.problem.messageRef?.key === 'publish.worker.setup.needed';
+    return yield* needsSetup ? refused(described('publish.worker.setup.existingConfig')) : unusable;
   }
-  const site = await inspectSite(root);
-  if (!site.ok) {
-    return site;
-  }
-  const source = workerConfigSource(project, compatibilityDate(today), site.value);
-  try {
-    await writeFile(path.join(root, WORKER_CONFIG_WRITTEN), source, { encoding: 'utf8', flag: 'wx' });
-  } catch (failure: unknown) {
-    console.warn('Worker setup could not write the Worker config.', problemOf(failure).message);
-    return err(described('publish.worker.setup.writeFailed'));
-  }
-  const written = await readWorkerConfig(root);
-  assert(written.ok, 'The Worker config setup wrote names what to deploy');
-  return ok(undefined);
-}
+  const site = yield* inspectSite(root);
+  const source = workerConfigSource(project, compatibilityDate(today), site);
+  yield* Effect.tryPromise({
+    try: () => writeFile(path.join(root, WORKER_CONFIG_WRITTEN), source, { encoding: 'utf8', flag: 'wx' }),
+    catch: (failure: unknown) => failure,
+  }).pipe(
+    Effect.catch((failure) => {
+      console.warn('Worker setup could not write the Worker config.', problemOf(failure).message);
+      return Effect.fail(refused(described('publish.worker.setup.writeFailed')));
+    }),
+  );
+  const written = yield* findWorkerConfig(root).pipe(Effect.match({ onSuccess: () => true, onFailure: () => false }));
+  assert(written, 'The Worker config setup wrote names what to deploy');
+});
 
-async function ensureWorkerTool(root: string, seams: WorkerSetupSeams): Promise<Result<void, Described>> {
+const ensureWorkerTool = Effect.fnUntraced(function* (root: string, seams: WorkerSetupSeams): Effect.fn.Return<void, WorkerSetupRefused> {
   if (seams.toolInstalled(root)) {
-    return ok(undefined);
+    return;
   }
   if (!existsSync(path.join(root, 'package.json'))) {
     // The tool installs as one of the site's development dependencies, which needs a package.json to hold it.
-    return err(described('publish.worker.setup.notSite'));
+    return yield* refused(described('publish.worker.setup.notSite'));
   }
   const manager = detectPackageManager(root);
-  try {
-    await seams.install(root, { executable: manager, arguments: wranglerInstallArguments(manager), environment: {} });
-  } catch (failure: unknown) {
-    // The installer's own words can carry registry credentials; only a sanitized sentence leaves main.
-    console.warn('Worker setup could not install the deploy tool.', problemOf(failure).message);
-    return err(described('publish.worker.setup.installFailed'));
+  yield* seams.install(root, { executable: manager, arguments: wranglerInstallArguments(manager), environment: {} }).pipe(
+    Effect.catch((failure) => {
+      // The installer's own words can carry registry credentials; only a sanitized sentence leaves main.
+      console.warn('Worker setup could not install the deploy tool.', failure.problem.message);
+      return Effect.fail(refused(described('publish.worker.setup.installFailed')));
+    }),
+  );
+  if (!seams.toolInstalled(root)) {
+    return yield* refused(described('publish.worker.setup.installFailed'));
   }
-  if (seams.toolInstalled(root)) {
-    return ok(undefined);
-  }
-  return err(described('publish.worker.setup.installFailed'));
-}
+});
 
 /** How a site builds, read as data only: setup never runs site code to find out. */
 export type SiteBuild =
@@ -112,35 +137,35 @@ export type SiteBuild =
 
 export { outputDirectory };
 
-export async function inspectSite(root: string): Promise<Result<SiteBuild, Described>> {
-  const manifest = await siteFile(path.join(root, 'package.json'));
+export const inspectSite = Effect.fnUntraced(function* (root: string): Effect.fn.Return<SiteBuild, WorkerSetupRefused | SiteFileFailure> {
+  const manifest = yield* readSiteFile(path.join(root, 'package.json'));
   if (manifest === undefined) {
-    return err(described('publish.worker.setup.notSite'));
+    return yield* refused(described('publish.worker.setup.notSite'));
   }
-  let dependencies: Readonly<Record<string, unknown>>;
-  try {
-    const value = record(JSON.parse(manifest));
-    dependencies = { ...optionalRecord(value['devDependencies']), ...optionalRecord(value['dependencies']) };
-  } catch {
-    return err(described('publish.worker.setup.notSite'));
-  }
-  const config = await astroConfigSource(root);
+  const dependencies = yield* Effect.try({
+    try: (): Readonly<Record<string, unknown>> => {
+      const value = record(JSON.parse(manifest));
+      return { ...optionalRecord(value['devDependencies']), ...optionalRecord(value['dependencies']) };
+    },
+    catch: () => refused(described('publish.worker.setup.notSite')),
+  });
+  const config = yield* readAstroConfig(root);
   const directory = outputDirectory(config);
   if (directory === undefined) {
-    return err(described('publish.worker.setup.outputFolder'));
+    return yield* refused(described('publish.worker.setup.outputFolder'));
   }
   const adapter = dependencies[CLOUDFLARE_ADAPTER];
   if (adapter !== undefined) {
-    return ok({ kind: 'cloudflare-adapter', directory, adapterMajor: majorVersion(adapter) });
+    return { kind: 'cloudflare-adapter', directory, adapterMajor: majorVersion(adapter) };
   }
   if (OTHER_HOST_ADAPTERS.some((name) => dependencies[name] !== undefined)) {
-    return err(described('publish.worker.setup.otherHost'));
+    return yield* refused(described('publish.worker.setup.otherHost'));
   }
   if (/\boutput\s*:\s*['"`]server['"`]/.test(config ?? '')) {
-    return err(described('publish.worker.setup.onDemand'));
+    return yield* refused(described('publish.worker.setup.onDemand'));
   }
-  return ok({ kind: 'static', directory });
-}
+  return { kind: 'static', directory };
+});
 
 /** The config text for a site: a static site deploys its build folder as assets; an adapter site deploys its server too. */
 export function workerConfigSource(project: string, date: string, site: SiteBuild): string {

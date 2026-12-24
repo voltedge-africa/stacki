@@ -1,13 +1,14 @@
 import { createRequire } from 'node:module';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
+import { Data, Effect } from 'effect';
 import { assert } from '../../shared/core/assert';
 import { record, text } from '../../shared/core/boundary';
 import { mergeToolPaths, pathEnvironmentValue, setPathEnvironment } from '../lib/platform';
 import type { PublishCommand } from '../../shared/properties/publishCommands';
 import type { PackageManager } from '../../shared/properties/packageManager';
-import { described } from '../../shared/properties/i18n/messageRef';
-import { DescribedError } from '../../shared/properties/describedError';
+import { described, type Described } from '../../shared/properties/i18n/messageRef';
+import { DescribedError, problemOf } from '../../shared/properties/describedError';
 import { appToolsDirectory, checkPinnedTool, pinnedToolRoot, NETLIFY_PIN, WRANGLER_PIN, type ToolPin } from './publishToolInstall';
 
 export function projectHasWrangler(root: string): boolean {
@@ -108,6 +109,29 @@ export interface ExecutableCommand extends Omit<PublishCommand, 'executable'> {
   readonly withheld?: readonly string[];
 }
 
+/** The publishing tool cannot be found or used. `problem` is the sentence a caller shows. */
+export class PublishExecutableFailure extends Data.TaggedError('PublishExecutableFailure')<{ readonly problem: Described }> {}
+
+/**
+ * `resolvePublishExecutable` for effects. A refusal to run the tool is a `DescribedError` and fails; anything else it
+ * throws, an assertion included, is a fault and stays a defect.
+ */
+export function locatePublishExecutable(
+  root: string,
+  command: ExecutableCommand,
+): Effect.Effect<ReturnType<typeof resolvePublishExecutable>, PublishExecutableFailure> {
+  return Effect.suspend(() => {
+    try {
+      return Effect.succeed(resolvePublishExecutable(root, command));
+    } catch (error: unknown) {
+      if (error instanceof DescribedError) {
+        return Effect.fail(new PublishExecutableFailure({ problem: error.problem }));
+      }
+      throw error;
+    }
+  });
+}
+
 export function resolvePublishExecutable(
   root: string,
   command: ExecutableCommand,
@@ -143,7 +167,7 @@ export function resolvePublishExecutable(
   // Running the JS entry avoids cmd.exe interpolation of paths, arguments, and credentials.
   const directories = (process.env['PATH'] ?? process.env['Path'] ?? '').split(path.delimiter);
   if (directories.length > 256) {
-    throw new Error('Tool search path exceeds 256 directories.');
+    throw new DescribedError({ message: 'Tool search path exceeds 256 directories.' });
   }
   const packageName = publishTool(command.executable)?.package ?? command.executable;
   const candidates = [path.join(root, 'node_modules', packageName), ...directories.map((directory) => path.join(directory, 'node_modules', packageName))];
@@ -156,7 +180,16 @@ export function resolvePublishExecutable(
   throw new DescribedError(described('publish.command.installTool', { executable: command.executable }));
 }
 
+// What a manifest or a path refuses is about the installed tool, so it is described like any refusal to run it.
 function publishEntry(directory: string, executable: string): string {
+  try {
+    return readEntry(directory, executable);
+  } catch (error: unknown) {
+    throw new DescribedError(problemOf(error));
+  }
+}
+
+function readEntry(directory: string, executable: string): string {
   const source = readFileSync(path.join(directory, 'package.json'), 'utf8');
   if (source.length > 65_536) {
     throw new Error('CLI package metadata exceeds 64 KiB.');

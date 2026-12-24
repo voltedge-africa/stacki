@@ -1,19 +1,27 @@
 import { ensureToolPath } from '../lib/nodeTools';
 import path from 'node:path';
 import { err, ok, type Result } from '../../shared/core/result';
-import { readPublishRecords } from './publishRecords';
+import { Effect } from 'effect';
+import { runToResult } from '../lib/processRunner';
+import { publishRecords, PublishRecordsFailure } from './publishRecords';
 import { described } from '../../shared/properties/i18n/messageRef';
 
 export type PublishPurpose = 'github' | 'hosting';
 
 // A site of any size publishes (AGENTS.md rule 11): nothing here counts files or bytes. What the capture must prove is
 // that every entry is a file inside the site, so a submodule or an escaping path is refused before checkout.
-export async function checkPublishTree(root: string, tree: string): Promise<Result<void>> {
+export const publishTreeCheck = Effect.fnUntraced(function* (root: string, tree: string): Effect.fn.Return<void, PublishRecordsFailure> {
   ensureToolPath();
-  return readPublishRecords(root, ['ls-tree', '-r', '-l', '-z', tree], process.env, (record) => {
+  yield* publishRecords(root, ['ls-tree', '-r', '-l', '-z', tree], process.env, (record) => {
     const entry = parsePublishTreeEntry(record);
-    return Promise.resolve(entry.ok ? ok(undefined) : entry);
+    return entry.ok ? Effect.void : Effect.fail(new PublishRecordsFailure({ problem: entry.error }));
   });
+});
+
+/** The Promise edge of `publishTreeCheck`, for callers not yet converted. */
+export async function checkPublishTree(root: string, tree: string): Promise<Result<void>> {
+  const result = await runToResult(publishTreeCheck(root, tree));
+  return result.ok ? result : err(result.error.problem);
 }
 
 export function parsePublishTreeEntry(record: string): Result<number> {

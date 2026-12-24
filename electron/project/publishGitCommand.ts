@@ -6,9 +6,9 @@ import type { MessageRef } from '../../shared/core/i18n/messageReference';
 import { err, ok, type AppError, type Result } from '../../shared/core/result';
 import { ensureToolPath, gitEnvironment, gitFailureMessage } from '../lib/nodeTools';
 import { MAIN_LIMITS } from '../lib/mainLimits';
-import { runProcess, runToResult, type ProcessError } from '../lib/processRunner';
+import { captureProcess, runToResult, type ProcessCaptureFailure } from '../lib/processRunner';
 import { problemOf } from '../../shared/properties/describedError';
-import { described } from '../../shared/properties/i18n/messageRef';
+import { described, type Described } from '../../shared/properties/i18n/messageRef';
 import { referenceOfError } from '../../shared/core/i18n/referencedMessage';
 import { explainGitFailure } from '../lib/gitFailure';
 
@@ -27,19 +27,19 @@ export interface PublishGitError {
   readonly exitCode: number | undefined;
 }
 
+/**
+ * What a failed git command says, for a caller that throws it: the sentence alone. `code` and `exitCode` would travel
+ * with the thrown error into whatever `Result` catches it, in place of that caller's own code.
+ */
+export function gitSentence(problem: PublishGitError): Described {
+  return { message: problem.message, ...(problem.messageRef === undefined ? {} : { messageRef: problem.messageRef }) };
+}
+
 /** A git command that failed. `problem` is exactly what a `Result` caller answers with. */
 export class PublishGitFailure extends Data.TaggedError('PublishGitFailure')<{ readonly problem: PublishGitError }> {}
 
 /** Git answered, with something that is not what was asked for. */
 export class PublishGitOutputFailure extends Data.TaggedError('PublishGitOutputFailure')<{ readonly problem: AppError }> {}
-
-/** What a command that did not succeed left behind, in the shape `explainGitFailure` reads. */
-interface Failed {
-  readonly code: number | string | undefined;
-  readonly killed: boolean;
-  /** Node's own words when the program could not be started. */
-  readonly message?: string;
-}
 
 /** Runs git and answers its standard output. */
 export const publishGit = Effect.fnUntraced(function* (
@@ -48,22 +48,7 @@ export const publishGit = Effect.fnUntraced(function* (
   options: PublishGitOptions = {},
 ): Effect.fn.Return<string, PublishGitFailure> {
   ensureToolPath();
-  // Each stream is kept whole, up to what one string can hold; past that the command is stopped and says so.
-  const printed: Readonly<Record<'stdout' | 'stderr', { readonly chunks: string[]; bytes: number }>> = {
-    stdout: { chunks: [], bytes: 0 },
-    stderr: { chunks: [], bytes: 0 },
-  };
-  const overflow = new AbortController();
-  const keep = (text: string, stream: 'stdout' | 'stderr'): void => {
-    const kept = printed[stream];
-    kept.bytes += Buffer.byteLength(text, 'utf8');
-    if (kept.bytes > MAIN_LIMITS.gitOutputBytesMax) {
-      overflow.abort();
-    } else {
-      kept.chunks.push(text);
-    }
-  };
-  const run = runProcess(
+  const output = yield* captureProcess(
     {
       command: 'git',
       args: argumentsList,
@@ -73,46 +58,18 @@ export const publishGit = Effect.fnUntraced(function* (
       // A pipe nobody writes to or closes, as git has always had here: a hook that reads it waits for the time limit.
       input: 'open',
       timeoutMs: options.timeout ?? GIT_TIMEOUT_MS,
-      outputCharsMax: MAIN_LIMITS.gitMessageCharsMax,
-      onOutput: keep,
       lifetime: 'run',
       leftovers: 'keep',
     },
-    { signal: overflow.signal },
-  );
-  const failed = yield* run.pipe(Effect.match({ onSuccess: () => undefined, onFailure: (failure: ProcessError) => failedCommand(failure) }));
-  const stdout = printed.stdout.chunks.join('');
-  if (failed === undefined) {
-    return stdout;
-  }
-  return yield* new PublishGitFailure({ problem: gitProblem(argumentsList, failed, { stdout, stderr: printed.stderr.chunks.join('') }) });
+    // Past what one string can hold the command is stopped and says so.
+    MAIN_LIMITS.gitOutputBytesMax,
+  ).pipe(Effect.mapError((failure) => new PublishGitFailure({ problem: gitProblem(argumentsList, failure) })));
+  return output.stdout;
 });
 
-/** Absent when the command succeeded after all. */
-function failedCommand(failure: ProcessError): Failed | undefined {
-  switch (failure._tag) {
-    case 'ProcessSpawnError':
-      return { code: failure.code, killed: false, message: failure.message };
-    case 'ProcessExitError':
-      return { code: failure.exitCode, killed: false };
-    case 'ProcessTimeoutError':
-      // Git had finished and only a helper still held its output: a clean exit stands, as it does for the Git panel.
-      if (failure.exited?.exitCode === 0) {
-        return undefined;
-      }
-      return { code: failure.exited?.exitCode, killed: true };
-    case 'ProcessCancelledError':
-      // Nothing outside this module can cancel the run, so the cancel is its own: too much output.
-      return { code: 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER', killed: false };
-    default: {
-      const exhaustive: never = failure;
-      return exhaustive;
-    }
-  }
-}
-
-function gitProblem(argumentsList: readonly string[], failed: Failed, streams: { readonly stdout: string; readonly stderr: string }): PublishGitError {
-  const message = failed.message ?? `Command failed: git ${argumentsList.join(' ')}\n${streams.stderr}`;
+function gitProblem(argumentsList: readonly string[], failed: ProcessCaptureFailure): PublishGitError {
+  const streams = { stdout: failed.stdout, stderr: failed.stderr };
+  const message = failed.reason ?? `Command failed: git ${argumentsList.join(' ')}\n${streams.stderr}`;
   const error = Object.assign(new Error(gitFailureMessage(message, streams)), { code: failed.code, killed: failed.killed, ...streams });
   const exitCode = typeof failed.code === 'number' ? failed.code : undefined;
   // Git's own words may embed credential-helper output, so they never reach the interface: a failure the Git panel knows how to
@@ -128,6 +85,9 @@ const COMMIT_EXPLANATIONS: ReadonlySet<string> = new Set([
   'git.error.timedOut',
   'git.error.signingFailed',
   'git.error.operationInProgress',
+  'git.error.identityMissing',
+  'git.error.locked',
+  'git.error.unsafeDirectory',
 ]);
 
 function publishFailureWords(error: unknown, command: string): { readonly message: string; readonly messageRef: MessageRef } {

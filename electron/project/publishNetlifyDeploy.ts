@@ -14,13 +14,15 @@ import { parse as parseTOML } from 'smol-toml';
 import { assert } from '../../shared/core/assert';
 import { record, text } from '../../shared/core/boundary';
 import { toRecord } from '../../shared/core/record';
-import { err, ok, type Result } from '../../shared/core/result';
+import { err, type Result } from '../../shared/core/result';
 import { described, type Described } from '../../shared/properties/i18n/messageRef';
 import { DescribedError } from '../../shared/properties/describedError';
 import { hostingCommand, type PublishCommand } from '../../shared/properties/publishCommands';
 import type { NetlifyHosting } from '../../shared/properties/publishNetlify';
-import { astroConfigSource, outputDirectory, siteFile } from './publishSiteBuild';
-import { netlifyAPI } from './publishNetlifyCommand';
+import { Data, Effect } from 'effect';
+import { runOrThrow, runToResult } from '../lib/processRunner';
+import { readAstroConfig, outputDirectory, readSiteFile, type SiteFileFailure } from './publishSiteBuild';
+import { netlifyCall } from './publishNetlifyCommand';
 import { netlifyDeployProblem } from './publishNetlify';
 
 const NETLIFY_ADAPTER = '@astrojs/netlify';
@@ -40,29 +42,35 @@ interface NetlifySettings {
   readonly base: string;
 }
 
+/** A Netlify deploy that cannot go ahead, or did not. `problem` is the sentence a caller shows. */
+export class NetlifyDeployFailure extends Data.TaggedError('NetlifyDeployFailure')<{ readonly problem: Described }> {}
+
+function deployFailure(problem: Described): NetlifyDeployFailure {
+  return new NetlifyDeployFailure({ problem });
+}
+
 /** How this site would deploy, or why it cannot. Read before Publish builds anything, and again when it deploys. */
-export async function netlifyBuildPlan(root: string, contexts: readonly string[] = ['production']): Promise<Result<NetlifyBuildPlan, Described>> {
+export const planNetlifyBuild = Effect.fnUntraced(function* (
+  root: string,
+  contexts: readonly string[] = ['production'],
+): Effect.fn.Return<NetlifyBuildPlan, NetlifyDeployFailure | SiteFileFailure> {
   assert(path.isAbsolute(root), 'A Netlify deploy reads an absolute site folder');
-  const settings = await netlifySettings(root, contexts);
-  if (!settings.ok) {
-    return settings;
-  }
-  const { command, publish, base } = settings.value;
-  const config = await astroConfigSource(path.join(root, base));
+  const { command, publish, base } = yield* netlifySettings(root, contexts);
+  const config = yield* readAstroConfig(path.join(root, base));
   const adapter = adapterProblem(config ?? '');
   if (adapter !== undefined) {
-    return err(adapter);
+    return yield* deployFailure(adapter);
   }
   const named = publish ?? outputDirectory(config);
   const directory = named === undefined ? undefined : siteDirectory(base, named);
   if (directory === undefined) {
-    return err(described('publish.netlify.error.outputFolder'));
+    return yield* deployFailure(described('publish.netlify.error.outputFolder'));
   }
   if (!command) {
-    return ok({ kind: 'prebuilt', directory });
+    return { kind: 'prebuilt', directory };
   }
-  return ok(publish === undefined ? { kind: 'netlify-build', directory } : { kind: 'netlify-build' });
-}
+  return publish === undefined ? { kind: 'netlify-build', directory } : { kind: 'netlify-build' };
+});
 
 export function netlifyDeployCommand(hosting: NetlifyHosting, plan: NetlifyBuildPlan): PublishCommand {
   const command = hostingCommand(hosting);
@@ -82,38 +90,38 @@ export function netlifyDeployCommand(hosting: NetlifyHosting, plan: NetlifyBuild
   }
 }
 
-/** One production deploy. `run` runs the CLI and returns what it printed to standard output. */
-export async function deployNetlify(root: string, hosting: NetlifyHosting, run: (command: PublishCommand) => Promise<string>): Promise<void> {
-  const plan = await netlifyBuildPlan(root);
-  if (!plan.ok) {
-    throw new DescribedError(plan.error);
-  }
-  if (plan.value.kind === 'prebuilt') {
-    await requireBuildOutput(root, plan.value.directory);
+/** One production deploy. `run` runs the CLI and answers what it printed to standard output. */
+export const deployToNetlify = Effect.fnUntraced(function* <Failure>(
+  root: string,
+  hosting: NetlifyHosting,
+  run: (command: PublishCommand) => Effect.Effect<string, Failure>,
+): Effect.fn.Return<void, NetlifyDeployFailure | SiteFileFailure | Failure> {
+  const plan = yield* planNetlifyBuild(root);
+  if (plan.kind === 'prebuilt') {
+    yield* checkBuildOutput(root, plan.directory);
   }
   // Asked first because `netlify deploy` run without a terminal CREATES a new site when it cannot read the one
   // named by --site (a deleted site, another account). It also reports a dead sign-in or an outage in plain words.
-  await requireNetlifySite(root, hosting);
-  const output = await run(netlifyDeployCommand(hosting, plan.value));
+  yield* checkNetlifySite(root, hosting);
+  const output = yield* run(netlifyDeployCommand(hosting, plan));
   const deployed = netlifyDeployResult(output);
   if (deployed === undefined) {
-    throw new DescribedError(described('publish.netlify.error.unconfirmed'));
+    return yield* deployFailure(described('publish.netlify.error.unconfirmed'));
   }
   if (deployed.siteId !== hosting.siteId) {
-    throw new DescribedError(described('publish.netlify.error.otherSite'));
+    return yield* deployFailure(described('publish.netlify.error.otherSite'));
   }
-}
+});
 
-export async function requireNetlifySite(root: string, hosting: NetlifyHosting): Promise<void> {
-  const site = await netlifyAPI(root, 'getSite', { site_id: hosting.siteId });
-  if (!site.ok) {
-    throw new DescribedError(netlifyDeployProblem(site.error));
-  }
+export const checkNetlifySite = Effect.fnUntraced(function* (root: string, hosting: NetlifyHosting): Effect.fn.Return<void, NetlifyDeployFailure> {
+  const site = yield* netlifyCall(root, 'getSite', { site_id: hosting.siteId }).pipe(
+    Effect.mapError((failure) => deployFailure(netlifyDeployProblem(failure.reason))),
+  );
   // The API also answers to a site's domain; the deploy must name the id it confirms.
-  if (toRecord(site.value)?.['id'] !== hosting.siteId) {
-    throw new DescribedError(described('publish.netlify.error.siteNotFound'));
+  if (toRecord(site)?.['id'] !== hosting.siteId) {
+    return yield* deployFailure(described('publish.netlify.error.siteNotFound'));
   }
-}
+});
 
 /** The site and deploy ids `netlify deploy --json` prints after any build log, or undefined when it printed none. */
 export function netlifyDeployResult(output: string): { readonly siteId: string; readonly deployId: string } | undefined {
@@ -152,26 +160,35 @@ function adapterProblem(config: string): Described | undefined {
 }
 
 // netlify.toml's build settings, with the deploy's contexts winning, later ones over earlier, as they do for Netlify.
-async function netlifySettings(root: string, contexts: readonly string[]): Promise<Result<NetlifySettings, Described>> {
+const netlifySettings = Effect.fnUntraced(function* (
+  root: string,
+  contexts: readonly string[],
+): Effect.fn.Return<NetlifySettings, NetlifyDeployFailure | SiteFileFailure> {
   const filename = path.join(root, 'netlify.toml');
-  const source = await siteFile(filename);
+  const source = yield* readSiteFile(filename);
   if (source === undefined) {
-    return existsSync(filename) ? err(described('publish.netlify.error.config')) : ok({ command: false, base: '' });
-  }
-  try {
-    const file = record(parseTOML(source));
-    const declared = optionalTable(file['context']);
-    let build: Readonly<Record<string, unknown>> = optionalTable(file['build']);
-    for (const context of contexts) {
-      build = { ...build, ...optionalTable(declared[context]) };
+    if (existsSync(filename)) {
+      return yield* deployFailure(described('publish.netlify.error.config'));
     }
-    const base = build['base'] === undefined ? '' : netlifyBase(text(build['base']));
-    const command = build['command'] === undefined ? '' : text(build['command']);
-    const publish = build['publish'] === undefined ? undefined : text(build['publish']);
-    return ok({ command: command.trim() !== '', base, ...(publish === undefined ? {} : { publish }) });
-  } catch {
-    return err(described('publish.netlify.error.config'));
+    return { command: false, base: '' };
   }
+  return yield* Effect.try({
+    try: () => parseNetlifySettings(source, contexts),
+    catch: () => deployFailure(described('publish.netlify.error.config')),
+  });
+});
+
+function parseNetlifySettings(source: string, contexts: readonly string[]): NetlifySettings {
+  const file = record(parseTOML(source));
+  const declared = optionalTable(file['context']);
+  let build: Readonly<Record<string, unknown>> = optionalTable(file['build']);
+  for (const context of contexts) {
+    build = { ...build, ...optionalTable(declared[context]) };
+  }
+  const base = build['base'] === undefined ? '' : netlifyBase(text(build['base']));
+  const command = build['command'] === undefined ? '' : text(build['command']);
+  const publish = build['publish'] === undefined ? undefined : text(build['publish']);
+  return { command: command.trim() !== '', base, ...(publish === undefined ? {} : { publish }) };
 }
 
 function netlifyBase(input: string): string {
@@ -201,15 +218,43 @@ export function siteDirectory(base: string, input: string): string | undefined {
   return base === '' ? folder : path.posix.join(base, folder);
 }
 
-export async function requireBuildOutput(root: string, directory: string): Promise<void> {
+export const checkBuildOutput = Effect.fnUntraced(function* (root: string, directory: string): Effect.fn.Return<void, NetlifyDeployFailure> {
   const folder = path.join(root, directory);
   if (!existsSync(folder)) {
-    throw new DescribedError(described('publish.netlify.error.outputFolder'));
+    return yield* deployFailure(described('publish.netlify.error.outputFolder'));
   }
-  const relative = path.relative(await realpath(root), await realpath(folder));
+  const relative = yield* Effect.promise(async () => path.relative(await realpath(root), await realpath(folder)));
   if (relative === '' || path.isAbsolute(relative) || relative.split(path.sep).includes('..')) {
-    throw new DescribedError(described('publish.netlify.error.outputFolder'));
+    return yield* deployFailure(described('publish.netlify.error.outputFolder'));
   }
+});
+
+// The Promise edges, for callers not yet converted.
+
+function deployError(failure: NetlifyDeployFailure | SiteFileFailure): Error {
+  if (failure instanceof NetlifyDeployFailure) {
+    return new DescribedError(failure.problem);
+  }
+  return failure.cause instanceof Error ? failure.cause : new Error(String(failure.cause));
+}
+
+export async function netlifyBuildPlan(root: string, contexts: readonly string[] = ['production']): Promise<Result<NetlifyBuildPlan, Described>> {
+  const result = await runToResult(planNetlifyBuild(root, contexts));
+  if (result.ok) {
+    return result;
+  }
+  if (result.error instanceof NetlifyDeployFailure) {
+    return err(result.error.problem);
+  }
+  throw deployError(result.error);
+}
+
+export function requireNetlifySite(root: string, hosting: NetlifyHosting): Promise<void> {
+  return runOrThrow(checkNetlifySite(root, hosting), deployError);
+}
+
+export function requireBuildOutput(root: string, directory: string): Promise<void> {
+  return runOrThrow(checkBuildOutput(root, directory), deployError);
 }
 
 function optionalTable(input: unknown): Readonly<Record<string, unknown>> {

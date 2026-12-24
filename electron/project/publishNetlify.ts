@@ -13,8 +13,9 @@ import {
 } from '../../shared/properties/publishDiscovery';
 import type { NetlifyHosting, NetlifySiteRequest, NetlifySiteResult } from '../../shared/properties/publishNetlify';
 import { parseNetlifySiteRequest, parseNetlifySiteResult } from '../../shared/properties/publishNetlify';
-import { netlifyAPI, type NetlifyFailure } from './publishNetlifyCommand';
-import { DiscoveryCommandError } from './publishDiscoveryCommand';
+import { netlifyCall, type NetlifyCallFailure, type NetlifyFailure } from './publishNetlifyCommand';
+import { DiscoveryCommandError, readReply, type ProviderFailure } from './publishDiscoveryCommand';
+import { Effect } from 'effect';
 
 const SITES_PER_PAGE = 50;
 const SITE_PAGES_MAX = DISCOVERY_LIMITS.itemsMax / SITES_PER_PAGE;
@@ -40,41 +41,51 @@ export function netlifyConnectionFailure(failure: NetlifyFailure): ConnectionFai
   }
 }
 
-async function netlifyRead(root: string, method: 'listAccountsForUser' | 'listSitesForAccount' | 'getSite', data: Readonly<Record<string, unknown>>) {
-  const result = await netlifyAPI(root, method, data);
-  if (!result.ok) {
+function netlifyRead(
+  root: string,
+  method: 'listAccountsForUser' | 'listSitesForAccount' | 'getSite',
+  data: Readonly<Record<string, unknown>>,
+): Effect.Effect<unknown, DiscoveryCommandError> {
+  return netlifyCall(root, method, data).pipe(
     // i18n-ignore: the tool's name, in a diagnostic that stays in this process.
-    throw new DiscoveryCommandError(netlifyConnectionFailure(result.error), 'Netlify');
-  }
-  return result.value;
+    Effect.mapError((failure: NetlifyCallFailure) => new DiscoveryCommandError(netlifyConnectionFailure(failure.reason), 'Netlify')),
+  );
 }
 
 /** The teams this sign-in belongs to; a team's slug is what lists and creates its sites. */
-export async function netlifyAccounts(root: string): Promise<readonly PublishAccount[]> {
-  const accounts = discoveryList(await netlifyRead(root, 'listAccountsForUser', {}));
-  return accounts.map((entry) => {
-    const account = record(entry);
-    return { id: discoveryIdentifier(account['slug']), name: discoveryLabel(account['name']) };
-  });
-}
+export const findNetlifyAccounts = Effect.fnUntraced(function* (root: string): Effect.fn.Return<readonly PublishAccount[], ProviderFailure> {
+  const answer = yield* netlifyRead(root, 'listAccountsForUser', {});
+  return yield* readReply(() =>
+    discoveryList(answer).map((entry) => {
+      const account = record(entry);
+      return { id: discoveryIdentifier(account['slug']), name: discoveryLabel(account['name']) };
+    }),
+  );
+});
 
-export async function netlifyProjects(root: string, team: string): Promise<readonly PublishProject[]> {
+export const findNetlifyProjects = Effect.fnUntraced(function* (root: string, team: string): Effect.fn.Return<readonly PublishProject[], ProviderFailure> {
   const projects: PublishProject[] = [];
   for (let page = 1; page <= SITE_PAGES_MAX; page++) {
-    const sites = discoveryList(await netlifyRead(root, 'listSitesForAccount', { account_slug: team, page, per_page: SITES_PER_PAGE }));
-    projects.push(
-      ...sites.map((entry): PublishProject => {
-        const site = record(entry);
-        return { name: discoveryLabel(site['name']), account: team, hosting: { provider: 'netlify', siteId: discoveryIdentifier(site['id']) } };
-      }),
-    );
-    discoveryList(projects);
-    if (sites.length < SITES_PER_PAGE) {
+    const answer = yield* netlifyRead(root, 'listSitesForAccount', { account_slug: team, page, per_page: SITES_PER_PAGE });
+    const count = yield* readReply(() => {
+      const sites = discoveryList(answer);
+      projects.push(
+        ...sites.map((entry): PublishProject => {
+          const site = record(entry);
+          return { name: discoveryLabel(site['name']), account: team, hosting: { provider: 'netlify', siteId: discoveryIdentifier(site['id']) } };
+        }),
+      );
+      discoveryList(projects);
+      return sites.length;
+    });
+    if (count < SITES_PER_PAGE) {
       return projects;
     }
   }
-  throw new Error('Netlify has too many sites to list. Use manual configuration.');
-}
+  return yield* readReply((): never => {
+    throw new Error('Netlify has too many sites to list. Use manual configuration.');
+  });
+});
 
 /** The addresses a site answers at: its custom domain when it has one, and its netlify.app address. */
 export function netlifySiteDomains(input: unknown): readonly string[] {
@@ -88,17 +99,22 @@ export function netlifySiteDomains(input: unknown): readonly string[] {
   ];
 }
 
-export async function netlifySite(root: string, hosting: NetlifyHosting): Promise<unknown> {
+export function findNetlifySite(root: string, hosting: NetlifyHosting): Effect.Effect<unknown, DiscoveryCommandError> {
   return netlifyRead(root, 'getSite', { site_id: hosting.siteId });
 }
 
 /** Creates one site in the chosen team. A taken name is refused, never replaced with another name. */
-export async function createNetlifySite(root: string, input: NetlifySiteRequest): Promise<NetlifySiteResult> {
+const addSite = Effect.fnUntraced(function* (root: string, input: NetlifySiteRequest): Effect.fn.Return<NetlifySiteResult> {
   const request = parseNetlifySiteRequest(input);
   // `netlify sites:create` silently picks another name when one is taken; the API method answers 422 instead.
-  const created = await netlifyAPI(root, 'createSiteInTeam', { account_slug: request.team, body: { name: request.name } });
+  const created = yield* netlifyCall(root, 'createSiteInTeam', { account_slug: request.team, body: { name: request.name } }).pipe(
+    Effect.match({
+      onSuccess: (value) => ({ ok: true as const, value }),
+      onFailure: (failure) => ({ ok: false as const, reason: failure.reason }),
+    }),
+  );
   if (!created.ok) {
-    return failedSite(createProblem(created.error));
+    return failedSite(createProblem(created.reason));
   }
   try {
     const site = record(created.value);
@@ -107,7 +123,7 @@ export async function createNetlifySite(root: string, input: NetlifySiteRequest)
   } catch {
     return failedSite(described('publish.netlify.error.createUnconfirmed'));
   }
-}
+});
 
 function createProblem(failure: NetlifyFailure): Described {
   switch (failure) {
@@ -152,4 +168,10 @@ const CONNECTION_KEYS = {
 
 function connectionSentence(reason: ConnectionFailure): Described {
   return described(CONNECTION_KEYS[reason], { provider: 'Netlify' }); // i18n-ignore: product name.
+}
+
+// The Promise edges, for callers not yet converted.
+
+export function createNetlifySite(root: string, input: NetlifySiteRequest): Promise<NetlifySiteResult> {
+  return Effect.runPromise(addSite(root, input));
 }

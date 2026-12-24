@@ -1,11 +1,15 @@
 // Goal: a project's GitHub account survives unrelated global CLI account changes.
 // Method: intercept the credential lookup, inspect child-only environment overrides, and reject
 // malformed credentials without exposing their contents to callers.
-import type { ExecFileOptions } from 'node:child_process';
+import { execFileSync, type ExecFileOptions } from 'node:child_process';
+import { mkdtemp, rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import assert from 'node:assert/strict';
 import { test, vi } from 'vite-plus/test';
 import nodeTools from '#dist/electron/lib/nodeTools.js';
-import { publishingGitEnvironment } from '#dist/electron/project/publishGitHub.js';
+import { publishingGitEnvironment, publishingGitRemote } from '#dist/electron/project/publishGitHub.js';
+import { DescribedError } from '#dist/shared/properties/describedError.js';
 import { DEFAULT_PUBLISH_CONFIG } from '#dist/shared/properties/publishConfig.js';
 
 test('account lookup never changes global credentials', async () => {
@@ -54,4 +58,16 @@ test('missing and malformed credentials fail before git is launched', async () =
     }),
     /Sign in once.*project-owner/,
   );
+});
+
+test('a failed git command is thrown as its sentence alone, with no code of its own', async (context) => {
+  nodeTools.setToolPathHome(os.homedir());
+  const root = await mkdtemp(path.join(os.tmpdir(), 'stacki-publish-origin-'));
+  context.onTestFinished(() => rm(root, { recursive: true, force: true }));
+  execFileSync('git', ['init', '--quiet'], { cwd: root });
+  await assert.rejects(publishingGitRemote(root, DEFAULT_PUBLISH_CONFIG), (error: unknown) => {
+    assert.ok(error instanceof DescribedError);
+    assert.deepEqual(Object.keys(error.problem).sort(), ['message', 'messageRef']);
+    return true;
+  });
 });

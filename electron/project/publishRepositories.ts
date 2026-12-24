@@ -1,6 +1,9 @@
 import { createHash } from 'node:crypto';
 import { realpathSync } from 'node:fs';
-import { git, run } from '../lib/nodeTools';
+import { Data, Effect } from 'effect';
+import { run } from '../lib/nodeTools';
+import { runOrThrow } from '../lib/processRunner';
+import { gitSentence, publishGit, PublishGitFailure } from './publishGitCommand';
 import { sameFilesystemPath } from '../lib/platform';
 import { record, list } from '../../shared/core/boundary';
 import { parseGitHubRepository } from '../../shared/ipc/githubRepository';
@@ -19,41 +22,58 @@ import {
   type PublishingRepositories,
 } from '../../shared/ipc/publishRepository';
 import { DEFAULT_PUBLISH_CONFIG } from '../../shared/properties/publishConfig';
+import { DescribedError } from '../../shared/properties/describedError';
 import { described, type Described, type MessageKey } from '../../shared/properties/i18n/messageRef';
 import type { MessageParams } from '../../shared/core/i18n/catalog';
-import { publishingGitEnvironment } from './publishGitHub';
+import { publishingEnvironment } from './publishGitHub';
+
+/** Repository setup could not go on. `cause` is what was thrown, which the classifiers read. */
+export class RepositoryFailure extends Data.TaggedError('RepositoryFailure')<{ readonly cause: unknown }> {}
+
+function repositoryFailure(cause: unknown): RepositoryFailure {
+  return new RepositoryFailure({ cause });
+}
+
+// What a parser or a filesystem read refuses is about the repository, not a fault of Stacki's.
+function reading<Value>(read: () => Value): Effect.Effect<Value, RepositoryFailure> {
+  return Effect.try({ try: read, catch: repositoryFailure });
+}
 
 /** Repository setup never commits, pulls, or pushes project files. */
-export async function publishingRepositories(root: string, input: RepositoryRequest): Promise<RepositoryResult> {
+export function publishingRepositories(root: string, input: RepositoryRequest): Promise<RepositoryResult> {
   const request = parseRepositoryRequest(input);
-  try {
-    const state = await repositoryState(root);
-    if (request.action === 'list') {
-      return { ok: true, value: await repositoryList(root, request.account, state) };
-    }
-    const environment = await publishingGitEnvironment(root, {
-      ...DEFAULT_PUBLISH_CONFIG,
-      githubAccount: request.account,
-    });
-    if (request.action === 'create') {
-      // The owner is the person's choice (their account or an organization); the credential stays the account's.
-      const repository = parseGitHubRepository(`${request.owner}/${request.name}`);
-      try {
-        await repositoryCommand(root, ['repo', 'create', repository, request.private ? '--private' : '--public'], environment);
-      } catch (failure: unknown) {
-        return createFailure(failure, request.owner, repository);
-      }
-      return { ok: true, value: { ...state, repositories: [repository] } };
-    }
-    const access = record(await repositoryJSON(root, ['api', `repos/${request.repository}`], environment));
-    if (record(access['permissions'])['push'] !== true) {
-      return failure('publish.repositories.error.noWriteAccess');
-    }
-    return connectPublishingRepository(root, request);
-  } catch {
-    return failure(request.action === 'create' ? 'publish.repositories.error.createFailed' : 'publish.repositories.error.accessFailed');
-  }
+  const answered = repositoryRequest(root, request).pipe(
+    // The IPC edge says one sentence whatever went wrong, so nothing a CLI printed can leave this process.
+    Effect.catchCause(() =>
+      Effect.succeed(failure(request.action === 'create' ? 'publish.repositories.error.createFailed' : 'publish.repositories.error.accessFailed')),
+    ),
+  );
+  return Effect.runPromise(answered);
 }
+
+const repositoryRequest = Effect.fnUntraced(function* (root: string, request: RepositoryRequest) {
+  const state = yield* inspectRepository(root);
+  if (request.action === 'list') {
+    return { ok: true as const, value: yield* repositoryList(root, request.account, state) };
+  }
+  const environment = yield* publishingEnvironment(root, { ...DEFAULT_PUBLISH_CONFIG, githubAccount: request.account });
+  if (request.action === 'create') {
+    // The owner is the person's choice (their account or an organization); the credential stays the account's.
+    const repository = yield* reading(() => parseGitHubRepository(`${request.owner}/${request.name}`));
+    return yield* repositoryCommand(root, ['repo', 'create', repository, request.private ? '--private' : '--public'], environment).pipe(
+      Effect.match({
+        onSuccess: (): RepositoryResult => ({ ok: true, value: { ...state, repositories: [repository] } }),
+        onFailure: (refused): RepositoryResult => createFailure(refused.cause, request.owner, repository),
+      }),
+    );
+  }
+  const access = yield* repositoryJSON(root, ['api', `repos/${request.repository}`], environment);
+  const canPush = yield* reading(() => record(record(access)['permissions'])['push'] === true);
+  if (!canPush) {
+    return failure('publish.repositories.error.noWriteAccess');
+  }
+  return yield* connectRepository(root, request);
+});
 
 // The English sentence stays in `error`; the reference beside it lets the screen show the person's language.
 function failure(key: MessageKey, params?: MessageParams): Extract<RepositoryResult, { readonly ok: false }> {
@@ -89,20 +109,23 @@ function commandErrorText(failureValue: unknown): string {
   return `${typeof stderr === 'string' ? stderr : ''}\n${typeof message === 'string' ? message : ''}`;
 }
 
-export async function repositoryState(root: string): Promise<PublishingRepositories> {
-  const top = await repositoryRoot(root);
-  if (top && !sameFilesystemPath(realpathSync.native(top), realpathSync.native(root))) {
-    throw new Error('Open the repository root to change its connection.');
+export const inspectRepository = Effect.fnUntraced(function* (root: string): Effect.fn.Return<PublishingRepositories, RepositoryFailure | PublishGitFailure> {
+  const top = yield* repositoryRoot(root);
+  if (top) {
+    const same = yield* reading(() => sameFilesystemPath(realpathSync.native(top), realpathSync.native(root)));
+    if (!same) {
+      return yield* repositoryFailure(new Error('Open the repository root to change its connection.'));
+    }
   }
   let remote = '';
   if (top) {
-    const remotes = (await git(root, ['remote'])).stdout.trim().split('\n');
+    const remotes = (yield* publishGit(root, ['remote'])).trim().split('\n');
     if (remotes.includes('origin')) {
-      remote = (await git(root, ['remote', 'get-url', 'origin'])).stdout.trim();
+      remote = (yield* publishGit(root, ['remote', 'get-url', 'origin'])).trim();
     }
   }
   const match = /^(?:https:\/\/github\.com\/|git@github\.com:)([\w.-]+\/[\w.-]+?)(?:\.git)?$/.exec(remote);
-  const connected = match?.[1] ? parseGitHubRepository(match[1]) : '';
+  const connected = match?.[1] ? yield* reading(() => parseGitHubRepository(match[1])) : '';
   return {
     connected,
     revision: createHash('sha256').update(remote).digest('hex'),
@@ -112,107 +135,131 @@ export async function repositoryState(root: string): Promise<PublishingRepositor
     organizationAccess: 'available',
     notice: '',
   };
-}
+});
 
-export async function connectPublishingRepository(
+const connectRepository = Effect.fnUntraced(function* (
   root: string,
   request: Extract<RepositoryRequest, { readonly action: 'connect' }>,
-): Promise<RepositoryResult> {
-  const current = await repositoryState(root);
+): Effect.fn.Return<RepositoryResult, RepositoryFailure | PublishGitFailure> {
+  const current = yield* inspectRepository(root);
   if (current.revision !== request.revision) {
     return failure('publish.repositories.error.changed');
   }
-  if (!(await repositoryRoot(root))) {
-    await git(root, ['init', '--initial-branch=main']);
+  if (!(yield* repositoryRoot(root))) {
+    yield* publishGit(root, ['init', '--initial-branch=main']);
   }
-  const remotes = (await git(root, ['remote'])).stdout.trim().split('\n');
-  await git(root, ['remote', remotes.includes('origin') ? 'set-url' : 'add', 'origin', `https://github.com/${request.repository}.git`]);
-  const saved = await repositoryState(root);
+  const remotes = (yield* publishGit(root, ['remote'])).trim().split('\n');
+  yield* publishGit(root, ['remote', remotes.includes('origin') ? 'set-url' : 'add', 'origin', `https://github.com/${request.repository}.git`]);
+  const saved = yield* inspectRepository(root);
   if (saved.connected !== request.repository) {
     return failure('publish.repositories.error.changedWhileSaving');
   }
   return { ok: true, value: saved };
+});
+
+// The folder that is not in a repository has no root; that is an answer, not a failure.
+function repositoryRoot(root: string): Effect.Effect<string | undefined> {
+  return publishGit(root, ['rev-parse', '--show-toplevel']).pipe(
+    Effect.map((output) => output.trim()),
+    Effect.orElseSucceed(() => undefined),
+  );
 }
 
-async function repositoryRoot(root: string): Promise<string | undefined> {
-  try {
-    return (await git(root, ['rev-parse', '--show-toplevel'])).stdout.trim();
-  } catch {
-    return undefined;
-  }
-}
-async function listRepositories(root: string, account: string, environment: NodeJS.ProcessEnv) {
+const listRepositories = Effect.fnUntraced(function* (root: string, account: string, environment: NodeJS.ProcessEnv) {
   const repositories: string[] = [];
   for (let page = 1; page <= 5; page++) {
-    const values = list(record)(
-      await repositoryJSON(
-        root,
-        ['api', `user/repos?per_page=100&page=${page}&sort=pushed&` + 'affiliation=owner,collaborator,organization_member'],
-        environment,
-      ),
-    );
-    if (values.length > 100) {
-      throw new Error('GitHub repository page exceeds its limit.');
-    }
-    for (const value of values) {
-      if (record(value['permissions'])['push'] === true) {
-        repositories.push(parseGitHubRepository(value['full_name']));
+    const query = `user/repos?per_page=100&page=${page}&sort=pushed&` + 'affiliation=owner,collaborator,organization_member';
+    const answer = yield* repositoryJSON(root, ['api', query], environment);
+    const count = yield* reading(() => {
+      const values = list(record)(answer);
+      if (values.length > 100) {
+        throw new Error('GitHub repository page exceeds its limit.');
       }
-    }
-    if (repositories.length > REPOSITORIES_MAX) {
-      throw new Error('Too many repositories.');
-    }
-    if (values.length < 100) {
+      for (const value of values) {
+        if (record(value['permissions'])['push'] === true) {
+          repositories.push(parseGitHubRepository(value['full_name']));
+        }
+      }
+      if (repositories.length > REPOSITORIES_MAX) {
+        throw new Error('Too many repositories.');
+      }
+      return values.length;
+    });
+    if (count < 100) {
       // Owned repositories come first; accessible organization repositories remain selectable.
       return repositories.sort((left, right) => Number(right.startsWith(`${account}/`)) - Number(left.startsWith(`${account}/`)));
     }
   }
-  throw new Error('More than 500 repositories are available. Narrow repository access first.');
-}
+  return yield* repositoryFailure(new Error('More than 500 repositories are available. Narrow repository access first.'));
+});
+
 /**
  * The organizations the account can create in. A failure here never fails the repository list: the
  * result says why the organizations are missing, so the screen can offer the fix instead of hiding them.
  */
-async function listOrganizations(
+function listOrganizations(
   root: string,
   environment: NodeJS.ProcessEnv,
-): Promise<{ readonly organizations: readonly string[]; readonly organizationAccess: OrganizationAccess }> {
-  const pages: Array<readonly string[]> = [];
-  try {
+): Effect.Effect<{ readonly organizations: readonly string[]; readonly organizationAccess: OrganizationAccess }> {
+  return Effect.gen(function* () {
+    const pages: Array<readonly string[]> = [];
     for (let page = 1; page <= ORGANIZATION_PAGES_MAX; page++) {
       const query = `user/memberships/orgs?state=active&per_page=${ORGANIZATION_PAGE_SIZE}&page=${page}`;
-      const memberships = await repositoryJSON(root, ['api', query], environment);
-      const entries = list(record)(memberships).length;
-      pages.push(parseOrganizationMemberships(memberships));
+      const memberships = yield* repositoryJSON(root, ['api', query], environment);
+      const entries = yield* reading(() => {
+        const count = list(record)(memberships).length;
+        pages.push(parseOrganizationMemberships(memberships));
+        return count;
+      });
       if (entries < ORGANIZATION_PAGE_SIZE) {
         break;
       }
     }
-    return { organizations: mergeOrganizations(pages), organizationAccess: 'available' };
-  } catch (failureValue: unknown) {
-    return { organizations: [], organizationAccess: classifyOrganizationFailure(commandErrorText(failureValue)) };
-  }
-}
-async function repositoryJSON(root: string, args: readonly string[], environment: NodeJS.ProcessEnv) {
-  const output = await repositoryCommand(root, args, environment);
-  const value: unknown = JSON.parse(output);
-  return value;
-}
-async function repositoryCommand(root: string, args: readonly string[], environment: NodeJS.ProcessEnv) {
-  const result = await run('gh', args, root, { env: environment, timeout: 30_000 });
-  return result.stdout;
+    const organizations = yield* reading(() => mergeOrganizations(pages));
+    return { organizations, organizationAccess: 'available' as const };
+  }).pipe(Effect.catch((failed) => Effect.succeed({ organizations: [], organizationAccess: classifyOrganizationFailure(commandErrorText(failed.cause)) })));
 }
 
-async function repositoryList(root: string, account: string, state: PublishingRepositories): Promise<PublishingRepositories> {
-  try {
-    const environment = await publishingGitEnvironment(root, {
-      ...DEFAULT_PUBLISH_CONFIG,
-      githubAccount: account,
+const repositoryJSON = Effect.fnUntraced(function* (root: string, args: readonly string[], environment: NodeJS.ProcessEnv) {
+  const output = yield* repositoryCommand(root, args, environment);
+  return yield* reading((): unknown => JSON.parse(output));
+});
+
+function repositoryCommand(root: string, args: readonly string[], environment: NodeJS.ProcessEnv): Effect.Effect<string, RepositoryFailure> {
+  return Effect.tryPromise({
+    try: (signal) => run('gh', args, root, { env: environment, timeout: 30_000, signal }),
+    catch: repositoryFailure,
+  }).pipe(Effect.map((result) => result.stdout));
+}
+
+function repositoryList(root: string, account: string, state: PublishingRepositories): Effect.Effect<PublishingRepositories> {
+  return Effect.gen(function* () {
+    const environment = yield* publishingEnvironment(root, { ...DEFAULT_PUBLISH_CONFIG, githubAccount: account });
+    const [repositories, organizations] = yield* Effect.all([listRepositories(root, account, environment), listOrganizations(root, environment)], {
+      concurrency: 'unbounded',
     });
-    const [repositories, organizations] = await Promise.all([listRepositories(root, account, environment), listOrganizations(root, environment)]);
     return { ...state, repositories, ...organizations };
-  } catch {
-    const notice = described('publish.repositories.error.listFailed');
-    return { ...state, notice: notice.message, noticeRef: notice.messageRef };
+  }).pipe(
+    Effect.catchCause(() => {
+      const notice = described('publish.repositories.error.listFailed');
+      return Effect.succeed({ ...state, notice: notice.message, noticeRef: notice.messageRef });
+    }),
+  );
+}
+
+// The Promise edges, for callers not yet converted.
+
+function repositoryError(failed: RepositoryFailure | PublishGitFailure): Error {
+  if (failed instanceof PublishGitFailure) {
+    return new DescribedError(gitSentence(failed.problem));
   }
+  return failed.cause instanceof Error ? failed.cause : new Error(String(failed.cause));
+}
+
+export function repositoryState(root: string): Promise<PublishingRepositories> {
+  return runOrThrow(inspectRepository(root), repositoryError);
+}
+
+export function connectPublishingRepository(root: string, request: Extract<RepositoryRequest, { readonly action: 'connect' }>): Promise<RepositoryResult> {
+  return runOrThrow(connectRepository(root, request), repositoryError);
 }

@@ -21,7 +21,7 @@ which says nothing about what Windows then does.
 | `headlessCapture` | suite, on Helium, Playwright's Chromium and headless shell, and a Flatpak Chromium | not run | not run |
 | `nativeDialogs` | suite; a folder of 1,000,000 files | not run | not run; script read by PowerShell |
 | `singleInstance` | suite, with eight processes racing | not run | not run |
-| `runtimePaths` | suite; compared with what Electron 44 prints | from Electron's documentation | from Electron's documentation |
+| `hostPaths` | suite; compared with what Electron 44 prints | from Electron's documentation | from Electron's documentation |
 
 The suites ran under Node 22 (the oldest supported) and Node 26. Under Bun 1.5 each module was run by a
 script and gave the same results, with the two differences named below. The suites themselves need
@@ -196,9 +196,10 @@ sides prove that they can read the file.
 yet. Two containers that share a home folder do not see each other's processes and would each take the lock. The
 path must be reachable without the session's token, since a proof takes its place.
 
-## `runtimePaths`
+## `hostPaths` (runtime paths)
 
 **Replaces** `app.getPath('userData' | 'logs')` and `app.getVersion()`.
+The task calls it `runtimePaths`; that file name is taken in `electron/lib/`, and names are unique within `electron/`.
 
 **Interface.** `appFolders()` gives `{ userData, cache, logs }`; `appVersion()` reads package.json.
 

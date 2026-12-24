@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'vite-plus/test';
-import { appFolders, appVersion } from '#dist/electron/host/node/runtimePaths.js';
+import { appFolders, appVersion } from '#dist/electron/host/node/hostPaths.js';
 import { repoPath } from '../../../helpers/sources.ts';
 
 test('on Linux the folders follow the XDG variables, and the home folder without them', () => {

@@ -7463,6 +7463,8 @@ body:has(#stacki-canvas-text-editor[data-shared='variable']) .node-outline.sel .
   color: var(--green);
   opacity: 0;
   transition: opacity 0.2s;
+  /* It only reports: faded out it still has its box, which covered the Dock button of a narrow Variables window. */
+  pointer-events: none;
 }
 .cms-saved.on {
   opacity: 1;

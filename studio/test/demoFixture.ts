@@ -110,12 +110,23 @@ const FIXTURE_ASTRO = path.join(FIXTURE_SITE, 'node_modules/astro/package.json')
 const FIXTURE_LOCK = path.join(FIXTURE_SITE, '.installing');
 const FIXTURE_WAIT_MS = 500;
 
-function npmCommand(): readonly [string, readonly string[]] {
-  const script = process.env['npm_execpath'];
-  if (script !== undefined && script.length > 0) {
-    return [process.execPath, [script]];
+interface NpmCommand {
+  readonly command: string;
+  readonly prefix: readonly string[];
+  readonly shell: boolean;
+}
+
+/**
+ * How to start npm. `npm_execpath` is run through Node only when it names a script: under
+ * `bun run` it is Bun's own binary. Otherwise npm comes from PATH, which on Windows is a .cmd
+ * file and needs a shell; every argument given to it must therefore be safe to pass unquoted.
+ */
+export function npmCommand(environment: NodeJS.ProcessEnv, platform: NodeJS.Platform): NpmCommand {
+  const active = environment['npm_execpath'];
+  if (active !== undefined && /\.c?js$/.test(active)) {
+    return { command: process.execPath, prefix: [active], shell: false };
   }
-  return [process.platform === 'win32' ? 'npm.cmd' : 'npm', []];
+  return { command: 'npm', prefix: [], shell: platform === 'win32' };
 }
 
 async function installed(): Promise<boolean> {
@@ -137,12 +148,11 @@ async function installFixtureSite(): Promise<void> {
     );
     if (owner) {
       try {
-        // npm through Node and npm's own script, as `npm test` names it: on Windows the
-        // `npm` command is a .cmd file, which execFile cannot start without a shell.
-        const [command, prefix] = npmCommand();
-        await promisify(execFile)(command, [...prefix, 'ci', '--ignore-scripts', '--no-audit', '--no-fund'], {
+        const npm = npmCommand(process.env, process.platform);
+        await promisify(execFile)(npm.command, [...npm.prefix, 'ci', '--ignore-scripts', '--no-audit', '--no-fund'], {
           cwd: FIXTURE_SITE,
           timeout: FIXTURE_INSTALL_MS_MAX,
+          shell: npm.shell,
         });
       } finally {
         await rm(FIXTURE_LOCK, { recursive: true, force: true });

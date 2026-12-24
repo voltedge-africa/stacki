@@ -16,6 +16,12 @@
 // so Vite Task treats it as rebuildable and it never causes a miss by itself.
 const TYPE_CHECK_CACHE = 'node_modules/.cache/tsc';
 
+// Suites keep their browser profiles and scratch projects under node_modules/.stacki-test. Lint lists that folder
+// while walking the tree and then ignores it (Oxlint skips node_modules), but the listing alone made every lint after
+// a test run a cache miss. Nothing there is source, so it never decides lint's verdict and is left out of its inputs.
+// Mutable because Vite Task's `cache.input` type is a mutable array; nothing here changes it.
+const LINT_INPUT: Array<string | { readonly auto: boolean }> = [{ auto: true }, '!node_modules/.stacki-test/**'];
+
 /** The `run` block of vite.config.mts. */
 export const runTasks = {
   tasks: {
@@ -25,7 +31,7 @@ export const runTasks = {
     'gate:tsc-scripts': {
       command: `node node_modules/typescript/bin/tsc -p scripts/tsconfig.json --incremental --tsBuildInfoFile ${TYPE_CHECK_CACHE}/scripts.tsbuildinfo`,
     },
-    'gate:lint': { command: 'node node_modules/vite-plus/bin/vp lint --deny-warnings' },
+    'gate:lint': { command: 'node node_modules/vite-plus/bin/vp lint --deny-warnings', cache: { input: LINT_INPUT } },
     // Line width, shell scripts, test headers, the dependency record, one lockfile, agent instructions (docs/enforcement.md).
     'gate:policy': { command: 'node scripts/policy/scan.mts' },
     // formatTree.mts names the files through git, so a local exclude list is honoured (issue #78).

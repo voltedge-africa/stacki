@@ -147,6 +147,7 @@ export const messages = {
   'workspace.notifications.label': '通知',
   'workspace.notifications.loadMore': '載入更多（{count}）',
   'workspace.notifications.showFewer': '顯示較少',
+  'workspace.notifications.unexpected': '發生未預期的錯誤：{message}',
   'workspace.terminal.close': '關閉終端機',
   'workspace.terminal.custom': '自訂…',
   'workspace.terminal.customPlaceholder': '例如 bun run watch',

@@ -4,39 +4,29 @@
 // The renderer keeps one copy, read the first time the dot asks and replaced when the person flips the switch, so
 // the dot follows the switch at once. Off until read: the dot is quiet by default, and a hidden dot that appears a
 // moment later is better than a shown one that vanishes. Studio and the demo have no settings file and keep it off.
-import { useSyncExternalStore } from 'react';
 import { parseIpcPayload } from '../../../../shared/ipc/ipcPayloads';
 import { parsePreferences } from '../../../../shared/ipc/preferences';
+import { createStore, sourceOf, useStoreValue, type ReadonlyStore } from '../../../ui/createStore';
 
-let alwaysShown = false;
+const alwaysShown = createStore(false);
 let loadStarted = false;
-const listeners = new Set<() => void>();
 
 /** Used by the loader and by Settings when the switch flips. */
 export function publishServerStatusShown({ shown }: { readonly shown: boolean }): void {
-  if (shown === alwaysShown) {
-    return;
-  }
-  alwaysShown = shown;
-  for (const listener of [...listeners]) {
-    listener();
-  }
-}
-
-function currentServerStatusShown(): boolean {
-  return alwaysShown;
+  alwaysShown.set(shown);
 }
 
 function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
+  const unsubscribe = alwaysShown.subscribe(listener);
   loadOnce();
-  return () => {
-    listeners.delete(listener);
-  };
+  return unsubscribe;
 }
 
+// The store as the hook reads it: the first reader has the saved choice read.
+const subscribed: ReadonlyStore<boolean> = { get: alwaysShown.get, subscribe, source: sourceOf({ get: alwaysShown.get, subscribe }) };
+
 export function useServerStatusAlwaysShown(): boolean {
-  return useSyncExternalStore(subscribe, currentServerStatusShown, currentServerStatusShown);
+  return useStoreValue(subscribed);
 }
 
 function loadOnce(): void {

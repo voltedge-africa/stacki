@@ -16,6 +16,7 @@ import type { MessageKey } from '../../../../shared/properties/i18n/messageRef';
 import { reportErrorToast } from '../../../ui/errorNotices';
 import { builtinInstructionsText } from '../../../lib/builtinInstructions';
 import { registerBuiltinChipText } from '../aiStore';
+import { failureText } from '../../../lib/failureText';
 
 export type BuiltinMentionChip = Extract<MentionChip, { readonly kind: 'builtin' }>;
 
@@ -97,7 +98,7 @@ export async function copyBuiltinChip(id: BuiltinChipId): Promise<boolean> {
     return true;
   } catch (error: unknown) {
     // A missing permission or a focus-less window: expected, and the person can try again.
-    reportErrorToast(`Couldn’t copy the instructions: ${error instanceof Error ? error.message : String(error)}`);
+    reportErrorToast(`Couldn’t copy the instructions: ${failureText(error)}`);
     return false;
   }
 }

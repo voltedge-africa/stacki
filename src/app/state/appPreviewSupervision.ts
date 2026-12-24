@@ -7,9 +7,9 @@ import { createPreviewSupervisor, type PreviewSupervisor } from '../../features/
 import { askPreviewFrames } from '../../features/preview/previewFrames';
 import { adoptPreviewSupervisor, publishSupervisedReload, publishSupervision, publishSupervisionFailure } from '../../features/preview/previewSupervisorBus';
 import { onDevRestart, onPreviewFailed, probeProjectPreview, startProjectPreview } from '../../ipc/appBridge';
-import { cleanError } from '../../lib/cleanError';
 import { parseTrailingSlash } from '../model/nodeFactory';
 import type { useCoreState } from './appLifecycle';
+import { failureText } from '../../lib/failureText';
 
 /** Vite's own small client script: asking for it renders no page. */
 const SERVER_ANSWER_PATH = '/@vite/client';
@@ -59,7 +59,7 @@ export function usePreviewSupervision(coreState: ReturnType<typeof useCoreState>
         } catch (error: unknown) {
           // Kept for the cover's diagnostics: a toast of the whole log would sit on top of its button.
           if (!left) {
-            publishSupervisionFailure(cleanError(error));
+            publishSupervisionFailure(failureText(error));
           }
           return false;
         }

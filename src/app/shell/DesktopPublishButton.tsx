@@ -10,7 +10,6 @@ import type { DesktopPublishState } from '../../../shared/properties/publishStat
 import { described, type Described } from '../../../shared/properties/i18n/messageRef';
 import { PublishControl } from '../../features/publishing/PublishControl';
 import { startPublish, readPublishState } from '../../features/publishing/publishBridge';
-import { cleanError } from '../../lib/cleanError';
 import { readGitInfo } from '../../features/git/gitChipBridge';
 import { PublishRepositorySetup } from '../../features/git/PublishRepositorySetup';
 import { BranchIndicator } from '../../features/git/BranchIndicator';
@@ -21,10 +20,11 @@ import { usePublishAvailability } from './usePublishAvailability';
 import type { SaveState } from '../../editor/saveState';
 import type { IpcResults } from '../../../shared/ipc/ipcResults';
 import { setUpWorker } from '../../features/publishing/setUpWorker';
-import { reportActionToast, reportErrorToast } from '../../ui/errorNotices';
+import { reportActionToast, reportErrorToast, reportFailureToast } from '../../ui/errorNotices';
 import { useTranslateDescribed } from '../../lib/i18n/useTranslate';
 import type { Translator } from '../../../shared/properties/i18n/messageRef';
 import { useBuildStopToast } from '../../features/audits/lint/buildStopToast';
+import { failureText } from '../../lib/failureText';
 
 // The step shown before the main process reports one: its reference lets the status panel word it in the language on screen.
 const PREPARING = described('publish.status.preparing');
@@ -82,7 +82,7 @@ function DesktopPublishSession(props: Props) {
         reportErrorToast(translateDescribed(problem));
       }
     } catch (failure: unknown) {
-      reportErrorToast(cleanError(failure));
+      reportFailureToast(failure);
     }
   }
   return (
@@ -158,7 +158,7 @@ function useDesktopPublishAction(
     } catch (error: unknown) {
       if (active.current) {
         setVisible(true);
-        setState({ kind: 'failed', message: cleanError(error), github: false, hosting: false });
+        setState({ kind: 'failed', message: failureText(error), github: false, hosting: false });
       }
     } finally {
       running.current = false;
@@ -275,7 +275,7 @@ function usePublishPolling(projectPath: string, state: DesktopPublishState, setS
         }
       } catch (error: unknown) {
         if (!disposed) {
-          setState({ kind: 'failed', message: cleanError(error), github: false, hosting: false });
+          setState({ kind: 'failed', message: failureText(error), github: false, hosting: false });
         }
       }
     };

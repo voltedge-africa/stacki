@@ -18,13 +18,11 @@ import type { DictationStore } from '../../features/ai/voice/dictationStore';
 import { useVoiceEnvironment } from '../../features/ai/voice/voiceEnvironment';
 import { openMicrophoneSettings, readMicrophone } from '../../ipc/microphoneBridge';
 import { revealDictationModel } from '../../ipc/dictationBridge';
-import { cleanError } from '../../lib/cleanError';
 import { useFormat, useLocale, useTranslate } from '../../lib/i18n/useTranslate';
 import { CodeInline } from '../../ui/CodeBlock';
 import { confirmDialog } from '../../ui/ConfirmDialog';
 import Dropdown, { type DropdownOption } from '../../ui/Dropdown';
 import { ErrorToast } from '../../ui/ErrorToast';
-import { reportErrorToast } from '../../ui/errorNotices';
 import { CheckIcon, ChevronDownIcon, FolderOpenIcon, MicrophoneIcon, TrashIcon } from '../../ui/Icons';
 import InfoHint from '../../ui/InfoHint';
 import { Skeleton } from '../../ui/Skeleton';
@@ -33,6 +31,7 @@ import { DictationQuality } from './DictationQuality';
 import { DictationWordsRows } from './DictationWords';
 import { SettingsRow, SettingsSection } from './SettingsLayout';
 import './dictationSetting.css';
+import { reportFailureToast } from '../../ui/errorNotices';
 
 /** `projectPath`: the project open in this window, whose component names the word list suggests; none on the welcome screen. */
 export function DictationSetting({ projectPath }: { readonly projectPath: string | undefined }) {
@@ -97,7 +96,7 @@ function StatusCard({ store, status, model }: { readonly store: DictationStore; 
       try {
         await store.remove();
       } catch (error: unknown) {
-        reportErrorToast(cleanError(error));
+        reportFailureToast(error);
       } finally {
         setRemoving(false);
       }
@@ -213,7 +212,7 @@ function MicrophoneRow() {
         {translate(key)}
       </span>
       {report.status === 'denied' && report.settingsAvailable && (
-        <button type="button" onClick={() => void openMicrophoneSettings().catch((error: unknown) => reportErrorToast(cleanError(error)))}>
+        <button type="button" onClick={() => void openMicrophoneSettings().catch((error: unknown) => reportFailureToast(error))}>
           {translate('ai.dictation.openSettings')}
         </button>
       )}
@@ -259,7 +258,7 @@ function ModelDetails({
   const details = WHISPER_MODELS[model];
   const folder = directory === undefined ? undefined : modelFolder(directory, model);
   const reveal = (): void => {
-    void revealDictationModel(model).catch((error: unknown) => reportErrorToast(cleanError(error)));
+    void revealDictationModel(model).catch((error: unknown) => reportFailureToast(error));
   };
   return (
     <div className="dictation-details" data-open={open}>

@@ -33,6 +33,7 @@ export default function HistoryCommitFiles({
   const counts = summarizeHistoryFiles(files);
   return (
     <>
+      {state.kind === 'ready' && <PanelReadStatus state={state} label={translate('history.files.changedLabel')} retry={refresh} />}
       <button
         className="history-view-files"
         aria-label={translate('history.files.view', { count: files.length })}

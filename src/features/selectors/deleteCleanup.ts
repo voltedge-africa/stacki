@@ -11,6 +11,7 @@ import { reportActionToast } from '../../ui/errorNotices';
 import { toastTicket } from '../../ui/toastRelevance';
 import { readSelectorReport, removeSelectors, restoreSelectors } from './selectorsBridge';
 import type { SelectorEntry } from '../../../shared/properties/selectorUsage';
+import { failureText } from '../../lib/failureText';
 
 export const DELETE_CLEANUP_LIMITS = {
   /** Save-state polls before giving up: 40 × 250 ms is ten seconds. */
@@ -98,7 +99,7 @@ export async function offerStyleCleanup(host: DeleteCleanupHost, names: readonly
             translate,
           );
           if (!result.ok) {
-            host.showToast(result.error, 'error');
+            host.showToast(failureText(result), 'error');
             return;
           }
           const { changes, removed } = result.value;

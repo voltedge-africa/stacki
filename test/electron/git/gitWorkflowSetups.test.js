@@ -16,7 +16,7 @@ const { commit, restoreFile, restoreProject } = require('#dist/electron/git/gitS
 const history = require('#dist/electron/git/gitHistory.js');
 const state = require('#dist/electron/git/gitState.js');
 const { switchBranch, mergeBranch, deleteBranch } = require('#dist/electron/git/gitBranches.js');
-const { explainGitFailure } = require('#dist/electron/git/gitFailure.js');
+const { explainGitFailure } = require('#dist/electron/lib/gitFailure.js');
 const { parkBranch, unparkBranch, currentBranch } = require('#dist/electron/git/gitParking.js');
 
 setToolPathHome(os.homedir());

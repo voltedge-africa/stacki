@@ -20,6 +20,8 @@ import { declsFor, lastDeclFor, editorSession, withoutClasses } from './editorMo
 import { type SelectorSuggestion } from './LayoutRows';
 import { useEditorRefs, useBusyState, useScanState, useNativeState, usePendingWrites } from './useEditorFoundation';
 import { useRefreshDerived } from './useEditorScanning';
+import { reportStyleProblem } from './styleNotice';
+import { failureText } from '../../../lib/failureText';
 
 // Scope an edit of a grouped rule to the active selector alone.
 export function useSplitForEdit(nativeState: ReturnType<typeof useNativeState>) {
@@ -126,7 +128,7 @@ export function useApplyEdit(
     async (rule: ParsedRule, mutate: () => boolean | void): Promise<boolean> => {
       const embedDocument = documentByKey.get(rule.embedKey);
       if (!embedDocument) {
-        setStatus('Lost track of the source embed — try Rescan.'); // i18n-ignore: write-only status, never rendered.
+        reportStyleProblem('style.notice.lostEmbed');
         return false;
       }
       if (!(await passesClassGate(rule))) {
@@ -415,7 +417,7 @@ export function useOpenEmbed(
   pendingWrites: ReturnType<typeof usePendingWrites>,
 ) {
   const { pageInstancesRef, selectedElementKeyRef } = editorRefs;
-  const { quickSnapshot, scan, setStatus } = scanState;
+  const { quickSnapshot, scan } = scanState;
   const { documentByKey } = pendingWrites;
 
   // Select the source embed on the Webflow canvas (from a provenance embed chip).
@@ -425,16 +427,16 @@ export function useOpenEmbed(
     (embedKey: string) => {
       const embedDocument = documentByKey.get(embedKey);
       if (!embedDocument) {
-        setStatus('Lost track of the source embed — try Rescan.'); // i18n-ignore: write-only status, never rendered.
+        reportStyleProblem('style.notice.lostEmbed');
         return;
       }
       void navigateToEmbed(embedDocument.source, pageInstancesRef.current).then((result) => {
         if (!result.ok) {
-          setStatus(`Couldn't open it on the canvas: ${result.error}`); // i18n-ignore: write-only status, never rendered.
+          reportStyleProblem('style.notice.openFailed', { detail: failureText(result) });
         }
       });
     },
-    [documentByKey, pageInstancesRef, setStatus],
+    [documentByKey, pageInstancesRef],
   );
 
   // Keep the resolved view at module scope so the next mount starts from it (see

@@ -8,7 +8,6 @@ import { useCallback, useEffect, useRef } from 'react';
 import { assert } from '../../../shared/core/assert';
 import type { DevRestartRequest } from '../../../shared/ipc/devServerControl';
 import { onDevExit, onDevRestart, stopProjectPreview } from '../../ipc/appBridge';
-import { cleanError } from '../../lib/cleanError';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { canvasTextDraft } from '../../ui/canvasTextDraft';
 import { dismissErrorToast, dismissToastKey, reportActionToast, reportErrorToast } from '../../ui/errorNotices';
@@ -29,6 +28,7 @@ import { nextServerStatus, SERVER_STATUS_INITIAL, type ServerStatus, type Server
 import { typingNow, watchTyping } from '../../features/preview/server/typingWatch';
 import type { DevStatus } from '../appTypes';
 import type { useCoreState } from './appLifecycle';
+import { failureText } from '../../lib/failureText';
 
 /** The toast that says the Astro config does not load: one at a time, replaced by the next, gone after a restart. */
 const CONFIG_INVALID_TOAST = 'preview-config-invalid';
@@ -164,7 +164,7 @@ export function usePreviewServer(
         apply({ type: 'stop-asked' });
         setDevStatus('off');
         setDevUrl(undefined);
-        stopProjectPreview().catch((error: unknown) => showToast(translateRef.current('preview.server.stopFailed', { message: cleanError(error) }), 'error'));
+        stopProjectPreview().catch((error: unknown) => showToast(translateRef.current('preview.server.stopFailed', { message: failureText(error) }), 'error'));
       },
       restart: () => void askRestart(),
       showOutput: () => {

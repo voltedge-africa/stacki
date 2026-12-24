@@ -8,13 +8,13 @@ import { assert } from '../../../shared/core/assert';
 import { contentFieldsAt, fieldsAt, keyFor } from './cmsSchema';
 import { withDeclaredTypes } from './cmsTypes';
 import { readCmsUsage, deleteCms } from './cmsBridge';
-import { cleanError } from '../../lib/cleanError';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { Translator } from '../../lib/i18n/localeContext';
 import { confirmDialog } from '../../ui/ConfirmDialog';
 import useListReorder from '../../ui/useListReorder';
 import { FIELD_TYPES } from './cmsFieldTypes';
 import { PlusIcon, CloseIcon, ChevronLeftIcon, ChevronRightIcon, TrashIcon, DragIcon, CheckIcon } from '../../ui/Icons';
+import { failureText } from '../../lib/failureText';
 
 export interface SchemaOperations {
   readonly onAddField: (path: readonly string[], key: string, type: FieldType) => void;
@@ -113,7 +113,7 @@ function DeleteCollectionCard({ collection, project, showToast, onDeleted }: Pic
       <button
         className="ghost danger"
         onClick={() => {
-          void deleteCollection(collection, project, showToast, onDeleted, translate).catch((error: unknown) => showToast(cleanError(error), 'error'));
+          void deleteCollection(collection, project, showToast, onDeleted, translate).catch((error: unknown) => showToast(failureText(error), 'error'));
         }}
       >
         <TrashIcon size={12} /> {translate('cms.settings.deleteNamed', { name: collection.label })}
@@ -131,7 +131,7 @@ async function deleteCollection(
 ) {
   const usage = await readCmsUsage(project.path, collection.rel);
   if (!usage.ok) {
-    showToast(usage.error, 'error');
+    showToast(failureText(usage), 'error');
     return;
   }
   const used = usage.value.files;
@@ -150,7 +150,7 @@ async function deleteCollection(
   }
   const result = await deleteCms(project.path, collection.rel);
   if (!result.ok) {
-    showToast(result.error, 'error');
+    showToast(failureText(result), 'error');
     return;
   }
   onDeleted?.();

@@ -26,6 +26,7 @@ import { usePropEdits, useLiveEdits, useRuleActions, useOpenEmbed, useElementTok
 import { useActiveSelector, useSelectorPick, useTypedSelector, useFocusProp, useSourceDocument, useRenameQuery, useQuerySuggestions } from './useEditorElement';
 import { useStyleContexts, useNativeTarget, useResolved, useSelectorChips, useContextChange } from './useEditorContexts';
 import { useNativeOps, useWriteNewRule, useCreateRule, useAddQuery, useNativeSet, useNativeCreate, useAutoSelect } from './useEditorResolution';
+import { reportStyleProblem } from './styleNotice';
 
 // Commit a property to the pick's layer.
 export function useSetProp(
@@ -40,7 +41,6 @@ export function useSetProp(
   nativeCreate: ReturnType<typeof useNativeCreate>,
   autoSelect: ReturnType<typeof useAutoSelect>,
 ) {
-  const { setStatus } = scanState;
   const { liveOriginRef } = liveEdits;
   const { activeSelector } = activeSelectorHook;
   const { creatableClass } = nativeTarget;
@@ -65,7 +65,7 @@ export function useSetProp(
     // no longer what "revert" should restore.
     liveOriginRef.current.delete(prop);
     if (pseudoPickPending(activeSelector)) {
-      setStatus('Reading this pseudo-element’s rules. Try that again in a moment.'); // i18n-ignore: write-only status, never rendered.
+      reportStyleProblem('style.notice.pseudoLoading');
       return undefined;
     }
     if (!activeSelector) {
@@ -76,7 +76,7 @@ export function useSetProp(
       if (route && 'embedSelector' in route) {
         return createSelectedRule(write, route.embedSelector);
       }
-      setStatus('Nothing to style here — add a class in Webflow first.'); // i18n-ignore: write-only status, never rendered.
+      reportStyleProblem('style.notice.needClass');
       return undefined;
     }
     if (propLayer(prop) === 'native') {

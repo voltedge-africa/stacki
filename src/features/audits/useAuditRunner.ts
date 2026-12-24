@@ -12,8 +12,9 @@ import { readPage, readText, resolvePath } from '../../ipc/bridge';
 import type { EditorPageState } from '../../editor/pageState';
 import { auditCache, runAudit, type AuditCache, type AuditIO, type AuditRead } from './auditRunner';
 import { fetchRenderedPage, readAuditIgnores } from './auditsBridge';
-import { auditState, resetAuditState, updateAuditState, useAuditState } from './auditStore';
+import { auditState, resetAuditState, updateAuditState, useAuditSelector } from './auditStore';
 import { parsedTree } from './renderedDom';
+import { failureText } from '../../lib/failureText';
 
 const DEBOUNCE_MS = 800;
 // The newest run's number: an older run's answer, arriving late, is dropped.
@@ -36,7 +37,8 @@ export function useAuditRunner(input: AuditRunnerInput): void {
   const { projectPath } = input;
   const latest = useRef(input);
   latest.current = input;
-  const { scope, request } = useAuditState();
+  const scope = useAuditSelector((state) => state.scope);
+  const request = useAuditSelector((state) => state.request);
   const timer = useRef<ReturnType<typeof setTimeout>>();
   const saved = input.pageState?.save.tag === 'clean' ? input.pageState.save.checksum : undefined;
   const openPath = input.open?.path;
@@ -115,7 +117,7 @@ async function run(input: AuditRunnerInput): Promise<void> {
     }
   } catch (error: unknown) {
     if (mine === newestRun) {
-      updateAuditState((current) => ({ ...current, running: false, progress: undefined, problem: error instanceof Error ? error.message : String(error) }));
+      updateAuditState((current) => ({ ...current, running: false, progress: undefined, problem: failureText(error) }));
     }
   }
 }

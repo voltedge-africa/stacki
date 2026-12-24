@@ -25,7 +25,8 @@ import { applyMove, resolveDrop } from '../../../ui/sectionedDragModel';
 import { useSectionedDrag } from '../../../ui/useSectionedDrag';
 import useListReorder from '../../../ui/useListReorder';
 import type { DropMove, DropTarget } from '../../../ui/useSectionedDrag';
-import { DEFAULT_CHAT_FILTER, moveChat, moveSection, setChatListFilter, useAiState } from '../aiStore';
+import { shallow } from '../../../ui/createStore';
+import { DEFAULT_CHAT_FILTER, moveChat, moveSection, setChatListFilter, useAiSelector, type AiState } from '../aiStore';
 import type { ChatLayout } from '../chatLayout';
 import { addSection } from './chatActions';
 import { ChatRow } from './ChatRow';
@@ -61,10 +62,13 @@ export function SessionsView({ chats, selected, layout = 'stacked' }: SessionsVi
     }
     listRef.current?.querySelector(`[data-chat="${selected}"]`)?.scrollIntoView({ block: 'nearest' });
   }, [selected]);
-  const state = useAiState();
-  const { sections, views } = state;
+  const sections = useAiSelector((state) => state.sections);
+  // Only which chats run, not their transcripts: a streaming reply does not redraw the list.
+  const runningChats = useAiSelector(runningChatsOf, shallow);
+  const chatsRead = useAiSelector((state) => state.chatsRead);
+  const chosenFilter = useAiSelector((state) => state.filter);
   // With no chats at all there is nothing to narrow, so a filter left on cannot stand between the person and the way to start.
-  const filter = chats.length === 0 ? DEFAULT_CHAT_FILTER : state.filter;
+  const filter = chats.length === 0 ? DEFAULT_CHAT_FILTER : chosenFilter;
   const [editing, setEditing] = useState<Editing>(undefined);
   // A section made from the header's menu opens for naming here, as one made by the list's own button does.
   const nameRequest = useSectionNameRequest();
@@ -134,7 +138,7 @@ export function SessionsView({ chats, selected, layout = 'stacked' }: SessionsVi
     sections: sections.length,
     shown: grouping.groups.reduce((total, group) => total + group.chats.length, 0) + grouping.archived.length,
     narrowing,
-    read: state.chatsRead,
+    read: chatsRead,
   });
   // The search is offered only while it has something to search: archived chats count once the filter shows them.
   const searchable = chats.length > 0 && (live.length > 0 || filter.showArchived || filter.query !== '');
@@ -189,7 +193,7 @@ export function SessionsView({ chats, selected, layout = 'stacked' }: SessionsVi
               <GroupRows
                 group={group}
                 sections={sections}
-                running={(chat) => views.get(chat.id)?.running !== undefined}
+                running={(chat) => runningChats.has(chat.id)}
                 selected={selected}
                 editing={editing}
                 setEditing={setEditing}
@@ -245,6 +249,11 @@ export function SessionsView({ chats, selected, layout = 'stacked' }: SessionsVi
 
 type ListContent = 'rows' | 'no-chats' | 'no-match' | 'not-read';
 
+/** The chats a reply is running in. */
+function runningChatsOf(state: AiState): ReadonlySet<ChatId> {
+  return new Set([...state.views].flatMap(([chat, view]) => (view.running === undefined ? [] : [chat])));
+}
+
 /** Which card, if any, the list shows beside whatever sections and rows it has. */
 function listContent(list: {
   readonly chats: number;
@@ -253,7 +262,7 @@ function listContent(list: {
   /** Rows the filter lets through, archived ones included when it shows them. */
   readonly shown: number;
   readonly narrowing: boolean;
-  readonly read: ReturnType<typeof useAiState>['chatsRead'];
+  readonly read: AiState['chatsRead'];
 }): ListContent {
   assert(list.live <= list.chats, 'listContent: the live chats are some of the chats');
   assert(list.shown <= list.chats, 'listContent: no more rows than chats');
@@ -271,7 +280,7 @@ interface GroupRowsProps {
   /** What a section with no rows says. */
   readonly emptyText: string;
   readonly group: SessionGroup;
-  readonly sections: ReturnType<typeof useAiState>['sections'];
+  readonly sections: AiState['sections'];
   readonly running: (chat: ChatSummary) => boolean;
   readonly selected: ChatId | undefined;
   readonly editing: Editing;

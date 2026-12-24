@@ -3,6 +3,8 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/ui';
 
 export const messages = {
+  'ui.appBoundary.reload': 'Recarregar',
+  'ui.appBoundary.title': 'Algo deu errado e não foi possível desenhar esta página.',
   'ui.apply': 'Aplicar',
   'ui.assetField.chooseAsset': 'Escolher recurso…',
   'ui.assetField.chooseAudio': 'Escolher áudio…',

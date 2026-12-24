@@ -4,7 +4,7 @@ import type { Parser } from '../../../shared/core/boundary';
 import { boolean, count, pathText, record, text } from '../../../shared/core/boundary';
 import { parseIpcPayload } from '../../../shared/ipc/ipcPayloads';
 import type { Result } from '../../../shared/core/result';
-import { cleanError } from '../../lib/cleanError';
+import { failureOf } from '../../lib/cleanError';
 
 export interface TerminalDataEvent {
   readonly id: string;
@@ -115,7 +115,7 @@ async function terminalRequest<Value>(parse: Parser<Value>, invoke: () => Promis
   try {
     response = await invoke();
   } catch (error: unknown) {
-    return { ok: false, error: cleanError(error) };
+    return failureOf(error);
   }
   return { ok: true, value: parse(response) };
 }

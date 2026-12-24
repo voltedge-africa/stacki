@@ -19,7 +19,7 @@ import { centralIcon } from '../../../ui/central/CentralIcon';
 import { bubbleText as centralBubbleText, close as centralClose } from '../../../ui/central/centralGeometry';
 import FittedTooltip from '../../../ui/FittedTooltip';
 import { tooltipHost, useDelayedTooltip } from '../../../ui/delayedTooltip';
-import { useAiState } from '../aiStore';
+import { useAiSelector } from '../aiStore';
 import { BillingWarning, billingWarning } from '../BillingWarning';
 import { setPanelMode } from '../panelModes';
 import { TipButton } from '../sessions/TipButton';
@@ -27,6 +27,7 @@ import { COMMENT_MODE_ID } from './commentMode';
 import { PinList } from './PinList';
 import { pinRunning } from './pinModel';
 import { pinAgent, progressOf, sendAllPins, sendReadiness, setPinListOpen, startMovingPin, usePinState, type PinState, type SendReadiness } from './pinStore';
+import { shallow } from '../../../ui/createStore';
 import './pins.css';
 
 const CommentGlyph = centralIcon(centralBubbleText);
@@ -92,7 +93,8 @@ function SendButton({ readiness }: { readonly readiness: Exclude<SendReadiness, 
 export function PinBar() {
   const translate = useTranslate();
   const pins = usePinState();
-  const ai = useAiState();
+  // The transcripts too, though not passed on: the count reads each sent pin's progress from them (progressOf).
+  const ai = useAiSelector(({ chats, open, trusted, agents, setups, views }) => ({ chats, open, trusted, agents, setups, views }), shallow);
   const listButton = useRef<HTMLButtonElement>(null);
   const modeTip = useDelayedTooltip();
   if (pins.mode !== 'on') {

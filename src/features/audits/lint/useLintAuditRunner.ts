@@ -14,7 +14,7 @@ import { reportActionToast } from '../../../ui/errorNotices';
 import type { Translator } from '../../../../shared/properties/i18n/messageRef';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
 import { relativeTo } from '../auditScope';
-import { auditState, useAuditState } from '../auditStore';
+import { auditState, useAuditSelector } from '../auditStore';
 import { LINT_AUDITS_TRANSPORT } from './lintAuditsBridge';
 import {
   claimFirstLighthouseRun,
@@ -26,8 +26,10 @@ import {
   updateLintAuditsState,
   updateLintRun,
   useLintAuditsState,
+  useLintAuditsSelector,
 } from './lintAuditsStore';
 import { lintErrorText, toolName } from './lintText';
+import { failureText } from '../../../lib/failureText';
 
 /** How long the static tools wait after the last trigger, as the built-in audit does. */
 const DEBOUNCE_MS = 800;
@@ -55,11 +57,12 @@ export interface LintAuditRunnerInput {
 export function useLintAuditRunner(input: LintAuditRunnerInput): void {
   const translate = useTranslate();
   const { projectPath, openPath, saved } = input;
-  const { scope, request } = useAuditState();
+  const scope = useAuditSelector((state) => state.scope);
+  const request = useAuditSelector((state) => state.request);
   const timer = useRef<ReturnType<typeof setTimeout>>();
   const latest = useRef({ ...input, translate });
   latest.current = { ...input, translate };
-  const lintStatus = useLintAuditsState().status;
+  const lintStatus = useLintAuditsSelector((state) => state.status);
   // The tools' revision once read: a new one (a config changed) runs the tools again.
   const status = lintStatus.kind === 'ready' ? lintStatus.status.revision : undefined;
   const firstRequest = useRef<number | undefined>(request);
@@ -130,7 +133,7 @@ export async function refreshLintStatus(projectPath: string, translate: Translat
   try {
     read = await LINT_AUDITS_TRANSPORT.status(projectPath);
   } catch (error: unknown) {
-    read = { ok: false as const, error: { code: 'failed' as const, detail: error instanceof Error ? error.message : String(error) } };
+    read = { ok: false as const, error: { code: 'failed' as const, detail: failureText(error) } };
   }
   if (mine !== newestStatus || lintAuditsState().projectPath !== projectPath) {
     return;
@@ -176,7 +179,7 @@ export async function runLintTool(projectPath: string, tool: LintTool, scope: Li
       deadlineMs: tool === 'lighthouse' ? LIGHTHOUSE_DEADLINE_MS : STATIC_RUN_DEADLINE_MS,
     });
   } catch (error: unknown) {
-    answer = { ok: false as const, error: { code: 'failed' as const, detail: error instanceof Error ? error.message : String(error) } };
+    answer = { ok: false as const, error: { code: 'failed' as const, detail: failureText(error) } };
   }
   if (mine !== newestRun[tool] || lintAuditsState().projectPath !== projectPath) {
     return; // A newer run of this tool started, or the project changed: this answer is late.

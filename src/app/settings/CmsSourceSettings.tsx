@@ -11,7 +11,6 @@ import React, { useEffect, useState, type ReactNode } from 'react';
 import { CodeInline } from '../../ui/CodeBlock';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { BracesIcon, ChevronRightIcon, CloseIcon, CmsIcon, PlusIcon } from '../../ui/Icons';
-import { cleanError } from '../../lib/cleanError';
 import { assert } from '../../../shared/core/assert';
 import {
   addCmsFileDescribed,
@@ -35,6 +34,7 @@ import InfoHint from '../../ui/InfoHint';
 import { FolderTitle } from './FolderSettings';
 import { dataFileExports, type DataFileExport } from '../../features/props/projectDataSources';
 import { FileTypeIcon } from '../../ui/ElementIcons';
+import { failureText } from '../../lib/failureText';
 
 /** What the CMS reads now: the content config's collections and the data files the panel found. */
 type Sources =
@@ -118,7 +118,7 @@ export function CmsSources(props: {
     try {
       picked = await pickProjectPath(props.projectPath, 'file');
     } catch (failure: unknown) {
-      props.onNotice({ message: cleanError(failure) });
+      props.onNotice({ message: failureText(failure) });
       return;
     }
     switch (picked.kind) {
@@ -258,7 +258,7 @@ export function PickerSources(props: {
     try {
       props.onSave(withPickerShown(props.config, source, { shown: !now.shown }));
     } catch (failure: unknown) {
-      props.onNotice({ message: cleanError(failure) });
+      props.onNotice({ message: failureText(failure) });
     }
   };
   const files = exportsByFile(props.exports);

@@ -40,6 +40,7 @@ import { frontmatterView } from './frontmatterFields';
 import { isCodexAgentFile } from '../../../shared/properties/instructions';
 import { onInstructionsChanged, readInstruction, writeInstruction } from './instructionsBridge';
 import './instructions.css';
+import { failureText } from '../../lib/failureText';
 
 /** How long typing rests before it is saved. */
 export const SAVE_DELAY_MS = 600;
@@ -345,7 +346,7 @@ function useInstructionDocument(projectPath: string, file: string) {
         setSave({ kind: 'error', message: written.error.message });
       }
     } catch (failure: unknown) {
-      setSave({ kind: 'error', message: failure instanceof Error ? failure.message : String(failure) });
+      setSave({ kind: 'error', message: failureText(failure) });
     } finally {
       inFlight.current = false;
     }
@@ -370,7 +371,7 @@ function useInstructionDocument(projectPath: string, file: string) {
       },
       (failure: unknown) => {
         if (active) {
-          setLoad({ kind: 'error', message: failure instanceof Error ? failure.message : String(failure) });
+          setLoad({ kind: 'error', message: failureText(failure) });
         }
       },
     );

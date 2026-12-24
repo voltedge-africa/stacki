@@ -45,6 +45,7 @@ interface DirtyOptions extends TidyOptions {
 
 import { confirmDialog } from '../../ui/ConfirmDialog';
 import { gitMerge, gitDeleteBranch, gitPark, gitUnpark } from './gitBridge';
+import { failureText } from '../../lib/failureText';
 
 /**
  * Fold `branch` into the branch currently checked out.
@@ -209,7 +210,7 @@ async function mergeDirtyWork(
   }
   const parked = await gitPark({ projectPath });
   if (!parked?.ok) {
-    showToast(parked?.error || translate('git.action.dirty.parkFailed'), 'error');
+    showToast(parked?.error ? failureText(parked) : translate('git.action.dirty.parkFailed'), 'error');
     return;
   }
   let again: Awaited<ReturnType<typeof gitMerge>>;

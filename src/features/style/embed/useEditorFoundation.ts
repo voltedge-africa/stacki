@@ -45,6 +45,7 @@ import {
   viewKeyMatches,
   useRemovedClasses,
 } from './editorModel';
+import { reportStyleNote, reportStyleProblem } from './styleNotice';
 
 // The panel's refs: the selection, the scanned content, and the bookkeeping that
 // async work reads without re-rendering.
@@ -365,7 +366,7 @@ export function usePendingWrites(
   const translateDescribed = useTranslateDescribed();
   const { docsRef, inComponentRef, pendingKeysRef } = editorRefs;
   const { setSaveError } = busyState;
-  const { scan, setStatus } = scanState;
+  const { scan } = scanState;
   const { setPendingKeys } = nativeState;
 
   const markPending = useCallback(
@@ -402,13 +403,13 @@ export function usePendingWrites(
       }
       if (inComponentRef.current && !embedDocument.source.fromComponent) {
         markPending(embedDocument.source.key);
-        setStatus(`Held — this ${held} lives in the page, so the canvas shows it once you ` + 'leave the component.');
+        reportStyleNote(held === 'rule' ? 'style.notice.heldRule' : 'style.notice.heldQuery');
         return false;
       }
       setSaveError(translateDescribed({ message: result.error, messageRef: result.errorRef }));
       return false;
     },
-    [clearPending, markPending, inComponentRef, setSaveError, setStatus, translateDescribed],
+    [clearPending, markPending, inComponentRef, setSaveError, translateDescribed],
   );
 
   const documentByKey = useMemo(() => {
@@ -554,14 +555,9 @@ async function rereadPastWrites(first: { readonly content: Content; readonly wri
   return content;
 }
 
-function useFlushPending(
-  editorRefs: ReturnType<typeof useEditorRefs>,
-  nativeState: ReturnType<typeof useNativeState>,
-  scanState: ReturnType<typeof useScanState>,
-) {
+function useFlushPending(editorRefs: ReturnType<typeof useEditorRefs>, nativeState: ReturnType<typeof useNativeState>) {
   const { pageDocsRef, pendingKeysRef } = editorRefs;
   const { setPendingKeys } = nativeState;
-  const { setStatus } = scanState;
   // Write out every page embed that was edited while a component was open, now
   // that the page is writable again. Best-effort: reported, then cleared.
   return useCallback(async () => {
@@ -583,8 +579,10 @@ function useFlushPending(
     }
     pendingKeysRef.current = new Set();
     setPendingKeys(new Set());
-    setStatus(failed ? `Saved your page-embed edits — ${failed} couldn't be written.` : 'Saved the page-embed edits you made inside the component.'); // i18n-ignore: write-only status, never rendered.
-  }, [pageDocsRef, pendingKeysRef, setPendingKeys, setStatus]);
+    if (failed > 0) {
+      reportStyleProblem('style.notice.pageEditsFailed', { count: failed });
+    }
+  }, [pageDocsRef, pendingKeysRef, setPendingKeys]);
 }
 
 // Rebuild and store content, flushing deferred page-embed edits first.
@@ -599,7 +597,7 @@ export function useContentRebuild(
   const { buildContent } = contentBuild;
   const { storeContent } = contentStore;
 
-  const flushPending = useFlushPending(editorRefs, nativeState, scanState);
+  const flushPending = useFlushPending(editorRefs, nativeState);
 
   // Rebuild content, flushing any deferred page-embed edits the moment we detect
   // the component was closed (so the fresh page read reflects them). onPartial

@@ -1,5 +1,5 @@
 import { useLayoutEffect } from 'react';
-import { cleanError } from '../lib/cleanError';
+import { failureText } from '../lib/failureText';
 import { TOAST_LIMIT, toastsAfterSignal, type ToastNotice } from './toastNotice';
 import { signalToastKey, subscribeToastSignals, toastBindingStale, toastTicket, type ToastBinding } from './toastRelevance';
 
@@ -28,6 +28,14 @@ subscribeToastSignals((signal) => {
 // This is an internal renderer channel, never an IPC or browser-message boundary.
 export function reportErrorToast(message: string, recovery: readonly ToastRecovery[] = []): string | undefined {
   return reportActionToast(message, 'error', recovery);
+}
+
+/**
+ * The error reporter every surface uses: a failure of any shape, said in the person's language, as an `error` toast. Error toasts
+ * carry Copy and stay until dismissed (ToastStack), so a call site only has to hand over what went wrong.
+ */
+export function reportFailureToast(failure: unknown, recovery: readonly ToastRecovery[] = []): string | undefined {
+  return reportErrorToast(failureText(failure), recovery);
 }
 
 /**
@@ -80,7 +88,7 @@ export async function runToastRecovery(action: ToastRecovery): Promise<void> {
   try {
     await action.run();
   } catch (error: unknown) {
-    reportErrorToast(cleanError(error));
+    reportErrorToast(failureText(error));
   }
 }
 

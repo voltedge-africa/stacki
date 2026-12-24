@@ -1,93 +1,131 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Cause, Data, Effect, Exit } from 'effect';
 import type { Result } from '../../shared/core/result';
+import { createReadStore, type ReadStore } from './readStore';
 import { createCoalescedRun } from './coalescedRun';
 import { onWindowReturn } from './windowReturn';
+import { failureText } from './failureText';
 import { assert } from '../../shared/core/assert';
 
-export type PanelData<T> = { readonly kind: 'loading' } | { readonly kind: 'ready'; readonly value: T } | { readonly kind: 'error'; readonly message: string };
+export type PanelData<T> =
+  | { readonly kind: 'loading' }
+  /** `refreshError`: the value is the last one read, and reading it again failed. */
+  | { readonly kind: 'ready'; readonly value: T; readonly refreshError?: string }
+  | { readonly kind: 'error'; readonly message: string };
+
+export class PanelReadError extends Data.TaggedError('PanelReadError')<{ readonly message: string }> {}
+
+type PanelRead<T> = (signal: AbortSignal) => Promise<Result<T, string>>;
+
+function panelRead<T>(read: PanelRead<T>): Effect.Effect<T, PanelReadError> {
+  return Effect.tryPromise({ try: (signal) => read(signal), catch: (cause) => new PanelReadError({ message: failureText(cause) }) }).pipe(
+    Effect.flatMap((result) => (result.ok ? Effect.succeed(result.value) : Effect.fail(new PanelReadError({ message: result.error })))),
+  );
+}
 
 // Panels share bounded refresh work and retry when the window returns. A failed
-// read is never an empty collection, and an unmounted project cannot publish data.
-export function usePanelData<T>(
-  cache: PanelCache<T>,
-  projectPath: string,
-  read: () => Promise<Result<T, string>>,
-  subscribe: (changed: () => void) => () => void,
-) {
-  const [state, setState] = useState<PanelData<T>>(() => cache.get(projectPath) ?? { kind: 'loading' });
+// read is never an empty collection, a failed refresh keeps what is shown, and
+// an unmounted project cannot publish data: its read is interrupted.
+export function usePanelData<T>(cache: PanelCache<T>, projectPath: string, read: PanelRead<T>, subscribe: (changed: () => void) => () => void) {
+  const opened = () => ({ key: projectPath, state: cache.get(projectPath) ?? ({ kind: 'loading' } as const) });
+  const [shown, setShown] = useState<{ readonly key: string; readonly state: PanelData<T> }>(opened);
   const request = useRef<() => Promise<void>>(() => Promise.resolve());
   const refresh = useCallback(() => request.current(), []);
   useEffect(() => {
-    let active = true;
+    const unmounted = new AbortController();
+    const show = (state: PanelData<T>) => setShown({ key: projectPath, state });
+    const failed = (message: string) =>
+      setShown((previous) => {
+        const last = cache.get(projectPath) ?? (previous.key === projectPath ? previous.state : undefined);
+        const state: PanelData<T> = last?.kind === 'ready' ? { kind: 'ready', value: last.value, refreshError: message } : { kind: 'error', message };
+        return { key: projectPath, state };
+      });
     const reader = createCoalescedRun(async () => {
-      if (!active) {
+      if (unmounted.signal.aborted) {
         return;
       }
-      const result = await read();
-      if (active) {
-        if (result.ok) {
-          cache.set(projectPath, result.value);
+      const program = cache.read(projectPath, panelRead(read)).pipe(
+        Effect.match({
+          onSuccess: (value) => show({ kind: 'ready', value }),
+          onFailure: (error) => failed(error.message),
+        }),
+      );
+      const exit = await Effect.runPromiseExit(program, { signal: unmounted.signal });
+      // Unmounting interrupts; anything else that gets here is a defect, and crashes.
+      if (Exit.isFailure(exit)) {
+        if (!Cause.hasInterruptsOnly(exit.cause)) {
+          throw Cause.squash(exit.cause);
         }
-        setState(result.ok ? { kind: 'ready', value: result.value } : { kind: 'error', message: result.error });
       }
     });
     request.current = reader.request;
-    const changed = () => void reader.request();
-    changed();
+    // A change may postdate a read under way (a prewarm's), so it starts its own.
+    const changed = () => {
+      cache.stale(projectPath);
+      void reader.request();
+    };
+    void reader.request();
     const unsubscribe = subscribe(changed);
     const offReturn = onWindowReturn(changed);
+    request.current = () => {
+      cache.stale(projectPath);
+      return reader.request();
+    };
     return () => {
-      active = false;
+      unmounted.abort();
       unsubscribe();
       offReturn();
     };
   }, [cache, projectPath, read, subscribe]);
+  // Before the effect catches up with a new key, show that key's kept value,
+  // never the previous project's.
+  const state = shown.key === projectPath ? shown.state : opened().state;
   return { state, refresh };
 }
 
 /**
  * Reads a panel's data ahead of its first open, so the panel opens on its list
- * rather than on a loading skeleton that the list then replaces. A failed read
- * leaves the cache empty: the panel reads again when it opens and reports the
- * failure itself. Data a panel already read wins over this older read.
+ * rather than on a loading skeleton that the list then replaces. A panel opened
+ * meanwhile shares this read. A failed read leaves the cache empty: the panel
+ * reads again when it opens and reports the failure itself.
  */
-export async function prewarmPanelCache<T>(cache: PanelCache<T>, key: string, read: () => Promise<Result<T, string>>): Promise<void> {
+export async function prewarmPanelCache<T>(cache: PanelCache<T>, key: string, read: PanelRead<T>): Promise<void> {
   assert(key.length > 0, 'prewarmPanelCache: the cache entry has a key');
   if (cache.get(key) !== undefined) {
     return;
   }
-  const result = await read();
-  if (result.ok) {
-    if (cache.get(key) === undefined) {
-      cache.set(key, result.value);
-    }
-  }
+  await Effect.runPromise(cache.read(key, panelRead(read)).pipe(Effect.ignore));
 }
 
 export interface PanelCache<T> {
   readonly get: (projectPath: string) => PanelData<T> | undefined;
+  /** Keeps a value the app knows is current; reads already under way cannot replace it. */
   readonly set: (projectPath: string, value: T) => void;
+  readonly read: ReadStore<T, PanelReadError>['read'];
+  readonly stale: ReadStore<T, PanelReadError>['stale'];
 }
 
 // Keep only successful data for the eight most recently viewed projects. Opening
 // a panel still revalidates it, so hidden panels need no persistent subscriptions.
 export function createPanelCache<T>(): PanelCache<T> {
-  const entries = new Map<string, T>();
+  // Kept boxed, so a value that is itself `undefined` is still a kept value.
+  const store = createReadStore<{ readonly value: T }, PanelReadError>({ entriesMax: 8, merge: (_kept, next) => next });
   return {
     get: (projectPath) => {
-      const value = entries.get(projectPath);
-      return value === undefined ? undefined : { kind: 'ready', value };
+      const kept = store.get(projectPath);
+      return kept === undefined ? undefined : { kind: 'ready', value: kept.value };
     },
     set: (projectPath, value) => {
       assert(projectPath.length > 0, 'Panel cache belongs to a project');
-      entries.delete(projectPath);
-      entries.set(projectPath, value);
-      if (entries.size > 8) {
-        const oldest = entries.keys().next().value;
-        assert(oldest !== undefined, 'A full panel cache has an oldest project');
-        entries.delete(oldest);
-      }
-      assert(entries.size <= 8, 'Panel cache stays within its project bound');
+      store.set(projectPath, { value });
     },
+    read: (key, source) =>
+      store
+        .read(
+          key,
+          Effect.map(source, (value) => ({ value })),
+        )
+        .pipe(Effect.map((kept) => kept.value)),
+    stale: store.stale,
   };
 }

@@ -6,7 +6,6 @@
 // Events arrive batched from main (`ai:events`); each batch is folded into its
 // chat's view (chatReducer.ts) and then acknowledged, so main's flow control
 // tracks what the renderer has applied, not merely received.
-import { useSyncExternalStore } from 'react';
 import { assert } from '../../../shared/core/assert';
 import type { MessageRef } from '../../../shared/core/i18n/messageReference';
 import { described } from '../../../shared/properties/i18n/messageRef';
@@ -92,6 +91,7 @@ import {
 import { EMPTY_CHAT, reduceChat, type ChatView } from './chatReducer';
 import { readStoredDrafts, writeStoredDrafts } from './draftStorage';
 import { agentSettingsForSurface } from './agentChoiceStore';
+import { createStore, useStoreSelector, useStoreValue } from '../../ui/createStore';
 import type { AgentSurface } from '../../../shared/properties/ai/agentChoices';
 
 /** What a draft carries before it is sent. Images are already encoded (chatImages.ts). */
@@ -300,40 +300,40 @@ const INITIAL: AiState = {
   composerFocusRequests: 0,
 };
 
-let state: AiState = INITIAL;
-const listeners = new Set<() => void>();
+const store = createStore<AiState>(INITIAL);
 let unsubscribe: (() => void) | undefined;
 
 export function aiState(): AiState {
-  return state;
+  return store.get();
 }
 
+/**
+ * The slice of the chats' state `selector` reads; the component re-renders only when it changes (createStore.ts).
+ * Read the narrowest slice: the whole state changes with every keystroke in a draft and every batch of events.
+ */
+export function useAiSelector<S>(selector: (state: AiState) => S, equal?: (left: S, right: S) => boolean): S {
+  return useStoreSelector(store, selector, equal);
+}
+
+/** Everything, for the panel itself, which draws from all of it. */
 export function useAiState(): AiState {
-  return useSyncExternalStore(subscribe, aiState, aiState);
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
+  return useStoreValue(store);
 }
 
 function update(change: (current: AiState) => AiState): void {
-  state = change(state);
-  for (const listener of [...listeners]) {
-    listener();
-  }
+  store.update(change);
 }
 
 /** Points the store at `projectPath` and reads its agents and chats. Safe to call again. */
 export async function loadAiProject(projectPath: string): Promise<void> {
   assert(projectPath.length > 0, 'loadAiProject: a project is named');
   listen();
-  if (state.projectPath !== projectPath) {
+  if (aiState().projectPath !== projectPath) {
     flushDrafts(); // The old project's last words are stored before its state goes.
-    update(() => ({ ...INITIAL, projectPath, visibility: state.visibility }));
+    update(() => ({ ...INITIAL, projectPath, visibility: aiState().visibility }));
   }
   const [agents, chats] = await Promise.all([aiAgents(projectPath), aiChats(projectPath)]);
-  if (state.projectPath !== projectPath) {
+  if (aiState().projectPath !== projectPath) {
     return; // Another project opened meanwhile.
   }
   update((current) => ({
@@ -360,7 +360,7 @@ export function resetAiStore(): void {
     clearTimeout(persistTimer);
     persistTimer = undefined;
   }
-  state = INITIAL;
+  store.set(INITIAL);
 }
 
 /** Re-reads the chat list from the main process; for changes whose reply is one chat but which move others (pin, archive, create). */
@@ -371,7 +371,7 @@ export async function refreshChatList(): Promise<void> {
     fail(reply.error);
     return;
   }
-  if (state.projectPath === projectPath) {
+  if (aiState().projectPath === projectPath) {
     applyList(reply.value);
   }
 }
@@ -383,8 +383,8 @@ export function setChatListFilter(filter: ChatListFilter): void {
 /** The panel mounts and unmounts with its window; a chat that is open while it is hidden is not being read. */
 export function setPanelVisibility(visibility: PanelVisibility): void {
   update((current) => ({ ...current, visibility }));
-  const open = state.open;
-  if (visibility === 'visible' && open !== undefined && state.chats.find((chat) => chat.id === open)?.unread === true) {
+  const open = aiState().open;
+  if (visibility === 'visible' && open !== undefined && aiState().chats.find((chat) => chat.id === open)?.unread === true) {
     void markRead(open);
   }
 }
@@ -402,7 +402,7 @@ export async function trustProject(): Promise<void> {
   }
   // Trusted now: main may ask the agents for their real models and efforts.
   await loadAiProject(projectPath);
-  if (!state.trusted && state.projectPath === projectPath) {
+  if (!aiState().trusted && aiState().projectPath === projectPath) {
     fail({ code: 'invalid', ...described('ai.trust.notSaved') });
   }
 }
@@ -451,7 +451,7 @@ export async function newBackgroundChat(agent: AgentId, settings: readonly ChatS
     return undefined;
   }
   const chat = reply.value;
-  if (state.projectPath !== projectPath) {
+  if (aiState().projectPath !== projectPath) {
     return undefined;
   }
   made(chat.id);
@@ -467,21 +467,21 @@ export async function newBackgroundChat(agent: AgentId, settings: readonly ChatS
 
 /** Whether `chat` can take a message of its own now: no reply running in it and nothing waiting to be sent to it. */
 export function isChatIdle(chat: ChatId): boolean {
-  return state.views.get(chat)?.running === undefined && (state.queue.get(chat) ?? []).length === 0;
+  return aiState().views.get(chat)?.running === undefined && (aiState().queue.get(chat) ?? []).length === 0;
 }
 
 export async function openChat(chat: ChatId | undefined): Promise<void> {
   update((current) => ({ ...current, open: chat }));
   if (chat !== undefined) {
     rememberOpenChat(chat);
-    if (state.chats.find((candidate) => candidate.id === chat)?.unread === true) {
+    if (aiState().chats.find((candidate) => candidate.id === chat)?.unread === true) {
       void markRead(chat);
     }
   }
   if (chat === undefined) {
     return;
   }
-  if (state.views.has(chat)) {
+  if (aiState().views.has(chat)) {
     catchUpChat(chat);
     return;
   }
@@ -510,18 +510,18 @@ const SYNCING_SHOW_MS = 600;
  * a word, since the person asked for nothing.
  */
 export function catchUpChat(chat: ChatId): void {
-  const projectPath = state.projectPath;
+  const projectPath = aiState().projectPath;
   if (projectPath === undefined) {
     return;
   }
   const shown = setTimeout(() => {
-    if (state.projectPath === projectPath) {
+    if (aiState().projectPath === projectPath) {
       update((current) => ({ ...current, syncing: new Set([...current.syncing, chat]) }));
     }
   }, SYNCING_SHOW_MS);
   void aiChatCatchUp({ projectPath, chat }).finally(() => {
     clearTimeout(shown);
-    if (state.syncing.has(chat)) {
+    if (aiState().syncing.has(chat)) {
       update((current) => ({ ...current, syncing: withoutChat(current.syncing, chat) }));
     }
   });
@@ -532,12 +532,12 @@ export function catchUpChat(chat: ChatId): void {
  * (a pin whose work finished well is deleted). A chat already read, or not in this project's list, is left as it is.
  */
 export async function loadChatView(chat: ChatId): Promise<void> {
-  const projectPath = state.projectPath;
-  if (projectPath === undefined || state.views.has(chat) || !state.chats.some((candidate) => candidate.id === chat)) {
+  const projectPath = aiState().projectPath;
+  if (projectPath === undefined || aiState().views.has(chat) || !aiState().chats.some((candidate) => candidate.id === chat)) {
     return;
   }
   const reply = await aiChatRead({ projectPath, chat });
-  if (!reply.ok || state.projectPath !== projectPath || state.views.has(chat)) {
+  if (!reply.ok || aiState().projectPath !== projectPath || aiState().views.has(chat)) {
     return; // Unread, or another project opened meanwhile: the pins wait as they are.
   }
   update((current) => ({ ...current, views: withView(current.views, chat, reduceChat(EMPTY_CHAT, reply.value.events)) }));
@@ -555,7 +555,7 @@ export async function pinChat(chat: ChatId, change: { readonly pinned: boolean }
 /** Takes a chat out of the list (it keeps its place, so a restore puts it back) and stops its agent session. */
 export async function archiveChat(chat: ChatId): Promise<void> {
   await changeChat(chat, { archived: true }, { reorders: 'yes' });
-  if (state.open === chat) {
+  if (aiState().open === chat) {
     await openChat(undefined);
   }
 }
@@ -634,7 +634,7 @@ export async function moveChat(chat: ChatId, target: { readonly section: Section
 
 /** Starts a section and returns its id, or undefined when the main process refused (a repeated name, too many). */
 export async function createSection(name: string): Promise<SectionId | undefined> {
-  const known = new Set(state.sections.map((section) => section.id));
+  const known = new Set(aiState().sections.map((section) => section.id));
   const list = await changeSections({ kind: 'create', name });
   return list?.sections.find((section) => !known.has(section.id))?.id;
 }
@@ -853,7 +853,7 @@ export async function sendPinMessage(
 
 /** Tells `listener` after every change of the store; returns the unsubscribe. For stores that follow chats (comment pins). */
 export function subscribeAiState(listener: () => void): () => void {
-  return subscribe(listener);
+  return store.subscribe(listener);
 }
 
 /**
@@ -875,7 +875,7 @@ export async function resendMessage(chat: ChatId, message: { readonly text: stri
 
 /** Sends the chat's draft, or `text` when given (a quick reply, a hand-off). True when the agent took it. */
 export async function sendPrompt(chat: ChatId, text?: string): Promise<boolean> {
-  const draft = state.drafts.get(chat) ?? EMPTY_DRAFT;
+  const draft = aiState().drafts.get(chat) ?? EMPTY_DRAFT;
   const content = text === undefined ? contentOf(draft) : { text, parts: undefined, attachments: [] };
   if (content === undefined) {
     return false; // A mention no longer matches: the draft stays as it is, its chip marked.
@@ -902,7 +902,7 @@ export async function sendPrompt(chat: ChatId, text?: string): Promise<boolean> 
  * refuses, gets it later instead: it joins the queue, so the words are neither lost nor dropped.
  */
 export async function steerPrompt(chat: ChatId): Promise<boolean> {
-  const draft = state.drafts.get(chat) ?? EMPTY_DRAFT;
+  const draft = aiState().drafts.get(chat) ?? EMPTY_DRAFT;
   if (isDraftEmpty(draft)) {
     return false;
   }
@@ -922,7 +922,7 @@ export async function steerPrompt(chat: ChatId): Promise<boolean> {
   }
   const queued = reply.error.code === 'unsupported' || reply.error.code === 'agent-failed' || reply.error.code === 'busy';
   if (queued && enqueue(chat, draft)) {
-    if (state.views.get(chat)?.running === undefined) {
+    if (aiState().views.get(chat)?.running === undefined) {
       void sendNextQueued(chat); // The turn ended while the steer was in flight: nothing to wait for.
     }
     return true;
@@ -939,7 +939,7 @@ export async function steerPrompt(chat: ChatId): Promise<boolean> {
  */
 export async function sendReply(chat: ChatId, text: string, options: { readonly whileRunning: 'steer' | 'queue' }): Promise<boolean> {
   assert(text.trim() !== '', 'sendReply: a reply has words');
-  if (state.views.get(chat)?.running === undefined) {
+  if (aiState().views.get(chat)?.running === undefined) {
     return sendPrompt(chat, text);
   }
   const draft = draftFromText(text);
@@ -952,7 +952,7 @@ export async function sendReply(chat: ChatId, text: string, options: { readonly 
   }
   const queueable = reply.error.code === 'unsupported' || reply.error.code === 'agent-failed' || reply.error.code === 'busy';
   if (queueable && enqueue(chat, draft)) {
-    if (state.views.get(chat)?.running === undefined) {
+    if (aiState().views.get(chat)?.running === undefined) {
       void sendNextQueued(chat); // The turn ended while the steer was in flight.
     }
     return true;
@@ -966,11 +966,11 @@ export async function sendReply(chat: ChatId, text: string, options: { readonly 
  * for, so it sends. A queue that is full refuses the message and keeps the draft.
  */
 export async function queuePrompt(chat: ChatId): Promise<boolean> {
-  const draft = state.drafts.get(chat) ?? EMPTY_DRAFT;
+  const draft = aiState().drafts.get(chat) ?? EMPTY_DRAFT;
   if (isDraftEmpty(draft)) {
     return false;
   }
-  if (state.views.get(chat)?.running === undefined) {
+  if (aiState().views.get(chat)?.running === undefined) {
     return sendPrompt(chat);
   }
   if (!enqueue(chat, draft)) {
@@ -989,7 +989,7 @@ export function removeQueued(chat: ChatId, id: string): void {
 
 /** Sends one queued message now: into the running turn, or as a new turn when none runs. A refusal leaves it queued. */
 export async function sendQueuedNow(chat: ChatId, id: string): Promise<boolean> {
-  const entry = (state.queue.get(chat) ?? []).find((candidate) => candidate.id === id);
+  const entry = (aiState().queue.get(chat) ?? []).find((candidate) => candidate.id === id);
   if (entry === undefined) {
     return false;
   }
@@ -999,7 +999,7 @@ export async function sendQueuedNow(chat: ChatId, id: string): Promise<boolean> 
     putBack(chat, entry);
     return false;
   }
-  const reply = state.views.get(chat)?.running === undefined ? await submitPrompt(chat, content) : await submitSteer(chat, content);
+  const reply = aiState().views.get(chat)?.running === undefined ? await submitPrompt(chat, content) : await submitSteer(chat, content);
   if (!reply.ok) {
     if (reply.error.code === 'delivered') {
       reportSendFailure(reply.error); // The agent has it: the entry stays out of the queue.
@@ -1015,12 +1015,12 @@ export async function sendQueuedNow(chat: ChatId, id: string): Promise<boolean> 
 /** Sends the held queue's first message and lifts the pause ("Resume"). */
 export function resumeQueue(chat: ChatId): Promise<void> {
   update((current) => ({ ...current, queuePaused: withoutChat(current.queuePaused, chat) }));
-  return state.views.get(chat)?.running === undefined ? sendNextQueued(chat) : Promise.resolve();
+  return aiState().views.get(chat)?.running === undefined ? sendNextQueued(chat) : Promise.resolve();
 }
 
 /** Adds to the chat's queue; false (and a message) when the queue is at its bound. */
 function enqueue(chat: ChatId, draft: ChatDraft): boolean {
-  const queued = state.queue.get(chat) ?? [];
+  const queued = aiState().queue.get(chat) ?? [];
   if (queued.length >= AI_LIMITS.queuedPromptsMax) {
     fail({ code: 'invalid', ...described('ai.store.queueFull', { count: AI_LIMITS.queuedPromptsMax }) });
     return false;
@@ -1040,8 +1040,8 @@ function putBack(chat: ChatId, entry: QueuedPrompt): void {
 }
 
 async function sendNextQueued(chat: ChatId): Promise<void> {
-  const entry = (state.queue.get(chat) ?? [])[0];
-  if (entry === undefined || state.queuePaused.has(chat)) {
+  const entry = (aiState().queue.get(chat) ?? [])[0];
+  if (entry === undefined || aiState().queuePaused.has(chat)) {
     return;
   }
   // Out of the queue before the send, so a second trigger cannot send it twice.
@@ -1127,7 +1127,7 @@ export async function setChatOption(chat: ChatId, option: string, value: string)
     return false;
   }
   // The main process remembers a change that went through; this copy follows so the next new chat shows it at once.
-  const agent = state.chats.find((candidate) => candidate.id === chat)?.agent;
+  const agent = aiState().chats.find((candidate) => candidate.id === chat)?.agent;
   if (agent !== undefined) {
     update((current) => ({ ...current, remembered: applyRemember(current.remembered, agent, { kind: 'set', option, value }) }));
   }
@@ -1162,7 +1162,7 @@ export function dismissAiError(): void {
 
 /** Applies one pushed batch; exported for tests, which drive the store without IPC. */
 export function receiveEvents(push: { readonly projectPath: string; readonly chat: ChatId; readonly events: readonly ChatEvent[] }): void {
-  if (push.projectPath !== state.projectPath) {
+  if (push.projectPath !== aiState().projectPath) {
     return;
   }
   const lastOf = <K extends ChatEvent['kind']>(kind: K): Extract<ChatEvent, { readonly kind: K }> | undefined =>
@@ -1188,7 +1188,7 @@ export function receiveEvents(push: { readonly projectPath: string; readonly cha
     return { ...current, views, chats };
   });
   const ended = lastOf('turn-end');
-  if (ended !== undefined && state.views.get(push.chat)?.running === undefined) {
+  if (ended !== undefined && aiState().views.get(push.chat)?.running === undefined) {
     afterTurnEnd(push.chat, ended.stop);
   }
 }
@@ -1198,12 +1198,12 @@ export function receiveEvents(push: { readonly projectPath: string; readonly cha
  * marks it); and the next queued message goes only after a normal end, never after an error or a stop.
  */
 function afterTurnEnd(chat: ChatId, stop: TurnStop): void {
-  if (state.open === chat && state.visibility === 'visible') {
+  if (aiState().open === chat && aiState().visibility === 'visible') {
     void markRead(chat);
   } else {
     update((current) => ({ ...current, chats: current.chats.map((other) => (other.id === chat ? { ...other, unread: true } : other)) }));
   }
-  if ((state.queue.get(chat) ?? []).length === 0) {
+  if ((aiState().queue.get(chat) ?? []).length === 0) {
     return;
   }
   if (stop === 'end_turn') {
@@ -1225,7 +1225,7 @@ function listen(): void {
     acknowledgeAiEvents(push.chars);
   });
   const status = onAiAgentStatus((push) => {
-    if (push.projectPath === state.projectPath) {
+    if (push.projectPath === aiState().projectPath) {
       setAgent(push.availability);
       const options = push.options;
       if (options !== undefined) {
@@ -1236,7 +1236,7 @@ function listen(): void {
   const setup = onAiSetup((next) => {
     // A "ready" push while the agent's sign-in has expired is runSetup's to apply, together with the fresh availability
     // (one update, no flash of the expired card between the two).
-    const expired = state.agents.some((entry) => entry.agent === next.agent && entry.state === 'sign-in');
+    const expired = aiState().agents.some((entry) => entry.agent === next.agent && entry.state === 'sign-in');
     // "Unchecked" after a sign-in that worked is read the same way: main may no longer hold the agent as signed out.
     if ((next.step === 'ready' || next.step === 'unchecked') && expired) {
       // The sign-in finished on its own, long after the `signIn` request returned: nobody else will apply it.
@@ -1310,11 +1310,11 @@ function schedulePersist(): void {
   if (persistTimer !== undefined) {
     clearTimeout(persistTimer);
   }
-  const projectPath = state.projectPath;
+  const projectPath = aiState().projectPath;
   persistTimer = setTimeout(() => {
     persistTimer = undefined;
-    if (projectPath !== undefined && state.projectPath === projectPath) {
-      writeStoredDrafts(projectPath, new Map([...state.drafts].map(([chat, draft]) => [chat, draft.segments])));
+    if (projectPath !== undefined && aiState().projectPath === projectPath) {
+      writeStoredDrafts(projectPath, new Map([...aiState().drafts].map(([chat, draft]) => [chat, draft.segments])));
     }
   }, PERSIST_DELAY_MS);
 }
@@ -1326,8 +1326,9 @@ function flushDrafts(): void {
   }
   clearTimeout(persistTimer);
   persistTimer = undefined;
-  if (state.projectPath !== undefined) {
-    writeStoredDrafts(state.projectPath, new Map([...state.drafts].map(([chat, draft]) => [chat, draft.segments])));
+  const { projectPath, drafts } = aiState();
+  if (projectPath !== undefined) {
+    writeStoredDrafts(projectPath, new Map([...drafts].map(([chat, draft]) => [chat, draft.segments])));
   }
 }
 
@@ -1358,7 +1359,7 @@ function withView(views: ReadonlyMap<ChatId, ChatView>, chat: ChatId, view: Chat
     if (next.size <= VIEWS_MAX) {
       break;
     }
-    if (key !== state.open && key !== chat && kept.running === undefined && !held.has(key)) {
+    if (key !== aiState().open && key !== chat && kept.running === undefined && !held.has(key)) {
       next.delete(key);
     }
   }
@@ -1380,7 +1381,7 @@ function firstFailure(...replies: readonly { readonly ok: boolean; readonly erro
 }
 
 function requireProject(): string {
-  const projectPath = state.projectPath;
+  const projectPath = aiState().projectPath;
   assert(projectPath !== undefined, 'aiStore: a project is loaded before the panel acts in it');
   return projectPath;
 }
@@ -1425,7 +1426,7 @@ export async function runSetup(agent: AgentId, action: SetupAction): Promise<voi
   }
   if (reply.value.step === 'ready') {
     // Signed in: the agent's connector comes next, without a separate step for the person.
-    const availability = state.agents.find((entry) => entry.agent === agent);
+    const availability = aiState().agents.find((entry) => entry.agent === agent);
     if (availability?.state === 'needs-install' || availability?.state === 'missing-cli') {
       await installAgent(agent);
     }
@@ -1437,9 +1438,9 @@ export async function runSetup(agent: AgentId, action: SetupAction): Promise<voi
  * setup in one update, so the sign-in card gives way without a flash of the old "expired" card.
  */
 async function settleSignedIn(next: SetupState): Promise<void> {
-  const projectPath = state.projectPath;
+  const projectPath = aiState().projectPath;
   const agents = projectPath === undefined ? undefined : await aiAgents(projectPath);
-  const fresh = agents?.ok === true && state.projectPath === projectPath ? agents.value.agents : undefined;
+  const fresh = agents?.ok === true && aiState().projectPath === projectPath ? agents.value.agents : undefined;
   update((current) => ({
     ...current,
     agents: fresh ?? current.agents,
@@ -1456,14 +1457,14 @@ export type CliUpdateOutcome = 'updated' | 'outdated';
  */
 export async function updateAgentCli(agent: AgentId): Promise<CliUpdateOutcome | undefined> {
   const projectPath = requireProject();
-  if (state.updating.has(agent)) {
+  if (aiState().updating.has(agent)) {
     return undefined;
   }
   update((current) => ({ ...current, updating: new Set([...current.updating, agent]) }));
   const reply = await aiSetup({ projectPath, agent, action: { kind: 'update' } });
   const agents = reply.ok ? await aiAgents(projectPath) : undefined;
   update((current) => ({ ...current, updating: new Set([...current.updating].filter((id) => id !== agent)) }));
-  if (state.projectPath !== projectPath) {
+  if (aiState().projectPath !== projectPath) {
     return undefined; // Another project opened meanwhile.
   }
   if (!reply.ok) {
@@ -1505,7 +1506,7 @@ let starting: Promise<void> | undefined;
 
 async function startingChat(): Promise<void> {
   const projectPath = requireProject();
-  if (state.open !== undefined) {
+  if (aiState().open !== undefined) {
     return;
   }
   let last: string | undefined;
@@ -1515,7 +1516,7 @@ async function startingChat(): Promise<void> {
     last = undefined;
   }
   // An archived chat is out of the list, so the panel never opens on one.
-  const listed = state.chats.filter((chat) => chat.archivedAt === undefined);
+  const listed = aiState().chats.filter((chat) => chat.archivedAt === undefined);
   const remembered = listed.find((chat) => chat.id === last);
   const newest = [...listed].sort((left, right) => right.updatedAt - left.updatedAt)[0];
   const chat = remembered ?? newest;
@@ -1524,11 +1525,11 @@ async function startingChat(): Promise<void> {
     return;
   }
   await newChat(preferredAgent());
-  assert(state.open !== undefined || state.error !== undefined, 'openStartingChat: a chat is open, or why not is shown');
+  assert(aiState().open !== undefined || aiState().error !== undefined, 'openStartingChat: a chat is open, or why not is shown');
 }
 
 function rememberOpenChat(chat: ChatId): void {
-  const projectPath = state.projectPath;
+  const projectPath = aiState().projectPath;
   if (projectPath === undefined) {
     return;
   }
@@ -1544,9 +1545,9 @@ function rememberOpenChat(chat: ChatId): void {
  * one is replaced); one with messages stays as it is, and a new chat with `agent` opens.
  */
 export async function switchProvider(chat: ChatId, agent: AgentId, options: { readonly started: boolean }): Promise<ChatId | undefined> {
-  const before = state.chats.find((candidate) => candidate.id === chat);
+  const before = aiState().chats.find((candidate) => candidate.id === chat);
   assert(before === undefined || before.agent !== agent, 'switchProvider: a different provider');
-  const draft = state.drafts.get(chat);
+  const draft = aiState().drafts.get(chat);
   if (!options.started) {
     await deleteChat(chat);
   }

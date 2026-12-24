@@ -17,6 +17,7 @@ import { useTranslate } from '../../lib/i18n/useTranslate';
 import { PencilIcon, CopyIcon, TrashIcon, DragIcon, PlusIcon } from '../../ui/Icons';
 import { CodeInline } from '../../ui/CodeBlock';
 import { labelParts, labelPlainText } from '../../../shared/page/commentLabel';
+import { reportFailureToast } from '../../ui/errorNotices';
 
 type EditName = (name: string) => boolean | void | Promise<boolean | void>;
 type AddVariable = (block: VariableBlock, columns: readonly WireColumn[], word: string) => void | Promise<void>;
@@ -77,6 +78,7 @@ const SAVE_ON = ['Enter', 'Tab'];
 // reload); what reaches here is an edit that could not be attempted at all.
 function reportEditFailure(error: unknown): void {
   console.error('[stacki] variable edit failed:', error);
+  reportFailureToast(error);
 }
 const LABEL_TRACKS = 'calc(var(--vars-inset) + 18px) var(--vars-name-col)';
 // --vars-col-fit is the widest heading on the page, set by the sheet: every

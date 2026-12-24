@@ -50,6 +50,7 @@ import {
   contentForCurrentTree,
 } from './editorModel';
 import { useEditorRefs, useScanState, useSelectionState, useNativeState, useContentRebuild, useApplyResolve } from './useEditorFoundation';
+import { reportFailureToast } from '../../../ui/errorNotices';
 
 // How many times one background refresh reads again because what it read from moved while it
 // ran. An undo moves the history tick twice (once as it starts, once when it has landed) and the
@@ -405,7 +406,7 @@ export function useScanWithoutSelection(
           return;
         }
         setScanningMore(false);
-        setStatus(error instanceof Error ? error.message : String(error));
+        reportFailureToast(error);
       }
     },
     [rebuildAndStore, contentRef, pageDocsRef, selectedRef, seqRef, setPhase, setScan, setScanningMore, setStatus],
@@ -534,7 +535,7 @@ export function useScanSelection(
         }
         setPhase('ready');
         setScanningMore(false);
-        setStatus(error instanceof Error ? error.message : String(error));
+        reportFailureToast(error);
       }
     },
     [

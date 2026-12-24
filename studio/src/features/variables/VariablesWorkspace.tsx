@@ -8,7 +8,7 @@ import type { EditorProps } from '../../app/Editor';
 
 export function VariablesWorkspace({ props, document }: { readonly props: EditorProps; readonly document: SharedDocument | undefined }) {
   const { report } = props;
-  const toast = useCallback((message: string) => report(message), [report]);
+  const toast = useCallback((message: string, kind?: string) => report(kind === 'error' ? new Error(message) : message), [report]);
   const record = useCallback(
     (command: VariableUndo) => {
       document?.recordCommand({

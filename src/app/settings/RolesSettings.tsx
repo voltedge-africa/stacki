@@ -24,7 +24,6 @@ import { confirmDialog } from '../../ui/ConfirmDialog';
 import Dropdown, { type DropdownOption } from '../../ui/Dropdown';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { NoticeToast } from '../../ui/NoticeToast';
-import { cleanError } from '../../lib/cleanError';
 import { PlusIcon } from '../../ui/Icons';
 import { setViewAs, viewingAs } from '../../lib/currentRole';
 import { saveStoredRoles, type StoredRoles } from '../roles/rolesBridge';
@@ -64,6 +63,8 @@ import type { Described, Translator } from '../../../shared/properties/i18n/mess
 import { assert } from '../../../shared/core/assert';
 import { SettingsSaveRow, SettingsRow, SettingsSection, useSaveIndicator } from './SettingsLayout';
 import './roles.css';
+import { failureText } from '../../lib/failureText';
+import { failureOf } from '../../lib/cleanError';
 
 export function RolesSettings(props: { readonly projectPath: string; readonly componentFiles?: readonly string[] }) {
   const { projectPath } = props;
@@ -80,7 +81,7 @@ export function RolesSettings(props: { readonly projectPath: string; readonly co
       },
       (error: unknown) => {
         if (lifetime === 'active') {
-          setFailure(cleanError(error));
+          setFailure(failureText(error));
         }
       },
     );
@@ -195,7 +196,11 @@ export const DESKTOP_EDITS_ROLES = true;
 
 /** A refusal that carries a reference keeps it; any other failure is shown as its cleaned message. */
 function refusalOf(failure: unknown): Described {
-  return failure instanceof DescribedError ? failure.problem : { message: cleanError(failure) };
+  if (failure instanceof DescribedError) {
+    return failure.problem;
+  }
+  const { error, errorRef } = failureOf(failure);
+  return { message: error, messageRef: errorRef };
 }
 
 /** Why `next` cannot be saved, or undefined when it can. */
@@ -262,7 +267,7 @@ function RolesEditor(props: {
         // A change waiting behind this one was built on it, so it goes too.
         waiting.current = undefined;
         setShown(saved.current);
-        setNotice({ kind: 'failed', scope: next.scope, detail: cleanError(failure), roles: next.roles });
+        setNotice({ kind: 'failed', scope: next.scope, detail: failureText(failure), roles: next.roles });
       }
     }
     writing.current = 'idle';

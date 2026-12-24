@@ -1,6 +1,7 @@
 import React from 'react';
 import type { ErrorInfo, ReactNode } from 'react';
 import { LocaleContext } from '../lib/i18n/localeContext';
+import { CopyButton } from './CopyButton';
 
 // A render error inside one panel stays inside that panel.
 //
@@ -70,6 +71,7 @@ export default class PanelBoundary extends React.Component<PanelBoundaryProps, P
       <div className="panel-boundary" role="alert">
         <div className="panel-boundary-title">{this.context.translate('ui.panelBoundary.title', { name: this.props.label ?? this.props.name })}</div>
         <div className="panel-boundary-message">{failure.message}</div>
+        <CopyButton className="panel-boundary-copy" text={failure.message} />
         <button type="button" className="panel-boundary-retry" onClick={() => this.setState({ failure: undefined })}>
           {this.context.translate('ui.panelBoundary.retry')}
         </button>

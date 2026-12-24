@@ -12,7 +12,6 @@
 // reply goes on untouched. For an agent whose subagents the panel can follow (Claude) a send is one message and each
 // pin becomes its own subagent there. Otherwise (Codex) each pin is a message in a chat of its own, all sent at once.
 // Each send is its own chat's reply: stopping or answering one leaves the others alone.
-import { useSyncExternalStore } from 'react';
 import { assert } from '../../../../shared/core/assert';
 import { isDangerousMode, pinSendMode } from '../../../../shared/properties/ai/agentPresentation';
 import { PIN_LIMITS, type PinSendMode } from '../../../../shared/properties/ai/commentPinBrief';
@@ -52,6 +51,7 @@ import {
   preferredAgent,
   sendPinMessage,
   subscribeAiState,
+  type AiState,
 } from '../aiStore';
 import type { ChatSetting } from '../../../../shared/ipc/aiChat';
 import {
@@ -84,6 +84,7 @@ import {
   type PinModelChoice,
   type PinProgress,
 } from './pinModel';
+import { createStore, useStoreValue } from '../../../ui/createStore';
 
 /** How long typing pauses before the board is saved. */
 const SAVE_PAUSE_MS = 400;
@@ -125,35 +126,32 @@ const INITIAL: PinState = {
   detached: new Set(),
 };
 
-let state: PinState = INITIAL;
-const listeners = new Set<() => void>();
+const store = createStore<PinState>(INITIAL);
 /** Image ids the main process holds on disk: a save sends only the others. */
 let stored = new Set<PinImageId>();
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
 let saving: Promise<void> = Promise.resolve();
 
 export function pinState(): PinState {
-  return state;
+  return store.get();
 }
 
 export function usePinState(): PinState {
-  return useSyncExternalStore(subscribePins, pinState, pinState);
+  return useStoreValue(store);
 }
 
 export function subscribePins(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
+  return store.subscribe(listener);
 }
 
 function update(change: (current: PinState) => PinState): void {
-  const before = state;
-  state = change(state);
-  if (state.board !== before.board) {
+  const before = store.get();
+  const next = change(before);
+  // Scheduled before readers are told: one of them may change the board again.
+  if (next.board !== before.board) {
     scheduleSave();
   }
-  for (const listener of [...listeners]) {
-    listener();
-  }
+  store.set(next);
 }
 
 // ---------------------------------------------------------------------------
@@ -163,14 +161,14 @@ function update(change: (current: PinState) => PinState): void {
 /** Reads the project's board. A pin stored as sent with no reply of its own (an older Stacki's queue) is a draft again. */
 export async function loadPins(projectPath: string): Promise<void> {
   assert(projectPath.length > 0, 'loadPins: a project is named');
-  if (state.projectPath === projectPath && state.loaded) {
+  if (pinState().projectPath === projectPath && pinState().loaded) {
     return;
   }
   await flushPinSave();
-  state = { ...INITIAL, projectPath };
+  store.set({ ...INITIAL, projectPath });
   stored = new Set();
   const reply = await aiPinsRead({ projectPath });
-  if (state.projectPath !== projectPath) {
+  if (pinState().projectPath !== projectPath) {
     return; // Another project opened meanwhile.
   }
   if (!reply.ok) {
@@ -183,11 +181,8 @@ export async function loadPins(projectPath: string): Promise<void> {
     .map((pin) => (pin.delivery.kind === 'sent' && pin.delivery.turn === undefined ? { ...pin, delivery: { kind: 'draft' as const } } : pin));
   const images = new Map(reply.value.images.map((image) => [image.id, image.data]));
   // Set without a save: what was read is what is stored.
-  state = { ...state, loaded: true, board: { version: 1, pins }, images };
   chatsAsked = new Set();
-  for (const listener of [...listeners]) {
-    listener();
-  }
+  store.set({ ...pinState(), loaded: true, board: { version: 1, pins }, images });
   if (following !== undefined) {
     followChatsChange(); // Pins whose work finished while the app was closed are deleted once their chats are read.
   }
@@ -196,11 +191,8 @@ export async function loadPins(projectPath: string): Promise<void> {
 /** Forgets the project: its board is saved first. Comment mode ends with it. */
 export async function closePins(): Promise<void> {
   await flushPinSave();
-  state = INITIAL;
   stored = new Set();
-  for (const listener of [...listeners]) {
-    listener();
-  }
+  store.set(INITIAL);
 }
 
 function scheduleSave(): void {
@@ -215,15 +207,15 @@ export function flushPinSave(): Promise<void> {
   }
   clearTimeout(saveTimer);
   saveTimer = undefined;
-  const projectPath = state.projectPath;
-  if (projectPath === undefined || !state.loaded) {
+  const projectPath = pinState().projectPath;
+  if (projectPath === undefined || !pinState().loaded) {
     return saving;
   }
-  const board = state.board;
+  const board = pinState().board;
   const named = boardImageIds(board);
   const images: PinImageData[] = [];
   for (const id of named) {
-    const data = state.images.get(id);
+    const data = pinState().images.get(id);
     if (data !== undefined && !stored.has(id)) {
       images.push({ id, data });
     }
@@ -242,15 +234,15 @@ export function flushPinSave(): Promise<void> {
 
 // Bytes of images no pin names any more leave memory once the board that dropped them is saved.
 function dropUnusedImages(): void {
-  const unused = unusedImages(state.board, state.images.keys());
+  const unused = unusedImages(pinState().board, pinState().images.keys());
   if (unused.length === 0) {
     return;
   }
-  const images = new Map(state.images);
+  const images = new Map(pinState().images);
   for (const id of unused) {
     images.delete(id);
   }
-  state = { ...state, images };
+  store.set({ ...pinState(), images });
 }
 
 // ---------------------------------------------------------------------------
@@ -267,7 +259,7 @@ export function setCommentMode(mode: 'on' | 'off', translate?: Translator): void
 
 /** Opens pin `id`'s box; a box open on another pin is kept first (saved when it has content). */
 export function openPin(id: PinId, translate?: Translator): void {
-  if (state.open !== undefined && state.open !== id) {
+  if (pinState().open !== undefined && pinState().open !== id) {
     closePinBox('keep', translate);
   }
   update((current) => ({ ...current, open: id, moving: undefined }));
@@ -280,8 +272,8 @@ export function openPin(id: PinId, translate?: Translator): void {
  * (a press elsewhere, another pin, leaving the mode or the page): content is saved, an empty box is let go.
  */
 export function closePinBox(how: 'keep' | 'discard', translate?: Translator): void {
-  const id = state.open;
-  const pin = id === undefined ? undefined : state.board.pins.find((candidate) => candidate.id === id);
+  const id = pinState().open;
+  const pin = id === undefined ? undefined : pinState().board.pins.find((candidate) => candidate.id === id);
   if (pin === undefined) {
     if (id !== undefined) {
       update((current) => ({ ...current, open: undefined }));
@@ -317,9 +309,9 @@ export function closePinBox(how: 'keep' | 'discard', translate?: Translator): vo
 
 /** Saves the open box (its Save button, Enter) and closes it; a box without words or an added image is not saved. */
 export function savePinBox(): void {
-  const id = state.open;
-  const pin = id === undefined ? undefined : state.board.pins.find((candidate) => candidate.id === id);
-  if (pin === undefined || pin.delivery.kind === 'sent' || state.sending.has(pin.id) || !hasPersonContent(workingCopy(pin))) {
+  const id = pinState().open;
+  const pin = id === undefined ? undefined : pinState().board.pins.find((candidate) => candidate.id === id);
+  if (pin === undefined || pin.delivery.kind === 'sent' || pinState().sending.has(pin.id) || !hasPersonContent(workingCopy(pin))) {
     return;
   }
   const at = Date.now();
@@ -335,7 +327,7 @@ interface PinSnapshot {
 function pinSnapshot(pin: CommentPin): PinSnapshot {
   const images = new Map<PinImageId, string>();
   for (const image of [...pin.images, ...(pin.edit?.images ?? [])]) {
-    const data = state.images.get(image.id);
+    const data = pinState().images.get(image.id);
     if (data !== undefined) {
       images.set(image.id, data);
     }
@@ -381,17 +373,17 @@ export function setPinHistory(next: PinHistory | undefined): void {
 
 // A removal the person made. A removal Stacki makes (a pin whose work finished) is not theirs to undo and is not recorded.
 function recordRemoval(removed: PinSnapshot, translate: Translator): void {
-  const projectPath = state.projectPath;
+  const projectPath = pinState().projectPath;
   let snapshot = removed;
   history?.({
     // A step left over from another project changes nothing here: its board is not the one open.
     undo: async () => {
-      if (state.projectPath === projectPath && restorePin(snapshot) === 'full') {
+      if (pinState().projectPath === projectPath && restorePin(snapshot) === 'full') {
         throw new Error(translate('ai.pins.full', { count: PIN_LIMITS.pinsMax }));
       }
     },
     redo: async () => {
-      const present = state.projectPath === projectPath ? state.board.pins.find((pin) => pin.id === snapshot.pin.id) : undefined;
+      const present = pinState().projectPath === projectPath ? pinState().board.pins.find((pin) => pin.id === snapshot.pin.id) : undefined;
       if (present !== undefined) {
         snapshot = pinSnapshot(present); // As it is now, so the next Undo brings back what this Redo takes.
         takePin(present.id);
@@ -403,12 +395,12 @@ function recordRemoval(removed: PinSnapshot, translate: Translator): void {
 // Puts a pin back as the snapshot has it: in place of what is on the board under its id, or added again.
 function restorePin(snapshot: PinSnapshot): 'restored' | 'full' {
   const before = snapshot.pin;
-  const now = state.board.pins.find((pin) => pin.id === before.id);
-  if (now !== undefined && (state.sending.has(now.id) || pinRunning(progressOf(now)))) {
+  const now = pinState().board.pins.find((pin) => pin.id === before.id);
+  if (now !== undefined && (pinState().sending.has(now.id) || pinRunning(progressOf(now)))) {
     return 'restored'; // It was sent meanwhile and is at work: an older draft of it would let it run twice.
   }
   const present = now !== undefined;
-  const others = state.board.pins.filter((pin) => pin.id !== before.id);
+  const others = pinState().board.pins.filter((pin) => pin.id !== before.id);
   if (!present && others.length >= PIN_LIMITS.pinsMax) {
     return 'full';
   }
@@ -451,8 +443,8 @@ export function setDraggingPin(id: PinId | undefined): void {
  * number stay, unsaved changes included; an Undo toast puts it back. True when it moved.
  */
 export function movePin(id: PinId, target: { readonly anchor: PinAnchor; readonly place: PinPlace }, translate: Translator): boolean {
-  const pin = state.board.pins.find((candidate) => candidate.id === id);
-  if (pin === undefined || pin.delivery.kind === 'sent' || state.sending.has(id)) {
+  const pin = pinState().board.pins.find((candidate) => candidate.id === id);
+  if (pin === undefined || pin.delivery.kind === 'sent' || pinState().sending.has(id)) {
     return false;
   }
   update((current) => ({ ...current, board: changePin(current.board, id, Date.now(), (old) => movePinAnchor(old, target)), moving: undefined }));
@@ -469,14 +461,14 @@ export function movePin(id: PinId, target: { readonly anchor: PinAnchor; readonl
  * there. The new pin's id, or undefined when the board is full (said in a toast).
  */
 export function dropPin(input: { readonly anchor: PinAnchor; readonly place: PinPlace }, translate: Translator): PinId | undefined {
-  const moving = state.moving;
+  const moving = pinState().moving;
   if (moving !== undefined && movePin(moving, input, translate)) {
     update((current) => ({ ...current, open: moving }));
     return moving;
   }
   // Another spot pinned while a box is open: that box is kept (saved when it has content), never lost.
   closePinBox('keep', translate);
-  const outcome = addPin(state.board, { id: newPinId(), anchor: input.anchor, place: input.place, at: Date.now() });
+  const outcome = addPin(pinState().board, { id: newPinId(), anchor: input.anchor, place: input.place, at: Date.now() });
   if (outcome.kind === 'full') {
     reportErrorToast(translate('ai.pins.full', { count: PIN_LIMITS.pinsMax }));
     return undefined;
@@ -487,7 +479,7 @@ export function dropPin(input: { readonly anchor: PinAnchor; readonly place: Pin
 
 /** The pins of the page shown whose element is gone; a set equal to the one held changes nothing. */
 export function setDetachedPins(ids: ReadonlySet<PinId>): void {
-  const held = state.detached;
+  const held = pinState().detached;
   if (held.size === ids.size && [...ids].every((id) => held.has(id))) {
     return;
   }
@@ -496,7 +488,7 @@ export function setDetachedPins(ids: ReadonlySet<PinId>): void {
 
 /** A pin's element moved to another path (an edit before it): the pin follows without a word. */
 export function followPinElement(id: PinId, path: string): void {
-  const pin = state.board.pins.find((candidate) => candidate.id === id);
+  const pin = pinState().board.pins.find((candidate) => candidate.id === id);
   if (pin === undefined || pin.anchor.path === path) {
     return;
   }
@@ -523,7 +515,7 @@ export function setPinIncluded(id: PinId, choice: 'include' | 'exclude'): void {
 
 /** Deletes pin `id`, as a step the app's Undo takes back. The list stays open while a saved pin remains, and closes with the last. */
 export function deletePin(id: PinId, translate: Translator): void {
-  const pin = state.board.pins.find((candidate) => candidate.id === id);
+  const pin = pinState().board.pins.find((candidate) => candidate.id === id);
   if (pin === undefined) {
     return;
   }
@@ -549,7 +541,7 @@ function takePin(id: PinId): void {
 
 /** A sent pin back to a draft, to change and send again. Not while it is at work: a pin never runs twice at once. */
 export function reopenSentPin(id: PinId): void {
-  const pin = state.board.pins.find((candidate) => candidate.id === id);
+  const pin = pinState().board.pins.find((candidate) => candidate.id === id);
   if (pin === undefined || pinRunning(progressOf(pin))) {
     return;
   }
@@ -576,15 +568,17 @@ function withoutModel(pin: CommentPin): CommentPin {
 }
 
 /** The agent "Send all" would go to: the open chat's, else the one a new chat starts with. */
-export function pinAgent(ai: ReturnType<typeof aiState>): AgentId {
+export function pinAgent(ai: Pick<AiState, 'chats' | 'open'>): AgentId {
   return ai.chats.find((candidate) => candidate.id === ai.open)?.agent ?? preferredAgent();
 }
+
+type PinAgentState = Pick<AiState, 'chats' | 'open' | 'views' | 'agentOptions' | 'remembered'>;
 
 /**
  * The settings the panel shows for `agent` now: the open chat's own once it has them, else the agent's last report
  * with what the person last chose, as the composer shows a chat not started yet.
  */
-export function pinAgentOptions(ai: ReturnType<typeof aiState>, agent: AgentId, chat: ChatId | undefined = ai.open): readonly ChatOption[] {
+export function pinAgentOptions(ai: PinAgentState, agent: AgentId, chat: ChatId | undefined = ai.open): readonly ChatOption[] {
   const open = chat === undefined ? undefined : ai.chats.find((candidate) => candidate.id === chat);
   const live = open?.agent === agent ? ai.views.get(open.id)?.options : undefined;
   if (live !== undefined && live.length > 0) {
@@ -622,7 +616,7 @@ export interface PinImageInput {
 
 /** Adds images to pin `id` (a crop replaces its earlier crop); the bounds say how many fitted, and a toast says why the rest did not. */
 export function addImagesToPin(id: PinId, images: readonly PinImageInput[], translate: Translator): ImageOutcome | undefined {
-  const pin = state.board.pins.find((candidate) => candidate.id === id);
+  const pin = pinState().board.pins.find((candidate) => candidate.id === id);
   if (pin === undefined || images.length === 0) {
     return undefined;
   }
@@ -634,11 +628,11 @@ export function addImagesToPin(id: PinId, images: readonly PinImageInput[], tran
     chars: image.data.length,
     data: image.data,
   }));
-  const held = [...boardImageIds(state.board)].flatMap((imageId) => {
-    const data = state.images.get(imageId);
+  const held = [...boardImageIds(pinState().board)].flatMap((imageId) => {
+    const data = pinState().images.get(imageId);
     return data === undefined ? [] : [{ data }];
   });
-  const outcome = addPinImages(pin, entries, pinImageChars(held), (imageId) => state.images.get(imageId)?.length ?? 0);
+  const outcome = addPinImages(pin, entries, pinImageChars(held), (imageId) => pinState().images.get(imageId)?.length ?? 0);
   const added = new Set(outcome.added.map((image) => image.id));
   update((current) => {
     const nextImages = new Map(current.images);
@@ -689,7 +683,7 @@ export async function capturePinCrop(
   rect: { readonly x: number; readonly y: number; readonly width: number; readonly height: number },
   translate: Translator,
 ): Promise<void> {
-  const projectPath = state.projectPath;
+  const projectPath = pinState().projectPath;
   if (projectPath === undefined) {
     return;
   }
@@ -738,11 +732,11 @@ export function movePinTo(id: PinId, point: { readonly x: number; readonly y: nu
 
 /** Shows pin `id`: comment mode on, its element on the canvas, its popover open. False when there is no such pin. */
 export function jumpToPin(id: PinId): boolean {
-  const pin = state.board.pins.find((candidate) => candidate.id === id);
+  const pin = pinState().board.pins.find((candidate) => candidate.id === id);
   if (pin === undefined) {
     return false;
   }
-  if (state.open !== undefined && state.open !== id) {
+  if (pinState().open !== undefined && pinState().open !== id) {
     closePinBox('keep');
   }
   // The list steps aside for the pin's box.
@@ -753,7 +747,7 @@ export function jumpToPin(id: PinId): boolean {
 
 /** The pin a sent message names: by its chat, turn and number. */
 export function sentPinOf(chat: ChatId, turn: TurnId, number: number): CommentPin | undefined {
-  return state.board.pins.find((pin) => pin.number === number && pin.delivery.kind === 'sent' && pin.delivery.chat === chat && pin.delivery.turn === turn);
+  return pinState().board.pins.find((pin) => pin.number === number && pin.delivery.kind === 'sent' && pin.delivery.chat === chat && pin.delivery.turn === turn);
 }
 
 // ---------------------------------------------------------------------------
@@ -775,7 +769,7 @@ function pinsWaiting(pins: PinState): readonly CommentPin[] {
  * Whether "Send all" can go now: something to send and its agent ready. What is already running, in the open chat or
  * any other, never holds a send back.
  */
-export function sendReadiness(pins: PinState, ai: ReturnType<typeof aiState>): SendReadiness {
+export function sendReadiness(pins: PinState, ai: Pick<AiState, 'chats' | 'open' | 'trusted' | 'agents'>): SendReadiness {
   const count = pinsWaiting(pins).length;
   if (count === 0) {
     return { kind: 'empty', count: 0 };
@@ -812,12 +806,12 @@ type Sent = { readonly kind: 'sent'; readonly chat: ChatId; readonly where: 'ope
  * The pins are taken before anything is waited for, so a second press cannot send them again. True when any went.
  */
 export async function sendAllPins(translate: Translator): Promise<boolean> {
-  const readiness = sendReadiness(state, aiState());
+  const readiness = sendReadiness(pinState(), aiState());
   if (readiness.kind !== 'ready') {
     return false;
   }
-  const pins = pinsWaiting(state);
-  const projectPath = state.projectPath;
+  const pins = pinsWaiting(pinState());
+  const projectPath = pinState().projectPath;
   take(pins, 'take');
   try {
     const send: Send = { agent: pinAgent(aiState()), mode: readiness.mode, from: aiState().open, translate };
@@ -827,7 +821,7 @@ export async function sendAllPins(translate: Translator): Promise<boolean> {
       return false;
     }
     const sent = await Promise.all(messages.map((message, index) => sendMessage(send, message, index === 0 ? first : { kind: 'own' })));
-    if (state.projectPath === projectPath) {
+    if (pinState().projectPath === projectPath) {
       announce(sent, translate);
     }
     return sent.some((outcome) => outcome.kind === 'sent');
@@ -880,7 +874,7 @@ async function post(send: Send, pins: readonly CommentPin[], chat: ChatId): Prom
   const summary = (sent: readonly CommentPin[]): string => pinSummaryText(sent, send.translate);
   // A one-pin message runs on its chat's model, which was set when the chat was made: the card names what ran.
   const modelOf = modelsFor(pins, send.agent, send.from ?? chat, send.translate);
-  const message = pinMessage(pins, send.mode, (id) => state.images.get(id), summary, modelOf);
+  const message = pinMessage(pins, send.mode, (id) => pinState().images.get(id), summary, modelOf);
   const outcome = await sendPinMessage(chat, pinPrompt(message));
   if (outcome.kind !== 'sent') {
     return outcome.kind;
@@ -982,7 +976,7 @@ function followChatsChange(): void {
  * draft with them, so nothing typed is lost. When no pin is left the list closes; comment mode stays on.
  */
 function deleteFinishedPins(): void {
-  const finished = state.board.pins.filter((pin) => pin.delivery.kind === 'sent' && pinFinished(pin, aiState().views.get(pin.delivery.chat)));
+  const finished = pinState().board.pins.filter((pin) => pin.delivery.kind === 'sent' && pinFinished(pin, aiState().views.get(pin.delivery.chat)));
   if (finished.length === 0) {
     return;
   }
@@ -1008,13 +1002,13 @@ let chatsAsked = new Set<ChatId>();
 // The transcripts of the chats sent pins went to, read once each (a pin's progress is read from its chat's
 // transcript, and a chat not open here would otherwise leave a finished pin on the board after a restart).
 function readSentChats(): void {
-  if (aiState().projectPath !== state.projectPath || !state.loaded) {
+  if (aiState().projectPath !== pinState().projectPath || !pinState().loaded) {
     return;
   }
   if (chatsAsked.size >= PIN_LIMITS.pinsMax) {
     chatsAsked = new Set(); // Bounded: a board's pins name at most `pinsMax` chats, so a full set is old asks.
   }
-  for (const pin of state.board.pins) {
+  for (const pin of pinState().board.pins) {
     const delivery = pin.delivery;
     if (delivery.kind === 'sent' && delivery.turn !== undefined && !chatsAsked.has(delivery.chat) && !aiState().views.has(delivery.chat)) {
       chatsAsked.add(delivery.chat);
@@ -1030,7 +1024,7 @@ let following: (() => void) | undefined;
 export function followChats(): () => void {
   following?.();
   // A sent pin's chat stays readable however many other chats there are: how the pin stands is read from it.
-  holdChatViews(() => new Set([...posting, ...state.board.pins.flatMap((pin) => (pin.delivery.kind === 'sent' ? [pin.delivery.chat] : []))]));
+  holdChatViews(() => new Set([...posting, ...pinState().board.pins.flatMap((pin) => (pin.delivery.kind === 'sent' ? [pin.delivery.chat] : []))]));
   const stop = subscribeAiState(followChatsChange);
   following = stop;
   followChatsChange();
@@ -1047,7 +1041,7 @@ export function progressOf(pin: CommentPin): PinProgress {
   const delivery = pin.delivery;
   const view = delivery.kind === 'sent' ? aiState().views.get(delivery.chat) : undefined;
   // Taken by a send whose reply has not started: waiting, for the moment that takes.
-  return delivery.kind === 'draft' && state.sending.has(pin.id) ? { kind: 'queued' } : pinProgress(pin, view);
+  return delivery.kind === 'draft' && pinState().sending.has(pin.id) ? { kind: 'queued' } : pinProgress(pin, view);
 }
 
 // ---------------------------------------------------------------------------
@@ -1087,5 +1081,5 @@ export function resetPinStore(): void {
   chatsAsked = new Set();
   navigator = undefined;
   mover = undefined;
-  state = INITIAL;
+  store.set(INITIAL);
 }

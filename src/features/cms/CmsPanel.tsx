@@ -20,6 +20,7 @@ import { ConnectionLogo, type RemoteCmsSelection } from './remoteCmsShared';
 import { PanelHeader } from '../../ui/PanelHeader';
 import { FileTypeIcon } from '../../ui/ElementIcons';
 import type { RecordSourceUndo } from './sources/sourceUndo';
+import { failureText } from '../../lib/failureText';
 
 interface CmsPanelProps {
   readonly project: { readonly path: string };
@@ -253,7 +254,7 @@ function useCreateCollection(
       }
       const result = await createCmsCollection(props.project.path, name);
       if (!result.ok) {
-        props.showToast(result.error, 'error');
+        props.showToast(failureText(result), 'error');
         return;
       }
       await refresh();

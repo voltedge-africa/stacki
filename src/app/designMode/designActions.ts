@@ -13,7 +13,6 @@ import {
   type DesignFrameView,
   type DesignSessionState,
 } from '../../../shared/ipc/designSession';
-import { cleanError } from '../../lib/cleanError';
 import { holdWindow } from '../../ui/busyLock';
 import { designSession } from './designBridge';
 import { pictureFrame } from './designCapture';
@@ -26,6 +25,7 @@ import { clearDesignRole } from './designRole';
 import { designView, framePicture, updateDesignView } from './designStore';
 import type { DesignWordKey } from './i18n/en';
 import type { DesignWords } from './i18n/designWords';
+import { failureText } from '../../lib/failureText';
 
 /** How long after a change the canvas may still be drawing it when the mode is left. */
 const LEAVE_SETTLE_MS = 400;
@@ -115,7 +115,7 @@ export async function enterDesignMode(app: DesignHostSource, words: DesignWords,
     release();
     await app.leaveProject(reply.liveRoot);
   } catch (error: unknown) {
-    app.showToast(words('toast.failed', { detail: cleanError(error) }), 'error');
+    app.showToast(words('toast.failed', { detail: failureText(error) }), 'error');
     closeOpening();
   } finally {
     release();
@@ -186,7 +186,7 @@ export async function exitDesignMode(app: DesignHostSource, words: DesignWords, 
     clearDesignRole();
     await app.leaveProject(reply.realRoot);
   } catch (error: unknown) {
-    app.showToast(words('toast.failed', { detail: cleanError(error) }), 'error');
+    app.showToast(words('toast.failed', { detail: failureText(error) }), 'error');
     updateDesignView((view) => ({ ...view, phase: 'working' }));
   }
 }

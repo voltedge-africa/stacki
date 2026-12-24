@@ -9,7 +9,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { assert } from '../../../shared/core/assert';
 import Popup from '../../ui/Popup';
 import StudioSetup from '../../features/studioSetup/StudioSetup';
-import { cleanError } from '../../lib/cleanError';
 import { readPreferences, savePreference } from '../../ipc/preferencesBridge';
 import './settings.css';
 import { BracesIcon, CloseIcon, MicrophoneIcon } from '../../ui/Icons';
@@ -38,6 +37,7 @@ import { useVoiceEnvironment } from '../../features/ai/voice/voiceEnvironment';
 import { RailOrderSetting } from './RailOrderSetting';
 import { FormattingSettings } from './FormattingSettings';
 import { SettingsEmpty, SettingsRow, SettingsSaveRow, SettingsSection, useSaveIndicator } from './SettingsLayout';
+import { failureText } from '../../lib/failureText';
 
 interface Props {
   readonly projectPath: string | undefined;
@@ -346,7 +346,7 @@ function usePreferences() {
       },
       (failure: unknown) => {
         if (active) {
-          setError(cleanError(failure));
+          setError(failureText(failure));
         }
       },
     );
@@ -370,7 +370,7 @@ function usePreferences() {
         setError(translate('settings.editor.saveFailed'));
       }
     } catch (failure: unknown) {
-      setError(cleanError(failure));
+      setError(failureText(failure));
     } finally {
       setBusy(false);
     }

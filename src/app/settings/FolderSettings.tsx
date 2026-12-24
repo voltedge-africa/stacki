@@ -15,7 +15,6 @@ import type { Described } from '../../../shared/properties/i18n/messageRef';
 import { BracesIcon, CloseIcon, LayoutIcon, PlusIcon } from '../../ui/Icons';
 import { ResetLabel } from '../../ui/ResetLabel';
 import { FeatureIcon } from '../featureIcons';
-import { cleanError } from '../../lib/cleanError';
 import { assert } from '../../../shared/core/assert';
 import {
   PAGES_FOLDER,
@@ -34,6 +33,7 @@ import { pickProjectPath, readFoldersFile, saveFoldersFile, type FoldersFile } f
 import { notifyProjectSourcesChanged } from '../state/projectSources';
 import { CmsSources } from './CmsSourceSettings';
 import { SettingsSaveRow, SettingsSection, useSaveIndicator } from './SettingsLayout';
+import { failureText } from '../../lib/failureText';
 
 type Load =
   | { readonly kind: 'loading' }
@@ -98,7 +98,7 @@ export function FolderSettings(props: FolderSettingsProps) {
       },
       (failure: unknown) => {
         if (active) {
-          setLoad({ kind: 'failed', message: cleanError(failure) });
+          setLoad({ kind: 'failed', message: failureText(failure) });
         }
       },
     );
@@ -136,7 +136,7 @@ export function FolderSettings(props: FolderSettingsProps) {
       // An open binding picker re-reads what it may list (Show in data picker).
       notifyProjectSourcesChanged();
     } catch (failure: unknown) {
-      setNotice({ message: cleanError(failure) });
+      setNotice({ message: failureText(failure) });
     } finally {
       setBusy(false);
     }
@@ -147,7 +147,7 @@ export function FolderSettings(props: FolderSettingsProps) {
     try {
       picked = await pickProjectPath(props.projectPath);
     } catch (failure: unknown) {
-      setNotice({ message: cleanError(failure) });
+      setNotice({ message: failureText(failure) });
       return;
     }
     switch (picked.kind) {

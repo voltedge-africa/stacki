@@ -3,8 +3,7 @@ import type { Hosting } from '../../../shared/properties/publishConfig';
 import type { PublishProject } from '../../../shared/properties/publishDiscovery';
 import { WORKER_NAME_PATTERN } from '../../../shared/properties/publishWorkerSetup';
 import Popup from '../../ui/Popup';
-import { reportErrorToast } from '../../ui/errorNotices';
-import { cleanError } from '../../lib/cleanError';
+import { reportErrorToast, reportFailureToast } from '../../ui/errorNotices';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
 import { PublishSettingsRebaseContext, setUpWorker } from './setUpWorker';
 
@@ -46,7 +45,7 @@ export function AddWorker(props: Props) {
         reportErrorToast(translateDescribed(result.error));
       }
     } catch (failure: unknown) {
-      reportErrorToast(cleanError(failure));
+      reportFailureToast(failure);
     } finally {
       setBusy(false);
     }

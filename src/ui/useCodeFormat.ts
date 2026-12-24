@@ -6,11 +6,11 @@ import { useCallback, useMemo, useRef, useState, type MutableRefObject } from 'r
 import type { CodeFormatReply } from '../../shared/ipc/codeIntel';
 import type { ExplorerPath } from '../../shared/ipc/fileExplorer';
 import { formatFileText } from '../ipc/codeFormatBridge';
-import { cleanError } from '../lib/cleanError';
 import { useTranslate } from '../lib/i18n/useTranslate';
 import type { CodeEditorHandle } from './CodeEditor';
 import { reportAstroSupportNeeded } from './codeFormat/astroSupport';
 import { formatterChoiceNotice } from './codeFormat/formatterNotices';
+import { failureText } from '../lib/failureText';
 
 type Translate = ReturnType<typeof useTranslate>;
 
@@ -51,7 +51,7 @@ export function useCodeFormat(target: CodeFormatTarget | undefined): { readonly 
       try {
         reply = await formatFileText(asking.projectPath, asking.path, asked);
       } catch (error: unknown) {
-        reply = { kind: 'failed', message: cleanError(error) };
+        reply = { kind: 'failed', message: failureText(error) };
       } finally {
         setBusy(false);
       }

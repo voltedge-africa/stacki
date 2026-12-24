@@ -19,11 +19,11 @@ import { readMetadata } from '../../ipc/projectMetadataBridge';
 import { componentRuleFile } from '../../../shared/properties/componentAccess';
 import type { ComponentRenameRequest } from '../../../shared/properties/componentRename';
 import { configOf, foldersFor, readProjectFoldersSource } from '../../../shared/properties/projectFolders';
-import { cleanError } from '../../lib/cleanError';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { confirmDialog } from '../../ui/ConfirmDialog';
 import { confirmComponentRemoval } from './componentRemovalDialog';
 import type { ShellView } from '../App';
+import { failureText } from '../../lib/failureText';
 
 export function useComponentManagement(app: ShellView): PaletteManagement {
   const translate = useTranslate();
@@ -181,7 +181,7 @@ export function useComponentManagement(app: ShellView): PaletteManagement {
           return true;
         };
         return run().catch((error: unknown) => {
-          fail(cleanError(error));
+          fail(failureText(error));
           return false;
         });
       },
@@ -230,8 +230,8 @@ export function useComponentManagement(app: ShellView): PaletteManagement {
     () => ({
       rename,
       editSettings,
-      duplicate: (item) => void duplicate(item).catch((error: unknown) => fail(cleanError(error))),
-      remove: (item) => void remove(item).catch((error: unknown) => fail(cleanError(error))),
+      duplicate: (item) => void duplicate(item).catch((error: unknown) => fail(failureText(error))),
+      remove: (item) => void remove(item).catch((error: unknown) => fail(failureText(error))),
     }),
     [duplicate, editSettings, fail, remove, rename],
   );

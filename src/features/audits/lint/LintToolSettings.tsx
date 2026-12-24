@@ -39,6 +39,7 @@ import { auditDescription, auditTitle, LINT_CATEGORY_KEYS, originalAuditTitle, S
 import { SeverityDropdown, SeverityTag } from './SeverityTag';
 import { useLintChange } from './useLintChange';
 import './lint.css';
+import { failureText } from '../../../lib/failureText';
 
 export function LintToolSettings(props: { readonly projectPath: string; readonly tool: LintTool; readonly editable: boolean }) {
   const translate = useTranslate();
@@ -83,8 +84,7 @@ export function LintToolSettings(props: { readonly projectPath: string; readonly
         danger: true,
         done: translate('auditsUi.lint.remove.done', { title: auditTitle(audit, recommended) }),
       }),
-    openDocs: (url) =>
-      void openExternalURL(url).catch((error: unknown) => reportActionToast(error instanceof Error ? error.message : String(error), 'error', [])),
+    openDocs: (url) => void openExternalURL(url).catch((error: unknown) => reportActionToast(failureText(error), 'error', [])),
   };
   return (
     <div className="lint-settings" data-lint-settings={props.tool}>

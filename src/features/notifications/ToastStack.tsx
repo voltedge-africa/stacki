@@ -8,8 +8,7 @@ import { useToastInteraction } from './useToastInteraction';
 import { TOAST_LIMIT, type ToastNotice } from './useToastStack';
 import { useToastLayout } from './useToastLayout';
 import { useTranslate } from '../../lib/i18n/useTranslate';
-import type { MessageKey } from '../../lib/i18n/localeContext';
-import { useCopy, type CopyState } from '../../ui/copyText';
+import { CopyButton } from '../../ui/CopyButton';
 import './toasts.css';
 
 const CloseIcon = centralIcon(centralClose);
@@ -63,7 +62,9 @@ export function ToastStack<Notice extends ToastNotice>(props: ToastStackProps<No
                 index,
                 offset: layout.positions[index]?.offset ?? 0,
                 hidden: layout.expanded && index >= layout.visibleCount,
-                paused: layout.expanded || (notice.recovery?.length ?? 0) > 0,
+                // An error stays until it is dismissed: it may carry the only words that explain what went wrong, and a person
+                // who looked away for five seconds cannot get them back.
+                paused: layout.expanded || notice.kind === 'error' || (notice.recovery?.length ?? 0) > 0,
               }}
               dismiss={() => props.dismiss(notice.id)}
               className={props.className ?? ''}
@@ -128,34 +129,11 @@ function ToastCard({
           <span className="toast-message">{notice.message}</span>
           {action}
           <ToastRecoveryActions notice={notice} close={close} />
-          {notice.kind === 'error' && <ToastCopy message={notice.message} />}
+          {notice.kind === 'error' && <CopyButton className="toast-copy" text={notice.message} />}
         </div>
         <ToastClose close={close} />
       </div>
     </div>
-  );
-}
-
-const COPY_LABELS = [
-  { state: 'idle', key: 'workspace.notifications.copy' },
-  { state: 'copied', key: 'workspace.notifications.copied' },
-  { state: 'failed', key: 'workspace.notifications.copyFailed' },
-] as const satisfies readonly { readonly state: CopyState; readonly key: MessageKey }[];
-
-// Copies the message as shown, so an error can be pasted into a search, an issue or a chat; the toast stays up. All
-// three labels share one grid cell, so the button keeps the widest one's size in every language and nothing moves
-// when it changes. The hidden ones are `visibility: hidden`, which also leaves them out of the button's name.
-function ToastCopy({ message }: { readonly message: string }) {
-  const translate = useTranslate();
-  const { state, copy } = useCopy();
-  return (
-    <button type="button" className="toast-copy" onClick={() => copy(message)}>
-      {COPY_LABELS.map((label) => (
-        <span key={label.state} data-shown={label.state === state}>
-          {translate(label.key)}
-        </span>
-      ))}
-    </button>
   );
 }
 

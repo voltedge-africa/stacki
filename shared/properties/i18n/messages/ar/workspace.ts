@@ -162,6 +162,7 @@ export const messages = {
   'workspace.notifications.label': 'الإشعارات',
   'workspace.notifications.loadMore': 'تحميل المزيد ({count})',
   'workspace.notifications.showFewer': 'عرض أقل',
+  'workspace.notifications.unexpected': 'حدث خطأ غير متوقع: {message}',
   'workspace.terminal.close': 'إغلاق الطرفية',
   'workspace.terminal.custom': 'مخصص…',
   'workspace.terminal.customPlaceholder': 'مثل bun run watch',

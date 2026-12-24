@@ -30,9 +30,21 @@ export function placeToast<Notice extends ToastNotice>(current: readonly Notice[
     return current;
   }
   const kept = current.filter((item) => !replaces(notice, item));
-  const placed = [notice, ...kept].slice(0, TOAST_LIMIT);
+  const placed = trimmed([notice, ...kept]);
   assert(placed[0] === notice, 'placeToast: the newest toast is in front');
   return placed;
+}
+
+// Over the limit, the oldest news that would have gone by itself leaves first, so a run of notices cannot push out an error
+// that is meant to stay until it is dismissed. Only a stack that is all errors loses its oldest error.
+function trimmed<Notice extends ToastNotice>(notices: readonly Notice[]): readonly Notice[] {
+  if (notices.length <= TOAST_LIMIT) {
+    return notices;
+  }
+  assert(notices.length === TOAST_LIMIT + 1, 'placeToast: one notice arrives at a time');
+  const passing = notices.reduce((found, item, index) => (index > 0 && item.kind !== 'error' ? index : found), -1);
+  const leaving = passing < 0 ? notices.length - 1 : passing;
+  return notices.filter((_item, index) => index !== leaving);
 }
 
 /** The stack after `signal`: the toasts it made stale, or withdrew by key, are gone; the rest keep their order. */

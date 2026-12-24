@@ -25,6 +25,7 @@ import { ItemsViewToggle } from './table/ItemsViewToggle';
 import { LocalCmsTable } from './table/local/LocalCmsTable';
 import { useItemsView } from './table/viewPreference';
 import { OpenAsCodeButton } from '../../ui/OpenAsCodeButton';
+import { failureText } from '../../lib/failureText';
 
 export interface CmsViewProps {
   readonly project: { readonly path: string };
@@ -93,7 +94,7 @@ function useCmsDocument(props: CmsViewProps) {
     createCmsWriter({
       projectPath: props.project.path,
       rel: props.rel,
-      report: (message) => callbacks.current.props.showToast(message, 'error'),
+      report: (failure) => callbacks.current.props.showToast(failureText(failure), 'error'),
       refresh: () => reload.current(),
       saved: () => callbacks.current.markSaved(),
       record: (command) => callbacks.current.props.onRecordUndo?.(command),
@@ -116,13 +117,13 @@ function useCmsDocument(props: CmsViewProps) {
     });
     const result = await writeCmsMeta(props.project.path, props.rel, declared);
     if (!result.ok) {
-      props.showToast(result.error, 'error');
+      props.showToast(failureText(result), 'error');
     }
   };
   const pickAsset = async (picked: PickedAsset) => {
     const result = await importCmsAsset(props.project.path, props.rel, picked.rel);
     if (!result.ok) {
-      props.showToast(result.error, 'error');
+      props.showToast(failureText(result), 'error');
     }
     return result;
   };
@@ -163,7 +164,7 @@ function useCmsReload({ props, writer, callbacks, reloadRef, setState, setSelect
       projectPath: props.project.path,
       rel: props.rel,
       writer,
-      report: (message) => callbacks.current.props.showToast(message, 'error'),
+      report: (failure) => callbacks.current.props.showToast(failureText(failure), 'error'),
       publish: (result) => {
         const detail = result.ok ? '' : result.error.replace(/^(Syntax)?Error:\s*/, '');
         const snapshot = result.ok

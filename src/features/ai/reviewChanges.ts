@@ -5,16 +5,15 @@
 //
 // The renderer keeps one copy, read when the panel opens and replaced whenever the person flips the
 // switch (the panel's menu or Settings), so every changes card on screen follows it at once.
-import { useSyncExternalStore } from 'react';
 import { parseIpcPayload } from '../../../shared/ipc/ipcPayloads';
 import { parsePreferenceResult, parsePreferences } from '../../../shared/ipc/preferences';
+import { createStore, useStoreValue } from '../../ui/createStore';
 
 /** `auto`: edits apply and read "Applied". `review`: each file waits for Keep or Undo, as before this setting. */
 export type ReviewMode = 'auto' | 'review';
 
 /** `auto` until the saved choice is read: the quiet default, and the one a new person has. */
-let mode: ReviewMode = 'auto';
-const listeners = new Set<() => void>();
+const mode = createStore<ReviewMode>('auto');
 
 export function reviewModeOf({ enabled }: { readonly enabled: boolean }): ReviewMode {
   return enabled ? 'review' : 'auto';
@@ -22,28 +21,15 @@ export function reviewModeOf({ enabled }: { readonly enabled: boolean }): Review
 
 /** Makes `next` the mode on screen. Used by the loader, the setter and Settings. */
 export function publishReviewMode(next: ReviewMode): void {
-  if (next === mode) {
-    return;
-  }
-  mode = next;
-  for (const listener of listeners) {
-    listener();
-  }
+  mode.set(next);
 }
 
 export function currentReviewMode(): ReviewMode {
-  return mode;
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
+  return mode.get();
 }
 
 export function useReviewMode(): ReviewMode {
-  return useSyncExternalStore(subscribe, currentReviewMode, currentReviewMode);
+  return useStoreValue(mode);
 }
 
 /** Reads the saved choice. A failure keeps the default: the card is never blocked on a setting. */
@@ -61,7 +47,7 @@ export async function loadReviewMode(): Promise<void> {
  * switch never shows a choice the next launch will not have. Resolves true when it was saved.
  */
 export async function saveReviewMode(next: ReviewMode): Promise<boolean> {
-  const previous = mode;
+  const previous = mode.get();
   publishReviewMode(next);
   try {
     const payload = parseIpcPayload('settings:set', { setting: 'aiReviewChanges', enabled: next === 'review' });

@@ -6,12 +6,15 @@ const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 const { BOUNDARY_LIMITS } = require('#dist/shared/core/boundary.js');
 const { PLATFORM_LIMITS } = require('#dist/shared/core/limits.js');
+const { withReferencedMessage } = require('#dist/shared/core/i18n/referencedMessage.js');
 
 // Null as a boundary receives it, parsed from JSON: inputs may hold it; our values never do.
 const jsonNull = JSON.parse('null');
 const { createCmsWriter } = load('src/features/cms/cmsWriter.ts');
 const { createCmsReader, cmsCollection } = load('src/features/cms/cmsReader.ts');
 const { createCmsSchemaOperations } = load('src/features/cms/cmsOperations.ts');
+// The writer and reader hand over a failed reply whole, so the view can word it from its reference; their own sentences are text.
+const wordsOf = (failure) => (typeof failure === 'string' ? failure : failure.error);
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 const original = [{ title: 'Original' }];
 function fixture(rel = 'data.json') {
@@ -22,7 +25,7 @@ function fixture(rel = 'data.json') {
   const writer = createCmsWriter({
     projectPath: '/project',
     rel,
-    report: (error) => errors.push(error),
+    report: (error) => errors.push(wordsOf(error)),
     record: (command) => records.push(command),
     saved: () => saves++,
     refresh: async () => {
@@ -105,6 +108,29 @@ test('a failed write retains its edit for retry and does not record success', as
   assert.equal(state.refreshes(), 0);
 });
 
+test('a failed write hands over the reference to its sentence, so it can be said in the chosen language', async () => {
+  const reported = [];
+  const writer = createCmsWriter({
+    projectPath: '/project',
+    rel: 'data.json',
+    report: (failure) => reported.push(failure),
+    record() {},
+    saved() {},
+    refresh: async () => {},
+  });
+  writer.accept(cmsCollection('data.json', original), original);
+  global.window = {
+    avb: {
+      writeCms: async () => {
+        throw new Error(withReferencedMessage('Nothing new.', { key: 'git.error.nothingToCommit' }));
+      },
+    },
+  };
+  writer.queue([{ title: 'Changed' }]);
+  assert.equal(await writer.flush(), false);
+  assert.deepEqual(reported, [{ ok: false, error: 'Nothing new.', errorRef: { key: 'git.error.nothingToCommit' } }]);
+});
+
 test('writers enforce ownership, loaded data, and wrapper fidelity', async () => {
   const state = fixture();
   assert.throws(() => state.writer.accept(cmsCollection('another.json', []), []), /snapshot belongs to another file/);
@@ -155,7 +181,7 @@ test('read bursts coalesce and stale reads cannot replace an edit', async () => 
     rel: 'data.json',
     writer: state.writer,
     publish: (result) => published.push(result),
-    report: (error) => state.errors.push(error),
+    report: (error) => state.errors.push(wordsOf(error)),
   });
   const first = reader.refresh();
   await tick();
@@ -207,7 +233,7 @@ test('refresh waits for unsaved data and remains usable after a write failure', 
     rel: 'data.json',
     writer: state.writer,
     publish: (result) => published.push(result),
-    report: (error) => state.errors.push(error),
+    report: (error) => state.errors.push(wordsOf(error)),
   });
   state.writer.queue(original);
   await reader.refresh();
@@ -234,7 +260,7 @@ test('schema operations update nested declarations without mutating input', asyn
     saveDeclared: async (value) => {
       metadata.push(value);
     },
-    report: (message) => errors.push(message),
+    report: (failure) => errors.push(wordsOf(failure)),
   });
   assert.equal(operations.onRenameField(['group'], 'title', 'extra'), false);
   assert.equal(errors.length, 1);

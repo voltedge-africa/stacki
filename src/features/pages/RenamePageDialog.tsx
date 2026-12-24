@@ -1,4 +1,3 @@
-import { cleanError } from '../../lib/cleanError';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
 import { DescribedError, problemOf } from '../../../shared/properties/describedError';
 import { useId, useRef, useState } from 'react';
@@ -11,6 +10,7 @@ import { err, ok, type Result } from '../../../shared/core/result';
 import { pageExtension } from './pageTree';
 import type { Described, Translator } from '../../../shared/properties/i18n/messageRef';
 import { stripPageExtension } from '../../lib/pageName';
+import { failureText } from '../../lib/failureText';
 
 export interface RenamePageDialogProps {
   readonly item: Pick<PageRename, 'kind' | 'from'>;
@@ -96,7 +96,7 @@ function useRenameDialog({ item, inventory, save, close }: RenamePageDialogProps
       close();
     } catch (problem: unknown) {
       // A refusal that names a catalog sentence shows in the language on screen; anything else shows as received.
-      setState({ kind: 'error', problem: problem instanceof DescribedError ? problem.problem : { message: cleanError(problem) } });
+      setState({ kind: 'error', problem: problem instanceof DescribedError ? problem.problem : { message: failureText(problem) } });
     } finally {
       pending.current = false;
     }
@@ -118,7 +118,7 @@ function renameCandidate(item: Pick<PageRename, 'kind' | 'from'>, name: string, 
   try {
     return ok(parsePageRename({ ...item, to: directory + base + extension }));
   } catch (problem: unknown) {
-    const refusal = problem instanceof DescribedError ? problemOf(problem) : { message: cleanError(problem) };
+    const refusal = problem instanceof DescribedError ? problemOf(problem) : { message: failureText(problem) };
     return err({ code: 'name', message: refusal.message, messageRef: refusal.messageRef });
   }
 }

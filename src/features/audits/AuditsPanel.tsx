@@ -53,7 +53,7 @@ import { applyFixes, type FixDeps } from './auditFixes';
 import type { AuditScope } from './auditScope';
 import { SegmentedTabs } from '../../ui/SegmentedTabs';
 import { changeAuditIgnores } from './auditsBridge';
-import { allFindings, auditState, updateAuditState, useAuditState } from './auditStore';
+import { allFindings, auditState, updateAuditState, useAuditSelector, useAuditState } from './auditStore';
 import { useFormat, useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
 import { useAuditText, type AuditText } from './useAuditText';
 import { ENGLISH_TRANSLATE } from '../../../shared/properties/i18n/englishTranslator';
@@ -86,6 +86,7 @@ import { RecommendedPicker } from './lint/RecommendedPicker';
 import { useLintChange } from './lint/useLintChange';
 import { pagePath, toolName } from './lint/lintText';
 import './lint/lint.css';
+import { failureText } from '../../lib/failureText';
 
 type Toast = (message: string, kind?: 'info' | 'success' | 'error') => void;
 
@@ -210,7 +211,7 @@ export default function AuditsPanel(props: AuditsPanelProps) {
           props.showToast(`${failure.file.split('/').pop() ?? failure.file}: ${translateDescribed(failure)}`, 'error');
         }
       } catch (error: unknown) {
-        props.showToast(error instanceof Error ? error.message : String(error), 'error');
+        props.showToast(failureText(error), 'error');
       } finally {
         setBusy(false);
         updateAuditState((current) => ({ ...current, request: current.request + 1 }));
@@ -513,7 +514,7 @@ function useLintRowActions(
         icon: 'braces',
       }),
     silence: (finding, title) => onSilence({ finding, title }),
-    openDocs: (url) => void openExternalURL(url).catch((error: unknown) => props.showToast(error instanceof Error ? error.message : String(error), 'error')),
+    openDocs: (url) => void openExternalURL(url).catch((error: unknown) => props.showToast(failureText(error), 'error')),
     turnOff: (rule) =>
       void change({
         operation: { kind: 'set-severity', tool: rule.tool, ruleId: rule.ruleId, severity: 'off' },
@@ -704,7 +705,7 @@ function undoToast(message: string, translate: Translator, undo: () => Promise<b
 // Speed with nothing to fix: said positively once a measurement has finished, and nothing while one runs.
 function SpeedClear() {
   const translate = useTranslate();
-  const performance = useAuditState().performance;
+  const performance = useAuditSelector((state) => state.performance);
   if (performance.running || performance.results.length === 0) {
     return undefined;
   }
@@ -717,7 +718,7 @@ function SpeedClear() {
 
 // Nothing to list: why, in one muted line. A failed audit is a toast; the ordinary empty line stays, so nothing is appended.
 function EmptyState({ filtered }: { readonly filtered: boolean }) {
-  const problem = useAuditState().problem;
+  const problem = useAuditSelector((state) => state.problem);
   return (
     <>
       <ErrorToast message={problem} />
@@ -751,7 +752,7 @@ async function writeIgnores(props: AuditsPanelProps, translate: Translator, chan
   try {
     change(base.value);
   } catch (error: unknown) {
-    props.showToast(error instanceof Error ? error.message : String(error), 'error');
+    props.showToast(failureText(error), 'error');
     return false;
   }
   const saved = await changeAuditIgnores(props.project.path, base, change);
@@ -785,7 +786,7 @@ function RuleRow(props: {
   const Icon = AUDIT_ICONS[rule.check];
   const title = auditText.checkTitle(rule.check);
   const files = byFile(rule.findings);
-  const report = useAuditState().report;
+  const report = useAuditSelector((state) => state.report);
   const trees = report?.trees;
   return (
     <div className={`audits-rule ${props.open ? 'open' : ''} ${props.leaving ? 'leaving' : ''}`} aria-hidden={props.leaving ? true : undefined}>

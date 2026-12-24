@@ -2,8 +2,8 @@
 // lifecycle owns the server and fills this in (src/app/state/appPreviewServer.ts); the dot lives in the address bar, so
 // it passes through here. Nothing covers the canvas during a restart: the page last drawn stays until the new one has
 // painted (PreviewFrame.tsx). Module state, because there is one preview per window.
-import { useSyncExternalStore } from 'react';
 import { SERVER_STATUS_INITIAL, type ServerStatus } from './serverStatus';
+import { createStore, useStoreValue } from '../../../ui/createStore';
 
 export interface ServerControlActions {
   readonly start: () => void;
@@ -20,49 +20,34 @@ export interface ServerControlView {
   readonly hasOutput: boolean;
 }
 
-let view: ServerControlView = { status: SERVER_STATUS_INITIAL, actions: undefined, hasOutput: false };
-const listeners = new Set<() => void>();
-
-function publish(next: ServerControlView): void {
-  view = next;
-  for (const listener of [...listeners]) {
-    listener();
-  }
-}
+const view = createStore<ServerControlView>({ status: SERVER_STATUS_INITIAL, actions: undefined, hasOutput: false });
 
 export function publishServerStatus(status: ServerStatus): void {
-  if (status !== view.status) {
-    publish({ ...view, status });
+  if (status !== view.get().status) {
+    view.set({ ...view.get(), status });
   }
 }
 
 export function publishServerOutput({ hasOutput }: { readonly hasOutput: boolean }): void {
-  if (hasOutput !== view.hasOutput) {
-    publish({ ...view, hasOutput });
+  if (hasOutput !== view.get().hasOutput) {
+    view.set({ ...view.get(), hasOutput });
   }
 }
 
 /** The project's actions; the returned release takes them away again when the project closes. */
 export function adoptServerActions(actions: ServerControlActions): () => void {
-  publish({ ...view, actions });
+  view.set({ ...view.get(), actions });
   return () => {
-    if (view.actions === actions) {
-      publish({ ...view, actions: undefined });
+    if (view.get().actions === actions) {
+      view.set({ ...view.get(), actions: undefined });
     }
   };
 }
 
 export function serverControlView(): ServerControlView {
-  return view;
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
+  return view.get();
 }
 
 export function useServerControl(): ServerControlView {
-  return useSyncExternalStore(subscribe, serverControlView, serverControlView);
+  return useStoreValue(view);
 }

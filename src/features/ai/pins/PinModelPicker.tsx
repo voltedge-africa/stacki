@@ -7,13 +7,14 @@ import { pinSendMode } from '../../../../shared/properties/ai/agentPresentation'
 import type { CommentPin } from '../../../../shared/properties/ai/commentPins';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
 import Dropdown from '../../../ui/Dropdown';
-import { useAiState } from '../aiStore';
+import { useAiSelector } from '../aiStore';
 import { pinModelChoices, pinModelRows, resolvePinModel } from './pinModel';
+import { shallow } from '../../../ui/createStore';
 import { pinAgent, pinAgentOptions, setPinModel } from './pinStore';
 
 export function PinModelPicker({ pin }: { readonly pin: CommentPin }) {
   const translate = useTranslate();
-  const ai = useAiState();
+  const ai = useAiSelector(({ chats, open, views, agentOptions, remembered }) => ({ chats, open, views, agentOptions, remembered }), shallow);
   const agent = pinAgent(ai);
   const options = pinAgentOptions(ai, agent);
   const choices = pinModelChoices(pinSendMode(agent), options);

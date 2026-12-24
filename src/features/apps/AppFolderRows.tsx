@@ -18,6 +18,7 @@ import { FolderIcon, WarningTriangleIcon } from '../../ui/Icons';
 import { AppDetailsItem, AppDetailsList, AppDetailsSection } from './AppDetailsLayout';
 import { SecretScanStatus, type ScanLoad } from './SecretScanReport';
 import './publish.css';
+import { failureText } from '../../lib/failureText';
 
 export function BrokenAppRow({ broken, projectPath }: { readonly broken: AppFolderBroken; readonly projectPath: string }) {
   const translate = useTranslate();
@@ -76,7 +77,7 @@ function AppFolderScan({ projectPath, app }: { readonly projectPath: string; rea
     setScan({ kind: 'loading' });
     void scanAppSecrets(projectPath, { kind: 'installed', id }).then(
       (answer) => setScan(answer.ok ? { kind: 'ready', scan: answer.value } : { kind: 'failed', message: answer.message, messageRef: answer.messageRef }),
-      (error: unknown) => setScan({ kind: 'failed', message: error instanceof Error ? error.message : String(error) }),
+      (error: unknown) => setScan({ kind: 'failed', message: failureText(error) }),
     );
   }, [projectPath, id]);
   // Scanned again when the files change: the folder's digest moves with them.

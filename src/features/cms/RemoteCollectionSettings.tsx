@@ -246,6 +246,7 @@ function useSettingsDraft(props: {
     const all = renamed ? [...staged, { kind: 'renameCollection' as const, to: name.trim() }] : staged;
     const result = await sendChanges(projectPath, selection.collection, all, translateDescribed);
     setSaving(false);
+    // Already translated by sendChanges, and undefined after a save that worked.
     setError(result.error);
     if (result.settings === undefined) {
       return;

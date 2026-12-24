@@ -5,6 +5,7 @@ import { err, ok, type Result } from '../../shared/core/result';
 import { publishTree, type PublishSource } from './publishSnapshot';
 import { parsePublishObject, readPublishHead, runPublishGit, publishFilesystemFailure } from './publishGitCommand';
 import { described } from '../../shared/properties/i18n/messageRef';
+import { MAIN_LIMITS } from '../lib/mainLimits';
 
 export interface PublishRepository {
   readonly branch: string;
@@ -118,7 +119,10 @@ async function commitPublishChanges(root: string, source: PublishSource, message
   if (!written.ok) {
     return written;
   }
-  const result = await runPublishGit(root, ['commit', '--quiet', '--file', file]);
+  const result = await runPublishGit(root, ['commit', '--quiet', '--file', file], {
+    // Commit hooks run here as they do from the Git panel, so publishing allows them the same time.
+    timeout: MAIN_LIMITS.commitTimeoutMs,
+  });
   return result.ok ? ok(undefined) : result;
 }
 

@@ -156,7 +156,8 @@ function useCanvasMoveRevert(send: (message: unknown) => void): () => void {
 function useDocumentError(error: string | undefined, report: (error: unknown) => void) {
   useEffect(() => {
     if (error) {
-      report(error);
+      // The document keeps the words only; wrapped, they are shown as the failure they are.
+      report(new Error(error));
     }
   }, [error, report]);
 }

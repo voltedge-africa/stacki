@@ -11,12 +11,12 @@ import type { ReactNode } from 'react';
 import type { IpcResults } from '../../../shared/ipc/ipcResults';
 import { assert } from '../../../shared/core/assert';
 import { useTranslate } from '../../lib/i18n/useTranslate';
-import { cleanError } from '../../lib/cleanError';
 import { ErrorToast } from '../../ui/ErrorToast';
 import Popup from '../../ui/Popup';
 import { branchStatusOf, needsBranchWarning, type BranchStatus } from './branchStatus';
 import { isBranchWarningSilenced, silenceBranchWarning } from './branchWarningPreference';
 import { checkoutGitBranch, readGitInfo } from './gitChipBridge';
+import { failureText } from '../../lib/failureText';
 
 type Warned = Extract<BranchStatus, { readonly kind: 'other' | 'detached' }>;
 
@@ -138,7 +138,7 @@ async function switchToDefault(options: GateOptions, status: Warned): Promise<Sw
     await options.onBranchSwitched?.();
     return { ok: true };
   } catch (error: unknown) {
-    return { ok: false, message: cleanError(error) };
+    return { ok: false, message: failureText(error) };
   }
 }
 

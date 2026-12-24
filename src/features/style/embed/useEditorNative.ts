@@ -16,6 +16,7 @@ import {
 import { standaloneNativeClass } from './EditorBasics';
 import { nativeModelCache } from './editorModel';
 import { useEditorRefs, useBusyState, useScanState, useNativeState } from './useEditorFoundation';
+import { reportStyleProblem } from './styleNotice';
 
 // Re-read the native class styles after a native write.
 export function useNativeRefresh(editorRefs: ReturnType<typeof useEditorRefs>, nativeState: ReturnType<typeof useNativeState>) {
@@ -92,7 +93,9 @@ export function useNativeOps(
           setBusyBoth(false);
         }
         await refreshNative();
-        setStatus(ok ? 'Removed from the Webflow class style.' : 'Couldn’t remove from the Webflow class style.'); // i18n-ignore: write-only status, never rendered.
+        if (!ok) {
+          reportStyleProblem('style.notice.removeFailed');
+        }
       }),
     [refreshNative, setBusyBoth, nativeWriteTargetAt, runNativeOp, selectedRef, setStatus],
   );

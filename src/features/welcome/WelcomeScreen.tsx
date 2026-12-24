@@ -13,6 +13,7 @@ import { NewProjectWizard, StarterWizard } from './WelcomeWizards';
 import GitHubStartDialog from './GitHubStartDialog';
 import AstroCopyDialog, { announceAstroCopy, type AstroCopySource } from './AstroCopyDialog';
 import { FolderDropHost, notWebsiteMessageKey, useFolderChoiceRoute } from './FolderDropHost';
+import { failureText } from '../../lib/failureText';
 
 interface WelcomeScreenProps {
   readonly onOpen: (projectPath: string) => void;
@@ -123,7 +124,7 @@ function useWelcomeActions(
     setError(undefined);
     const result = await chooseSiteFolder();
     if (!result.ok) {
-      setError(result.error);
+      setError(failureText(result));
       return;
     }
     const choice = result.value;
@@ -153,7 +154,7 @@ function useWelcomeActions(
     setError(undefined);
     const result = await chooseStarterParent();
     if (!result.ok) {
-      setError(result.error);
+      setError(failureText(result));
     } else if (!result.value.canceled) {
       setNewProjectParent(result.value.parentPath);
     }
@@ -162,7 +163,7 @@ function useWelcomeActions(
     setError(undefined);
     const result = await chooseStarterParent();
     if (!result.ok) {
-      setError(result.error);
+      setError(failureText(result));
     } else if (!result.value.canceled) {
       setStarterDirectory(result.value.parentPath);
     }
@@ -172,7 +173,7 @@ function useWelcomeActions(
     setError(undefined);
     const result = await chooseStarterParent();
     if (!result.ok) {
-      setError(result.error);
+      setError(failureText(result));
     } else if (!result.value.canceled) {
       setGitHubParent(result.value.parentPath);
     }
@@ -201,7 +202,7 @@ function useRecentProjects(showToast: WelcomeScreenProps['showToast']) {
   const remove = async (projectPath: string): Promise<void> => {
     const result = await removeRecentProject(projectPath);
     if (!result.ok) {
-      showToast(result.error, 'error');
+      showToast(failureText(result), 'error');
       return;
     }
     removedRef.current = new Set([...removedRef.current, projectPath]);

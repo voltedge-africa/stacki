@@ -113,7 +113,7 @@ export function GitPanel({
               void discardFileChanges(restore, { path });
             }}
             onWorktreeChanged={refreshProject}
-            showToast={(message, kind) => (kind === 'error' ? report(message) : setNotice(message))}
+            showToast={(message, kind) => (kind === 'error' ? report(new Error(message)) : setNotice(message))}
           />
         )}
         {notice && (
@@ -170,7 +170,7 @@ function useRestoreHost(parts: {
     () => ({
       projectPath: 'studio',
       translate,
-      showToast: (message, kind) => (kind === 'error' ? report(message) : setNotice(message)),
+      showToast: (message, kind) => (kind === 'error' ? report(new Error(message)) : setNotice(message)),
       prepare: flushSave,
       refresh: async () => {
         await refreshProject();

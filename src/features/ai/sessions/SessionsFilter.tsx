@@ -8,14 +8,15 @@ import { AgentIcon, FilterIcon, HideIcon, MailIcon, PinIcon } from '../../../ui/
 import { ProviderLogo } from '../AgentChoices';
 import Menu, { useMenuTrigger } from '../../../ui/Menu';
 import type { MenuEntry } from '../../../ui/Menu';
-import { setChatListFilter, useAiState } from '../aiStore';
+import { setChatListFilter, useAiSelector } from '../aiStore';
 import type { ChatListFilter } from '../aiStore';
 import { isCustomFilter } from './sessionsModel';
 import { TipButton } from './TipButton';
 
 export function SessionsFilter() {
   const translate = useTranslate();
-  const { filter, chats } = useAiState();
+  const filter = useAiSelector((state) => state.filter);
+  const chats = useAiSelector((state) => state.chats);
   const trigger = useMenuTrigger();
   const on = isCustomFilter(filter);
   // With no chats at all, archived ones included, there is nothing to filter, so there is no button.

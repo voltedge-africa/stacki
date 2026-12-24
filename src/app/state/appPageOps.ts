@@ -18,7 +18,6 @@ import { createTreeIndex } from '../../editor/editorTree';
 import { writeFrontmatter } from '../../../shared/page/frontmatterSource';
 import { namesIn } from '../../editor/classAttr';
 import { toComponentName } from '../../features/palette/componentName';
-import { cleanError } from '../../lib/cleanError';
 import { entrySampleKey, type ImportNeed } from '../../editor/dataSample';
 import { withCollectionQuery, withDataImport } from '../../editor/frontmatterAdditions';
 import { withEntryQuery, type EntryRead } from '../../editor/entryQuery';
@@ -59,6 +58,7 @@ import type { PropDeclaration } from '../../editor/propDeclaration';
 import { err, ok, type Result } from '../../../shared/core/result';
 import type { ConnectionKeyCopy, PageTemplateDraft } from '../../../shared/properties/pageTemplate';
 import { createPageTemplate } from '../../ipc/pageTemplateBridge';
+import { failureText } from '../../lib/failureText';
 
 // Shortcuts, previews and the data the page reads.
 export function useShortcuts(
@@ -200,7 +200,7 @@ export function usePageCreation(
         }
         showToast(translate('shell.pages.created', { name: `${pageFileSlug(name)}.astro` }), 'success');
       } catch (error: unknown) {
-        showToast(cleanError(error), 'error');
+        showToast(failureText(error), 'error');
       }
     },
     [scan.layouts, rescan, selectPage, showToast, projectRef, translate],
@@ -282,7 +282,7 @@ export function usePageMoves(
       await rescan(projectPath);
       return name;
     } catch (error: unknown) {
-      showToast(cleanError(error), 'error');
+      showToast(failureText(error), 'error');
       return undefined;
     }
   }, [scan, rescan, showToast, projectRef]);

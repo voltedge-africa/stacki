@@ -20,6 +20,7 @@ import type { AstroCopySource } from './AstroCopyDialog';
 import { askNestedSites } from './nestedSites';
 import type { NestedSitesChoice, SiteSearchReach } from '../../../shared/ipc/astroCopy';
 import type { Translator } from '../../lib/i18n/localeContext';
+import { failureText } from '../../lib/failureText';
 
 /** How long the overlay outlives the last `dragover`: the browser repeats it while the pointer rests, so a gap means the drag left. */
 const DRAG_IDLE_MS = 200;
@@ -202,7 +203,7 @@ async function openDropped(
   }
   const result = await inspectFolder(folderPath);
   if (!result.ok) {
-    handlers.showToast(result.error, 'error');
+    handlers.showToast(failureText(result), 'error');
     return;
   }
   if (rest.length > 0) {

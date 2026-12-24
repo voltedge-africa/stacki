@@ -150,6 +150,7 @@ export const messages = {
   'workspace.notifications.label': 'सूचनाएँ',
   'workspace.notifications.loadMore': 'और लोड करें ({count})',
   'workspace.notifications.showFewer': 'कम दिखाएँ',
+  'workspace.notifications.unexpected': 'एक अनपेक्षित त्रुटि हुई: {message}',
   'workspace.terminal.close': 'टर्मिनल बंद करें',
   'workspace.terminal.custom': 'कस्टम…',
   'workspace.terminal.customPlaceholder': 'जैसे bun run watch',

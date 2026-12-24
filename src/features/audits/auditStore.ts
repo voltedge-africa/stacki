@@ -3,7 +3,6 @@
 // project's ignore file. The runner (useAuditRunner.ts) is its one writer; it
 // keeps running while the panel is closed, so the badge counts what is open.
 import { ignoreReasons } from '../../../shared/properties/auditIgnoreList';
-import { useSyncExternalStore } from 'react';
 import { assert } from '../../../shared/core/assert';
 import type { AuditFinding } from '../../../shared/page/auditFindings';
 import { EMPTY_AUDIT_IGNORES } from '../../../shared/properties/auditIgnores';
@@ -12,6 +11,7 @@ import type { Described } from '../../../shared/properties/i18n/messageRef';
 import type { AuditProgress, AuditReport } from './auditRunner';
 import { parseAuditScope, type AuditScope } from './auditScope';
 import type { StoredIgnores } from './auditsBridge';
+import { createStore, useStoreSelector, useStoreValue } from '../../ui/createStore';
 
 export interface AuditState {
   readonly scope: AuditScope;
@@ -83,15 +83,15 @@ const INITIAL: AuditState = {
   progress: undefined,
   projectPath: undefined,
 };
-let state: AuditState = INITIAL;
-const listeners = new Set<() => void>();
+const store = createStore<AuditState>(INITIAL);
 
 export function auditState(): AuditState {
-  return state;
+  return store.get();
 }
 
 /** Replaces the state with `update(state)` and tells every reader. */
 export function updateAuditState(update: (current: AuditState) => AuditState): void {
+  const state = store.get();
   const next = update(state);
   if (next === state) {
     return;
@@ -103,10 +103,7 @@ export function updateAuditState(update: (current: AuditState) => AuditState): v
       // A preference that cannot be stored is kept for this session only.
     }
   }
-  state = next;
-  for (const listener of [...listeners]) {
-    listener();
-  }
+  store.set(next);
 }
 
 /** A new project starts with no report, its own scope, and its own ignore file still to read. */
@@ -116,14 +113,16 @@ export function resetAuditState(projectPath: string): void {
 }
 
 export function subscribeAuditState(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
+  return store.subscribe(listener);
 }
 
 export function useAuditState(): AuditState {
-  return useSyncExternalStore(subscribeAuditState, auditState, auditState);
+  return useStoreValue(store);
+}
+
+/** The slice of the audits' state `selector` reads; the component re-renders only when it changes (createStore.ts). */
+export function useAuditSelector<S>(selector: (state: AuditState) => S, equal?: (left: S, right: S) => boolean): S {
+  return useStoreSelector(store, selector, equal);
 }
 
 /** The report's findings without the ignored ones. */

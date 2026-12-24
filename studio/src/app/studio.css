@@ -890,3 +890,36 @@
   user-select: none;
   -webkit-user-drag: none;
 }
+
+/* The whole-page fallback (StudioBoundary.tsx). */
+.studio-boundary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 60ch;
+  margin: 0 auto;
+  padding: 48px 24px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.studio-boundary h1 {
+  margin: 0;
+  font-size: 18px;
+}
+.studio-boundary p {
+  margin: 0;
+  color: var(--text-dim);
+}
+.studio-boundary-actions {
+  display: flex;
+  gap: 8px;
+}
+.studio-boundary-button {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  cursor: pointer;
+}

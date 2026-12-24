@@ -19,7 +19,7 @@ import { registerGitHubUserSearchHandler } from './githubUserSearchHandlers';
 import { ReferencedError } from '../../shared/properties/i18n/referencedError';
 import { referencingIpc } from '../lib/referencingIpc';
 import type { createIpcRegistrar } from '../lib/ipcRegistrar';
-import { explainGitFailure, explainingGitFailures } from '../git/gitFailure';
+import { explainGitFailure, explainingGitFailures } from '../lib/gitFailure';
 import { projectPrefix, readHead, requireValidBranchName } from '../git/gitState';
 import { parseStatusRecords } from '../git/gitHistory';
 import { toRecord } from '../../shared/core/record';

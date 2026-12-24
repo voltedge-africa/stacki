@@ -26,7 +26,7 @@ import { createCoalescedRun } from '../../lib/coalescedRun';
 import { EditDrafts } from '../../editor/pageEdits';
 import { type RejectionReason } from '../../../shared/engine/intent';
 import { REJECTION_KEYS } from '../rejectionMessages';
-import { cleanError, stripAnsi } from '../../lib/cleanError';
+import { stripAnsi } from '../../lib/cleanError';
 import { type AppHistory, type ProjectScans, type ToastKind } from '../appTypes';
 import { toEditorPageState, type CurrentPage, type EditorPageState, type OpenFile } from '../../editor/pageState';
 import {
@@ -60,6 +60,7 @@ import {
   useTypedCodeRefs,
   usePseudoPickFollowsSelection,
 } from './appState';
+import { failureText } from '../../lib/failureText';
 
 // The app’s state.
 export function useCoreState() {
@@ -204,7 +205,7 @@ export function useToasts() {
     },
     [push],
   );
-  const reportFailure = useCallback((error: unknown) => showToast(cleanError(error), 'error'), [showToast]);
+  const reportFailure = useCallback((error: unknown) => showToast(failureText(error), 'error'), [showToast]);
   useEffect(
     () =>
       onFilesChanged(({ astroChanges }) => {
@@ -455,7 +456,7 @@ export function usePreviewStart(
         setDevStatus('off');
         setDevUrl(undefined);
         setBusy(undefined);
-        const message = cleanError(error);
+        const message = failureText(error);
         showToast(translate('shell.preview.failedToStart', { message }), 'error', { key: TOAST_KEYS.previewStart });
         devLogRef.current = message;
         setDevLog(message);
@@ -507,7 +508,7 @@ export function useSavers(toasts: ReturnType<typeof useToasts>, coreState: Retur
   const fileSaverRef = useRef<ReturnType<typeof createFileSaver> | undefined>(undefined);
   if (!fileSaverRef.current) {
     fileSaverRef.current = createFileSaver({
-      onError: (error) => showToast(translateRef.current('shell.save.failed', { message: cleanError(error) }), 'error'),
+      onError: (error) => showToast(translateRef.current('shell.save.failed', { message: failureText(error) }), 'error'),
     });
   }
   // The open page's unsent edit requests (step 6, pageEdits.ts).
@@ -627,7 +628,7 @@ export function useFlushing(savers: ReturnType<typeof useSavers>, coreState: Ret
       try {
         await flushSave();
       } catch (error: unknown) {
-        showToast(translate('shell.project.closeFailed', { message: cleanError(error) }), 'error');
+        showToast(translate('shell.project.closeFailed', { message: failureText(error) }), 'error');
         return;
       }
       await closeProject(next);
@@ -672,7 +673,7 @@ export function useOpenFile(
         result = toEditorPageState(read);
       } catch (error: unknown) {
         if (request === pageLoadRef.current) {
-          showToast(translate('shell.project.openFailed', { name: entry.name, message: cleanError(error) }), 'error');
+          showToast(translate('shell.project.openFailed', { name: entry.name, message: failureText(error) }), 'error');
         }
         return;
       }

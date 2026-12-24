@@ -3,6 +3,8 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/ui';
 
 export const messages = {
+  'ui.appBoundary.reload': '再読み込み',
+  'ui.appBoundary.title': '問題が発生し、このページを描画できませんでした。',
   'ui.apply': '適用',
   'ui.assetField.chooseAsset': 'アセットを選択…',
   'ui.assetField.chooseAudio': 'オーディオを選択…',

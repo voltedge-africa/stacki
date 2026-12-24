@@ -148,6 +148,7 @@ export const messages = {
   'workspace.notifications.label': '通知',
   'workspace.notifications.loadMore': 'さらに読み込む（{count}）',
   'workspace.notifications.showFewer': '表示を減らす',
+  'workspace.notifications.unexpected': '予期しないエラーが発生しました: {message}',
   'workspace.terminal.close': 'ターミナルを閉じる',
   'workspace.terminal.custom': 'カスタム…',
   'workspace.terminal.customPlaceholder': '例：bun run watch',

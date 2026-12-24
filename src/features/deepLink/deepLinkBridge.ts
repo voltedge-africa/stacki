@@ -11,13 +11,13 @@ import {
   type DeepLinkAnswer,
   type DeepLinkMessage,
 } from '../../../shared/ipc/deepLinkChannel';
-import { cleanError } from '../../lib/cleanError';
+import { failureOf } from '../../lib/cleanError';
 
 async function deepLinkRequest<Value>(parse: Parser<Value>, invoke: () => Promise<unknown>): Promise<Result<Value, string>> {
   try {
     return { ok: true, value: parse(await invoke()) };
   } catch (error: unknown) {
-    return { ok: false, error: cleanError(error) };
+    return failureOf(error);
   }
 }
 

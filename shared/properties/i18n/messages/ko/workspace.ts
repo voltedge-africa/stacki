@@ -148,6 +148,7 @@ export const messages = {
   'workspace.notifications.label': '알림',
   'workspace.notifications.loadMore': '더 불러오기({count})',
   'workspace.notifications.showFewer': '간략히 보기',
+  'workspace.notifications.unexpected': '예기치 않은 오류가 발생했습니다: {message}',
   'workspace.terminal.close': '터미널 닫기',
   'workspace.terminal.custom': '사용자 지정…',
   'workspace.terminal.customPlaceholder': '예: bun run watch',

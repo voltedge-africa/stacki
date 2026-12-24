@@ -22,6 +22,7 @@ import { HostedMediaBrowser, type HostedToast } from './HostedMediaBrowser';
 import { HostedMediaConnect, ProviderIcon } from './HostedMediaConnect';
 import { connectionDetail } from './hostedMediaModel';
 import './hostedMedia.css';
+import { failureText } from '../../lib/failureText';
 
 /** How a source's view joins the others: the switcher that is the panel's heading. */
 export interface SourceNavigation {
@@ -108,7 +109,7 @@ export function AssetSources(props: SourcesProps) {
         setConnections((await removeMediaConnection(projectPath, connection.id)).connections);
         setSource(PROJECT);
       } catch (error: unknown) {
-        showToast(error instanceof Error ? error.message : String(error), 'error');
+        showToast(failureText(error), 'error');
       }
     },
     [projectPath, setConnections, setSource, showToast, translate],

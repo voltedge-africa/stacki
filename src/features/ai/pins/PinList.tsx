@@ -18,7 +18,7 @@ import { ChipWords } from '../mentions/ChipWords';
 import { commentLine, hasContentToLose, workingCopy } from './pinModel';
 import { PinBadge } from './PinBadge';
 import { PinLiveLine } from './PinLiveLine';
-import { useAiState } from '../aiStore';
+import { useAiSelector } from '../aiStore';
 import type { ChatView } from '../chatReducer';
 import { DetachedPill, UnsavedPill } from './PinProgressPill';
 import { deletePin, jumpToPin, progressOf, setPinIncluded, setPinListOpen, usePinState } from './pinStore';
@@ -34,7 +34,7 @@ export function PinList({ anchor }: { readonly anchor: HTMLElement | undefined }
   const translate = useTranslate();
   const pins = usePinState();
   // The rows show live work read from the chats.
-  const ai = useAiState();
+  const views = useAiSelector((state) => state.views);
   const ordered = [...pins.board.pins].sort((left, right) => left.number - right.number);
   const position = useAboveBar(anchor);
   return (
@@ -60,7 +60,7 @@ export function PinList({ anchor }: { readonly anchor: HTMLElement | undefined }
               index={ordered.indexOf(pin)}
               image={firstImage(pin, pins.images)}
               detached={pins.detached.has(pin.id)}
-              view={pin.delivery.kind === 'sent' ? ai.views.get(pin.delivery.chat) : undefined}
+              view={pin.delivery.kind === 'sent' ? views.get(pin.delivery.chat) : undefined}
               translate={translate}
             />
           ))}

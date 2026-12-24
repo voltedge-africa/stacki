@@ -8,9 +8,9 @@ import AstroCopyDialog, { announceAstroCopy, type AstroCopySource } from '../../
 import { FolderDropHost, useFolderChoiceRoute } from '../../features/welcome/FolderDropHost';
 import { windowHeld } from '../../ui/busyLock';
 import { useTranslate } from '../../lib/i18n/useTranslate';
-import { cleanError } from '../../lib/cleanError';
 import { DeepLinkHost } from '../../features/deepLink/DeepLinkHost';
 import { AddPublishAccount } from '../../features/publishing/PublishAccount';
+import { failureText } from '../../lib/failureText';
 
 export function ProjectFolderDrop({ app }: { readonly app: ShellView }) {
   const translate = useTranslate();
@@ -27,7 +27,7 @@ export function ProjectFolderDrop({ app }: { readonly app: ShellView }) {
       return;
     }
     void app.leaveProject(projectPath).catch((error: unknown) => {
-      app.showToast(translate('shell.project.closeFailed', { message: cleanError(error) }), 'error');
+      app.showToast(translate('shell.project.closeFailed', { message: failureText(error) }), 'error');
     });
   };
   const route = useFolderChoiceRoute({ open: switchTo, offerCopy: setCopySource, showToast: app.showToast });

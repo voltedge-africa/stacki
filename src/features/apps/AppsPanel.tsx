@@ -58,6 +58,7 @@ import './apps.css';
 import { AppNetworkNote } from './AppConnections';
 import { installedAppsCache, type KeptInstalledApps } from './installedAppsCache';
 import { PanelHeader } from '../../ui/PanelHeader';
+import { failureText } from '../../lib/failureText';
 
 export interface AppsPanelProps {
   readonly projectPath: string;
@@ -124,7 +125,7 @@ export default function AppsPanel(props: AppsPanelProps) {
       }
       setLoad(answer.ok ? { kind: 'ready', apps: answer.value.apps } : { kind: 'failed', message: answer.message, messageRef: answer.messageRef });
     } catch (error: unknown) {
-      setLoad({ kind: 'failed', message: error instanceof Error ? error.message : String(error) });
+      setLoad({ kind: 'failed', message: failureText(error) });
     }
   }, [projectPath]);
   useEffect(() => {
@@ -141,7 +142,7 @@ export default function AppsPanel(props: AppsPanelProps) {
         props.notify(translateDescribed(answer), 'error');
       }
     } catch (error: unknown) {
-      props.notify(error instanceof Error ? error.message : String(error), 'error');
+      props.notify(failureText(error), 'error');
     } finally {
       setBusy(false);
     }

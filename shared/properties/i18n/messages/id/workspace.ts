@@ -149,6 +149,7 @@ export const messages = {
   'workspace.notifications.label': 'Notifikasi',
   'workspace.notifications.loadMore': 'Muat lebih banyak ({count})',
   'workspace.notifications.showFewer': 'Tampilkan lebih sedikit',
+  'workspace.notifications.unexpected': 'Terjadi kesalahan tak terduga: {message}',
   'workspace.terminal.close': 'Tutup terminal',
   'workspace.terminal.custom': 'Kustom…',
   'workspace.terminal.customPlaceholder': 'mis. bun run watch',

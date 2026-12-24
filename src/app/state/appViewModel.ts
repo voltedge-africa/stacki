@@ -13,7 +13,6 @@ import { layoutOptionsOf, tagOptionsOf } from '../model/pageModelGestures';
 import { useCurrentRole } from '../../lib/useCurrentRole';
 import { ancestorChain, nodeAtPath } from '../../editor/editorTree';
 import { resolveInstanceProps } from '../../editor/instanceProps';
-import { cleanError } from '../../lib/cleanError';
 import { findImportOf } from '../../editor/dataSuggest';
 import type { DataContext } from '../../editor/dataScope';
 import type { EditorNode } from '../../editor/pageView';
@@ -43,6 +42,7 @@ import {
   useCreateFrom,
   useSelectedSchema,
 } from './appPageOps';
+import { failureText } from '../../lib/failureText';
 export { useCanvasGate, useCanvasNotices, useCrumbLabels, useCanvasMarks, useSelectionPaths, useOverlayInfo } from './appCanvasModel';
 
 // The page’s layout, pages and folders, and the selection.
@@ -365,7 +365,7 @@ export function useCodeWindow(
           ...fileWindowIndentation(rel),
         });
       } catch (error: unknown) {
-        showToast(cleanError(error), 'error');
+        showToast(failureText(error), 'error');
       }
     },
     [showToast, projectRef, setCodeWin, setFileText],
@@ -420,7 +420,7 @@ export function useSymbolFile(coreState: ReturnType<typeof useCoreState>, pageOp
         });
         return true;
       } catch (error: unknown) {
-        showToast(cleanError(error), 'error');
+        showToast(failureText(error), 'error');
         return false;
       }
     },
@@ -447,7 +447,7 @@ export function useSymbolFile(coreState: ReturnType<typeof useCoreState>, pageOp
           ...(at === undefined ? {} : revealAt(at)),
         });
       } catch (error: unknown) {
-        showToast(cleanError(error), 'error');
+        showToast(failureText(error), 'error');
       }
     },
     [showToast, projectRef, setCodeWin, setFileText],

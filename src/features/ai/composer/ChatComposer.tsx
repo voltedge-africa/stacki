@@ -56,6 +56,7 @@ import { MicButton } from './MicButton';
 import { useComposerVoice } from './useComposerVoice';
 import { QueuedPrompts } from './QueuedPrompts';
 import './composer.css';
+import { failureText } from '../../../lib/failureText';
 
 /** The key that queues, as the placeholder names it. */
 const QUEUE_KEY_LABEL = typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform) ? '⌘⏎' : 'Ctrl⏎';
@@ -142,7 +143,7 @@ export function ChatComposer({
       try {
         added.push(await attachmentFor(file, projectPath, translate));
       } catch (error: unknown) {
-        reportErrorToast(error instanceof Error ? error.message : String(error));
+        reportErrorToast(failureText(error));
       }
     }
     if (added.length > 0) {

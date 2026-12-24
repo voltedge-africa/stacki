@@ -10,6 +10,7 @@
 import { assert } from '../../../shared/core/assert';
 import { openHostedLink } from '../../ipc/mediaHostingBridge';
 import type { Translator } from '../../../shared/properties/i18n/messageRef';
+import { failureText } from '../../lib/failureText';
 
 export function localAssetLink(rel: string): string {
   assert(rel.length > 0, 'An asset link names a file');
@@ -24,7 +25,7 @@ export async function copyLink(link: string, translate: Translator, showToast: (
   try {
     await navigator.clipboard.writeText(link);
   } catch (error: unknown) {
-    showToast(translate('assets.link.copyFailed', { error: error instanceof Error ? error.message : String(error) }), 'error');
+    showToast(translate('assets.link.copyFailed', { error: failureText(error) }), 'error');
     return;
   }
   showToast(translate('assets.link.copied'), 'success');

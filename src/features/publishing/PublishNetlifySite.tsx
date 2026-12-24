@@ -5,8 +5,7 @@ import { NETLIFY_SITE_NAME_PATTERN } from '../../../shared/properties/publishNet
 import Dropdown from '../../ui/Dropdown';
 import InfoHint from '../../ui/InfoHint';
 import Popup from '../../ui/Popup';
-import { reportErrorToast } from '../../ui/errorNotices';
-import { cleanError } from '../../lib/cleanError';
+import { reportErrorToast, reportFailureToast } from '../../ui/errorNotices';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
 import { createPublishNetlifySite } from '../../ipc/publishNetlifyBridge';
 import { WorkerSetupButton } from './PublishWorker';
@@ -39,7 +38,7 @@ export function AddNetlifySite(props: Props) {
         reportErrorToast(translateDescribed(result));
       }
     } catch (failure: unknown) {
-      reportErrorToast(cleanError(failure));
+      reportFailureToast(failure);
     } finally {
       setBusy(false);
     }

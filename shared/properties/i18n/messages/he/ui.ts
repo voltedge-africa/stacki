@@ -3,6 +3,8 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/ui';
 
 export const messages = {
+  'ui.appBoundary.reload': 'טעינה מחדש',
+  'ui.appBoundary.title': 'משהו השתבש ולא ניתן היה להציג את הדף.',
   'ui.apply': 'החלה',
   'ui.assetField.chooseAsset': 'בחירת נכס…',
   'ui.assetField.chooseAudio': 'בחירת אודיו…',

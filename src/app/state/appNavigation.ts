@@ -16,7 +16,6 @@ import { openFileExists } from '../../editor/pagePersistence';
 import { saveStateBase } from '../../editor/saveState';
 import { createCoalescedRun } from '../../lib/coalescedRun';
 import { onWindowReturn } from '../../lib/windowReturn';
-import { cleanError } from '../../lib/cleanError';
 import { toEditorPageState, carriedParse, type OpenFile } from '../../editor/pageState';
 import { checkProjectDependencies } from '../../features/dependencies/dependencyBridge';
 import { addRecentProject, pendingProject, previewProjectCommit, resolveProjectImport, stopProjectCommitPreview, watchProject } from '../../ipc/appBridge';
@@ -43,6 +42,7 @@ import {
 import { usePreviewServer } from './appPreviewServer';
 import { addressPath, addressTarget } from './addressTarget';
 import { useComponentPickPanel } from './componentPickPanel';
+import { failureText } from '../../lib/failureText';
 
 // Notices, the dev server and the project’s lifecycle.
 export function useLifecycle(coreState: ReturnType<typeof useCoreState>) {
@@ -113,10 +113,10 @@ export function useSelectPage(lifecycle: ReturnType<typeof useLifecycle>, coreSt
           }
           // Once main knows the open project: its packages are checked, and installed when missing or out of date.
           // Every open asks, View › Reload Stacki included (features/dependencies).
-          void checkProjectDependencies(projectPath).catch((error: unknown) => showToast(cleanError(error), 'error'));
+          void checkProjectDependencies(projectPath).catch((error: unknown) => showToast(failureText(error), 'error'));
         })
         .catch((error: unknown) => {
-          showToast(translate('shell.navigation.watchFailed', { message: cleanError(error) }), 'error');
+          showToast(translate('shell.navigation.watchFailed', { message: failureText(error) }), 'error');
         });
       // Enter loading before the scan yields so opening never flashes offline.
       // Main owns dependency installation and reports the final startup failure.
@@ -524,7 +524,7 @@ export function useCommitPreview(coreState: ReturnType<typeof useCoreState>, lif
         setPreviewRef(commit.hash);
         setPreviewInfo({ url: preview.url, subject: commit.subject, when: commit.when });
       } catch (error: unknown) {
-        showToast(cleanError(error), 'error');
+        showToast(failureText(error), 'error');
       } finally {
         setBusy(undefined);
       }
@@ -573,7 +573,7 @@ export function useGitInfo(coreState: ReturnType<typeof useCoreState>, lifecycle
     if (!result.ok) {
       if (lastFailure.current !== result.error) {
         lastFailure.current = result.error;
-        showToast(result.error, 'error');
+        showToast(failureText(result), 'error');
       }
       return undefined;
     }

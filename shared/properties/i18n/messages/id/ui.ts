@@ -3,6 +3,8 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/ui';
 
 export const messages = {
+  'ui.appBoundary.reload': 'Muat ulang',
+  'ui.appBoundary.title': 'Terjadi masalah dan halaman ini tidak dapat digambar.',
   'ui.apply': 'Terapkan',
   'ui.assetField.chooseAsset': 'Pilih aset…',
   'ui.assetField.chooseAudio': 'Pilih audio…',

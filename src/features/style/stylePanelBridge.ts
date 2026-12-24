@@ -2,7 +2,7 @@ import { styleTransport } from '../../ipc/editorEnvironment';
 import type { Result } from '../../../shared/core/result';
 import { count, list, object, pathText, text } from '../../../shared/core/boundary';
 import { parseIpcPayload } from '../../../shared/ipc/ipcPayloads';
-import { cleanError } from '../../lib/cleanError';
+import { failureOf } from '../../lib/cleanError';
 
 const styleFile = object({ rel: pathText, name: text, path: pathText, size: count });
 
@@ -15,7 +15,7 @@ async function request(invoke: () => Promise<unknown>): Promise<Result<ReturnTyp
   try {
     response = await invoke();
   } catch (error: unknown) {
-    return { ok: false, error: cleanError(error) };
+    return failureOf(error);
   }
   return { ok: true, value: parseStyleFiles(response) };
 }

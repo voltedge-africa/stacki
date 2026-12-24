@@ -6,7 +6,7 @@ import type { Data } from '../../../shared/core/boundary';
 import type { Result } from '../../../shared/core/result';
 import { boolean, count, data, list, object, optional, pathText, record, text } from '../../../shared/core/boundary';
 import { parseIpcPayload } from '../../../shared/ipc/ipcPayloads';
-import { cleanError } from '../../lib/cleanError';
+import { failureOf } from '../../lib/cleanError';
 
 const locatorPart = (input: unknown): string | number => (typeof input === 'string' ? text(input) : count(input));
 const schemaPath = list(locatorPart);
@@ -164,7 +164,7 @@ async function request<Value>(parse: Parser<Value>, invoke: () => Promise<unknow
   try {
     response = await invoke();
   } catch (error: unknown) {
-    return { ok: false, error: cleanError(error) };
+    return failureOf(error);
   }
   return { ok: true, value: parse(response) };
 }

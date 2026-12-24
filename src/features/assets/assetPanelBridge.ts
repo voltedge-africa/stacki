@@ -5,10 +5,10 @@ import type { WireAssetEntry } from '../../../shared/ipc/ipcResults';
 import { boolean, count, list, pathText, record, text } from '../../../shared/core/boundary';
 import { parseIpcPayload } from '../../../shared/ipc/ipcPayloads';
 import { toProjectPath } from '../../../shared/core/brand';
-import { cleanError } from '../../lib/cleanError';
 import { parseAssetEntry } from '../../ipc/assetBridge';
 import { parseMediaResult } from '../../../shared/properties/mediaHosting';
 import type { MessageRef } from '../../../shared/core/i18n/messageReference';
+import { failureOf } from '../../lib/cleanError';
 
 export type AssetRoot = 'public' | 'src';
 export type AssetPanelEntry = WireAssetEntry & { readonly root: AssetRoot };
@@ -216,7 +216,7 @@ async function request<Value>(parse: Parser<Value>, invoke: () => Promise<unknow
   try {
     response = await invoke();
   } catch (error: unknown) {
-    return { ok: false, error: cleanError(error) };
+    return failureOf(error);
   }
   return { ok: true, value: parse(response) };
 }

@@ -17,7 +17,6 @@ import {
   type DesignSessionRequest,
   type DesignSessionState,
 } from '../../../shared/ipc/designSession';
-import { cleanError } from '../../lib/cleanError';
 import { inlineStyleWrite } from '../../features/style/model/inlineTarget';
 import { componentSourceSettled } from '../../features/style/model/componentSourceCache';
 import { instanceStyleBlock, type InstanceStyleBlock } from '../../features/style/model/componentStyleForwarding';
@@ -29,6 +28,7 @@ import { dropCapture, flushCaptures, noteCanvasChange } from './designCaptureQue
 import { clampFrameWidth, frameWidthPx, type ResizedFrame } from './designFrameWidth';
 import { designView, framePicture, updateDesignView, type DesignSelection } from './designStore';
 import type { DesignWords } from './i18n/designWords';
+import { failureText } from '../../lib/failureText';
 
 export interface DesignOpsContext {
   /** The editor as it is now: read again after every wait. */
@@ -53,7 +53,7 @@ function enqueue(context: DesignOpsContext, work: () => Promise<void>): Promise<
   const run = queue
     .then(work)
     .catch(async (error: unknown) => {
-      context.app().showToast(context.words()('toast.failed', { detail: cleanError(error) }), 'error');
+      context.app().showToast(context.words()('toast.failed', { detail: failureText(error) }), 'error');
       // What the canvas showed ahead of main may be wrong: main's answer replaces it.
       updateDesignView((view) => ({ ...view, switching: undefined }));
       installState(await designSession({ op: 'state' }));

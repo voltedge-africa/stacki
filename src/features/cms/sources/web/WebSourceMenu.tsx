@@ -12,9 +12,9 @@ import type { MessageKey } from '../../../../../shared/properties/i18n/messageRe
 import { canFetchWebSources } from '../../../../ipc/editorEnvironment';
 import { useTranslate } from '../../../../lib/i18n/useTranslate';
 import { useCurrentRole } from '../../../../lib/useCurrentRole';
-import { reportErrorToast } from '../../../../ui/errorNotices';
 import { ExternalIcon, LinkIcon, MoreIcon, TrashIcon } from '../../../../ui/Icons';
 import Menu, { useMenuTrigger, type MenuEntry } from '../../../../ui/Menu';
+import { reportFailureToast } from '../../../../ui/errorNotices';
 
 /** The kinds whose rows come from the web and share this header. */
 export type WebSourceKind = Extract<GeneratedSourceKind, 'sheet-link' | 'rest-api' | 'rss-feed'>;
@@ -69,7 +69,7 @@ export function WebSourceMenu(props: {
       disabled: page === undefined,
       onSelect: () => {
         if (page !== undefined) {
-          props.actions.openInBrowser(page.url).catch((error: unknown) => reportErrorToast(String(error)));
+          props.actions.openInBrowser(page.url).catch((error: unknown) => reportFailureToast(error));
         }
       },
     },

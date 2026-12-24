@@ -45,6 +45,7 @@ import { can } from '../../../shared/properties/projectRoles';
 import { styleTagLock, styleTagParts, styleTagText } from './styleTagEditor';
 import './styleTagSettings.css';
 import { FileTypeIcon } from '../../ui/ElementIcons';
+import { failureText } from '../../lib/failureText';
 
 /** How long typing pauses before the block is saved: one save per thought, not per key. */
 const SAVE_DELAY_MS = 600;
@@ -181,7 +182,7 @@ export function StyleTagSettings(props: { readonly projectPath: string; readonly
 
 // A failed write is said once, as a toast; the dropdown and the editor already show the value that was chosen.
 function reportSaveFailure(failure: unknown, translate: ReturnType<typeof useTranslate>): void {
-  reportErrorToast(translate('settings.styleTags.error.save', { message: failure instanceof Error ? failure.message : String(failure) }));
+  reportErrorToast(translate('settings.styleTags.error.save', { message: failureText(failure) }));
 }
 
 /** The dropdown's options: "Create a style tag", then the project's stylesheets by path; a chosen file that is gone stays listed, dimmed, so the trigger names it. */

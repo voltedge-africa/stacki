@@ -56,6 +56,7 @@ import { useReportMatches } from '../../lib/useReportMatches';
 import { selectInstruction, useInstructionSelection } from './instructionSelection';
 import './instructions.css';
 import { FileTypeIcon } from '../../ui/ElementIcons';
+import { failureText } from '../../lib/failureText';
 
 interface Props {
   readonly projectPath: string;
@@ -133,7 +134,7 @@ export default function InstructionsSections({ projectPath, context, showToast }
       }
       showToast?.(translate('instructionsPanel.hidden', { pattern }), 'success');
     } catch (failure: unknown) {
-      report(failure instanceof Error ? failure.message : String(failure));
+      report(failureText(failure));
     }
   };
   const menuFor = (path: string, options: { readonly folder: boolean }): readonly MenuItem[] => {
@@ -300,7 +301,7 @@ function useListing(projectPath: string) {
       },
       (failure: unknown) => {
         if (active) {
-          setState({ kind: 'error', message: failure instanceof Error ? failure.message : String(failure) });
+          setState({ kind: 'error', message: failureText(failure) });
         }
       },
     );
@@ -528,7 +529,7 @@ function DocumentForm(props: FormProps) {
     try {
       file = parseInstructionFilePath(/\.md$/i.test(path.trim()) ? path.trim() : `${path.trim()}.md`);
     } catch (failure: unknown) {
-      setProblem(failure instanceof Error ? failure.message : String(failure));
+      setProblem(failureText(failure));
       return;
     }
     const title = file.slice(file.lastIndexOf('/') + 1).replace(/\.md$/i, '');

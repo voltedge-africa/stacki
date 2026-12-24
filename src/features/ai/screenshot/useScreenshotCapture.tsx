@@ -22,6 +22,7 @@ import { RegionSelector } from './RegionSelector';
 import { screenshotNote, secondsText, type ScreenshotFacts } from './screenshotNote';
 import { clampToWindow, nextPaint, regionFacts, takeScreenshot } from './takeScreenshot';
 import './screenshot.css';
+import { failureText } from '../../../lib/failureText';
 
 /** The letter of the shortcut, with the platform's primary modifier and Shift (shortcutLabel's `primary-shift`). */
 export const SCREENSHOT_SHORTCUT_KEY = 'S';
@@ -123,7 +124,7 @@ export function useScreenshotCapture(options: {
       const current = latest.current;
       if (kind === 'record') {
         void startRecording().catch((error: unknown) => {
-          problemToast(error instanceof Error ? error.message : String(error));
+          problemToast(failureText(error));
           end();
         });
         return;
@@ -147,7 +148,7 @@ export function useScreenshotCapture(options: {
           }
           return undefined;
         })
-        .catch((error: unknown) => problemToast(error instanceof Error ? error.message : String(error)))
+        .catch((error: unknown) => problemToast(failureText(error)))
         .finally(end);
     },
     [translate, pickRegion, startRecording, end],

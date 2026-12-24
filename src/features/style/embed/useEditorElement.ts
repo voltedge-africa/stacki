@@ -33,6 +33,7 @@ import { useRefreshDerived } from './useEditorScanning';
 import { useApplyEdit, useElementTokens } from './useEditorRuleEdits';
 import { editTargetOf } from '../model/inlineTarget';
 import { inlineActiveOf, type InlineState } from './useInlineTarget';
+import { reportStyleProblem } from './styleNotice';
 
 // Re-default the picked selector when the element changes.
 export function useTokenDefault(
@@ -510,7 +511,7 @@ export function useRenameQuery(
     }
     const next = asQuery(to);
     if (!splitQuery(next)) {
-      setStatus('A query starts with @ — @media, @container or @supports.'); // i18n-ignore: write-only status, never rendered.
+      reportStyleProblem('style.notice.queryInvalid');
       return;
     }
     if (next === from) {
@@ -526,7 +527,7 @@ export function useRenameQuery(
           count += renameAtRuleQuery(region, from, next);
         }
         if (!count) {
-          setStatus('That query isn’t in this file any more.'); // i18n-ignore: write-only status, never rendered.
+          reportStyleProblem('style.notice.queryGone');
           return;
         }
         await refreshDerived();

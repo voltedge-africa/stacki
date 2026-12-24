@@ -141,6 +141,7 @@ export const messages = {
   'workspace.notifications.label': 'Notifications',
   'workspace.notifications.loadMore': 'Load more ({count})',
   'workspace.notifications.showFewer': 'Show fewer',
+  'workspace.notifications.unexpected': 'Something unexpected went wrong: {message}',
   'workspace.terminal.close': 'Close terminal',
   'workspace.terminal.custom': 'Custom…',
   'workspace.terminal.customPlaceholder': 'e.g. bun run watch',

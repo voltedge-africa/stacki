@@ -11347,6 +11347,17 @@ viewBox='0 0 16 16' fill='none' stroke='%23999999' stroke-width='1.5'%3E\
   color: var(--text-dim);
   overflow-wrap: anywhere;
 }
+/* The shared Copy button (src/ui/CopyButton.tsx): its labels share one grid cell. */
+.copy-button {
+  display: inline-grid;
+}
+.copy-button > span {
+  grid-area: 1 / 1;
+}
+.copy-button > span[data-shown='false'] {
+  visibility: hidden;
+}
+.panel-boundary-copy,
 .panel-boundary-retry {
   align-self: flex-start;
   padding: 4px 10px;

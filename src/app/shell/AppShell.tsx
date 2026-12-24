@@ -57,7 +57,7 @@ import { DesktopInsertSearch } from './DesktopInsertSearch';
 import AssetsPanel from '../../features/assets/AssetsPanel';
 import { AssetsCover, AssetsTab, useAssetsRail, useFillingPanel } from './DesktopAssets';
 import TerminalDock from '../../features/terminal/TerminalDock';
-import { cleanError, cleanErrorKeepingReference } from '../../lib/cleanError';
+import { cleanErrorKeepingReference } from '../../lib/cleanError';
 import { translateErrorText } from '../../lib/i18n/translateErrorText';
 import { historyFileLabel } from '../../features/history/historyModel';
 import { discardFileChanges, restoreFileFromCommit, type RestoreFileHost } from '../../features/git/restoreFileFlow';
@@ -127,6 +127,7 @@ import { SettingsBackScope } from '../SettingsBackScope';
 import { PageLoadLine } from '../../features/preview/PageLoadLine';
 import { useCodeChips } from '../../features/style/codeChips/CodeChips';
 import { RenderProbe } from '../../lib/renderTrace';
+import { failureText } from '../../lib/failureText';
 import { DesignModeHost } from '../designMode/DesignModeHost'; // Design mode (experimental): docs/design-mode/REMOVE.md
 
 // The editor around an open project.
@@ -401,7 +402,7 @@ export function TitleBar({ app }: { readonly app: ShellView }) {
         disabled={app.propertySave.phase === 'saving' || app.defaultsCanvas.state.kind !== 'idle'}
         onClick={() => {
           void app.leaveProject().catch((error: unknown) => {
-            app.showToast(translate('shell.titleBar.backToProjectsFailed', { message: cleanError(error) }), 'error');
+            app.showToast(translate('shell.titleBar.backToProjectsFailed', { message: failureText(error) }), 'error');
           });
         }}
       >

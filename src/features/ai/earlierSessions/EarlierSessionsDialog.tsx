@@ -22,7 +22,8 @@ import { HistoryIcon, WarningTriangleIcon } from '../../../ui/Icons';
 import { LoaderDots } from '../../../ui/LoaderDots';
 import Popup from '../../../ui/Popup';
 import { Skeleton, SkeletonRows } from '../../../ui/Skeleton';
-import { importSession, listExternalSessions, useAiState } from '../aiStore';
+import { shallow } from '../../../ui/createStore';
+import { importSession, listExternalSessions, useAiSelector } from '../aiStore';
 import { runCliUpdate, useCliUpdate } from '../composer/useCliUpdate';
 import { ageLabel } from '../sessions/sessionsModel';
 import { useChatWords } from '../useChatWords';
@@ -119,7 +120,10 @@ export function EarlierSessionsDialog({ onClose }: { readonly onClose: () => voi
  */
 function useCliOutdatedToast(): void {
   const translate = useTranslate();
-  const version = useCliUpdate(useAiState(), EARLIER_SESSIONS_AGENT)?.version;
+  const version = useCliUpdate(
+    useAiSelector(({ agents, updating }) => ({ agents, updating }), shallow),
+    EARLIER_SESSIONS_AGENT,
+  )?.version;
   useEffect(() => {
     if (version === undefined) {
       return;

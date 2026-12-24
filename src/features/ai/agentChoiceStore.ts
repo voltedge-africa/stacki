@@ -6,7 +6,6 @@
 //
 // The state lives outside React, as aiStore.ts does, so a hand-off from another panel can read it
 // with the AI panel closed.
-import { useSyncExternalStore } from 'react';
 import { assert } from '../../../shared/core/assert';
 import type { AgentId } from '../../../shared/properties/ai/agentIds';
 import {
@@ -26,6 +25,8 @@ import {
 import type { RememberedSetting } from '../../../shared/properties/ai/rememberedSettings';
 import type { ProjectAgent } from '../../../shared/properties/projectAgents';
 import { listProjectAgents, onProjectAgentsChanged } from '../../ipc/agentsBridge';
+import { failureText } from '../../lib/failureText';
+import { createStore, useStoreValue } from '../../ui/createStore';
 
 const STORAGE_KEY = 'stacki.ai.agentChoices';
 
@@ -42,8 +43,7 @@ export interface AgentChoiceState {
 }
 
 let stored: StoredAgentChoices = readStored();
-let state: AgentChoiceState = { projectPath: undefined, choices: choicesFor(stored, ''), definitions: { kind: 'unknown' } };
-const listeners = new Set<() => void>();
+const store = createStore<AgentChoiceState>({ projectPath: undefined, choices: choicesFor(stored, ''), definitions: { kind: 'unknown' } });
 let unsubscribe: (() => void) | undefined;
 
 function readStored(): StoredAgentChoices {
@@ -63,34 +63,20 @@ function writeStored(next: StoredAgentChoices): void {
   }
 }
 
-function update(next: AgentChoiceState): void {
-  state = next;
-  for (const listener of listeners) {
-    listener();
-  }
-}
-
 export function agentChoiceState(): AgentChoiceState {
-  return state;
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
+  return store.get();
 }
 
 export function useAgentChoices(): AgentChoiceState {
-  return useSyncExternalStore(subscribe, agentChoiceState, agentChoiceState);
+  return useStoreValue(store);
 }
 
 /** Switches to `projectPath` (its stored choices at once) and reads its definitions. */
 export async function loadAgentChoices(projectPath: string): Promise<void> {
   assert(projectPath.length > 0, 'loadAgentChoices: a project is named');
-  if (state.projectPath !== projectPath) {
+  if (store.get().projectPath !== projectPath) {
     stored = readStored();
-    update({ projectPath, choices: choicesFor(stored, projectPath), definitions: { kind: 'unknown' } });
+    store.set({ projectPath, choices: choicesFor(stored, projectPath), definitions: { kind: 'unknown' } });
   }
   listenForChanges();
   await refreshDefinitions();
@@ -98,7 +84,7 @@ export async function loadAgentChoices(projectPath: string): Promise<void> {
 
 /** Reads the open project's definitions again; a read for a project no longer open is dropped. */
 export async function refreshDefinitions(): Promise<void> {
-  const projectPath = state.projectPath;
+  const projectPath = store.get().projectPath;
   if (projectPath === undefined) {
     return;
   }
@@ -107,10 +93,10 @@ export async function refreshDefinitions(): Promise<void> {
     const listing = await listProjectAgents(projectPath);
     definitions = { kind: 'known', agents: listing.agents };
   } catch (failure: unknown) {
-    definitions = { kind: 'unavailable', message: failure instanceof Error ? failure.message : String(failure) };
+    definitions = { kind: 'unavailable', message: failureText(failure) };
   }
-  if (state.projectPath === projectPath) {
-    update({ ...state, definitions });
+  if (store.get().projectPath === projectPath) {
+    store.set({ ...store.get(), definitions });
   }
 }
 
@@ -132,15 +118,15 @@ function listenForChanges(): void {
 
 /** Chooses (or clears, with undefined) the agent one surface uses in the open project. */
 export function chooseAgent(surface: AgentSurface, choice: AgentChoice | undefined): void {
-  const projectPath = state.projectPath;
+  const projectPath = store.get().projectPath;
   assert(projectPath !== undefined, 'chooseAgent: a project is open');
   writeStored(withAgentChoice(stored, { projectPath, surface, choice }));
-  update({ ...state, choices: choicesFor(stored, projectPath) });
-  assert(state.choices[surface] === choice, 'chooseAgent: the choice is held');
+  store.set({ ...store.get(), choices: choicesFor(stored, projectPath) });
+  assert(store.get().choices[surface] === choice, 'chooseAgent: the choice is held');
 }
 
 /** What a surface's choice means now. Before the definitions are known, a choice is trusted as made. */
-export function resolvedChoice(surface: AgentSurface, current: AgentChoiceState = state): ResolvedAgentChoice {
+export function resolvedChoice(surface: AgentSurface, current: AgentChoiceState = store.get()): ResolvedAgentChoice {
   const choice = current.choices[surface];
   if (current.definitions.kind !== 'known') {
     return choice === undefined ? { kind: 'default' } : pendingResolution(choice);
@@ -175,5 +161,5 @@ export function resetAgentChoiceStore(): void {
   unsubscribe?.();
   unsubscribe = undefined;
   stored = readStored();
-  update({ projectPath: undefined, choices: choicesFor(stored, ''), definitions: { kind: 'unknown' } });
+  store.set({ projectPath: undefined, choices: choicesFor(stored, ''), definitions: { kind: 'unknown' } });
 }

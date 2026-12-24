@@ -45,6 +45,7 @@ import { useAssetScopeChoice, type AssetScope, type AssetScopeChoice } from './a
 import { AssetKindFilterButton, AssetExpandButton, AssetScopeToggle } from './AssetScopeControls';
 import { useVisibleAssets } from './useVisibleAssets';
 import { FolderOpenIcon } from '../../ui/Icons';
+import { failureText } from '../../lib/failureText';
 
 type Toast = (message: string, kind: 'error' | 'success') => void;
 
@@ -289,7 +290,7 @@ function useAssetMove(props: AssetsPanelProps) {
     async (fromRel: string, toDirectoryRel: string): Promise<string | undefined> => {
       const result = await moveAsset(project.path, fromRel, toDirectoryRel);
       if (!result.ok) {
-        showToast(result.error, 'error');
+        showToast(failureText(result), 'error');
         return undefined;
       }
       if (result.value === false) {
@@ -385,7 +386,7 @@ async function removeAsset(file: AssetFile, projectPath: string, showToast: Toas
   }
   const result = await deleteAsset(projectPath, file.rel);
   if (!result.ok) {
-    showToast(result.error, 'error');
+    showToast(failureText(result), 'error');
     return;
   }
   if (!result.value) {
@@ -413,7 +414,7 @@ function useDropInto(
         }
         const payload = dropPayload(event.dataTransfer);
         if (!payload.ok) {
-          showToast(payload.error, 'error');
+          showToast(failureText(payload), 'error');
           return;
         }
         if (!payload.value) {
@@ -487,7 +488,7 @@ function acceptsFiles(transfer: DataTransfer): boolean {
 
 function reportResult<Value>(result: Result<Value, string>, showToast: Toast): boolean {
   if (!result.ok) {
-    showToast(result.error, 'error');
+    showToast(failureText(result), 'error');
     return false;
   }
   return true;

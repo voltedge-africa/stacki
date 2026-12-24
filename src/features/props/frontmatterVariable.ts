@@ -13,8 +13,8 @@
 // manager (feat/frontmatter-manager) will replace the panel that reads the reveal.
 // A typed module-level seam keeps both ends free of the props in between.
 
-import { useSyncExternalStore } from 'react';
 import { assert } from '../../../shared/core/assert';
+import { createStore, useStoreValue } from '../../ui/createStore';
 
 /** A variable the Frontmatter settings are asked to show; `serial` tells two asks for the same name apart. */
 export interface FrontmatterReveal {
@@ -30,8 +30,7 @@ const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 const OPENERS_MAX = 4;
 
 const openers: FrontmatterVariableOpener[] = [];
-const listeners = new Set<() => void>();
-let reveal: FrontmatterReveal | undefined;
+const reveal = createStore<FrontmatterReveal | undefined>(undefined);
 let serial = 0;
 
 /** Registers the opener; the latest registered is the one called. Returns the unregister. */
@@ -61,38 +60,19 @@ export function openFrontmatterVariable(name: string): boolean {
   const opened = opener(name);
   if (opened) {
     serial += 1;
-    reveal = { name, serial };
-    notify();
+    reveal.set({ name, serial });
   }
   return opened;
 }
 
 /** The variable the Frontmatter settings should show now, until they settle it. */
 export function useFrontmatterReveal(): FrontmatterReveal | undefined {
-  return useSyncExternalStore(subscribe, currentReveal, currentReveal);
+  return useStoreValue(reveal);
 }
 
 /** The panel has shown this reveal; a later ask (a newer serial) stays. */
 export function settleFrontmatterReveal(shown: FrontmatterReveal): void {
-  if (reveal !== undefined && reveal.serial === shown.serial) {
-    reveal = undefined;
-    notify();
-  }
-}
-
-function currentReveal(): FrontmatterReveal | undefined {
-  return reveal;
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
-function notify(): void {
-  for (const listener of listeners) {
-    listener();
+  if (reveal.get()?.serial === shown.serial) {
+    reveal.set(undefined);
   }
 }

@@ -50,6 +50,8 @@ import { usePropEdits, useElementTokens } from './useEditorRuleEdits';
 import { useTokenDefault, useActiveSelector, useSelectorPick, useTypedSelector } from './useEditorElement';
 import { useStyleContexts, useNativeTarget, useResolved } from './useEditorContexts';
 import { useNativeRefresh, useNativeOps } from './useEditorNative';
+import { failureText } from '../../../lib/failureText';
+import { reportStyleProblem } from './styleNotice';
 export { useNativeRefresh, useNativeOps } from './useEditorNative';
 
 // Upgrade a new element's default selector to one styled in the context.
@@ -322,7 +324,6 @@ export function useCreateRule(
   writeNewRuleHook: ReturnType<typeof useWriteNewRule>,
 ) {
   const translateDescribed = useTranslateDescribed();
-  const { setStatus } = scanState;
   const { setSaveError } = busyState;
   const { documentByKey } = pendingWrites;
   const { model, snapshot } = elementTokens;
@@ -373,7 +374,7 @@ export function useCreateRule(
     }
     if (plan.kind === 'normal') {
       if (!where) {
-        setStatus('No embed here to write to — add an HTML embed first.'); // i18n-ignore: write-only status, never rendered.
+        reportStyleProblem('style.notice.noEmbed');
         return undefined;
       }
       return writeNewRule({ ...where, embedContext, wrapper: currentContext.wrapper, bpMedia, selector: requested }, writes);
@@ -382,7 +383,7 @@ export function useCreateRule(
     // and the class is put on first.
     if (plan.kind === 'class') {
       if (!where) {
-        setStatus('No embed here to write to — add an HTML embed first.'); // i18n-ignore: write-only status, never rendered.
+        reportStyleProblem('style.notice.noEmbed');
         return undefined;
       }
       return writeNewRule({ ...where, embedContext, wrapper: currentContext.wrapper, bpMedia, selector: `.${plan.className}`, firstStyles: plan }, writes);
@@ -393,7 +394,7 @@ export function useCreateRule(
     const filePath = getHost().openFilePath;
     const blank = blankTarget();
     if (filePath === undefined || blank === undefined) {
-      setStatus('No embed here to write to — add an HTML embed first.'); // i18n-ignore: write-only status, never rendered.
+      reportStyleProblem('style.notice.noEmbed');
       return undefined;
     }
     const selector = plan.kind === 'block' ? requested : `.${plan.className}`;
@@ -561,7 +562,7 @@ export function useEmptyContext(
       try {
         const ok = path ? ensureNestPath(region, path) : contextKey ? ensureQueryBlock(region, contextKey) : false;
         if (!ok) {
-          setStatus('Couldn’t add the query.'); // i18n-ignore: write-only status, never rendered.
+          reportStyleProblem('style.notice.queryAddFailed');
           return;
         }
         await refreshDerived();
@@ -703,7 +704,7 @@ export function useNativeAttempt(
       setStatus(status);
       return await attempt();
     } catch (error: unknown) {
-      return { applied: false, reason: error instanceof Error ? error.message : String(error) };
+      return { applied: false, reason: failureText(error) };
     } finally {
       setBusyBoth(false);
     }

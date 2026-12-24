@@ -5,9 +5,9 @@ import { parseIpcPayload } from '../../../shared/ipc/ipcPayloads';
 import type { Result } from '../../../shared/core/result';
 import type { CreatePackageManager } from '../../../shared/properties/packageManager';
 import type { CreateFormatter } from '../../../shared/properties/formatting/formatterRegistry';
-import { cleanError } from '../../lib/cleanError';
 import { parseAstroCopyCheck, parseAstroCopyReply, parseSiteFolderChoice, type AstroCopyRequest } from '../../../shared/ipc/astroCopy';
 import { parseFolderOpenChoice, parseFolderOpenChoices, type FolderOpenChoice } from '../../../shared/ipc/folderOpen';
+import { failureOf } from '../../lib/cleanError';
 
 export type RecentProject = IpcResults['recents:list'][number];
 export type ParentDialog = { readonly canceled: true } | { readonly canceled: false; readonly parentPath: string };
@@ -182,7 +182,7 @@ async function welcomeRequest<Value>(parse: Parser<Value>, invoke: () => Promise
   try {
     response = await invoke();
   } catch (error: unknown) {
-    return { ok: false, error: cleanError(error) };
+    return failureOf(error);
   }
   return { ok: true, value: parse(response) };
 }

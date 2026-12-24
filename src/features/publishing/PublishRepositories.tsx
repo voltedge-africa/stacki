@@ -8,10 +8,10 @@ import { publishingRepositories } from '../../ipc/publishRepositoryBridge';
 import type { OrganizationAccess, PublishingRepositories, RepositoryRequest } from '../../../shared/ipc/publishRepository';
 import { Skeleton } from '../../ui/Skeleton';
 import { CodeInline } from '../../ui/CodeBlock';
-import { cleanError } from '../../lib/cleanError';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
 import type { MessageRef } from '../../../shared/core/i18n/messageReference';
 import type { Described } from '../../../shared/properties/i18n/messageRef';
+import { failureText } from '../../lib/failureText';
 
 type Connection = Extract<RepositoryRequest, { readonly action: 'connect' }>;
 interface Props {
@@ -266,7 +266,7 @@ function useNewRepository(props: NewRepositoryProps) {
         setError({ message: result.error, messageRef: result.errorRef });
       }
     } catch (failure: unknown) {
-      setError({ message: cleanError(failure) });
+      setError({ message: failureText(failure) });
     } finally {
       setState('editing');
       props.busy(false);
@@ -295,7 +295,7 @@ function useRepositoryList(projectPath: string, account: string) {
           if (active) {
             setState({
               kind: 'failed',
-              message: cleanError(failure),
+              message: failureText(failure),
             });
           }
         });

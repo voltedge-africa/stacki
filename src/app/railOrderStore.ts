@@ -6,76 +6,27 @@
 // Best-effort: missing, full, blocked or corrupt storage gives the default order and never stops the rail
 // from drawing. The read is synchronous and happens in the first render, so the rail's first frame is the
 // person's order and never the default flashing into place.
-import { useCallback, useMemo, useSyncExternalStore } from 'react';
+import { useCallback, useMemo } from 'react';
 import { assert } from '../../shared/core/assert';
+import { createPersistedStore, useStoreValue } from '../ui/createStore';
 import { isDefaultRailOrder, parseStoredRailOrder, railOrderIds, resolveRailOrder, stringifyRailOrder, type RailOrder } from './railOrder';
 import { DEFAULT_RAIL_ORDER } from './railDefaults';
 
 export const RAIL_ORDER_KEY = 'stacki.rail.order';
 
+// One store for the whole window: the rail, the Settings panel's root and Editor settings all read it, so a drag or a reset shows in both at once.
+// Its value is the stored text (undefined for none). A write storage refuses is still the order in this window, and
+// another window's write is seen through the `storage` event.
+const orderText = createPersistedStore<string | undefined>({ key: RAIL_ORDER_KEY, parse: (text) => text, serialize: (text) => text });
+
 /** The stored order laid over `defaults`; the default when nothing usable is stored. */
 export function loadRailOrder(defaults: RailOrder): RailOrder {
-  try {
-    return resolveRailOrder(defaults, parseStoredRailOrder(localStorage.getItem(RAIL_ORDER_KEY)));
-  } catch {
-    return defaults;
-  }
+  return resolveRailOrder(defaults, parseStoredRailOrder(orderText.get()));
 }
 
-/** Remembers `order`; the default order is remembered by forgetting, so a later default change still reaches the person. */
-export function saveRailOrder(defaults: RailOrder, order: RailOrder): void {
-  try {
-    if (isDefaultRailOrder(defaults, order)) {
-      localStorage.removeItem(RAIL_ORDER_KEY);
-    } else {
-      localStorage.setItem(RAIL_ORDER_KEY, stringifyRailOrder(order));
-    }
-  } catch {
-    /* noop: an unsaved order only means the rail opens in the default order next time */
-  }
-}
-
-// One store for the whole window: the rail, the Settings panel's root and Editor settings all read it, so a drag or a reset shows in both at once.
-// The snapshot is the stored text (an empty string for none), a stable primitive for useSyncExternalStore.
-// Storage is read each time (a synchronous string read), so another window's change is seen; when storage is
-// blocked, the last text written in this window stands in for it.
-let memoryRaw = '';
-const listeners = new Set<() => void>();
-let watchingStorage = false;
-
-function readRaw(): string {
-  try {
-    return localStorage.getItem(RAIL_ORDER_KEY) ?? '';
-  } catch {
-    return memoryRaw;
-  }
-}
-
-function notify(): void {
-  for (const listener of listeners) {
-    listener();
-  }
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  if (!watchingStorage) {
-    watchingStorage = true;
-    window.addEventListener('storage', (event: StorageEvent) => {
-      // A null key is `localStorage.clear()`; either way the stored order is read again.
-      if (event.key === RAIL_ORDER_KEY || event.key === null) {
-        notify();
-      }
-    });
-  }
-  return () => listeners.delete(listener);
-}
-
-/** Remembers `order` for this window and in storage. */
+/** Remembers `order` for this window and in storage; the default order is remembered by forgetting, so a later default change still reaches the person. */
 export function writeRailOrder(defaults: RailOrder, order: RailOrder): void {
-  saveRailOrder(defaults, order);
-  memoryRaw = isDefaultRailOrder(defaults, order) ? '' : stringifyRailOrder(order);
-  notify();
+  orderText.set(isDefaultRailOrder(defaults, order) ? undefined : stringifyRailOrder(order));
 }
 
 /** Back to the default order; the same call serves the rail's menu and Settings. */
@@ -98,8 +49,8 @@ export interface RailOrderControl {
 
 /** The rail's order, read before the first frame and kept in step with every reader and other windows. */
 export function useRailOrder(defaults: RailOrder): RailOrderControl {
-  const text = useSyncExternalStore(subscribe, readRaw, readRaw);
-  const order = useMemo(() => resolveRailOrder(defaults, parseStoredRailOrder(text === '' ? undefined : text)), [defaults, text]);
+  const text = useStoreValue(orderText);
+  const order = useMemo(() => resolveRailOrder(defaults, parseStoredRailOrder(text)), [defaults, text]);
   const change = useCallback(
     (next: RailOrder) => {
       assert(railOrderIds(next).length === railOrderIds(defaults).length, 'A change keeps every rail item');

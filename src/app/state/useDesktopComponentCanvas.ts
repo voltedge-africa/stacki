@@ -76,7 +76,6 @@ import {
   type CanvasZoom,
   type ComponentCanvasControl,
 } from '../../features/preview/componentCanvas/componentCanvasSession';
-import { cleanError } from '../../lib/cleanError';
 import { askPreviewContext, tellPreviewScroll } from '../../features/preview/previewFrames';
 import { EMPTY_CANVAS_CONTEXT, type CanvasPageContext } from '../../../shared/properties/canvasPageContext';
 import { canvasSettingsStore, type CanvasChange, type CanvasSettingsIo, type CanvasSettingsStore } from '../model/canvasSettingsStore';
@@ -87,6 +86,7 @@ import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { Translator } from '../../lib/i18n/localeContext';
 import type { OpenFile } from '../../editor/pageState';
 import type { ShellView } from '../App';
+import { failureText } from '../../lib/failureText';
 
 const CANVAS_TIMING = {
   /** After the last change, how long the settings file waits to be written. */
@@ -155,7 +155,7 @@ export function useDesktopComponentCanvas(app: ShellView): ComponentCanvasContro
     try {
       await store.save();
     } catch (error: unknown) {
-      app.showToast(translate('componentCanvas.error.save', { message: cleanError(error) }), 'error');
+      app.showToast(translate('componentCanvas.error.save', { message: failureText(error) }), 'error');
     }
   }, [app, translate]);
 
@@ -234,7 +234,7 @@ export function useDesktopComponentCanvas(app: ShellView): ComponentCanvasContro
           },
           (error: unknown) => {
             setState({ kind: 'idle' });
-            app.showToast(translate('componentCanvas.error.open', { message: cleanError(error) }), 'error');
+            app.showToast(translate('componentCanvas.error.open', { message: failureText(error) }), 'error');
           },
         );
     },
@@ -257,7 +257,7 @@ export function useDesktopComponentCanvas(app: ShellView): ComponentCanvasContro
       try {
         settings = store.change(edit);
       } catch (error: unknown) {
-        app.showToast(translate('componentCanvas.error.save', { message: cleanError(error) }), 'error');
+        app.showToast(translate('componentCanvas.error.save', { message: failureText(error) }), 'error');
         return;
       }
       const next = withSettings(current, settings);
@@ -1459,7 +1459,7 @@ function useInstanceOpener(app: ShellView, translate: Translator, open: (compone
             open(component);
           }
         },
-        (error: unknown) => current.showToast(translate('componentCanvas.error.open', { message: cleanError(error) }), 'error'),
+        (error: unknown) => current.showToast(translate('componentCanvas.error.open', { message: failureText(error) }), 'error'),
       );
     };
     registerCanvasInstanceOpener(opener);

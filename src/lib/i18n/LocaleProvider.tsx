@@ -1,12 +1,13 @@
 // Provides `t` to the tree without blocking the first render: English is on screen at once, and
 // when the person's language is another one its catalog is imported in the background and the
 // text swaps when it arrives. A failed import leaves English and says why in the console.
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { assert } from '../../../shared/core/assert';
 import { localeDirection, type Locale, type LocalePreference } from '../../../shared/core/i18n/locales';
 import { resolveLocale } from '../../../shared/core/i18n/parseLocale';
 import { buildLocaleValue, ENGLISH, LocaleContext, warnOnce, type LocaleValue } from './localeContext';
 import { loadCatalog, type CatalogLoader } from './loadCatalog';
+import { setScreenTranslator } from './translateErrorText';
 import { readLocalePreference, subscribeLocalePreference, systemLanguageTags } from './localeStore';
 
 interface Props {
@@ -47,6 +48,8 @@ export function LocaleProvider({ children, loader = loadCatalog, languageTags, o
       current = false;
     };
   }, [wanted, loader]);
+  // Before any effect of the tree that might report a failure, so it is worded in the language being drawn.
+  useLayoutEffect(() => setScreenTranslator(value.translate), [value.translate]);
   // The document's language and direction follow what is on screen, not what was asked for, so
   // assistive technology never reads English text as Spanish while the catalog is on its way.
   useEffect(() => {

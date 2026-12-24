@@ -81,13 +81,16 @@ export function setPanelExpanded(panel: ExpandablePanel, project: string, place:
 
 /** The panel's place for the project, re-read when any panel moves. */
 export function usePanelExpanded(panel: ExpandablePanel, project: string): boolean {
-  return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    () => readPanelExpanded(panel, project),
-  );
+  return useSyncExternalStore(subscribe, () => readPanelExpanded(panel, project));
+}
+
+// Outside the hook, so its identity is stable and React subscribes once, not on every render. This
+// module is in `lib`, below `ui`, so it cannot use the store helper (src/ui/createStore.ts).
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
 /** Forgets the in-memory copy, so the next read comes from storage again: for tests, as a fresh window would. */

@@ -13,6 +13,7 @@ import { EMPTY_CMS_VIEWS, serializeCmsViews, type CmsViewsFile } from '../../../
 import { parseCmsViewsSource } from '../../../../../shared/properties/cmsViewsParse';
 import { readMetadata, writeMetadata } from '../../../../ipc/projectMetadataBridge';
 import { onWindowReturn } from '../../../../lib/windowReturn';
+import { failureText } from '../../../../lib/failureText';
 
 export type ViewsState =
   /** Nothing read yet: tables show their default view until the file answers. */
@@ -118,7 +119,7 @@ export class CmsViewsStore {
         throw error;
       }
       this.publish(read.value);
-      return err({ code: 'cms-views-write', message: error instanceof Error ? error.message : String(error) });
+      return err({ code: 'cms-views-write', message: failureText(error) });
     }
   }
 
@@ -147,7 +148,7 @@ export class CmsViewsStore {
     try {
       source = (await this.storage.read()).source;
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = failureText(error);
       this.publish({ kind: 'blocked', message });
       return err({ code: 'cms-views-unreadable', message });
     }

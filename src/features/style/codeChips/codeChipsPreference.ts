@@ -7,16 +7,15 @@
 // shows plain CSS in each open editor at once, with no remount. Studio and the demo have no app
 // settings file and keep the default.
 
-import { useSyncExternalStore } from 'react';
 import { parseIpcPayload } from '../../../../shared/ipc/ipcPayloads';
 import { parsePreferences } from '../../../../shared/ipc/preferences';
+import { createStore, sourceOf, useStoreValue, type ReadonlyStore } from '../../../ui/createStore';
 
 /** `shown`: values are drawn as chips. `plain`: the editors show the CSS as written, nothing over it. */
 export type CodeChipsMode = 'shown' | 'plain';
 
-let mode: CodeChipsMode = 'shown';
+const mode = createStore<CodeChipsMode>('shown');
 let loadStarted = false;
-const listeners = new Set<() => void>();
 
 /** The mode a saved `codeChips` switch stands for. */
 export function codeChipsModeOf({ enabled }: { readonly enabled: boolean }): CodeChipsMode {
@@ -25,30 +24,29 @@ export function codeChipsModeOf({ enabled }: { readonly enabled: boolean }): Cod
 
 /** Makes `next` the mode every editor shows. Used by the loader and by Settings. */
 export function publishCodeChipsMode(next: CodeChipsMode): void {
-  if (next === mode) {
-    return;
-  }
-  mode = next;
-  for (const listener of listeners) {
-    listener();
-  }
+  mode.set(next);
 }
 
 export function currentCodeChipsMode(): CodeChipsMode {
-  return mode;
+  return mode.get();
 }
 
 /** Calls `listener` after each change of mode; the returned function stops it. */
 export function subscribeCodeChipsMode(listener: () => void): () => void {
-  listeners.add(listener);
+  const unsubscribe = mode.subscribe(listener);
   loadCodeChipsModeOnce();
-  return () => {
-    listeners.delete(listener);
-  };
+  return unsubscribe;
 }
 
+// The store as the hook reads it: subscribing through it reads the saved choice the first time.
+const subscribed: ReadonlyStore<CodeChipsMode> = {
+  ...mode,
+  subscribe: subscribeCodeChipsMode,
+  source: sourceOf({ get: mode.get, subscribe: subscribeCodeChipsMode }),
+};
+
 export function useCodeChipsMode(): CodeChipsMode {
-  return useSyncExternalStore(subscribeCodeChipsMode, currentCodeChipsMode, currentCodeChipsMode);
+  return useStoreValue(subscribed);
 }
 
 // Reads the saved choice the first time anything listens. Only Desktop has the settings channel; a

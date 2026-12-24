@@ -9,14 +9,14 @@ import {
   type GitHubStartRequest,
 } from '../../../shared/ipc/githubStart';
 import type { Result } from '../../../shared/core/result';
-import { cleanError } from '../../lib/cleanError';
+import { failureOf } from '../../lib/cleanError';
 
 async function request<Value>(parse: (input: unknown) => Value, invoke: () => Promise<unknown>): Promise<Result<Value, string>> {
   let response: unknown;
   try {
     response = await invoke();
   } catch (error: unknown) {
-    return { ok: false, error: cleanError(error) };
+    return failureOf(error);
   }
   return { ok: true, value: parse(response) };
 }

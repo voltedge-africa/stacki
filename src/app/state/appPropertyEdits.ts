@@ -40,7 +40,6 @@ import { withAttributes } from '../../editor/attributesBinding';
 import { previewAddedClass, previewClassProps, previewRemovedClass } from '../../editor/previewClassPatch';
 import { reportActionToast } from '../../ui/errorNotices';
 import { attributeCodeRange } from '../../features/code/codePanelModel';
-import { cleanError } from '../../lib/cleanError';
 import type { AssetReference, PickedAsset } from '../../ui/AssetField';
 import type { InlineNode } from '../../features/props/RichContent';
 import type { TextPiece } from '../../features/props/textConnect';
@@ -63,6 +62,7 @@ import { useCoreState } from './appLifecycle';
 import { useLifecycle } from './appNavigation';
 import { useHistory } from './appNodeEdits';
 import { useNodeEdits } from './appShortcuts';
+import { failureText } from '../../lib/failureText';
 
 // The note above a node.
 export function useComment(coreState: ReturnType<typeof useCoreState>, history: ReturnType<typeof useHistory>) {
@@ -220,7 +220,7 @@ function useAddClassToNode(coreState: ReturnType<typeof useCoreState>, lifecycle
         await flushSave();
         return { tag: 'applied' };
       } catch (error: unknown) {
-        return { tag: 'refused', message: cleanError(error) };
+        return { tag: 'refused', message: failureText(error) };
       }
     },
     [commitEdit, flushSave, showToast, pageStateRef, translate],
@@ -294,7 +294,7 @@ function useAddStyleBlock(coreState: ReturnType<typeof useCoreState>, lifecycle:
         await flushSave();
         return { tag: 'applied' };
       } catch (error: unknown) {
-        return { tag: 'refused', message: cleanError(error) };
+        return { tag: 'refused', message: failureText(error) };
       }
     },
     [commitEdit, flushSave, pageStateRef, translate, translateDescribed],
@@ -375,7 +375,7 @@ function useRemoveFromNode(coreState: ReturnType<typeof useCoreState>, lifecycle
         if (preview.removedClass !== undefined) {
           previewAddedClass(preview.path, preview.removedClass);
         }
-        return { tag: 'refused', message: cleanError(error) };
+        return { tag: 'refused', message: failureText(error) };
       }
     },
     [commitEdit, flushSave, showRefusal, pageStateRef, translate],

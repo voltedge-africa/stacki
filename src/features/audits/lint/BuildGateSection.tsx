@@ -15,7 +15,7 @@ import { reportActionToast } from '../../../ui/errorNotices';
 import { CodeBlock, CodeInline } from '../../../ui/CodeBlock';
 import { Switch } from '../../../ui/Switch';
 import { scriptRunner } from '../../../../shared/properties/lintAudits/lintBuildGate';
-import { useLintAuditsState } from './lintAuditsStore';
+import { useLintAuditsSelector } from './lintAuditsStore';
 import { lintFailureToast, planLintChange } from './lintChanges';
 import { LintPlanDialog, type LintPlanAnswer } from './LintPlanDialog';
 import { toolName } from './lintText';
@@ -30,12 +30,12 @@ interface Pending {
 
 export function BuildGateSection(props: { readonly projectPath: string; readonly tool: LintGateTool }) {
   const translate = useTranslate();
-  const lint = useLintAuditsState();
+  const status = useLintAuditsSelector((state) => state.status);
   const [pending, setPending] = useState<Pending | undefined>(undefined);
-  if (lint.status.kind !== 'ready') {
+  if (status.kind !== 'ready') {
     return undefined; // The tool rows draw their skeleton while the status loads.
   }
-  const build = lint.status.status.build;
+  const build = status.status.build;
   const gate = build.gates[props.tool];
   const tool = toolName(props.tool);
   const lighthouse = props.tool === 'lighthouse';

@@ -21,7 +21,6 @@ import { type AppliedEdit, type EditGesture, type EditsRecord } from '../../edit
 import { sequence } from '../../editor/editGestures';
 import { saveStateAccepted, saveStateBase, saveStateEdited, saveStateNeedsWrite, saveStateRefused } from '../../editor/saveState';
 import type { Digest } from '../../../shared/core/brand';
-import { cleanError } from '../../lib/cleanError';
 import { noteToastEvent } from '../../ui/toastRelevance';
 import type { ToastOptions } from '../../ui/errorNotices';
 import { TOAST_KEYS } from '../model/toastKeys';
@@ -42,6 +41,7 @@ import { useCoreState } from './appLifecycle';
 import { useLifecycle, useSelectPage, useProjectMenu, useGoToUrl, useReload, useOpenComponent, useCommitPreview, useGitInfo } from './appNavigation';
 import { codeRootsKept } from '../../editor/codeRoots';
 import { editTrace } from '../../lib/editTrace';
+import { failureText } from '../../lib/failureText';
 
 // Opening files, pages and components.
 export function useNavigation(coreState: ReturnType<typeof useCoreState>, lifecycle: ReturnType<typeof useLifecycle>) {
@@ -170,7 +170,7 @@ export function useTypedParse(coreState: ReturnType<typeof useCoreState>, lifecy
       } catch (error: unknown) {
         if (typedSourceRef.current === source) {
           typedSourceRef.current = undefined;
-          showToast(translate('shell.history.codeUpdateFailed', { message: cleanError(error) }), 'error');
+          showToast(translate('shell.history.codeUpdateFailed', { message: failureText(error) }), 'error');
         }
         return;
       }
@@ -364,8 +364,8 @@ export function useUndoRedo(
         const name = commandName(entry, translateRef);
         showToast(
           name
-            ? translate('shell.history.undoFailedNamed', { label: name, message: cleanError(error) })
-            : translate('shell.history.undoFailed', { message: cleanError(error) }),
+            ? translate('shell.history.undoFailedNamed', { label: name, message: failureText(error) })
+            : translate('shell.history.undoFailed', { message: failureText(error) }),
           'error',
         );
       }
@@ -405,8 +405,8 @@ export function useUndoRedo(
         const name = commandName(entry, translateRef);
         showToast(
           name
-            ? translate('shell.history.redoFailedNamed', { label: name, message: cleanError(error) })
-            : translate('shell.history.redoFailed', { message: cleanError(error) }),
+            ? translate('shell.history.redoFailedNamed', { label: name, message: failureText(error) })
+            : translate('shell.history.redoFailed', { message: failureText(error) }),
           'error',
         );
       }
@@ -486,7 +486,7 @@ export function useScheduleSave(
         editTrace.mark('save started');
         autosave().catch((error: unknown) => {
           if (pageStateRef.current.pageState?.save.tag !== 'failed') {
-            showToast(translate('shell.save.failed', { message: cleanError(error) }), 'error', { key: TOAST_KEYS.pageSave });
+            showToast(translate('shell.save.failed', { message: failureText(error) }), 'error', { key: TOAST_KEYS.pageSave });
           }
         });
       }, plan.delayMs);
@@ -508,7 +508,7 @@ export function useScheduleSave(
     editTrace.mark('save started');
     autosaveNow().catch((error: unknown) => {
       if (pageStateRef.current.pageState?.save.tag !== 'failed') {
-        showToast(translate('shell.save.failed', { message: cleanError(error) }), 'error', { key: TOAST_KEYS.pageSave });
+        showToast(translate('shell.save.failed', { message: failureText(error) }), 'error', { key: TOAST_KEYS.pageSave });
       }
     });
   }, [autosaveNow, showToast, saveTimer, pageStateRef, translate]);
@@ -534,7 +534,7 @@ export function useScheduleSave(
         }
         source = shown.source;
       } catch (error: unknown) {
-        showToast(translate('shell.history.showVersionFailed', { message: cleanError(error) }), 'error');
+        showToast(translate('shell.history.showVersionFailed', { message: failureText(error) }), 'error');
         return;
       }
       const latest = pageStateRef.current.pageState;

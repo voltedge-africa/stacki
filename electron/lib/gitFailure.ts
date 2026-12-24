@@ -13,7 +13,24 @@
 import { toRecord } from '../../shared/core/record';
 import { ReferencedError } from '../../shared/properties/i18n/referencedError';
 import { referenceOfError } from '../../shared/core/i18n/referencedMessage';
-import { gitErrorFull } from './git';
+
+const stderrOf = (error: unknown): string | undefined => {
+  const stderr = toRecord(error)?.['stderr'];
+  return typeof stderr === 'string' ? stderr : undefined;
+};
+
+/** stderr first, then the message — git's own wording leads. */
+export function gitErrorDetail(error: unknown): string {
+  // `||`, not `??`: an empty stderr falls through to the message, as the
+  // untyped code's `err.stderr || err.message` did.
+  return stderrOf(error) || (error instanceof Error ? error.message : '');
+}
+
+/** Both streams, stdout first — used where git reports conflicts on stdout. */
+export function gitErrorFull(error: unknown): string {
+  const stdout = toRecord(error)?.['stdout'];
+  return `${typeof stdout === 'string' ? stdout : ''}\n${gitErrorDetail(error)}`;
+}
 
 interface Recognition {
   readonly pattern: RegExp;
@@ -45,7 +62,7 @@ const RECOGNITIONS: readonly Recognition[] = [
   },
   {
     pattern:
-      /Authentication failed|could not read Username|could not read Password|Permission denied \(publickey|Invalid username or password|terminal prompts disabled/i,
+      /Authentication failed|could not read Username|could not read Password|Permission denied \(publickey|Invalid username or password|terminal prompts disabled|returned error: 40[13]|Permission to \S+ denied/i,
     explain: () => new ReferencedError('git.error.authFailed'),
   },
   {
@@ -53,7 +70,8 @@ const RECOGNITIONS: readonly Recognition[] = [
       /Could not resolve host|unable to access|Network is unreachable|Connection timed out|Connection refused|Operation timed out|Could not read from remote repository/i,
     explain: () => new ReferencedError('git.error.offline'),
   },
-  { pattern: /non-fast-forward|fetch first|\[rejected\]|failed to push some refs/i, explain: () => new ReferencedError('git.error.pushRejected') },
+  // `failed to push some refs` also ends a protected-branch `[remote rejected]`, which pulling cannot fix: only these mean "behind".
+  { pattern: /non-fast-forward|fetch first|! \[rejected\]/i, explain: () => new ReferencedError('git.error.pushRejected') },
   {
     pattern: /does not appear to be a git repository|No such remote|No configured push destination/i,
     explain: () => new ReferencedError('git.error.noRemote'),
@@ -63,7 +81,7 @@ const RECOGNITIONS: readonly Recognition[] = [
     explain: (match) => new ReferencedError('git.error.branchNameConflict', { branch: match[1]?.replace(/^refs\/heads\//, '') ?? '' }),
   },
   { pattern: /not a valid branch name|is not a valid ref name|invalid reference/i, explain: () => new ReferencedError('git.error.branchNameInvalid') },
-  { pattern: /already exists/i, explain: () => new ReferencedError('git.error.branchExists') },
+  { pattern: /a branch named .* already exists/i, explain: () => new ReferencedError('git.error.branchExists') },
   {
     pattern: /unfinished merge|You have not concluded your merge|MERGE_HEAD exists|rebase-merge|rebase-apply|cherry-pick is already in progress/i,
     explain: () => new ReferencedError('git.error.operationInProgress', { operation: 'merge' }),

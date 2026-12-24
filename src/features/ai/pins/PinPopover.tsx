@@ -22,7 +22,7 @@ import { centralIcon } from '../../../ui/central/CentralIcon';
 import { crop as centralCrop, image as centralImage, close as centralClose } from '../../../ui/central/centralGeometry';
 import { reportErrorToast } from '../../../ui/errorNotices';
 import Popup from '../../../ui/Popup';
-import { openChat, preferredAgent, useAiState, type ChatDraft, type DraftAttachment } from '../aiStore';
+import { openChat, preferredAgent, useAiSelector, type ChatDraft, type DraftAttachment } from '../aiStore';
 import { ChipWords } from '../mentions/ChipWords';
 import { prepareImage } from '../chatImages';
 import { ComposerInput, type ComposerHandle } from '../composer/ComposerInput';
@@ -36,6 +36,7 @@ import { addImagesToPin, closePinBox, removePinImage, reopenSentPin, savePinBox,
 import { PinBadge } from './PinBadge';
 import { PinModelPicker } from './PinModelPicker';
 import { TipButton } from '../sessions/TipButton';
+import { failureText } from '../../../lib/failureText';
 
 const CropGlyph = centralIcon(centralCrop);
 const ImageGlyph = centralIcon(centralImage);
@@ -64,7 +65,7 @@ export interface PinPopoverProps {
 export function PinPopover({ pin, progress, anchor, detached, onRecapture, layout, closing = false }: PinPopoverProps) {
   const translate = useTranslate();
   const pins = usePinState();
-  const ai = useAiState();
+  const openAgent = useAiSelector((state) => state.chats.find((chat) => chat.id === state.open)?.agent);
   const input = useRef<ComposerHandle>(null);
   const picker = useRef<HTMLInputElement>(null);
   const surface = useRef<HTMLDivElement>(null);
@@ -159,7 +160,7 @@ export function PinPopover({ pin, progress, anchor, detached, onRecapture, layou
             images.push({ kind: 'added' as const, name: prepared.attachment.name, mimeType: prepared.attachment.mimeType, data: prepared.attachment.data });
           }
         } catch (error: unknown) {
-          reportErrorToast(error instanceof Error ? error.message : String(error));
+          reportErrorToast(failureText(error));
         }
       }
       addImagesToPin(pin.id, images, translate);
@@ -180,7 +181,7 @@ export function PinPopover({ pin, progress, anchor, detached, onRecapture, layou
           },
         ];
   });
-  const agent = ai.chats.find((chat) => chat.id === ai.open)?.agent ?? preferredAgent();
+  const agent = openAgent ?? preferredAgent();
   const width = pin.place.breakpointPx === undefined ? translate('ai.pins.fluid') : translate('ai.pins.width', { width: pin.place.breakpointPx });
   return (
     <Popup

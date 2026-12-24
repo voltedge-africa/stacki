@@ -82,9 +82,12 @@ export function useRemoteRows(projectPath: string, connectionId: string): Remote
   const reread = useCallback(() => {
     // Every row is read again when it next shows; the ones on screen now, at once.
     fresh.current.clear();
+    for (const id of shown.current) {
+      DOCUMENTS.stale(documentKey(connectionId, id));
+    }
     queue.current = [...shown.current];
     pump();
-  }, [pump]);
+  }, [connectionId, pump]);
   const requestAll = useCallback(
     (ids: readonly string[]) => {
       background.current = ids.filter((id) => !fresh.current.has(id));

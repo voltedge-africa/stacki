@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { publishingCustomHost } from '../../ipc/publishCustomBridge';
 import type { CustomPublishResult, DeployLinkDestination } from '../../../shared/properties/publishDeployLink';
-import { reportErrorToast } from '../../ui/errorNotices';
-import { cleanError } from '../../lib/cleanError';
+import { reportErrorToast, reportFailureToast } from '../../ui/errorNotices';
 import { useTranslateDescribed } from '../../lib/i18n/useTranslate';
 
 export type CustomHostInfo = Extract<CustomPublishResult, { readonly kind: 'ready' }>;
@@ -36,7 +35,7 @@ export function useCustomHostInfo(projectPath: string, { needed }: { readonly ne
           reportErrorToast(translateDescribed(result));
         }
       } catch (failure: unknown) {
-        reportErrorToast(cleanError(failure));
+        reportFailureToast(failure);
       }
     },
     [projectPath, translateDescribed],

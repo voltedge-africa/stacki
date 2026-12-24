@@ -10,6 +10,7 @@ import { useTranslate } from '../../lib/i18n/useTranslate';
 import FluidBadge from './FluidBadge';
 import { VariablePreviewContext } from './liveVariableEdits';
 import CustomValue, { doesNotFit, isLong, withBinding } from '../style/CustomValueEditor';
+import { reportFailureToast } from '../../ui/errorNotices';
 
 type CellValue = VariableCell & {
   readonly fluid?: React.ComponentProps<typeof FluidBadge>['fluid'];
@@ -36,6 +37,7 @@ let closeOpenCurve: (() => void) | undefined;
 // file); what reaches here is a write that could not be attempted at all.
 function reportSaveFailure(error: unknown): void {
   console.error('[stacki] variable save failed:', error);
+  reportFailureToast(error);
 }
 
 export default function VariableCellEditor(props: VariableCellProps) {

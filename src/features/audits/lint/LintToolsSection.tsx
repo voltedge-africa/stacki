@@ -28,7 +28,7 @@ import { Skeleton, SkeletonRows } from '../../../ui/Skeleton';
 import { StarIcon } from '../AuditIcons';
 import { BuildGateSection } from './BuildGateSection';
 import { LintToolLogo } from './LintToolLogo';
-import { useLintAuditsState } from './lintAuditsStore';
+import { useLintAuditsSelector, useLintAuditsState } from './lintAuditsStore';
 import { RecommendedPicker } from './RecommendedPicker';
 import { SETUP_KEYS, toolName } from './lintText';
 import { useLintChange } from './useLintChange';
@@ -274,7 +274,7 @@ function StaticState(props: { readonly running: boolean }) {
 // Run, Rescan once there are results, and Stop while it measures.
 function LighthouseRun(props: { readonly projectPath: string; readonly running: boolean }) {
   const translate = useTranslate();
-  const measured = useLintAuditsState().runs.lighthouse.finishedAt !== undefined;
+  const measured = useLintAuditsSelector((state) => state.runs.lighthouse.finishedAt !== undefined);
   if (props.running) {
     return (
       <button type="button" className="lint-tool-button" onClick={() => void cancelLintTool(props.projectPath, 'lighthouse')}>

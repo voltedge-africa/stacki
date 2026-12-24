@@ -65,6 +65,7 @@ import { useBreakpointUsage } from './useBreakpointUsage';
 import { applyRequest, type CheckedPlaces } from '../../../shared/properties/breakpointSyncSelection';
 import { SettingsSaveRow, SettingsSection, useSaveIndicator } from './SettingsLayout';
 import './breakpointsSettings.css';
+import { failureText } from '../../lib/failureText';
 
 const ICON_SIZE_PX = 16;
 
@@ -308,7 +309,7 @@ export function BreakpointsSettings({
     setSyncBusy(false);
     setRun(undefined);
     if (!result.ok) {
-      reportErrorToast(translate('settings.breakpoints.sync.failed', { message: result.error ?? '' }));
+      reportErrorToast(translate('settings.breakpoints.sync.failed', { message: failureText(result) }));
       return;
     }
     const notes: string[] = [];

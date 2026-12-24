@@ -3,25 +3,21 @@
 // (Desktop's window, or the device Studio runs on), so a client on a phone
 // and a designer at a desk each keep theirs; it is not a project setting and
 // has no Settings entry. Every view open at once follows one choice.
-import { useSyncExternalStore } from 'react';
 import { assert } from '../../../../shared/core/assert';
+import { createStore, useStoreSelector } from '../../../ui/createStore';
 
 export type CmsItemsView = 'list' | 'table';
 
 const STORAGE_KEY = 'stacki:cms-items-view';
-// The panel's views and any open table subscribe; more is a leak.
-const listeners = new Set<() => void>();
-let current: CmsItemsView | undefined;
+// Undefined until first asked: storage is read once.
+const chosen = createStore<CmsItemsView | undefined>(undefined);
 
 export function readItemsView(stored: unknown): CmsItemsView {
   return stored === 'table' ? 'table' : 'list';
 }
 
 function snapshot(): CmsItemsView {
-  if (current === undefined) {
-    current = readItemsView(storedText());
-  }
-  return current;
+  return chosen.get() ?? readItemsView(storedText());
 }
 
 function storedText(): string | undefined {
@@ -34,25 +30,15 @@ function storedText(): string | undefined {
 }
 
 export function setItemsView(view: CmsItemsView): void {
-  current = view;
   try {
     localStorage.setItem(STORAGE_KEY, view);
   } catch {
     // Blocked storage: the choice lasts while the window is open.
   }
-  for (const listener of listeners) {
-    listener();
-  }
+  chosen.set(view);
   assert(snapshot() === view, 'setItemsView: the choice is current at once');
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
 export function useItemsView(): CmsItemsView {
-  return useSyncExternalStore(subscribe, snapshot, () => 'list');
+  return useStoreSelector(chosen, (view) => view ?? readItemsView(storedText()));
 }

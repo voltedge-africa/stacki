@@ -12,6 +12,7 @@
 import { assert } from '../../../shared/core/assert';
 import type { Digest } from '../../../shared/core/brand';
 import type { StepFiles } from '../appTypes';
+import { failureText } from '../../lib/failureText';
 
 /** What the file's half needs from the app: main's file calls, a question for
  *  the person, and a rescan so the Components panel shows what is on disk. */
@@ -219,5 +220,5 @@ async function settled(page: PageStep, work: () => Promise<void>): Promise<Files
 }
 
 function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+  return failureText(error);
 }

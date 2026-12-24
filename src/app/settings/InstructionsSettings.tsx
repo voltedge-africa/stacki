@@ -22,6 +22,7 @@ import {
   writeInstructionSettings,
   type StoredInstructionSettings,
 } from '../../features/instructions/instructionsBridge';
+import { failureText } from '../../lib/failureText';
 
 type State =
   | { readonly kind: 'loading' }
@@ -45,7 +46,7 @@ export function InstructionsSettings({ projectPath }: { readonly projectPath: st
   const load = useCallback(() => {
     void readInstructionSettings(projectPath).then(
       (stored) => setState({ kind: 'ready', stored }),
-      (failure: unknown) => setState({ kind: 'error', message: failure instanceof Error ? failure.message : String(failure) }),
+      (failure: unknown) => setState({ kind: 'error', message: failureText(failure) }),
     );
   }, [projectPath]);
   useEffect(load, [load]);
@@ -83,7 +84,7 @@ export function InstructionsSettings({ projectPath }: { readonly projectPath: st
     try {
       pattern = parseHiddenPattern(text);
     } catch (failure: unknown) {
-      return { kind: 'invalid', message: failure instanceof Error ? failure.message : String(failure) };
+      return { kind: 'invalid', message: failureText(failure) };
     }
     if (hidden.includes(pattern)) {
       return { kind: 'invalid', message: translate('settings.instructions.hidden.duplicate', { pattern }) };
@@ -95,7 +96,7 @@ export function InstructionsSettings({ projectPath }: { readonly projectPath: st
       const stored = await writeInstructionSettings(projectPath, next, state.stored.source);
       setState({ kind: 'ready', stored });
     } catch (failure: unknown) {
-      reportErrorToast(failure instanceof Error ? failure.message : String(failure));
+      reportErrorToast(failureText(failure));
       load();
     }
   };

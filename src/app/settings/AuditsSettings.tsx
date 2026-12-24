@@ -19,7 +19,6 @@ import { Switch } from '../../ui/Switch';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { MessageKey } from '../../lib/i18n/localeContext';
 import { ErrorToast } from '../../ui/ErrorToast';
-import { reportErrorToast } from '../../ui/errorNotices';
 import InfoHint from '../../ui/InfoHint';
 import { AUDIT_ICONS } from '../../features/audits/AuditIcons';
 import { changeAuditIgnores, readAuditIgnores, type StoredIgnores } from '../../features/audits/auditsBridge';
@@ -34,6 +33,7 @@ import { SegmentedTabs } from '../../ui/SegmentedTabs';
 import { watchAuditsTool } from './auditsToolRequest';
 import '../../features/audits/audits.css';
 import './roles.css';
+import { reportFailureToast } from '../../ui/errorNotices';
 
 /** Placeholder rows drawn while the audit file is first read: a few checks' worth. */
 const AUDIT_SETTINGS_SKELETON_ROWS = 6;
@@ -123,7 +123,7 @@ function StackiChecks({ projectPath, editable }: { readonly projectPath: string;
       setState({ kind: 'ready', stored: saved.value });
       updateAuditState((current) => ({ ...current, ignores: saved.value, request: current.request + 1 }));
     } else {
-      reportErrorToast(saved.error);
+      reportFailureToast(saved);
       load();
     }
   };

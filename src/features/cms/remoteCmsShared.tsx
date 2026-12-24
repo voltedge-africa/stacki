@@ -65,7 +65,12 @@ export function useRemote<T>(cache: RemoteCache<T>, key: string, load: () => Pro
   // Before the effect catches up with a new key, show that key's kept value,
   // never the previous subject's.
   const result = shown.key === key ? shown.result : cache.get(key);
-  return { result, retry: run, replace, replaceAt };
+  // Asked for again (a person, a project change): a read already under way may predate why.
+  const retry = useCallback(() => {
+    cache.stale(key);
+    run();
+  }, [cache, key, run]);
+  return { result, retry, replace, replaceAt };
 }
 
 export function Loading<T>(props: {

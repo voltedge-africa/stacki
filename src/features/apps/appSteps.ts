@@ -26,6 +26,7 @@ import { APP_FILE_LIMITS, type AppFileAnswer, type AppFileOperation, type AppFil
 import type { AppsResult } from '../../../shared/properties/apps';
 import type { AppEditOutcome, AppStepBegin, AppStepOutcome } from '../../../shared/properties/appsRpc';
 import type { AppHostCommands, AppSession } from './appRpcHost';
+import { failureText } from '../../lib/failureText';
 
 /** A finished step as a host records it. */
 export interface AppHostStep {
@@ -231,7 +232,7 @@ function inOrder<T>(session: AppSession, change: () => Promise<T>): Promise<T> {
   assert(step !== undefined, 'A change joins a step that is open');
   const next = step.queue.then(change, change);
   step.queue = next.catch((error: unknown) => {
-    step.failure ??= error instanceof Error ? error.message : String(error);
+    step.failure ??= failureText(error);
   });
   return next;
 }

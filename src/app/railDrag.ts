@@ -13,9 +13,10 @@
 // resting on the Settings button for RAIL_SPRING_MS opens it (`onSpring`), and the list is measured the first
 // time a move finds it, then held, like the rail.
 import { flushSync } from 'react-dom';
-import { useCallback, useEffect, useRef, useSyncExternalStore, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
 import { exceedsThreshold, slotAt, type RailMeasure, type RailPoint, type RailRow, type RailSettingsZone, type RailSlot } from './railDragModel';
 import { RAIL_GROUPS, type RailGroup } from './railOrder';
+import { createStore, useStoreValue } from '../ui/createStore';
 
 /** How long the pointer rests on the Settings button, mid-drag, before the Settings panel opens to drop between its rows. */
 export const RAIL_SPRING_MS = 500;
@@ -77,32 +78,17 @@ export interface RailDrag {
 
 // The one drag of the window. Two surfaces subscribe (the rail and, while it is open, the Settings list); a
 // few more for tests.
-let sharedView: RailDragView | undefined;
-const viewListeners = new Set<() => void>();
-
-function readView(): RailDragView | undefined {
-  return sharedView;
-}
-
-function subscribeView(listener: () => void): () => void {
-  viewListeners.add(listener);
-  return () => {
-    viewListeners.delete(listener);
-  };
-}
+const sharedView = createStore<RailDragView | undefined>(undefined);
 
 function writeView(next: RailDragView | undefined): void {
-  if (sameView(sharedView, next)) {
+  if (sameView(sharedView.get(), next)) {
     return;
   }
-  sharedView = next;
-  for (const listener of viewListeners) {
-    listener();
-  }
+  sharedView.set(next);
 }
 
 export function useRailDrag(options: RailDragOptions): RailDrag {
-  const view = useSyncExternalStore(subscribeView, readView, readView);
+  const view = useStoreValue(sharedView);
   const ghostRef = useRef<HTMLDivElement>(null);
   const pressRef = useRef<Press | undefined>(undefined);
   const suppressRef = useRef(false);
@@ -153,7 +139,7 @@ export function useRailDrag(options: RailDragOptions): RailDrag {
     (id: string): RailDragHandlers => ({
       onPointerDown: (event) => {
         // One drag at a time across both surfaces.
-        if (event.button !== 0 || !event.isPrimary || pressRef.current !== undefined || sharedView !== undefined) {
+        if (event.button !== 0 || !event.isPrimary || pressRef.current !== undefined || sharedView.get() !== undefined) {
           return;
         }
         const rect = event.currentTarget.getBoundingClientRect();

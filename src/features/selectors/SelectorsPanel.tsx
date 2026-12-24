@@ -60,6 +60,7 @@ import { useRowTransitions, type RowTransitionActions } from './useRowTransition
 import './selectors.css';
 import { PanelHeader } from '../../ui/PanelHeader';
 import { Skeleton, SkeletonRows } from '../../ui/Skeleton';
+import { failureText } from '../../lib/failureText';
 
 export interface SelectorsPanelProps {
   readonly project: { readonly path: string };
@@ -148,7 +149,7 @@ function ProjectSelectors({ project, showToast, onRecordUndo }: SelectorsPanelPr
     setBusy(false);
     setConfirming(false);
     if (!result.ok) {
-      showToast(result.error, 'error');
+      showToast(failureText(result), 'error');
       await refresh();
       return;
     }
@@ -230,6 +231,7 @@ function ProjectSelectors({ project, showToast, onRecordUndo }: SelectorsPanelPr
           </span>
         }
       />
+      {state.kind === 'ready' && <PanelReadStatus state={state} label={translate('selectors.panelLabel')} retry={refresh} />}
       {report === undefined ? (
         <div className="panel-body">
           <PanelReadStatus state={state} label={translate('selectors.panelLabel')} retry={refresh} />
@@ -513,7 +515,7 @@ function useKeepList(
           : { add: names, remove: [], lock: [], unlock: [] };
       setStored(await updateKeepList(projectPath, current, change));
     } catch (error: unknown) {
-      showToast(error instanceof Error ? error.message : String(error), 'error');
+      showToast(failureText(error), 'error');
     }
   };
   // One write and one undo step per stylesheet lock change, however many
@@ -540,7 +542,7 @@ function useKeepList(
         },
       });
     } catch (error: unknown) {
-      showToast(error instanceof Error ? error.message : String(error), 'error');
+      showToast(failureText(error), 'error');
     }
   };
   // `target` is a stylesheet or a folder ending in `/`; only its own entry is

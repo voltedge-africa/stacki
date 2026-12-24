@@ -2,7 +2,7 @@
 // context panel's row and Settings show the same choice at once. The main process owns the saved value and applies it
 // to adapters it starts afterwards (shared/properties/ai/autoCompact.ts); this file only reads and saves it, and goes
 // back to what was saved when saving fails, so the picker never shows a choice the next launch will not have.
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { AUTO_COMPACT_PRESETS } from '../../../shared/properties/ai/autoCompact';
 import { useTranslate } from '../../lib/i18n/useTranslate';
@@ -10,29 +10,12 @@ import { tooltipHost, useDelayedTooltip } from '../../ui/delayedTooltip';
 import Dropdown, { type DropdownOption } from '../../ui/Dropdown';
 import FittedTooltip from '../../ui/FittedTooltip';
 import { aiAutoCompactGet, aiAutoCompactSet } from './aiBridge';
+import { createStore, useStoreValue } from '../../ui/createStore';
 
 const DEFAULT_VALUE = 'default';
 
-let percent: number | undefined;
+const percent = createStore<number | undefined>(undefined);
 let loaded = false;
-const listeners = new Set<() => void>();
-
-function publish(next: number | undefined): void {
-  if (next === percent) {
-    return;
-  }
-  percent = next;
-  for (const listener of listeners) {
-    listener();
-  }
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
 
 export function useAutoCompactPercent(): number | undefined {
   useEffect(() => {
@@ -40,20 +23,20 @@ export function useAutoCompactPercent(): number | undefined {
       loaded = true;
       void aiAutoCompactGet().then((reply) => {
         if (reply.ok) {
-          publish(reply.value.percent);
+          percent.set(reply.value.percent);
         }
       });
     }
   }, []);
-  return useSyncExternalStore(subscribe, () => percent);
+  return useStoreValue(percent);
 }
 
 /** Saves the choice and shows it at once; resolves to what the main process now holds. */
 export async function saveAutoCompactPercent(next: number | undefined): Promise<void> {
-  const previous = percent;
-  publish(next);
+  const previous = percent.get();
+  percent.set(next);
   const reply = await aiAutoCompactSet(next);
-  publish(reply.ok ? reply.value.percent : previous);
+  percent.set(reply.ok ? reply.value.percent : previous);
 }
 
 /** The custom dropdown of the presets and "Agent default", used by the context panel and by Settings. */

@@ -5,38 +5,13 @@
 // component that shows it. A live value is held outside React: setting it
 // notifies only the components that read it with useLiveValue.
 
-import { useSyncExternalStore } from 'react';
-import { assert } from '../../shared/core/assert';
+import { createStore, useStoreValue, type ReadonlyStore, type Store } from './createStore';
 
-export interface LiveValue<T> {
-  readonly get: () => T;
-  /** A value equal (Object.is) to the current one notifies no one. */
-  readonly set: (next: T) => void;
-  readonly subscribe: (listener: () => void) => () => void;
-}
+/** A store of one value: `set` a value equal (Object.is) to the current one notifies no one. */
+export type LiveValue<T> = Store<T>;
 
 export function createLiveValue<T>(initial: T): LiveValue<T> {
-  let current = initial;
-  const listeners = new Set<() => void>();
-  return {
-    get: () => current,
-    set: (next) => {
-      if (Object.is(next, current)) {
-        return;
-      }
-      current = next;
-      for (const listener of [...listeners]) {
-        listener();
-      }
-    },
-    subscribe: (listener) => {
-      assert(!listeners.has(listener), 'A listener subscribes once');
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
-  };
+  return createStore(initial);
 }
 
 /** No text, ever: what a component reads when it was given no live text, so it
@@ -44,6 +19,6 @@ export function createLiveValue<T>(initial: T): LiveValue<T> {
 export const NO_LIVE_TEXT: LiveValue<string> = createLiveValue('');
 
 /** The value now, re-rendering this component — and only it — when it changes. */
-export function useLiveValue<T>(source: LiveValue<T>): T {
-  return useSyncExternalStore(source.subscribe, source.get);
+export function useLiveValue<T>(source: ReadonlyStore<T>): T {
+  return useStoreValue(source);
 }

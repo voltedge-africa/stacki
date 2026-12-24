@@ -18,7 +18,6 @@ import { escapeRegExp } from '../../../shared/core/regExpText';
 import { selectCanvasPath } from '../shell/AppPanes';
 import { parsePageSource, readText } from '../../ipc/bridge';
 import { resolveProjectImport } from '../../ipc/appBridge';
-import { cleanError } from '../../lib/cleanError';
 import { projectRelativePath } from '../../lib/projectPath';
 import type { ImportDecl, PageNode } from '../../../shared/page/pageNode';
 import { assert } from '../../../shared/core/assert';
@@ -42,6 +41,7 @@ import {
 import { designView } from './designStore';
 import type { DesignOpsContext } from './designFrameOps';
 import type { DesignWordKey } from './i18n/en';
+import { failureText } from '../../lib/failureText';
 
 /** Why an unlink was not made, each told in its own words. */
 type Outcome = 'done' | 'busy' | 'not-instance' | 'in-list' | 'unreadable' | 'not-same' | UnlinkRefusal;
@@ -85,7 +85,7 @@ export async function unlinkComponent(context: DesignOpsContext, nodeId: string)
       context.app().showToast(context.words()(OUTCOME_WORDS[outcome]), 'warning');
     }
   } catch (error: unknown) {
-    context.app().showToast(context.words()('toast.failed', { detail: cleanError(error) }), 'error');
+    context.app().showToast(context.words()('toast.failed', { detail: failureText(error) }), 'error');
   } finally {
     running = 'idle';
   }

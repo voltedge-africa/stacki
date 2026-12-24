@@ -3,7 +3,6 @@ import type { ScanComponent } from '../../../shared/properties/projectScan';
 import type { TrailingSlash } from '../../editor/pageState';
 import type { ComponentUsageFile } from './paletteModel';
 import type { ComponentCreateOptions, ComponentCreationSource, UsageAnchor, UsagePopup } from './PaletteDialogs';
-import { cleanError } from '../../lib/cleanError';
 import { allowDragEffect, clearDrag, setDrag } from '../../editor/dragState';
 import { rankInsertItems } from '../../lib/insertRank';
 import { ComponentPreviewPopup } from './ComponentPreviewPopup';
@@ -45,6 +44,7 @@ import { useTranslate, useTranslateDescribed, useTranslateRich } from '../../lib
 import { PanelHeader } from '../../ui/PanelHeader';
 import { answerComponentRequest, type ComponentRequest } from '../../ui/componentPick';
 import { ComponentPickBanner, pickableFile, useComponentPick } from './ComponentPickBanner';
+import { failureText } from '../../lib/failureText';
 
 interface PalettePanelProps {
   readonly components: readonly ScanComponent[];
@@ -190,7 +190,7 @@ function useUsagePopup(onUsage: PalettePanelProps['onUsage'], cancelPreview: () 
         response = onUsage ? await onUsage(component) : { files: [] };
       } catch (error: unknown) {
         if (request.current === token) {
-          setValue({ kind: 'error', name: component.name, anchor, message: cleanError(error) });
+          setValue({ kind: 'error', name: component.name, anchor, message: failureText(error) });
         }
         return;
       }

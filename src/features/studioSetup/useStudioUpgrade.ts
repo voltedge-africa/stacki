@@ -1,7 +1,7 @@
 import { useEffect, useReducer, useRef } from 'react';
-import { cleanError } from '../../lib/cleanError';
 import { onStudioProgress, readStudioUpgradeCheck, restoreStudio, upgradeStudio } from './studioBridge';
 import { UPGRADE_INITIAL, canStartUpgrade, reduceUpgrade, restorableNote } from './upgradeState';
+import { failureText } from '../../lib/failureText';
 
 // Reads whether a newer Studio exists and runs the upgrade or the restore. `onChanged` lets the box refresh the installed version.
 export function useStudioUpgrade(projectPath: string, installedVersion: string, onChanged: () => void) {
@@ -46,7 +46,7 @@ export function useStudioUpgrade(projectPath: string, installedVersion: string, 
         onChanged();
       }
     } catch (error: unknown) {
-      dispatch({ type: 'finished', result: { kind: 'error', message: cleanError(error) } });
+      dispatch({ type: 'finished', result: { kind: 'error', message: failureText(error) } });
     } finally {
       unsubscribe.current?.();
       unsubscribe.current = undefined;
@@ -67,7 +67,7 @@ export function useStudioUpgrade(projectPath: string, installedVersion: string, 
         onChanged();
       }
     } catch (error: unknown) {
-      dispatch({ type: 'restoreFinished', result: { kind: 'error', message: cleanError(error) } });
+      dispatch({ type: 'restoreFinished', result: { kind: 'error', message: failureText(error) } });
     } finally {
       activeRequest.current = undefined;
     }

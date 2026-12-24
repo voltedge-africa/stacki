@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { StudioStatus } from '../../../shared/ipc/studioSetup';
 import type { StudioInstallProgress } from '../../../shared/ipc/studioProgress';
-import { cleanError } from '../../lib/cleanError';
 import type { StudioAuthConfig } from '../../../shared/ipc/studioAuth';
 import { addStudio, changeStudioSignIn, onStudioProgress, readStudioStatus } from './studioBridge';
+import { failureText } from '../../lib/failureText';
 
 export type StudioActivity =
   | { readonly kind: 'idle' }
@@ -72,7 +72,7 @@ export function useStudioSetup(projectPath: string, revision: number) {
       }
     } catch (error: unknown) {
       if (activeRequest.current === requestId) {
-        setActivity((previous) => studioFailure(previous, cleanError(error)));
+        setActivity((previous) => studioFailure(previous, failureText(error)));
       }
     } finally {
       unsubscribe();
@@ -95,7 +95,7 @@ export function useStudioSetup(projectPath: string, revision: number) {
       setStatus({ ...status, signIn: result.signIn });
       return undefined;
     } catch (error: unknown) {
-      return cleanError(error);
+      return failureText(error);
     }
   };
   return { status, activity, install, changeSignIn };
@@ -127,7 +127,7 @@ function useStudioStatus(
       .catch((error: unknown) => {
         if (active) {
           setStatus(undefined);
-          setActivity({ kind: 'error', message: cleanError(error), progress: undefined });
+          setActivity({ kind: 'error', message: failureText(error), progress: undefined });
         }
       });
     return () => {

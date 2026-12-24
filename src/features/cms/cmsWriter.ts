@@ -6,6 +6,7 @@ import { BOUNDARY_LIMITS } from '../../../shared/core/boundary';
 import { createCoalescedRun } from '../../lib/coalescedRun';
 import { ENGLISH_TRANSLATE } from '../../../shared/properties/i18n/englishTranslator';
 import type { Translator } from '../../../shared/properties/i18n/messageRef';
+import { toRecord } from '../../../shared/core/record';
 
 export interface CmsUndo {
   readonly label: string;
@@ -16,7 +17,7 @@ export interface CmsUndo {
 interface WriterOptions {
   readonly projectPath: string;
   readonly rel: string;
-  readonly report: (message: string) => void;
+  readonly report: (failure: unknown) => void;
   readonly refresh: () => Promise<void>;
   readonly saved: () => void;
   readonly record: (command: CmsUndo) => void;
@@ -110,7 +111,7 @@ class CmsWriter {
     const pending = this.state.pending;
     if (!result.ok) {
       this.state = { kind: 'queued', write: pending ?? write };
-      this.report(result.error);
+      this.report(result);
       return false;
     }
     this.state = pending === undefined ? { kind: 'idle' } : { kind: 'queued', write: pending };
@@ -143,9 +144,11 @@ class CmsWriter {
     await this.options.refresh();
     this.options.saved();
   }
-  private report(error: string): void {
+  private report(error: unknown): void {
     // A collection deliberately deleted during a pending edit needs no toast.
-    if (!/no longer exists/.test(error)) {
+    // The writer's own sentences are text; a failed write is the whole reply, with its English words in `error`.
+    const words = typeof error === 'string' ? error : toRecord(error)?.['error'];
+    if (typeof words !== 'string' || !/no longer exists/.test(words)) {
       this.options.report(error);
     }
   }

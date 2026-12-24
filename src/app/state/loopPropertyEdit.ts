@@ -10,6 +10,7 @@ import { propertyName } from '../../../shared/properties/propertyEditing';
 import { assert } from '../../../shared/core/assert';
 import type { PropertySaver } from '../../features/componentProperties/propertySave';
 import { propertyErrorTextFor } from '../../lib/i18n/propertyErrorText';
+import { failureText } from '../../lib/failureText';
 
 export interface LoopPropertyEdit {
   readonly name: string;
@@ -24,7 +25,7 @@ export async function editLoopProperty(saver: LoopPropertySaver, key: string, ed
   try {
     propertyName(edit.name);
   } catch (caught: unknown) {
-    return caught instanceof Error ? caught.message : String(caught);
+    return failureText(caught);
   }
   saver.changePhase('saving');
   try {

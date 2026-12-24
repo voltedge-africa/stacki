@@ -32,6 +32,7 @@ import { settingsHandlers, settingsValues } from './AppPanes';
 import { offerRedirect, redirectFor } from './redirectOffer';
 import { useDesktopRenderingHost } from './pageRenderingDesktop';
 import { CodeBraceButton } from '../../ui/CodeBraceButton';
+import { failureText } from '../../lib/failureText';
 
 /** Props a layout passes to the page's head, shown first when the layout declares them; never invented. */
 const SEO_PROPS = ['title', 'description', 'image', 'ogImage', 'canonical', 'noindex', 'keywords'] as const;
@@ -236,7 +237,7 @@ function TemplateSettings({ app, page, projectPath }: { readonly app: ShellView;
     let live = true;
     readPageTemplateSettings(projectPath, page.name).then(
       (reading) => live && setState({ kind: 'read', reading }),
-      (error: unknown) => live && setState({ kind: 'failed', message: error instanceof Error ? error.message : String(error) }),
+      (error: unknown) => live && setState({ kind: 'failed', message: failureText(error) }),
     );
     return () => {
       live = false;

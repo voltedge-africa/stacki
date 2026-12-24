@@ -5,12 +5,12 @@
 import type { ChatId } from '../../../../shared/properties/ai/chatModel';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
 import { LoaderDots } from '../../../ui/LoaderDots';
-import { useAiState } from '../aiStore';
+import { useAiSelector } from '../aiStore';
 import type { ChatView } from '../chatReducer';
 
 export function SyncStatus({ chatId, view }: { readonly chatId: ChatId; readonly view: ChatView }) {
   const translate = useTranslate();
-  const syncing = useAiState().syncing.has(chatId);
+  const syncing = useAiSelector((state) => state.syncing.has(chatId));
   if (!syncing) {
     return undefined;
   }

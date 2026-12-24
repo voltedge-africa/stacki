@@ -3,6 +3,8 @@
 import type { CatalogOf } from '../../../../core/i18n/catalog';
 
 export const messages = {
+  'ui.appBoundary.reload': 'Reload',
+  'ui.appBoundary.title': 'Something went wrong and this page couldn’t be drawn.',
   'ui.apply': 'Apply',
   'ui.assetField.chooseAsset': 'Choose Asset…',
   'ui.assetField.chooseAudio': 'Choose Audio…',

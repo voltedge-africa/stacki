@@ -17,7 +17,6 @@ import { historyStepOfPress } from '../../../shared/properties/keyPress';
 import { type InsertPlace, insertGesture } from '../../editor/editGestures';
 import type { PageEditError, PageEdited } from '../../../shared/ipc/pageSave';
 import { loopVarsAt, strippedBindings } from '../../editor/loopBindings';
-import { cleanError } from '../../lib/cleanError';
 import type { ToastOptions } from '../../ui/errorNotices';
 import { TOAST_KEYS } from './toastKeys';
 import { focusedMenuEditTarget } from '../../ui/menuEditTarget';
@@ -38,6 +37,7 @@ import { type PasteNeeds } from './pageGestures';
 import { type AppShortcutRoute, appShortcutRoute } from '../../features/apps/appsRuntime';
 import type { WrapperTag } from '../../editor/wrapRules';
 import { wrapTagOfPress } from '../../editor/wrapShortcuts';
+import { failureText } from '../../lib/failureText';
 export { layoutWrapperGesture, markdownLayoutGesture, withImportsGesture } from './pageModelGestures';
 
 // The app's own keys, read through refs at keypress time: see the keydown effect in App.
@@ -463,7 +463,7 @@ export async function copySelectionTrail(context: {
   try {
     await context.flushSave();
   } catch (error: unknown) {
-    context.showToast(context.translate('shell.copy.failed', { message: cleanError(error) }), 'error');
+    context.showToast(context.translate('shell.copy.failed', { message: failureText(error) }), 'error');
     return;
   }
   const projectPath = context.projectRef.current?.path;
@@ -490,7 +490,7 @@ export async function savedForNavigation(
     await flushSave();
   } catch (error: unknown) {
     if (latestRequest()) {
-      showToast(translate('shell.save.failed', { message: cleanError(error) }), 'error', { key: TOAST_KEYS.pageSave });
+      showToast(translate('shell.save.failed', { message: failureText(error) }), 'error', { key: TOAST_KEYS.pageSave });
     }
     return false;
   }

@@ -17,6 +17,7 @@ import { type TracedCollection } from './LoopLineage';
 import { rewrittenGroqLiteral, type GroqLiteral } from '../../editor/loopTrace';
 import { readText, writeText } from '../../ipc/bridge';
 import type { ChoiceContext } from './LoopFilters';
+import { failureText } from '../../lib/failureText';
 /** A traced GROQ query as list settings, when the trace found its literal and could read it. */
 export function editableTrace(traced: TracedCollection): { readonly query: LoopQuery; readonly literal: GroqLiteral; readonly file: string } | undefined {
   const groq = traced.groq;
@@ -53,7 +54,7 @@ export async function writeTracedQuery(
     await writeText(projectPath, change.file, next);
     return { ok: true };
   } catch (error: unknown) {
-    return { ok: false, ...described('props.loop.save.failed', { file: change.file, detail: error instanceof Error ? error.message : String(error) }) };
+    return { ok: false, ...described('props.loop.save.failed', { file: change.file, detail: failureText(error) }) };
   }
 }
 

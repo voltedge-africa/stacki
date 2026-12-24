@@ -8,13 +8,12 @@ import type { Translator } from '../../lib/i18n/localeContext';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { addSelectionToChat, offerSelectedElement } from '../../features/ai/addToChat';
 import { isComponentCanvasPage } from '../../features/preview/componentCanvas/componentCanvasSession';
-import { cleanError } from '../../lib/cleanError';
 import { followedNode } from '../../editor/editorTree';
 import type { EditorModel } from '../../editor/pageView';
 import { pageDisplayLabel } from '../../lib/pageName';
 import { nodeSelectionOf, offeredNodeOf, type CodeAddRequest, type SourceSelection } from '../../features/code/codePanelModel';
 import { currentDesktopPlatform, isAddToChatKey } from '../../lib/shortcutLabel';
-import { reportErrorToast } from '../../ui/errorNotices';
+import { reportErrorToast, reportFailureToast } from '../../ui/errorNotices';
 import { selectionChipsOf } from './aiSelection';
 import type { ShellView } from '../App';
 
@@ -75,7 +74,7 @@ async function addNodeToChat(id: string): Promise<void> {
   try {
     await app.flushSave();
   } catch (error: unknown) {
-    reportErrorToast(cleanError(error));
+    reportFailureToast(error);
     return;
   }
   const { currentPage, pageState } = app.pageStateRef.current;

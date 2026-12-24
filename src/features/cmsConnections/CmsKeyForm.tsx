@@ -16,6 +16,7 @@ import {
   type PayloadAuthMode,
   type PayloadSummary,
 } from '../../../shared/properties/cmsConnections';
+import { failureText } from '../../lib/failureText';
 
 export type CmsKeyKind = CmsConnectionDraft['kind'];
 
@@ -177,7 +178,7 @@ function inputProblem(reason: unknown, translateRef: ReturnType<typeof useTransl
   if (reason instanceof CmsInputError) {
     return translateRef(reason.messageRef);
   }
-  return reason instanceof Error ? reason.message : String(reason);
+  return failureText(reason);
 }
 
 type FieldProps = (name: keyof Fields) => {

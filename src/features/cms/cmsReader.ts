@@ -17,7 +17,7 @@ interface ReaderOptions {
   readonly rel: string;
   readonly writer: ReturnType<typeof createCmsWriter>;
   readonly publish: (result: Result<CmsSnapshot, string>) => void;
-  readonly report: (message: string) => void;
+  readonly report: (failure: unknown) => void;
 }
 type ReadState = { readonly kind: 'open' | 'disposed' };
 
@@ -98,7 +98,7 @@ class CmsReader {
     const collection = cmsCollection(rel, content.value.data);
     writer.accept(collection, content.value.data);
     if (!metadata.ok) {
-      report(metadata.error);
+      report(metadata);
     }
     publish({
       ok: true,

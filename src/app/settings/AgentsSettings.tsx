@@ -20,7 +20,6 @@ import { useTranslate } from '../../lib/i18n/useTranslate';
 import { useCurrentRole } from '../../lib/useCurrentRole';
 import { ClaudeLogo, CodexLogo } from '../../ui/agentLogos';
 import { confirmDialog } from '../../ui/ConfirmDialog';
-import { reportErrorToast } from '../../ui/errorNotices';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { NoticeToast } from '../../ui/NoticeToast';
 import { AgentIcon, PlusIcon, SyncIcon, TrashIcon, WarningTriangleIcon } from '../../ui/Icons';
@@ -30,6 +29,8 @@ import { SettingsSection } from './SettingsLayout';
 import { AgentDialog, type AgentFormState } from './AgentDialog';
 import { draftOfFields, editedProviders, newAgentDraft, pairNeedsSync, problemMessage, takenNames } from './agentsSettingsModel';
 import './agentsSettings.css';
+import { failureText } from '../../lib/failureText';
+import { reportFailureToast } from '../../ui/errorNotices';
 
 type State = { readonly kind: 'loading' } | { readonly kind: 'error'; readonly message: string } | { readonly kind: 'ready'; readonly listing: AgentListing };
 
@@ -47,7 +48,7 @@ export function AgentsSettings({ projectPath }: { readonly projectPath: string }
   const load = useCallback(() => {
     void listProjectAgents(projectPath).then(
       (listing) => setState({ kind: 'ready', listing }),
-      (failure: unknown) => setState({ kind: 'error', message: failure instanceof Error ? failure.message : String(failure) }),
+      (failure: unknown) => setState({ kind: 'error', message: failureText(failure) }),
     );
   }, [projectPath]);
   useEffect(load, [load]);
@@ -103,7 +104,7 @@ export function AgentsSettings({ projectPath }: { readonly projectPath: string }
     }
     const result = await deleteProjectAgent(projectPath, pairedName === undefined ? { kind: 'file', path: agent.path } : { kind: 'paired', name: pairedName });
     if (!result.ok) {
-      reportErrorToast(result.error.message);
+      reportFailureToast(result.error);
     }
     written();
   };
@@ -125,7 +126,7 @@ export function AgentsSettings({ projectPath }: { readonly projectPath: string }
     }
     const result = await saveProjectAgent(projectPath, { fields: pair.fields.value, mode: 'update', overwrite });
     if (!result.ok) {
-      reportErrorToast(result.error.message);
+      reportFailureToast(result.error);
     }
     written();
   };
@@ -147,7 +148,7 @@ export function AgentsSettings({ projectPath }: { readonly projectPath: string }
     }
     const result = await saveProjectAgent(projectPath, { fields, mode: current.mode, overwrite });
     if (!result.ok) {
-      reportErrorToast(result.error.message);
+      reportFailureToast(result.error);
     }
     written();
     return result.ok;
@@ -169,7 +170,7 @@ export function AgentsSettings({ projectPath }: { readonly projectPath: string }
     }
     const result = await deleteProjectAgent(projectPath, { kind: 'paired', name });
     if (!result.ok) {
-      reportErrorToast(result.error.message);
+      reportFailureToast(result.error);
     }
     written();
     return result.ok;

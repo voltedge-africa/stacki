@@ -4,8 +4,8 @@ import type { Parser } from '../../../shared/core/boundary';
 import type { DeclaredTypes } from './cmsTypes';
 import { boolean, data, dictionary, list, object, pathText, record, text } from '../../../shared/core/boundary';
 import { parseIpcPayload } from '../../../shared/ipc/ipcPayloads';
-import { cleanError } from '../../lib/cleanError';
 import { parseDeclaredTypes } from './cmsTypes';
+import { failureOf } from '../../lib/cleanError';
 
 export function parseCmsRead(input: unknown) {
   const value = record(input);
@@ -34,7 +34,7 @@ async function cmsRequest<Value>(parse: Parser<Value>, invoke: () => Promise<unk
   try {
     response = await invoke();
   } catch (error: unknown) {
-    return { ok: false, error: cleanError(error) };
+    return failureOf(error);
   }
   // A broken contract is not a disk failure. Parse outside the operating-error catch.
   return { ok: true, value: parse(response) };

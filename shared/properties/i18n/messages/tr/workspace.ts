@@ -152,6 +152,7 @@ export const messages = {
   'workspace.notifications.label': 'Bildirimler',
   'workspace.notifications.loadMore': 'Daha fazla yükle ({count})',
   'workspace.notifications.showFewer': 'Daha az göster',
+  'workspace.notifications.unexpected': 'Beklenmeyen bir hata oluştu: {message}',
   'workspace.terminal.close': 'Terminali kapat',
   'workspace.terminal.custom': 'Özel…',
   'workspace.terminal.customPlaceholder': 'ör. bun run watch',

@@ -40,6 +40,7 @@ import type { StyleMoveJournal } from '../../../shared/properties/styleMoveJourn
 import { styleTransport } from '../../ipc/editorEnvironment';
 import { carriedStyleNode, stylesOf } from '../model/contextPaste';
 import { styleSettings } from './appContextPaste';
+import { failureText } from '../../lib/failureText';
 
 export interface MoveStyleRead {
   readonly projectPath: string;
@@ -185,7 +186,7 @@ export async function finishMovedStyles(move: {
     await move.sheetFiles?.redoAfterPage();
     await move.journal.clear();
   } catch (error: unknown) {
-    return { kind: 'failed', message: error instanceof Error ? error.message : String(error) };
+    return { kind: 'failed', message: failureText(error) };
   }
   return { kind: 'whole' };
 }

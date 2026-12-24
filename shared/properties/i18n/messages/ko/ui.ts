@@ -3,6 +3,8 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/ui';
 
 export const messages = {
+  'ui.appBoundary.reload': '새로고침',
+  'ui.appBoundary.title': '문제가 발생하여 이 페이지를 그릴 수 없습니다.',
   'ui.apply': '적용',
   'ui.assetField.chooseAsset': '에셋 선택…',
   'ui.assetField.chooseAudio': '오디오 선택…',

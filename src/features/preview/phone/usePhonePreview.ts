@@ -13,6 +13,7 @@ import type { DevNetworkAccess, DevNetworkFailure, DevNetworkMode, DevNetworkReq
 import type { MessageKey, Translator } from '../../../lib/i18n/localeContext';
 import { confirmDialog } from '../../../ui/ConfirmDialog';
 import { changeDevNetwork, readDevNetwork } from './phoneBridge';
+import { failureText } from '../../../lib/failureText';
 
 type PhonePreviewOn = Extract<DevNetworkState, { readonly kind: 'on' }>;
 
@@ -160,7 +161,7 @@ async function phonePreviewChange(change: {
     }
     change.fail(translate(FAILURE_MESSAGES[reply.error]));
   } catch (error: unknown) {
-    change.fail(translate('preview.phone.error.failed', { message: error instanceof Error ? error.message : String(error) }));
+    change.fail(translate('preview.phone.error.failed', { message: failureText(error) }));
   }
   // Whatever happened, the toolbar shows what main now runs.
   const after = await readDevNetwork(request.projectPath).catch((): PhonePreviewState => ({ kind: 'off' }));

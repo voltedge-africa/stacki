@@ -10,7 +10,7 @@ import { LockIcon, MailIcon, MoreIcon } from '../../../ui/Icons';
 import Menu, { useMenuTrigger, type MenuEntry } from '../../../ui/Menu';
 import { accountLabel } from '../SetupCard';
 import { agentSwitchEntries, type AgentBadge } from '../agentSwitch';
-import { runSetup, useAiState } from '../aiStore';
+import { runSetup, useAiSelector } from '../aiStore';
 
 export function AccountMenu({
   agent,
@@ -26,8 +26,7 @@ export function AccountMenu({
 }) {
   const translate = useTranslate();
   const trigger = useMenuTrigger();
-  const { setups } = useAiState();
-  const setup = setups.get(agent);
+  const setup = useAiSelector((state) => state.setups.get(agent));
   const account = setup?.step === 'ready' ? setup.account : undefined;
   const entries: MenuEntry[] = [...agentSwitchEntries({ agent, chat, started, badges, translate })];
   if (account !== undefined) {

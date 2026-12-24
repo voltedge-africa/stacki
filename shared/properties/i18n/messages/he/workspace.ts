@@ -153,6 +153,7 @@ export const messages = {
   'workspace.notifications.label': 'התראות',
   'workspace.notifications.loadMore': 'טעינת עוד ({count})',
   'workspace.notifications.showFewer': 'הצגת פחות',
+  'workspace.notifications.unexpected': 'אירעה שגיאה בלתי צפויה: {message}',
   'workspace.terminal.close': 'סגירת הטרמינל',
   'workspace.terminal.custom': 'מותאם אישית…',
   'workspace.terminal.customPlaceholder': 'למשל bun run watch',

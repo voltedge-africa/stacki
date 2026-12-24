@@ -51,6 +51,11 @@ export interface Project {
   /** How astro.config builds pages (shared/properties/pageRendering.ts); absent from an older server. */
   readonly rendering?: ProjectRendering;
 }
+const REQUEST_TIMEOUT_MS = 240_000;
+function withTimeout(signal: AbortSignal | null | undefined): AbortSignal {
+  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+  return signal ? AbortSignal.any([signal, timeout]) : timeout;
+}
 let requestWorkspace = '';
 let workspaceRevision = 0;
 export async function request(url: string, options?: RequestInit): Promise<unknown> {
@@ -63,7 +68,8 @@ export async function request(url: string, options?: RequestInit): Promise<unkno
         ...Object.fromEntries(new Headers(options?.headers)),
         'x-studio-workspace': requestWorkspace,
       },
-      signal: options?.signal ?? AbortSignal.timeout(240_000),
+      // The caller's signal cancels; the time limit still holds beside it.
+      signal: withTimeout(options?.signal),
     });
     if (!response.headers.get('Content-Type')?.includes('application/json')) {
       throw responseError(response);

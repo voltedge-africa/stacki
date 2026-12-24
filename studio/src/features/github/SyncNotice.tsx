@@ -3,6 +3,7 @@ import { useTranslate, useTranslateDescribed } from '../../../vendor/stacki/src/
 import { parseOptionalMessageRef, type MessageRef } from '../../../vendor/stacki/shared/core/i18n/messageReference';
 import { request } from '../project/projectClient';
 import { record, string } from '../../shared/validation';
+import { RepeatFailure } from './repeatFailure';
 import { SyncCheckSchedule, SYNC_CHECK_LIMITS } from './syncCheckSchedule';
 
 /**
@@ -30,16 +31,19 @@ export function SyncNotice({
   const [ahead, setAhead] = useState<{ readonly kind: 'behind' } | { readonly kind: 'overlap'; readonly files: readonly string[] }>();
   const [busy, setBusy] = useState(false);
   const last = useRef('');
-  const lastFailure = useRef('');
+  const repeat = useRef(new RepeatFailure());
   function failed(problem: unknown, messageRef?: MessageRef) {
     const message = problem instanceof Error ? problem.message : String(problem);
-    if (message !== lastFailure.current) {
-      lastFailure.current = message;
+    if (repeat.current.isNews(message)) {
       // The server's English text is the identity of a repeat; the person sees it in their language when it sent a reference.
-      report(translateDescribed({ message, messageRef }));
+      report(new Error(translateDescribed({ message, messageRef })));
     }
   }
   async function sync(side?: 'draft' | 'github' | 'follow') {
+    // A button press asks anew, so the same failure is said again; only a background check stays quiet about a repeat.
+    if (side !== undefined) {
+      repeat.current.reset();
+    }
     setBusy(true);
     try {
       const body = side === 'follow' ? { follow: true } : side && conflict ? { side, sha: conflict.sha } : undefined;
@@ -50,7 +54,7 @@ export function SyncNotice({
         }),
       );
       if (value['kind'] === 'behind') {
-        lastFailure.current = '';
+        repeat.current.reset();
         // A poll never overwrites the files a follow just reported.
         setAhead((current) => (current?.kind === 'overlap' ? current : { kind: 'behind' }));
       } else if (value['kind'] === 'overlap') {
@@ -62,7 +66,7 @@ export function SyncNotice({
       } else if (value['kind'] === 'idle') {
         setAhead(undefined);
       } else if (value['kind'] === 'conflict') {
-        lastFailure.current = '';
+        repeat.current.reset();
         const files = value['files'];
         if (!Array.isArray(files)) {
           throw new Error('Invalid sync conflicts');
@@ -71,7 +75,7 @@ export function SyncNotice({
       } else if (value['kind'] === 'failed') {
         failed(string(value['message']), parseOptionalMessageRef(value['messageRef']));
       } else if (value['kind'] === 'synced') {
-        lastFailure.current = '';
+        repeat.current.reset();
         setConflict(undefined);
         setAhead(undefined);
         const sha = string(value['sha']);

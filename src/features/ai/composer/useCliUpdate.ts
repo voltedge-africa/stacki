@@ -5,13 +5,13 @@ import type { AgentId } from '../../../../shared/properties/ai/agentIds';
 import { openExternalURL } from '../../../ipc/appBridge';
 import type { Translator } from '../../../lib/i18n/localeContext';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
-import { reportActionToast, reportErrorToast } from '../../../ui/errorNotices';
+import { reportActionToast, reportFailureToast } from '../../../ui/errorNotices';
 import { updateAgentCli, type AiState } from '../aiStore';
 import type { ComposerSettings } from './composerSettings';
 
 const UPDATE_GUIDE_URL = 'https://code.claude.com/docs/en/setup';
 
-export function useCliUpdate(state: AiState, agent: AgentId): ComposerSettings['cliUpdate'] {
+export function useCliUpdate(state: Pick<AiState, 'agents' | 'updating'>, agent: AgentId): ComposerSettings['cliUpdate'] {
   const translate = useTranslate();
   const availability = state.agents.find((entry) => entry.agent === agent);
   const version = availability?.state === 'ready' ? availability.outdatedCli : undefined;
@@ -33,5 +33,5 @@ export function runCliUpdate(agent: AgentId, translate: Translator): void {
         ]);
       }
     })
-    .catch((error: unknown) => reportErrorToast(String(error)));
+    .catch((error: unknown) => reportFailureToast(error));
 }

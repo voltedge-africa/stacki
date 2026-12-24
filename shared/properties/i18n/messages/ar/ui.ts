@@ -3,6 +3,8 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/ui';
 
 export const messages = {
+  'ui.appBoundary.reload': 'إعادة التحميل',
+  'ui.appBoundary.title': 'حدث خطأ وتعذّر رسم هذه الصفحة.',
   'ui.apply': 'تطبيق',
   'ui.assetField.chooseAsset': 'اختيار أصل…',
   'ui.assetField.chooseAudio': 'اختيار ملف صوتي…',

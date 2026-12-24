@@ -11,6 +11,7 @@ import { LINT_AUDITS_TRANSPORT } from './lintAuditsBridge';
 import { lintAuditsState, takeLintStatus } from './lintAuditsStore';
 import { lintErrorText } from './lintText';
 import { clearStaleRuns, rerunStaticTools } from './useLintAuditRunner';
+import { failureText } from '../../../lib/failureText';
 
 /** How long a toast with Undo stays before it goes by itself, as the panel's other Undo toasts. */
 const UNDO_TOAST_MS = 8_000;
@@ -20,7 +21,7 @@ async function settled<T>(work: () => Promise<LintResult<T>>): Promise<LintResul
   try {
     return await work();
   } catch (error: unknown) {
-    return { ok: false, error: { code: 'failed', detail: error instanceof Error ? error.message : String(error) } };
+    return { ok: false, error: { code: 'failed', detail: failureText(error) } };
   }
 }
 

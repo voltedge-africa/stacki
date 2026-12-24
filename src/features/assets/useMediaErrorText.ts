@@ -5,6 +5,7 @@ import { useCallback } from 'react';
 import type { MessageKey } from '../../lib/i18n/localeContext';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
 import { MediaInputError } from '../../../shared/properties/mediaInputError';
+import { failureText } from '../../lib/failureText';
 
 const FIELD_NAME_KEYS: Readonly<Record<string, MessageKey>> = {
   'S3 endpoint': 'assets.input.what.endpoint',
@@ -37,7 +38,7 @@ export function useMediaErrorText(): (reason: unknown) => string {
           messageRef: translatedParams === undefined ? { key: reason.messageRef.key } : { key: reason.messageRef.key, params: translatedParams },
         });
       }
-      return reason instanceof Error ? reason.message : String(reason);
+      return failureText(reason);
     },
     [translate, translateDescribed],
   );

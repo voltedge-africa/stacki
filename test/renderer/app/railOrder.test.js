@@ -171,10 +171,10 @@ test('the store reads before use, writes the order, forgets the default, and sur
   };
   assert.deepEqual(model.loadRailOrder(DEFAULT), DEFAULT);
   const order = model.placeRailItem(DEFAULT, 'pages', 'bottom', undefined);
-  model.saveRailOrder(DEFAULT, order);
+  model.writeRailOrder(DEFAULT, order);
   assert.deepEqual([...backing.keys()], ['stacki.rail.order']);
   assert.deepEqual(model.loadRailOrder(DEFAULT), order);
-  model.saveRailOrder(DEFAULT, DEFAULT);
+  model.writeRailOrder(DEFAULT, DEFAULT);
   assert.equal(backing.size, 0, 'the default order is stored as nothing');
   backing.set('stacki.rail.order', '{"version":1,"top":["pages"],"bottom":"oops"}');
   assert.deepEqual(model.loadRailOrder(DEFAULT), DEFAULT, 'a corrupt value is the default');
@@ -190,7 +190,8 @@ test('the store reads before use, writes the order, forgets the default, and sur
     },
   };
   assert.deepEqual(model.loadRailOrder(DEFAULT), DEFAULT);
-  assert.doesNotThrow(() => model.saveRailOrder(DEFAULT, order));
+  assert.doesNotThrow(() => model.writeRailOrder(DEFAULT, order));
+  assert.deepEqual(model.loadRailOrder(DEFAULT), order, 'an order storage refused is still the order in this window');
   delete global.localStorage;
 });
 

@@ -216,7 +216,9 @@ test('a rejected push retains the local commit and never confirms GitHub', async
   assert.equal(state.kind, 'failed');
   if (state.kind === 'failed') {
     assert.equal(state.github, false);
-    assert.match(state.message, /Git push failed/);
+    // The remote's own hook refused it (`[remote rejected]`, as a protected branch does): pulling would not help, so it
+    // is not called a push that is behind; the operation is named, and git's words (which may hold a credential) are not.
+    assert.equal(state.messageRef?.key, 'error.publish.commandFailed');
   }
   assert.notEqual((await git(root, ['rev-parse', 'HEAD'])).stdout, previous);
   assert.equal((await git(remote, ['rev-parse', 'refs/heads/main'])).stdout, previous);

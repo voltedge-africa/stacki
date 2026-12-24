@@ -8,10 +8,10 @@ import { createElement } from 'react';
 import { assert } from '../../../shared/core/assert';
 import type { PendingStyleMove } from '../../../shared/properties/styleMoveJournal';
 import { clearStyleMove, pendingStyleMove, resolveStyleMove } from '../../ipc/appBridge';
-import { cleanError } from '../../lib/cleanError';
 import type { Translator } from '../../lib/i18n/localeContext';
 import { choiceDialog } from '../../ui/ConfirmDialog';
 import { StyleMoveFiles } from '../shell/StyleMoveFiles';
+import { failureText } from '../../lib/failureText';
 
 export interface StyleMoveRecoveryDeps {
   readonly translate: Translator;
@@ -26,7 +26,7 @@ export async function offerStyleMoveRecovery(projectPath: string, deps: StyleMov
   try {
     pending = await pendingStyleMove(projectPath);
   } catch (error: unknown) {
-    deps.showToast(cleanError(error), 'error');
+    deps.showToast(failureText(error), 'error');
     return;
   }
   if (pending === undefined) {
@@ -85,7 +85,7 @@ async function askInterrupted(
   try {
     resolution = await resolveStyleMove(projectPath, pending.journal.id, choice);
   } catch (error: unknown) {
-    deps.showToast(cleanError(error), 'error');
+    deps.showToast(failureText(error), 'error');
     return;
   }
   if (!resolution.ok) {

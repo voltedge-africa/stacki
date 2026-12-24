@@ -1,7 +1,6 @@
 // The lint audits' state, outside React so the panel, Settings and the runner read one value (as auditStore.ts does for
 // Stacki's own checks): the project's tools as main last reported them (setup, audits, recommended) and each tool's
 // newest run. The runner (useLintAuditRunner.ts) and the change flows (lintChanges.ts) are its writers.
-import { useSyncExternalStore } from 'react';
 import { assert } from '../../../../shared/core/assert';
 import {
   LINT_TOOLS,
@@ -12,6 +11,7 @@ import {
   type LintTool,
   type LintToolStatus,
 } from '../../../../shared/properties/lintAudits/lintAuditsTypes';
+import { createStore, useStoreSelector, useStoreValue } from '../../../ui/createStore';
 
 /** What main last said about the project's tools. */
 export type LintStatusState =
@@ -45,25 +45,17 @@ function idleRuns(): Readonly<Record<LintTool, LintToolRunState>> {
 }
 
 const INITIAL: LintAuditsState = { projectPath: undefined, status: { kind: 'loading' }, runs: idleRuns() };
-let state: LintAuditsState = INITIAL;
+const store = createStore<LintAuditsState>(INITIAL);
 // The project whose first Lighthouse CI run has started: a new project (resetLintAuditsState) has not had one.
 let lighthouseStartedFor: string | undefined;
-const listeners = new Set<() => void>();
 
 export function lintAuditsState(): LintAuditsState {
-  return state;
+  return store.get();
 }
 
 /** Replaces the state with `update(state)` and tells every reader. */
 export function updateLintAuditsState(update: (current: LintAuditsState) => LintAuditsState): void {
-  const next = update(state);
-  if (next === state) {
-    return;
-  }
-  state = next;
-  for (const listener of [...listeners]) {
-    listener();
-  }
+  store.update(update);
 }
 
 /** A new project starts with its tools still to read and no runs. */
@@ -78,7 +70,7 @@ export function resetLintAuditsState(projectPath: string): void {
  * until the next project opens, so Stop, a failed run or reopening the panel never starts another by itself.
  */
 export function claimFirstLighthouseRun(projectPath: string): boolean {
-  assert(state.projectPath === projectPath, 'claimFirstLighthouseRun: the store holds this project');
+  assert(store.get().projectPath === projectPath, 'claimFirstLighthouseRun: the store holds this project');
   if (lighthouseStartedFor === projectPath) {
     return false;
   }
@@ -141,14 +133,16 @@ export function updateLintRun(tool: LintTool, change: (current: LintToolRunState
 }
 
 export function subscribeLintAuditsState(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
+  return store.subscribe(listener);
 }
 
 export function useLintAuditsState(): LintAuditsState {
-  return useSyncExternalStore(subscribeLintAuditsState, lintAuditsState, lintAuditsState);
+  return useStoreValue(store);
+}
+
+/** The slice of the lint audits' state `selector` reads; the component re-renders only when it changes (createStore.ts). */
+export function useLintAuditsSelector<S>(selector: (state: LintAuditsState) => S, equal?: (left: S, right: S) => boolean): S {
+  return useStoreSelector(store, selector, equal);
 }
 
 /** The tool's status as main last reported it; undefined while it loads or after a failed read. */

@@ -31,6 +31,7 @@ import type { ShellView } from '../App';
 import { CodeTab } from './AppShell';
 import { filesCanvasTargetOf } from './filesCanvasTarget';
 import { useComponentManagement } from './useComponentManagement';
+import { failureText } from '../../lib/failureText';
 
 const PAGE_FILE = /\.(astro|md|mdx)$/i;
 
@@ -197,7 +198,7 @@ function referenceMoveFor(
           await app.movePageTo(page, toPage);
           return true;
         } catch (error: unknown) {
-          app.showToast(error instanceof Error ? error.message : String(error), 'error');
+          app.showToast(failureText(error), 'error');
           return false;
         }
       };
@@ -208,7 +209,7 @@ function referenceMoveFor(
           await app.renamePageFolder(fromPage, toPage);
           return true;
         } catch (error: unknown) {
-          app.showToast(error instanceof Error ? error.message : String(error), 'error');
+          app.showToast(failureText(error), 'error');
           return false;
         }
       };

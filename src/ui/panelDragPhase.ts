@@ -1,5 +1,5 @@
-import { useSyncExternalStore } from 'react';
 import { assert } from '../../shared/core/assert';
+import { createStore, useStoreValue } from './createStore';
 
 // Whether an editor side panel is being dragged to a new width. The canvas follows the
 // panel live by CSS; it reads the phase to skip its width transition and to put off
@@ -7,31 +7,24 @@ import { assert } from '../../shared/core/assert';
 export type PanelDragPhase = 'idle' | 'dragging';
 
 // One listener per mounted canvas; a handful at most. The cap catches a leaked subscription.
-const listeners = new Set<() => void>();
-let phase: PanelDragPhase = 'idle';
+const store = createStore<PanelDragPhase>('idle');
 
 export function panelDragPhase(): PanelDragPhase {
-  return phase;
+  return store.get();
 }
 
 export function setPanelDragPhase(next: PanelDragPhase): void {
-  if (next === phase) {
+  if (next === store.get()) {
     return;
   }
-  phase = next;
-  for (const listener of [...listeners]) {
-    listener();
-  }
-  assert(phase === next, 'A panel drag listener must not change the phase it is told about');
+  store.set(next);
+  assert(store.get() === next, 'A panel drag listener must not change the phase it is told about');
 }
 
 export function usePanelDragPhase(): PanelDragPhase {
-  return useSyncExternalStore(subscribePanelDragPhase, panelDragPhase, panelDragPhase);
+  return useStoreValue(store);
 }
 
 export function subscribePanelDragPhase(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
+  return store.subscribe(listener);
 }

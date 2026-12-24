@@ -9,6 +9,7 @@ import { runAfterFirstPaint } from './app/startupMarks';
 import { bootSeed } from './lib/bootSeed';
 import { loadShell } from './app/shell/lazyShell';
 import GlobalTooltip from './ui/GlobalTooltip';
+import { watchStrayErrors } from './ui/strayErrors';
 import './app/styles.css';
 // The design tokens are app-wide (:root): shared controls drawn outside the Style panel read them too.
 import './features/style/tokens.css';
@@ -17,6 +18,8 @@ const rootElement = document.getElementById('root');
 assert(rootElement !== null, 'Renderer root element exists.');
 document.documentElement.dataset['platform'] = window.avb.platform;
 trackWindowZoom();
+// The window's own lifetime: an error nothing caught is said once, whatever is on screen.
+watchStrayErrors(window);
 
 // A window that opens a project renders the project's real shell in its first frame, so its chunk is awaited
 // first (nothing is drawn meanwhile: the window is still hidden, main shows it on the first real frame). A start

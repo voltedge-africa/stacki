@@ -4,7 +4,7 @@
 //
 // Nothing here turns billing on by itself: `enableClaudeBilling` is called only by the confirmation dialog's own
 // button (ClaudeBillingSetting.tsx), and the request it sends carries the acknowledgement the main process requires.
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect } from 'react';
 import {
   BILLING_ACKNOWLEDGEMENT,
   type ClaudeBillingFailure,
@@ -14,6 +14,7 @@ import {
 import type { MessageKey } from '../../lib/i18n/localeContext';
 import { reportErrorToast } from '../../ui/errorNotices';
 import { aiBilling } from './aiBridge';
+import { createStore, useStoreSelector } from '../../ui/createStore';
 
 /** What is shown before the main process has answered: nothing is switched on. */
 const SUBSCRIPTION_UNKNOWN: ClaudeBillingState = { kind: 'subscription', key: 'none' };
@@ -24,23 +25,8 @@ export type BillingOutcome =
   | { readonly kind: 'refused'; readonly failure: ClaudeBillingFailure }
   | { readonly kind: 'unreachable' };
 
-let current: ClaudeBillingState | undefined;
+const billing = createStore<ClaudeBillingState | undefined>(undefined);
 let requested = false;
-const listeners = new Set<() => void>();
-
-function publish(next: ClaudeBillingState): void {
-  current = next;
-  for (const listener of listeners) {
-    listener();
-  }
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
 
 /** The failure's sentence, as a message key: every one is a toast, never a line in the panel. */
 export function billingFailureKey(failure: ClaudeBillingFailure): MessageKey {
@@ -67,12 +53,12 @@ export function useClaudeBilling(): ClaudeBillingState {
       requested = true;
       void aiBilling({ kind: 'read' }).then((reply) => {
         if (reply.ok && reply.value.ok) {
-          publish(reply.value.value);
+          billing.set(reply.value.value);
         }
       });
     }
   }, []);
-  return useSyncExternalStore(subscribe, () => current ?? SUBSCRIPTION_UNKNOWN);
+  return useStoreSelector(billing, (current) => current ?? SUBSCRIPTION_UNKNOWN);
 }
 
 async function send(request: ClaudeBillingRequest): Promise<BillingOutcome> {
@@ -84,7 +70,7 @@ async function send(request: ClaudeBillingRequest): Promise<BillingOutcome> {
   if (!reply.value.ok) {
     return { kind: 'refused', failure: reply.value.error };
   }
-  publish(reply.value.value);
+  billing.set(reply.value.value);
   return { kind: 'changed' };
 }
 

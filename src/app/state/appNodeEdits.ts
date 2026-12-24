@@ -27,7 +27,6 @@ import { loopVarsAt, strippedBindings } from '../../editor/loopBindings';
 import { propsForExtraction } from '../../editor/extractProps';
 import { planExtraction, readExtraction, type ExtractionRead } from '../../editor/extractFrontmatter';
 import { ancestorChain } from '../../editor/editorTree';
-import { cleanError } from '../../lib/cleanError';
 import { namesInScope } from '../../editor/dataSuggest';
 import type { InsertTarget } from '../../editor/insertTarget';
 import { type NodeClipboard } from '../appTypes';
@@ -80,6 +79,7 @@ import {
   useOutsideEdit,
   useFileEvents,
 } from './appHistory';
+import { failureText } from '../../lib/failureText';
 
 // Undo, saving and file events.
 export function useHistory(
@@ -287,7 +287,7 @@ export function useComponentQueries(coreState: ReturnType<typeof useCoreState>) 
         // Reported, never swallowed into an empty list: "we couldn't look" and
         // "it isn't used anywhere" are opposite answers, and the second one is
         // the sort of thing somebody acts on.
-        return { error: cleanError(error) };
+        return { error: failureText(error) };
       }
     },
     [projectRef],
@@ -371,7 +371,7 @@ export function useCreateComponent(
         try {
           moved = await planMovedStyles({ projectPath, model, node }, options.moveStyles);
         } catch (error: unknown) {
-          showToast(cleanError(error), 'error');
+          showToast(failureText(error), 'error');
           return;
         }
       }
@@ -390,7 +390,7 @@ export function useCreateComponent(
       try {
         created = await createProjectComponent(input);
       } catch (error: unknown) {
-        showToast(cleanError(error), 'error');
+        showToast(failureText(error), 'error');
         return;
       }
       const createdPath = created.path;
@@ -439,7 +439,7 @@ export function useCreateComponent(
           });
         } catch (error: unknown) {
           await componentFiles.undo(); // No journal, no move: nothing but the new file was written, and it goes.
-          showToast(cleanError(error), 'error');
+          showToast(failureText(error), 'error');
           return;
         }
       }

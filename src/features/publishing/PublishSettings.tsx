@@ -40,9 +40,9 @@ import { PublishInvalidFieldContext } from './publishInvalidField';
 import { PublishSettingsRebaseContext } from './setUpWorker';
 import { PRODUCTION_LINK } from '../../../shared/properties/publishDeployLink';
 import { reportErrorToast } from '../../ui/errorNotices';
-import { cleanError } from '../../lib/cleanError';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
 import type { MessageKey, Translator } from '../../../shared/properties/i18n/messageRef';
+import { failureText } from '../../lib/failureText';
 
 interface Props {
   readonly projectPath: string;
@@ -68,7 +68,7 @@ export function PublishSettings(props: Props) {
       })
       .catch((error: unknown) => {
         if (active) {
-          setState({ kind: 'error', message: cleanError(error) });
+          setState({ kind: 'error', message: failureText(error) });
         }
       });
     return () => {
@@ -403,7 +403,7 @@ function usePublishSettingsSave({
       }
       close();
     } catch (failure: unknown) {
-      setError(cleanError(failure));
+      setError(failureText(failure));
     } finally {
       setSaving(false);
     }

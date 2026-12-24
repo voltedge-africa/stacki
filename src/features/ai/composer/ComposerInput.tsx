@@ -45,7 +45,7 @@ import { CHIP_CHARACTER } from '../../../ui/chipEditor/chipModel';
 import { chipTrigger, pickerKeymap, type ActiveTrigger, type PickerKey } from '../../../ui/chipEditor/chipTrigger';
 import type { Translator } from '../../../lib/i18n/localeContext';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
-import { mentionCandidates, useAiState } from '../aiStore';
+import { mentionCandidates, useAiSelector } from '../aiStore';
 import { COPIED_LABEL_MS, copyBuiltinChip } from '../mentions/builtinChips';
 import { ComponentMembersPopover, MemberValuePopover } from '../mentions/ComponentMembersPopover';
 import {
@@ -224,7 +224,7 @@ export function ComposerInput(props: ComposerInputProps) {
   assert(props.segments !== undefined || props.value !== undefined, 'ComposerInput: the draft comes as segments or as a string');
   const segments = props.segments ?? textSegments(props.value ?? '');
   const search = props.searchMentions ?? mentionCandidates;
-  const projectPath = useAiState().projectPath;
+  const projectPath = useAiSelector((state) => state.projectPath);
   const [slashDismissed, setSlashDismissed] = useState<string | undefined>(undefined);
   const translate = useTranslate();
   // The editor is built once; its chip callbacks read the language that is current when they run.

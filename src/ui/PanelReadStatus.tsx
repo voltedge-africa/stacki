@@ -25,10 +25,12 @@ export function PanelReadStatus({
       </div>
     );
   }
-  if (state.kind === 'error') {
+  // A failed refresh says so beside the content it kept, with the same retry.
+  const message = state.kind === 'error' ? state.message : state.refreshError;
+  if (message !== undefined) {
     return (
       <div className="props-empty" role="alert">
-        <p>{state.message}</p>
+        <p>{message}</p>
         <button className="ghost" onClick={() => void retry()}>
           {translate('ui.retry')}
         </button>

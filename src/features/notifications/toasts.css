@@ -192,14 +192,9 @@
   text-decoration: none;
   cursor: pointer;
 }
-.toast-copy {
+/* Above, `.toast-copy` is inline-block beside the recovery actions; the shared button stacks its labels in a grid. */
+.toast-copy.copy-button {
   display: inline-grid;
-}
-.toast-copy > span {
-  grid-area: 1 / 1;
-}
-.toast-copy > span[data-shown='false'] {
-  visibility: hidden;
 }
 .toast-message {
   white-space: pre-wrap;

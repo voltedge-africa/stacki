@@ -16,7 +16,7 @@ import { described } from '../../../shared/properties/i18n/messageRef';
 import { useFormat, useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
 import { RefreshIcon, WarningTriangleIcon } from '../../ui/Icons';
 import { measureRoute } from './auditsBridge';
-import { auditState, updateAuditState, useAuditState, type MeasuredPage } from './auditStore';
+import { auditState, updateAuditState, useAuditSelector, type MeasuredPage } from './auditStore';
 import type { AuditsPanelProps, MeasureTarget } from './AuditsPanel';
 import { GrowingRows } from './GrowingRows';
 
@@ -135,12 +135,12 @@ export function PerformanceBar(props: { readonly measure: AuditsPanelProps['meas
   const translate = useTranslate();
   const translateDescribed = useTranslateDescribed();
   const format = useFormat();
-  const state = useAuditState();
-  const performance = state.performance;
+  const performance = useAuditSelector((state) => state.performance);
+  const checkedAt = useAuditSelector((state) => state.report?.checkedAt);
   const targets = props.measure();
   const current = targets.current;
   // A result holds until the audit runs again, which happens when a file changes.
-  const stamp = state.report?.checkedAt ?? 0;
+  const stamp = checkedAt ?? 0;
   const fresh = performance.stamp === stamp && current !== undefined && performance.results.some((result) => result.route === current.route);
   const devUrl = targets.devUrl;
   const [now, setNow] = useState(Date.now());

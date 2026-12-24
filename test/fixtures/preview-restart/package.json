@@ -1,8 +1,0 @@
-{
-  "name": "preview-restart-fixture",
-  "private": true,
-  "type": "module",
-  "dependencies": {
-    "astro": "*"
-  }
-}

@@ -2942,11 +2942,11 @@
   box-shadow: 0 0 0 var(--border-width-default) var(--color-border-focus);
 }
 
-.embed-editor_display-menu {
-  position: absolute;
+/* The box a control's menu is placed in (ControlMenu, MenuParts.tsx). */
+.embed-editor_menu-layer {
   z-index: calc(var(--z-modal) + 1);
-  top: calc(100% + var(--space-2));
-  inset-inline-end: 0;
+}
+.embed-editor_display-menu {
   min-width: 172px;
   max-width: calc(100vw - var(--space-4));
   display: flex;
@@ -2956,12 +2956,6 @@
   border-radius: var(--radius-md);
   background: var(--color-bg-surface-overlay);
   box-shadow: var(--shadow-lg);
-}
-/* Flip above the bar when opening below would overflow the panel bottom (set by
-   SegBar for the bottom-row italicize / capitalize / direction controls). */
-.embed-editor_display-menu.is-up {
-  top: auto;
-  bottom: calc(100% + var(--space-2));
 }
 .embed-editor_display-menu-item {
   display: flex;
@@ -2979,7 +2973,8 @@
   cursor: pointer;
   transition: background var(--transition-fast);
 }
-.embed-editor_display-menu-item:hover {
+.embed-editor_display-menu-item:is(:hover, :focus-visible) {
+  outline: none;
   background: var(--color-bg-hover);
 }
 .embed-editor_display-menu-item.is-selected {
@@ -2999,10 +2994,8 @@
 
 /* Flex Direction chevron menu — grouped non-standard flows + a values footer. */
 .embed-editor_direction-menu {
-  position: absolute;
-  z-index: calc(var(--z-modal) + 1);
-  top: calc(100% + var(--space-2));
-  inset-inline-end: 0;
+  /* As wide as the control it opens from: a longer row wraps rather than run out over the canvas. */
+  width: var(--anchor-width);
   min-width: 232px;
   display: flex;
   flex-direction: column;
@@ -3048,7 +3041,8 @@
     background var(--transition-fast),
     color var(--transition-fast);
 }
-.embed-editor_direction-item:hover {
+.embed-editor_direction-item:is(:hover, :focus-visible) {
+  outline: none;
   background: var(--color-bg-hover);
   color: var(--color-text-primary);
 }

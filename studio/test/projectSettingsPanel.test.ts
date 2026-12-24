@@ -72,6 +72,8 @@ async function render(view: string | undefined): Promise<string> {
     jsx: 'automatic',
     loader: { '.css': 'empty', '.svg': 'empty' },
     external: ['react', 'react-dom', 'react/jsx-runtime'],
+    // Base UI brings one CommonJS module that asks for React with `require`, which an ES module has only once it is made.
+    banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },
     logLevel: 'silent',
   });
   // The bundle's two functions are checked as they are picked, so nothing is cast.

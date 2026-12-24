@@ -1,4 +1,3 @@
-import Popup from '../../ui/Popup';
 import { useEffect, useRef, useState } from 'react';
 import type { SegmentedOption } from '../../ui/SegmentedControl';
 import ColorSwatch from './components/ColorSwatch';
@@ -8,7 +7,7 @@ import KeywordConnect, { VariableMenuItem } from './KeywordConnect';
 import { useHighlight } from './model/computedStyle';
 import SegmentPill from './components/SegmentPill';
 import { commitInPlace } from './model/commitStyleInPlace';
-import { ChevronIcon, MenuItem } from './components/MenuParts';
+import { ChevronIcon, MenuItem, ControlMenu } from './components/MenuParts';
 import { displayOf, displayText, parseImportant, withImportant, type Display } from './model/styleDisplay';
 import { type Read, type Props, stripImportant, PropLabel, LiveInput } from './BordersKit';
 import { RadiusControl } from './RadiusControl';
@@ -370,7 +369,7 @@ function StyleMenu({
         <ChevronIcon />
       </button>
       {open ? (
-        <Popup mode="popover" portal={false} onClose={onToggle} className="embed-editor_display-menu" role="menu">
+        <ControlMenu onClose={onToggle}>
           <VariableMenuItem onClose={onToggle} />
           {customMode ? (
             styleOptions(translate).map((seg) => (
@@ -379,7 +378,7 @@ function StyleMenu({
           ) : (
             <MenuItem label={translate('style.bordersSection.custom')} selected={false} onClick={enterCustom} />
           )}
-        </Popup>
+        </ControlMenu>
       ) : undefined}
     </>
   );

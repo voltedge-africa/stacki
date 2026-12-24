@@ -7,31 +7,33 @@
 // them, a heading, a muted note or a divider. `menuModel.ts` holds the row types and the
 // keyboard model; this file draws them.
 //
-// Keyboard: Up/Down/Home/End move, Right opens a submenu and Left closes it, Enter/Space
-// choose, a digit chooses the row with that `numberKey`, a letter chooses the row with that
-// `accelerator`, Escape closes the topmost menu (the popup does that itself, so a submenu
-// closes before the menu that owns it). Focus is real focus on the row buttons, so a screen
-// reader hears the row, its description and whether it is checked.
-//
-// Pointer: hovering a row focuses it; hovering a submenu row opens it after a short
-// delay and hovering another row closes it after one, so a pointer crossing the corner on
-// its way to the submenu does not lose it. The check ends the row, so icons line up on the left.
+// Base UI's menu supplies the behaviour (MenuShell, below): Up/Down/Home/End move, Right opens a submenu and Left closes it,
+// typing goes to the row that starts with it, a hovered row takes the focus, and a hovered submenu row opens after a short
+// delay and closes after one, with a safe path for a pointer crossing the corner. The app adds what its rows promise: a digit
+// chooses the row with that `numberKey`, a letter the row with that `accelerator`, Enter and Space choose, a menu opens on its
+// checked row, and Tab closes. Focus is real focus on the row buttons, so a screen reader hears the row, its description and
+// whether it is checked. The check ends the row, so icons line up on the left.
 //
 // Usage: keep `open` and the anchor in the caller (useMenuTrigger does both) and pass the rows.
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode, RefCallback } from 'react';
+import type { ComponentProps, CSSProperties, KeyboardEvent, ReactNode, RefCallback, RefObject } from 'react';
+import { DirectionProvider } from '@base-ui/react/direction-provider';
+import { Menu as BaseMenu } from '@base-ui/react/menu';
 import { assert } from '../../shared/core/assert';
-import Popup from './Popup';
+import { popupMotionStyle, usePopoverLayer, type PopupActions } from './Popup';
+import { usePopupLifecycle } from './popupLifecycle';
+import { PopupScopeContext } from './popupScope';
 import { CheckIcon, ChevronRightIcon } from './Icons';
 import { centralIcon } from './central/CentralIcon';
 import { info as centralInfo } from './central/centralGeometry';
-import { assertMenuEntries, decideKey, initialIndex, isMenuRow, isNavigable, placeInfoTip, placeMenu, revealScrollTop } from './menuModel';
+import { assertMenuEntries, decideKey, initialIndex, isMenuRow, MENU_EDGE_PX, MENU_GAP_PX, placeInfoTip, revealScrollTop } from './menuModel';
 import { tooltipHost, useDelayedPlacement, type TooltipAnchor, type TooltipSide } from './delayedTooltip';
 import FittedTooltip from './FittedTooltip';
 import { useShortcutTip } from './shortcutTip';
-import type { Box, MenuEntry, MenuPlacement, MenuPosition, MenuRow, Size } from './menuModel';
+import type { MenuEntry, MenuPlacement, MenuRow } from './menuModel';
 import './menu.css';
+import './popup.css';
 
 export type { MenuEntry, MenuItem, MenuSubmenu, MenuToggle, MenuHeading, MenuNote, MenuDivider, MenuPlacement } from './menuModel';
 
@@ -54,20 +56,17 @@ export interface MenuProps {
 export default function Menu(props: MenuProps) {
   assertMenuEntries(props.entries);
   return (
-    <MenuLayer
+    <MenuShell
       open={props.open}
       anchor={props.anchor}
-      entries={props.entries}
       label={props.label}
-      placement={props.placement ?? 'below-start'}
-      widthPxMin={props.widthPxMin ?? MENU_WIDTH_PX_MIN}
-      className={props.className ?? ''}
-      autoFocus
-      onDismiss={props.onClose}
-      closeAll={undefined}
-      onCloseSelf={undefined}
-      onPointerInside={undefined}
-    />
+      onClose={props.onClose}
+      className={`menu-surface ${props.className ?? ''}`}
+      style={{ minWidth: Math.max(props.widthPxMin ?? MENU_WIDTH_PX_MIN, 0) }}
+      placement={PLACEMENTS[props.placement ?? 'below-start']}
+    >
+      {(actions, surface) => <MenuRows entries={props.entries} surface={surface} autoFocus closeAll={() => actions.finish(props.onClose)} />}
+    </MenuShell>
   );
 }
 
@@ -83,154 +82,199 @@ export function useMenuTrigger() {
 
 const MENU_WIDTH_PX_MIN = 220;
 const SUBMENU_WIDTH_PX_MIN = 240;
+const COLLISIONS = {
+  flip: { side: 'flip', align: 'shift', fallbackAxisSide: 'none' },
+  shift: { side: 'shift', align: 'shift', fallbackAxisSide: 'none' },
+  stay: { side: 'none', align: 'none', fallbackAxisSide: 'none' },
+} as const;
+
+/** Which side of its anchor a menu opens on, which edges line up, and how far it stands off. */
+export interface MenuShellPlacement {
+  readonly side: 'top' | 'bottom' | 'right' | 'inline-end';
+  readonly align: 'start' | 'end';
+  readonly sideOffset: number;
+  readonly alignOffset?: number;
+  /**
+   * What it does with no room there: `flip` to the other side (the default), `shift` along until it fits (a menu at the
+   * pointer), or `stay`, for a menu that is one piece with what it opens from (a split button).
+   */
+  readonly crowded?: keyof typeof COLLISIONS;
+}
+
+// A submenu overlaps its parent's padding so the pointer crosses no dead gap on the way over, and lines its first row up
+// with the row that opened it (the menu's own padding).
+const PLACEMENTS: { readonly [P in MenuPlacement]: MenuShellPlacement } = {
+  'below-start': { side: 'bottom', align: 'start', sideOffset: MENU_GAP_PX },
+  'below-end': { side: 'bottom', align: 'end', sideOffset: MENU_GAP_PX },
+  'above-start': { side: 'top', align: 'start', sideOffset: MENU_GAP_PX },
+  'above-end': { side: 'top', align: 'end', sideOffset: MENU_GAP_PX },
+  'right-start': { side: 'inline-end', align: 'start', sideOffset: -4, alignOffset: -6 },
+};
+
+export interface MenuShellProps {
+  readonly open: boolean;
+  readonly anchor: HTMLElement | undefined;
+  readonly label: string | undefined;
+  readonly onClose: () => void;
+  readonly placement: MenuShellPlacement;
+  readonly className: string;
+  readonly style?: CSSProperties | undefined;
+  readonly id?: string | undefined;
+  /** What the menu is placed against, when that is not its anchor (the point of a right-click, a whole split button). */
+  readonly placeAt?: HTMLElement | { readonly getBoundingClientRect: () => DOMRect } | undefined;
+  /** As Popup's: a press inside this element is not an outside press. */
+  readonly within?: HTMLElement | undefined;
+  /** As Popup's: for a menu at the pointer, which a scroll elsewhere leaves where it is. */
+  readonly keepOnScroll?: boolean;
+  /** Drawn inside this element rather than in the popup layer. */
+  readonly container?: HTMLElement | undefined;
+  /** Focus starts on the first row (a menu opened from the keyboard) rather than on the menu itself. */
+  readonly focusFirst?: boolean;
+  /** The class of the placed box around the surface; its z-index is the menu's place among the app's layers. */
+  readonly layerClassName?: string;
+  readonly children: (actions: PopupActions, surface: MenuSurfaceState) => ReactNode;
+}
+
+type MenuKeyEvent = KeyboardEvent<HTMLElement>;
+/** How the rows hear a key before Base UI does. On the surface, not the rows: focus rests there once the pointer leaves. */
+type MenuKeys = (handler: (event: MenuKeyEvent) => void) => void;
+/** What the rows are told about the surface they are drawn in. */
+export interface MenuSurfaceState {
+  readonly keys: MenuKeys;
+  /** The menu is taller than its room and scrolls. */
+  readonly capped: boolean;
+}
+
+/**
+ * What every menu in the app is drawn with. Base UI's menu gives the keys, the highlight, submenus, ARIA and the placement; the
+ * app's popover rules (usePopoverLayer, Popup.tsx) decide when it closes, what it stacks above, where focus returns and how it
+ * moves. So Base UI never closes a menu itself: its request is refused and the app's own rule answers, and a menu nests in the
+ * app's popups like any popover. MoreMenu.tsx and SplitButton.tsx draw their own rows in it.
+ */
+export function MenuShell(props: MenuShellProps) {
+  const lifecycle = usePopupLifecycle({ open: props.open }, props.onClose);
+  if (lifecycle.phase === 'closed') {
+    return undefined;
+  }
+  const direction = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
+  return (
+    <DirectionProvider direction={direction}>
+      <BaseMenu.Root
+        open
+        modal={false}
+        onOpenChange={(_open, details) => {
+          details.cancel();
+          details.allowPropagation(); // The app's own listeners, on the document, hear Escape after Base UI.
+        }}
+      >
+        <MenuShellSurface {...props} lifecycle={lifecycle} />
+      </BaseMenu.Root>
+    </DirectionProvider>
+  );
+}
+
+type Lifecycle = ReturnType<typeof usePopupLifecycle>;
+
+function MenuShellSurface(props: Omit<MenuShellProps, 'open' | 'onClose'> & { readonly lifecycle: Lifecycle }) {
+  const { lifecycle, placement } = props;
+  const [surface, setSurface] = useSurface();
+  const positioner = useRef<HTMLDivElement>(null);
+  const heard = useRef<Parameters<MenuKeys>[0] | undefined>(undefined);
+  const keys: MenuKeys = (handler) => {
+    heard.current = handler;
+  };
+  const layer = usePopoverLayer(surface, {
+    phase: lifecycle.phase,
+    actions: lifecycle,
+    role: 'menu',
+    anchor: props.anchor,
+    within: props.within,
+    keepOnScroll: props.keepOnScroll === true,
+    positioner,
+  });
+  const capped = useCapped(surface);
+  useEffect(() => {
+    if (props.focusFirst === true) {
+      surface.current?.querySelector<HTMLElement>('[role^="menuitem"]:not(:disabled)')?.focus({ preventScroll: true });
+    }
+  }, [surface, props.focusFirst]);
+  const container = props.container ?? layer.container;
+  if (container === undefined) {
+    return undefined;
+  }
+  return (
+    <BaseMenu.Portal container={container}>
+      <BaseMenu.Positioner
+        ref={positioner}
+        className={props.layerClassName ?? 'menu-layer'}
+        anchor={props.placeAt ?? props.anchor}
+        positionMethod="fixed"
+        side={placement.side}
+        align={placement.align}
+        sideOffset={placement.sideOffset}
+        alignOffset={placement.alignOffset ?? 0}
+        collisionPadding={MENU_EDGE_PX}
+        collisionAvoidance={COLLISIONS[placement.crowded ?? 'flip']}
+      >
+        <BaseMenu.Popup
+          ref={setSurface}
+          {...(props.id === undefined ? {} : { id: props.id })}
+          data-popup="popover"
+          data-popup-phase={lifecycle.phase}
+          className={`popup-surface menu-shell ${capped ? 'is-capped ' : ''}${props.className}`}
+          style={{ ...props.style, ...popupMotionStyle() }}
+          aria-label={props.label}
+          onKeyDownCapture={(event) => {
+            if (heard.current !== undefined) {
+              heard.current(event);
+            } else if (event.key === 'Tab') {
+              // Focus must not wander into the page behind a menu.
+              event.preventDefault();
+              event.stopPropagation();
+              lifecycle.close();
+            }
+          }}
+          finalFocus={false}
+          onMouseDown={(event) => event.stopPropagation()}
+        >
+          <PopupScopeContext.Provider value={layer.scope}>{props.children(lifecycle, { keys, capped })}</PopupScopeContext.Provider>
+        </BaseMenu.Popup>
+      </BaseMenu.Positioner>
+    </BaseMenu.Portal>
+  );
+}
+
+// The surface as a ref object that is a new one when its element is: Base UI's portal draws the element a commit after the
+// menu opens, and the layer's effects must run again when it is there.
+function useSurface(): readonly [RefObject<HTMLDivElement>, RefCallback<HTMLDivElement>] {
+  const [element, setElement] = useState<HTMLDivElement | undefined>(undefined);
+  // eslint-disable-next-line stacki/no-null -- React's ref objects hold null while there is no element.
+  const surface = useMemo<RefObject<HTMLDivElement>>(() => ({ current: element ?? null }), [element]);
+  const attach = useCallback<RefCallback<HTMLDivElement>>((next) => setElement(next ?? undefined), []);
+  return [surface, attach];
+}
+
+// Whether the menu is taller than the room beside its anchor (menu.css caps it there) and so scrolls. Only then does it keep a
+// scrollbar's room: a menu that fits is drawn without that strip.
+function useCapped(surface: RefObject<HTMLDivElement>): boolean {
+  const [capped, setCapped] = useState(false);
+  useLayoutEffect(() => {
+    const element = surface.current;
+    if (element === null || typeof ResizeObserver === 'undefined') {
+      return undefined;
+    }
+    const measure = (): void => setCapped(element.scrollHeight > element.clientHeight + 1);
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [surface]);
+  return capped;
+}
+
 // How long the pointer must rest on a submenu row before it opens, and how long it may sit on
 // another row before the open one closes; long enough to cross a corner, short enough to feel direct.
 const SUBMENU_OPEN_DELAY_MS = 120;
 const SUBMENU_CLOSE_DELAY_MS = 160;
-
-interface LayerProps {
-  readonly open: boolean;
-  readonly anchor: HTMLElement | undefined;
-  readonly entries: readonly MenuEntry[];
-  readonly label: string;
-  readonly placement: MenuPlacement;
-  readonly widthPxMin: number;
-  readonly className: string;
-  readonly autoFocus: boolean;
-  /** Called after the popup has finished closing itself (an outside press, Escape). */
-  readonly onDismiss: () => void;
-  /** Closes the whole tree; absent on the root, which closes itself. */
-  readonly closeAll: (() => void) | undefined;
-  /** Present on a submenu: closes just this layer and returns focus to its row. */
-  readonly onCloseSelf: (() => void) | undefined;
-  /** The pointer is inside this layer (a submenu cancels its parent's pending close). */
-  readonly onPointerInside: (() => void) | undefined;
-}
-
-function MenuLayer(props: LayerProps) {
-  const [surface, setSurface] = useState<HTMLDivElement | undefined>(undefined);
-  const [position, setPosition] = useState<MenuPosition | undefined>(undefined);
-  const estimate = useRef<MenuPosition | undefined>(undefined);
-  // Stable, so the ref is not detached and re-attached (and the state set twice) on every render.
-  const attachSurface = useCallback<RefCallback<HTMLDivElement>>((element) => setSurface(element ?? undefined), []);
-  useMenuPlacement({ surface, anchor: props.anchor, placement: props.placement, open: props.open, setPosition });
-  const widthPx = Math.max(props.widthPxMin, 0);
-  if (estimate.current === undefined && props.anchor) {
-    estimate.current = placeMenuInReadingDirection(
-      boxOf(props.anchor),
-      { width: widthPx, height: estimateHeightPx(props.entries) },
-      windowSize(),
-      props.placement,
-    );
-  }
-  const shown = position ?? estimate.current;
-  const style: CSSProperties = {
-    position: 'fixed',
-    left: shown?.left ?? 0,
-    top: shown?.top ?? 0,
-    minWidth: widthPx,
-    ...(shown?.heightMax === undefined ? {} : { maxHeight: shown.heightMax, overflowY: 'auto', scrollbarGutter: 'stable' }),
-  };
-  return (
-    <Popup
-      mode="popover"
-      open={props.open}
-      anchor={props.anchor}
-      onClose={props.onDismiss}
-      ref={attachSurface}
-      className={`menu-surface ${props.className}`}
-      role="menu"
-      label={props.label}
-      style={style}
-      onMouseDown={(event) => event.stopPropagation()}
-      onMouseEnter={props.onPointerInside}
-    >
-      {(actions) => (
-        <MenuRows
-          entries={props.entries}
-          autoFocus={props.autoFocus}
-          closeAll={props.closeAll ?? (() => actions.finish(props.onDismiss))}
-          onCloseSelf={props.onCloseSelf}
-        />
-      )}
-    </Popup>
-  );
-}
-
-interface PlacementInput {
-  readonly surface: HTMLDivElement | undefined;
-  readonly anchor: HTMLElement | undefined;
-  readonly placement: MenuPlacement;
-  readonly open: boolean;
-  readonly setPosition: (position: MenuPosition) => void;
-}
-
-// The menu's real size is only known once it is drawn; measuring in a layout effect
-// corrects the estimate before the browser paints, so nothing visibly jumps.
-function useMenuPlacement({ surface, anchor, placement, open, setPosition }: PlacementInput): void {
-  useLayoutEffect(() => {
-    if (!open || surface === undefined || anchor === undefined) {
-      return;
-    }
-    const rectangle = surface.getBoundingClientRect();
-    if (rectangle.width > 0 && rectangle.height > 0) {
-      // A menu that scrolls was capped to the window: its natural height is its content's.
-      const height = Math.max(rectangle.height, surface.scrollHeight);
-      setPosition(placeMenuInReadingDirection(boxOf(anchor), { width: rectangle.width, height }, windowSize(), placement));
-    }
-  }, [surface, anchor, placement, open, setPosition]);
-}
-
-// A placement names reading-order sides: `below-start` lines the menu up with where its trigger's text starts, and a
-// submenu opens on the side reading continues to. In a right-to-left interface that is the right edge and the left
-// side, so the window is mirrored, the menu placed in the mirror, and the result mirrored back. Left to right is unchanged.
-function placeMenuInReadingDirection(anchor: Box, size: Size, viewport: Size, placement: MenuPlacement): MenuPosition {
-  if (document.documentElement.dir !== 'rtl') {
-    return placeMenu(anchor, size, viewport, placement);
-  }
-  const mirrored = placeMenu({ ...anchor, left: viewport.width - anchor.left - anchor.width }, size, viewport, placement);
-  const left = viewport.width - mirrored.left - size.width;
-  assert(Number.isFinite(left), 'placeMenuInReadingDirection: a mirrored menu has a finite left edge');
-  return { ...mirrored, left };
-}
-
-function boxOf(element: HTMLElement) {
-  const rectangle = element.getBoundingClientRect();
-  return { left: rectangle.left, top: rectangle.top, width: rectangle.width, height: rectangle.height };
-}
-
-function windowSize() {
-  return { width: window.innerWidth, height: window.innerHeight };
-}
-
-const ROW_PX = 34;
-const ROW_DESCRIPTION_PX = 17;
-function estimateHeightPx(entries: readonly MenuEntry[]): number {
-  let total = 12;
-  for (const entry of entries) {
-    switch (entry.kind) {
-      case 'heading':
-        total += 26;
-        break;
-      case 'note':
-        total += 54;
-        break;
-      case 'divider':
-        total += 9;
-        break;
-      case 'item':
-      case 'submenu':
-      case 'toggle':
-        total += ROW_PX + (entry.description === undefined ? 0 : ROW_DESCRIPTION_PX);
-        break;
-      default: {
-        const exhaustive: never = entry;
-        return exhaustive;
-      }
-    }
-  }
-  return total;
-}
 
 interface OpenSubmenu {
   readonly index: number;
@@ -239,59 +283,18 @@ interface OpenSubmenu {
 }
 interface RowsProps {
   readonly entries: readonly MenuEntry[];
+  readonly surface: MenuSurfaceState;
   readonly autoFocus: boolean;
   readonly closeAll: () => void;
-  readonly onCloseSelf: (() => void) | undefined;
 }
 
-function MenuRows({ entries, autoFocus, closeAll, onCloseSelf }: RowsProps) {
+function MenuRows({ entries, surface, autoFocus, closeAll }: RowsProps) {
   const rowRefs = useRef<(HTMLButtonElement | undefined)[]>([]);
   const [submenu, setSubmenu] = useState<OpenSubmenu | undefined>(undefined);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const hasIcons = entries.some((entry) => isMenuRow(entry) && entry.icon !== undefined);
-  // Focus never lets the browser scroll (it would scroll the page behind a fixed menu too); the menu's own box is
-  // scrolled instead, just far enough to show the row, so a long menu follows the keyboard and hover never jumps it.
-  const focusRow = useCallback((index: number | undefined) => {
-    if (index !== undefined) {
-      const row = rowRefs.current[index];
-      row?.focus({ preventScroll: true });
-      if (row !== undefined) {
-        revealRow(row, 'nearest');
-      }
-    }
-  }, []);
-  const clearTimer = useCallback(() => {
-    if (timer.current !== undefined) {
-      clearTimeout(timer.current);
-      timer.current = undefined;
-    }
-  }, []);
-  useLayoutEffect(() => {
-    const initial = initialIndex(entries);
-    // A long menu (a catalog of models) opens on its checked row, in the middle of the box so its neighbours show,
-    // whether it took focus or was opened by hover.
-    const row = initial === undefined ? undefined : rowRefs.current[initial];
-    if (row !== undefined) {
-      revealRow(row, 'center');
-    }
-    if (autoFocus) {
-      focusRow(initial);
-    }
-    return clearTimer;
-    // Focus is taken once, when the layer opens; later entry changes must not steal it back.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- focus is taken once, on open, by design
-  }, []);
-  const closeSubmenu = useCallback(
-    (restoreFocusTo: number | undefined) => {
-      clearTimer();
-      setSubmenu(undefined);
-      focusRow(restoreFocusTo);
-    },
-    [clearTimer, focusRow],
-  );
+  useOpenedOnRow(rowRefs, entries, { autoFocus, capped: surface.capped });
   const choose = (entry: MenuRow, index: number): void => {
     if (entry.kind === 'submenu') {
-      clearTimer();
       setSubmenu({ index, focusInto: true });
     } else if (entry.kind === 'toggle') {
       entry.onChange(!entry.on);
@@ -302,67 +305,47 @@ function MenuRows({ entries, autoFocus, closeAll, onCloseSelf }: RowsProps) {
       }
     }
   };
-  const hover = (entry: MenuRow, index: number): void => {
-    clearTimer();
-    if (isNavigable(entry)) {
-      focusRow(index);
-    }
-    if (entry.kind === 'submenu' && entry.disabled !== true) {
-      if (submenu?.index !== index) {
-        timer.current = setTimeout(() => setSubmenu({ index, focusInto: false }), SUBMENU_OPEN_DELAY_MS);
-      }
-    } else if (submenu !== undefined) {
-      timer.current = setTimeout(() => setSubmenu(undefined), SUBMENU_CLOSE_DELAY_MS);
-    }
-  };
-  const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>): void => {
-    // A submenu is drawn in its own portal but belongs to this tree, so its keys bubble here.
+  // The keys the app decides; every other key goes on to Base UI. Heard on the way down, before Base UI's own handling.
+  surface.keys((event) => {
+    // A submenu is drawn in its own portal but belongs to this tree, so its keys pass through here.
     if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) {
       return;
     }
+    if (MOVING_KEYS.has(event.key)) {
+      return;
+    }
     const focusedIndex = rowRefs.current.findIndex((row) => row !== undefined && row === document.activeElement);
-    const decision = decideKey(entries, focusedIndex < 0 ? undefined : focusedIndex, event.key, event);
-    if (decision.kind === 'ignore') {
-      return;
-    }
-    if (decision.kind === 'close-submenu' && onCloseSelf === undefined) {
-      return;
-    }
-    event.preventDefault();
-    event.stopPropagation();
+    const decision = decideKey(entries, focusedIndex < 0 ? undefined : focusedIndex, openingKey(event.key), event);
     switch (decision.kind) {
-      case 'focus':
-        focusRow(decision.index);
-        return;
-      case 'choose': {
+      case 'choose':
+      case 'open-submenu': {
         const entry = entries[decision.index];
         if (entry !== undefined && isMenuRow(entry)) {
+          event.preventDefault();
+          event.stopPropagation();
           choose(entry, decision.index);
         }
         return;
       }
-      case 'open-submenu':
-        clearTimer();
-        setSubmenu({ index: decision.index, focusInto: true });
-        return;
-      case 'close-submenu':
-        onCloseSelf?.();
-        return;
       case 'close':
+        event.preventDefault();
+        event.stopPropagation();
         closeAll();
+        return;
+      case 'focus':
+      case 'close-submenu':
+      case 'ignore':
         return;
       default: {
         const exhaustive: never = decision;
         return exhaustive;
       }
     }
-  };
-  const open = submenu === undefined ? undefined : entries[submenu.index];
+  });
   return (
     <div
       className="menu-rows"
       role="presentation"
-      onKeyDown={onKeyDown}
       // Space activates a button on key release; the keydown already chose, so the release must not choose again.
       onKeyUp={(event) => {
         if (event.key === ' ') {
@@ -374,42 +357,144 @@ function MenuRows({ entries, autoFocus, closeAll, onCloseSelf }: RowsProps) {
         if (!isMenuRow(entry)) {
           return <StaticEntry key={entry.id} entry={entry} />;
         }
-        return (
-          <RowButton
-            key={entry.id}
-            entry={entry}
-            hasIcons={hasIcons}
-            expanded={submenu?.index === index}
-            buttonRef={(element) => {
-              rowRefs.current[index] = element ?? undefined;
-            }}
-            onChoose={() => choose(entry, index)}
-            onHover={() => hover(entry, index)}
-          />
-        );
+        const buttonRef: RefCallback<HTMLButtonElement> = (element) => {
+          rowRefs.current[index] = element ?? undefined;
+        };
+        const row = {
+          hasIcons,
+          buttonRef,
+          onChoose: () => choose(entry, index),
+        };
+        if (entry.kind === 'submenu' && entry.disabled !== true) {
+          return (
+            <SubmenuRow
+              key={entry.id}
+              entry={entry}
+              row={row}
+              state={submenu?.index === index ? submenu : undefined}
+              onState={(focusInto) =>
+                setSubmenu((current) => (focusInto === undefined ? (current?.index === index ? undefined : current) : { index, focusInto }))
+              }
+              closeAll={closeAll}
+            />
+          );
+        }
+        return <RowButton key={entry.id} entry={entry} expanded={false} {...row} />;
       })}
-      {submenu !== undefined && open?.kind === 'submenu' && (
-        <MenuLayer
-          open
-          anchor={rowRefs.current[submenu.index]}
-          entries={open.entries}
-          label={open.label}
-          placement="right-start"
-          widthPxMin={SUBMENU_WIDTH_PX_MIN}
-          className=""
-          autoFocus={submenu.focusInto}
-          onDismiss={() => closeSubmenu(submenu.index)}
-          closeAll={closeAll}
-          onCloseSelf={() => closeSubmenu(submenu.index)}
-          onPointerInside={clearTimer}
-        />
-      )}
     </div>
   );
 }
 
-// Scrolls the menu box that holds `row` so the row shows. A box that does not scroll is left alone.
-function revealRow(row: HTMLElement, align: 'nearest' | 'center'): void {
+// Moving between rows, and closing a submenu, are Base UI's.
+const MOVING_KEYS: ReadonlySet<string> = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End']);
+
+// Right opens a submenu; where reading runs right to left the submenu is on the left, and so is its key.
+function openingKey(key: string): string {
+  if (document.documentElement.dir !== 'rtl') {
+    return key;
+  }
+  return key === 'ArrowLeft' ? 'ArrowRight' : key === 'ArrowRight' ? 'ArrowLeft' : key;
+}
+
+// A long menu (a catalog of models) opens on its checked row, in the middle of the box so its neighbours show, whether it took
+// focus or was opened by hover. Both wait: Base UI knows its rows only after the first layout, and a menu can scroll only once
+// it was found too tall for its room.
+function useOpenedOnRow(
+  rowRefs: RefObject<(HTMLButtonElement | undefined)[]>,
+  entries: readonly MenuEntry[],
+  { autoFocus, capped }: { readonly autoFocus: boolean; readonly capped: boolean },
+): void {
+  const first = useRef(initialIndex(entries));
+  useEffect(() => {
+    if (autoFocus && first.current !== undefined) {
+      rowRefs.current?.[first.current]?.focus({ preventScroll: true });
+    }
+    // Focus is taken once, when the menu opens, or when a key or a press steps into a submenu a hover had opened; later entry
+    // changes must not steal it back.
+  }, [autoFocus, rowRefs]);
+  useLayoutEffect(() => {
+    const row = first.current === undefined ? undefined : rowRefs.current?.[first.current];
+    if (capped && row !== undefined) {
+      revealRow(row);
+    }
+  }, [capped, rowRefs]);
+}
+
+interface SubmenuRowProps {
+  readonly entry: Extract<MenuRow, { readonly kind: 'submenu' }>;
+  readonly row: Pick<RowButtonProps, 'hasIcons' | 'buttonRef' | 'onChoose'>;
+  readonly state: OpenSubmenu | undefined;
+  readonly onState: MenuShellSubmenuProps['onState'];
+  readonly closeAll: () => void;
+}
+
+function SubmenuRow({ entry, row, state, onState, closeAll }: SubmenuRowProps) {
+  const anchor = useRef<HTMLButtonElement | undefined>(undefined);
+  // A choice inside closes the whole tree. Focus steps back to this row first, where the menu's own closing finds it and
+  // returns it to what opened the menu.
+  const closeTree = (): void => {
+    anchor.current?.focus({ preventScroll: true });
+    closeAll();
+  };
+  return (
+    <MenuShellSubmenu
+      open={state !== undefined}
+      onState={onState}
+      label={entry.label}
+      className="menu-surface"
+      style={{ minWidth: SUBMENU_WIDTH_PX_MIN }}
+      trigger={(attach) => (
+        <RowButton
+          entry={entry}
+          expanded={state !== undefined}
+          {...row}
+          buttonRef={(element) => {
+            row.buttonRef(element);
+            anchor.current = element ?? undefined;
+            attach(element);
+          }}
+        />
+      )}
+    >
+      {(_actions, surface) => <MenuRows entries={entry.entries} surface={surface} autoFocus={state?.focusInto === true} closeAll={closeTree} />}
+    </MenuShellSubmenu>
+  );
+}
+
+export interface MenuShellSubmenuProps extends Pick<MenuShellProps, 'className' | 'style' | 'layerClassName' | 'children'> {
+  readonly open: boolean;
+  /** Opens the submenu, saying whether focus moves into it (a key or a press) or stays on its row (a hover); undefined closes it. */
+  readonly onState: (focusInto: boolean | undefined) => void;
+  readonly label: string;
+  /** Draws the row, a `Menu.SubmenuTrigger`, and hands over its element. */
+  readonly trigger: (attach: RefCallback<HTMLButtonElement>) => ReactNode;
+}
+
+/** A menu that opens beside a row of the MenuShell it is drawn in: on hover, a press, or the arrow key that points at it. */
+export function MenuShellSubmenu({ open, onState, trigger, ...surface }: MenuShellSubmenuProps) {
+  const [anchor, setAnchor] = useState<HTMLButtonElement | undefined>(undefined);
+  const attach = useCallback<RefCallback<HTMLButtonElement>>((element) => setAnchor(element ?? undefined), []);
+  const lifecycle = usePopupLifecycle({ open }, () => onState(undefined));
+  return (
+    <BaseMenu.SubmenuRoot
+      open={open}
+      onOpenChange={(next, details) => {
+        if (details.reason === 'outside-press' || details.reason === 'escape-key' || details.reason === 'focus-out') {
+          details.cancel(); // The app's popover rules decide these (MenuShell).
+          details.allowPropagation();
+        } else {
+          onState(next ? details.reason !== 'trigger-hover' : undefined);
+        }
+      }}
+    >
+      {trigger(attach)}
+      {lifecycle.phase !== 'closed' && <MenuShellSurface {...surface} lifecycle={lifecycle} anchor={anchor} placement={PLACEMENTS['right-start']} />}
+    </BaseMenu.SubmenuRoot>
+  );
+}
+
+// Scrolls the menu box that holds `row` so the row is in the middle. A box that does not scroll is left alone.
+function revealRow(row: HTMLElement): void {
   const box = row.closest<HTMLElement>('.menu-surface');
   if (box === null) {
     return;
@@ -418,7 +503,7 @@ function revealRow(row: HTMLElement, align: 'nearest' | 'center'): void {
     box.scrollTop = revealScrollTop(
       { scrollTop: box.scrollTop, height: box.clientHeight, contentHeight: box.scrollHeight },
       { top: offsetWithin(row, box), height: row.offsetHeight },
-      align,
+      'center',
     );
   }
 }
@@ -469,10 +554,9 @@ interface RowButtonProps {
   readonly expanded: boolean;
   readonly buttonRef: RefCallback<HTMLButtonElement>;
   readonly onChoose: () => void;
-  readonly onHover: () => void;
 }
 
-function RowButton({ entry, hasIcons, expanded, buttonRef, onChoose, onHover }: RowButtonProps) {
+function RowButton({ entry, hasIcons, expanded, buttonRef, onChoose }: RowButtonProps) {
   const classes = ['menu-row'];
   if (entry.kind === 'item' && entry.danger === true) {
     classes.push('is-danger');
@@ -491,22 +575,24 @@ function RowButton({ entry, hasIcons, expanded, buttonRef, onChoose, onHover }: 
   const keyTip = useShortcutTip(entry.label, key);
   // The row's own element, to draw its info tip inside the open modal (tooltipHost).
   const rowElement = useRef<HTMLButtonElement | undefined>(undefined);
+  // One stable ref: a new one on every render would take the row out of Base UI's list and put it back each time.
+  const attached = useRef(buttonRef);
+  attached.current = buttonRef;
+  const attachRow = useCallback<RefCallback<HTMLButtonElement>>((element) => {
+    rowElement.current = element ?? undefined;
+    attached.current(element);
+  }, []);
   return (
-    <button
-      ref={(element) => {
-        rowElement.current = element ?? undefined;
-        buttonRef(element);
-      }}
-      type="button"
+    <RowElement
+      entry={entry}
+      ref={attachRow}
       className={classes.join(' ')}
-      disabled={entry.disabled === true}
       onClick={(event) => {
         event.stopPropagation();
         onChoose();
       }}
       aria-keyshortcuts={keyTip.props['aria-keyshortcuts']}
       onMouseEnter={(event) => {
-        onHover();
         keyTip.props.onMouseEnter(event);
         if (rowTipText !== undefined) {
           rowTip.show(event.currentTarget);
@@ -535,7 +621,6 @@ function RowButton({ entry, hasIcons, expanded, buttonRef, onChoose, onHover }: 
         rowTip.hide();
         keyTip.props.onMouseLeave();
       }}
-      {...rowSemantics(entry, { expanded })}
     >
       {hasIcons && <span className="menu-icon">{entry.icon}</span>}
       <span className="menu-text">
@@ -551,9 +636,24 @@ function RowButton({ entry, hasIcons, expanded, buttonRef, onChoose, onHover }: 
         rowTip.value !== undefined &&
         createPortal(<InfoTip text={rowTipText} target={rowTip.value} />, tooltipHost(rowElement.current))}
       {keyTip.tip}
-    </button>
+    </RowElement>
   );
 }
+
+// The row's button, in the part of Base UI's menu it plays. A disabled row is a plain disabled button outside Base UI's list, so
+// the arrow keys pass over it; Base UI would stop on it.
+const RowElement = forwardRef<HTMLButtonElement, ComponentProps<'button'> & { readonly entry: MenuRow }>(function RowElement({ entry, ...props }, ref) {
+  if (entry.disabled === true) {
+    return <button {...props} ref={ref} type="button" disabled {...rowSemantics(entry)} />;
+  }
+  const button = <button type="button" {...props} />;
+  if (entry.kind === 'submenu') {
+    return (
+      <BaseMenu.SubmenuTrigger ref={ref} nativeButton render={button} label={entry.label} delay={SUBMENU_OPEN_DELAY_MS} closeDelay={SUBMENU_CLOSE_DELAY_MS} />
+    );
+  }
+  return <BaseMenu.Item ref={ref} nativeButton render={button} label={entry.label} closeOnClick={false} {...rowSemantics(entry)} />;
+});
 
 // Why not the native `title`: the operating system draws it, late, in its own place, and not at all over
 // some popups. The tip is the app's own, drawn on the body so the menu's scroll and clip never cut it.
@@ -587,7 +687,7 @@ function InfoTip({ text, target }: { readonly text: string; readonly target: Inf
   );
 }
 
-function rowSemantics(entry: MenuRow, options: { readonly expanded: boolean }) {
+function rowSemantics(entry: MenuRow) {
   switch (entry.kind) {
     case 'item':
       if (entry.checked === undefined) {
@@ -599,7 +699,7 @@ function rowSemantics(entry: MenuRow, options: { readonly expanded: boolean }) {
     case 'toggle':
       return { role: 'menuitemcheckbox' as const, 'aria-checked': entry.on };
     case 'submenu':
-      return { role: 'menuitem' as const, 'aria-haspopup': 'menu' as const, 'aria-expanded': options.expanded };
+      return { role: 'menuitem' as const, 'aria-haspopup': 'menu' as const, 'aria-expanded': false };
     default: {
       const exhaustive: never = entry;
       return exhaustive;

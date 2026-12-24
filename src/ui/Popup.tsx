@@ -1,7 +1,7 @@
 import { forwardRef, useLayoutEffect, useRef } from 'react';
 import type { CSSProperties, ForwardedRef, ReactNode, RefObject, RefCallback, HTMLAttributes } from 'react';
 import { createPortal } from 'react-dom';
-import { POPUP_MOTION_MS, usePopupLifecycle } from './popupLifecycle';
+import { POPUP_MOTION_MS, usePopupLifecycle, type PopupPhase } from './popupLifecycle';
 import { usePopupDismiss, popupIsTop, DISMISSED_BY_ATTRIBUTE, POPUP_STANDING_ATTRIBUTE } from './popupDismiss';
 import './popup.css';
 import { PopupScopeContext, usePopupScope } from './popupScope';
@@ -116,6 +116,38 @@ const Popup = forwardRef<HTMLDivElement, PopupProps>(function Popup(props, forwa
   );
 });
 export default Popup;
+
+/**
+ * The layer rules of a popover, for a surface something else draws (Base UI's menu, MenuShell in Menu.tsx): who owns a press,
+ * what closes it, where focus goes back to, what it stacks above and where it is drawn. One set of rules, so a menu and a
+ * popover nest in each other whichever of the two draws them. `surface` changes identity when its element does.
+ */
+export function usePopoverLayer(
+  surface: RefObject<HTMLDivElement>,
+  layer: {
+    readonly phase: PopupPhase;
+    readonly actions: PopupActions;
+    readonly role: PopupProps['role'];
+    readonly anchor: HTMLElement | undefined;
+    readonly within: HTMLElement | undefined;
+    readonly keepOnScroll: boolean;
+    /** The positioned element, whose z-index places the popover among the app's layers. */
+    readonly positioner: RefObject<HTMLDivElement>;
+  },
+) {
+  const { phase, anchor, within, role } = layer;
+  const drawn = surface.current !== null;
+  const active = drawn && phase !== 'closed';
+  const dismissing = drawn && (phase === 'opening' || phase === 'open');
+  const noDialog = useRef<HTMLDialogElement>(null);
+  const scope = usePopupScope(surface, { active, anchor, role });
+  usePopupFocus(noDialog, surface, { active, mode: 'popover', anchor });
+  usePopupDismiss(surface, { active: dismissing, mode: 'popover', anchor, within, keepOnScroll: layer.keepOnScroll }, layer.actions);
+  useStackAboveAnchor(layer.positioner, { active, anchor });
+  useOpenLayer(surface, { active: dismissing, mode: 'popover', role });
+  const container = useOpenedContainer('popover', { active: phase !== 'closed' });
+  return { scope, container };
+}
 
 // An open popover is a layer no tooltip may cover (menuLayer.ts): a menu or listbox, whose items' tips go beside it, or
 // any other popover. A modal dialog is not one: it owns the window, and its own tips are drawn inside it. A tooltip is
@@ -311,6 +343,6 @@ function firstFocusOnControl(content: HTMLElement | undefined): void {
   }
 }
 
-function popupMotionStyle(): CSSProperties & { readonly '--popup-duration': string } {
+export function popupMotionStyle(): CSSProperties & { readonly '--popup-duration': string } {
   return { '--popup-duration': `${POPUP_MOTION_MS}ms` };
 }

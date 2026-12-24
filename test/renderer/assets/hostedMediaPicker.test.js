@@ -96,6 +96,7 @@ function installDOM() {
 }
 
 test('the model: kinds a pick may choose, drag order, crumbs, drafts and links', async () => {
+  installDOM(); // The page exists before the app loads, as in a browser: the shared controls look for one when they load.
   const model = require(await bundle());
   assert.equal(model.hostedKindMatches('image', 'image'), true);
   assert.equal(model.hostedKindMatches('image', 'video'), false);

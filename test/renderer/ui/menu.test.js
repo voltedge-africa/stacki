@@ -97,8 +97,26 @@ async function mount(buildEntries) {
     await settle();
   };
   const focused = () => dom.window.document.activeElement;
+  // Focus that wraps from one end of the list to the other lands a frame after the key.
+  const waitFocused = (pattern) =>
+    waitFor({
+      what: `focus on ${pattern}`,
+      read: async () => {
+        await settle();
+        return focused().textContent;
+      },
+      until: (text) => pattern.test(text),
+    });
+  // A mouse arriving on a row, as a browser tells it: over, then a move. A menu opens a submenu only for a pointer that moves.
+  const hover = (element) =>
+    act(async () => {
+      for (const type of ['pointerover', 'pointerenter', 'mouseover', 'mouseenter', 'pointermove', 'mousemove']) {
+        const Constructor = type.startsWith('pointer') && dom.window.PointerEvent ? dom.window.PointerEvent : dom.window.MouseEvent;
+        element.dispatchEvent(new Constructor(type, { bubbles: !type.endsWith('enter'), pointerType: 'mouse', clientX: 5, clientY: 5 }));
+      }
+    });
   const names = () => all('[role="menu"]').map((menu) => menu.getAttribute('aria-label'));
-  return { dom, log, all, key, settle, waitNames, open, focused, names, act, body };
+  return { dom, log, all, key, settle, waitNames, open, focused, waitFocused, hover, names, act, body };
 }
 
 const model = (log) => [
@@ -152,9 +170,9 @@ test('arrows move focus, skipping the disabled row, and wrap', async () => {
   await view.key(view.focused(), { key: 'ArrowDown' });
   assert.match(view.focused().textContent, /^Effort/);
   await view.key(view.focused(), { key: 'ArrowDown' });
-  assert.match(view.focused().textContent, /^Opus/);
+  await view.waitFocused(/^Opus/);
   await view.key(view.focused(), { key: 'ArrowUp' });
-  assert.match(view.focused().textContent, /^Effort/);
+  await view.waitFocused(/^Effort/);
   await view.key(view.focused(), { key: 'Home' });
   assert.match(view.focused().textContent, /^Opus/);
   await view.key(view.focused(), { key: 'End' });
@@ -253,19 +271,30 @@ test('clicking a submenu row opens it and clicking an item chooses it', async ()
 test('hovering a submenu row opens it after a short delay and hovering another row closes it', async () => {
   const view = await mount(model);
   await view.open();
-  const hover = (element) =>
-    view.act(
-      async () =>
-        element.dispatchEvent(new view.dom.window.MouseEvent('mouseover', { bubbles: true })) &&
-        element.dispatchEvent(new view.dom.window.MouseEvent('mouseenter', { bubbles: false })),
-    );
-  await hover(view.all('[aria-haspopup="menu"]')[0]);
+  await view.hover(view.all('[aria-haspopup="menu"]')[0]);
   assert.equal(view.names().length, 1, 'not instantly');
   await view.waitNames(2);
   assert.equal(view.names().length, 2);
   assert.match(view.focused().textContent, /^Effort/, 'focus stays on the parent row for a hover');
-  await hover(view.all('[role="menuitemradio"]')[0]);
+  await view.hover(view.all('[role="menuitemradio"]')[0]);
   await view.waitNames(1);
+  assert.equal(view.names().length, 1);
+});
+
+test('the first Down after opening leaves the row the menu opened on, whatever it opened on', async () => {
+  const first = await mount((log) => model(log).map((entry) => (entry.kind === 'item' ? { ...entry, checked: entry.id === 'opus' } : entry)));
+  await first.open();
+  assert.match(first.focused().textContent, /^Opus/);
+  await first.key(first.focused(), { key: 'ArrowDown' });
+  await first.waitFocused(/^Sonnet/);
+});
+
+test('typing goes to the row that starts with it, and never chooses it', async () => {
+  const view = await mount(model);
+  await view.open();
+  await view.key(view.focused(), { key: 'e' });
+  await view.waitFocused(/^Effort/);
+  assert.deepEqual(view.log, []);
   assert.equal(view.names().length, 1);
 });
 

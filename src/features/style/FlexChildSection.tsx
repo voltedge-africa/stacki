@@ -1,11 +1,11 @@
 import { centralIcon } from '../../ui/central/CentralIcon';
 import { chevronDown as centralChevronDown, close as centralClose, more as centralMore } from '../../ui/central/centralGeometry';
-import Popup from '../../ui/Popup';
 import { useRef, useState } from 'react';
 import { SegBar, StackedField, LiveInput, PropLabel, GroupLabel, type Props, type Seg } from './TypographySection';
 import { parseFlexShorthand } from './model/webflow';
 import { splitTopLevelSpaces } from './model/background';
 import SegmentPill from './components/SegmentPill';
+import { ControlMenu, ControlMenuRow } from './components/MenuParts';
 import KeywordConnect, { VariableMenuItem } from './KeywordConnect';
 import { displayOf, displayText } from './model/styleDisplay';
 import { useTranslate } from '../../lib/i18n/useTranslate';
@@ -67,9 +67,9 @@ const MoreDotsIcon = centralIcon(centralMore);
 const ChevronIcon = centralIcon(centralChevronDown);
 function MenuItem({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <button type="button" role="menuitem" className="embed-editor_display-menu-item" onClick={onClick}>
+    <ControlMenuRow label={label} className="embed-editor_display-menu-item" onClick={onClick}>
       {label}
-    </button>
+    </ControlMenuRow>
   );
 }
 function AlignSelfStartIcon() {
@@ -481,14 +481,14 @@ function FlexSizingMenu({
         <ChevronIcon />
       </button>
       {open ? (
-        <Popup mode="popover" portal={false} onClose={onToggle} className="embed-editor_display-menu" role="menu">
+        <ControlMenu onClose={onToggle}>
           <VariableMenuItem onClose={onToggle} />
           {showSingle ? (
             flexSegs(translate).map((seg) => <MenuItem key={seg.value} label={seg.label} onClick={() => pickPreset(seg.value)} />)
           ) : (
             <MenuItem label={translate('style.flexChildSection.custom')} onClick={enterSingleCustom} />
           )}
-        </Popup>
+        </ControlMenu>
       ) : undefined}
     </>
   );

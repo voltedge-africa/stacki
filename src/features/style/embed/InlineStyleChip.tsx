@@ -6,9 +6,9 @@ import { braces as centralBraces, edit as centralEdit } from '../../../ui/centra
 // attribute the edit target; clicking it again leaves it. Right-click, or its `⋯`,
 // offers to clear the attribute.
 
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { assert } from '../../../../shared/core/assert';
-import { MenuSurface, menuBoxBelow, type MenuItem } from '../../../ui/MoreMenu';
+import { MenuSurface, type MenuItem } from '../../../ui/MoreMenu';
 import { MoreIcon } from '../../../ui/Icons';
 import { ENGLISH_TRANSLATE } from '../../../../shared/properties/i18n/englishTranslator';
 import type { Translator } from '../../../../shared/properties/i18n/messageRef';
@@ -20,10 +20,9 @@ const MENU_WIDTH_PX = 170;
 
 export function InlineStyleChip({ chip, busy }: { readonly chip: InlineChip; readonly busy: boolean }): ReactNode {
   const translate = useTranslate();
-  const [box, setBox] = useState<CSSProperties | undefined>(undefined);
+  const [at, setAt] = useState<DOMRect | undefined>(undefined);
   const [open, setOpen] = useState(false);
   const chipRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
   const items: readonly MenuItem[] =
     chip.onClear === undefined ? [] : [{ label: translate('styleModel.embed.chip.clear'), danger: true, onSelect: chip.onClear }];
   assert(items.length <= 1, 'InlineStyleChip: one action');
@@ -31,7 +30,7 @@ export function InlineStyleChip({ chip, busy }: { readonly chip: InlineChip; rea
     if (items.length === 0) {
       return;
     }
-    setBox(menuBoxBelow(rect, items.length, MENU_WIDTH_PX));
+    setAt(rect);
     setOpen(true);
   };
   return (
@@ -83,16 +82,8 @@ export function InlineStyleChip({ chip, busy }: { readonly chip: InlineChip; rea
           <MoreIcon size={12} />
         </button>
       ) : undefined}
-      {box ? (
-        <MenuSurface
-          open={open}
-          anchor={chipRef.current ?? undefined}
-          rows={items}
-          box={box}
-          width={MENU_WIDTH_PX}
-          menuRef={menuRef}
-          close={() => setOpen(false)}
-        />
+      {at ? (
+        <MenuSurface open={open} anchor={chipRef.current ?? undefined} rows={items} at={at} width={MENU_WIDTH_PX} close={() => setOpen(false)} />
       ) : undefined}
     </>
   );

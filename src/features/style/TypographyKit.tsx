@@ -1,23 +1,21 @@
 import { centralIcon } from '../../ui/central/CentralIcon';
 import { more as centralMore } from '../../ui/central/centralGeometry';
-import Popup from '../../ui/Popup';
 // The field kit the style panel's sections are drawn with — first written for
 // typography, now shared: the property and group labels, the live text input
 // and its stacked field, and the segmented bar with its custom value and
 // overflow menu (TypographySection.tsx).
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import FieldLabel from './components/FieldLabel';
 import { PropTip, ProvenanceLabel } from './components/CssPropertyTip';
 import ColorSwatch from './components/ColorSwatch';
 import { useLiveColor } from './model/liveColor';
 import { useComputedValue } from './model/computedStyle';
-import { panelBounds } from './model/panelBox';
 import ProvenanceList from './ProvenanceList';
 import type { Contributor, ResolvedProp } from './model/resolved';
 import SegmentPill from './components/SegmentPill';
-import { ChevronIcon, MenuItem } from './components/MenuParts';
+import { ChevronIcon, MenuItem, ControlMenu } from './components/MenuParts';
 import KeywordConnect, { VariableMenuItem } from './KeywordConnect';
 import { displayOf, type Display, withImportant } from './model/styleDisplay';
 import { LiveInput } from './LiveTextInput';
@@ -288,8 +286,6 @@ export function SegBar(props: SegBarProps) {
   const customMode = forceCustom || (current !== '' && !supported.has(current));
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const dropUp = useSegMenuClamp({ open, customMode, rootRef, menuRef });
   const { inputRef, requestFocus } = useSegCustomFocus({ customMode, busy });
 
   // Always commit — `current` may be a CSS default (unset) or an inherited value
@@ -327,8 +323,6 @@ export function SegBar(props: SegBarProps) {
         )}
         <SegBarMenu
           open={open}
-          dropUp={dropUp}
-          menuRef={menuRef}
           ariaLabel={ariaLabel}
           busy={busy}
           customMode={customMode}
@@ -461,8 +455,6 @@ export function SegBarSegments({
 // switch back to from a custom value.
 export function SegBarMenu({
   open,
-  dropUp,
-  menuRef,
   ariaLabel,
   busy,
   customMode,
@@ -473,8 +465,6 @@ export function SegBarMenu({
   onEnterCustom,
 }: {
   open: boolean;
-  dropUp: boolean;
-  menuRef: React.RefObject<HTMLDivElement>;
   ariaLabel: string;
   busy: boolean;
   customMode: boolean;
@@ -499,50 +489,17 @@ export function SegBarMenu({
         <ChevronIcon />
       </button>
       {open ? (
-        <Popup mode="popover" portal={false} onClose={onToggle} ref={menuRef} className={`embed-editor_display-menu ${dropUp ? 'is-up' : ''}`} role="menu">
+        <ControlMenu onClose={onToggle}>
           <VariableMenuItem onClose={onToggle} />
           {customMode ? (
             segs.map((seg) => <MenuItem key={seg.value} label={seg.label} selected={current === seg.value} onClick={() => onPick(seg.value)} />)
           ) : (
             <MenuItem label={translate('style.typographyKit.custom')} selected={false} onClick={onEnterCustom} />
           )}
-        </Popup>
+        </ControlMenu>
       ) : undefined}
     </>
   );
-}
-
-// While the menu is open, a press outside the bar or Escape closes it.
-export function useSegMenuClamp({
-  open,
-  customMode,
-  rootRef,
-  menuRef,
-}: {
-  open: boolean;
-  customMode: boolean;
-  rootRef: React.RefObject<HTMLDivElement>;
-  menuRef: React.RefObject<HTMLDivElement>;
-}): boolean {
-  const [dropUp, setDropUp] = useState(false);
-  useLayoutEffect(() => {
-    const menu = menuRef.current;
-    const root = rootRef.current;
-    if (!open || !menu || !root) {
-      return;
-    }
-    const margin = 8;
-    const bounds = panelBounds(root);
-    const rootRect = root.getBoundingClientRect();
-    const naturalLeft = rootRect.right - menu.offsetWidth;
-    const naturalRight = rootRect.right;
-    const shift =
-      naturalLeft < bounds.left + margin ? bounds.left + margin - naturalLeft : naturalRight > bounds.right - margin ? bounds.right - margin - naturalRight : 0;
-    menu.style.transform = shift ? `translateX(${shift}px)` : '';
-    const overflowsBelow = rootRect.bottom + menu.offsetHeight + margin > bounds.bottom;
-    setDropUp(overflowsBelow && rootRect.top - bounds.top > bounds.bottom - rootRect.bottom);
-  }, [open, customMode, rootRef, menuRef]);
-  return dropUp;
 }
 
 // Focus the custom field after switching to Custom, once its seeded write

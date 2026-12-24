@@ -256,5 +256,5 @@ function usageHeader(usage: RowUsage | undefined): MenuHeader | undefined {
     return undefined;
   }
   assert(usage.label.length > 0, 'A usage line says something');
-  return { content: <span className="fm-usage-count">{usage.label}</span>, rowCount: 1 };
+  return { content: <span className="fm-usage-count">{usage.label}</span> };
 }

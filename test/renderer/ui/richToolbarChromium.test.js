@@ -243,6 +243,9 @@ app.whenReady().then(async () => {
 
     // The keyboard: the More button opens its menu with Enter, arrows move between rows, Escape gives focus back.
     await host('window.steps.width(280)');
+    // The page counts as focused, as it is for a person pressing keys: without that a hidden window gets no focus events.
+    win.webContents.debugger.attach('1.3');
+    await win.webContents.debugger.sendCommand('Emulation.setFocusEmulationEnabled', { enabled: true });
     output.focusedMore = await host('window.steps.focusMore()');
     key('Enter');
     output.firstRow = await host('window.steps.menuRows().then(() => window.steps.focused())');

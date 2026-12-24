@@ -37,7 +37,6 @@ buildSync({
   logLevel: 'silent',
   external: ['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime'],
 });
-const lib = require(output);
 
 const component = (name, folder, instances) => ({
   name,
@@ -57,6 +56,8 @@ global.Element = dom.window.Element;
 global.HTMLElement = dom.window.HTMLElement;
 global.KeyboardEvent = dom.window.KeyboardEvent;
 global.localStorage = dom.window.localStorage;
+// Loaded once the page exists, as in a browser: the shared controls look for one when they load.
+const lib = require(output);
 
 async function mount(components, { management = true, role = lib.ADMIN_VIEW, rename } = {}) {
   document.body.innerHTML = '<div id="root"></div>';

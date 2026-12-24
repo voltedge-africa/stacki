@@ -1,10 +1,9 @@
-import Popup from '../../ui/Popup';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslate, useTranslateRich } from '../../lib/i18n/useTranslate';
 import type { MessageKey } from '../../lib/i18n/localeContext';
 import SegmentPill from './components/SegmentPill';
 import { commitInPlace } from './model/commitStyleInPlace';
-import { ChevronIcon, MenuItem, tooltipArrowStyle } from './components/MenuParts';
+import { ChevronIcon, MenuItem, ControlMenu, tooltipArrowStyle } from './components/MenuParts';
 import { parseImportant, withImportant } from './model/styleDisplay';
 import VariableConnect from './VariableConnect';
 import KeywordConnect, { VariableMenuItem } from './KeywordConnect';
@@ -358,9 +357,9 @@ function DisplaySegments({ current, busy, tooltip, pick }: { current: string; bu
 
 function DisplayMenu(props: Parameters<typeof DisplayMenuContent>[0]) {
   return (
-    <Popup mode="popover" portal={false} role="menu" className="embed-editor_display-menu" onClose={props.onClose}>
+    <ControlMenu onClose={props.onClose}>
       <DisplayMenuContent {...props} />
-    </Popup>
+    </ControlMenu>
   );
 }
 

@@ -41,11 +41,11 @@
 }
 
 /* The menus of a row's "…", the Roles submenu too, sit above the hover card (.comp-preview is a fixed card at 550; the shared
-   menu surface is 300 and portals to the body, so it would be cut by the card). The layer is raised only while a row menu is
+   menu layer is 300 and portals to the body, so it would be cut by the card). The layer is raised only while a row menu is
    open, so every other menu in the app keeps its place; the panel also keeps the card away while one is open. */
 :root {
   --layer-palette-menu: 600;
 }
-:root:has(.palette-row-menu.is-open) .menu-surface {
+:root:has(.palette-row-menu.is-open) .menu-layer {
   z-index: var(--layer-palette-menu);
 }

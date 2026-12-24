@@ -38,7 +38,6 @@ buildSync({
   logLevel: 'silent',
   external: ['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime'],
 });
-const lib = require(output);
 
 const component = (name, folder, instances) => ({
   name,
@@ -72,6 +71,8 @@ global.HTMLElement = dom.window.HTMLElement;
 global.KeyboardEvent = dom.window.KeyboardEvent;
 global.localStorage = dom.window.localStorage;
 dom.window.HTMLElement.prototype.scrollIntoView = () => {};
+// Loaded once the page exists, as in a browser: the shared controls look for one when they load.
+const lib = require(output);
 
 async function mount(components, rules, overrides = {}) {
   document.body.innerHTML = '<div id="root"></div>';
@@ -230,7 +231,7 @@ test('the hover card stays away while a row menu is open, and the menu layer is 
   const layer = /--layer-palette-menu: (\d+)/.exec(menuCss);
   assert.ok(card && layer, 'both layers are declared');
   assert.ok(Number(layer[1]) > Number(card[1]), 'the row menu layer is above the hover card');
-  assert.match(menuCss, /:root:has\(\.palette-row-menu\.is-open\) \.menu-surface \{\s*z-index: var\(--layer-palette-menu\)/);
+  assert.match(menuCss, /:root:has\(\.palette-row-menu\.is-open\) \.menu-layer \{\s*z-index: var\(--layer-palette-menu\)/);
 });
 
 test('the real panel wired as the app wires it offers Show instances and Roles in a project with no roles file, and the first flip creates the file', async () => {

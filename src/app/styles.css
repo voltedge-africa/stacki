@@ -5109,10 +5109,11 @@ body > .embed-editor_provenance {
   cursor: help;
 }
 
-/* Right-click context menu (navigator) */
-.ctx-menu {
-  position: fixed;
+/* Right-click context menu (navigator), in the box MenuShell places. */
+.ctx-layer {
   z-index: 500;
+}
+.ctx-menu {
   background: #232323;
   border: 1px solid var(--border-strong);
   border-radius: 10px;
@@ -6319,42 +6320,42 @@ body > .embed-editor_provenance {
    dark side, and white would on the light side. */
 /* Only while its menu is shut: open, both halves turn white with the menu
    (the rules below), and this would paint a hovered half dark again. */
-.welcome .welcome-split-button:not(:has(> .welcome-split-menu)) > button:not(.primary) {
+.welcome .welcome-split-button:not(:has(.welcome-split-menu)) > button:not(.primary) {
   background: rgb(52 52 58 / 45%);
   color: #fff;
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
 }
-.welcome .welcome-split-button:not(:has(> .welcome-split-menu)) > button:not(.primary):hover:not(:disabled) {
+.welcome .welcome-split-button:not(:has(.welcome-split-menu)) > button:not(.primary):hover:not(:disabled) {
   background: rgb(64 64 72 / 55%);
 }
 .welcome-split-arrow svg {
   transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 /* Keep both halves white through exit so the menu reads as one expanding control. */
-.welcome .welcome-split-button:has(> .welcome-split-menu) > button {
+.welcome .welcome-split-button:has(.welcome-split-menu) > button {
   background: #fff;
   color: #111;
 }
-.welcome .welcome-split-button:has(> .welcome-split-menu) > button:hover {
+.welcome .welcome-split-button:has(.welcome-split-menu) > button:hover {
   background: #f0f0f0;
 }
-.welcome .welcome-split-button:has(> .welcome-split-menu) > .welcome-split-arrow {
+.welcome .welcome-split-button:has(.welcome-split-menu) > .welcome-split-arrow {
   border-inline-start-color: rgb(0 0 0 / 14%);
 }
-.welcome .welcome-split-button:has(> [data-popup-phase='open']) > button {
+.welcome .welcome-split-button:has([data-popup-phase='open']) > button {
   border-end-start-radius: 0;
   border-end-end-radius: 0;
 }
-.welcome-split-button:has(> [data-popup-phase='open']) > .welcome-split-arrow svg {
+.welcome-split-button:has([data-popup-phase='open']) > .welcome-split-arrow svg {
   transform: rotate(180deg);
 }
-.welcome-split-menu.popup-surface {
-  position: absolute;
-  top: calc(100% - 1px);
-  inset-inline-start: 0;
+/* Drawn inside the pair and placed against it by SplitButton.tsx. */
+.welcome-split-layer {
   z-index: 10;
-  width: 100%;
+}
+.welcome-split-menu.popup-surface {
+  width: var(--anchor-width);
   padding: 5px;
   border-top: 1px solid rgb(0 0 0 / 10%);
   border-radius: 0 0 10px 10px;
@@ -8846,6 +8847,11 @@ body:has(#stacki-canvas-text-editor[data-shared='variable']) .node-outline.sel .
 .more-menu-item > svg {
   color: var(--text-dim);
   flex: none;
+}
+/* The row the arrow keys are on reads as the hovered one, without a ring around it. */
+.more-menu-item:focus-visible {
+  background: rgba(255, 255, 255, 0.09);
+  outline: none;
 }
 .vars-menu-item.is-danger:hover:not(:disabled),
 .more-menu-item.is-danger:hover:not(:disabled) {

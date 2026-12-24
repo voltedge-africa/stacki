@@ -1,6 +1,5 @@
 import { centralIcon } from '../../ui/central/CentralIcon';
 import { arrowLeft as centralArrowLeft, arrowUp as centralArrowUp } from '../../ui/central/centralGeometry';
-import Popup from '../../ui/Popup';
 import { ArrowDownIcon, ArrowRightIcon, RowWrapIcon } from '../../ui/Icons';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -8,7 +7,7 @@ import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { MessageKey, Translator } from '../../lib/i18n/localeContext';
 import SegmentPill from './components/SegmentPill';
 import { commitInPlace } from './model/commitStyleInPlace';
-import { ChevronIcon, PlusIcon, tooltipArrowStyle } from './components/MenuParts';
+import { ChevronIcon, PlusIcon, ControlMenu, ControlMenuRow, tooltipArrowStyle } from './components/MenuParts';
 import VariableConnect from './VariableConnect';
 import KeywordConnect, { useOpenVariablePicker } from './KeywordConnect';
 import { parseImportant, withImportant } from './model/styleDisplay';
@@ -466,9 +465,9 @@ function FlowSegments({ current, busy, tip, pick }: { current: string; busy: boo
 // subject) starts empty each time it opens.
 function DirectionMenu(props: Parameters<typeof DirectionMenuContent>[0]) {
   return (
-    <Popup mode="popover" portal={false} role="menu" className="embed-editor_direction-menu" onClose={props.onClose}>
+    <ControlMenu className="embed-editor_direction-menu" onClose={props.onClose}>
       <DirectionMenuContent {...props} />
-    </Popup>
+    </ControlMenu>
   );
 }
 
@@ -492,9 +491,8 @@ function DirectionMenuContent({
     <>
       {openPicker === undefined ? undefined : (
         <div className="embed-editor_direction-group">
-          <button
-            type="button"
-            role="menuitem"
+          <ControlMenuRow
+            label={translate('style.keywordConnect.variable')}
             className="embed-editor_direction-item"
             onClick={() => {
               onClose();
@@ -506,7 +504,7 @@ function DirectionMenuContent({
               <PlusIcon />
             </span>
             <span>{translate('style.keywordConnect.variable')}</span>
-          </button>
+          </ControlMenuRow>
         </div>
       )}
       {GROUPS.map((group) => {
@@ -517,11 +515,10 @@ function DirectionMenuContent({
           <div className="embed-editor_direction-group" key={group.headerKey}>
             <div className="embed-editor_direction-header">{translate(group.headerKey)}</div>
             {options.map((option) => (
-              <button
+              <ControlMenuRow
                 key={option.value}
-                type="button"
-                role="menuitemradio"
-                aria-checked={!customMode && current === option.value}
+                label={translate(option.labelKey)}
+                checked={!customMode && current === option.value}
                 className={'embed-editor_direction-item ' + (!customMode && current === option.value ? 'is-selected' : '')}
                 onClick={() => pick(option)}
                 onMouseEnter={() => setHovered(option)}
@@ -529,23 +526,22 @@ function DirectionMenuContent({
               >
                 <span className="embed-editor_direction-item-icon">{option.icon}</span>
                 <span>{translate(option.labelKey)}</span>
-              </button>
+              </ControlMenuRow>
             ))}
           </div>
         );
       })}
       <div className="embed-editor_direction-group">
-        <button
-          type="button"
-          role="menuitemradio"
-          aria-checked={customMode}
+        <ControlMenuRow
+          label={translate('style.directionControl.custom')}
+          checked={customMode}
           className={`embed-editor_direction-item ${customMode ? 'is-selected' : ''}`}
           onClick={enterCustom}
           onMouseEnter={() => setHovered(undefined)}
         >
           <span className="embed-editor_direction-item-icon" />
           <span>{translate('style.directionControl.custom')}</span>
-        </button>
+        </ControlMenuRow>
       </div>
       <div className="embed-editor_direction-footer">
         {hovered ? (

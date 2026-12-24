@@ -1,4 +1,3 @@
-import Popup from '../../ui/Popup';
 // Float and clear as segmented icon bars: the segments, a custom value and
 // the overflow menu; and the writers and reader the position section's
 // controls are handed (PositionSection.tsx).
@@ -10,7 +9,7 @@ import KeywordConnect, { VariableMenuItem } from './KeywordConnect';
 import type { ResolvedProp } from './model/resolved';
 import SegmentPill from './components/SegmentPill';
 import { commitInPlace } from './model/commitStyleInPlace';
-import { ChevronIcon, MenuItem } from './components/MenuParts';
+import { ChevronIcon, MenuItem, ControlMenu } from './components/MenuParts';
 import { useCustomFocus } from './model/fieldHooks';
 import { keepImportant, parseImportant } from './model/styleDisplay';
 import { CloseIcon, FloatLeftIcon, FloatRightIcon, ClearLeftIcon, ClearRightIcon, ClearBothIcon } from './PositionIcons';
@@ -251,7 +250,7 @@ export function SegmentMenu({
         <ChevronIcon />
       </button>
       {open ? (
-        <Popup mode="popover" portal={false} onClose={onToggle} className="embed-editor_display-menu" role="menu">
+        <ControlMenu onClose={onToggle}>
           <VariableMenuItem onClose={onToggle} />
           {customMode ? (
             segments.map((segment) => (
@@ -260,7 +259,7 @@ export function SegmentMenu({
           ) : (
             <MenuItem label={translate('style.positionSegments.custom')} selected={false} onClick={onEnterCustom} />
           )}
-        </Popup>
+        </ControlMenu>
       ) : undefined}
     </>
   );

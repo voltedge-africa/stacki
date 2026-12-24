@@ -5,17 +5,21 @@
 // menu never repeats it. The class names are the welcome screen's
 // (src/app/styles.css), which hold the shared geometry; each place colors it
 // in its own stylesheet.
-import { useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import type { ReactNode } from 'react';
 import { assert } from '../../shared/core/assert';
 import { ChevronDownIcon } from './Icons';
-import Popup from './Popup';
+import { Menu as BaseMenu } from '@base-ui/react/menu';
+import { MenuShell } from './Menu';
 
 export interface SplitButtonItem {
   readonly label: string;
   readonly icon?: ReactNode;
   readonly onSelect: () => void;
 }
+
+/** The menu is the pair's own lower half: its top edge lies on their bottom edge, and it is as wide as they are (styles.css). */
+const ATTACHED_BELOW = { side: 'bottom', align: 'start', sideOffset: -1, crowded: 'stay' } as const;
 
 /** Menu rows a split button holds: a few related actions, never a list. */
 const SPLIT_ITEMS_MAX = 6;
@@ -43,19 +47,15 @@ export default function SplitButton(props: SplitButtonProps) {
   // pointer open that focused the first row drew its focus ring at once, a
   // ring that says "you are here" to someone who is not using the keyboard.
   const [openedBy, setOpenedBy] = useState<'keyboard' | 'pointer'>('pointer');
-  const groupRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
+  const [group, setGroup] = useState<HTMLDivElement | undefined>(undefined);
+  const [trigger, setTrigger] = useState<HTMLButtonElement | undefined>(undefined);
   const menuId = useId();
   const openByKeyboard = () => {
     setOpenedBy('keyboard');
     setOpen(true);
-    // Already open from a pointer: the rows are there, so step into the first.
-    const first = menuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]');
-    first?.focus();
   };
   return (
-    <div className="welcome-split-button" ref={groupRef}>
+    <div className="welcome-split-button" ref={(element) => setGroup(element ?? undefined)}>
       <button
         className={props.className}
         disabled={props.disabled}
@@ -68,7 +68,7 @@ export default function SplitButton(props: SplitButtonProps) {
         {props.label}
       </button>
       <button
-        ref={triggerRef}
+        ref={(element) => setTrigger(element ?? undefined)}
         className={`welcome-split-arrow ${props.className}`}
         disabled={props.disabled}
         aria-label={props.menuTitle}
@@ -95,24 +95,28 @@ export default function SplitButton(props: SplitButtonProps) {
       >
         <ChevronDownIcon size={12} />
       </button>
-      <Popup
-        mode="popover"
-        portal={false}
+      <MenuShell
         open={open}
-        anchor={triggerRef.current ?? undefined}
-        within={groupRef.current ?? undefined}
+        anchor={trigger}
+        within={group}
+        container={group}
+        placeAt={group}
+        placement={ATTACHED_BELOW}
+        label={props.menuTitle}
         onClose={() => setOpen(false)}
-        ref={menuRef}
+        focusFirst={openedBy === 'keyboard'}
         className="welcome-split-menu"
-        role="menu"
+        layerClassName="welcome-split-layer"
         id={menuId}
       >
         {({ finish }) =>
-          props.items.map((item, index) => (
-            <button
+          props.items.map((item) => (
+            <BaseMenu.Item
               key={item.label}
-              autoFocus={index === 0 && openedBy === 'keyboard'}
-              role="menuitem"
+              nativeButton
+              render={<button type="button" />}
+              label={item.label}
+              closeOnClick={false}
               onClick={() =>
                 finish(() => {
                   setOpen(false);
@@ -122,10 +126,10 @@ export default function SplitButton(props: SplitButtonProps) {
             >
               {item.icon}
               {item.label}
-            </button>
+            </BaseMenu.Item>
           ))
         }
-      </Popup>
+      </MenuShell>
     </div>
   );
 }

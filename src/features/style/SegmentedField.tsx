@@ -1,10 +1,9 @@
-import Popup from '../../ui/Popup';
 import { useEffect, useRef, useState } from 'react';
 import { useHighlight } from './model/computedStyle';
 import type { ReactNode } from 'react';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import SegmentPill from './components/SegmentPill';
-import { ChevronIcon, MenuItem } from './components/MenuParts';
+import { ChevronIcon, MenuItem, ControlMenu } from './components/MenuParts';
 import { useCustomFocus } from './model/fieldHooks';
 import { parseImportant, withImportant } from './model/styleDisplay';
 import VariableConnect from './VariableConnect';
@@ -205,7 +204,7 @@ function SegmentMenu({
       </button>
 
       {open ? (
-        <Popup mode="popover" portal={false} onClose={onToggle} className="embed-editor_display-menu" role="menu">
+        <ControlMenu onClose={onToggle}>
           <VariableMenuItem onClose={onToggle} />
           {customMode ? (
             options.map((option) => (
@@ -214,7 +213,7 @@ function SegmentMenu({
           ) : (
             <MenuItem label={translate('style.segmentedField.custom')} selected={false} onClick={onEnterCustom} />
           )}
-        </Popup>
+        </ControlMenu>
       ) : undefined}
     </>
   );

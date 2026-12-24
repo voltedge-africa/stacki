@@ -2,8 +2,21 @@
    by fills, never by borders: hover and keyboard focus lighten the row, and the only
    rule between groups is the divider strip, a filled bar. */
 
+/* The box Base UI places (MenuShell, Menu.tsx). It is the element that stacks: a menu's own z-index inside it counts for
+   nothing. Menus portal to the document and must clear floating tool windows (250). */
+.menu-layer {
+  z-index: 300;
+}
+/* No taller than the room beside its anchor. A menu that had to be cut there scrolls, and only then keeps a scrollbar's room. */
+.menu-shell {
+  max-height: var(--available-height);
+}
+.menu-shell.is-capped {
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
 .menu-surface {
-  /* Menus portal to the document and must clear floating tool windows (250). */
+  /* For a surface with the menu's look that is no menu and is placed by itself (the phone preview). */
   z-index: 300;
   box-sizing: border-box;
   width: max-content;

@@ -7,7 +7,9 @@ const { assertSameElement } = require('../../helpers/domIdentity.js');
 const fs = require('node:fs');
 const path = require('node:path');
 const esbuild = require('esbuild');
+require('../../helpers/browserGlobals.js');
 const { JSDOM } = require('jsdom');
+const { waitFor } = require('../../helpers/waitFor.js');
 const { repoPath } = require('../../helpers/sources.js');
 
 const directory = fs.mkdtempSync(repoPath('node_modules/.stacki-test/navigator-context-'));
@@ -203,7 +205,27 @@ async function checkMenu(StructurePanel) {
       );
     });
   const click = (label) => act(() => item(label).click());
-  const key = (target, name) => act(() => target.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true })));
+  // Escape plays the menu's exit before it leaves the page.
+  const escape = async () => {
+    await key(document.activeElement, 'Escape');
+    await waitFor({
+      what: 'the menu to close',
+      read: async () => {
+        await act(async () => undefined);
+        return document.querySelectorAll('[role="menu"]').length;
+      },
+      until: (count) => count === 0,
+    });
+  };
+  // Focus that wraps from one end of the menu to the other lands a few frames after the key was handled.
+  const key = async (target, name) => {
+    await act(async () => target.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true })));
+    await act(async () => {
+      for (let frame = 0; frame < 3; frame += 1) {
+        await new Promise((resolve) => dom.window.requestAnimationFrame(resolve));
+      }
+    });
+  };
   await render();
   await open('n1');
   assert.ok(item('Open component'));
@@ -213,8 +235,7 @@ async function checkMenu(StructurePanel) {
   assert.equal(item('Unlink instance'), undefined);
   assert.equal(item('Rename instance'), undefined);
   const menu = document.querySelector('[aria-label="Element actions"]');
-  assert.equal(menu.style.left, '796px');
-  assert.equal(menu.style.top, '460px');
+  // Where it lands is layout, which jsdom has none of: menuPlacementChromium.test.js holds it inside the window.
   assertSameElement(document.activeElement, menu, 'right-click does not preselect an action');
   await click('Open component');
   assert.deepEqual(calls.at(-1), ['open', 'Card', 'n1']);
@@ -256,7 +277,7 @@ async function checkMenu(StructurePanel) {
   await key(document.activeElement, 'ArrowDown');
   assertSameElement(document.activeElement, item('Cut'));
   assert.equal(calls.filter((call) => call[0] === 'select').length, selected);
-  await key(document.activeElement, 'Escape');
+  await escape();
   assert.equal(document.querySelector('[role="menu"]') ?? undefined, undefined);
   await open('n2');
   assert.equal(item('Open component'), undefined);
@@ -267,14 +288,14 @@ async function checkMenu(StructurePanel) {
   for (const label of ['Cut', 'Copy', 'Duplicate', 'Delete', 'Wrap in', 'Paste', 'Set component defaults']) {
     assert.equal(item(label).disabled, true, label);
   }
-  await key(document.activeElement, 'Escape');
+  await escape();
   await render({ editRootId: 'n1' });
   assert.equal(document.querySelector('[data-node-id="n0"]').getAttribute('aria-disabled'), 'true');
   await open('n0');
   assert.equal(document.querySelector('[role="menu"]') ?? undefined, undefined);
   await open('n1');
   assert.equal(item('Delete').disabled, true);
-  await key(document.activeElement, 'Escape');
+  await escape();
   await checkPseudoMenu({ render, open, item, click, calls, act, dom });
   await act(() => root.unmount());
   dom.window.close();
@@ -282,6 +303,9 @@ async function checkMenu(StructurePanel) {
 
 (async () => {
   checkWrap(await bundle('src/editor/wrapNode.ts', 'wrap.cjs'));
+  // The page exists before the app loads, as in a browser: the shared controls look for one when they load.
+  global.window = new JSDOM('<!doctype html>').window;
+  global.document = global.window.document;
   const { default: StructurePanel } = await bundle('src/features/structure/StructurePanel.tsx', 'panel.cjs');
   await checkMenu(StructurePanel);
   console.log('navigator-context-menu: all checks passed');

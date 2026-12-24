@@ -88,10 +88,18 @@ const focusedRow = () => {
   const row = document.activeElement;
   return { label: row.querySelector('.menu-label')?.textContent, checked: row.getAttribute('aria-checked'), hasCheck: row.querySelector('.menu-check') !== null };
 };
+// One arrow key, then the row it lands on: focus follows the key as its update is drawn.
+const step = async () => {
+  const from = document.activeElement;
+  press('ArrowDown');
+  await window.until(() => document.activeElement !== from);
+};
 window.steps = {
   async open() {
     await window.until(() => document.activeElement?.textContent === 'Big Pickle');
     press('ArrowDown');
+    // Focus follows a key as its update is drawn, before a person's next key; two keys sent in one instant would both go to this row.
+    await window.until(() => document.activeElement?.textContent.startsWith('More models'));
     const startedMs = performance.now();
     press('ArrowRight');
     const drawn = await window.until(() => submenu() !== undefined && submenu().querySelectorAll('.menu-row').length > 0);
@@ -124,18 +132,18 @@ window.steps = {
       windowHeight: window.innerHeight,
     };
   },
-  stepAcrossProviders() {
+  async stepAcrossProviders() {
     // From the checked OpenRouter row, step to OpenRouter's last row, then once more: the heading is skipped.
     const box = submenu();
     const rows = [...box.querySelectorAll('.menu-row')];
     const lastOpenRouter = rows.findLastIndex((row) => row.querySelector('.menu-label').textContent === 'Model 332');
     const from = rows.indexOf(document.activeElement);
     for (let index = from; index < lastOpenRouter; index += 1) {
-      press('ArrowDown');
+      await step();
     }
     const atLast = focusedRow();
     const lastShows = shows(box, document.activeElement);
-    press('ArrowDown');
+    await step();
     const next = document.activeElement;
     const heading = next.previousElementSibling;
     return { atLast, lastShows, next: focusedRow(), nextShows: shows(box, next), headingBefore: heading?.className === 'menu-heading' ? heading.textContent : undefined };
@@ -175,6 +183,9 @@ app.whenReady().then(async () => {
   const output = { opened: undefined, measured: undefined, stepped: undefined, picked: undefined, error: undefined };
   try {
     await win.loadURL('http://127.0.0.1:' + server.address().port + '/');
+    // The page counts as focused, as it is for a person pressing keys: without that a hidden window gets no focus events.
+    win.webContents.debugger.attach('1.3');
+    await win.webContents.debugger.sendCommand('Emulation.setFocusEmulationEnabled', { enabled: true });
     await host('window.mount()');
     output.opened = await host('window.steps.open()');
     await waitFor({ what: 'the submenu at rest', read: () => host(MOTION_SETTLED_EXPRESSION), until: (settled) => settled === true });

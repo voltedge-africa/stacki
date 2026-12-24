@@ -1,4 +1,3 @@
-import Popup from '../../ui/Popup';
 // The size section's segmented bar: icon segments with a pill, tooltips, an
 // overflow menu and a custom value (SizeSection.tsx).
 
@@ -6,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import SegmentPill from './components/SegmentPill';
 import { commitInPlace } from './model/commitStyleInPlace';
-import { ChevronIcon, MenuItem, tooltipArrowStyle } from './components/MenuParts';
+import { ChevronIcon, MenuItem, ControlMenu, tooltipArrowStyle } from './components/MenuParts';
 import { useCustomFocus, useDebouncedLive } from './model/fieldHooks';
 import { parseImportant } from './model/styleDisplay';
 import VariableConnect from './VariableConnect';
@@ -282,7 +281,7 @@ export function SegmentMenu({
         <ChevronIcon />
       </button>
       {open ? (
-        <Popup mode="popover" portal={false} onClose={onToggle} className="embed-editor_display-menu" role="menu">
+        <ControlMenu onClose={onToggle}>
           <VariableMenuItem onClose={onToggle} />
           {customMode ? (
             segments.map((segment) => (
@@ -291,7 +290,7 @@ export function SegmentMenu({
           ) : (
             <MenuItem label={translate('style.sizeSegmentBar.custom')} selected={false} onClick={onEnterCustom} />
           )}
-        </Popup>
+        </ControlMenu>
       ) : undefined}
     </>
   );

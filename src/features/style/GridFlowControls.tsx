@@ -1,4 +1,3 @@
-import Popup from '../../ui/Popup';
 import { PLATFORM_LIMITS } from '../../../shared/core/limits';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 // The grid's flow controls: direction and density, the custom value input and
@@ -9,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import SegmentedControl from '../../ui/SegmentedControl';
 import { useHighlight } from './model/computedStyle';
 import VariableConnect from './VariableConnect';
+import { ControlMenu, ControlMenuRow } from './components/MenuParts';
 import KeywordConnect, { VariableMenuItem } from './KeywordConnect';
 import { commitInPlace } from './model/commitStyleInPlace';
 import { parseFlow, buildFlow, isPresetFlow } from './gridTracks';
@@ -107,7 +107,7 @@ export function DirectionMenu({
 }) {
   const translate = useTranslate();
   return (
-    <Popup mode="popover" portal={false} onClose={onClose} className="embed-editor_display-menu" role="menu">
+    <ControlMenu onClose={onClose}>
       <VariableMenuItem onClose={onClose} />
       {customMode ? (
         <>
@@ -117,7 +117,7 @@ export function DirectionMenu({
       ) : (
         <MenuButton label={translate('style.gridFlowControls.custom')} onClick={enterCustom} />
       )}
-    </Popup>
+    </ControlMenu>
   );
 }
 
@@ -258,9 +258,9 @@ export function MenuArrow({ open, busy, ariaLabel, onToggle }: { open: boolean; 
 
 export function MenuButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <button type="button" role="menuitem" className="embed-editor_display-menu-item" onClick={onClick}>
+    <ControlMenuRow label={label} className="embed-editor_display-menu-item" onClick={onClick}>
       {label}
-    </button>
+    </ControlMenuRow>
   );
 }
 
@@ -436,9 +436,9 @@ function GridContentMenu({
 }) {
   const translate = useTranslate();
   return (
-    <Popup mode="popover" portal={false} onClose={onClose} className="embed-editor_display-menu" role="menu">
+    <ControlMenu onClose={onClose}>
       <VariableMenuItem onClose={onClose} />
       {customMode ? <ContentPresetItems pickPreset={pickPreset} /> : <MenuButton label={translate('style.gridFlowControls.custom')} onClick={enterCustom} />}
-    </Popup>
+    </ControlMenu>
   );
 }

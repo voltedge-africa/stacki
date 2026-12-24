@@ -9,6 +9,16 @@ removing one without deleting its paragraph fails it too.
 Each entry answers three questions: **Does** (what it does for Stacki), **Why not the platform**
 (what Node, Electron, or the browser lacks), and **Cost** (install weight, risk, or lock-in).
 
+## Downloaded programs
+
+### Neutralinojs 6.11.0 (not an npm package)
+
+**Does:** the desktop window (`desktop/`): one native window on the system's webview, its file dialogs, clipboard and
+tray icon. **Why not the platform:** neither Node nor a browser opens a window of its own, and Electron brings a whole
+Chromium (503 MB idle against 145 MB; `docs/plans/thin-client.md`). **Cost:** a 3 MB program per platform that is not
+built here: `desktop/scripts/fetchNeutralino.mts` downloads it, and refuses anything but the checksums pinned in
+`desktop/neutralino.lock.json`. Its known faults and how each is kept away from are in `desktop/README.md`. MIT license.
+
 ## Runtime (`dependencies`)
 
 ### `@astrojs/compiler`
@@ -275,7 +285,9 @@ accepts, and that must be a deliberate commit.
 
 ### `sharp`
 
-**Does:** bounded image decoding, orientation, resizing, WebP and AVIF encoding.
+**Does:** bounded image decoding, orientation, resizing, WebP and AVIF encoding; and for the
+server without Electron, the thumbnails and snapshots `nativeImage` made
+(`electron/host/node/imageOps.ts`), which loads it with the first picture and not at start.
 **Why not the platform:** Node has no image encoder and browser canvas does not
 promise AVIF output. **Cost:** codec binaries, memory and CPU; jobs are serial,
 with pixel, byte and processing-time limits. See `docs/image-conversion.md`.

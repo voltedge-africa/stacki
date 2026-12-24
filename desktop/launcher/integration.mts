@@ -1,0 +1,101 @@
+// Making Stacki known to the desktop: the menu entry, and which program opens a `stacki://` link. Each system then
+// starts the launcher with the link as an argument, and the launcher gives it to the server.
+//
+// Linux: a `.desktop` entry in the person's own applications folder. Windows: keys under `HKEY_CURRENT_USER`, which need
+// no administrator. macOS reads both from the app bundle, so there is nothing to register (`desktop/scripts/macBundle.mts`).
+
+import { spawnSync } from 'node:child_process';
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
+import type { ProgramCall } from '../bridge/externalPrograms.ts';
+import { OPERATING_SYSTEM } from '../bridge/operatingSystem.ts';
+
+const DESKTOP_FILE = 'stacki.desktop';
+const LINK_TYPE = 'x-scheme-handler/stacki';
+const WINDOWS_CLASS = 'HKCU\\Software\\Classes\\stacki';
+
+export interface IntegratedApp {
+  readonly launcherCommand: readonly string[];
+  readonly iconFile: string;
+}
+
+/** The text of the menu entry. `%u` is where the desktop puts the link or the folder. */
+export function desktopEntry(app: IntegratedApp): string {
+  return `${[
+    '[Desktop Entry]',
+    'Type=Application',
+    'Name=Stacki',
+    'GenericName=Website Builder',
+    'Comment=Edit Astro sites visually',
+    `Exec=${app.launcherCommand.map(quotedForExec).join(' ')} %u`,
+    `Icon=${escapedValue(app.iconFile)}`,
+    'Terminal=false',
+    'Categories=Development;WebDevelopment;',
+    `MimeType=${LINK_TYPE};inode/directory;`,
+    // The name of the Neutralino program, which is what the window says it belongs to.
+    'StartupWMClass=stacki',
+  ].join('\n')}\n`;
+}
+
+/** One argument of `Exec`: quoted as the specification says, with `%` doubled so that it is never a field code. */
+function quotedForExec(argument: string): string {
+  return escapedValue(`"${argument.replaceAll('%', '%%').replace(/["`$\\]/g, '\\$&')}"`);
+}
+
+/** Every value in the file has its backslashes read once more, before any quoting is looked at. */
+function escapedValue(value: string): string {
+  return value.replaceAll('\\', '\\\\');
+}
+
+export function windowsRegistryCalls(app: IntegratedApp, change: 'add' | 'remove'): readonly ProgramCall[] {
+  if (change === 'remove') {
+    return [{ program: 'reg.exe', args: ['delete', WINDOWS_CLASS, '/f'] }];
+  }
+  const command = `${app.launcherCommand.map((entry) => `"${entry}"`).join(' ')} "%1"`;
+  const add = (key: string, ...value: readonly string[]): ProgramCall => ({ program: 'reg.exe', args: ['add', key, ...value, '/f'] });
+  return [
+    add(WINDOWS_CLASS, '/ve', '/d', 'URL:Stacki project link'),
+    // Its presence, empty, is what makes the class a link scheme.
+    add(WINDOWS_CLASS, '/v', 'URL Protocol', '/d', ''),
+    add(`${WINDOWS_CLASS}\\shell\\open\\command`, '/ve', '/d', command),
+  ];
+}
+
+/** Adds or removes the registration; undefined when it worked, else what went wrong. */
+export function integrate(app: IntegratedApp, change: 'add' | 'remove'): string | undefined {
+  switch (OPERATING_SYSTEM) {
+    case 'macos':
+      return 'on macOS the app bundle itself says which links it opens';
+    case 'windows':
+      return firstProblem(windowsRegistryCalls(app, change));
+    case 'linux':
+      return integrateLinux(app, change);
+  }
+}
+
+function integrateLinux(app: IntegratedApp, change: 'add' | 'remove'): string | undefined {
+  const dataHome = process.env['XDG_DATA_HOME'] ?? path.join(os.homedir(), '.local', 'share');
+  const folder = path.join(dataHome, 'applications');
+  const file = path.join(folder, DESKTOP_FILE);
+  if (change === 'remove') {
+    fs.rmSync(file, { force: true });
+    return undefined;
+  }
+  fs.mkdirSync(folder, { recursive: true });
+  fs.writeFileSync(file, desktopEntry(app));
+  const problem = firstProblem([{ program: 'xdg-mime', args: ['default', DESKTOP_FILE, LINK_TYPE] }]);
+  // Most desktops notice the new file by themselves, and some have no such program, so its outcome says nothing.
+  spawnSync('update-desktop-database', [folder], { stdio: 'ignore' });
+  return problem;
+}
+
+function firstProblem(calls: readonly ProgramCall[]): string | undefined {
+  for (const call of calls) {
+    const outcome = spawnSync(call.program, call.args, { encoding: 'utf8', windowsHide: true });
+    if (outcome.status !== 0) {
+      return `${call.program} failed: ${outcome.error?.message ?? outcome.stderr.trim()}`;
+    }
+  }
+  return undefined;
+}

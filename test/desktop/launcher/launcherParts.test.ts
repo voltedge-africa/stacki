@@ -1,0 +1,138 @@
+// Goal: the small pure pieces of a launch are right on every system, including the two this repository cannot run here.
+// Method: the functions themselves; the bundle is read back the way Neutralino reads it.
+
+import assert from 'node:assert/strict';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import { test } from 'vite-plus/test';
+import { defaultDataFolder } from '../../../desktop/bridge/appFolder.ts';
+import { formatReadyLine, parseLaunchRequest, parseReadyLine } from '../../../desktop/bridge/launchProtocol.ts';
+import { isRecord } from '../../../desktop/bridge/shellResult.ts';
+import { desktopEntry, windowsRegistryCalls } from '../../../desktop/launcher/integration.mts';
+import { parseLauncherArguments } from '../../../desktop/launcher/launchArguments.mts';
+import { messagePrograms } from '../../../desktop/launcher/message.mts';
+import { parseScreenList, parseXrandrMonitors } from '../../../desktop/launcher/screens.mts';
+import { bundleOf, shellConfiguration } from '../../../desktop/launcher/shellBundle.mts';
+import { launcherScript } from '../../../desktop/scripts/macBundle.mts';
+import { readBundled } from '../../helpers/fakeNeutralino.mts';
+import { repoPath } from '../../helpers/sources.ts';
+
+const requestOf = (...args: readonly string[]): unknown => {
+  const { task } = parseLauncherArguments(args, repoPath('test'));
+  return task.kind === 'launch' ? task.request : task;
+};
+
+test('the command line says what to open', () => {
+  assert.deepEqual(requestOf(), { kind: 'focus' });
+  assert.deepEqual(requestOf(''), { kind: 'focus' }, 'macOS passes an empty argument for a plain start');
+  assert.deepEqual(requestOf('helpers'), { kind: 'folder', folder: repoPath('test/helpers') });
+  assert.deepEqual(requestOf(`file://${repoPath('test/helpers')}`), { kind: 'folder', folder: repoPath('test/helpers') });
+  assert.deepEqual(requestOf('README.md', 'no-such-folder'), { kind: 'focus' }, 'a file is not a project');
+  // Not judged here, whatever it holds: the server refuses a bad link with a reason the person can read.
+  assert.deepEqual(requestOf('STACKI://$(id)'), { kind: 'link', link: 'STACKI://$(id)' });
+  assert.deepEqual(requestOf('--integrate'), { kind: 'integrate', change: 'add' });
+});
+
+test('the ready line is found among other output, and only for this computer', () => {
+  const ready = { url: 'http://127.0.0.1:4321/?token=a', handOffToken: 'b' };
+  assert.deepEqual(parseReadyLine(formatReadyLine(ready).trim()), ready);
+  assert.equal(parseReadyLine('Server listening'), undefined);
+  assert.equal(parseReadyLine(JSON.stringify({ type: 'stacki-ready', ...ready, url: 'http://127.0.0.1.evil.example/' })), undefined);
+});
+
+test('a request with an unknown kind is refused', () => {
+  assert.deepEqual(parseLaunchRequest('{"kind":"folder","folder":"/site"}'), { kind: 'folder', folder: '/site' });
+  assert.equal(parseLaunchRequest('{"kind":"run","command":"id"}'), undefined);
+  assert.equal(parseLaunchRequest('{"kind":"link"}'), undefined);
+});
+
+test('screens are read with the main one first', () => {
+  const text = 'Monitors: 2\n 0: +HDMI-1 2560/597x1440/336-2560+0  HDMI-1\n 1: +*DP-4 1920/521x1080/293+0+120  DP-4\n';
+  assert.deepEqual(parseXrandrMonitors(text), [
+    { x: 0, y: 120, width: 1920, height: 1080 },
+    { x: -2560, y: 0, width: 2560, height: 1440 },
+  ]);
+  assert.deepEqual(parseScreenList('[{"x":0,"y":0,"width":1440,"height":900},{"x":0}]'), [{ x: 0, y: 0, width: 1440, height: 900 }]);
+  assert.deepEqual(parseScreenList(''), []);
+});
+
+test('Neutralino finds each file of the bundle, whatever the length of its header', () => {
+  for (const name of ['a', 'ab', 'abc', 'abcd']) {
+    const bundle = bundleOf([
+      { name, bytes: Buffer.from('first') },
+      { name: 'icon.png', bytes: Buffer.from([0, 1, 2, 255]) },
+    ]);
+    assert.equal(readBundled(bundle, name).toString(), 'first');
+    assert.deepEqual([...readBundled(bundle, 'icon.png')], [0, 1, 2, 255]);
+  }
+});
+
+test('the window’s configuration opens no door that is not needed', () => {
+  const template: unknown = JSON.parse(fs.readFileSync(repoPath('desktop/neutralino.config.json'), 'utf8'));
+  const window = { bounds: { x: 5, y: 6, width: 1100, height: 700 }, maximized: false };
+  const config = shellConfiguration(template, { url: 'http://127.0.0.1:1/?token=t', port: 2, window, version: '1.2.3' });
+  assert.equal(config['url'], 'http://127.0.0.1:1/?token=t');
+  assert.equal(config['tokenSecurity'], 'one-time', 'the token is given out once');
+  assert.equal(config['exportAuthInfo'], false, 'and never written to disk');
+  const methods = config['nativeAllowList'];
+  assert.ok(Array.isArray(methods));
+  // Running commands and reading files are what a stolen token would be worth stealing for.
+  assert.deepEqual(
+    methods.filter((method) => /exec|spawn|filesystem|\*|os\.open|storage|server\./.test(String(method))),
+    [],
+  );
+  const modes = config['modes'];
+  const mode = isRecord(modes) ? modes['window'] : undefined;
+  assert.ok(isRecord(mode));
+  assert.deepEqual([mode['x'], mode['y'], mode['width'], mode['height']], [5, 6, 1100, 700]);
+  assert.equal(mode['enableInspector'], false);
+  assert.equal(mode['newWindowPolicy'], 'custom', '"browser" runs the address through a shell');
+  if (process.platform === 'linux') {
+    assert.equal(mode['hidden'], false, 'a window that starts hidden stays invisible on GNOME');
+    assert.equal(mode['transparent'], true);
+  }
+});
+
+test('the Linux menu entry quotes its command', () => {
+  const entry = desktopEntry({ launcherCommand: ['/opt/My "Apps"/100%/node', '/opt/$x/launcher.mjs'], iconFile: '/opt/icon.png' });
+  // Written with the two layers of the specification: the quoting of an argument, then the escaping of a value.
+  assert.ok(entry.includes('Exec="/opt/My \\\\"Apps\\\\"/100%%/node" "/opt/\\\\$x/launcher.mjs" %u\n'), entry);
+  assert.ok(entry.includes('MimeType=x-scheme-handler/stacki;'));
+});
+
+test('Windows gets the keys of a link scheme', () => {
+  const calls = windowsRegistryCalls({ launcherCommand: ['C:\\Stacki\\node.exe', 'C:\\Stacki\\launcher.mjs'], iconFile: '' }, 'add');
+  assert.deepEqual(calls.at(-1)?.args, [
+    'add',
+    'HKCU\\Software\\Classes\\stacki\\shell\\open\\command',
+    '/ve',
+    '/d',
+    '"C:\\Stacki\\node.exe" "C:\\Stacki\\launcher.mjs" "%1"',
+    '/f',
+  ]);
+  assert.ok(calls.some((call) => call.args.includes('URL Protocol')));
+});
+
+test('macOS passes a link on as a quoted argument', () => {
+  const script = launcherScript('runtime/node', 'launcher/launcher.mjs');
+  assert.match(script, /on open location theLink\n\s+startStacki\(theLink\)/);
+  assert.match(script, /quoted form of theTarget/);
+});
+
+test('a message is an argument on every system', () => {
+  for (const system of ['linux', 'macos', 'windows'] as const) {
+    for (const call of messagePrograms('a "b" $(c)', system)) {
+      assert.ok(
+        call.args.some((argument) => argument === 'a "b" $(c)' || argument === '--text=a "b" $(c)'),
+        call.program,
+      );
+    }
+  }
+});
+
+test('settings stay in the folder they have always been in', () => {
+  assert.equal(defaultDataFolder({ XDG_CONFIG_HOME: '/config' }, 'linux'), path.join('/config', 'Stacki'));
+  assert.match(defaultDataFolder({ XDG_CONFIG_HOME: 'relative' }, 'linux'), /\.config.Stacki$/);
+  assert.match(defaultDataFolder({}, 'macos'), /Application Support.Stacki$/);
+  assert.equal(defaultDataFolder({ APPDATA: '/roaming' }, 'windows'), path.join('/roaming', 'Stacki'));
+});

@@ -144,6 +144,13 @@ const config = {
     // workflows (.github/workflows/) run them by path, and the build scripts load each other's output by path.
     'scripts/**/*.{ts,mts}',
     '.pi/extensions/**/*.ts',
+    // The desktop shell: its scripts and its launcher are run by path, and the server calls the session and the updater
+    // (desktop/README.md, "What the server must do").
+    'desktop/scripts/*.mts',
+    'desktop/launcher/launcher.mts',
+    'desktop/bridge/shellSession.ts',
+    'desktop/bridge/shellBridge.ts',
+    'desktop/update/updates.ts',
     // The suites, and the simulator's benches beside them, which are started with `node <file>` (their headers say so).
     'test/**/*.test.{ts,tsx,mts}',
     'test/simulator/*.bench.ts',
@@ -160,7 +167,15 @@ const config = {
   ],
   // The source roots. Agent worktrees (.claude/worktrees/, whole checkouts) and build output (dist/) fall outside
   // these patterns, and knip honours .gitignore, which lists both.
-  project: ['electron/**/*.{ts,tsx}', 'src/**/*.{ts,tsx}', 'shared/**/*.ts', 'scripts/**/*.{ts,mts}', '.pi/extensions/**/*.ts', 'test/**/*.{ts,tsx,mts}'],
+  project: [
+    'desktop/**/*.{ts,mts}',
+    'electron/**/*.{ts,tsx}',
+    'src/**/*.{ts,tsx}',
+    'shared/**/*.ts',
+    'scripts/**/*.{ts,mts}',
+    '.pi/extensions/**/*.ts',
+    'test/**/*.{ts,tsx,mts}',
+  ],
   ignore: [
     // Data, not code: the sample projects, pages and outputs the suites read. (test/corpus/ holds no file the
     // project patterns match.)

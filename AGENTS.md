@@ -79,6 +79,8 @@ untrusted input from outside the project). Where a huge input would be slow, mak
 
 ## Workflow
 
+- Planned work is tracked with OpenSpec (`openspec/`): `openspec list` shows the changes, and each
+  change's `tasks.md` is the task list. The orchestrator ticks tasks when it merges.
 - One worktree per agent, outside the repository, on its own branch with its own install
   (`docs/agent-worktrees.md`). Only the merger writes to `main`.
 - **Never copy the whole checkout.** For an isolated copy run

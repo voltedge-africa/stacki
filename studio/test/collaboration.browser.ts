@@ -36,7 +36,10 @@ try {
   await outline.waitFor();
   assert.equal(await first.locator('.collaborator-outline[data-peer="First"]').count(), 0, 'An editor must never see their own selection as a collaborator');
   assert.equal(await second.locator('.collaborator-outline[data-peer="Second"]').count(), 0);
-  assert.equal(await outline.evaluate((node) => getComputedStyle(node).outlineColor), 'rgb(0, 157, 255)');
+  // Each person has their own colour, set on the outline and its tag; the stylesheet's blue only stands in for a missing one.
+  const outlineColor = await outline.evaluate((node) => getComputedStyle(node).outlineColor);
+  assert.equal(outlineColor, await outline.locator('.collaborator-outline-tag').evaluate((node) => getComputedStyle(node).backgroundColor));
+  assert.notEqual(outlineColor, 'rgb(0, 157, 255)', "The outline must carry the person's colour, not the stylesheet fallback");
   assert.equal(await outline.locator('.collaborator-avatar').count(), 1);
   await first.getByRole('button', { name: 'Go to Second’s selection', exact: true }).click();
   await first
@@ -103,7 +106,7 @@ try {
   await pagePeople.locator('[data-tooltip="First"]').waitFor();
   await first.screenshot({ path: 'test-results/page-presence.png' });
   console.log(
-    'Blue collaborator outline, avatar following across pages, exact selection, immediate text previews, and page presence movement/disconnection passed.',
+    'Collaborator outline, avatar following across pages, exact selection, immediate text previews, and page presence movement/disconnection passed.',
   );
 } finally {
   release();

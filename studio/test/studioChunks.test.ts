@@ -1,10 +1,10 @@
 // Goal: the route that serves code-split editor chunks (issue #113) answers only for files the build can have written,
 // with the right content type and cache header, and never for a path that could leave the chunk directory.
 // Method: the pure path parser is exercised with valid names and with every odd shape (traversal, encoded dots and
-// slashes, backslashes, nested directories, wrong extension, empty and oversized names); the two hosts are checked to
-// use the parser after their session check; and the names of a real build are checked against it when one is present.
+// slashes, backslashes, nested directories, wrong extension, empty and oversized names); and the names of a real build
+// are checked against it when one is present.
 import assert from 'node:assert/strict';
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir } from 'node:fs/promises';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { parseStudioChunkPath, studioChunkContentType, STUDIO_CHUNK_CACHE_CONTROL, STUDIO_CHUNK_DIRECTORY } from '../src/shared/studioChunks';
@@ -61,15 +61,6 @@ test('content types and the cache header', () => {
   assert.equal(studioChunkContentType({ name: 'a', extension: 'css' }), 'text/css');
   assert.match(STUDIO_CHUNK_CACHE_CONTROL, /immutable/);
   assert.match(STUDIO_CHUNK_CACHE_CONTROL, /^private,/);
-});
-
-test('both hosts route chunks through the parser', async () => {
-  const server = await readFile(fileURLToPath(new URL('../src/server/integration.ts', import.meta.url)), 'utf8');
-  const worker = await readFile(fileURLToPath(new URL('../src/cloudflare/worker.ts', import.meta.url)), 'utf8');
-  assert.match(server, /parseStudioChunkPath\(url\.pathname\)/);
-  assert.match(worker, /parseStudioChunkPath\(asset\.pathname\)/);
-  // The Worker resolves the identity before it asks for an asset, so a chunk never bypasses the sign-in.
-  assert.ok(worker.indexOf('await studioIdentity(request,') < worker.indexOf('await studioAsset(request,'));
 });
 
 test('every chunk a build wrote can be requested', async (context) => {

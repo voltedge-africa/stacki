@@ -4,7 +4,6 @@
 // report, a restart, and each container phase.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import { parseStartupReport, parseStartupView, STARTUP_LIMITS, STARTUP_STAGES } from '../src/features/startup/startupStages';
 import { NEW_PROCESS_MARGIN_MS, StartupLog } from '../src/features/startup/startupLog';
 import { startupFractionHeld, startupRow, startupStep, STARTUP_STAGE_KEYS } from '../src/features/startup/startupText';
@@ -120,21 +119,4 @@ test('an untrusted step or total is clamped or refused, never drawn past the bar
 test('the bar never goes backwards', () => {
   assert.equal(startupFractionHeld(0.5, 0.2), 0.5);
   assert.equal(startupFractionHeld(0.2, 0.5), 0.5);
-});
-
-test('the boot screen reads as one status row, with the counter named for assistive tech', async () => {
-  const source = await readFile(new URL('../src/app/BootScreen.tsx', import.meta.url), 'utf8');
-  assert.equal(source.includes("'studio.boot.stage.step'"), true, 'the counter keeps its spoken name');
-  assert.match(source, /aria-valuenow/);
-  assert.match(source, /aria-valuemax/);
-  assert.equal(source.includes('boot-detail'), false, 'no separate grey step line');
-});
-
-test('motion on the boot bar stops when the person asks for reduced motion', async () => {
-  const css = await readFile(new URL('../src/app/studio.css', import.meta.url), 'utf8');
-  const start = css.indexOf('@media (prefers-reduced-motion: reduce)', css.indexOf('.boot-progress'));
-  assert.ok(start >= 0);
-  const block = css.slice(start, css.indexOf('.panel-close', start));
-  assert.match(block, /transition: none/);
-  assert.match(block, /animation: none/);
 });

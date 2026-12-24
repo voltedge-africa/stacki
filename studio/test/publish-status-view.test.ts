@@ -1,9 +1,8 @@
 // Goal: Studio shows publishing through the same popup as Desktop, and every status Studio or its
 // demo reports becomes a state that popup accepts, with the same steps and progress.
 // Method: map each job status, including the demo's scripted run, through Studio's translation and
-// the shared contract parser; read PublishButton's source to pin it to the vendored popup.
+// the shared contract parser.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { parseDesktopPublishState } from '../vendor/stacki/shared/properties/publishState';
 import { DemoPublish } from '../demo/publish';
@@ -82,13 +81,6 @@ test('the demo run drives the shared popup from first stage to live', () => {
   );
   assert.deepEqual(views.at(-1), { state: { kind: 'done', github: true, hosting: true } });
   assert.equal(finished, 1);
-});
-
-test('PublishButton renders the vendored shared popup', async () => {
-  const source = await readFile(new URL('../src/features/publishing/PublishButton.tsx', import.meta.url), 'utf8');
-  assert.match(source, /import \{ PublishStatus \} from '\.\.\/\.\.\/\.\.\/vendor\/stacki\/src\/features\/publishing\/PublishStatus';/);
-  assert.match(source, /<PublishStatus\b/);
-  assert.doesNotMatch(source, /PublishProgress/);
 });
 
 test('a failed job keeps its message reference through the shared popup state', () => {

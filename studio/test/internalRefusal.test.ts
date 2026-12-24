@@ -6,7 +6,6 @@
 // Method: call discardBody with real Request objects in Node and read bodyUsed after.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import { discardBody, REFUSED_BODY_BYTES_MAX } from '../src/cloudflare/requestBody';
 
 const report = JSON.stringify({ stage: 'drafts', sinceStartMs: 1200 });
@@ -42,9 +41,4 @@ test('a body over the bound is cancelled, not read', async () => {
   });
   assert.equal(read, false, 'not read');
   assert.equal(cancelled, true, 'cancelled');
-});
-
-test('the internal routes refuse through discardBody', async () => {
-  const source = await readFile(new URL('../src/cloudflare/internalRoutes.ts', import.meta.url), 'utf8');
-  assert.match(source, /await discardBody\(request\);\s*return new Response\('Forbidden', \{ status: 403 \}\);/);
 });

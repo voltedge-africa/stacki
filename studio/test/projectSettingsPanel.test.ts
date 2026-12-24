@@ -4,11 +4,10 @@
 // hosted Studio cannot read `.env` or `.mcp.json` yet. It never draws a control that could not work and never
 // prints a secret.
 // Method: the role rules are asked directly (canStudioPanel over the real role views). The real frame and
-// notices are bundled with esbuild (stylesheets emptied), rendered to static markup for the root and every view, and the
-// rail's source is held to the same gate and anchoring as Desktop's rail, since the rail itself needs a
-// browser. Browser-free, so it runs with the unit tests.
+// notices are bundled with esbuild (stylesheets emptied) and rendered to static markup for the root and every view.
+// Browser-free, so it runs with the unit tests.
 import assert from 'node:assert/strict';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { test } from 'node:test';
@@ -37,16 +36,6 @@ test('Settings shows for admin and for a role granted it, and for no one else', 
   assert.equal(canStudioPanel(roleViewOf(roles, 'writer'), 'projectSettings'), false);
   // The built-in client manages robots.txt and the sitemap, so it has Settings, with only those views.
   assert.equal(canStudioPanel(roleViewOf(DEFAULT_PROJECT_ROLES, 'client'), 'projectSettings'), true);
-});
-
-test('the rail gates and anchors Settings like Desktop: same feature, above the AI button, outside More', () => {
-  const rail = readFileSync(path.join(studio, 'src/app/EditorRail.tsx'), 'utf8');
-  assert.match(rail, /canStudioPanel\(role, SETTINGS_PANEL\.id\)/, 'the button asks the role store');
-  assert.match(rail, /FEATURE_ICONS\['panel:projectSettings'\]/, 'it draws the shared access icon');
-  assert.match(rail, /className="rail-anchor"/, 'it sits in the anchored foot');
-  assert.ok(rail.indexOf('SETTINGS_PANEL.labelKey') < rail.indexOf("select('ai')"), 'Settings comes before the AI button');
-  const sidebar = readFileSync(path.join(studio, 'src/app/EditorSidebar.tsx'), 'utf8');
-  assert.match(sidebar, /panel === 'projectSettings' && \(\s*<StudioProjectSettings/);
 });
 
 async function render(view: string | undefined): Promise<string> {

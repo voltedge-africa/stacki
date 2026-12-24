@@ -593,6 +593,13 @@ test('3,000 packages: every one listed, drawn a window at a time; the last is re
   assert.equal(document.activeElement?.classList.contains('packages-section-toggle'), true, 'Home reaches the heading');
   await act(async () => document.activeElement.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'End', bubbles: true })));
   assert.equal(document.activeElement?.closest('[data-package]')?.dataset.package, 'package-999', 'End reaches the last package');
+  // The focused row stays drawn while the box is scrolled away from it.
+  const last = document.activeElement;
+  await act(async () => {
+    box.scrollTop = 0;
+    box.dispatchEvent(new dom.window.Event('scroll'));
+  });
+  assert.ok(last.isConnected, 'the focused package is still drawn');
   // Search finds one package among them all.
   const field = one('.packages-search input');
   await act(async () => {

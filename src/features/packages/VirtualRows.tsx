@@ -1,11 +1,12 @@
-// A long package list, drawn a window at a time (AGENTS.md rule 11: every package is listed, never "and N more").
-// Every item, a group heading or a package row, is one fixed-height line, so the window is plain arithmetic: the
-// items under the box's scroll position, plus a few either side, sit at their own offset in a spacer as tall as the
-// whole list. The box scrolls inside itself with a stable gutter. The keyboard still walks the whole list: an arrow,
-// Home or End moves to an item by its index, scrolls it into the box and focuses it once it is drawn, so a person can
-// reach the last of 3,000 packages without the mouse.
-import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+// A long package list, drawn a window at a time (AGENTS.md rule 11: every package is listed, never "and N more"),
+// by the app's one windowing hook (ui/useWindowedList.ts). Every item, a group heading or a package row, is one
+// fixed-height line at its own offset in a spacer as tall as the whole list. The box scrolls inside itself with a
+// stable gutter. The keyboard still walks the whole list: an arrow, Home or End moves to an item by its index,
+// scrolls it into the box and focuses it once it is drawn, so a person can reach the last of 3,000 packages without
+// the mouse.
+import { useLayoutEffect, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { assert } from '../../../shared/core/assert';
+import { rowIndexOf, useElement, useWindowedList } from '../../ui/useWindowedList';
 import { stopIndex } from './packageSections';
 
 export const VIRTUAL_LIMITS = {
@@ -21,57 +22,47 @@ export const VIRTUAL_LIMITS = {
   boxPxMax: 640,
 } as const satisfies Record<string, number>;
 
-/** The items drawn for a box scrolled to `scrollTop` and `viewPx` tall, as a first and last index (inclusive). */
-export function windowOf(scrollTop: number, viewPx: number, count: number): { readonly first: number; readonly last: number } {
-  assert(count > 0, 'windowOf: a window is of a list with items');
-  assert(viewPx > 0, 'windowOf: the box has a height');
-  const top = Math.max(0, Math.floor(scrollTop / VIRTUAL_LIMITS.itemPx));
-  const first = Math.max(0, Math.min(count - 1, top - VIRTUAL_LIMITS.overscanItems));
-  const last = Math.min(count - 1, top + Math.ceil(viewPx / VIRTUAL_LIMITS.itemPx) + VIRTUAL_LIMITS.overscanItems);
-  assert(first <= last, 'windowOf: the window holds at least one item');
-  return { first, last };
-}
-
-/** Where the box scrolls to so item `index` is in view; `scrollTop` itself when it already is. */
-export function scrollFor(index: number, scrollTop: number, viewPx: number): number {
-  const top = index * VIRTUAL_LIMITS.itemPx;
-  if (top < scrollTop) {
-    return top;
-  }
-  const bottom = top + VIRTUAL_LIMITS.itemPx;
-  return bottom > scrollTop + viewPx ? bottom - viewPx : scrollTop;
+// An item's key is its place in the list: the same function for every render.
+function itemKey(index: number): number {
+  return index;
 }
 
 export function VirtualRows({ count, item }: { readonly count: number; readonly item: (index: number) => ReactNode }) {
   assert(count > 0, 'VirtualRows: only a list with items is drawn a window at a time');
-  const box = useRef<HTMLDivElement>(null);
-  const [scrollTop, setScrollTop] = useState(0);
+  const [box, boxRef] = useElement<HTMLDivElement>();
+  const [focused, setFocused] = useState<number | undefined>(undefined);
   const [pending, setPending] = useState<number | undefined>(undefined);
-  const viewPx = (): number => {
-    const height = box.current?.clientHeight ?? 0;
-    return height > 0 ? height : VIRTUAL_LIMITS.fallbackViewPx;
-  };
-  const { first, last } = windowOf(scrollTop, viewPx(), Math.max(count, 1));
+  const windowed = useWindowedList({
+    count,
+    rowSizePx: VIRTUAL_LIMITS.itemPx,
+    rowKey: itemKey,
+    scroller: box,
+    list: undefined,
+    overscan: VIRTUAL_LIMITS.overscanItems,
+    wholeUpTo: 0,
+    fallbackViewPx: VIRTUAL_LIMITS.fallbackViewPx,
+    pinned: [focused, pending],
+  });
 
-  // Focuses the item a key moved to, once the window has drawn it.
+  // Focuses the item a key moved to, once it is drawn.
   useLayoutEffect(() => {
     if (pending === undefined) {
       return;
     }
-    const target = box.current?.querySelector<HTMLElement>(`[data-index="${pending}"] [data-nav]`);
+    const target = box?.querySelector<HTMLElement>(`[data-index="${pending}"] [data-nav]`);
     if (target !== null && target !== undefined) {
       target.focus();
       setPending(undefined);
     }
-  }, [pending, first, last]);
+  }, [pending, box, windowed.rows]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
     const target = event.target;
     if (!(target instanceof HTMLElement) || !target.hasAttribute('data-nav')) {
       return;
     }
-    const index = Number(target.closest<HTMLElement>('[data-index]')?.dataset['index'] ?? '-1');
-    if (index < 0 || index >= count) {
+    const index = rowIndexOf(target);
+    if (index === undefined || index < 0 || index >= count) {
       return;
     }
     const next = stopIndex(event.key, index, count);
@@ -80,34 +71,28 @@ export function VirtualRows({ count, item }: { readonly count: number; readonly 
     }
     event.preventDefault();
     event.stopPropagation();
-    const element = box.current;
-    if (element !== null) {
-      element.scrollTop = scrollFor(next, element.scrollTop, viewPx());
-      setScrollTop(element.scrollTop);
-    }
+    windowed.scrollToIndex(next, 'auto');
     setPending(next);
   };
 
-  const items: ReactNode[] = [];
-  for (let index = first; index <= last; index++) {
-    const style: CSSProperties = { position: 'absolute', insetInline: 0, top: index * VIRTUAL_LIMITS.itemPx, height: VIRTUAL_LIMITS.itemPx };
-    items.push(
-      <div key={index} className="packages-virtual-item" data-index={index} style={style}>
-        {item(index)}
-      </div>,
-    );
-  }
   return (
     <div
-      ref={box}
+      ref={boxRef}
       className="packages-virtual"
       data-virtual=""
       style={{ maxHeight: VIRTUAL_LIMITS.boxPxMax }}
-      onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
+      onFocus={(event) => setFocused(rowIndexOf(event.target))}
       onKeyDown={onKeyDown}
     >
-      <div className="packages-virtual-space" style={{ height: count * VIRTUAL_LIMITS.itemPx }}>
-        {items}
+      <div className="packages-virtual-space" style={{ height: windowed.totalPx }}>
+        {windowed.rows.map((row) => {
+          const style: CSSProperties = { position: 'absolute', insetInline: 0, top: row.startPx, height: row.sizePx };
+          return (
+            <div key={row.key} className="packages-virtual-item" data-index={row.index} style={style}>
+              {item(row.index)}
+            </div>
+          );
+        })}
       </div>
     </div>
   );

@@ -1,13 +1,14 @@
 // Finding a family in a provider's list: a search over the list the host downloaded once (filtered here, so what is
 // typed is never sent), or every family when the list is short (an Adobe Fonts web project, Google's icons). Until
 // the person agrees to contact the provider, or when it cannot be reached, the name is typed by hand instead.
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { searchCatalog, type CatalogFamily } from '../../../../shared/properties/fonts/fontCatalog';
 import { useFormat, useTranslate } from '../../../lib/i18n/useTranslate';
 import InfoHint from '../../../ui/InfoHint';
 import { SearchField } from '../../../ui/SearchField';
 import { Skeleton, SkeletonRows } from '../../../ui/Skeleton';
 import TipAnchor from '../../../ui/TipAnchor';
+import { rowIndexOf, useElement, useWindowedList } from '../../../ui/useWindowedList';
 import type { CatalogAccess } from '../useCatalog';
 
 /** Typing settles this long before the list filters: fast typists see one result list, not one per letter. */
@@ -19,13 +20,6 @@ const ROW_PX = 28;
 const OVERSCAN_ROWS = 6;
 /** The list's height when it is full (fontsCards.css `.fonts-results`). */
 const VIEW_PX = 200;
-
-/** The rows in view of a list scrolled to `top`: every family stays reachable, only the drawing is limited. */
-export function visibleRows(count: number, top: number): { readonly first: number; readonly last: number } {
-  const first = Math.max(0, Math.floor(top / ROW_PX) - OVERSCAN_ROWS);
-  const last = Math.min(count, Math.ceil((top + VIEW_PX) / ROW_PX) + OVERSCAN_ROWS);
-  return { first, last: Math.max(first, last) };
-}
 
 /** A result's quiet second word: free for commercial use where the provider says so, else its kind; nothing for none. */
 function metaOf(family: CatalogFamily, free: string): string {
@@ -45,31 +39,58 @@ function Results({
   readonly onPick: (family: CatalogFamily) => void;
 }) {
   const translate = useTranslate();
-  const [top, setTop] = useState(0);
+  const [box, boxRef] = useElement<HTMLDivElement>();
+  const [track, trackRef] = useElement<HTMLDivElement>();
+  // The row the focus is in stays drawn when it is scrolled away from, so the focus is not lost with it.
+  const [focused, setFocused] = useState<number | undefined>(undefined);
+  const rowKey = useCallback((index: number) => found[index]?.id ?? index, [found]);
+  const windowed = useWindowedList({
+    count: found.length,
+    rowSizePx: ROW_PX,
+    rowKey,
+    scroller: box,
+    list: track,
+    overscan: OVERSCAN_ROWS,
+    wholeUpTo: 0,
+    fallbackViewPx: VIEW_PX,
+    pinned: [focused],
+  });
   if (found.length === 0) {
     return <div className="seo-empty-line">{translate('fonts.online.noResults')}</div>;
   }
-  const { first, last } = visibleRows(found.length, top);
   return (
-    <div className="fonts-results" role="listbox" aria-label={translate('fonts.online.results')} onScroll={(event) => setTop(event.currentTarget.scrollTop)}>
-      <div className="fonts-results-track" style={{ height: found.length * ROW_PX }}>
-        {found.slice(first, last).map((family, offset) => (
-          <button
-            key={family.id}
-            type="button"
-            role="option"
-            aria-selected={picked?.id === family.id}
-            aria-setsize={found.length}
-            aria-posinset={first + offset + 1}
-            className={picked?.id === family.id ? 'fonts-result on' : 'fonts-result'}
-            style={{ top: (first + offset) * ROW_PX }}
-            data-result={family.id}
-            onClick={() => onPick(family)}
-          >
-            <span className="fonts-result-name">{family.family}</span>
-            <span className="seo-muted fonts-result-meta">{metaOf(family, translate('fontOrigins.freeCommercial'))}</span>
-          </button>
-        ))}
+    <div
+      ref={boxRef}
+      className="fonts-results"
+      role="listbox"
+      aria-label={translate('fonts.online.results')}
+      onFocus={(event) => setFocused(rowIndexOf(event.target))}
+    >
+      <div ref={trackRef} className="fonts-results-track" style={{ height: windowed.totalPx }}>
+        {windowed.rows.map((row) => {
+          const family = found[row.index];
+          if (family === undefined) {
+            return undefined;
+          }
+          return (
+            <button
+              key={family.id}
+              type="button"
+              role="option"
+              data-index={row.index}
+              aria-selected={picked?.id === family.id}
+              aria-setsize={found.length}
+              aria-posinset={row.index + 1}
+              className={picked?.id === family.id ? 'fonts-result on' : 'fonts-result'}
+              style={{ top: row.startPx }}
+              data-result={family.id}
+              onClick={() => onPick(family)}
+            >
+              <span className="fonts-result-name">{family.family}</span>
+              <span className="seo-muted fonts-result-meta">{metaOf(family, translate('fontOrigins.freeCommercial'))}</span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );

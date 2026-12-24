@@ -35,9 +35,15 @@ function slotsOf(projectKey: string): Map<string, HTMLElement> {
 /**
  * Live frames whose card went (a search hid it, the palette closed), kept loaded so the card shows them again without
  * loading: moved, not removed, into a parking place no one sees, where the browser paints and runs nothing for them.
- * A cache, so it is bounded; the oldest is dropped past the bound, and its card loads again when next shown.
+ *
+ * Only a few, and only where a frame can be moved without loading again (`moveBefore`, Chromium 133). A parked frame is a
+ * whole page of the site, with the dev server's client and its open socket: 64 of them, the bound this had, held 128 MB
+ * for a small site, and 8 hold 37 MB, most of it the first one's (measured in Chromium, 2026-12-24). Eight is about a
+ * row's worth of cards leaving and coming back as a search is typed. Past them, and in every browser without
+ * `moveBefore`, where a kept frame reloaded anyway, a card comes back on its picture (previewSnapshotStore.ts) while its
+ * frame loads. A cache of drawings, not of anything the person made: every component still has its card.
  */
-const PARKED_FRAMES_MAX = 64;
+const PARKED_FRAMES_MAX = 8;
 const parked = new Map<string, Map<string, HTMLIFrameElement>>();
 let parkingPlace: HTMLElement | undefined;
 
@@ -63,17 +69,16 @@ function parkingLot(): HTMLElement {
 }
 
 /**
- * Moves a frame keeping its page: `moveBefore` moves an element without unloading it (Chromium 133+); where the
- * browser has none, the frame moves anyway and reloads, as a card's frame did before frames were kept.
+ * Moves an element without unloading what is in it (`Element.moveBefore`), or undefined where the browser cannot: any
+ * other move makes a frame load its page again.
  */
-function moveFrame(target: HTMLElement, frame: HTMLIFrameElement): void {
-  const mover: unknown = Reflect.get(target, 'moveBefore');
-  if (typeof mover === 'function') {
-    // Before the first child: a slot holds one frame, and the parking place keeps no order.
-    Reflect.apply(mover, target, [frame, target.firstChild]);
-    return;
+function frameMover(target: HTMLElement): ((frame: HTMLIFrameElement) => void) | undefined {
+  const move: unknown = Reflect.get(target, 'moveBefore');
+  if (typeof move !== 'function') {
+    return undefined;
   }
-  target.appendChild(frame);
+  // Before the first child: a slot holds one frame, and the parking place keeps no order.
+  return (frame) => void Reflect.apply(move, target, [frame, target.firstChild]);
 }
 
 /** A card's live slot appeared (`element`): it takes back its parked frame. Or it went (undefined): its frame is parked. */
@@ -85,18 +90,19 @@ export function setLiveSlot(projectKey: string, id: string, element: HTMLElement
     const frame = waiting.get(id);
     if (frame !== undefined) {
       waiting.delete(id);
-      moveFrame(element, frame);
+      frameMover(element)?.(frame);
     }
     return;
   }
   const frame = held.get(id)?.querySelector('iframe') ?? undefined;
   held.delete(id);
-  if (frame === undefined) {
-    return;
+  const park = frame === undefined ? undefined : frameMover(parkingLot());
+  if (frame === undefined || park === undefined) {
+    return; // Nothing to keep, or no way to: the frame goes with its card.
   }
   waiting.delete(id);
   waiting.set(id, frame);
-  moveFrame(parkingLot(), frame);
+  park(frame);
   // Oldest first: a Map keeps insertion order, and a frame taken back and parked again goes to the end.
   for (const [oldest, old] of waiting) {
     if (waiting.size <= PARKED_FRAMES_MAX) {

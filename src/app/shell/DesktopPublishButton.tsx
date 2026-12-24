@@ -1,4 +1,5 @@
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { Button } from '../../ui/Button';
 import Popup from '../../ui/Popup';
 import { readMetadata } from '../../ipc/projectMetadataBridge';
 import { parsePublishSource } from '../../../shared/properties/publishConfig';
@@ -261,12 +262,10 @@ export function PublishCommitMessage({ close, submit }: { readonly close: () => 
             </label>
           </div>
           <div className="modal-footer">
-            <button type="button" onClick={dismiss}>
-              {translate('ui.cancel')}
-            </button>
-            <button type="submit" className="primary" disabled={message.trim().length === 0}>
+            <Button onClick={dismiss}>{translate('ui.cancel')}</Button>
+            <Button type="submit" variant="primary" disabled={message.trim().length === 0}>
               {translate('shell.publish.commitAndPush')}
-            </button>
+            </Button>
           </div>
         </form>
       )}

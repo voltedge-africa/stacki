@@ -69,6 +69,7 @@ import type { HistoryCommit, HistoryCommitFile } from '../../features/history/hi
 import { currentDesktopPlatform, shortcutLabel } from '../../lib/shortcutLabel';
 import { useDelayedTooltip } from '../../ui/delayedTooltip';
 import FittedTooltip from '../../ui/FittedTooltip';
+import { Input } from '../../ui/Input';
 import { type LeftTab } from '../appTypes';
 import type { CodeReveal, SourceRange } from '../../features/code/codePanelModel';
 import { openExternalURL, restoreProjectVersion } from '../../ipc/appBridge';
@@ -495,7 +496,7 @@ export function UrlGroup({ app, trailing, beside }: { readonly app: ShellView; r
             previewReloadAsked();
           }}
         />
-        <input
+        <Input
           className="url"
           spellCheck={false}
           value={app.urlDraft ?? liveUrl ?? ''}

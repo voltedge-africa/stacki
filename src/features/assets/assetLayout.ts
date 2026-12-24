@@ -1,5 +1,5 @@
 // The Assets panel's item layout as numbers: how many columns a width holds, how tall a row is in
-// each view, and which rows a scroll position shows. The panel draws only those rows (AssetItems.tsx),
+// each view, and where the arrow keys move. The panel draws only the rows in view (AssetItems.tsx),
 // so a folder of thousands of files costs the DOM what one screen of it does.
 //
 // Pure: the component measures, this works out, and the tests check the arithmetic without a browser.
@@ -75,38 +75,6 @@ export function itemGeometry(view: AssetView, widthPx: number, grid: GridOptions
   assert(columnCount >= 1, 'A grid has a column');
   assert(rowPitchPx > 0, 'A grid row has height');
   return { columnCount, rowPitchPx, tileWidthPx };
-}
-
-/** The rows the viewport shows, overscan included: [rowStart, rowEnd), and the items in them. */
-export interface ItemWindow {
-  readonly rowStart: number;
-  readonly rowEnd: number;
-  readonly itemStart: number;
-  readonly itemEnd: number;
-  readonly rowCount: number;
-}
-
-export function itemWindow(input: {
-  readonly itemCount: number;
-  readonly geometry: ItemGeometry;
-  /** How far the viewport's top is below the list's top; negative while the list starts lower down. */
-  readonly viewportTopPx: number;
-  readonly viewportHeightPx: number;
-}): ItemWindow {
-  const { itemCount, geometry } = input;
-  assert(Number.isSafeInteger(itemCount), 'The item count is whole');
-  assert(itemCount >= 0, 'The item count is not negative');
-  const rowCount = Math.ceil(itemCount / geometry.columnCount);
-  const viewportHeightPx = input.viewportHeightPx > 0 ? input.viewportHeightPx : VIEWPORT_PX_FALLBACK;
-  const firstSeen = Math.floor(Math.max(0, input.viewportTopPx) / geometry.rowPitchPx);
-  const lastSeen = Math.ceil(Math.max(0, input.viewportTopPx + viewportHeightPx) / geometry.rowPitchPx);
-  const rowStart = Math.min(rowCount, Math.max(0, firstSeen - OVERSCAN_ROWS));
-  const rowEnd = Math.min(rowCount, Math.max(rowStart, lastSeen + OVERSCAN_ROWS));
-  const itemStart = rowStart * geometry.columnCount;
-  const itemEnd = Math.min(itemCount, rowEnd * geometry.columnCount);
-  assert(rowStart <= rowEnd, 'The window starts before it ends');
-  assert(itemEnd - itemStart <= (rowEnd - rowStart) * geometry.columnCount, 'The window holds only its rows');
-  return { rowStart, rowEnd, itemStart, itemEnd, rowCount };
 }
 
 /** The keys that move the focus between items, and where each one lands; undefined for any other key. */

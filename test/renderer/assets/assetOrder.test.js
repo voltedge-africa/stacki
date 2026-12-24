@@ -3,8 +3,8 @@
 // Methodology: run the real modules (src/features/assets/assetOrder.ts, assetLayout.ts,
 // assetViewPreferences.ts) through the app's bundler and check them on hand-made lists: natural and
 // case-blind names, unicode, equal and missing modified times, size ties, and every sort reversed.
-// The layout checks the grid's column count against CSS auto-fill arithmetic and that the drawn
-// window stays bounded by the viewport however long the list is. The view preferences are checked
+// The layout checks the grid's column count against CSS auto-fill arithmetic (the drawn window is
+// held in assetItemsWindow.test.js). The view preferences are checked
 // against an in-memory storage: restored per project, independent between projects, bounded, and
 // falling back to the defaults on anything malformed, including a storage that throws.
 import { test } from 'vite-plus/test';
@@ -113,25 +113,6 @@ test('grid columns follow the panel width as CSS auto-fill counts them', () => {
   assert.equal(layout.itemGeometry('list', 500).columnCount, 1);
   assert.equal(layout.itemGeometry('compact', 500).rowPitchPx, layout.VIEW_METRICS.compact.rowHeightPx + layout.VIEW_METRICS.compact.gapPx);
   assert.throws(() => layout.itemGeometry('grid', -1), /A width is never negative/);
-});
-
-test('the drawn window is bounded by the viewport, not by the list', () => {
-  const geometry = layout.itemGeometry('compact', 240);
-  const viewportHeightPx = 600;
-  const visibleRows = Math.ceil(viewportHeightPx / geometry.rowPitchPx) + 1 + 2 * layout.OVERSCAN_ROWS;
-  for (const itemCount of [10, 5000, 100000]) {
-    for (const viewportTopPx of [0, 12345, itemCount * geometry.rowPitchPx]) {
-      const window = layout.itemWindow({ itemCount, geometry, viewportTopPx, viewportHeightPx });
-      assert.equal(window.itemEnd - window.itemStart <= visibleRows, true, `${itemCount} items at ${viewportTopPx}px`);
-      assert.equal(window.itemEnd <= itemCount, true);
-      assert.equal(window.rowCount, itemCount);
-    }
-  }
-  const top = layout.itemWindow({ itemCount: 5000, geometry, viewportTopPx: -300, viewportHeightPx });
-  assert.equal(top.itemStart, 0, 'a list still below the fold draws from its start');
-  const unmeasured = layout.itemWindow({ itemCount: 5000, geometry, viewportTopPx: 0, viewportHeightPx: 0 });
-  assert.equal(unmeasured.itemEnd > 0, true, 'an unmeasured panel still draws a first screen');
-  assert.throws(() => layout.itemWindow({ itemCount: -1, geometry, viewportTopPx: 0, viewportHeightPx }), /The item count is not negative/);
 });
 
 test('arrow keys move in two dimensions on the grid and stop at the ends', () => {

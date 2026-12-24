@@ -10,6 +10,7 @@
 // suites that measure timing, with nothing beside them. Inside one Vitest run they go one after another;
 // the gate runs `pool` and `electron` as two runs at once, then `alone` (runTests.ts runSuites).
 
+import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
@@ -22,6 +23,8 @@ const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const PROGRAM_RUNNER = path.join(ROOT, 'scripts', 'gate', 'programSuite.mts');
 const SUITE_FILE = /[\\/]test[\\/].*\.test\.ts$/;
 const VITEST_SUITE = /^import .* from 'vite-plus\/test';$/m;
+// The gate's name for one Vitest process: its projects joined by "-" (`pool`, `electron`, `alone`).
+const CACHE_NAME = /^[a-z]+(?:-[a-z]+)*$/;
 
 /** Whether a suite's source is a program (programSuite.mts) rather than Vitest tests. */
 export function isProgramSuite(source: string): boolean {
@@ -97,8 +100,18 @@ export function testConfig(environment: NodeJS.ProcessEnv): TestOptions {
       },
     },
   });
+  // The gate starts two Vitest processes at once (`pool` beside `electron`, runTests.ts). Vitest keeps transformed
+  // modules in one folder, and at start-up clears that folder whenever the lockfile changed since it was written.
+  // Sharing it, one process cleared it while the other was reading a file it had just listed: the other died at
+  // start-up with ENOENT and its suites never ran (the first gate run after an install, 2026-12-24). A folder per
+  // process means no process can clear what another is using. A run by hand names none and keeps Vitest's default.
+  const cacheName = environment['STACKI_TEST_CACHE'];
+  if (cacheName !== undefined) {
+    assert.match(cacheName, CACHE_NAME, 'testConfig: STACKI_TEST_CACHE is project names joined by "-"');
+  }
   return {
     globalSetup: [path.join(ROOT, 'scripts', 'gate', 'testMemory.mts')],
+    ...(cacheName === undefined ? {} : { fsModuleCachePath: path.join(ROOT, 'node_modules', `.vitest-cache-${cacheName}`) }),
     ...(runFolder === undefined ? {} : { reporters: [[path.join(ROOT, 'scripts', 'gate', 'gateReporter.mts'), { folder: runFolder }]] }),
     // What a passing suite prints is noise; a failing one's output is its evidence.
     silent: 'passed-only',

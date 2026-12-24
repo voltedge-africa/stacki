@@ -502,6 +502,8 @@ async function runVitest(projects: readonly string[], projectJobs: number): Prom
       env: {
         ...environment,
         [TEST_RUN_FOLDER]: folder,
+        // A module cache of its own for each Vitest process (testConfig.mts says why).
+        STACKI_TEST_CACHE: projects.join('-'),
         STACKI_TEST_JOBS: String(Math.max(projectJobs, electronJobs)),
         STACKI_TEST_ELECTRON_JOBS: String(electronJobs),
         ...(projects.includes('pool') ? { STACKI_TEST_POOL_JOBS: String(projectJobs) } : {}),

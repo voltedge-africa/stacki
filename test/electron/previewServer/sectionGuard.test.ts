@@ -6,7 +6,7 @@
 // Method: the transform runs on the module Astro's compiler writes (copied from @astrojs/compiler-rs output) and on
 // modules it must skip. The guard wraps a stand-in for Astro's renderComponent that hands back render instances of the
 // shape Astro's runtime does (`render(destination)`, an optional `init`), and each case renders three sections in a row
-// into one destination, as a page does. The real dev server is exercised by test/electron/app/canvasSectionFailure.test.js.
+// into one destination, as a page does. No suite exercises the real dev server.
 import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
 import { SECTION_GUARD_GLOBAL, guardCompiledComponent, guardRenderComponent, sectionGuardPlugin } from '#dist/electron/previewServer/sectionGuard.js';

@@ -134,7 +134,6 @@ Adding, replacing the link and removing need `settings:cms` and `panel:cms` (the
 | `test/shared/properties/cmsSources/sheet/sheetLoaderSource.test.ts` | The generated loader run with a scripted fetch: guard, redirects, not shared, size cap (declared and streamed), deadline, keep last good, 304, snapshot fallback, no cache and no copy, schema mismatch, descriptor; strict TypeScript against the real Astro types |
 | `test/electron/content/sources/sheetSourceService.test.ts` | The service over a local HTTPS stand-in for Google (safeFetch seams): preview, plan, add, listing, refresh, rate limit, stale, undo, replace, remove, every refusal, Studio |
 | `test/electron/content/sources/sheetSourceBuild.test.ts` | Real `astro build` on 7 (and 5, 6 through `STACKI_ASTRO_NODE_MODULES`) with the test CA (`NODE_EXTRA_CA_CERTS`) and a preload that sends Google's names to the stand-in and refuses every other connection |
-| `test/renderer/cms/sheetSourceStep.test.js` | The step, the table header and Studio in jsdom against the real service |
 | `test/renderer/cms/sheetSourceChromium.test.ts` | Real Chromium look (fills, gutters, no paragraphs) and screenshots (`STACKI_SHEET_SOURCE_SHOTS`) |
 
 The test certificates (`test/fixtures/cmsSources/sheetCertificates.json`) are from a throwaway CA whose key was not kept.

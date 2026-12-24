@@ -5,7 +5,7 @@
 // and which worktrees exist. Nothing here writes.
 //
 // It is a separate module from gitBranches.js for the same reason that one
-// exists — so it can be tested against real repositories (test/electron/git/gitHistory.test.js)
+// exists — so it can be tested against real repositories
 // rather than only through the app — and it takes the `git` runner as its
 // first argument for the same reason: lib/nodeTools.ts runs git through a PATH it has
 // had to repair for the packaged app, and the tests run it plainly.

@@ -120,7 +120,7 @@
   color: var(--text);
 }
 /* The members view: the people as flat rows, then the add field as the one filled row. The custom properties are
-   solid so their text contrast is exact (test/renderer/app/rolesContrast.test.js). */
+   solid so their text contrast is exact. */
 .app-role-members {
   --people-add: #262626;
   --people-add-focus: #303030;

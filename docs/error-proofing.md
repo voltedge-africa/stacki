@@ -6,7 +6,7 @@ repairs it on the spot, offers a one-click fix, or holds the change and says why
 Typing stays live: the canvas updates as the person types, and nothing they type is ever blocked.
 
 This file is the contract (what each layer guarantees), the audit of every gesture that writes source
-(what it can break, what protects it today, what is left), and what to add to `docs/enforcement.md`.
+(what it can break, what protects it today, what is left), and what each guard rests on.
 
 ## The three layers
 
@@ -166,11 +166,11 @@ Legend: **Now** is the protection that exists, **Gap** what can still break, **P
    recovery toast, with "Technical details" and Copy, and confirm SSR TypeErrors from the dev server
    reach `onPreviewFailed` (the recovery hook reads `PreviewHealth.thrown`; not verified end to end).
 
-## For `docs/enforcement.md` (owner approval needed)
+## Guards and what holds them
 
 | Rule | Check |
 |---|---|
 | Every planner operation declares its pre-flight checks and policy | `PREFLIGHT_CHECKS: Record<OperationTag, …>` (compile); `test/shared/engine/preflight.test.ts` (each entry names known checks) |
 | No gesture adds an error to an `.astro` file | `electron/documents/documentPreflight.ts` in the document actors; `test/electron/documents/documentPreflight.test.ts` |
 | Pre-flight has no false positives on unmodified files | Corpus test in `test/shared/engine/preflight.test.ts` |
-| A cross-file paste carries its dependencies | `test/renderer/editor/pasteDependencies.test.js` |
+| A cross-file paste carries its dependencies | No check since 2026-12-24 |

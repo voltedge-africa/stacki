@@ -1,8 +1,7 @@
 // The "Build an app" prompt: short on purpose, it gets an AI agent started (what
 // an app is, the files, the API in brief, how to test) and links to the full
 // guide (docs/apps.md). Its one source is docs/apps-prompt.md, through its
-// generated module; test/renderer/apps/appPrompt.test.js holds the module to the
-// Markdown. Both the Apps panel's + menu and the insert palette hand it to the AI
+// generated module (scripts/build/appsPrompt.mts). Both the Apps panel's + menu and the insert palette hand it to the AI
 // chat (requestBuildApp) as the App builder instructions chip in the message box: the person adds their own words
 // and sends it, or clicks the chip to copy the instructions for an agent outside the project.
 import { assert } from '../../../shared/core/assert';

@@ -62,9 +62,6 @@ page is the design audit of 2026-12-03 and what changed.
 
 ## Checks that hold it
 
-- `test/renderer/redirects/redirectsPanel.test.js`: 280/322/380px layout, help completeness against
-  `src/features/redirects/redirectHelp.ts`, no `title`, no borders, AA contrast, search, the three windows.
-  `REDIRECTS_SHOTS=<folder>` keeps screenshots.
 - `test/shared/properties/redirects/{redirectMatch,redirectImport,redirectChecks,redirectsFile}.test.ts`,
   `test/electron/project/redirects/redirectsService.test.ts`.
 

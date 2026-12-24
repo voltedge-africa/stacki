@@ -12,7 +12,7 @@ import { runProgramSuite } from '../../../scripts/gate/programSuite.mts';
 import { workersPastBound } from '../../../scripts/gate/testMemory.mts';
 
 test('a suite is named by its path under test/, without its ending', () => {
-  assert.equal(suiteName(path.resolve('test/renderer/style/focus.test.js')), 'renderer/style/focus');
+  assert.equal(suiteName(path.resolve('test/renderer/style/focus.test.ts')), 'renderer/style/focus');
   assert.equal(suiteName(path.resolve('test/scripts/gate/testRun.test.ts')), 'scripts/gate/testRun');
 });
 

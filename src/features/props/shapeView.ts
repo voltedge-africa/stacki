@@ -5,7 +5,7 @@
 // item's fields are (ListField.tsx GroupFields), and a list is the list editor's rows (ListField). Which of the two it
 // is follows the value; switching is a quiet action of the field's ⋯ menu. A value neither reads (a variable, a call)
 // is code, drawn as any prop's expression is. Nothing is dropped: the readers here refuse what they cannot hold
-// whole. Pure, so each case is pinned by a table (test/renderer/props/shapeValueField.test.js).
+// whole. Pure, so each case can be checked without the panel.
 
 import { assert } from '../../../shared/core/assert';
 import type { Attr } from '../../../shared/page/pageNode';

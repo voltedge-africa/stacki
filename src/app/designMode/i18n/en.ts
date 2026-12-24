@@ -1,6 +1,6 @@
 // Design mode's words, English: the source every other catalog in this folder translates. Design mode keeps
 // its own catalog (not the app's, shared/properties/i18n) so deleting the feature deletes its words with it.
-// Placeholders are `{name}`; every catalog has exactly these keys and placeholders (designModeWords.test.js).
+// Placeholders are `{name}`; every catalog has exactly these keys and placeholders.
 export const designModeEnglish = {
   'mode.name': 'Design mode',
   'mode.button': 'Design mode (experimental)',

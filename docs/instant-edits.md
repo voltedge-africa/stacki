@@ -104,7 +104,7 @@ paths (a project under a symlinked folder, such as macOS `/var`, is the same pro
 
 ## Latency (generated fixture, real main process and dev server, 20 runs per row)
 
-First visual change is the real preload in real Chromium (`test/electron/preload/instantEditsChromium.test.js`):
+First visual change is the real preload in real Chromium:
 message received to first DOM mutation, about 1 ms for every row. Reconciled is `npm run bench:insert`:
 write began to the rendered node on the canvas, median / worst ms.
 
@@ -122,8 +122,7 @@ write began to the rendered node on the canvas, median / worst ms.
 
 The "before" column is the same bench with the app's write announcement not reaching the server
 (the state before `cc062913`, and the symlink bug fixed after it). Panel refresh (the style panel's
-matched selectors) is one canvas round trip within a frame of the change; it is tested in jsdom
-(`test/renderer/style/panelRefresh.test.js`) and not timed.
+matched selectors) is one canvas round trip within a frame of the change; no suite holds it, and it is not timed.
 
 Component inserts since 2026-11-25, in the real app on a copy of the Lumos framework (RichText,
 Accordion, Card, Heading): the first visible change is the real content, 111 to 199 ms
@@ -146,7 +145,7 @@ While the palette highlights a component, its defaults and import paths are read
 (`src/app/model/componentWarm.ts`, kept for 10 s and forgotten on any metadata write), so choosing it
 finds them done.
 
-## For `docs/enforcement.md` (owner approval needed)
+## Guard
 
 The operation table test above is the guard: a new planner operation fails the type check and the
 test until it declares how the canvas shows it.

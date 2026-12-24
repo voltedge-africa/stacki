@@ -2,8 +2,8 @@
 // prompt, which links to the full guide (docs/apps.md, the website's page). The
 // panel cannot read a Markdown file at run time in every host (Desktop, Studio,
 // the static demo), so this script writes it into a TypeScript module the panel
-// imports. test/renderer/apps/appPrompt.test.js fails when the module and the
-// Markdown differ, so the two cannot drift.
+// imports. No build step or suite compares the two, so run this script after
+// every change to the Markdown; `--check` says whether the module is stale.
 // Usage:
 // `node scripts/build/appsPrompt.mts` writes the module, and with `--check` exits 1 when it is stale.
 import { readFileSync, writeFileSync } from 'node:fs';

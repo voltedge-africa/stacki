@@ -16,11 +16,12 @@ History: [releases.md](./releases.md). npm detail: [create-stacki.md](./create-s
 | Where | What | Time |
 |---|---|---|
 | This machine | The full gate (`bun run test`), from the pre-push hook or `release:preflight`; `release:ship` refuses a commit whose tree has no marker | about 7 min, 0 if the push already ran it |
-| `Check` on the exact SHA | Format, policy scan, Windows risk scan, type checks, desktop static checks; the Windows risk set (11 suites that failed on Windows only in 1.4.24) | 8 to 10 min |
+| `Check` on the exact SHA | Format, policy scan, Windows risk scan, type checks, desktop static checks; the Windows risk set (10 suites that failed on Windows only in 1.4.24) | 8 to 10 min |
 | `Candidate` on the exact SHA | Build, sign, notarize; start the real app on macOS, Windows (installed) and Linux (deb, AppImage) | 15 to 20 min (the macOS build) |
 
-The full suite on three platforms (`Full suite`, `suite.yml`) and the nightly tier run every night
-and on demand (Actions > Full suite > Run workflow). They never block a release. A red Full suite run is triaged after it
+The full suite on three platforms (`Full suite`, `suite.yml`) runs every night and on demand
+(Actions > Full suite > Run workflow). It never blocks a release. The nightly tier (`Nightly`) is
+switched off since 2026-12-24. A red Full suite run is triaged after it
 completes (`suite-triage.yml`, `scripts/release/suiteTriage.mts`): a run that only lost runners to
 GitHub is rerun once, and a real test failure opens or comments on one issue with every failed suite
 and its first error line. Fix it on `main` like any bug.

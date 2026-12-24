@@ -59,8 +59,6 @@ placeholder reads as a broken page, and the person's site is the one thing in th
 - **A preview that stopped and could not be started again** is not a loading state: the canvas says so and offers
   Restart (`src/features/preview/PreviewCover.tsx`).
 
-`test/renderer/preview/frameNoSkeleton.test.js` holds this.
-
 ## Not covered by this rule
 
 Progress for work that is genuinely running and has no content to preview (an export, an install, a

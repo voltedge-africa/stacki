@@ -7,7 +7,7 @@
 // in fields. The key handler (src/app/model/appKeys.ts), the canvas replay (appNodeEdits.ts),
 // the defaults canvas's guard (useDefaultsKeyboard.ts) and the menu's tooltip all read this
 // table. The canvas frame cannot import it (electron/preload/frameDesign.ts imports nothing),
-// so it writes the two keys out and test/electron/preload/frameDesign.test.js holds them to it.
+// so it writes the two keys out, and a change here must be made there by hand.
 import { assert } from '../../shared/core/assert';
 import { shortcutOfPress, type KeyPress } from '../../shared/properties/keyPress';
 import { shortcutLabel } from '../lib/shortcutLabel';

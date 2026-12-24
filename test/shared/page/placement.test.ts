@@ -4,8 +4,8 @@
 // reason is pinned, so a rule cannot pass by refusing for the wrong cause), and the places where
 // the model can only warn. Then the negative space: a doctype or document part in every other
 // kind of parent, foreign content, a place at the bounds, and totality over every node kind
-// against every frame kind. Evidence that the rules match what the Astro compilers and the
-// browser do is in placementEvidence.test.js; this file holds the logic.
+// against every frame kind. This file holds the logic; no suite checks the rules against
+// the Astro compilers or a browser.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 import {

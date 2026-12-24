@@ -113,7 +113,7 @@ function ClearableFieldLabel(props: Props) {
         aria-controls={open ? menuId : undefined}
         // Inert while the panel saves, but never natively disabled: `button:disabled` dims every
         // button to 0.4 (controls.css), so each commit's busy flag flashed the blue pill grey and
-        // back (a slider drag's release, liveLabelStable.test.js). The click handler and the
+        // back (on a slider drag's release). The click handler and the
         // drag handle below refuse a press instead; the scrub checks busy itself (useScrub).
         aria-disabled={disabled ? true : undefined}
         data-tooltip={nativeTitle}

@@ -1,7 +1,7 @@
 /* The Advanced section of a font card (AdvancedSection.tsx), part of the card's one surface: the fallbacks field,
    then a few flat groups of Props-panel fields (styles.css `.props-field`), set apart by space. No group is a card:
-   no fill, no border, no radius of its own. Muted text uses --text-dim, which keeps AA contrast on the card's fill
-   (test/renderer/fonts/fontCardContrast.test.js); the accent stays the accent on hover. */
+   no fill, no border, no radius of its own. Muted text uses --text-dim, which keeps AA contrast on the card's fill;
+   the accent stays the accent on hover. */
 .fonts-settings {
   display: flex;
   flex-direction: column;

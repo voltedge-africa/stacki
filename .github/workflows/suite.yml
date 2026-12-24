@@ -13,7 +13,7 @@ name: Full suite
 
 on:
   schedule:
-    # 03:17 UTC, before the nightly tier (04:17), outside the working day's pushes.
+    # 03:17 UTC, outside the working day's pushes.
     - cron: '17 3 * * *'
   workflow_dispatch:
 

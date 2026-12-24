@@ -2,7 +2,7 @@
 // control takes. A child's `theme={theme}` inside FaqSection keeps the binding
 // as a chip, and its chip's menu lists Section's themes beside the data, so the
 // designer sees what the prop takes and can set one in place of the binding.
-// Pure, so each kind of field is pinned by a table (boundValueModel.test.js).
+// Pure, so each kind of field can be checked without the panel.
 
 import type { Attr } from '../../../shared/page/pageNode';
 import { assert } from '../../../shared/core/assert';

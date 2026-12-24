@@ -1,8 +1,8 @@
 // Builds the Stacki UI kit for apps from the editor's own components, so a
 // design change in Stacki reaches apps on the next build (docs/apps.md, "Look and
 // feel"). Run by `bun run build` (package.json build:base) before the compiler,
-// and by hand with scripts/build/appUiKit.mts; test/renderer/apps/appUiKit.test.js
-// fails when the generated module differs from what the editor builds today.
+// and by hand with scripts/build/appUiKit.mts, whose `--check` flag exits 1 when the
+// generated module differs from what the editor builds today.
 //
 // The behaviour is the editor's React components themselves: esbuild compiles
 // src/features/apps/uiKit/kitElements.tsx, which wraps Dropdown, Switch,
@@ -42,7 +42,7 @@ export interface KitBundle {
 export const KIT_ENTRY = 'src/features/apps/uiKit/kitElements.tsx';
 /**
  * The kit's translator. The editor's `useTranslate` reaches the locale provider and every English catalog; an app's frame has no
- * provider, so the compile below sends that one import to this module, which holds only the `ui` words (test/renderer/apps/appUiKitGraph.test.js).
+ * provider, so the compile below sends that one import to this module, which holds only the `ui` words.
  */
 export const KIT_TRANSLATE = 'src/features/apps/uiKit/kitTranslate.ts';
 const TRANSLATE_HOOK_SPECIFIER = /(^|\/)lib\/i18n\/useTranslate$/;

@@ -2,7 +2,8 @@
 
 > **Historical (October 2026).** This explains a branch that has long since merged. Many paths
 > below have moved, and the 800-line file and 70-line function limits it describes were removed
-> on 2026-11-01. For today's rules read AGENTS.md and `docs/enforcement.md`.
+> on 2026-11-01. For today's rules read AGENTS.md (docs/enforcement.md, named below, was deleted on 2026-12-24,
+> and so were the `.js` suites this text once named).
 
 **Branch:** `refactor/architecture-consolidation`, 183 commits on top of `main` at `cbd5168`.
 **Audience:** everyone who works on Stacki, from your first week to the person who reviews the
@@ -65,7 +66,7 @@ If you read nothing else, read this list.
 | Building a feature or fixing a bug in a panel | §2, §3.1–§3.4, §4, §9 |
 | Touching saving, parsing, IPC or the engine | All of this page, then [`docs/contracts.md`](contracts.md) and [`docs/stacki-editor-core-plan.md`](stacki-editor-core-plan.md) |
 | Reviewing this branch | §10, then the tracker [`docs/editor-core-tracker.md`](editor-core-tracker.md) |
-| Changing tooling, lint rules or gates | §5, then [`docs/enforcement.md`](enforcement.md) |
+| Changing tooling, lint rules or gates | §5, then AGENTS.md |
 
 ---
 
@@ -295,7 +296,7 @@ stays in the repository, with an empty table, for the next restructure.
 assert invariants, 70-line functions, 100-column lines, unabbreviated names, and so on. On
 `main` most of that relied on review, and a lot of code is written with AI assistants, which
 drift from rules that are only written down. Now a rule either **cannot be broken**, or it is
-**explicitly marked as review-only** in [`docs/enforcement.md`](enforcement.md).
+**explicitly marked as review-only** in `docs/enforcement.md`.
 
 ### 5.2 What runs, and when
 
@@ -328,7 +329,7 @@ The checks themselves:
 
 Read the message: each one names the rule and where it is written. Fix the code, not the check.
 If you believe the rule is wrong, change the rule on its own with its test and a human's
-approval ("Changing a rule" in `docs/enforcement.md`). Do not skip hooks; CI runs the same
+approval. Do not skip hooks; CI runs the same
 checks and cannot be skipped.
 
 ---
@@ -399,7 +400,6 @@ These are user-visible. Several were found by driving the built app through real
 `src/editor/editGestures.ts`. If no existing operation fits, add one to the union in
 `shared/engine/intent.ts`; the compiler will then point at every place that must handle it,
 including the planner (`shared/engine/planner.ts` and `plan*.ts`) and the intent contract test.
-Add a case to the gesture parity suite (`test/renderer/editor/gestureParity.test.js`).
 
 **…change a file from main (a stylesheet, a CMS entry, an asset)?** Read it, compute the text
 you want, and write through `electron/documents/documentWrites.ts`. Never call `fs.writeFile`
@@ -472,7 +472,6 @@ rather than hand-editing imports.
 - [`docs/stacki-editor-core-plan.md`](stacki-editor-core-plan.md): the editor-core design.
   Code comments cite it as "plan §".
 - [`docs/editor-core-tracker.md`](editor-core-tracker.md): step-by-step record and measurements.
-- [`docs/enforcement.md`](enforcement.md): each rule and the check that holds it.
 - [`test/README.md`](../test/README.md): running tests, the round-trip gate and the simulator.
 - [`docs/archive/`](archive/): finished plans, kept for their reasoning; paths in them are from
   before the restructure.

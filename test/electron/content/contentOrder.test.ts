@@ -6,7 +6,7 @@
 // collection without the field, a read-only one, and a stale drag are refused and write nothing.
 // Method: the planner (contentOrder.ts) is driven directly with lists of ids and values, including
 // the invalid shapes; the service runs against a temporary project with its content config injected,
-// as astroContent.test.js does, and the files are read back after each move; the edit contract's
+// and the files are read back after each move; the edit contract's
 // parser is fed a good move and the bad shapes it must refuse.
 import assert from 'node:assert/strict';
 import { afterAll, test } from 'vite-plus/test';

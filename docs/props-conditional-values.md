@@ -405,10 +405,4 @@ visual editor"; that sentence is gone everywhere (the Value conditions dialog
 and the class list included). The Lumos four are all `render && (… || …)` or
 the Button ternary: Render is a row, the inner part a Computed row.
 
-Tests: `test/renderer/editor/conditionExpressionRich.test.js` (each shape,
-meaning kept over a grid of values, the Lumos corpus as a fixed point),
-`test/renderer/props/conditionExpressionEditor.test.js` (the panel per shape,
-Computed editing), `test/renderer/ui/conditionLabel.test.js` (Navigator
-labels), `test/renderer/props/conditionPanels.test.js` (Chromium layout: the
-selected row and its block share both edges; the Otherwise segments keep their
-width on hover; set `CONDITION_SHOTS` for screenshots).
+No suite holds these shapes or the panel since 2026-12-24.

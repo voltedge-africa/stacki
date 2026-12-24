@@ -224,16 +224,14 @@ folder, with the simulator in `test/simulator/` and the harnesses in
 - **Canvas tests** stub the iframe and run the real modules with esbuild.
 - **Contract suites** (`test/shared/`, much of `test/electron/`) exercise pure
   and contract code directly.
-- `test/scripts/release/unpackedParser.test.js` verifies the packaged app: the
-  parser's whole `require` closure must be unpacked from the asar so the Astro
-  dev server can load it.
+- The parser's whole `require` closure must be unpacked from the asar so the Astro
+  dev server can load it from the packaged app.
 
 A failing renderer suite fails the run while the others finish (a hung
 window cannot hold the gate hostage). The gate is: the builds, then side by
 side `tsc --noEmit` (app and scripts), lint with `--deny-warnings`,
 formatting, the policy scan, and the adapter-surface ratchet, then every test
 suite; it exits non-zero if any non-quarantined suite fails.
-`docs/enforcement.md` maps each AGENTS.md rule to the check that holds it.
 
 ## The TypeScript migration (completed 2026-09-16)
 
@@ -388,7 +386,7 @@ under each of `src/`, `electron/`, `shared/` and `scripts/`.
 
 - AGENTS.md is the normative engineering standard (strict TS, parse-don't-
   validate, discriminated unions, branded primitives, bounded everything).
-  The checks in docs/enforcement.md hold it mechanically
+  The checks hold much of it mechanically
   — the same code for people and for every coding agent — and CI is the gate
   no one can skip.
 - Behavior preservation is proven per conversion by parity checks against the

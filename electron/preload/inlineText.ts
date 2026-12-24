@@ -71,7 +71,7 @@ export function inlineTextRuns(nodePath: string): Text[][] {
 // The elements the parent renders as. Its marker runs are already held, so
 // they are read first; the document is only searched for a parent that is
 // known by its tag alone. Re-measuring runs on every scroll, and a scroll must
-// not walk the page (test/electron/preload/hoverCost.test.js).
+// not walk the page.
 function parentContainers(parent: string): Element[] {
   const fromRuns = (runsOf(parent) ?? []).flatMap((run) => run.filter(isElement));
   return fromRuns.length ? fromRuns : elementsWithPath(parent);

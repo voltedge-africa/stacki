@@ -17,7 +17,7 @@
 //      restarting a crashed server (previewSupervisor.ts) is unchanged and separate.
 //
 // The state is a union; every wait is a timer this owns and clears; time and the world are injected, so the whole
-// schedule is tested with a fake clock (test/renderer/preview/restartScheduler.test.js).
+// schedule can be driven by a fake clock.
 import { assert } from '../../../../shared/core/assert';
 import type { DevProjectChange } from '../../../../shared/ipc/devServerControl';
 

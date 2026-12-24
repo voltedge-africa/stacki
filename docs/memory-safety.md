@@ -5,7 +5,7 @@ was audited, what caused it, and how to reproduce memory trouble without taking 
 
 ## What caused it
 
-**A test, not the app.** `componentPropertiesPanel.test.js` failed `assert.equal(document.activeElement,
+**A test, not the app.** The component properties panel's suite failed `assert.equal(document.activeElement,
 firstOption)`: a stale selector made `firstOption` `null`. Building the failure message, `node:assert` inspects
 both values at depth 1000 with getters on. A node React rendered carries enumerable `__reactFiber$…` and
 `__reactProps$…` keys, so the inspector walks the whole fiber tree, with its props, state and closures.
@@ -23,17 +23,14 @@ argument, or under a test runner, it is no better, because the reporter inspects
 
 ## What holds it now
 
-- `test/helpers/domIdentity.js`: `assertSameElement(actual, expected, message)` compares by identity and fails
-  with one-line descriptions. Every `assert.equal(document.activeElement, …)` in `test/` uses it.
-  `test/renderer/lib/domIdentity.test.js` pins it against 300 rendered rows.
+- Compare DOM nodes by identity and fail with one-line descriptions, never by handing the nodes to
+  `assert.equal`, whose failure message inspects them.
 - Every Vitest run samples its workers' resident memory once a second with one `ps` and kills a worker past 4 GB
   (`scripts/gate/testMemory.mts`), whether the gate or a person started it. A suite that is a program, and the
   gate's own commands, are watched by process group (`scripts/gate/testPool.ts`): 4 GB for a suite, 6 GB for an
   Electron suite, 10 GB for the compilers, lint and Studio verify. The output says why. Windows is not sampled; the time limit still holds there.
-- `test/renderer/componentProperties/propertyPanelGrowth.test.js`: 300 keys typed into a prop's settings on a
-  120-prop component keep a flat heap and a flat per-key cost.
 
-Not yet held by a machine: `assert.equal` or `assert.deepEqual` on DOM nodes outside the `activeElement` pattern.
+Not held by a machine: `assert.equal` or `assert.deepEqual` on DOM nodes.
 A lint rule (`scripts/eslintPlugin/`, a gate file) would catch it; that needs a human's approval.
 
 ## Audit of recent app changes
@@ -66,7 +63,7 @@ Run one heavy thing at a time. Wrap it in a watcher that sums the process tree's
 because `--max-old-space-size` bounds only the JavaScript heap:
 
 ```sh
-NODE_OPTIONS=--max-old-space-size=2048 node node_modules/vite-plus/bin/vp test run test/renderer/componentProperties/componentPropertiesPanel.test.js &
+NODE_OPTIONS=--max-old-space-size=2048 node node_modules/vite-plus/bin/vp test run <suite> &
 pid=$!
 while kill -0 $pid 2>/dev/null; do
   rss=$(ps -o rss= -p $pid $(pgrep -P $pid) | awk '{s+=$1} END {print int(s/1024)}')

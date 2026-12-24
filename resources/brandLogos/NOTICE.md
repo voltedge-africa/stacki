@@ -20,8 +20,8 @@ first and were moved here unchanged so there is one folder, one table and one dr
   the color the rule picks for it, so its darker blue is lightened just enough to read.
 - One change per simple-icons file: the brand color from simple-icons' `data/simple-icons.json` is written as the
   `fill` of the `<svg>` element. Each such file is one `<title>` and one `<path>` in a 24 x 24 viewBox, with no script,
-  handler, `foreignObject` or external reference (`test/renderer/ui/brandLogos.test.js` holds it, and holds each
-  owner-supplied file to one path in its own box, Bing's with its one gradient).
+  handler, `foreignObject` or external reference. Each owner-supplied file is one path in its own box,
+  Bing's with its one gradient.
 - Why vendored, not a dependency: 54 small files (under 128 KB) against a package of thousands of icons (AGENTS.md
   section 17).
 - Why here and not in src/: the source tree holds code only, and the renderer imports only from src/ and shared/. The

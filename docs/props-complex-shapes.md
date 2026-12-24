@@ -13,9 +13,7 @@ drawn, with one word, and its bytes are never rewritten
 (docs/props-conditional-values.md, "Write rules").
 
 Tests that hold the corpus: `test/electron/properties/variantDefaults.test.ts`,
-`variantRuleEdits.test.ts`, `variantRuleModel.test.ts`, `variantRulePlan.test.ts`,
-`test/renderer/props/conditionalDefault.test.js`,
-`test/renderer/componentProperties/propertyVariants.test.js`.
+`variantRuleEdits.test.ts`, `variantRuleModel.test.ts`, `variantRulePlan.test.ts`.
 
 ## Repeated patterns
 

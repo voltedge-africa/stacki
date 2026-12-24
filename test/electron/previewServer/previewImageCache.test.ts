@@ -1,6 +1,6 @@
 // Goal: the preview dev server's image responses say `no-store` however they send their headers, so an image replaced
-// under the same name is asked for again, while every other response keeps the headers it chose. (What a stored,
-// revalidated copy does in Chromium is previewImageShared.test.js.)
+// under the same name is asked for again, while every other response keeps the headers it chose. (No suite checks what
+// a stored, revalidated copy does in Chromium.)
 // Method: the plugin's own middleware runs on a real node:http server, and a handler behind it answers the way Astro
 // does (writeHead with a year-long Cache-Control) and in each other way Node allows; the headers are read off the wire.
 // The route matching is checked with a base path, a trailing slash and a configured endpoint, and with the addresses

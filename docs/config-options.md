@@ -63,7 +63,7 @@ sections, each opened in a dialog that shows little at first.
 | Index | One row per section, thirteen small topics (owner feedback, 2026-12-03: a dialog fits one screen): Site and URLs, Languages, Hosting, Folders, Building, Server and preview, Images, Markdown and MDX, Prefetch, Security, Experimental, Vite, Other options; a button: its Central icon (one distinct icon each), its name, one line of what the config sets there in words (`configSummary.ts`: "Remote images from 2 sites · Image layout: Constrained", "Web address set in code", at most two phrases and "+N more"), or "Default"; a quiet dot when anything is set; a chevron. Rows are set apart by a hover fill only. |
 | Dialog | The app's own dialog (`Popup`), 640px at most, header (icon, name with its tip, `{}` for the section's code, close), a body scrolled inside with a stable gutter, and a footer that stays put: "Open as code", "Reset section" (only when something is set plainly), the count of edits to review, Done. Escape or close drops the edits; Done sends them. Rows are the Props panel's field language at every width: label and "?" above a full-width control; only a switch sits beside its label. Options changed together (the site's languages) are a plain group heading on the same surface, never a filled card. |
 | Leads with | At most five rows (`SECTION_PRIMARY_ROWS_MAX`) while the rest is folded, the settings most sites change (`configSections.ts`). Options that belong together are one row, a cluster, with a preview of what they say in words, opening into their rows: Images leads with "Remote images" (domains, address patterns) and "Layout and fit" (layout, responsive styles, fit, position). |
-| More options | Everything else, folded until opened, with the count the config decides, but only when it hides at least four settings (`MORE_OPTIONS_FIELDS_MIN`; owner feedback 2026-12-03: a fold over two or three made a person click to reveal almost nothing). Fewer show inline after the leading rows. A lone option is always its plain row, never a line to open first. "Other options" (uncurated keys) has nothing to lead with and lists everything at once. Every option is reachable exactly once (`configModel.test.js`); an option the list does not name joins "More options" on its own. |
+| More options | Everything else, folded until opened, with the count the config decides, but only when it hides at least four settings (`MORE_OPTIONS_FIELDS_MIN`; owner feedback 2026-12-03: a fold over two or three made a person click to reveal almost nothing). Fewer show inline after the leading rows. A lone option is always its plain row, never a line to open first. "Other options" (uncurated keys) has nothing to lead with and lists everything at once. Every option is reachable exactly once; an option the list does not name joins "More options" on its own. |
 | Row | The shared settings row: plain label with a "?" after it for its explanation, cues after it, small actions (reset, "Open as code", "Open Redirects", `{}`) at the end of the label's line. |
 | Value | Dropdowns and fields show the value in effect in plain words: what is written, else Astro's default (selected in a dropdown, the placeholder of a field), else "Astro decides" / "Not set". Never "Default:". |
 | Changed | A small dot after the label and a reset (hover or focus) at the end of the label's line. |
@@ -113,13 +113,7 @@ as the drafted settings make it (`https://example.com/docs/about/`).
 
 ## Tests
 
-`test/renderer/configOptions/configOptionsScreen.test.js` draws the screen in a hidden Electron window from a
-real service read: the index (icons, summaries, dots, one line at 240px), the Images dialog (what it leads with, cluster
-previews, rarer settings inline when too few to fold, label above control), two edits making one review whose request carries both,
-a row's reset, "Reset section", "Open as code" at a line, Find a setting opening the right dialog at a marked row,
-"Changed", set-in-code and version-gated rows, `{}`, the look-only role, no borders, the Site settings link.
-`configModel.test.js` holds the sections (every option reachable once, at most five lead rows, every section within one
-request), the summaries, the draft, the lines and the search; the catalog, service and real Astro build tests are under
+No suite draws the screen or holds the sections since 2026-12-24; the catalog, service and real Astro build tests are under
 `test/shared/properties/configOptions/` and `test/electron/project/configOptions/`.
 
 ## Not built yet

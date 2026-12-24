@@ -14,7 +14,6 @@ import './codeBlock.css';
 //
 // The elements are a plain <pre> and <code> holding colored spans, so a call
 // site's own class sets size, scroll and wrap as it would for any other text.
-// `test/renderer/ui/codeDisplayRule.test.js` holds the rule.
 
 interface CodeProps {
   readonly text: string;

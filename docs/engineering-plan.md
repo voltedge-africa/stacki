@@ -60,7 +60,7 @@ number below was measured; the method is named next to it. Section 6 lists what 
 | Studio release bytes, 31,800,000 target / 32,000,000 max (`studio/test/releaseSize.test.ts`) | Every installed Desktop and Studio refuses a bigger update; 1.4.18 broke updates by going over | **30,348,893 bytes: 2% left** (measured with `buildRelease` today) |
 | Studio release files, 3,000 max (no lower target since 2026-12-24) | Same, until 2027-03-01 | 2,301 files: 23% left |
 | Studio asset size, 20 MiB (`studio/scripts/assetSizes.ts`) | Cloudflare refuses any asset over 25 MiB and the whole deploy with it (issue #113) | ok |
-| App UI kit script, 600,000 characters, test at 480,000 (`appUiKitSource.mts`, `appUiKitGraph.test.js`) | Every app frame downloads and parses it, and it catches unintended imports | **451,148: 94% used; it grew 80,000 in three weeks** |
+| App UI kit script, 600,000 characters (`appUiKitSource.mts`) | Every app frame downloads and parses it, and it catches unintended imports | **451,148: 94% used; it grew 80,000 in three weeks** |
 | Every runtime input bound (`shared/core/limits.ts` and parsers) | Protects against hostile or broken input | not touched |
 
 The UI kit limit is doing its job: an esbuild metafile shows **237,221 characters (53%) are the whole
@@ -83,7 +83,7 @@ but it also makes a reviewer notice each new IPC channel, which is attack surfac
 | AGENTS.md, §16 | File order only | Features are vertical slices; what the boundary lint holds and what it does not yet (src/app, Studio, cycles) | Truthful about enforcement; points at this plan |
 | AGENTS.md, Testing | "`expectTypeOf` (vitest) or `tsd`"; "property-based tests (e.g. fast-check)" | `// @ts-expect-error` lines in a `.ts` suite; seeded random runs like `test/simulator/` | None of vitest, tsd or fast-check is installed |
 | AGENTS.md, Testing | (none) | "Test behaviour, not spelling" (no source regex, count pins or fixed pauses in new tests); "Pick the tests that prove your change" | ~280 suites match source text with regexes; count pins churn (above) |
-| `docs/enforcement.md` | Assertion row; AI chat row cites `ai.browser.ts` as a check | Floor stated with the open decision; `ai.browser.ts` marked "run by hand, nothing runs it"; new rows for feature structure and sizes | Truthful about what runs |
+| `docs/enforcement.md` (deleted 2026-12-24) | Assertion row; AI chat row cites `ai.browser.ts` as a check | Floor stated with the open decision; `ai.browser.ts` marked "run by hand, nothing runs it"; new rows for feature structure and sizes | Truthful about what runs |
 | `docs/codebase.md` | "Every source file is within 800 lines, enforced by max-lines" | Notes the limits were removed on 2026-11-01 and why | Stale since November |
 | `test/README.md` | "`npm test` — run this before every commit" | `check:changed` before you finish; `npm test` is the 16-minute full gate the push and CI run | Contradicted CLAUDE.md |
 | `docs/contracts.md` | Describes caps removed on 2026-11-16 (`morphBudget.ts`, `previewMarkersMax`, `splicesPerIntentMax`, 5 more) | Says they were removed, by commit; one wrong path fixed | Stale |
@@ -228,6 +228,9 @@ Each stage lands alone, keeps every test passing and changes no behaviour unless
 
 ### Stage 1: nightly tier (quick win)
 
+> Switched off on 2026-12-24 by the owner's ruling: the soaks were deleted with the other `.js` suites,
+> the tier is empty and `nightly.yml` runs by hand only. What follows is the record of the stage.
+
 - **Goal:** endurance suites prove the app survives long sessions; they do not prove a given change.
   Run them once a night on all three OS instead of on every push and every shard.
 - **Change (as built):** a `nightly.yml` workflow on a schedule (all three OS; a red night opens or
@@ -258,7 +261,7 @@ Each stage lands alone, keeps every test passing and changes no behaviour unless
 |---|---|---|---|
 | `electron/preload/fragmentOutline` (and 4 probes like it) | 3, Windows | Hidden probe window with Chromium's background throttling on: the frame script reports boxes on animation frames, which a runner may pause, so no outline was drawn | **Fixed** (`94a896820`): `backgroundThrottling: false`, as 44 other probes already do |
 | `electron/handlers/projectScale` | 8, Windows only, every few days since 20 Nov | `assets:list` over 50,000 files blocks the event loop 700–2,460 ms on Windows (bound 719 ms); 31 ms on this Mac. The walk yields after every file, so one synchronous call blocks: either `readdirSync` of the 50,000-entry folder or a `statSync` held by the runner's virus scanner on just-written files | **Not fixed:** cannot be reproduced without Windows. Next step: time each step on the Windows runner, then read the folder in chunks (`fs.opendirSync`) or stat off the main thread, whichever the timing names |
-| `electron/documents/filesystemProtocol` | 3, Windows only | "continuous readers" expected every save to apply while another process reads the file in a loop; on Windows the replace is refused while the file is open | **Fixed (owner decision: bounded retry):** the rename is retried up to six times over 620 ms while the target is unchanged (`electron/documents/replaceRetry.ts`), proved with a stand-in that fails the first N renames (`replaceRetry.test.js`). The test now says what is true on Windows: a reader that never stops can outlast the bound, and then the save is refused whole in plain words |
+| `electron/documents/filesystemProtocol` | 3, Windows only | "continuous readers" expected every save to apply while another process reads the file in a loop; on Windows the replace is refused while the file is open | **Fixed (owner decision: bounded retry):** the rename is retried up to six times over 620 ms while the target is unchanged (`electron/documents/replaceRetry.ts`). The test now says what is true on Windows: a reader that never stops can outlast the bound, and then the save is refused whole in plain words |
 
 - **Measure:** re-runs per 100 Check runs (15 on 1 Dec) and the tally, again in two weeks.
 
@@ -269,7 +272,7 @@ Each stage lands alone, keeps every test passing and changes no behaviour unless
   `centralIcon(...)` call at the top of `Icons.tsx` and `ElementIcons.tsx` (a call a bundler must
   keep) and a tag `Map` built at load.
 - **Change (as built):** those calls are marked `/* @__PURE__ */` and the Map became a lookup.
-  `appUiKitGraph.test.js` checks that editor-only drawings stay out of the kit. The tag icons stay,
+  The tag icons stay,
   because an app's element list draws one per tag; `shared/ipc/fileExplorer.ts` (3,670 characters)
   stays for now, since moving it means moving code other agents are working in.
 - **Measure:** 451,148 → 335,174 characters.
@@ -331,7 +334,7 @@ Each stage lands alone, keeps every test passing and changes no behaviour unless
 
 ### Stage 9: Studio browser suites nightly
 
-- **Goal:** 86 of 91 Studio browser files run nowhere; `docs/enforcement.md` cites one of them as a check.
+- **Goal:** 86 of 91 Studio browser files run nowhere; `docs/enforcement.md` (deleted 2026-12-24) cited one of them as a check.
 - **Change:** the nightly workflow starts the fixture site (as Candidate does) and runs every
   `*.browser.ts`; failing files are fixed or deleted with your approval, never skipped silently.
 - **Measure:** browser suites run per night, 5 → 91.
@@ -372,7 +375,7 @@ Each stage lands alone, keeps every test passing and changes no behaviour unless
 ### Stage 14: docs
 
 - Split `docs/contracts.md` (3,700 lines, 52 sections) into `docs/contracts/<area>.md` with an index;
-  two test strings name its path (`markdownFidelity.test.js`, `instructionsContract.test.ts`).
+  a test string names its path (`instructionsContract.test.ts`).
 - Move finished trackers and audits to `docs/archive/` (`editor-core-tracker.md`,
   `architecture-consolidation.md`, `regression-audit.md`, `build-failure-audit.md`,
   `i18n-inventory.md`, `release-speed.md`, `design-mode/canvas-proposal.md`), updating
@@ -387,7 +390,6 @@ Each stage lands alone, keeps every test passing and changes no behaviour unless
 **Decided by the owner on 2026-12-01:** D1 yes, D2 yes, D3 yes (only after two weeks of shadow runs
 with 0 misses), D4 yes, D5 yes, D6 no, D7 yes (only after the flake fixes), D8 yes (only once a proven
 behaviour test or lint rule covers each one), D9 yes, D10 yes. The table keeps the questions as asked.
-
 
 | # | Decision | Recommendation |
 |---|---|---|

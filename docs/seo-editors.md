@@ -67,8 +67,7 @@ held by more of them than any other; a crawler follows its group's rule, else Ev
 only the answer it gets, in quiet text after a link mark; its menu's first row is "Same as <above>". A row with its
 own rule shows its answer in the text color on a soft fill, with a reset (on hover or focus, always on touch) that
 returns it to the rule above. robots.txt has no group rule of its own, so the rows are read from the file and every
-action is the same `access` edit as before: for the same settings the file is byte for byte the same
-(`test/renderer/robots/robotsInheritance.test.js`). A group's whole header opens and closes it (pointer, Enter,
+action is the same `access` edit as before: for the same settings the file is byte for byte the same. A group's whole header opens and closes it (pointer, Enter,
 Space); its menu keeps its own click. A group with an exception opens at first.
 
 "Pages and folders" adds rules with the action chosen first, starting at the useful one (Block where the group

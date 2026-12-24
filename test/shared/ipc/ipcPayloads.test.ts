@@ -154,7 +154,7 @@ const fields = {
 
 const aiChat = { projectPath: '/site', chat: `c${'a'.repeat(24)}` };
 const metadataSamples: Readonly<Record<string, unknown>> = {
-  // Start from GitHub (shared/ipc/githubStart.ts; its bad shapes are in test/electron/project/githubStart.test.js).
+  // Start from GitHub (shared/ipc/githubStart.ts).
   'github:startInspect': { source: { owner: 'agency', name: 'template', branch: undefined } },
   'github:startCreate': {
     source: { owner: 'agency', name: 'template', branch: 'main' },

@@ -2,7 +2,7 @@
 // table: exact package names first, then a few scopes and prefixes. The marks themselves are the app's one set
 // (src/ui/brandLogos/, vendored in resources/brandLogos/); this file only maps package names to them. A package with no
 // mark gets Central's font icon (`@fontsource/*`) or its box icon, on the same dark tile, so rows align
-// (packageLogos.test.js checks the mapping). Pure, so tests and tools read it without a bundler.
+// Pure, so tools read it without a bundler.
 // i18n-ignore-file: package names, spelled the same in every language.
 import { assert } from '../../../shared/core/assert';
 import type { BrandSlug } from '../../ui/brandLogos/brandLogoTable';

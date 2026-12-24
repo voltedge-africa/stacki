@@ -99,7 +99,7 @@ import type { HTML_TAGS } from '../editor/elementSchemas';
 import { type IconProps, I } from './IconBase';
 import { mediaKindOf, type ExplorerEntryKind } from '../../shared/ipc/fileExplorer';
 // Icons.tsx re-exports this module's icons, so the two import each other: what comes from it is only ever read while
-// drawing, never while this module loads (test/renderer/app/builtRendererBoots.test.js starts the built app).
+// drawing, never while this module loads.
 import { AstroIcon, ExternalIcon, FolderIcon, FolderOpenIcon, UnlinkIcon } from './Icons';
 import { elementHeading4IconPath1, elementHeading5IconPath1, elementHeading6IconPath1 } from './iconPaths';
 

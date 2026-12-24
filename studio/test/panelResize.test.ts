@@ -1,8 +1,7 @@
 // Goal: Studio's side panels resize exactly as Desktop's do, because they use Desktop's
 // shared resize hook rather than a copy or a fixed CSS width.
 // Methodology: drive the shared drag arithmetic with valid deltas and with deltas that push
-// past each bound, for both edges. The full pointer, keyboard and storage gesture is covered
-// against the same file by the Desktop suite `test/renderer/app/resizablePanel.test.js`.
+// past each bound, for both edges. No suite covers the full pointer, keyboard and storage gesture.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PANEL_WIDTH_PX_MAX, PANEL_WIDTH_PX_MIN, dragPanelWidth } from '../vendor/stacki/src/app/shell/ResizablePanel';

@@ -1309,7 +1309,7 @@ function useLeaveWhenAway(state: CanvasState, app: ShellView, finish: (restore: 
 // A selection inside an instance (an action that selects a child) is moved to the instance, which is closed here; one
 // on the page's own scaffolding (its <body>, its styles) is the canvas root. Those move the editor's selection, which
 // belongs to another component, so they wait for the effect.
-/** Exported for its regression test (componentCanvasFollow.test.js); the canvas host is its one caller. */
+/** The canvas host is its one caller. */
 export function useFrameFollowsEditor(
   state: CanvasState,
   app: Pick<ShellView, 'editStack' | 'pathFor' | 'selectedId' | 'model' | 'setSelectedId'>,

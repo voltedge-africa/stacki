@@ -512,7 +512,7 @@
 /* A narrow panel keeps every row on one line and gives the names the room: the menus give up the link mark (its
    meaning stays in the tip) and shrink to the widest word and the chevron, and each level indents less. At
    the right panel's least width (322px) the groups and the listed crawlers show whole; only a long custom name
-   ellipsizes (robotsEditorChromium.test.js measures both). Nothing wraps to a second line. */
+   ellipsizes. Nothing wraps to a second line. */
 @container robots-editor (max-width: 340px) {
   .robots-editor > * {
     --robots-menu-pad: 5px;

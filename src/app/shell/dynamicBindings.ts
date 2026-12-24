@@ -11,8 +11,7 @@
 //
 // An edit is a value, written to the data file (dynamicSettings.ts): `dataEditsOf` compares what a field now holds with
 // the binding it showed and answers where in the item the new value goes. A field that names other data, or code,
-// cannot be written to a data file and is refused. Pure, so every spelling is pinned by a table
-// (test/renderer/structure/dynamicBindings.test.js).
+// cannot be written to a data file and is refused. Pure, so every spelling can be checked without the app.
 
 import { assert } from '../../../shared/core/assert';
 import { LIMITS } from '../../../shared/core/limits';

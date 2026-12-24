@@ -1,17 +1,14 @@
 name: Nightly
 
-# The nightly tier (scripts/gate/testSuites.ts, `tier: 'nightly'`): endurance suites that prove the
-# app survives a long session rather than that one change is right, so they left the full gate,
-# the full suite's shards and the pre-push gate. They run here every night on all three platforms
-# and on demand. Since 1.4.25 they no longer block a release candidate (the owner's decision: the
-# Candidate proves the app builds and starts; suites run locally and nightly). A failed night opens
-# an issue, or comments on the one already open, so it is seen.
+# Switched off since 2026-12-24 by the owner's ruling: the nightly tier (scripts/gate/testSuites.ts,
+# `tier: 'nightly'`) is empty, because every suite it held was among the untyped `.js` suites the
+# owner had deleted without replacements. The schedule is gone so no night spends three runners on
+# nothing; the workflow stays, run by hand, for a future endurance suite. A run today prints that the
+# tier is switched off and passes. A failed run on main opens an issue, or comments on the one
+# already open, so it is seen.
 # test/scripts/gate/testTiers.test.ts holds this wiring.
 
 on:
-  schedule:
-    # 04:17 UTC, outside the working day's pushes and off the top of the hour GitHub queues.
-    - cron: '17 4 * * *'
   workflow_dispatch:
 
 concurrency:
@@ -59,7 +56,7 @@ jobs:
       - if: runner.os != 'Linux'
         run: bun run test --tier=nightly
 
-  # Only a scheduled or manual run on main reports: one open issue collects every red night.
+  # Only a run on main reports: one open issue collects every red run.
   report:
     needs: [suites]
     if: ${{ failure() && github.ref == 'refs/heads/main' }}

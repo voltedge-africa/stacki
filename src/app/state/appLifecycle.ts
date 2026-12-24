@@ -276,8 +276,8 @@ function usePreviewRecovery(coreState: ReturnType<typeof useCoreState>) {
   }, [livePathRef]);
   // The route is read through `livePathRef` rather than named as a dependency:
   // it is assigned far below this hook, so a dep array mentioning it reads it
-  // before its declaration and the whole app throws (see test/renderer/app/appRenders.test.js,
-  // which is here because that has happened before). The ref is current by the
+  // before its declaration and the whole app throws (that has
+  // happened before). The ref is current by the
   // time a check actually runs, and the controller has no reason to be rebuilt just
   // because the route changed.
   useEffect(() => {

@@ -688,8 +688,7 @@ function variablePlace(app: ShellView): VariablePlace {
 // re-read its data on every file change. Each panel instead opens on what it
 // showed last (per-project caches, filled ahead by panelPrefetch.ts) and on
 // view state derived in its first render, then refreshes in place, which costs a
-// few lists of data rather than a few thousand DOM nodes per panel
-// (test/renderer/app/panelSwitch.test.js holds this).
+// few lists of data rather than a few thousand DOM nodes per panel.
 export function LeftPanel({ app, tab }: { readonly app: ShellView; readonly tab: LeftTabName }) {
   const translate = useTranslate();
   const { setLeftTab } = app;

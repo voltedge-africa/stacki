@@ -2,8 +2,7 @@
 // on an image opens the Assets panel, the same way Desktop does, because both run the shared modules rather than a copy.
 // Methodology: ask the shared presentation rule how an image and a video switch open, then drive the vendored follower
 // with Studio's panel names: a pick and a Cancel go back to the panel that was open (none included), leaving for another
-// panel stays there, and an invalid request is refused. The rendered menu, the row click and the writes are covered
-// against the same files by the Desktop suite `test/renderer/props/frontmatterRowMenu.test.js`.
+// panel stays there, and an invalid request is refused. No suite covers the rendered menu, the row click or the writes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { answerComponentRequest, endComponentRequest, followComponentPicks, requestComponent } from '../vendor/stacki/src/ui/componentPick';

@@ -1,7 +1,7 @@
 // A chat's transcript as the panel draws it, folded from the same events the
 // main process stores (shared/properties/ai/chatModel.ts). Pure, so a chat
 // replayed from disk and one streaming live reach the same view, and so the
-// fold can be property-tested (test/renderer/ai/chatReducer.test.js): applying
+// fold can be property-tested: applying
 // events one at a time equals applying them as one batch; a tool call is one
 // item however many updates it gets; streamed text is never lost or reordered;
 // item ids only ever grow; a compaction is one item however often it is reported.

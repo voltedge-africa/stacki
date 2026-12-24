@@ -55,6 +55,8 @@ Stacki works with any size page or project: never cap user content (AGENTS.md ru
 
 ## docs/enforcement.md and a guard
 
+(docs/enforcement.md was deleted on 2026-12-24.)
+
 Once rule 11 is in AGENTS.md, map it in `docs/enforcement.md` to a new ESLint rule in
 `scripts/eslintPlugin/`, `stacki/no-fixed-user-content-cap`: it reports an `assert(...)` or an early
 `return` whose condition compares an index, count or `.length` against a numeric literal or a `*Max`

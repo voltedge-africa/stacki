@@ -34,7 +34,7 @@ import { ensureExcluded } from '../lib/projectExclusions';
 //
 // The dev server that runs against it is spawned by handlers/previewHandlers.ts, which owns ports
 // and process handling. Everything here is the filesystem and git side, so it
-// can be tested (test/electron/preview/previewWorktree.test.js) without booting Astro.
+// can be tested without booting Astro.
 
 import fs from 'fs';
 import path from 'path';

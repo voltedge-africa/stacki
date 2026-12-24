@@ -170,8 +170,8 @@ accessible name), takes an `eslint-disable-next-line stacki/no-native-title -- n
 +    "scripts/eslintPlugin/noNativeTitle.mts",
 ```
 
-## 7. `docs/enforcement.md` row (after "Dropdowns")
+## 7. `docs/enforcement.md` row, after "Dropdowns" (that file was deleted on 2026-12-24)
 
 ```diff
-+| — | Tooltips: hover text is `data-tooltip` (GlobalTooltip), never a native `title` | lint: `stacki/no-native-title` in `src/` via `eslint.config.mjs`, and in `studio/src/` and `studio/demo/` via `studio/eslint.config.ts`; test: `test/renderer/ui/nativeTitleCollision.test.ts` (scanner `test/helpers/nativeTitleScan.ts`), `test/renderer/ui/globalTooltip.test.js` for the tip's behaviour |
++| — | Tooltips: hover text is `data-tooltip` (GlobalTooltip), never a native `title` | lint: `stacki/no-native-title` in `src/` via `eslint.config.mjs`, and in `studio/src/` and `studio/demo/` via `studio/eslint.config.ts`; test: `test/renderer/ui/nativeTitleCollision.test.ts` (scanner `test/helpers/nativeTitleScan.ts`) |
 ```

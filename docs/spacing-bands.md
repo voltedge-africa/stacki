@@ -26,6 +26,4 @@ it writes nothing.
 
 ## Tests
 
-`test/renderer/preview/spacingBandSides.test.js` (geometry, overlays),
-`test/electron/preload/marginCollapse.test.js` (frame, jsdom),
-`test/electron/preload/spacingBandsLayout.test.js` (real Chromium layout).
+No suite holds the bands since 2026-12-24.

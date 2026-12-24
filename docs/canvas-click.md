@@ -49,7 +49,7 @@ no paths or page content). Nothing is written to disk or sent anywhere.
 | `stale:file-changed` | A file changed on disk after it rendered | External editor, AI agent, `git checkout`; a watcher that missed it (network drives, inotify limits) | Retry (the dev server re-renders), reload once, then notice |
 | `stale:file-missing` | A stamped file was deleted or moved | Renames, branch switches | Retry, reload once, then notice |
 | `stale:unstamped-file` | **Every click** while the canvas shows something other than the open file | Astro error page, 404, i18n or middleware redirect, a page the marker could not parse | Select the page; notice "other-page" once. This was the most likely "click not applied on every click" |
-| `stale:unstamped-file` + `stamped-files=0` | **Every click**, no marker anywhere on the page | A project plugin that loads `.astro` files before Stacki's (`load: { order: 'pre' }`, as component-navigator integrations do: Vite serves the first `load` that returns source). Fixed: the marker plugin is `order: 'pre'` and first in the list (`electron/preview/markerConfig.ts`, `competingLoad.test.js`) | Select the page; notice "unmarked" names the missing markers; Copy details shows `stamped-files=0` |
+| `stale:unstamped-file` + `stamped-files=0` | **Every click**, no marker anywhere on the page | A project plugin that loads `.astro` files before Stacki's (`load: { order: 'pre' }`, as component-navigator integrations do: Vite serves the first `load` that returns source). Fixed: the marker plugin is `order: 'pre'` and first in the list (`electron/preview/markerConfig.ts`) | Select the page; notice "unmarked" names the missing markers; Copy details shows `stamped-files=0` |
 | `stale:shown-page-differs` | Click while a structural edit is unsaved or rendering | Editing | Retry until saved and rendered; then notice (a reload cannot render unsaved edits) |
 | `check-failed` | Main did not answer `preview:check` | Main busy or crashed | Retry, then notice "unreachable" |
 | `frame-silent` | The frame did not answer a look | Frame crashed, navigated, or stuck in a long script | Retry, reload once, then notice "unreachable" |
@@ -65,8 +65,8 @@ Frame-side shapes that used to make clicks or hovers disappear without any messa
 | Script overlay over the page (click catchers, lightboxes) | Every click selected the layout, later the element beneath the overlay | The overlay is what a real pointer reaches, so it answers through its nearest tagged ancestor; one with `pointer-events: none` is passed through by the browser itself |
 | Sibling painted above a heading (higher z-index) | The covered heading was hovered through the cover | Only the topmost element answers (`covered-by-higher-z-sibling`) |
 | Selected element with no size (an empty `div` at 0x0, an empty `display: contents` element) | Navigator showed the selection; the canvas drew no outline and no name tag | The frame reports where it sits (`collapsedRects`); the overlay draws a hairline crosshair at that point, with the usual `div` tag (`collapseKind`) |
-| A `<Fragment slot>` (or a loop or condition) in a component that renders its slot to a string and strips the comments | Outline and tag wrapped the first child only: each child's own component root path (`Paragraph.astro\|0`) split the fragment into one copy per child | Derived from its children's tags (`collectHollowRegions`): only the calling files' paths tell copies apart, every hollow ancestor is derived (a loop or fragment inside it), and the run spans the bare text between children. One box, the union of the children (`fragmentOutline.test.js`, `hollowFragment.test.js`) |
-| A Fragment or loop that renders only words (`<Fragment set:html={text} />` in a Paragraph, a loop of one name), its markers kept or stripped by the component | The words selected the element around them; the Fragment could be outlined from the Navigator only | The editor names its Fragments and loops in `avb:track` (`wordHolders`, `src/features/preview/wordHolders.ts`); their words, measured line by line, select them (`frameUnionTarget.ts`). Elements inside stay themselves, the space between two things stays the union's, equal boxes go to the outer node, a text node beside a block sibling stays its element's (`fragmentWordsHit.test.js`) |
+| A `<Fragment slot>` (or a loop or condition) in a component that renders its slot to a string and strips the comments | Outline and tag wrapped the first child only: each child's own component root path (`Paragraph.astro\|0`) split the fragment into one copy per child | Derived from its children's tags (`collectHollowRegions`): only the calling files' paths tell copies apart, every hollow ancestor is derived (a loop or fragment inside it), and the run spans the bare text between children. One box, the union of the children |
+| A Fragment or loop that renders only words (`<Fragment set:html={text} />` in a Paragraph, a loop of one name), its markers kept or stripped by the component | The words selected the element around them; the Fragment could be outlined from the Navigator only | The editor names its Fragments and loops in `avb:track` (`wordHolders`, `src/features/preview/wordHolders.ts`); their words, measured line by line, select them (`frameUnionTarget.ts`). Elements inside stay themselves, the space between two things stays the union's, equal boxes go to the outer node, a text node beside a block sibling stays its element's |
 | Embedded document (`iframe`, `embed`, `object`) | Pointer went to the embed: no hover, no click | Select mode lets the pointer through; the embed itself is selected |
 | Forged or malformed stamp in page content | Whole rendering dropped: every click "still loading" | Stamp skipped with the shared parser |
 | Page changes under a resting pointer | Outline stuck on the old box | Hover re-hit-tested with the new token |
@@ -86,12 +86,7 @@ token gate, so it never showed "Click not applied". It shares `frameRegions.ts` 
 
 ## Tests
 
-- `test/renderer/preview/canvasClickRecovery.test.js`: the planner over every code, the notice gate,
-  the log bound, the controller with a fake clock, and a 400-seed randomized run.
-- `test/renderer/preview/canvasClickLadder.test.js`: the real `PreviewPane` recovering clicks.
-- `test/electron/preload/canvasClickHeal.test.js`: the real preload in jsdom, frame-side shapes.
-- `test/electron/preload/canvasClickCorpus.test.js`: real Electron, a corpus of page shapes, and
-  clicks during repeated patches.
+No suite holds click recovery or the reveal since 2026-12-24.
 
 ## If it still happens
 
@@ -133,8 +128,6 @@ a click on the canvas never does, since the person is already looking there. `fr
   smooth-scroll library (Lenis, ScrollSmoother) and jumps again if it pulled the page back; the preload's
   isolated world cannot reach such a library's API.
 - **View only.** Nothing here writes a file.
-- Tests: `test/electron/preload/revealGlide.test.js` (arithmetic, stepped frame clock, cancellation, forced
-  `scroll-behavior: auto`), `revealScrollsDown.test.js` and `revealSmoothScroll.test.js` (real Chromium).
 
 ## Pseudo-element layers
 
@@ -163,6 +156,4 @@ place that offers one reads it.
 - **Style panel.** `readPseudoTarget` refuses a pick on a node the table rejects; `chipsFor` drops a chip only
   when every member names a pseudo-element the rendered tag never draws (`never`), so "by display" rules and
   instances' rules keep their chips.
-- Tests: `test/shared/page/pseudoElements.test.ts` (the table, the constructor, the assertion),
-  `test/renderer/structure/pseudoHostRows.test.js` (a loop page through the parser, tree builder and Navigator),
-  `test/renderer/style/pseudoHostChips.test.js` (chips and picks).
+- Tests: `test/shared/page/pseudoElements.test.ts` (the table, the constructor, the assertion).

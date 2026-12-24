@@ -16,8 +16,8 @@ import { createServer, normalizePath, type ViteDevServer } from 'vite';
 // request) into a failure instead of a hang. It was once a budget pinned a little above the graph
 // (32 at first, 200 after more than twenty raises) and pushed contract modules to be merged or
 // split to fit; the graph is 200 modules in development and one bundle in production, so its count costs
-// users nothing. Startup cost is held where it is felt: startupCriticalPath.test.js keeps heavy
-// modules out of the first bundle. Set ten times the graph or more; never pin it to the current size.
+// users nothing. Startup cost is felt in what the first
+// bundle carries, not in this count. Set ten times the graph or more; never pin it to the current size.
 const MODULES_MAX = 5_000;
 // Repository paths; the dev server serves each at `/<path>`.
 const ENTRY_MODULES: ReadonlyArray<{ readonly file: string; readonly exportName: string }> = [

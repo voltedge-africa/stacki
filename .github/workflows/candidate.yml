@@ -7,8 +7,8 @@ name: Candidate
 # smoke tests start the real packaged app on macOS, Windows and Linux and
 # prove its renderer, preload, project IPC and native terminal work
 # (scripts/release/packagedSmoke.ts). No test suite runs here: since 1.4.25 the
-# full suite runs locally before release and nightly on GitHub (suite.yml,
-# nightly.yml), and never blocks a release. The
+# full suite runs locally before release and nightly on GitHub (suite.yml),
+# and never blocks a release. The
 # release tag is created only when this run and Check are green on the same
 # SHA, and release.yml then publishes exactly these files: nothing is rebuilt
 # or retested after a tag exists, so a release can no longer fail for a test

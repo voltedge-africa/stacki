@@ -16,8 +16,8 @@
 // An object the item holds shows its fields as chips (dynamicBindings.ts), each stated the same way; a field the
 // component declares for it but the item leaves out is an empty field in the object's row, with no chip.
 //
-// Pure: the panel's own hook turns these into the field extras (propFieldExtras.ts), so every rule is pinned by a table
-// (test/renderer/structure/dynamicFieldStates.test.js). Every walk visits the item's own values and the component's own
+// Pure: the panel's own hook turns these into the field extras (propFieldExtras.ts), so every rule can be checked without the app.
+// Every walk visits the item's own values and the component's own
 // declarations once, so it ends within their size; nothing here caps either.
 
 import { assert } from '../../../shared/core/assert';

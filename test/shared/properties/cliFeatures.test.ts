@@ -74,7 +74,6 @@ test('cli:read is the default for client; write features are admin only', () => 
   const client = roleViewOf(parseProjectRoles(file([admin])), 'client');
   assert.equal(cliFeatureAllowed(client, 'cli:read'), true);
   assert.equal(cliFeatureAllowed(client, 'cli:config'), false);
-  // A new custom role starts with it too: addRole is held in test/renderer/app/rolesSettings.test.js.
 });
 
 test('files written before the CLI existed still parse, and stored access is not changed by reading', () => {

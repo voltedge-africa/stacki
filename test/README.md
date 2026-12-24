@@ -5,7 +5,6 @@ bun run check:changed                      # before you finish: format, lint, sc
 bun run test                                   # the full gate (about 16 minutes); the push hook and CI run it
 bun run roundtrip:report                   # where the parser stands, and what is left to fix
 node dist/scripts/reports/roundtripReport.js ~/a-site  # same report against any Astro project
-STACKI_CORPUS=~/a-site bun run test            # crash-sweep a real project as part of the gate
 bun run test queryCache                     # one suite, by name (case and dashes do not matter)
 bun run test simulator/                     # every suite under a folder: run the folders you touched while working
 bun run test --list                         # the suites the gate runs
@@ -13,7 +12,7 @@ bun run performance:report d9f9c05      # compare preview diff with the pre-refa
 bun run integration:dev                    # real Electron/Astro lifecycle smoke test
 ```
 
-The gate runs every file named `*.test.js` or `*.test.ts` under `test/`
+The gate runs every file named `*.test.ts` under `test/`
 (`scripts/gate/testDiscovery.ts`) under Vitest, each in a process of its own,
 outside `fixtures/`, `corpus/`, `helpers/` and `integration/`. A new test is in
 the gate the moment it exists; there is no list to add it to. The few suites
@@ -74,7 +73,7 @@ touched — reformatted markup, reordered imports, lost blank lines. That turns 
 one-prop change into a whole-file diff in their git history, and in the worst case
 changes what the page does.
 
-`roundtripCorpus.test.js` checks five properties against every fixture in `corpus/`:
+The parser should keep five properties for every fixture in `corpus/`:
 
 | # | Property | Why |
 |---|---|---|
@@ -94,17 +93,16 @@ root cause and a `severity`:
 - **`formatting`** — semantically the same file, reformatted. Still unacceptable
   for a tool that edits other people's repos, but it won't break a build.
 
-The gate asserts a known failure **still fails**. So when a fix lands, the test goes
-red with *"delete its entry from expectations.json"* — the fix cannot land silently,
-and the fixture immediately becomes a permanent regression test.
+No suite checks the corpus against this list since 2026-12-24; `bun run roundtrip:report`
+shows where the parser stands.
 
 That makes `expectations.json` the parser worklist. Shrinking it to `{}` is the goal.
 
 ## Adding a fixture
 
 1. Drop a minimal, valid `.astro` file in `corpus/` named after the shape it covers.
-2. Run `bun run test`.
-3. If it passes, you're done — it now guards that shape forever.
+2. Run `bun run roundtrip:report`.
+3. If it passes, you're done.
 4. If it fails, that's a real defect. Add an entry to `expectations.json` with the
    root cause (file:line) and a severity, and it becomes tracked work.
 

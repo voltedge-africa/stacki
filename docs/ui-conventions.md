@@ -11,4 +11,4 @@ styles.css `.drop-indicator`; `useListReorder` marks the row `drop-before` / `dr
 it), never a border, outline, shadow or fill on an item. The keyboard keeps reordering without visible arrows through
 the shared grip, `src/ui/ReorderGrip.tsx` (Space lifts, arrows move, Space drops, each step announced). Why: one
 gesture and one line everywhere, so every list reads alike and a drop never looks like a selection or an error.
-`test/renderer/ui/reorderByDrag.test.js` holds it; `.claude/skills/reorder-by-drag/SKILL.md` is the how-to.
+No suite checks it; `.claude/skills/reorder-by-drag/SKILL.md` is the how-to.

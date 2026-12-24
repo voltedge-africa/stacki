@@ -23,7 +23,7 @@ interface ActiveText {
 
 // How long after an editor opens the page's own movement (a scroll or resize the open itself caused: layout settling,
 // the app resizing the frame to the page height) is not taken as the person leaving. A person scrolling or resizing
-// takes longer than this to begin. Unverified against the reported case: a defensive bound, pinned by canvasSlotTextFocusChromium.test.js.
+// takes longer than this to begin. Unverified against the reported case: a defensive bound.
 export const OPEN_SETTLE_MS = 400;
 
 export function createCanvasTextSession(post: (message: unknown) => void) {

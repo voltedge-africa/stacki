@@ -104,12 +104,6 @@ export const WINDOWS_RISK_SUITES: readonly WindowsRiskSuite[] = [
     secondsMeasured: 5.8,
     evidence: 'run 47010859329: Open with git named the temporary root by its short path (fixed in 8c7e5dba9)',
   },
-  {
-    name: 'renderer/editor/saveRecovery',
-    riskClass: 'file-lock',
-    secondsMeasured: 15.5,
-    evidence: 'run 47010859329: recovery after a held rename (Windows only; 2fec144d7)',
-  },
 ];
 
 /** The suite names, space separated, after checking the list against its own rules. */

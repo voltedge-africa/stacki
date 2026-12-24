@@ -19,8 +19,8 @@
 // inner scroll areas (a menu, a carousel) keep theirs.
 //
 // Every other frame or window the app draws a person's page in has to deal with the same bar. It came back once, in a
-// kind of frame added after the first fix, so each is one of these, and test/renderer/ui/pageFrameSurfaces.test.js
-// refuses a new one that has not said which:
+// kind of frame added after the first fix, so each must be one of these (nothing
+// checks a new one, so choose when adding it):
 //   - the canvas's own: a live page in a SizedFrame or an all-breakpoints frame, told by CanvasScrollbar (above).
 //   - a still frame, which nobody scrolls by hand: a copy, a picture, a preview, a frame that is only measured. It
 //     takes STILL_PAGE_FRAME, and a copy the app can write into also takes hidePageRootScrollbar.

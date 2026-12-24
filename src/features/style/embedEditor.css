@@ -5458,8 +5458,7 @@
    | --z-modal + 2   | a layer popover (.embed-editor_layer-popover), the transition |
    |                 | row's editor among them                                       |
    | --z-modal + 3   | the easing editor, opened from that popover: above its opener |
-   | --z-tooltip     | the variable picker and tooltips, opened from anything above  |
-   test/renderer/style/codeChipsLayout.test.js holds this order. */
+   | --z-tooltip     | the variable picker and tooltips, opened from anything above  | */
 .panel-sheet.panel-sheet.embed-editor_ease-modal {
   z-index: calc(var(--z-modal) + 3);
   max-height: min(560px, calc(100vh - 24px));

@@ -165,9 +165,8 @@ and main refuses to begin a session.
   `<user data>/design-drafts/<hash>/`, mode 0700, never in the project. Secret files (`.env*`, key files) are never
   kept in a draft.
 
-`test/electron/handlers/designMode/designSession.test.ts` holds each of these properties with real folders;
-`test/renderer/app/designMode/designModeSoak.test.js` runs them in the real app and checks the project folder is
-byte-identical afterwards.
+`test/electron/handlers/designMode/designSession.test.ts` holds each of these properties with real folders.
+No suite runs them in the real app since 2026-12-24.
 
 ## Removing it
 
@@ -177,7 +176,6 @@ byte-identical afterwards.
    - `electron/lib/designMode/`
    - `shared/ipc/designSession.ts`
    - `shared/ipc/designSnapshot.ts`
-   - `test/electron/preload/designSnapshotChromium.test.js` and `test/fixtures/design-snapshot/`
    - `electron/preload/designMode/`
    - `src/features/style/model/inlineDefault.ts`
    - `src/features/ai/aiHold.ts`
@@ -218,7 +216,6 @@ byte-identical afterwards.
      `src/features/structure/unlinkMenu.ts` and `src/features/style/model/inlineDefault.ts` entries.
    - `test/shared/ipc/ipcPayloads.test.ts`: the `'design:session'` sample.
    - `test/electron/app/mainBoundaries.test.ts`: the Design mode comment line, and the channel count one lower (it counts `design:session`).
-   - `scripts/gate/testSuites.ts`: the comments and the six `test/renderer/app/designMode/` soak entries (four run alone; all six run in the nightly tier).
 3. Optionally delete `design-drafts/` (and `design-sandboxes/`, which is empty unless the app crashed during a
    session) from Stacki's user data folder: once the feature is gone nothing reads or sweeps them.
 

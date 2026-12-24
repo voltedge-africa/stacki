@@ -29,7 +29,7 @@ export function suiteName(file: string): string {
     .relative(path.join(ROOT, 'test'), file)
     .split(path.sep)
     .join('/')
-    .replace(/\.test\.(?:js|ts)$/, '');
+    .replace(/\.test\.ts$/, '');
 }
 
 const indented = (text: string): string =>

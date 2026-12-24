@@ -1,7 +1,7 @@
 // Every control on the Redirects screen and in its windows, with the help a designer gets for it: a "?" tip in plain
 // words where the control stands for an idea they may not know (permanent or temporary, patterns, query strings,
-// order), or the reason it needs none. Each control carries `data-control` with its name here, and the screen test
-// (test/renderer/redirects/redirectsPanel.test.js) refuses one without a name, or a name with help but no "?" drawn.
+// order), or the reason it needs none. Each control carries `data-control` with its name here. Every control needs a
+// name, and a name with help needs its "?" drawn.
 // A record over the union, so a new control is a compile error until it is placed in one column or the other.
 import type { MessageKey } from '../../lib/i18n/localeContext';
 

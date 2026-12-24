@@ -93,10 +93,6 @@ Everything above needs the dev server to send something. These send nothing:
   the port it left. Before, a server that had started on the next port (its own was taken) came back on its
   own port and was reported as ended: "Preview is offline" (v1.4.17 to v1.4.21).
 
-Guard tests: `test/renderer/preview/previewSupervisor.test.js`, `previewFramesAlive.test.js`,
-`test/electron/preview/previewServerDeath.test.js`, `stopProcessTree.test.js`, `networkPreview.test.js`,
-`contentConfigRestart.test.js`.
-
 ## Measured (generated fixture, real Astro dev server, `bun run integration:recovery`)
 
 | Fix | Healthy canvas after the fix |
@@ -108,10 +104,7 @@ Guard tests: `test/renderer/preview/previewSupervisor.test.js`, `previewFramesAl
 
 ## Guard tests
 
-- `test/renderer/preview/canvasRecovery.test.js`: schedule, bounds, state machine, hidden tick, flaps.
 - `test/integration/canvasRecovery.js`: real dev server, scenarios a to e.
 - `test/shared/ipc/previewHealth.test.ts`: a marked page is not "truncated".
-- `test/electron/previewServer/styleRecompile.test.js`: the update and the load for a deleted block.
-- `test/electron/previewClient/devStyleMorph.test.js`: the patch removes the deleted block's stylesheet.
 - `test/integration/styleDelete.js` (`bun run integration:style-delete`): real dev server and preload;
   deletes, undoes, and the overlay's recovery.

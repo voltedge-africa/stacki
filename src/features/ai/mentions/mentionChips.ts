@@ -1,7 +1,7 @@
 // The pure side of mentions in the composer: how a chip looks, how the picker's
 // candidates become rows and chips, how drafts compare and grow, and what a file
 // dragged from the Pages or Assets panel is. No React and no editor here, so the
-// rules are tested as plain functions (test/renderer/ai/mentions.test.js).
+// rules are testable as plain functions.
 import { assert } from '../../../../shared/core/assert';
 import {
   isProjectRelativePath,

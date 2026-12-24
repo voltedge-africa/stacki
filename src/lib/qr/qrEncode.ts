@@ -5,8 +5,8 @@
 // byte mode only (a URL is bytes), error correction level M only (the common choice for a code shown on
 // a screen: it survives glare and a partly covered code), versions 1 to 10 only (213 bytes, far more
 // than an address with a path). That is Reed-Solomon over GF(256), the fixed function patterns, the
-// zigzag placement and the eight masks with their penalty rules: one file, tested against the
-// standard's published vectors (test/renderer/lib/qrEncode.test.js), with no dependency to vet or keep.
+// zigzag placement and the eight masks with their penalty rules: one file, written to the
+// standard, with no dependency to vet or keep.
 //
 // Terms follow ISO/IEC 18004: a module is one square; x is its column and y its row, both 0-based.
 import { assert } from '../../../shared/core/assert';

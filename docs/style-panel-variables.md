@@ -30,10 +30,8 @@ How it is built:
 
 ## Audit
 
-`test/renderer/style/keywordVariablesCoverage.test.js` scans every `.tsx` file under
-`src/features/style` and fails when a file with input controls is not listed here
-(with the same counts), so a new input cannot ship without this decision.
-`test/renderer/style/keywordVariables.test.js` drives the converted keyword controls.
+Every `.tsx` file under `src/features/style` with input controls belongs here (with
+its counts), so a new input does not ship without this decision. No suite checks the list.
 
 Totals: 52 files, 76 controls: 30 took variables before, 26 converted, 20 exempt (not a CSS value, or one facet of a compound value whose own field takes variables).
 

@@ -6,7 +6,7 @@
 //   - any other component of the project opens in the component canvas, the Components panel's "Open in canvas";
 //   - a package's component, an `.astro` file the scan does not list, any other kind of file and a folder have none.
 //
-// Pure, so the rule is tested without the app around it (test/renderer/app/filesCanvasTarget.test.js).
+// Pure, so the rule can be checked without the app around it.
 import { assert } from '../../../shared/core/assert';
 import type { ExplorerPath } from '../../../shared/ipc/fileExplorer';
 import type { ScanComponent, ScanPage, ScanResult } from '../../../shared/properties/projectScan';

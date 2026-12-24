@@ -5,8 +5,8 @@ on, the edit target is the query that holds at the canvas width, and resizing th
 target. While it is off, the target is held where the person put it, whatever the canvas does.
 
 The rules live in one pure function, `followTransition` in
-`src/features/style/embed/followTransition.ts`; `useEditorContexts.ts` applies its answer, and
-`test/renderer/style/followTransition.test.js` pins every cell of the table below.
+`src/features/style/embed/followTransition.ts`; `useEditorContexts.ts` applies its answer. No
+suite pins the table below since 2026-12-24.
 
 ## The table
 
@@ -77,8 +77,7 @@ so the trigger goes straight from the old row to the picked one.
 The mode and the target change in one commit. The `0` key arrives outside a React event, so
 `toggleFollowMode` applies the panel's handler inside `flushSync`; otherwise the mode's store update
 and the target's state update render in two commits and one frame shows the old query beside a
-link already off. `test/renderer/style/followCanvasPick.test.js` records the trigger frame by frame
-across each action.
+link already off.
 
 ## Inline styles is always Base
 
@@ -90,4 +89,3 @@ the canvas. Picking or adding a query leaves the chip first, so the edit goes in
 In Design mode, where the canvas width is a frame's own, the chip (and an override note naming the attribute)
 moves the dropdown alone: no canvas move, so no frame is resized. Picking Base or a breakpoint in the dropdown
 still moves it.
-`test/renderer/style/inlineStyleBase.test.js` holds this.

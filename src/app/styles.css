@@ -26,8 +26,7 @@
   --scrollbar-size: 8px;
   /* Text, high to low emphasis. Each step clears WCAG AA (4.5:1) on the panel,
      the canvas, and the #232323 popovers with a hover or input fill on them:
-     #666 was 2.4:1 on a popover's section fill, too faint to read. Pinned by
-     test/renderer/app/textContrast.test.js. */
+     #666 was 2.4:1 on a popover's section fill, too faint to read. */
   --text: #f5f5f5;
   --text-dim: #b8b8b8;
   --text-faint: #989898;
@@ -2375,7 +2374,7 @@ html[data-platform='win32'] .titlebar {
 /* A thumbnail is a fixed box whatever it holds: plain fill, the picture centred and fitted inside it
    at its own proportions, and the checkerboard (the sign of transparency) only behind the picture
    itself, never across the box. Absolute positioning sizes the picture against the box, so a tall
-   picture can never stretch the box past its row (assetGridLayoutChromium.test.js). */
+   picture can never stretch the box past its row. */
 .asset-items .asset-thumb {
   min-height: 0;
   background: #202020;
@@ -6696,7 +6695,7 @@ body > .embed-editor_provenance {
 
 /* Every bar in the app is drawn here, once. Never set `scrollbar-width` (other than `none`) or `scrollbar-color`
    outside the Firefox block below: Chromium 121 and later then ignores all of these rules on that element and draws
-   the operating system's bar (test/renderer/ui/scrollbarStyle.test.js). */
+   the operating system's bar. */
 ::-webkit-scrollbar {
   width: var(--scrollbar-size);
   height: var(--scrollbar-size);
@@ -11240,7 +11239,7 @@ viewBox='0 0 16 16' fill='none' stroke='%23999999' stroke-width='1.5'%3E\
 
 /* The reminder to commit (features/git/GitChipView.tsx). The line once due: an accent dot and the sentence the branch chip shows. The sentence has a column of its own that
    never outgrows the panel: it wraps under itself, never under the dot, and a word too long for the column breaks
-   rather than sticking out. At the panel's narrowest, every language fits in two lines (commitReminderChromium.test.js). */
+   rather than sticking out. At the panel's narrowest, every language fits in two lines. */
 .git-commit-reminder {
   display: grid;
   grid-template-columns: 6px minmax(0, 1fr);

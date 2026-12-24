@@ -6,8 +6,8 @@
 // attribute on a DOM element, a `<title>` element, a `.title =` assignment and a `setAttribute('title', …)` call. The allowed
 // cases live in the scanner with their reasons (an iframe's accessible name, `document.title`). Negative space: the scanner
 // itself is run on known-bad and known-good snippets, including `title=""` (now `data-tooltip=""`) and a component's `title`
-// prop (a heading, not a native title). The runtime half, the tip components blanking an inherited tip, is held by
-// tipTriggerTitle.test.js, and GlobalTooltip's own behaviour by globalTooltip.test.js.
+// prop (a heading, not a native title). No suite holds the runtime half (the tip components blanking an inherited
+// tip) or GlobalTooltip's own behaviour.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 import { scanRepository, scanText } from '../../helpers/nativeTitleScan.ts';

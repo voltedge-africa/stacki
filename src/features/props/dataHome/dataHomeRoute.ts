@@ -1,6 +1,6 @@
 // Which panel opens for a place data is kept, decided without touching any:
 // the host (Desktop, Studio) turns the plan into its own state changes. Pure,
-// so each kind's routing is tested on its own (dataHomeRoute.test.js).
+// so each kind's routing can be checked on its own.
 //
 // - A content collection, or one fed by a web source: the CMS panel's Content
 //   Collections, on that collection's table (read-only with Refresh for a web source).

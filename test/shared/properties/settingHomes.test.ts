@@ -4,8 +4,8 @@
 // another panel owns (fonts, redirects) and every option it is home to exactly once; prerequisite writes (the
 // sitemap's web address, Page settings' adapter) must stay with a panel that is not the setting's home; Config's
 // "More options" folds must hide at least four settings unless a reason is written down; every setting Config draws
-// must have a tip (curated words in English) or be marked as deliberately raw with a reason. The migration of the old
-// `site` view is test/renderer/projectSettings/siteViewMigration.test.js.
+// must have a tip (curated words in English) or be marked as deliberately raw with a reason. No suite covers the migration of the
+// old `site` view.
 // Method: the registry's pure checks are run on the real exposures (Config's computed from its sections) and on
 // hand-made invalid ones (a duplicate, a missing home, a setting away from its home), so each failure is proven to be
 // caught.

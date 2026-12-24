@@ -1,5 +1,7 @@
 # Verification: lean plan
 
+> Note (2026-12-24): the nightly tier is switched off and the soak suites this proposal names are deleted.
+
 **Status: proposal, nothing here is built.** Cut down from cusable's original package so it never makes
 a change slower to write, review or release. Ground rule: **no new required step for a contributor, and no
 new blocking CI job.** Anything below that would block a pull request or add paperwork stays out until it

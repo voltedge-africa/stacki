@@ -20,7 +20,7 @@ type TestOptions = NonNullable<ViteUserConfig['test']>;
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const PROGRAM_RUNNER = path.join(ROOT, 'scripts', 'gate', 'programSuite.mts');
-const SUITE_FILE = /[\\/]test[\\/].*\.test\.(?:js|ts)$/;
+const SUITE_FILE = /[\\/]test[\\/].*\.test\.ts$/;
 const VITEST_SUITE = /^import .* from 'vite-plus\/test';$/m;
 
 /** Whether a suite's source is a program (programSuite.mts) rather than Vitest tests. */
@@ -89,7 +89,7 @@ export function testConfig(environment: NodeJS.ProcessEnv): TestOptions {
       // One bound for a whole suite, as each had as a process of its own; a test that needs less says so.
       testTimeout: pool.POOL_LIMITS.commandMsMax,
       hookTimeout: pool.POOL_LIMITS.commandMsMax,
-      server: { deps: { external: [/^(?!.*\.test\.(?:js|ts)(?:\?|$))/] } },
+      server: { deps: { external: [/^(?!.*\.test\.ts(?:\?|$))/] } },
       env: {
         // Every Electron process a suite starts stays out of the Dock and off the screen (hideDockPreload.js).
         NODE_OPTIONS: pool.withDockPreload(environment['NODE_OPTIONS'], path.join(ROOT, 'test', 'helpers', 'hideDockPreload.js')),

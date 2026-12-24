@@ -1,8 +1,7 @@
 // What each setting in the robots.txt panel explains (owner request, 2026-12-03): every concept a designer could
 // trip on carries a "?" right of its label with one or two plain sentences, and a setting that needs none says why
 // here instead. Each element the panel draws for a setting is marked `data-robots-setting="<id>"`, and
-// robotsEditorChromium.test.js checks that every marked element shows its help or is listed as self-explanatory,
-// so a new row cannot ship without one or the other.
+// every marked element must show its help or be listed as self-explanatory, so give a new row one or the other.
 import type { MessageKey } from '../../lib/i18n/localeContext';
 
 export type RobotsHelp = { readonly kind: 'help'; readonly key: MessageKey } | { readonly kind: 'self'; readonly reason: string };

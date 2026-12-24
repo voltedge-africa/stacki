@@ -56,30 +56,24 @@ file's path (`File.astro|0.1`). A closed component has no way to produce a blue 
   `frameTextMarks.ts`). The pick carries the prop's name (`prop` on `avb:text-marks`), and the app switches to Settings and
   scrolls to that prop's field, whose input box takes the app's blue focus ring for 1.5 s and fades; a click anywhere, or the
   pick dropped on the canvas, ends it sooner. Keyboard focus never moves, so Delete still acts on the canvas
-  (`src/features/props/propFieldReveal.ts`; `test/renderer/preview/canvasHtmlPropPick.test.js`).
+  (`src/features/props/propFieldReveal.ts`).
 - **The owner keeps its context fill while the pointer is anywhere inside it.** `keepsContextFill` (`textOwnerState.ts`) is
   computed from the owner of the picked words and the owner of the hovered words, plus whether the pointer is on the owner:
   the instance hovered, its words hovered, its words picked with the pointer on sibling words, and its words picked with the
-  pointer on its background all keep the faded green fill (`context-fill`), with at most one label of the owner
-  (`test/renderer/preview/ownerContextFill.test.js`).
+  pointer on its background all keep the faded green fill (`context-fill`), with at most one label of the owner.
 - **A value worked out in the frontmatter is its prop's text.** `const title = heading.includes("<em>") ? heading :
   heading.replace(…)` then `set:html={title}` shows `heading` (`derivedLocals` in `src/app/model/canvasPropSites.ts`), so a
   defaulted heading the instance never passes is outlined, picked and opens its field like the intro beside it.
 - **A copy with no box keeps its number.** In a loop whose copies a script hides with `display: none` (a campus filter), the frame
   reports a hidden box for each such copy (`rectsForPath` in `frameMeasure.ts`), as it does for a `visibility: hidden` copy, so the
   copy a click or hover names (counted by marker run) is the copy whose box is drawn. Dropping it drew the selected instance's
-  outline and label on the copy above while the hover was on the right one: two labels for one instance
-  (`test/renderer/preview/loopHiddenCopyOutline.test.js`).
+  outline and label on the copy above while the hover was on the right one: two labels for one instance.
 - **Bare text among tagged siblings is no hover target.** In `Our wild<br><strong>work</strong>` the plain words have no tag: a
   hover on them is their owner's (`textOwner` in `nodeAt`, `reportHover` in `frameTargets.ts`; corpus case
   `plain-text-among-tagged-children`), while a click on them still selects the text node as before.
 - **One tag per outline.** A text mark never draws its own tag over a node outline's at the same corner (`outlineBoxes` in
-  `PreviewOverlays.tsx`; `hoverTagsOnce.test.js`), so a hovered text reads the same as the same text clicked.
+  `PreviewOverlays.tsx`), so a hovered text reads the same as the same text clicked.
 - Inside the component's own file (the editor has opened it), its inner elements are ordinary nodes and hover as usual.
-
-Tests: `test/renderer/preview/outlineOwnership.test.js` (rule, frame owners for a Button label span, a Heading, a page-authored
-element in a slot, a Button nested in a Card's slot and in a loop; hover, pick and edit outlines), `pseudoOutlineComponent.test.js`,
-and the real-window `test/electron/preload/slotTextHoverCanvas.test.js`.
 
 One state machine, `src/features/preview/textOwnerState.ts`, draws every closed component (the **owner**: the outermost
 component instance of the page that renders the words) around the words it renders (the **text**: a prop's words, children
@@ -130,8 +124,7 @@ A component whose root **frames** the words is not only its words: a Button's `<
 or a border on any side around `<Button>Start your free flight</Button>`. Its slot words are hovered, marked and picked like
 any other words, and their outline is the words' own box (the range of their text), never the button's; the pointer on the
 padding is the component's own hover. Words the page wrote are drawn as that run, framed or not (`drawnAsRun` in
-`electron/preload/frameTextMarks.ts`; `test/renderer/preview/slotTextFramedRoot.test.js` and the real-window
-`test/electron/preload/slotTextHoverCanvas.test.js`).
+`electron/preload/frameTextMarks.ts`).
 
 **Only what this instance decides is offered.** One rule, `isEditableThroughProps` in
 `shared/properties/closedComponentReach.ts`, decides for the hover, the text editor and the image popup alike: words or a picture
@@ -146,7 +139,4 @@ Prop text a binding keeps from being written (`body={entry.body}` printed as HTM
 like editable words: the same green outline and solid green tag. Nothing on the canvas is grey or translucent. The reason is
 given when the person tries to edit it (the named refusal chip), not by a different look.
 
-Tests: `test/renderer/preview/closedComponentTextTable.test.js` drives every text-bearing element of the real example page
-(real component sources and captured preview markup, `test/fixtures/lumos-card/`) through every state and fails on any
-deviation; `textHoverParentOutline.test.js` pins the cells for one Card. Both check the outlines' classes; how the
-stylesheet draws those classes is held by review only.
+No suite checks these states since 2026-12-24; they are held by review only.

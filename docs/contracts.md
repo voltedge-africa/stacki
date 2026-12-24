@@ -277,7 +277,6 @@ The project checks every 30 seconds and on window return, with one read in fligh
 coalesced retry. Project, branch, remote, and HEAD changes discard stale results. Pull stays
 disabled until the latest branch has a confirmed positive incoming count.
 
-
 Publishing account sign-in uses `publish:account` with bounded `start`, `status`, and `cancel`
 requests parsed by `shared/ipc/publishAccount.ts`. A session belongs to its project and random
 identifier and provider; one pending session owns CLI authentication at a time.
@@ -548,9 +547,8 @@ carries one `VariantRuleEdit`, parsed by `parseVariantRuleEdit` and applied by
 main against the current source as one undoable batch
 (docs/props-variant-rules.md).
 
-The renderer's half (`src/editor/pageEdits.ts`, `src/editor/editGestures.ts`) and the gesture
-parity suite (`test/renderer/editor/gestureParity.test.js`) are described in the tracker,
-Step 6.
+The renderer's half (`src/editor/pageEdits.ts`, `src/editor/editGestures.ts`) is described in the
+tracker, Step 6.
 
 When a specialized visual request cannot represent valid source syntax, the
 renderer first derives `replace-node` requests for the smallest stable changed
@@ -1258,7 +1256,7 @@ Run `env -u ELECTRON_RUN_AS_NODE bun run test` before merging. The gate cleans a
 rebuilds `dist/`, compiles Electron and shared contracts, type-checks and
 bundles the preload and the morph client, builds the
 renderer, runs strict `tsc --noEmit`, lint, formatting, the policy scan and the
-adapter-surface ratchet, and then every test suite: each `*.test.js` and
+adapter-surface ratchet, and then every test suite: each
 `*.test.ts` under `test/`, found by name (`scripts/gate/testDiscovery.ts`).
 Generated JavaScript belongs only in `dist/`; source folders must contain
 TypeScript and source assets.
@@ -1848,7 +1846,6 @@ collisions. Current file rename UI is page-only; external component renames must
 metadata references too. The installed Studio CLI's
 `check-project` command validates component references and guide settings for CI/refactors.
 
-
 ## Update popup
 
 Auto-update never opens a native dialog. `electron/app/autoUpdate.ts` turns electron-updater's events into
@@ -2323,7 +2320,6 @@ disk capacity, checks out the witnessed revision and removes temporary Git objec
 
 The Worker and container must be deployed together for the new internal protocol. Existing
 container instance sizes are preserved by updates; the supplied template now selects standard-2.
-
 
 ## Studio Git history
 
@@ -2947,7 +2943,6 @@ bindings remain protected; the editor never guesses a record from its displayed 
 before applying a source-preserving, actor-witnessed write. Studio uses its coordinated CMS
 transaction and source versions. A stale snapshot fails without replacing a newer field value.
 CMS notifications refresh the catalog, allowing subsequent edits to use the newly saved data.
-
 
 ## Rich text paste
 
@@ -3598,7 +3593,7 @@ off the canvas). **Bounds.** Every attachment, pasted, dropped, picked or captur
 offered) and at most `DRAFT_IMAGE_CHARS_MAX` (`attachmentsImageCharsMax`, 24 million, about 18 MB) base64 characters of images in all,
 which the `ai:prompt` parser checks again (16 is far under the Claude API's 100 images per request; the Codex adapter's cap is unverified). Chips show the thumbnail, open it in the image viewer
 (`AttachmentChips.tsx`) and remove. Proofs: `test/electron/handlers/ai/screenshotCapture.test.ts`,
-`test/shared/ipc/screenshotContract.test.ts`, `test/renderer/ai/screenshot.test.js`, and in
+`test/shared/ipc/screenshotContract.test.ts`, and in
 `agentHost.test.ts` and `promptBlocks.test.ts` the stored chat without bytes or note and the note block.
 
 **Sent images.** Every image in a chat opens large in one viewer (`src/ui/ImageViewer.tsx`: draft chips, sent
@@ -3613,8 +3608,7 @@ with the chat, a fork gets its own, and a copy that cannot be written never fail
 regular files only, and the panel reads it only when the viewer opens. An older chat, or a removed copy, opens the
 preview (320 px), whose tooltip says only a small copy was saved; a message stored with no preview has nothing to
 open and is not a button. Agent replies and tool output draw no images. A comment pin keeps its first picture only.
-Proofs: `test/electron/handlers/ai/chatImageStore.test.ts`, `agentHost.test.ts`, `test/renderer/ai/chatImageViewer.test.js`,
-`pinsMessage.test.js`.
+Proofs: `test/electron/handlers/ai/chatImageStore.test.ts`, `agentHost.test.ts`.
 
 **Recording.** The capture control is one bar (`ScreenshotButton.tsx`): at rest the crop button alone; on hover or
 focus it grows upward (160 ms, anchored at the crop button's bottom, overlaying, closing after 180 ms) to reveal
@@ -3646,18 +3640,12 @@ the image's own aspect (`lightboxSize`). After a screenshot or added frames the 
 (t=1.2s)" with the note `Screenshot 4: recording frame at 1.2s, region, 1280px breakpoint`, then discards.
 Selection (`frameSelection.ts`): Enter or "Use this frame" toggles, shift-click adds the range from the last frame
 toggled, "Pick evenly" takes every 2nd, 3rd, 5th or 10th or clears; never more than the draft's free attachment
-slots. Proofs: `test/electron/handlers/ai/screenRecorder.test.ts`, `test/electron/handlers/ai/screenRecordingElectron.test.js`
-(macOS only: a hidden window, a synthetic animated page, three region sizes for about 2 s each, no file writes while
-recording, a small region
-at 10 fps or more), `test/renderer/ai/screenRecording.test.js`, `test/shared/ipc/screenshotContract.test.ts`.
+slots. Proofs: `test/electron/handlers/ai/screenRecorder.test.ts`, `test/shared/ipc/screenshotContract.test.ts`.
 
 Proofs: `test/shared/properties/ai/acpWire.test.ts` (recorded adapter lines, each bad shape, bounds,
 unknown variants), `test/shared/ipc/aiChatContract.test.ts`, `test/electron/handlers/ai/agentHost.test.ts`
 (a stand-in adapter process through whole turns; connection bounds; pump flow control; store
-round-trip and bounds; ledger keep, undo, drift and snapshots), `test/renderer/ai/chatReducer.test.js`
-(properties over seeded random streams), `test/renderer/ai/aiStore.test.js` (lists, sections, queue,
-unread, drafts), `test/renderer/ai/chatStatus.test.js` and `test/renderer/ai/aiPanel.test.js` (the panel
-in jsdom).
+round-trip and bounds; ledger keep, undo, drift and snapshots).
 
 ## Comment pins
 
@@ -3798,7 +3786,7 @@ finished; any other end means it did not. A follow-up that wakes an agent moves 
 "Start subagent" call proves only the start ("Started"). A chat read back with a turn nothing runs any more is given an
 error end (`closeInterruptedTurns`). Chunks of different ACP `messageId`s are separate messages. The strip, the cards,
 the Running panel and pin badges all read the same `deriveSubagentWork`; each state has its own mark shape, and the
-strip's head counts each apart, saying "finished" only when all are done. Proofs: `test/renderer/ai/pinLifecycle.test.js`.
+strip's head counts each apart, saying "finished" only when all are done.
 
 **The bar and the list.** The pins' bar stands at the bottom centre of the canvas (16 px up), clear of the page's own
 navigation, and stacks upward (the billing warning over it). It has no drag and no saved place. Toasts and the
@@ -3824,8 +3812,7 @@ none: subagent titles are shown without their `Pin <n>:`, `withoutPinNumber`, wh
 thumbnail opens large (**Sent images**). A pin still
 on the board opens on the canvas. No
 Edit or Resend. Proofs: `test/shared/properties/ai/commentPins.test.ts`, `test/electron/handlers/ai/pinBoardStore.test.ts`,
-`test/electron/handlers/ai/agentHostPins.test.ts` (the stand-in adapter as Claude's coordinator),
-`test/renderer/ai/pinModel.test.js`, `test/renderer/ai/pinStore.test.js`, `test/renderer/ai/pinsMessage.test.js`.
+`test/electron/handlers/ai/agentHostPins.test.ts` (the stand-in adapter as Claude's coordinator).
 
 ## Voice input
 

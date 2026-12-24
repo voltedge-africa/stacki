@@ -25,7 +25,7 @@ import { branchExists, readHead, requireNoUnfinishedOperation, requireValidBranc
 // says what to do instead, or a question the UI can ask.
 //
 // Kept out of the IPC handlers so the behaviour can be tested against a real repository
-// (test/electron/git/gitBranches.test.js) rather than only through the app.
+// rather than only through the app.
 //
 // `git` is passed in rather than imported: lib/nodeTools.ts runs git through a PATH it
 // has had to repair for the packaged app, and the tests run it plainly.

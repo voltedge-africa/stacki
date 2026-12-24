@@ -22,9 +22,9 @@ full suite on GitHub after a green local gate):
 | Where | What | Blocks the tag |
 |---|---|---|
 | Local (pre-push hook, `bun run release:preflight`) | The full gate, `bun run test`; the Windows risk scan | Yes: `release:ship` refuses a commit whose tree has no local gate marker |
-| GitHub `Check` (`check.yml`) | Format, policy scan, Windows risk scan, type checks, desktop static checks, the Windows risk set (11 suites, `windowsRiskSuites.mts`) | Yes, green on the exact SHA |
+| GitHub `Check` (`check.yml`) | Format, policy scan, Windows risk scan, type checks, desktop static checks, the Windows risk set (10 suites, `windowsRiskSuites.mts`) | Yes, green on the exact SHA |
 | GitHub `Candidate` (`candidate.yml`) | Build, sign, notarize, packaged-app smoke on macOS, Windows, Linux; update feeds | Yes, green on the exact SHA |
-| GitHub `Full suite` (`suite.yml`) and `Nightly` | The full suite on three platforms, the nightly tier | No: nightly and on demand; a red night opens an issue |
+| GitHub `Full suite` (`suite.yml`) | The full suite on three platforms | No: nightly and on demand; a red night opens an issue |
 
 Run the fast checks and complete regression suite locally before pushing (the pre-push hook does).
 Also run Studio's `npm run verify` and `npm run test:browser` against a disposable fixture workspace
@@ -1985,7 +1985,7 @@ source bundle and `create-stacki` are aligned at 1.0.3 with the 1.0.2 changes be
 - Image defaults written as expressions show their thumbnails; text inside a component no
   longer draws a second tag over the component's; variable tables keep their columns aligned.
 - Code style: Prettier at 160 columns, with no line, function or file length check
-  (AGENTS.md, docs/enforcement.md).
+  (AGENTS.md).
 - Desktop, the Studio source bundle and `create-stacki` are aligned at 1.0.0.
 
 ## 0.1.99 Windows release correction
@@ -2434,7 +2434,7 @@ so a probe that moves the pointer and sleeps 60 ms hears nothing on such a machi
 dropdown highlight probe). A probe that needs pointer input or motion renders offscreen
 (`webPreferences: { offscreen: true }`), which paints on its own clock, and waits for the page to
 report the event it sent (a counter its own capture listener bumps) within a bound, then for a frame.
-`test/renderer/apps/appUiKitDropdownHighlight.test.js` is the pattern. Probes that wait for a popup
+Probes that wait for a popup
 wait for its rows to mount and for it to detach, not for 400 ms.
 
 Probes run without a Dock icon. On macOS every Electron process started from a terminal gets its own

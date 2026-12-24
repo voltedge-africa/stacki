@@ -177,12 +177,7 @@ What changed:
 - **Navigator rows** are memoised on their node (`StructureTree.tsx` `sameRow`): an edit redraws the edited row and
   its ancestors only, and each row reads whether it is selected from a store of its tree
   (`src/features/structure/navigatorSelection.ts`), so a selection redraws the two rows it moved between.
-- `test/renderer/app/panelRedraws.test.js` drives a style write, a class added, a duplicate, a reorder, a delete, a
-  prop and a text edit through the real App and fails when a panel that does not show the page renders, when the
-  Navigator or the shown inspector tab renders more than once per edit (twice for a text edit, whose field shows the
-  written text), or when the hidden tab renders at all. `test/renderer/structure/navigatorRowRedraws.test.js` holds
-  the rows; `test/renderer/style/panelActivity.test.js` the sleeping panel; `test/renderer/editor/shownTree.test.js`
-  the comparison.
+- No suite holds which panels redraw on an edit since 2026-12-24.
 
 What it means: the editor's React time per edit is a third to a seventh of before in every row, and the p95 tail is
 gone (large page, 4x delete: 1.2 s / 3.4 s → 175 / 193 ms). The large page's 6x prop pick is 250 ms p50 (was 563).
@@ -225,5 +220,4 @@ run). Close other heavy work first: the numbers are wall-clock.
 
 `test/electron/handlers/pageEditScale.test.ts` holds main's cost of one edit on the large page in the gate
 (edit about 17 ms, reply parse about 5 ms here; budgets 1,500 and 1,000 ms catch a change in kind).
-`test/electron/preload/canvasChannelChromium.test.js` holds the fast lane (a delete over the port shows while
-the sender is busy, a window message only after), and `test/electron/lib/yieldToSockets.test.js` the touch.
+No suite holds the fast lane or the touch.

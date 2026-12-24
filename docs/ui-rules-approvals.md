@@ -10,5 +10,5 @@ Proposed: a new section after "Scroll containers" in AGENTS.md, one line:
 ```md
 ## Reordering
 
-Items are reordered by dragging, never with up or down buttons, and the drop is shown by the shared insertion line (`src/ui/DropLine.tsx`), never an item's border or fill; keyboard reordering goes through `src/ui/ReorderGrip.tsx`. `test/renderer/ui/reorderByDrag.test.js` rejects the rest (docs/ui-conventions.md).
+Items are reordered by dragging, never with up or down buttons, and the drop is shown by the shared insertion line (`src/ui/DropLine.tsx`), never an item's border or fill; keyboard reordering goes through `src/ui/ReorderGrip.tsx`. (docs/ui-conventions.md).
 ```

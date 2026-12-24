@@ -3,7 +3,7 @@
 //
 // Why files: a full gate names two thousand suites, past the length Windows allows a command line, and
 // Vitest reads a path on its command line as "every file whose path contains this", so naming
-// `focus.test.js` would also run `selectionFocus.test.js`.
+// `focus.test.ts` would also run `selectionFocus.test.ts`.
 
 import fs = require('node:fs');
 import path = require('node:path');

@@ -1,5 +1,8 @@
 # Release speed: build once, test once, promote
 
+> Note (2026-12-24): the nightly tier is switched off and the `.js` suites are deleted; the Windows risk
+> set holds 10 suites. The sections below are the record as written.
+
 ## 1.4.25: the full suite leaves the release path (owner decision, Dec 3)
 
 **The decision.** The full suite no longer runs on GitHub for every push and never blocks a
@@ -84,7 +87,7 @@ Mac cannot see, which is why the Windows risk set stays on GitHub.
 - **The local gate is per machine.** `release:ship` from a clone that never ran the gate stops and
   says `npm run release:preflight`.
 - **Studio's verify on Windows** (round 7) runs only nightly now.
-- Protected-file follow-ups (the pre-push tag shortcut, AGENTS.md, enforcement.md, CLAUDE.md) are
+- Protected-file follow-ups (the pre-push tag shortcut, AGENTS.md, enforcement.md, which was deleted on 2026-12-24, and CLAUDE.md) are
   exact diffs in [release-workflow-approvals.md](./release-workflow-approvals.md), not applied.
 
 ## History: the Nov 17 design (build once, test once, promote)

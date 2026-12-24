@@ -46,6 +46,6 @@ return items.map((item, index) => (
 
 ## The guard
 
-`test/renderer/ui/reorderByDrag.test.js` fails on a move-up or move-down control or message, and on any stylesheet
-rule that marks a drop target with a border, outline, shadow or fill (only the shared line's rule may draw; a target
-that takes an item *into* it is allowlisted there with its reason). Docs: `docs/ui-conventions.md`.
+No suite checks this rule, so hold it by hand: no move-up or move-down control or message, and no stylesheet rule that
+marks a drop target with a border, outline, shadow or fill (only the shared line's rule may draw, except for a target
+that takes an item *into* it). Docs: `docs/ui-conventions.md`.

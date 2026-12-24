@@ -265,8 +265,8 @@ function forwardShortcut(event: KeyboardEvent): void {
     return;
   }
 
-  // ⌘⌥G and ⌘⌥A wrap the selection in a div and an <a> (src/editor/wrapShortcuts.ts WRAP_SHORTCUTS, held to this
-  // list by test/electron/preload/frameDesign.test.js; the preload imports nothing). Matched on the physical key:
+  // ⌘⌥G and ⌘⌥A wrap the selection in a div and an <a> (src/editor/wrapShortcuts.ts WRAP_SHORTCUTS, kept the
+  // same as this list by hand; the preload imports nothing). Matched on the physical key:
   // Option turns G into "©" and A into "å". A field, handled above, keeps them to type.
   const wrapCodes = 'KeyG KeyA';
   if (mod && event.altKey && !event.shiftKey && wrapCodes.split(' ').includes(event.code)) {

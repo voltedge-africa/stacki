@@ -274,7 +274,7 @@ The rest is held by review only: that every key a parser reads is in the registr
 `.stacki/...` path the app uses is a registry file, under a domain folder or in `STACKI_UNSETTABLE`. Adding a setting to the app without CLI coverage
 does not break the build.
 
-**For the owner to add to `docs/enforcement.md`** (gate-defining; not edited here), under the rule map's Core patterns:
+**What holds these rules:**
 
 | Rule | Mechanism |
 |---|---|

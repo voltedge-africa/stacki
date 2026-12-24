@@ -12,9 +12,10 @@
 //                --checks=desktop    every check but Studio's verify, and --checks=studio that alone:
 //                --checks=studio     with the shards, exactly the full gate
 //   bun run test --tier=nightly       the full gate's builds and only the nightly tier's suites (the
-//                                    endurance soaks, testSuites.ts), no static checks: nightly.yml and
-//                                    every release candidate run it. The full gate and the shards leave
-//                                    those suites out; naming one still runs it.
+//                                    endurance soaks, testSuites.ts), no static checks: nightly.yml runs
+//                                    it by hand. The full gate and the shards leave those suites out;
+//                                    naming one still runs it. The tier is empty since 2026-12-24, and
+//                                    then the command says so and exits.
 //
 // A full, unsharded run that passes writes a marker for the tree it built (gateMarker.ts), which
 // lets the pre-push hook skip running the identical gate on the identical tree again.
@@ -99,6 +100,12 @@ const allSuites = suitesFor(discoverTestFiles(root));
 // Named suites are found among every tier, so a person can still run a nightly suite by name; with
 // none named, a run is one tier: the full gate (and its shards) every run, or --tier=nightly.
 const tierSuites = suitesInTier(allSuites, nightly ? 'nightly' : 'every-run');
+// The owner switched the nightly tier off: every suite it held was deleted. An empty tier is
+// therefore expected, while any other empty selection is a mistake and fails below.
+if (nightly && tierSuites.length === 0) {
+  console.log('[gate] The nightly tier is switched off: no suite is marked nightly, so nothing runs.');
+  process.exit(0);
+}
 const matched = queries.length > 0 ? selectSuites(allSuites, queries) : { selected: tierSuites, unmatched: [] };
 const unmatched = matched.unmatched;
 const selected = shard === undefined ? matched.selected : suitesInShard(matched.selected, shard);
@@ -357,9 +364,9 @@ async function runGate(): Promise<readonly SuiteOutcome[]> {
     return [];
   }
   testsStartedMs = Date.now();
-  if (queries.length === 0 && !nightly) {
-    const left = allSuites.length - tierSuites.length;
-    console.log(`\n[gate] ${left} nightly suites run in their own tier (bun run test --tier=nightly): nightly and on every release candidate.`);
+  const left = allSuites.length - tierSuites.length;
+  if (queries.length === 0 && !nightly && left > 0) {
+    console.log(`\n[gate] ${left} nightly suites run in their own tier (bun run test --tier=nightly).`);
   }
   console.log(`\n[gate] ${names.length} test suites, ${jobs} at a time, ${electronJobs} of them with Electron windows`);
   const outcomes = await runSuites();

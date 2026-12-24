@@ -32,7 +32,7 @@ function parsed(file, text) {
 }
 
 // A panel that records its props, counts its renders and renders nothing. A suite that wants every render's props
-// (which prop changed, panelRedraws.test.js) sets `globalThis.__panelLog`.
+// (which prop changed) sets `globalThis.__panelLog`.
 const panelStub = (name) =>
   "export const relativeTime = () => ''; " +
   'export default function Panel(props) { ' +
@@ -43,7 +43,7 @@ const panelStub = (name) =>
 
 // The inspector's hidden tab, rendered on every render as it was before the app held it (src/ui/KeptTabPanel.tsx):
 // the gesture suites read both tabs' captured props (the Settings panel's fields, the Style panel's writers) without
-// switching tabs, which a person would do. The hold itself is the app's, and panelRedraws.test.js mounts it real.
+// switching tabs, which a person would do. The hold itself is the app's, so this stand-in does not test it.
 const KEPT_TAB_PASS_THROUGH =
   "import { jsx } from 'react/jsx-runtime'; " +
   "export function KeptTabPanel({ shown, children }) { return jsx('div', { style: { display: shown ? 'contents' : 'none' }, children }); }";

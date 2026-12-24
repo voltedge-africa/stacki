@@ -2,6 +2,7 @@
 
 > **Status: complete.** Every step, 0 to 10, landed by 2026-09-29 (see the handoff state below;
 > its first bullets are the record of earlier days). Kept as history; paths may have moved since.
+> The `.js` suites it once cited were deleted on 2026-12-24, so those citations are gone.
 
 Living status document for `docs/stacki-editor-core-plan.md`, the adopted,
 consolidated plan. It supersedes `docs/diff-mapping-editor-core.md`, which is
@@ -133,20 +134,17 @@ exit 0. Where each deliverable lives:
   (`wx` temp in the same directory, `fchmod` to the target's mode, fsync,
   rename, read-back → `write-race`, symlinks written through, strict UTF-8
   snapshot reads). Page, chunk, style re-write (now compares checksums) and
-  property writes all use it. Tests: `test/atomic-write.test.js` (8 tests).
+  property writes all use it.
 - Renderer: `src/saveState.ts` (`SaveState` union, pure transitions),
   `src/pagePersistence.ts` (saver names each write's base; a lineage step
   keeps it from conflicting with its own writes; `conflicted` stops autosave;
   explicit flushes — navigation, git, copy, close — fail loudly instead of
   discarding the edits), `src/panels/SaveConflictNotice.tsx`, watcher
   dirty-page branch surfaces the conflict, hot reload calls
-  `dropPageHistory`. Tests: `test/save-state.test.js` (8, every transition
-  and refused transition pinned), `test/renderer-core.test.js` saver cases,
-  `test/page-navigation.test.js` App-level conflict flow.
+  `dropPageHistory`.
 - Property batch: checked rollback (restores only files still holding the
   batch's bytes, names the rest) and `write-race` instead of the read-back
-  `assert` (`electron/componentProperties.ts`). Tests: two new cases in
-  `test/component-properties.test.js`.
+  `assert` (`electron/componentProperties.ts`).
 - BOM, Markdown, MDX: parsers read past a leading BOM; model writes restore
   it. `test/fixtures/round-trip/` (4 `.md`, 3 `.mdx`, 2 `.astro`: CRLF, BOM,
   lists, fences, setext, JSX blocks) round-trips byte for byte through
@@ -882,7 +880,7 @@ deliverable lives:
 - **Telemetry** (`electron/documentTelemetry.ts`, §9a): one counter and one
   JSON line on stdout per outcome, backpressure, save-guard conflict and
   leaked lock — event, 16-hex path hash, intent id, outcome, reason, running
-  count; no path, no bytes (pinned in `test/document-actors.test.js`).
+  count; no path, no bytes.
 - **Adapter surface:** a fifth ratchet counter, `replace-source` submission
   sites in `electron/` (plan §3.3), baseline **23**; the other four unchanged
   at 70 / 9 / 28 / 4.
@@ -891,18 +889,18 @@ deliverable lives:
 12 tests, 0 skipped on this machine — WSL2 ext4, and NTFS through drvfs with
 Windows interop.
 
-- `filesystem.test.js`: permission bits kept (0644, 0600, 0755, 0640, 0664)
+- Filesystem: permission bits kept (0644, 0600, 0755, 0640, 0664)
   under umask 077, owner and group kept, a new inode; flush order — fsync of
   the staged file, the rename, fsync of the directory; the directory entry
   replaced in place with nothing staged left; a symlink written through with
   the link kept, a symlinked folder reaching one actor, a dangling link
   refused; a second process reading continuously through 60 saves sees only
   whole versions; two names differing in case are two files on ext4.
-- `processes.test.js`: 4 processes × 40 rounds lose no update, and every
+- Processes: 4 processes × 40 rounds lose no update, and every
   refusal is a race; SIGKILL after the rename reconciles to `applied`, before
   it to `not-applied`, and after an outside write to `changed-again`; the dead
   writer's lock is broken by the next writer.
-- `windows.test.js`: on NTFS, a file held open by a Windows process without
+- Windows: on NTFS, a file held open by a Windows process without
   delete sharing makes the save `write-failed` with the target untouched and
   nothing left behind; with delete sharing it applies; every spelling of a
   name is one actor and one lock.
@@ -1108,7 +1106,7 @@ sends as requests rather than removing a site. No step grew it. `applyEdit`
 (the style panel's rule writes) and the replace-source sites in `electron/`
 are later steps' (8, 9).
 
-**Parity vs the legacy path** (`test/gesture-parity.test.js`, in the gate):
+**Parity vs the legacy path** (a suite in the gate at the time):
 every gesture over every node of every `.astro` fixture, once through the
 legacy path (the adapter's effect on the model, reprinted by `serializePage`)
 and once through the engine (the adapter's requests through main's translator
@@ -1253,7 +1251,7 @@ second root there does not build. Moving it out works as in step 6.
   selection's panels (`CapabilityNotice`): repeated ("an edit here changes every
   item"), opaque code, runtime aggregates, and Markdown/MDX as `unsupported` —
   never `read-only`, since the whole-page save still edits them until step 10.
-- Parity (`test/gesture-parity.test.js`) after the decision: **4 207 gestures
+- Parity after the decision: **4 207 gestures
   compared, all the same page, 2 083 byte-identical** (step 6: 3 933 / 2 078).
   Attribute gestures refused 140 → 40, prop 228 → 63: the repeated nodes.
 
@@ -1286,8 +1284,8 @@ silent remap. Now:
   file, at most `previewManifestFilesMax` (512); one file with two checksums is
   a rendering of two versions and has no manifest — and its token is the
   SHA-256 of `canonicalManifest`, by Web Crypto. The sandboxed preload cannot
-  require `shared/`, so it keeps a mirror that `test/preview-token-frame.test.js`
-  pins to the original. It announces `avb:render` `{ token, stamps }`; hover,
+  require `shared/`, so it keeps a mirror of
+  the original. It announces `avb:render` `{ token, stamps }`; hover,
   click and double-click carry `token` (null until the digest is known).
 - *Acceptance* (`src/previewGate.ts`). A click or double-click selects only
   when (1) its token is the frame's latest; (2) the open file's stamp is the
@@ -1466,7 +1464,7 @@ How a code save reaches disk now (plan §3.6, §7):
   kept) while its gestures stay refused; **every corpus page takes a malformed
   intermediate and its repair, byte for byte** (a third or more do not parse:
   the parser is lenient).
-- `test/code-edits.test.js` (8): the `code` queue's transitions; `sendCode`'s
+- Code edits (8 tests): the `code` queue's transitions; `sendCode`'s
   outcome table against fakes (the patch is the typing; refusals keep the
   baseline; the typing merged into a reply that held more, or refused when it
   touches it; the disk baseline read and re-asked if it moved; the size bound
@@ -1474,7 +1472,7 @@ How a code save reaches disk now (plan §3.6, §7):
   on during a save, refused, then kept by "Save this version".
 - Moved, not dropped: `page-save.test.ts` (the overwrite guard and the atomic,
   mode-keeping write now proven through code patches; the channel is gone),
-  `main-boundaries.test.ts`, `app-bridge.test.js`, `lazy-panels.test.js` (the
+  `main-boundaries.test.ts` (the
   app's typed code reaches a fake disk as one patch, exactly the typed text).
 - `test/navigator.js` (the parse-error panel: diagnostic, where, Astro's
   output, the code editor, no textarea, the code panel one click away);
@@ -1711,8 +1709,6 @@ What landed:
   `carryRoundTrip`, the `page:write` and `page:serialize` channels and their
   contracts, main's save guard behind them, the `conflict` write error (a
   stale edit is `rejected` with the actor's reason) and its telemetry event.
-  `test/markdown-gestures.test.js` drives the real App on a `.md` page: each
-  gesture writes only its bytes, and four undos restore the file.
 - **The simulator** (`32f8e31`). Four editor-core fixtures with hand-written
   expected files and oracle scenarios: `lists.md` (an item moved: two
   splices), `fences.md` (a fence retyped under a BOM and CRLF, beside an
@@ -1754,7 +1750,7 @@ Found while landing it, and fixed:
 - **A judge artifact** (seed 2181). An undo of a slidable code patch is
   slidable too: the patch's `<`, not the file's, had become the list's own,
   and the undo removed it. Undos of code patches now join `slidPatches`.
-- **An empty rewrite threw** (`test/document-actors.test.js`): a text equal
+- **An empty rewrite threw**: a text equal
   to the file's, or a base the disk no longer held, gave no hunk, and
   `toIntent` asserts every rewrite names a site. Both are now the one empty
   hunk; the planner refuses the stale one.
@@ -2219,8 +2215,7 @@ everything the corpus cannot cover.
 main's stdout per terminal outcome, backpressured submission, save-guard
 conflict and leaked lock — `{"event":"stacki.document","file":<16 hex of
 SHA-256(path)>,"intent":…,"outcome":…,"reason":…,"count":…}`, where `count`
-is the running total for that outcome or reason. Pinned: no path, no bytes
-(`test/document-actors.test.js`).
+is the running total for that outcome or reason. Pinned: no path, no bytes.
 
 ## Verification record
 
@@ -2229,7 +2224,6 @@ update on every step):
 
 - 2026-09-17, HEAD `21efec2` + untracked plan:
   - `npm run build:electron` — pass (tsc, morph, preload, stage-runtime).
-  - `node test/renderer-core.test.js` — 9/9 pass.
   - `node test/outside-edit.js` — 13/13 pass.
   - `node test/self-writes.js` — 12/12 pass.
   - `npm run test:contracts` — 159/160. The one failure is the build-layout
@@ -2416,8 +2410,8 @@ update on every step):
   - Suites: `test:simulator` 82/82 (with `operations.test.ts`, 18 tests: seven
     corpus sweeps, each candidate parsing and its inverse restoring the input);
     `test:contracts` 221/221 (with `page-edit.test.ts`, 11 end-to-end tests
-    through main's handlers); `test:roundtrip` 470/470 (with
-    `page-edits.test.js` and `gesture-parity.test.js`: 3 933 gestures, all the
+    through main's handlers); `test:roundtrip` 470/470 (with the
+    page-edit and gesture-parity suites: 3 933 gestures, all the
     same page, 2 078 byte-identical).
   - Long run: `STACKI_SIMULATOR_SEEDS=2000 node --test
     test/simulator/simulator.test.ts` — green in 14 min 49 s, `wrongSite:
@@ -2474,7 +2468,7 @@ update on every step):
     install time).
   - Suites at `720928e`: `test:contracts` 250/250 (with `code-patch.test.ts`
     9 and `code-editor.test.ts` 9); `test:simulator` 83/83; `test:roundtrip`
-    490 passed, 1 skipped, of 491 (with `code-edits.test.js` 8).
+    490 passed, 1 skipped, of 491 (with the code-edit suite, 8).
   - Long run: `STACKI_SIMULATOR_SEEDS=2000 node --test
     test/simulator/simulator.test.ts` — green in 14 min 8 s, 2/2, exit 0,
     `wrongSite: 'fail'`. Two earlier long runs failed and are recorded in Step

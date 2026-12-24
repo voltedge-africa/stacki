@@ -10,16 +10,16 @@ The window stays hidden until that frame exists, so nothing is ever drawn in fro
 | Step | Where | Held by |
 | --- | --- | --- |
 | Compile cache on, so main-process modules load from disk | `electron/lib/compileCache.ts` | review (that `main.ts` imports it before the handlers) |
-| Boot snapshot read (sync, tiny file) and boot channels registered before the window | `electron/boot/*`, `app.whenReady` in `electron/main.ts` | `test/electron/boot/bootStore.test.js` |
+| Boot snapshot read (sync, tiny file) and boot channels registered before the window | `electron/boot/*`, `app.whenReady` in `electron/main.ts` | no suite |
 | For a project the window will open: its root is allowed and its Astro dev server starts now, before the renderer loads | `startProjectPreview` (`electron/handlers/devServers.ts`), `earlyProject` in `main.ts` | joined by the renderer's own `dev:start` (one start per project) |
-| Window created hidden at its last bounds (`electron/app/windowState.ts`), `backgroundColor` is `--bg-panel` | `createWindow` | `windowState.test.js` (bounds); review (hidden, color) |
-| Preload reads the seed synchronously (`boot:read`) and exposes `window.stackiBoot` | `electron/preload/preloadBridge.ts` | `bootStore.test.js` (channels) |
+| Window created hidden at its last bounds (`electron/app/windowState.ts`), `backgroundColor` is `--bg-panel` | `createWindow` | review (bounds, hidden, color) |
+| Preload reads the seed synchronously (`boot:read`) and exposes `window.stackiBoot` | `electron/preload/preloadBridge.ts` | review |
 | `index.html` is only the surface color and `#root`; the app script starts at once | `index.html` | review |
-| The built `index.html` carries the window's Content Security Policy: scripts only from the app's files, each inline script by its SHA-256 (computed at build, so editing one needs nothing else); styles, images and frames open. Not in `bun run dev` | `scripts/build/rendererCsp.mts`, `vite.config.mts` | `test/scripts/build/rendererCsp.test.js` (also loads the built page in a window: nothing refused) |
-| A window opening a project awaits the shell chunk, then renders: first commit is the real shell with the snapshot's page list, the last open page's panel and the branch chip | `src/main.tsx`, `src/lib/bootSeed.ts`, `src/app/shell/lazyShell.ts` | `test/renderer/app/bootFirstRender.test.js` (no IPC answers; no skeleton/spinner markup) |
-| After two animation frames the renderer sends `boot:first-frame`; main shows the window | `src/app/startupMarks.ts`, `electron/app/windowReveal.ts` | `windowStartup.test.js` (not shown before the frame; 5 s safety fallback only for a page that never reports); review for the wiring in `main.ts` |
+| The built `index.html` carries the window's Content Security Policy: scripts only from the app's files, each inline script by its SHA-256 (computed at build, so editing one needs nothing else); styles, images and frames open. Not in `bun run dev` | `scripts/build/rendererCsp.mts`, `vite.config.mts` | no suite |
+| A window opening a project awaits the shell chunk, then renders: first commit is the real shell with the snapshot's page list, the last open page's panel and the branch chip | `src/main.tsx`, `src/lib/bootSeed.ts`, `src/app/shell/lazyShell.ts` | no suite |
+| After two animation frames the renderer sends `boot:first-frame`; main shows the window | `src/app/startupMarks.ts`, `electron/app/windowReveal.ts` | review (not shown before the frame; 5 s safety fallback only for a page that never reports) |
 | Fresh scan replaces the snapshot's list in place; open page, selection and scroll are not reset | `loadProject` in `src/app/state/appNavigation.ts` | |
-| Snapshot kept current: page list, open page, left panel, branch | `src/app/boot/useBootSnapshotWriter.ts` | `bootSnapshot.test.js` |
+| Snapshot kept current: page list, open page, left panel, branch | `src/app/boot/useBootSnapshotWriter.ts` | no suite |
 | Update check 5 s after the window is shown; usage notice after it is shown | `afterWindowShown` in `main.ts` | |
 
 A cold start with no project owed (a packaged launch) lands on the start screen, as before: reopening the last project

@@ -179,7 +179,7 @@ export function runScripts(added: readonly ScriptInfo[]): void {
 //
 // The patch cannot do this itself: a <script> cloned out of a fetched document
 // is inert — the parser that made it had no browsing context, so inserting it
-// into this one runs nothing (measured; see test/electron/previewClient/morph.test.js). An
+// into this one runs nothing (measured). An
 // element made here does run, and running one of these modules is what injects its CSS.
 //
 // A stylesheet whose component is no longer rendered is left loaded. Its rules

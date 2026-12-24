@@ -152,9 +152,6 @@ root select the component alone, editable or not.
 The first 4,000 instances of a page are read, in tree order, and the edits kept are bounded by the catalog.
 
 Repeated instances each get their own target (keyed by instance), so typing in one writes that instance only.
-Tests: `test/renderer/preview/canvasPropTextComponents.test.js` (the finder on Card-shaped components) and
-`test/electron/preload/componentPropTextCanvas.test.js` (a real window: double click, type, the page file
-changes only in the prop literal, one Undo restores every byte).
 
 ## The cue
 
@@ -197,19 +194,7 @@ the same module are not counted; their dev-server renders update when the write 
 
 ## Tests
 
-`test/renderer/preview/boundText.test.js` (tracing for each source kind, escaping and round trips, byte-exact
-rewrites and undo, refusals, multiple use, loops, contracts, a JSDOM double click that opens the editor and a
-save that writes the source and not the markup, the refusal of blocked text) and
-`test/renderer/preview/boundTextCalls.test.js` (the reported YAML shape end to end through the planner, the
-accepted-shape table byte for byte, every awkward typed text through every YAML and JavaScript quote, the
-refused-shape table with pinned reasons, lines and sentences, undo) and
-`test/renderer/preview/canvasSourceCue.test.js` (the chip; its place below the element and the flip above
-the element) and `test/renderer/preview/canvasSourceCueFrames.test.js` (a
-per-frame recording of the real canvas text hook: no frame draws the chip while the pointer moves over bound
-text; the chip appears with the message that opens the editor) and
-`test/renderer/preview/canvasEditingTagChromium.test.js` (in Chromium, with the real overlays and styles: no
-frame while typing shows the name tag, no frame shows the tag and the chip together, the tag is back in the
-first frame after; for an element, a component instance's text and a text mark).
+No suite holds the behaviour of this section since 2026-12-24.
 
 ## Only text is dashed
 
@@ -217,5 +202,5 @@ The dashed outline on a selected instance says "the words here are a prop you ca
 text or HTML a prop prints, directly or worked out from a text prop (`set:html={formatHeading(heading)}`, `heading.split(" ")
 .map(…)`). An element a list or object prop drives (`buttons.map(…)` inside a ButtonWrapper, a component handed an object) is
 not text of that prop and gets no dashed outline; neither do the labels of a loop's items (`button.label`), which no click on
-the canvas can open a field for (`readSites` in `src/app/model/canvasPropSites.ts`; `canvasPropDerivedText.test.js`).
+the canvas can open a field for (`readSites` in `src/app/model/canvasPropSites.ts`).
 

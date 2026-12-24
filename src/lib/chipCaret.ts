@@ -12,7 +12,7 @@
 // not a list to type into the middle of. It lives here, below both features,
 // because features import each other only along the edges the lint config lists.
 //
-// Tested without a browser (test/renderer/style/selectorCaret.test.js).
+// Pure, so it needs no browser.
 
 import { assert } from '../../shared/core/assert';
 

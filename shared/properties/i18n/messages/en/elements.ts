@@ -3,7 +3,7 @@
 // The Add elements panel (src/features/palette/AddElementsPanel.tsx): a friendly name per tile. A tag's own name
 // (`div`, `h1`) is never translated; it is shown as code in the tile's tooltip.
 // An English tile name fits ONE line of a tile at the panel's narrowest width (260px, three tiles a row), so every
-// tile reads alike (test/renderer/palette/addElementsLayout.test.js holds this). Where the usual name is longer
+// tile reads alike. Where the usual name is longer
 // (`Strikethrough`), the tile carries a short one (`elements.tag.s`, `Strike`) and the tooltip the full one
 // (`elements.tagFull.s`, `elements.astroFull.*`); the search matches both.
 import type { CatalogOf } from '../../../../core/i18n/catalog';

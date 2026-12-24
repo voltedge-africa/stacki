@@ -139,8 +139,8 @@ export function planStyleMove(
 }
 
 /**
- * The moved rules as the component's new tag holds them, the layout the Style panel's Create `<style>` writes
- * (newStyleTagLayout.test.js): each line indented with tabs, at its level in the rule plus `depth` levels for the
+ * The moved rules as the component's new tag holds them, the layout the Style panel's Create `<style>` writes:
+ * each line indented with tabs, at its level in the rule plus `depth` levels for the
  * template's wrapping at-rules (templateRulesDepth). A rule keeps its own nesting whatever its source indented with,
  * two spaces in a stylesheet or a tab inside a page's `<style>`; the tag's own unit replaces the tabs later
  * (styleBlockInner). Only the indentation changes: what a line says is kept byte for byte.

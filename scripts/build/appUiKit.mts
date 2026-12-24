@@ -2,8 +2,8 @@
 // from the editor's components and CSS. `bun run build` runs it before the compiler. The kit is served to apps by both hosts, which cannot
 // read the editor's stylesheets at run time (a packaged Desktop has no source
 // files; Studio's server has only the vendored shared code), so its CSS is
-// built here and imported. test/renderer/apps/appUiKit.test.js fails when the
-// module and the editor's CSS differ, so the two cannot drift.
+// built here and imported. Every build writes the module again, so it follows
+// the editor's CSS.
 // Usage:
 // `node scripts/build/appUiKit.mts` writes the module, and with `--check` exits 1 when it is stale.
 import { readFileSync, writeFileSync } from 'node:fs';

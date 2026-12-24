@@ -8,10 +8,8 @@ running a zoo of 80 components (194 props) through Stacki's real prop code paths
   `src/pages/index.astro` with a few values, a `blog` content collection, an SVG in
   `src/assets/`, shared types in `src/types.ts`, constants in `src/consts.mjs` and a
   `queryItems` list helper in `src/lib/`.
-- Harness: `test/helpers/propZoo.js`. Suite: `test/renderer/props/propZoo.test.js`.
-- Rerun: `env -u ELECTRON_RUN_AS_NODE npm test -- propZoo` (about 5 s).
-- Raw table: `PROP_ZOO_REPORT=/tmp/zoo.json node test/renderer/props/propZoo.test.js`
-  writes every aspect of every prop with what was expected and what Stacki did.
+- The harness and suite that produced these findings were deleted on 2026-12-24, so none of them is
+  checked now; what follows is the record of the run.
 
 ## How it is measured
 
@@ -25,7 +23,7 @@ For every prop, on a temporary copy of the fixture:
 | Settings panel | the real `PropsPanel` mounted in jsdom for the instance on the index page, with `schemaFor` as the app gives it. `PropControls.tsx` is wrapped so each control tags itself; the Settings group is opened so class/style show |
 | Edit | the value the shown control writes, sent through that control's own `onChange`, captured from `onSetProp`, written by main's real `page:edit`, read back with `page:read`; the control shown afterwards must be the same |
 
-The spec in `propZoo.test.js` states the ideal for each prop. A matching aspect is
+The spec stated the ideal for each prop. A matching aspect is
 an ordinary assertion (1,802 subtests pass today). A shortfall is listed in
 `KNOWN_GAPS` and runs as a `todo` (77 today), so the gate stays green; an
 unlisted mismatch fails. When a gap is fixed its todo says "(now passes)".
@@ -123,10 +121,7 @@ exactly as read rewrote the file in 23 of 194 cases. It now returns the source
 untouched, and a changed save edits only the changed member's text
 (`electron/properties/propertyMemberEdits.ts`): its doc comment, modifiers,
 name, question mark and type, or its destructure entry's key and default. The
-cases below are held by the zoo's `panelSave` aspect and by
-`test/electron/properties/propertySave.test.js`, which also saves every zoo
-prop with a changed tooltip, default and required flag and checks that every
-other prop reads back unchanged:
+cases below were fixed:
 
 | Pattern | Was | Now |
 |---|---|---|
@@ -151,9 +146,8 @@ Props of an imported `type Props = CardProps` show type `unknown` for `title`/`h
 
 ## Fixed on the instance side
 
-These findings are now ordinary zoo assertions (their `KNOWN_GAPS` entries are gone),
-with focused tests in `test/electron/parse/propTypeReading.test.js`,
-`test/renderer/props/propKinds.test.js` and `test/shared/properties/propSchema.test.ts`:
+These findings were fixed (their `KNOWN_GAPS` entries went),
+with focused tests in `test/shared/properties/propSchema.test.ts`:
 
 - **Code-only values.** `normalizeType` gives function types `codeKind: 'function'` and
   `any`/`unknown`/`object`/`{}`/`symbol`/`bigint`/`Promise<…>`/`Map<…>` `codeKind: 'opaque'`,
@@ -181,20 +175,18 @@ Closed by Phase 1 of the prop-controls plan (one prop model, `electron/parse/pro
 the Properties panel lists untyped `Astro.props.x` reads (`DirectAccessUntyped.*.panel`), since both
 panels now derive from the same model, and `@deprecated` reaches the schema as `deprecated`
 (`JsDocProps.text.deprecated`). The regex reader the file paths above name (`astroPropFields.ts`,
-`astroPropTypes.ts`) was retired then; its behaviour lives on in the model, held by
-`test/electron/properties/propModelParity.test.js`.
+`astroPropTypes.ts`) was retired then; its behaviour lives on in the model.
 
 Closed by Phase 2's instance-side UX (the Settings panel, `src/features/props/`): a color prop
 (`@format color`, or named for a color with a color default) gets a swatch and text
 (`ColorControl`, `ColorProp.color.control`), and the instance field shows the deprecation as a
 "Deprecated" tag with its notice in the tooltip. Required markers, the missing-required note,
-the overridden label and Reset to default are held by `test/renderer/props/propInstanceUX.test.js`
-and `test/renderer/app/propReset.test.js`.
+the overridden label and Reset to default came with it.
 
 Closed by forwarded prop types (`shared/properties/propForwarding.ts`): the scan follows
 `ComponentProps<typeof X>`, `Pick`/`Omit` of it and an imported `Props`, and types a vague prop
 handed straight to a child by the child's prop, so PassThrough's `variant` and `label` are
-detected with StringUnion's controls (`test/electron/properties/scanForwarding.test.js`). The
+detected with StringUnion's controls. The
 Properties panel still lists only the props this file declares (`PassThrough.*.panel`).
 
 Still open: an "Edit in code" button on the code row.

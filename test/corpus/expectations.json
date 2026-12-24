@@ -1,6 +1,6 @@
 {
   "_comment": [
-    "Per-fixture expectations for the round-trip gate (test/roundtrip.test.js).",
+    "Per-fixture expectations for the round-trip report (scripts/reports/roundtripReport.ts).",
     "Any corpus file NOT listed here must be editable and must round-trip byte-identically.",
     "",
     "A file listed with identity:'fail' is a KNOWN defect. The gate asserts it still fails,",

@@ -5,7 +5,7 @@
 // order, each group ranked by match and capped, and one item appears in one group only: a file that is a
 // component, layout, page or asset is not listed again under Files.
 //
-// Pure but for the small registry at the bottom; tested as plain functions (test/renderer/ai/projectMentions.test.js).
+// Pure but for the small registry at the bottom; testable as plain functions.
 import { PLATFORM_LIMITS } from '../../../../shared/core/limits';
 import { assert } from '../../../../shared/core/assert';
 import { assetKindOf, isProjectRelativePath, type AssetKind, type MentionChip } from '../../../../shared/properties/ai/mentions';

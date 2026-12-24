@@ -34,7 +34,6 @@ root. Classes the person sets on the root replace the page's class and its theme
 body class of the same family (`theme-light` beside `theme-dark`). Theme selectors that then match: `.theme-dark`,
 `html.theme-dark`, `:root.theme-dark`, `body.theme-dark`; a page's own `[data-theme]` while nothing is chosen; and
 `prefers-color-scheme`, which follows the app's appearance, while nothing is chosen.
-`test/renderer/preview/canvasRootSelectorsChromium.test.js` holds each form.
 
 ## 1b. Everything else the page gives the component
 
@@ -132,12 +131,8 @@ of `previewSupportFiles()`.
 
 ## Checks
 
-- `test/renderer/preview/componentCanvas.test.js`: the context on the page, its order, its bound.
 - `test/shared/properties/canvasPageContext.test.ts`: the parser, its bounds and the reply.
 - `test/shared/properties/canvasPageAssets.test.ts`: the stylesheet, definition, script and property parsers.
-- `test/renderer/preview/canvasPageStylesChromium.test.js`: in Chromium, a button whose shape and fill come from each
-  source above computes the same styles on the canvas as on its page, and differs without the context.
 - `test/integration/canvasPageStylesFlow.js` (outside the gate): the same through the real app and dev server.
-- `test/electron/previewServer/canvasRoute.test.js`: the rewrite and the route's page.
 - `test/integration/singleBackFlow.js` (outside the gate): the canvas's Button computes the same font, colors, radius
   and padding as the page's, and the title bar shows one way back at a time.

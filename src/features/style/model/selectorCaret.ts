@@ -3,8 +3,7 @@
 // field, in src/lib/chipCaret.ts, which says why the two fields use it
 // differently.
 //
-// Everything here is pure, so it is tested without a browser
-// (test/renderer/style/selectorCaret.test.js).
+// Everything here is pure, so it needs no browser.
 
 import { assert } from '../../../../shared/core/assert';
 import { clampCaret } from '../../../lib/chipCaret';

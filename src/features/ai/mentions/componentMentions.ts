@@ -8,7 +8,7 @@
 // chip sends is the compact reference in shared/properties/ai/mentions.ts: the path and the bare member,
 // never a type, a description or the schema shown here.
 //
-// Pure but for the small store at the bottom; tested as plain functions (test/renderer/ai/componentMentions.test.js).
+// Pure but for the small store at the bottom; testable as plain functions.
 import { useSyncExternalStore } from 'react';
 import { assert } from '../../../../shared/core/assert';
 import {

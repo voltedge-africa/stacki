@@ -8,8 +8,7 @@
 // Method: bundle the real preview client, serve it in a frame inside a host page that records
 // what the frame posts and runs the real usePreviewLoading, switch modes with `avb:interaction`
 // as useCanvasInteraction does, and click with Playwright so the browser itself decides whether
-// a link is followed. The Desktop suite (test/electron/preload/canvasInteract.test.js) pins the
-// same rules on the preload.
+// a link is followed. The Desktop preload keeps the same rules.
 import { chromium, type Frame, type Page } from 'playwright';
 import { build, type Plugin } from 'esbuild';
 import assert from 'node:assert/strict';

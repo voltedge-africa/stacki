@@ -3,8 +3,7 @@
 // never move it. Following a collaborator is what asks for a reveal here.
 // Method: bundle the real preview client, serve it in a frame inside a host page, post
 // `studio:reveal` as usePreview does, and compare the scroll position before and after. The
-// reveal scrolls instantly, so a reply to a later message proves it has already happened. The
-// Desktop suite (test/electron/preload/revealScrollsDown.test.js) covers the rule's edge cases.
+// reveal scrolls instantly, so a reply to a later message proves it has already happened.
 import { chromium, type Frame, type Page } from 'playwright';
 import { build, type Plugin } from 'esbuild';
 import assert from 'node:assert/strict';

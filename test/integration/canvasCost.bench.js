@@ -5,7 +5,7 @@
 // Method: generate a marked page — sections of cards, every element marked
 // with its own node path as the dev server marks them — at 500 and 2 000
 // marked elements, load it into jsdom with constant boxes (jsdom has no
-// layout), and load the built preload into it as hoverCost.test.js does. Then,
+// layout), and load the built preload into it. Then,
 // one operation at a time, trigger it and wait past the preload's own settle
 // (120 ms) and frame, counting what it did: querySelectorAll calls (the
 // `[data-avb-p]` ones are whole-page walks), getComputedStyle calls, messages

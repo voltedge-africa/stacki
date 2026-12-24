@@ -2,9 +2,8 @@
 
 Why: unit tests with mocks passed while real people hit login and address problems. A
 connection is only "works" once Stacki's own code has talked to a real server. CI cannot run a
-real server, so CI holds a fake that answers exactly like the recorded real replies
-(`test/electron/content/payloadConnection.test.js`); this page is how a maintainer repeats the
-real run. Everything below uses a throwaway local server and throwaway credentials; nothing
+real server, and no suite holds the connection since 2026-12-24; this page is how a maintainer
+makes the real run. Everything below uses a throwaway local server and throwaway credentials; nothing
 touches a real site, and nothing here is committed.
 
 ## Payload (verified against 3.93.0, SQLite, no external database)
@@ -153,16 +152,11 @@ is the port right?" with nothing partly written.
 | An expired login was read as an anonymous visitor with HTTP 200: published content only, drafts silently missing | Found by waiting out a 60 s token; my first "expired token" test passed for the wrong reason | The account is re-checked (`/me`) every two minutes, a login that no longer works is renewed once, a switched-off key is reported; 403 on a password connection renews the login once |
 | Repeated clicks on Test connection with a wrong password would have sent the wrong password again and again (five lock the account for ten minutes) | Designed against the recorded lock; test shows one wrong login reaches the server, the rest are answered from memory | A failed login is remembered for a minute (five for a locked account) |
 
-### What was only tested against the fake server (CI)
+### What was only ever tested against a fake server
 
-`test/helpers/fakePayload.js` is a small model of the replies recorded in `test/fixtures/cms/payload/`
-(sanitized: no keys, tokens, hashes). It reproduces the traps above (200 with a null user, PATCH without
-`draft=true` publishing, anonymous reads after expiry, lockout on the sixth attempt, `limit=0`). Suites that run
-in CI without a server: `payloadConnection`, `payloadService`, `payloadValues` (electron/content), `payloadStatus`,
-`payloadPanelFlow`, `cmsKeyForm` (renderer, in jsdom), `cmsConnections` (shared contracts and the preview
-environment). `payloadPanelFlow` mounts the real CMS view, answers its bridge from the real provider talking to
-the fake server, lists a collection, opens an item, types a value and checks that the server received
-`PATCH ?draft=true` with one field while the live document stayed as it was.
+A small model of the recorded replies once stood in for a server in the suites. The model, the recorded replies
+and those suites were deleted on 2026-12-24, so nothing checks these traps now: 200 with a null user, PATCH
+without `draft=true` publishing, anonymous reads after expiry, lockout on the sixth attempt, `limit=0`.
 
 ### Not done, or not proved
 

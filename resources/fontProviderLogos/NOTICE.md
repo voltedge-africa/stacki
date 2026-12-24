@@ -2,8 +2,7 @@
 
 The marks the Fonts screen's provider lists draw for Google Fonts (and Google Icons), Fontsource and Fontshare, taken
 from each provider's own site on 2026-12-03 with the owner's approval, and used only to identify the provider beside
-its name (`src/features/fonts/fontProviderMarks.tsx` draws them; `test/renderer/fonts/fontProviderLogos.test.js`
-holds the drawing to these files). The marks belong to their owners. Bunny Fonts' mark is simple-icons'
+its name (`src/features/fonts/fontProviderMarks.tsx` draws them). The marks belong to their owners. Bunny Fonts' mark is simple-icons'
 (`resources/brandLogos/`).
 
 | File | Source | Terms | Changed |

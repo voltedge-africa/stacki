@@ -1,7 +1,6 @@
 // Whether an edit of the open page continues the last undo step or starts its
 // own (useHistoryPush in appHistory.ts records through here). Pure, so the rule
-// that decides "one undo step or two" is the same in the app and in the tests
-// that count steps (test/renderer/apps/appShortcutsOverrides.test.js).
+// that decides "one undo step or two" can be checked without the app around it.
 import { assert } from '../../../shared/core/assert';
 import { LIMITS } from '../../../shared/core/limits';
 import type { AppHistory, StepFiles, UndoCommand } from '../appTypes';

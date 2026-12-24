@@ -1,5 +1,8 @@
 # Release workflow: changes that need the owner's approval
 
+> Note (2026-12-24): docs/enforcement.md was deleted and the nightly tier switched off; sections about
+> either are history.
+
 The release-gate change (full suite local, `check.yml` = static checks + Windows risk set; see
 [release-speed.md](./release-speed.md)) is implemented without touching a protected file. These
 follow-ups touch protected files (AGENTS.md "Enforcement"), so they are written here as exact

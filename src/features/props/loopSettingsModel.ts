@@ -1,8 +1,8 @@
 // The words and menus of the loop's list settings, apart from the React that
 // draws them: what each operator and order is called for a field of each kind,
 // the one-line summary a filter or sort shows when closed, and the check a
-// half-made filter must pass before it is written. Pure, so it is tested
-// without a DOM (test/renderer/props/loopSettings.test.js).
+// half-made filter must pass before it is written. Pure, so it needs
+// no DOM.
 
 import { assert } from '../../../shared/core/assert';
 import { ENGLISH_TRANSLATE } from '../../../shared/properties/i18n/englishTranslator';

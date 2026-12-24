@@ -18,8 +18,7 @@ One card, one surface (owner's review of 2026-12-03): the header is the top of t
 under it on the same fill, with no gap, no second background and no card inside the card. Opening grows the
 details out of the header and closing shrinks them back (one grid track, 200 ms; `card/cardMotion.ts`), so the
 cards below slide instead of jumping; an opened card keeps its fill while its header is hovered. There is no sample
-text or size slider anywhere on the screen (a guard test, `test/renderer/fonts/noSampleText.test.js`, keeps
-pangrams out of the source).
+text or size slider anywhere on the screen, and no pangram belongs in the source.
 
 The card shows the four fields a designer needs first, drawn as the Props panel draws fields (`.props-field`: the
 label with its kind icon and "?" above, a full-width filled control below, the app's one input focus):

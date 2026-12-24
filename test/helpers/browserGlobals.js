@@ -2,7 +2,7 @@
 // frame functions and the DOM's own classes. Methodology: a suite copies the few globals React needs onto Node's and rarely all of
 // these, so each is answered by whichever window the suite has installed at the moment it is read, and a frame by a timer when there
 // is none. A suite that sets its own keeps it. With no window installed they read as undefined, as in Node. Loaded by vitestSetup.mts
-// for every Vitest suite, and by popupDom.js for a suite that is a program of its own.
+// for every Vitest suite.
 const FRAME_MS = 16;
 const suiteWindow = () => (typeof globalThis.window === 'object' ? (globalThis.window ?? undefined) : undefined);
 

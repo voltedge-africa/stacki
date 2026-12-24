@@ -1,13 +1,13 @@
-// Goal: moving a suite out of the every-run gate never makes it stop running. Every suite is in
-// exactly one tier; the every-run tier is what the full gate, Check's shards and the pre-push gate
-// run; the nightly tier runs every night on all three platforms (nightly.yml); since 1.4.25 no
-// suite blocks a release candidate (candidate.yml builds and smoke-tests only).
+// Goal: moving a suite out of the every-run gate is explicit. Every suite is in exactly one tier; the
+// every-run tier is what the full gate, Check's shards and the pre-push gate run; the nightly tier is
+// switched off (empty, and nightly.yml has no schedule) since 2026-12-24; since 1.4.25 no suite
+// blocks a release candidate (candidate.yml builds and smoke-tests only).
 // Methodology: properties over the real suite list (the tiers partition it, the nightly tier is the
-// suites testSuites.ts marks and nothing else, every shard of the every-run tier leaves nightly
-// suites out), the gate plan for a nightly run, and the real workflow files parsed with the YAML
-// parser: which command each job runs, on which platforms, and what the final candidate job needs.
+// suites testSuites.ts marks and there are none), the gate plan for a nightly run over a stand-in
+// selection, and the real workflow files parsed with the YAML parser: which command each job runs,
+// on which platforms, and what the final candidate job needs.
 // Negative checks: a tier that dropped a suite, a nightly suite in a shard, a nightly run that also
-// took a shard, or a workflow that stopped running the tier fails one of the assertions here.
+// took a shard, or a schedule that came back over an empty tier fails one of the assertions here.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'vite-plus/test';
@@ -59,17 +59,14 @@ test('the tiers partition the real suites: each suite is in exactly one', () => 
   );
 });
 
-test('the nightly tier is exactly the suites testSuites.ts marks, and it holds the Design mode soaks', () => {
+test('the nightly tier is exactly the suites testSuites.ts marks, and it is empty', () => {
   const marked = Object.entries(TEST_SUITES)
     .filter(([, options]) => options.tier === 'nightly')
     .map(([file]) => file)
     .sort();
   const nightly = suitesInTier(realSuites, 'nightly').map((suite) => suite.file);
   assert.deepEqual([...nightly].sort(), marked);
-  assert.ok(nightly.includes('test/renderer/app/designMode/designModePagesSoak.test.js'), 'the longest soak runs nightly');
-  assert.ok(nightly.length < realSuites.length / 10, 'the nightly tier stays the exception, not the gate');
-  const everyRun = suitesInTier(realSuites, 'every-run');
-  assert.ok(!everyRun.some((suite) => suite.options.tier === 'nightly'), 'no nightly suite in the every-run tier');
+  assert.deepEqual(nightly, [], 'the tier is switched off since 2026-12-24');
 });
 
 test("Check's shards carry the every-run tier only, and together all of it", () => {
@@ -80,20 +77,21 @@ test("Check's shards carry the every-run tier only, and together all of it", () 
 });
 
 test('a nightly run builds fresh, skips the static checks, and takes no shard, checks part or names', () => {
-  const nightly = suitesInTier(realSuites, 'nightly');
+  // The real tier is empty and the plan refuses an empty selection, so one real suite stands in.
+  const nightly = realSuites.slice(0, 1);
   const plan = gatePlanFor({ queries: [], selected: nightly, tier: 'nightly' });
   assert.equal(plan.kind, 'full');
   assert.equal(plan.staticChecks, 'skip');
   assert.throws(() => gatePlanFor({ queries: [], selected: nightly, tier: 'nightly', shard: { index: 1, count: 4 } }), /nightly tier runs whole/);
   assert.throws(() => gatePlanFor({ queries: [], selected: nightly, tier: 'nightly', part: 'checks-all' }), /nightly tier runs whole/);
-  assert.throws(() => gatePlanFor({ queries: ['designModeSoak'], selected: nightly, tier: 'nightly' }), /nightly tier runs whole/);
+  assert.throws(() => gatePlanFor({ queries: ['soak'], selected: nightly, tier: 'nightly' }), /nightly tier runs whole/);
   assert.equal(gatePlanFor({ queries: [], selected: realSuites }).staticChecks, 'run', 'the every-run gate keeps its static checks');
 });
 
-test('nightly.yml runs the nightly tier every night on all three platforms and reports a red night', () => {
+test('nightly.yml runs the nightly tier by hand only, on all three platforms, and reports a red run', () => {
   const source = readFileSync('.github/workflows/nightly.yml', 'utf8');
   const on = mapping(mapping(parse(source, { maxAliasCount: 0, uniqueKeys: true }), 'nightly.yml')['on'], 'on');
-  assert.ok(Array.isArray(on['schedule']) && on['schedule'].length > 0, 'it runs on a schedule');
+  assert.deepEqual(Object.keys(on), ['workflow_dispatch'], 'no schedule while the tier is empty');
   const jobs = workflowJobs('nightly.yml');
   assert.deepEqual(platformsOf(jobs['suites']), PLATFORMS);
   const runs = runsOf(jobs['suites']);
@@ -104,7 +102,7 @@ test('nightly.yml runs the nightly tier every night on all three platforms and r
   assert.ok(runsOf(report).some((run) => run.includes('gh issue create')));
 });
 
-test('since 1.4.25 no suite blocks a release candidate: the nightly tier runs nightly, not in candidate.yml', () => {
+test('since 1.4.25 no suite blocks a release candidate: the nightly tier is not in candidate.yml', () => {
   const jobs = workflowJobs('candidate.yml');
   assert.equal(jobs['nightly-suites'], undefined);
   for (const [name, job] of Object.entries(jobs)) {

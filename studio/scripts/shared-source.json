@@ -2913,6 +2913,7 @@
     "src/lib/i18n/translateErrorText.ts",
     "src/lib/i18n/translateRich.ts",
     "src/lib/i18n/useTranslate.ts",
+    "src/lib/idleWork.ts",
     "src/lib/insertRank.ts",
     "src/lib/lineDiff.ts",
     "src/lib/memoPanel.tsx",

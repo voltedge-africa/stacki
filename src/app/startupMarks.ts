@@ -9,13 +9,11 @@
 //   stacki:project-ready  an opened project's pages are scanned and the first page selected.
 import { assert } from '../../shared/core/assert';
 import { reportFirstFrame } from '../lib/bootSeed';
+import { queueIdleWork, whenIdle } from '../lib/idleWork';
 import { loadShell } from './shell/lazyShell';
 import { preloadSettings } from './settings/LazySettings';
 
 export type RendererMark = 'stacki:shell-painted' | 'stacki:interactive' | 'stacki:project-ready';
-
-/** Longest the idle work waits for a quiet moment before it runs anyway. */
-const IDLE_WAIT_MS_MAX = 2_000;
 
 /** Records a mark once; the second call for the same name is ignored so a reopen does not move it. */
 export function markRenderer(name: RendererMark): void {
@@ -36,19 +34,11 @@ export function runAfterFirstPaint(): void {
         markRenderer('stacki:interactive');
         console.debug(describeRendererStart());
         // Failures are the chunk's own to report when it is first needed; a prefetch never throws into the page.
-        void loadShell().catch(() => undefined);
-        void preloadSettings().catch(() => undefined);
+        queueIdleWork(() => loadShell().then(() => undefined));
+        queueIdleWork(() => preloadSettings().then(() => undefined));
       });
     });
   });
-}
-
-function whenIdle(task: () => void): void {
-  if (typeof requestIdleCallback === 'function') {
-    requestIdleCallback(task, { timeout: IDLE_WAIT_MS_MAX });
-  } else {
-    setTimeout(task, 0);
-  }
 }
 
 /** One debug line of durations, in whole milliseconds. */

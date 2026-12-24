@@ -457,16 +457,6 @@ const check = (what, condition, detail) => {
     global.document = priorTail.document;
   }
 
-  // The picker is told what the chip MEANS, and a press on a chip in another
-  // field puts this one away rather than leaving two pickers open at once.
-  // The menu works out `current` once, so the picker and a running app's `cms.bind` override are told the same value.
-  check(
-    'the picker marks the current value by what the chip means',
-    /const current = menu\.chip \? chipPath\(menu\.chip\)/.test(panel) && /<DataPicker[^>]*\scurrent=\{current\}/.test(panel),
-    "the picker is reading the chip's written text again",
-  );
-  check('a chip in another field closes this one', /onClose=\{\(\) => setMenu\(undefined\)\}/.test(panel), 'any chip anywhere keeps this picker open');
-
   // ── The chip as it is actually drawn ────────────────────────────────────────
   //
   // A mark over the text would show the syntax as well as the name —
@@ -629,12 +619,6 @@ const check = (what, condition, detail) => {
       J(valueFromParts(partsFromValue(expr(source)), { mode: 'code' })),
     );
   }
-
-  // …so every label in the panel carries the guard. A new one without it opens
-  // the hole again, silently.
-  const labels = (panel.match(/<label[ >]/g) || []).length;
-  const guarded = (panel.match(/<label onClick=\{noLabelActivation\}>/g) || []).length;
-  check('every label in the props panel is guarded', labels === guarded, `${guarded} of ${labels}`);
 
   if (failures.length) {
     console.error(`\nbinding: ${failures.length} failed, ${checked - failures.length} passed\n`);

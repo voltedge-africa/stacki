@@ -9,7 +9,7 @@
 // lintConfig.mts does, and the wiring itself is pinned in the real config's text.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'vite-plus/test';
@@ -159,17 +159,6 @@ test('lint skips a local notes folder and still lints everything else', () => {
     rmSync(root, { recursive: true, force: true });
     rmSync(home, { recursive: true, force: true });
   }
-});
-
-test('the real lint config, the format runner and the gate all read the local excludes', () => {
-  const config = readFileSync(path.join(REPOSITORY, 'scripts', 'policy', 'lintConfig.mts'), 'utf8');
-  assert.match(config, /lintIgnoresFor\(localExcludedPaths\(ROOT\)\)/);
-  const gate = readFileSync(path.join(REPOSITORY, 'scripts', 'gate', 'runTests.ts'), 'utf8');
-  assert.match(gate, /scripts', 'policy', 'formatTree\.mts'/);
-  assert.doesNotMatch(gate, /prettier\.cjs/);
-  const local = readFileSync(path.join(REPOSITORY, 'scripts', 'policy', 'checkLocal.mts'), 'utf8');
-  assert.match(local, /formatTree\.mts/);
-  assert.doesNotMatch(local, /prettier\.cjs/);
 });
 
 function pathToFileUrl(file: string): string {

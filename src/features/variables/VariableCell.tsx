@@ -52,7 +52,11 @@ function useVariableCell({ cell, onSave, fluidOf, onDraft }: PopulatedCellProps)
   // The anchor rect while the custom value editor is open.
   const [custom, setCustom] = useState<DOMRect | undefined>(undefined);
   const [curve, setCurve] = useState<CurveFrame | undefined>(undefined);
-  const value = draft ?? cell.value;
+  // The value last handed to the sheet's save while any write of this field is on its way. It is what the file is about
+  // to hold, so a step or typing back to the old value is still a change: compared with `cell.value`, it was dropped.
+  const [sent, setSent] = useState<{ readonly value: string; readonly writes: number } | undefined>(undefined);
+  const target = sent?.value ?? cell.value;
+  const value = draft ?? target;
   assert(value.length <= VARIABLES_LIMITS.fileCharsMax, 'Variable cell: value limit exceeded');
   assert(cell.name.length <= VARIABLES_LIMITS.fileCharsMax, 'Variable cell: name limit exceeded');
 
@@ -97,13 +101,18 @@ function useVariableCell({ cell, onSave, fluidOf, onDraft }: PopulatedCellProps)
   // The draft stays on screen until its write lands: cleared first, the field
   // showed the old value for the length of the write and the reread.
   const write = async (next: string) => {
-    if (next === cell.value) {
-      setDraft(undefined);
+    if (next === target) {
+      // With a write on its way the draft stays until that write lands and the finally below ends it.
+      if (sent === undefined) {
+        setDraft(undefined);
+      }
       return;
     }
+    setSent((current) => ({ value: next, writes: (current?.writes ?? 0) + 1 }));
     try {
       await onSave(cell, next);
     } finally {
+      setSent((current) => (current === undefined || current.writes <= 1 ? undefined : { ...current, writes: current.writes - 1 }));
       // Unless the field has moved on since: that draft is newer than this write.
       setDraft((current) => (current === next ? undefined : current));
     }
@@ -165,6 +174,8 @@ function useVariableCell({ cell, onSave, fluidOf, onDraft }: PopulatedCellProps)
     curve,
     setCurve,
     value,
+    target,
+    saved: sent === undefined ? cell.value : undefined,
     commit,
     isColor,
     alwaysOwn,
@@ -216,7 +227,7 @@ function CellView({ state }: { readonly state: CellState }) {
         if (pressed?.isPropagationStopped() === true) {
           return;
         }
-        if (state.draft !== undefined && state.draft !== cell.value) {
+        if (state.draft !== undefined && state.draft !== state.target) {
           state.commit(state.draft);
         }
       }}
@@ -369,7 +380,7 @@ function CellCustomValue({ state }: { readonly state: CellState }) {
 }
 
 function CellInput({ state }: { readonly state: CellState }) {
-  const { cell, setDraft, custom, setCustom, value, commit } = state;
+  const { cell, setDraft, custom, setCustom, value, saved, commit } = state;
   return (
     <VariableConnect
       className="is-fill"
@@ -377,7 +388,11 @@ function CellInput({ state }: { readonly state: CellState }) {
       onPick={(binding) => commit(withBinding(value, binding))}
       // The rich field commits on blur, which is right for writing and wrong
       // for watching: a badge about this value has to answer to the keystroke.
-      onDraft={(next) => setDraft(next)}
+      // Typing taken back to the saved value is no draft: kept, it would hold the field on this value after an
+      // undo changed the file, and the next blur would write it back. While a write is on its way there is no saved
+      // value yet, so the draft stays, and undo stays in the field: the editor has no step for that write.
+      onDraft={(next) => setDraft(next === saved ? undefined : next)}
+      {...(saved === undefined ? {} : { savedValue: saved })}
     >
       <input
         maxLength={VARIABLES_LIMITS.fileCharsMax}

@@ -54,6 +54,8 @@ type VariableConnectProps = {
   code?: boolean;
   /** Floor for the rich field's arrow-stepping — passed through to the editor. */
   stepMin?: number;
+  /** The value the file holds, for a field whose commit writes it and records an undo step (TokenField's savedValue). */
+  savedValue?: string;
   /** This field is already the room a long value needs — a multi-line editor
    *  given its own space in the panel. A long value opens the big editor from
    *  an ordinary field because a slot showing a third of what you are changing
@@ -536,6 +538,7 @@ function ConnectTokenField({
         {...tokenFieldHandlers({ field, guard, setActive, disabled, onChip })}
         {...(code === undefined ? {} : { code })}
         {...(stepMin === undefined ? {} : { stepMin })}
+        {...(connect.savedValue === undefined ? {} : { savedValue: connect.savedValue })}
       />
       {hintValue ? (
         <VariableHint

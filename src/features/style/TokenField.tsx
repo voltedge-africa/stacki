@@ -13,7 +13,8 @@ import { commitTokenFieldInPlace } from './model/commitStyleInPlace';
 import { assert } from '../../../shared/core/assert';
 import { LIMITS } from '../../../shared/core/limits';
 import { caretPlacementAt, placeCaret } from './tokenFieldCaret';
-import { EMPTY_FIELD_HISTORY, type FieldHistory, type FieldSnapshot, recordEdit, redoStep, undoStep } from './tokenFieldHistory';
+import { appHistorySteps, EMPTY_FIELD_HISTORY, type FieldHistory, type FieldSnapshot, recordEdit, redoStep, undoStep } from './tokenFieldHistory';
+import { RICH_HISTORY_EVENT } from '../../editor/canvasTextFocus';
 import { chipSource, type PastedLineBreaks, pastedSegments, pastedText, selectedSource, selectionRangeIn } from './tokenFieldClipboard';
 
 // ── Inline token editor ──────────────────────────────────────────────────────
@@ -428,6 +429,7 @@ export function TokenField({
   disabled,
   code,
   stepMin,
+  savedValue,
   editorRef,
   onFocusField,
   onCommit,
@@ -441,15 +443,38 @@ export function TokenField({
   // from a value it already shows would throw the caret to the end mid-word.
   const historyRef = useRef<FieldHistory>(EMPTY_FIELD_HISTORY);
   const synced = useTokenFieldSync({ value, chips, code, editorRef, historyRef });
+  // Whether this step is the editor's history's rather than the field's (appHistorySteps).
+  const isAppStep = (element: HTMLElement, step: 'undo' | 'redo'): boolean =>
+    savedValue !== undefined && appHistorySteps(historyRef.current, serializeTokens(element, chipBare, chipVar), savedValue).includes(step);
+  // Said on the element too: Desktop's key and menu routes ask there, before the field hears anything.
+  const markAppUndo = (element: HTMLElement): void => {
+    const steps = (['undo', 'redo'] as const).filter((step) => isAppStep(element, step));
+    if (steps.length === 0) {
+      delete element.dataset['appUndo'];
+    } else {
+      element.dataset['appUndo'] = steps.join(' ');
+    }
+  };
+  // After every render, and after the sync above has rebuilt the field: the saved value may be what changed.
+  useLayoutEffect(() => {
+    if (editorRef.current) {
+      markAppUndo(editorRef.current);
+    }
+  });
   const report = (element: HTMLElement) => {
     const next = serializeTokens(element, chipBare, chipVar);
     synced.current = next;
+    markAppUndo(element);
     onDraft?.(next);
   };
   const record = (element: HTMLElement, kind: string) => {
     historyRef.current = recordEdit(historyRef.current, captureField(element), { kind, atMs: Date.now(), grouped: GROUPED_EDITS.has(kind) });
   };
   const travel = (element: HTMLElement, direction: 'undo' | 'redo'): void => {
+    // A browser's own Undo must not walk the field back past the saved value.
+    if (isAppStep(element, direction)) {
+      return;
+    }
     const step = (direction === 'undo' ? undoStep : redoStep)(historyRef.current, captureField(element));
     if (step === undefined) {
       return;
@@ -458,7 +483,16 @@ export function TokenField({
     restoreField(element, step.show, { code: !!code });
     report(element);
   };
-  useFieldHistoryInput(editorRef, { record, travel });
+  // Desktop's Edit menu asks the focused field (stepRichHistory). A field with no saved value leaves the question
+  // unanswered, and the menu goes on to the browser's own undo.
+  const answerMenu = (element: HTMLElement, direction: 'undo' | 'redo'): boolean => {
+    if (savedValue === undefined || isAppStep(element, direction)) {
+      return false;
+    }
+    travel(element, direction);
+    return true;
+  };
+  useFieldHistoryInput(editorRef, { record, travel, answerMenu });
   // A paste, a cut or a drop is one undo step, answered here (tokenFieldClipboard.ts):
   // the browser's own copies a chip as a line break and pastes a reference as plain text.
   const clipboard = (element: HTMLElement, edit: ClipboardEdit): void => {
@@ -485,10 +519,13 @@ export function TokenField({
       onFocus={(event) => {
         // A chip-only value opens with the caret behind the chip, never in front of it or over it.
         settleCaretAfterChips(event.currentTarget);
+        markAppUndo(event.currentTarget);
         onFocusField();
       }}
       onBlur={() => {
         const element = editorRef.current;
+        // A commit ends the run of typing: what is typed next undoes back to the committed value, not past it.
+        historyRef.current = { ...historyRef.current, run: undefined };
         onCommit(element ? serializeTokens(element, chipBare, chipVar) : '');
       }}
       onInput={(event) => {
@@ -521,6 +558,10 @@ export function TokenField({
         }
         const direction = historyKey(event);
         if (direction !== undefined) {
+          // Nothing typed that the file does not hold: the key goes on, unhandled, to the editor's history.
+          if (isAppStep(event.currentTarget, direction)) {
+            return;
+          }
           // The field's own history, not the page's: the app's ⌘Z listener
           // sees this was handled and leaves the page alone.
           event.preventDefault();
@@ -774,6 +815,11 @@ export type TokenFieldProps = {
   code?: boolean;
   /** Floor for arrow-stepping, when the property has one (padding at 0). */
   stepMin?: number;
+  /**
+   * The value the file holds, for a field whose commit writes it and records an undo step: while the field shows it,
+   * undo and redo are the editor's history's. Left out, the field keeps both.
+   */
+  savedValue?: string;
 };
 
 // Keeps the field's markup in step with `value`. Returns the value the DOM already
@@ -1054,7 +1100,12 @@ export function historyKey(event: {
 // are answered from the field's own history.
 function useFieldHistoryInput(
   editorRef: RefObject<HTMLDivElement>,
-  handlers: { readonly record: (element: HTMLElement, kind: string) => void; readonly travel: (element: HTMLElement, direction: 'undo' | 'redo') => void },
+  handlers: {
+    readonly record: (element: HTMLElement, kind: string) => void;
+    readonly travel: (element: HTMLElement, direction: 'undo' | 'redo') => void;
+    /** True when the field takes the menu's step as its own. */
+    readonly answerMenu: (element: HTMLElement, direction: 'undo' | 'redo') => boolean;
+  },
 ): void {
   const latest = useRef(handlers);
   latest.current = handlers;
@@ -1073,8 +1124,18 @@ function useFieldHistoryInput(
       }
       latest.current.record(element, event.inputType);
     };
+    const onMenuStep = (event: Event): void => {
+      const redo = 'detail' in event && event.detail === 'redo';
+      if (latest.current.answerMenu(element, redo ? 'redo' : 'undo')) {
+        event.preventDefault();
+      }
+    };
     element.addEventListener('beforeinput', onBeforeInput);
-    return () => element.removeEventListener('beforeinput', onBeforeInput);
+    element.addEventListener(RICH_HISTORY_EVENT, onMenuStep);
+    return () => {
+      element.removeEventListener('beforeinput', onBeforeInput);
+      element.removeEventListener(RICH_HISTORY_EVENT, onMenuStep);
+    };
   }, [editorRef]);
 }
 

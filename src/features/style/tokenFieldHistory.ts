@@ -84,6 +84,18 @@ export function redoStep(history: FieldHistory, current: FieldSnapshot): { reado
   return { show, history: { past, future: history.future.slice(0, -1), run: undefined } };
 }
 
+/**
+ * The steps that are the app's while the field shows `shown` and the file holds `saved`. With nothing typed that the
+ * file does not hold, undo is the app's: the next press after typing is fully undone moves on to the saved change
+ * before it, with no press that does nothing. Redo is the app's too, unless the field has typing to bring back.
+ */
+export function appHistorySteps(history: FieldHistory, shown: string, saved: string): readonly ('undo' | 'redo')[] {
+  if (shown !== saved) {
+    return [];
+  }
+  return history.future.length === 0 ? ['undo', 'redo'] : ['undo'];
+}
+
 function sameSnapshot(left: FieldSnapshot, right: FieldSnapshot): boolean {
   if (left.text !== right.text) {
     return false;

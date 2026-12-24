@@ -45,7 +45,7 @@ export function stepRichHistory(step: RichHistoryStep): boolean {
     canvasStep(step);
     return true;
   }
-  const field = typeof document === 'undefined' ? undefined : (document.activeElement?.closest('.html-content') ?? undefined);
+  const field = typeof document === 'undefined' ? undefined : (document.activeElement?.closest('.html-content, .embed-editor_varconnect-editor') ?? undefined);
   // Cancelled by the field when the step was one of its own.
   return field !== undefined && !field.dispatchEvent(new CustomEvent(RICH_HISTORY_EVENT, { cancelable: true, detail: step }));
 }

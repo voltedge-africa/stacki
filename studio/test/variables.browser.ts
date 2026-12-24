@@ -51,8 +51,6 @@ try {
   await waitValue(second, '--brand-500', '#123456');
   assert.equal(await readSource(first), original.replace('--brand-500: #c6fb50', '--brand-500: #123456'));
   await first.locator('.cms-saved.on').waitFor({ state: 'hidden' });
-  // Focus stays in the field after Enter, where the shortcut undoes the field's own text. Leave it to undo the edit.
-  await value.blur();
   await first.keyboard.press('Meta+z');
   await waitValue(first, '--brand-500', '#c6fb50');
   await waitValue(second, '--brand-500', '#c6fb50');

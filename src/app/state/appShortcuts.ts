@@ -50,6 +50,7 @@ import { dynamicEntryIndexOf, previewNeedsPath, previewPageFor, previewPathOfPag
 import { astroAssetGesture, insertedNode } from '../model/pageGestures';
 import { trackDeleteKeyZone } from '../model/deleteKeyZone';
 import { type AppKeys, handleAppKeyDown, copySelectionTrail, inEditable, type MenuEdits, menuCopy, menuPaste } from '../model/appKeys';
+import { appUndoField } from '../../editor/appUndoField';
 import { useCoreState } from './appLifecycle';
 import { useLifecycle } from './appNavigation';
 import { useNavigation } from './appHistory';
@@ -303,11 +304,6 @@ export function useKeyboard(
   ]);
 }
 
-// A field whose undo is the app's (data-app-undo).
-function appUndoField(target: unknown): boolean {
-  return target instanceof Element && target.closest('[data-app-undo]') !== null;
-}
-
 // Application-menu shortcuts.
 export function useMenuShortcuts(
   lifecycle: ReturnType<typeof useLifecycle>,
@@ -346,7 +342,7 @@ export function useMenuShortcuts(
     const onFieldUndo = (event: KeyboardEvent) => {
       // Named by the editor's one rule (shared/properties/keyPress.ts), as handleHistoryKey names it.
       const step = historyStepOfPress(event);
-      if (step === undefined || !appUndoField(event.target) || windowHeld()) {
+      if (step === undefined || !appUndoField(event.target, step) || windowHeld()) {
         return;
       }
       event.preventDefault();
@@ -379,7 +375,7 @@ export function useMenuShortcuts(
         if (windowHeld()) {
           return;
         }
-        if (appUndoField(document.activeElement ?? undefined)) {
+        if (appUndoField(document.activeElement ?? undefined, 'undo')) {
           void undo();
           return;
         }
@@ -406,7 +402,7 @@ export function useMenuShortcuts(
         if (windowHeld()) {
           return;
         }
-        if (appUndoField(document.activeElement ?? undefined)) {
+        if (appUndoField(document.activeElement ?? undefined, 'redo')) {
           void redo();
           return;
         }

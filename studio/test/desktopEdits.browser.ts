@@ -1,6 +1,9 @@
-// Goal: validate native Desktop editing through its real save and preview pipeline.
+// Goal: validate Desktop editing through its real save and preview pipeline.
 // Method: type into the inspector, reorder navigator rows, duplicate/delete, and
-// undo, checking the rendered DOM and authored file in a disposable Electron app.
+// undo, checking the rendered DOM and authored file, in the built server and a
+// headless browser over a disposable project (desktopFixture.ts).
+//
+//   npx tsx test/desktopEdits.browser.ts
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -23,9 +26,8 @@ const { variant = 'plain' } = Astro.props;
 <style>.accent { color: rgb(120, 30, 90); }</style>`,
 );
 try {
-  const page = await fixture.application.firstWindow({ timeout: 30_000 });
+  const page = fixture.page;
   page.setDefaultTimeout(20_000);
-  await page.getByText('Open from folder', { exact: true }).click();
   await page.frameLocator('iframe').locator('main > h1').waitFor();
   await checkText(page);
   await checkStructure(page);
@@ -41,7 +43,8 @@ try {
 
 async function checkText(page: Page) {
   await select(page, 'h1');
-  await page.getByRole('button', { name: 'Settings', exact: true }).first().click();
+  // The inspector's tab, not the top bar's Settings button.
+  await page.locator('.right-tabs').getByRole('button', { name: 'Settings', exact: true }).click();
   await page.locator('.node-outline.sel').filter({ hasText: 'h1' }).waitFor();
   const input = page.locator('.rich-content');
   await input.click();
@@ -103,9 +106,9 @@ async function checkInsertion(page: Page) {
   await select(page, 'h1');
   await page.keyboard.press('ControlOrMeta+e');
   const palette = page.locator('.insert-palette');
-  await palette.getByRole('button', { name: 'Elements', exact: true }).click();
-  await palette.getByPlaceholder('Search components, elements…').fill('mark');
-  await palette.getByPlaceholder('Search components, elements…').press('Enter');
+  await palette.getByRole('tab', { name: 'Elements', exact: true }).click();
+  await palette.getByPlaceholder(/^Search components, elements/).fill('mark');
+  await palette.getByPlaceholder(/^Search components, elements/).press('Enter');
   await palette.waitFor({ state: 'detached' });
   await page.frameLocator('iframe').locator('main mark').waitFor({ state: 'attached' });
   await page.keyboard.press('ControlOrMeta+z');
@@ -114,7 +117,8 @@ async function checkInsertion(page: Page) {
 
 async function checkVariants(page: Page) {
   await select(page, 'Card');
-  await page.getByRole('button', { name: 'Settings', exact: true }).first().click();
+  // The inspector's tab, not the top bar's Settings button.
+  await page.locator('.right-tabs').getByRole('button', { name: 'Settings', exact: true }).click();
   const frame = page.frameLocator('iframe');
   for (const variant of ['accent', 'list']) {
     await page.getByRole('button', { name: 'plain', exact: true }).click();

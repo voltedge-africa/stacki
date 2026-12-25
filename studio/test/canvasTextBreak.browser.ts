@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, type FrameLocator, type Page } from 'playwright';
+import { browserPath } from './browserPath';
 import { startDesktopFixture } from './desktopFixture';
 import { startStyleFixture } from './stylePanelFixture';
 import { waitFor } from '../../test/helpers/waitFor.mts';
@@ -28,9 +29,8 @@ const heading = "Shared heading";
 if (process.env['CANVAS_TEXT_HOST'] !== 'studio') {
   const desktop = await startDesktopFixture(source);
   try {
-    const page = await desktop.application.firstWindow({ timeout: 30_000 });
+    const page = desktop.page;
     page.setDefaultTimeout(15_000);
-    await page.getByText('Open from folder', { exact: true }).click();
     await checkSelections(page, desktop.project);
     console.log('Desktop canvas text selections passed.');
   } finally {
@@ -40,7 +40,7 @@ if (process.env['CANVAS_TEXT_HOST'] !== 'studio') {
 if (process.env['CANVAS_TEXT_HOST'] !== 'desktop') {
   const studio = await startStyleFixture({ page: source });
   const browser = await chromium.launch({
-    executablePath: process.env['CHROME_PATH'] ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    executablePath: browserPath(),
     headless: true,
   });
   try {

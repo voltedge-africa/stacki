@@ -56,6 +56,7 @@ const SENT: Readonly<Partial<Record<IpcEventChannel, readonly unknown[]>>> = {
   'terminal:data': [{ id: 't1', data: '\u001b[1mok\u001b[0m' }],
   'terminal:exit': [{ id: 't1', exitCode: 0 }],
   'terminal:process': [{ id: 't1', name: 'node' }],
+  'terminal:title': [{ id: 't1', title: 'vim' }],
   'update:state': [{ state: { kind: 'ready', version: '1.4.35' }, reveal: true }],
   'menu:sound': [true, false],
 };

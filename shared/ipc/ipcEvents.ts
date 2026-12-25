@@ -124,6 +124,7 @@ export const IPC_EVENTS = {
   'terminal:data': object({ id: text, data: text }),
   'terminal:exit': object({ id: text, exitCode: count }),
   'terminal:process': object({ id: text, name: text }),
+  'terminal:title': object({ id: text, title: text }),
   'update:state': parseUpdateEvent,
   'menu:settings': signal,
   'menu:openProject': signal,

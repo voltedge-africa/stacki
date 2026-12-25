@@ -77,7 +77,8 @@ test('ten thousand lines come back as they were, with the cursor, the modes and 
 
   const { terminal: woken } = opened(kept);
   await written(woken, kept.text);
-  woken.scrollToLine(kept.viewportLine);
+  assert.equal(kept.viewportLine, 1_234, 'a terminal scrolled up says where');
+  woken.scrollToLine(kept.viewportLine ?? 0);
 
   const before = rowsOf(terminal);
   const after = rowsOf(woken);

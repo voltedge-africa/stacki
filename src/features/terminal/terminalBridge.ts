@@ -34,6 +34,24 @@ export function closeTerminal(id: string) {
   return terminalRequest(parseBooleanResult, () => window.avb.closeTerminal(payload));
 }
 
+export function holdTerminal(id: string) {
+  const payload = parseIpcPayload('terminal:hold', { id });
+  return terminalRequest(parseBooleanResult, () => window.avb.holdTerminal(payload));
+}
+
+export function keepTerminal(
+  id: string,
+  { viewportLine, ...screen }: { readonly text: string; readonly cols: number; readonly rows: number; readonly viewportLine: number | undefined },
+) {
+  const payload = parseIpcPayload('terminal:keep', { id, ...screen, ...(viewportLine === undefined ? {} : { viewportLine }) });
+  return terminalRequest(parseBooleanResult, () => window.avb.keepTerminal(payload));
+}
+
+export function showTerminal(id: string) {
+  const payload = parseIpcPayload('terminal:show', { id });
+  return terminalRequest(parseShowResult, () => window.avb.showTerminal(payload));
+}
+
 export function saveTerminalClipboardImage(bytes: Uint8Array, mime: string) {
   return terminalRequest(parseClipboardResult, () => window.avb.terminalClipboardImage(bytes, text(mime)));
 }
@@ -68,6 +86,13 @@ export function onTerminalProcess(callback: (event: TerminalProcessEvent) => voi
   return window.avb.onTerminalProcess((input) => callback(parseTerminalProcess(input)));
 }
 
+export function onTerminalTitle(callback: (event: { readonly id: string; readonly title: string }) => void): () => void {
+  return window.avb.onTerminalTitle((input) => {
+    const value = record(input);
+    callback({ id: text(value['id']), title: text(value['title']) });
+  });
+}
+
 export function parseTerminalData(input: unknown): TerminalDataEvent {
   const value = record(input);
   return { id: text(value['id']), data: text(value['data']) };
@@ -89,6 +114,24 @@ function parseStartResult(input: unknown): IpcResults['terminal:start'] {
     return { ok: true, id: text(value['id']) };
   }
   return { ok: false, error: text(value['error']) };
+}
+
+function parseShowResult(input: unknown): IpcResults['terminal:show'] {
+  const value = record(input);
+  if (!boolean(value['ok'])) {
+    return { ok: false };
+  }
+  return { ok: true, screen: value['screen'] === undefined ? undefined : parseScreen(value['screen']), after: text(value['after']) };
+}
+
+function parseScreen(input: unknown) {
+  const value = record(input);
+  return {
+    text: text(value['text']),
+    cols: count(value['cols']),
+    rows: count(value['rows']),
+    viewportLine: value['viewportLine'] === undefined ? undefined : count(value['viewportLine']),
+  };
 }
 
 function parseBooleanResult(input: unknown): { readonly ok: boolean } {

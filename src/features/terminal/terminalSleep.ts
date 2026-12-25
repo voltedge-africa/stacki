@@ -8,8 +8,8 @@ export interface SleepingTerminal {
   readonly text: string;
   readonly cols: number;
   readonly rows: number;
-  /** The first line on screen, so a tab left scrolled up comes back there. */
-  readonly viewportLine: number;
+  /** The first line on screen of a tab left scrolled up, so it comes back there; undefined for one following its output. */
+  readonly viewportLine: number | undefined;
 }
 
 /**
@@ -25,5 +25,5 @@ export function keptText(terminal: Terminal, serializer: SerializeAddon): Sleepi
   const text = serializer.serialize({ excludeAltBuffer: true });
   const buffer = terminal.buffer.active;
   assert(buffer.viewportY <= buffer.baseY, 'keptText: the view is within the buffer');
-  return { text, cols: terminal.cols, rows: terminal.rows, viewportLine: buffer.viewportY };
+  return { text, cols: terminal.cols, rows: terminal.rows, viewportLine: buffer.viewportY === buffer.baseY ? undefined : buffer.viewportY };
 }

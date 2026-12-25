@@ -1034,6 +1034,9 @@ export const IPC_PAYLOADS = {
   'style:restoreSelectors': onFirstCall(() => object({ ...project, changes: parseSelectorFileChanges, to: restoreDirection })),
   'terminal:clipboardImage': onFirstCall(() => object({ bytes: imageBytes, mime: text })),
   'terminal:close': onFirstCall(() => object({ id: text })),
+  'terminal:hold': onFirstCall(() => object({ id: text })),
+  'terminal:keep': onFirstCall(() => object({ id: text, text, cols: terminalDimension, rows: terminalDimension, viewportLine: optional(count) })),
+  'terminal:show': onFirstCall(() => object({ id: text })),
   'terminal:resize': onFirstCall(() => object({ id: text, cols: terminalDimension, rows: terminalDimension })),
   'terminal:start': onFirstCall(() =>
     object({

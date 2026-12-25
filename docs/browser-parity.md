@@ -72,7 +72,7 @@ no browser suite makes it (the server's registration of its channel is checked b
 
 ## Bridge methods
 
-497 methods: 486 from the server, 11 answered by the page; 113 seen in a browser suite.
+501 methods: 490 from the server, 11 answered by the page; 116 seen in a browser suite.
 
 | Method | Channel | A tab gets it from | Needs | Browser suite |
 | --- | --- | --- | --- | --- |
@@ -491,6 +491,9 @@ no browser suite makes it (the server's registration of its channel is checked b
 | startTerminal | terminal:start | server | — | browserParity |
 | resizeTerminal | terminal:resize | server | — | — |
 | closeTerminal | terminal:close | server | — | — |
+| holdTerminal | terminal:hold | server | — | browserTerminalSleep |
+| keepTerminal | terminal:keep | server | — | browserTerminalSleep |
+| showTerminal | terminal:show | server | — | browserTerminalSleep |
 | settings | settings:get | server | — | browserApps |
 | setPreference | settings:set | server | notice | — |
 | setLocale | locale:set | server | — | browserApps |
@@ -549,6 +552,7 @@ no browser suite makes it (the server's registration of its channel is checked b
 | onTerminalData | terminal:data | server | — | browserParity |
 | onTerminalExit | terminal:exit | server | — | — |
 | onTerminalProcess | terminal:process | server | — | browserParity |
+| onTerminalTitle | terminal:title | server | — | — |
 | onDevLog | dev:log | server | — | browserApps |
 | onPreviewFailed | dev:preview-failed | server | — | browserParity |
 | onDevExit | dev:exit | server | — | — |

@@ -14,6 +14,7 @@ import { toRecord } from '../../shared/core/record';
 import { isPathWithin } from '../lib/platform';
 import { buildShellEnv } from '../lib/shellEnvironment';
 import { translateMain } from '../lib/mainLocale';
+import { HeldTerminals } from './heldTerminals';
 import type { IpcEventSend } from '../../shared/ipc/ipcEvents';
 
 // Embedded terminal — a real login shell in the open project, hosted by
@@ -36,6 +37,8 @@ type TerminalHandle = { readonly proc: PseudoTerminal; readonly cwd: string };
 
 // terminalId -> { proc, cwd }
 const terminals = new Map<string, TerminalHandle>();
+// Outlives its shell: a hidden tab's screen is wanted after the program in it has ended.
+const held = new HeldTerminals();
 
 // ---------------------------------------------------------------------------
 // Shell environment
@@ -283,6 +286,20 @@ function registerTerminalHandlers({
   });
   ipcMain.handle('terminal:resize', (_event: unknown, payload) => resizeTerminal(payload));
   ipcMain.handle('terminal:close', (_event: unknown, payload) => closeTerminal(payload.id));
+  ipcMain.handle('terminal:hold', (_event: unknown, payload) => {
+    held.hold(payload.id);
+    return { ok: true as const };
+  });
+  ipcMain.handle('terminal:keep', async (_event: unknown, { id, ...screen }) => ({
+    ok: await held.keep(id, screen, {
+      answer: (data) => writeTerminalInput(id, data),
+      titled: (title) => send('terminal:title', { id, title }),
+    }),
+  }));
+  ipcMain.handle('terminal:show', async (_event: unknown, payload) => {
+    const shown = await held.show(payload.id);
+    return shown === undefined ? { ok: false as const } : { ok: true as const, ...shown };
+  });
   ipcMain.handle('terminal:clipboardImage', (_event: unknown, payload) => saveClipboardImage(payload));
 }
 
@@ -338,6 +355,7 @@ async function startTerminal(
 // Ids are reused (a renderer reload re-creates "…:term-1"), so retire any
 // pty still holding this one before spawning its replacement.
 function retireTerminal(id: string): void {
+  held.drop(id);
   const existing = terminals.get(id);
   if (existing) {
     terminals.delete(id);
@@ -390,8 +408,11 @@ function wireTerminal(id: string, proc: PseudoTerminal, { send, command }: { rea
   }
 
   proc.onData((data) => {
-    send('terminal:data', { id, data });
     noteTerminalOutput(id, proc, data.length);
+    // A hidden tab's output is kept here, and counts as read once it is.
+    if (!held.output(id, data, () => acknowledgeTerminal(id, data.length))) {
+      send('terminal:data', { id, data });
+    }
     if (launched) {
       return;
     }
@@ -487,6 +508,7 @@ function resizeTerminal(payload: IpcPayloads['terminal:resize']): IpcResults['te
 
 function closeTerminal(id: string): IpcResults['terminal:close'] {
   const entry = terminals.get(id);
+  held.drop(id);
   terminals.delete(id);
   flowState.delete(id);
   lastProcessName.delete(id);
@@ -535,6 +557,7 @@ function cleanupTerminals(): void {
       /* already gone */
     }
   }
+  held.clear();
   terminals.clear();
   flowState.clear();
   lastProcessName.clear();

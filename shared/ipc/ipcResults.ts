@@ -1155,5 +1155,14 @@ export interface IpcResults extends AiResults, AgentResults, FileExplorerResults
   readonly 'terminal:start': { readonly ok: true; readonly id: string } | { readonly ok: false; readonly error: string };
   readonly 'terminal:resize': { readonly ok: boolean };
   readonly 'terminal:close': { readonly ok: boolean };
+  readonly 'terminal:hold': { readonly ok: boolean };
+  readonly 'terminal:keep': { readonly ok: boolean };
+  readonly 'terminal:show':
+    | { readonly ok: false }
+    | {
+        readonly ok: true;
+        readonly screen: { readonly text: string; readonly cols: number; readonly rows: number; readonly viewportLine?: number | undefined } | undefined;
+        readonly after: string;
+      };
   readonly 'terminal:clipboardImage': { readonly ok: true; readonly path: string } | { readonly ok: false; readonly error: string };
 }

@@ -8,7 +8,10 @@
   "entry": "index.html",
   "window": { "mode": "panel" },
   "settings": [{ "id": "greeting", "label": "Greeting", "kind": "text" }],
-  "network": [{ "host": "service.invalid", "purpose": "Shows that a service that cannot be reached answers with an error" }],
+  "network": [
+    { "host": "service.invalid", "purpose": "Shows that a service that cannot be reached answers with an error" },
+    { "host": "tour.fixture.test", "purpose": "Shows an upload and a streamed answer, with a host the suite stands in for" }
+  ],
   "commands": [{ "id": "tour", "title": "Tour", "shortcut": "Mod+Alt+Shift+7" }],
   "permissions": [{ "id": "tour", "label": "Take the tour", "default": true }]
 }

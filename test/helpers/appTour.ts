@@ -1,7 +1,8 @@
 // What the suite of the Apps API does with a running editor (test/electron/http/browserApps.test.ts), held apart so the
 // report that runs it in the real shell (scripts/reports/shellApps.mts) makes the same steps: it opens the fixture app
 // from the Apps panel, has it call every method, and looks for what each call did in the editor or on disk.
-// `net.fetch` is asked for a host that can never answer (`.invalid`), so nothing leaves the computer.
+// The hosts it asks are reserved names (`.invalid`, `.test`), so nothing leaves the computer. A suite stands in for
+// `tour.fixture.test`; the real shell's server cannot be stood in for from outside, so there that host does not answer.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,6 +14,17 @@ import { waitFor } from './waitFor.mts';
 export interface TourPage {
   readonly page: { readonly evaluate: (expression: string) => Promise<unknown> };
   readonly until: (what: string, expression: string) => Promise<void>;
+}
+
+/** Whether something answers for `tour.fixture.test` in the server's own process. */
+export type TourHost = 'stood-in' | 'unreachable';
+
+/** Larger than one chunk of an answer, so a streamed one is still open when its head arrives. */
+const STREAMED_LENGTH = 600 * 1024;
+
+/** What the stand-in for `tour.fixture.test` answers: a long body at `/stream`, and elsewhere what was sent to it. */
+export function tourHostAnswer(url: URL, body: RequestInit['body']): Response {
+  return new Response(url.pathname === '/stream' ? 'a'.repeat(STREAMED_LENGTH) : body);
 }
 
 /** The fixture app and the component it opens, put into a site before it is opened. */
@@ -69,7 +81,7 @@ async function value(editor: TourPage, method: string, params: Readonly<Record<s
 }
 
 /** Opens the app and has it call every method; answers the methods of the API it was never asked for, which is none. */
-export async function runAppTour(editor: TourPage, site: string): Promise<readonly string[]> {
+export async function runAppTour(editor: TourPage, site: string, host: TourHost): Promise<readonly string[]> {
   asked.clear();
   const { page, until } = editor;
   await until('the project is open', PROJECT_OPEN);
@@ -98,6 +110,7 @@ export async function runAppTour(editor: TourPage, site: string): Promise<readon
   await answersAboutItself(editor);
   await answersAboutTheCanvas(editor, site);
   await answersAboutFiles(editor, site);
+  await answersAboutTheNetwork(editor, host);
   await answersAboutTheEditor(editor);
   await isInTheScreenshot(editor, site);
   await answersTheRest(editor, site);
@@ -190,12 +203,47 @@ async function answersAboutFiles(editor: TourPage, site: string): Promise<void> 
   assert.equal(fs.readFileSync(path.join(site, 'src', 'moved.txt'), 'utf8'), 'kept');
   assert.equal(field(await value(editor, 'files.delete', { path: 'src/moved.txt' }), 'applied'), true);
   assert.ok(!fs.existsSync(path.join(site, 'src', 'moved.txt')));
+}
 
+/** Calls to declared and undeclared hosts, and the upload and streamed answer behind a large body. */
+async function answersAboutTheNetwork(editor: TourPage, host: TourHost): Promise<void> {
   // A declared host is asked for and does not answer; one that is not declared is never asked for.
   const unreachable = await called(editor, 'net.fetch', { url: 'https://service.invalid/one' });
   assert.match(unreachable.message ?? '', /^service\.invalid did not answer/);
   const undeclared = await called(editor, 'net.fetch', { url: 'https://elsewhere.invalid/' });
   assert.match(undeclared.message ?? '', /not declared/);
+
+  const sent = Buffer.from('sent by the tour').toString('base64');
+  const uploaded = async (): Promise<string> => String(field(await value(editor, 'net.upload', { chunk: sent }), 'upload'));
+  // An upload still waiting for its request is dropped.
+  await value(editor, 'net.cancel', { stream: await uploaded() });
+
+  if (host === 'unreachable') {
+    const posted = await called(editor, 'net.fetch', { url: 'https://tour.fixture.test/echo', method: 'POST', upload: await uploaded() });
+    assert.match(posted.message ?? '', /^tour\.fixture\.test did not answer/);
+    // With no answer there is no stream, so reading one is refused rather than left waiting.
+    const gone = await called(editor, 'net.read', { stream: crypto.randomUUID() });
+    assert.match(gone.message ?? '', /not there any more/);
+    return;
+  }
+  const posted = await value(editor, 'net.fetch', { url: 'https://tour.fixture.test/echo', method: 'POST', upload: await uploaded() });
+  assert.equal(field(posted, 'body'), 'sent by the tour');
+
+  const streamed = async (): Promise<unknown> => value(editor, 'net.fetch', { url: 'https://tour.fixture.test/stream', reply: 'stream' });
+  const head = await streamed();
+  let length = Buffer.from(String(field(head, 'body')), 'base64').length;
+  // Bounded by the answer itself: every read takes some of it until the last says it is done.
+  for (let done = false; !done;) {
+    const part = await value(editor, 'net.read', { stream: field(head, 'next') });
+    length += Buffer.from(String(field(part, 'body')), 'base64').length;
+    done = field(part, 'done') === true;
+  }
+  assert.equal(length, STREAMED_LENGTH);
+
+  const dropped = field(await streamed(), 'next');
+  await value(editor, 'net.cancel', { stream: dropped });
+  const afterwards = await called(editor, 'net.read', { stream: dropped });
+  assert.match(afterwards.message ?? '', /not there any more/);
 }
 
 async function answersAboutTheEditor(editor: TourPage): Promise<void> {

@@ -4,8 +4,8 @@
 // in the project. The steps are test/helpers/appTour.ts.
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { test } from 'vite-plus/test';
-import { installTourApp, runAppTour } from '../../helpers/appTour.ts';
+import { test, vi } from 'vite-plus/test';
+import { installTourApp, runAppTour, tourHostAnswer } from '../../helpers/appTour.ts';
 import { editorPage, EDITOR_VIEWPORT, makeSite } from '../../helpers/editorInBrowser.ts';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
 import { launchStacki } from '../../helpers/stacki.ts';
@@ -15,6 +15,13 @@ test.for(['tab', 'shell'] as const)('an app in a %s opens, draws with the UI kit
   const root = longTemporaryFolder('stacki-apps-tab-');
   const site = makeSite(root);
   installTourApp(site);
+  // The server is in this process, so its `fetch` is where the tour's host is stood in for.
+  const real = globalThis.fetch;
+  vi.stubGlobal('fetch', (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+    const url = new URL(input instanceof Request ? input.url : input);
+    return url.hostname === 'tour.fixture.test' ? Promise.resolve(tourHostAnswer(url, init?.body)) : real(input, init);
+  });
+  context.onTestFinished(() => void vi.unstubAllGlobals());
   const stacki = await launchStacki(context, {
     project: site,
     userData: path.join(root, 'data'),
@@ -22,6 +29,6 @@ test.for(['tab', 'shell'] as const)('an app in a %s opens, draws with the UI kit
     ...(client === 'shell' ? { client } : {}),
   });
   // Nothing an app can call was left out: a method added to the API fails here until a step calls it.
-  assert.deepEqual(await runAppTour(editorPage(stacki.page), site), []);
+  assert.deepEqual(await runAppTour(editorPage(stacki.page), site, 'stood-in'), []);
   await stacki.close();
 });

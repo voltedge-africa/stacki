@@ -429,8 +429,13 @@ export function appSdkSource(): string {
     });
   }
 
-  // The request by name gathers a large answer as the helper does: an app that calls it gets all of it.
-  function call(method, params) { return method === 'net.fetch' ? netFetch(params) : request(method, params); }
+  // The request by name gathers a large answer as the helper does, so an app that calls it gets all of it. One that
+  // asks for a stream is given the head and its id, to read with net.read or drop with net.cancel.
+  function call(method, params) {
+    if (method !== 'net.fetch') { return request(method, params); }
+    if (!params || params.reply !== 'stream') { return netFetch(params); }
+    return prepare(params, 'stream').then(function (sent) { return request(method, sent); });
+  }
   var api = { apiVersion: VERSION, request: call, on: on };
   var groups = ${groups};
   var custom = {

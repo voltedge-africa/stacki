@@ -52,6 +52,19 @@ Stacki apps (extensions) keep working in full. Libraries stay: Effect, TanStack,
    rules, including the Tailscale allowance behind an explicit setting), and requires a per-launch
    token: in the URL once, then a cookie. The previewed site is served through a proxy on a
    *different port*, so the site and the editor never share an origin.
+7. **Agent programs are counted apart, on one condition.** An agent's program (Claude's and Codex's
+   adapters, `agy acp`, `opencode acp`) and what it starts are the person's own tools: 240 to 350 MB
+   each, none of it Stacki's to change. They are outside the limits and reported separately, as the
+   site's dev server is, **only because Stacki starts none before the person sends a first message
+   or asks for something only the agent can answer** (its list of earlier sessions). Opening the AI
+   panel, its settings probe, a chat being shown and starting early prepare nothing outside a program
+   that already runs; a program started for a list and then not used ends after 20 seconds. The
+   resource report holds this: it tells an agent's program by a line the server logs when it starts
+   one, and fails the run when one is alive while idle or anywhere in its full-load session, which
+   sends no message.
+8. **Idle is measured twice, and both must pass**: on the start screen, and with a project open and
+   untouched for 60 seconds. Untouched means the person is not interacting; the window may be
+   visible.
 
 ## Shape
 
@@ -103,6 +116,8 @@ Measured 2026-12-25 with `node scripts/reports/resourceReport.mts --runs=3` (des
 report") on the packaged app, version 1.4.34: Neutralino 6.11 on WebKitGTK 2.52.6, the server on Node 26.15.1.
 The computer: Intel Xeon w3-2423 (12 cores), 62 GB, one NVIDIA card on NVIDIA's driver, Linux 6.17, X11, GNOME, on
 the real display with the screen locked. No other program had WebKit loaded.
+
+First round, before the server's second cuts ("Second round", below, has the figures as they stand):
 
 | Limit | Run 1 | Run 2 | Run 3 | Result |
 |---|---|---|---|---|
@@ -215,3 +230,120 @@ The options, largest first:
 
 With the first and the third the peak would be about 1,200 to 1,600 MB. Under 1 GB needs the second as well: the
 page's process alone is 900 MB or more at the peak.
+
+### Second round (2026-12-25): the server's side
+
+Three runs of the report after the server's cuts below, on the same computer. One WebKit program of somebody
+else's was running, which lowers the page's and the shell's figures by up to 45 MB. No agent program started in any
+run. Code intelligence did not start in these three runs either (the session did not yet ask it anything), so their
+full-load figure leaves it out; the last row is what it adds.
+
+| Limit | Run 1 | Run 2 | Run 3 | Result |
+|---|---|---|---|---|
+| Idle on the start screen, under 300 MB | 227.2 MB | 226.8 MB | 225.8 MB | kept |
+| Idle with a project open, under 300 MB | 430.3 MB | 431.1 MB | 432.3 MB | **missed** |
+| Full load at its peak, under 1 GB, code intelligence not started | 941.9 MB | 1167.0 MB | 1185.5 MB | **missed** |
+| Launch, under 5 s | 0.97 s | 1.00 s | 2.01 s | kept |
+| Interactive, under 10 s | 1.38 s | 1.63 s | 1.51 s | kept |
+| Open a project, under 10 s | 3.63 s | 5.30 s | 3.56 s | kept |
+| Full load with code intelligence asked one question (one trial run, 10 s idle, not official) | 1400.7 MB | | | **missed** |
+
+By process, in MB (runs 1, 2, 3):
+
+| | Server | Shell | Network process | Page's process | Others |
+|---|---|---|---|---|---|
+| Idle on the start screen | 91, 91, 92 | 42 | 15 | 80, 79, 78 | |
+| Idle with a project open | 145, 145, 149 | 47 | 15 | 222, 224, 221 | |
+| Full load at the peak | 240, 247, 189 | 49, 45, 49 | 32, 130, 140 | 616, 744, 807 | terminal 4 |
+| Full load, the trial with code intelligence | 247 | 48 | 129 | 691 | code intelligence 353 |
+
+Across the steps of a session the server is 162 to 286 MB, a hidden Chromium that draws page thumbnails 178 MB for
+a few seconds, and `npm ci` 72 to 201 MB for a few seconds: opening the AI panel with an agent signed in and its
+adapter not installed installs the adapter (`runSetup` in src/features/ai/aiStore.ts), which each run of the
+report does because its folders are new.
+
+What was cut in this round, and what each cut is worth:
+
+| Cut | Measured effect |
+|---|---|
+| No agent program before the first message; one started for a list and not used ends after 20 s (`electron/handlers/ai/agentHost.ts`) | 553 to 585 MB out of the full-load session; the report fails a run in which one is alive |
+| A full collection once the server has sent nothing for 20 s (`electron/host/node/idleRelease.ts`), with glibc told to give large blocks back (`desktop/bridge/serverAllocator.ts`) | the server with a project open and idle 169 to 248 MB down to 145 to 149 MB, and the same from run to run; on the start screen 95 to 91 MB. The two were not measured apart in the app; alone on the server, the allocator settings took 179 to 197 MB down to 150 to 156 |
+| IPC payload parsers made on a channel's first call (`shared/ipc/ipcPayloads.ts`, 381 entries; the 8 family tables spread into it are still made at load) | inside the figures above; not measured apart |
+| Code intelligence ends 60 s after its last question, not 5 minutes; it gets the allocator settings (`electron/host/node/utilityFork.ts`) | it held 399 MB, and holds 349 to 367 MB; ended, it holds nothing |
+
+Code intelligence is one TypeScript language service over the site: 668 files and 8.9 million characters for the
+site of six pages (TypeScript's library 2.4 million, Node's types 2.3, csstype 0.9, Astro 0.6, the compiler's own
+declarations 0.6), 637,590 syntax nodes, 197 MB of heap in use after a collection. The site of forty pages costs the
+same. It starts with the editor's first question (2 to 5 s to the first answer), never with the project.
+
+What remains, largest first. Idle with a project open (430 MB): the page's process 222 and the network process 15
+are the page side's; the server's 145 is 55 MB over its start-screen figure, which is what the project worker below
+is for. Full load: the page's process 616 to 807 and the network process 130 to 144 are the page side's; code
+intelligence 353 while a code editor is in use; the server 162 to 286, of which 50 to 90 MB is uncollected: it falls
+to 162 to 197 whenever 20 quiet seconds happen in a session. A quiet time of 5 s was tried: it happens no more often
+in a session at work, so it was not kept.
+
+## The project worker (designed 2026-12-25, not built)
+
+The server with a project open holds what opening it loaded: the TypeScript compiler, the Astro
+parser, the scans. An idle minute later none of that is in use, and a runtime cannot unload a module.
+The way to give it back is to have loaded it in another process, and end that process.
+
+### What must stay in the resident server, and what a worker can rebuild
+
+| State | Where | Why |
+|---|---|---|
+| The listener, sessions, tokens, the pages' sockets, the preview proxy, the shell's bridge | resident | a page that loses them is a person who has to sign in again |
+| The project's watcher | resident | a change on disk while the worker is ended must still reach the page, and is what starts the worker again |
+| The site's dev server, terminals, a publish that is running | resident | each is a child process or a job with its own life; none can end because the editor went quiet |
+| Agent sessions | resident | a conversation lives in the agent's program, which the host keeps |
+| Tokens that undo something on the server (a config change, a style move's journal) | resident, or written to disk | the page's undo stack outlives an idle minute; a token the worker took with it would make undo fail silently |
+| **Project text: every write** | **one process only** | see below |
+| Parse trees, the project index, scans, audits, the style model, the component catalog | worker | each is a function of the files, rebuilt in the time opening a project takes |
+| The document actors' cache (checksums, retained text) | with the writer | it is a cache by design: an actor dropped from it reads the disk again on its next intent |
+
+### Why the cut is not "reads in the worker, writes in the resident"
+
+Every write of project text goes through the document actors
+(`electron/documents/documentActors.ts`): one actor per file, the only writer, each intent checked
+against the checksum the page last saw, stepped to its outcome before the call returns. That is what
+"never silently overwrite" rests on, and it holds because there is one writer in one process.
+
+- A write is planned by parsing: a style edit parses the page, finds the node and computes the
+  splice. So a resident server that writes has the parser loaded from the first edit on, and keeps
+  it. Reads in a worker would give the idle figure of a session in which nothing was edited, and
+  nothing in a session of real work.
+- A worker that writes while the resident also writes is two writers. The checksum check still
+  catches a lost update, but the order of two intents on one file is no longer one queue's.
+- The actors' calls are synchronous (`writeProjectText` returns the new checksum). A worker cannot
+  ask the resident to write and wait for the answer without every handler above it becoming
+  asynchronous, across the 444 channels.
+
+So the cut that keeps the guarantee is by channel, not by function: **every channel that reads or
+writes project text is answered in the worker, with the actors; the resident keeps the rows above
+and forwards**. The worker may end only when it holds nothing that cannot be rebuilt: no intent in
+flight, no undo token that is not on disk. It starts again on the next call or the watcher's next
+change, with the open project's root as its one piece of state.
+
+### What it needs before it can be built
+
+1. The handlers' shared state taken out of `createAppServices`'s closure (`electron/core/appServices.ts`,
+   1,172 lines): the open project, the settings and the stores are read by handlers of both sides.
+2. Undo tokens and journals written to disk, or their handlers kept resident.
+3. The `PlatformHost` a worker's handlers see: most of it asks the resident (a dialog, the clipboard,
+   a capture), and its few synchronous answers (paths, the build, whether the window is in front)
+   are sent once when the worker starts.
+4. A suite that ends the worker between every two steps of an editing session and finds the same
+   files and the same refusals as without it.
+
+Expected, not measured: the resident server near its start-screen size (91 to 95 MB) plus the watcher,
+against 147 MB with a project open now; the worker 150 to 200 MB while it lives, and a first call
+after an idle minute that waits for it to start.
+
+### What was done in its place (measured: "Second round", above)
+
+The server gives memory back without a second process: a full collection once it has been quiet
+(`electron/host/node/idleRelease.ts`), an allocator that returns large blocks to the system
+(`desktop/bridge/serverAllocator.ts`), and parsers made per channel on first call
+(`shared/ipc/ipcPayloads.ts`). That took the server with a project open from 169 to 248 MB down to
+about 147 MB. The 55 MB between that and the start screen's figure is what the worker is for.

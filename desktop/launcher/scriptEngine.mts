@@ -21,7 +21,7 @@
 //
 // The engine also sizes its heap's growth from the memory the computer has. Told it has 512 MB, it collects a little
 // sooner once a heap passes 128 MB and lets less garbage pile up while a project loads, which matters here because
-// WebKit on Linux does not give freed memory back. It is no limit: a page holding 2 GB runs the same (checked). The
+// WebKit on Linux does not give freed memory back. It is no limit: a page still grew to 2 GB under it (checked, with the option below on as well). The
 // page's memory that is not a shared library's, reference site open and left 60 s: 86.5 to 86.8 MB in four runs
 // against 87 to 95 MB in seven without, and panel switching within the noise. A person's own value is left alone.
 //

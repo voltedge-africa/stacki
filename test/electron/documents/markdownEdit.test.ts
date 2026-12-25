@@ -8,7 +8,7 @@
 // paragraph) is refused with the file untouched, not saved some other way.
 // The reply's inverse restores the file; an edit authored before an outside
 // change elsewhere is mapped through it.
-// Method: the real main-process handlers in the windowless harness, on
+// Method: the real service handlers in the server harness, on
 // temporary files; requests are built from the renderer's own parse (the
 // page:read reply), as the app builds them.
 import assert from 'node:assert/strict';
@@ -20,7 +20,7 @@ import { test } from 'vite-plus/test';
 import type { Edit, NodeRef } from '#dist/shared/engine/editRequest.js';
 import { parsePageNode, type PageModel, type PageNode } from '#dist/shared/page/pageNode.js';
 import { parsePageDiskRead, parsePageEditResult, type PageDiskRead } from '#dist/shared/ipc/pageSave.js';
-import { mainHarness } from '../../helpers/mainHarness.ts';
+import { serverHarness } from '../../helpers/serverHarness.ts';
 
 const sha256 = (bytes: string | Buffer): string => createHash('sha256').update(bytes).digest('hex');
 const GESTURE_ID = `g${'1'.repeat(32)}`;
@@ -53,7 +53,7 @@ function fixture() {
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   fs.mkdirSync(path.join(root, 'user'));
   fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');
-  const harness = mainHarness(path.join(root, 'user'));
+  const harness = serverHarness(path.join(root, 'user'));
   return {
     root,
     ...harness,

@@ -1,22 +1,16 @@
 // The desktop shell's window as the services see it: what `--shell` adds to the headless server (electron/serve.ts).
 //
 // The window is Neutralino's, reached through desktop/bridge (desktop/README.md, "What the server must do"). This
-// module turns that bridge into the parts of a PlatformHost a native window can answer and a browser tab cannot:
-// the system's file picker, the system's clipboard, bringing the window forward, and a close the page may hold.
+// module gives the host that bridge (its pickers and clipboard, desktopShell.ts), and turns it into the parts of a page
+// that a native window can answer and a browser tab cannot: bringing the window forward, and a close the page may hold.
 // Everything else of the host stays as nodeHost.ts made it, so the page is the same page in the window and in a tab.
 //
 // Every call is safe before the window has attached and after it has gone: the bridge then answers `detached`, and
 // each answer here falls back to what a server without a window says (nodeHost.ts).
 import type { Readable } from 'node:stream';
 import { startShellSession, type ShellSession } from '../../desktop/bridge/shellSession';
-import type { OpenDialogOptions, OpenDialogResult, PlatformPage } from './platformHost';
-
-/** What a native window adds to the Node host; each has a browser's answer where it is left out. */
-export interface NativeWindowServices {
-  readonly showOpenDialog: (options: OpenDialogOptions) => Promise<OpenDialogResult>;
-  /** Rejects when the window could not take the text, so a copy is only acknowledged once it happened. */
-  readonly writeClipboardText: (text: string) => Promise<void>;
-}
+import type { DesktopShell } from './desktopShell';
+import type { PlatformPage } from './platformHost';
 
 export interface ShellWindowOptions {
   /** The server's standard input: the launcher writes the window's address on it (desktop/bridge/launchProtocol.ts). */
@@ -32,7 +26,8 @@ export interface ShellWindowOptions {
 }
 
 export interface ShellWindow {
-  readonly services: NativeWindowServices;
+  /** The window's native services, for the Node host (nodeHost.ts); undefined before `start`. */
+  readonly bridge: () => DesktopShell | undefined;
   /** The parts of a PlatformPage a window answers; the rest is the pages' own (electron/serve.ts). */
   readonly page: Pick<PlatformPage, 'isForeground' | 'bringForward' | 'ensureShown' | 'closeAfterSettle' | 'keepOpen'>;
   /** Reads the window's address and attaches. Called once, right after the ready line is printed. */
@@ -42,8 +37,6 @@ export interface ShellWindow {
   /** Part of every orderly stop: remembers the window's place, closes it and gives the lock back. Settles at once before `start`. */
   readonly end: () => Promise<void>;
 }
-
-const CANCELED: OpenDialogResult = { canceled: true, filePaths: [] };
 
 export function createShellWindow(options: ShellWindowOptions): ShellWindow {
   let session: ShellSession | undefined = undefined;
@@ -63,32 +56,7 @@ export function createShellWindow(options: ShellWindowOptions): ShellWindow {
   };
 
   return {
-    services: {
-      showOpenDialog: async (dialog) => {
-        const bridge = session?.bridge;
-        if (bridge === undefined) {
-          return CANCELED;
-        }
-        const place = { title: dialog.title ?? '', ...(dialog.defaultPath === undefined ? {} : { startAt: dialog.defaultPath }) };
-        const properties = dialog.properties ?? [];
-        if (properties.includes('openDirectory')) {
-          const folder = await bridge.pickFolder(place);
-          return folder.ok && folder.value !== undefined ? { canceled: false, filePaths: [folder.value] } : CANCELED;
-        }
-        const files = await bridge.pickFiles({
-          ...place,
-          ...(dialog.filters === undefined ? {} : { filters: dialog.filters }),
-          choose: properties.includes('multiSelections') ? 'many' : 'one',
-        });
-        return files.ok && files.value.length > 0 ? { canceled: false, filePaths: [...files.value] } : CANCELED;
-      },
-      writeClipboardText: async (text) => {
-        const written = await session?.bridge.writeClipboardText(text);
-        if (written?.ok !== true) {
-          throw new Error('The window could not take the text to copy.'); // i18n-ignore: an error's own text, shown as every channel failure's is.
-        }
-      },
-    },
+    bridge: () => session?.bridge,
     page: {
       isForeground: () => foreground,
       bringForward: focus,

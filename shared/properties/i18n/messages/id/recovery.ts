@@ -3,6 +3,8 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/recovery';
 
 export const messages = {
+  'recovery.connection.body': 'Perubahan Anda sekarang tidak disimpan. Semuanya berlanjut sendiri setelah Stacki merespons.',
+  'recovery.connection.title': 'Stacki tidak merespons',
   'recovery.pane.canvas': 'Kanvas',
   'recovery.pane.codeView': 'Tampilan kode',
   'recovery.pane.leftPanel': 'Panel ini',

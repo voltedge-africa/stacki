@@ -1,8 +1,8 @@
 // Goal: a draft the server's copy replaced can never trap a browser. A draft with nothing unsaved heals on its own; a draft with
 // unsaved edits asks, in the app's own dialog, and both answers ("Keep my changes", "Load the latest") end the conflict for good,
 // across reloads, without anyone deleting IndexedDB by hand.
-// Method: a real Studio server over a disposable project, opened in Electron's Chromium (no installed browser) with a persistent,
-// temporary profile so IndexedDB survives reloads. The server's draft is replaced the way it happens in production: the server
+// Method: a real Studio server over a disposable project, opened in Playwright's headless Chromium (or CHROME_PATH) with a
+// persistent, temporary profile so IndexedDB survives reloads. The server's draft is replaced the way it happens in production: the server
 // stops, its stored drafts are deleted and the page's file changes, and it starts again with a new document identity. Unsaved edits
 // are typed in the code view while the browser's outgoing updates are dropped on the socket, so the server never confirms them and
 // only IndexedDB holds them. Every step waits on what the page shows (status, dialog, editor text) or on the
@@ -13,28 +13,23 @@
 // Screenshots go to test-results/draft-identity/.
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { _electron, type Page } from 'playwright';
+import { chromium, type Page } from 'playwright';
+import { browserPath } from './browserPath';
 import { startStyleFixture } from './stylePanelFixture';
 
 const PAGE_FILE = 'src/pages/index.astro';
 const SCREENSHOTS = path.resolve('test-results/draft-identity');
 // A walk over the fixture's own state folder; ten times above anything it holds, only so a broken folder cannot loop.
 const STATE_ENTRIES_MAX = 10_000;
-// The compositor's transient refusal and how often it is retried, as test/helpers/capturePage.mts states them (that CommonJS
-// helper cannot run in Electron's main process, where this capture happens).
-const CAPTURE_REFUSAL = 'UnknownVizError';
-const CAPTURE_ATTEMPTS_MAX = 3;
-
 const fixture = await startStyleFixture({ page: '<main><h1>First version</h1></main>' });
 const profile = await mkdtemp(path.join(tmpdir(), 'stacki-draft-identity-'));
 await mkdir(SCREENSHOTS, { recursive: true });
-const application = await launchChromium(fixture.url, profile);
+const context = await chromium.launchPersistentContext(profile, { executablePath: browserPath(), headless: true, viewport: { width: 1440, height: 1000 } });
 // While true, the browser's edits never reach the server: they stay unsaved, held only in IndexedDB.
 let dropUpdates = false;
-await application.context().routeWebSocket('**/studio/sync?**', (socket) => {
+await context.routeWebSocket('**/studio/sync?**', (socket) => {
   const server = socket.connectToServer();
   socket.onMessage((message) => {
     if (dropUpdates && String(message).includes('"type":"update"')) {
@@ -44,11 +39,11 @@ await application.context().routeWebSocket('**/studio/sync?**', (socket) => {
   });
 });
 try {
-  const page = await application.firstWindow();
+  const page = context.pages()[0] ?? (await context.newPage());
   page.setDefaultTimeout(30_000);
+  // Loaded after the socket route, which applies to pages loaded after it.
+  await page.goto(fixture.url);
   await page.waitForURL(/\/studio/);
-  // The socket route applies to pages loaded after it.
-  await page.reload();
   await saved(page);
 
   // 1. Nothing unsaved: the browser's draft matches what the server last confirmed. Before the fix this reload read "Draft replaced"
@@ -101,77 +96,22 @@ try {
   await capture('failure.png');
   throw error;
 } finally {
-  await application.close();
+  await context.close();
   await fixture.stop();
   await rm(profile, { recursive: true, force: true });
 }
 
-/** Writes what the hidden window shows: its own webContents paints it, where a page screenshot of a hidden window is blank. */
+/** Writes what the page shows, once its opening animations have finished and one frame has painted. */
 async function capture(name: string, page?: Page) {
-  // Opening animations finish and one frame paints first, so the picture shows the settled surface.
-  await page?.evaluate(async () => {
+  const shown = page ?? context.pages()[0];
+  if (shown === undefined) {
+    return;
+  }
+  await shown.evaluate(async () => {
     await Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => undefined)));
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   });
-  const png = await capturePageRetryingInMain();
-  await writeFile(path.join(SCREENSHOTS, name), Buffer.from(png, 'base64'));
-}
-
-// The part of Electron's main-process module the capture uses. Studio does not depend on `electron`, so on a checkout with only
-// Studio's packages (the Candidate's build-studio job) Playwright's own type for it does not resolve and lint reads it as an error
-// type; this states it.
-interface ElectronCapture {
-  readonly BrowserWindow: {
-    getAllWindows(): ReadonlyArray<{ readonly webContents: { capturePage(): Promise<{ toPNG(): Buffer }> } }>;
-  };
-}
-
-// The compositor refuses a capture now and then (UnknownVizError, 1.4.24 richToolbarChromium); the refusal is retried here, a
-// bounded number of times, and any other error fails the suite.
-async function capturePageRetryingInMain(): Promise<string> {
-  let refusal: unknown;
-  for (let attempt = 1; attempt <= CAPTURE_ATTEMPTS_MAX; attempt += 1) {
-    try {
-      return await application.evaluate(async ({ BrowserWindow }: ElectronCapture) => {
-        const window = BrowserWindow.getAllWindows()[0];
-        if (window === undefined) {
-          throw new Error('No window to capture');
-        }
-        const image = await window.webContents.capturePage(); // Retried on UnknownVizError by capturePageRetryingInMain.
-        return image.toPNG().toString('base64');
-      });
-    } catch (error: unknown) {
-      if (!String(error).includes(CAPTURE_REFUSAL)) {
-        throw error;
-      }
-      refusal = error;
-    }
-  }
-  throw refusal;
-}
-
-async function launchChromium(url: string, userData: string) {
-  const bootstrap = path.join(userData, 'bootstrap.cjs');
-  await writeFile(
-    bootstrap,
-    [
-      "const { app, BrowserWindow } = require('electron');",
-      `app.setPath('userData', ${JSON.stringify(path.join(userData, 'user'))});`,
-      'app.whenReady().then(() => {',
-      '  const window = new BrowserWindow({ width: 1440, height: 1000, show: false });',
-      `  void window.loadURL(${JSON.stringify(url)});`,
-      '});',
-    ].join('\n'),
-  );
-  const require = createRequire(path.resolve('../package.json'));
-  const executable: unknown = require('electron');
-  assert.ok(typeof executable === 'string');
-  const environment = Object.fromEntries(
-    Object.entries(process.env)
-      .filter((entry): entry is [string, string] => typeof entry[1] === 'string')
-      .filter(([name]) => name !== 'ELECTRON_RUN_AS_NODE'),
-  );
-  return _electron.launch({ args: ['--use-mock-keychain', bootstrap], executablePath: executable, env: environment, timeout: 30_000 });
+  await writeFile(path.join(SCREENSHOTS, name), await shown.screenshot());
 }
 
 async function saved(page: Page) {

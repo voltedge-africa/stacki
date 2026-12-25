@@ -18,18 +18,23 @@
 // Runtime: nothing here is Node-only by intent. It runs under Node 22.18 or later as built; what Bun still
 // lacks for it is said in the plan's findings.
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { whisperRoot } from './app/dictationStore';
 import { formatFirstFrameLine, formatReadyLine } from '../desktop/bridge/launchProtocol';
 import { isBrowserLink } from './app/windowSecurity';
 import { createAppServices, type AppServices } from './core/appServices';
+import { createPageAsks } from './host/pageAsks';
 import type { PlatformPage } from './host/platformHost';
 import { nodePlatformHost } from './host/nodeHost';
+import { appVersion } from './host/node/hostPaths';
+import { openWithSystem } from './host/node/systemOpener';
+import { makeUploadsFolder } from './host/node/uploadsFolder';
+import { recordMicrophone } from './host/node/microphoneRecorder';
 import { createShellWindow, type ShellWindow } from './host/shellWindow';
 import { startEditorServer, type HandOff } from './http/editorServer';
 import { createPageChannels } from './http/pageChannels';
 import { createPreviewProxy, type PreviewProxy } from './http/previewProxy';
+import { readRemotePicture } from './http/remotePicture';
 import { RUNTIME_PATHS } from './lib/runtimePaths';
 import { isAstroProject } from './project/projectFiles';
 
@@ -141,12 +146,23 @@ async function serve(argv: readonly string[]): Promise<void> {
     // A window knows whether it is in front, can come forward, and asks before it closes.
     ...shell?.page,
   };
+  const uploadsRoot = makeUploadsFolder(given.userData);
   const platform = await nodePlatformHost({
     userData: given.userData,
     secretKey: given.secretKey,
     appPath: path.resolve(__dirname, '..', '..'),
     page,
-    ...(shell === undefined ? {} : { window: shell.services }),
+    ...(shell === undefined ? {} : { shell: shell.bridge }),
+    asks: createPageAsks(() => channels.askedPage()),
+    askedClient: () => channels.askedPage()?.client,
+    uploadsRoot,
+    quit: () => stop(),
+    openInBrowser: () => openWithSystem(link()),
+    // A server run from its sources has no installer and so nothing to compare with: asked, it says so in the update popup.
+    updates: {
+      current: () => ({ kind: 'idle' }),
+      act: () => channels.send('update:state', { state: { kind: 'notice', notice: 'development', version: appVersion() }, reveal: true }),
+    },
   });
   const started = createAppServices(platform, channels);
   services = started;
@@ -160,18 +176,21 @@ async function serve(argv: readonly string[]): Promise<void> {
   started.removeLegacyShots();
   started.registerSendChannels();
 
-  const uploadsRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-uploads-'));
   const link = (): string => `${server.origin}/?token=${server.access.linkToken()}`;
   const server = await startEditorServer({
     rendererRoot: path.dirname(RUNTIME_PATHS.rendererIndex),
+    appFrameScript: fs.readFileSync(RUNTIME_PATHS.appFrameScript, 'utf8'),
     preferredPort: given.port,
     channels,
     bootSeed: () => started.bootSeed(),
+    preferences: () => started.preferences(),
     platform: process.platform,
     openProject: () => started.openProject(),
     inOpenProject: (file) => started.inOpenProject(file),
     modelRoot: () => whisperRoot(platform.paths.userData()),
     uploadsRoot,
+    // The shell's webview on macOS and Windows has a microphone, and the system asks the person for it.
+    ...(process.platform === 'linux' ? { recordMicrophone } : {}),
     onHandOff: (request) => takeHandOff(started, request, page),
     onLinkUsed: () => {
       // A second browser needs a link of its own. Only a person at a terminal is told: a log file must not hold a link that works.
@@ -185,6 +204,8 @@ async function serve(argv: readonly string[]): Promise<void> {
     sessionCookieName: server.access.cookieName,
     firstPort: server.port + 1,
     onFrameFailure: (address) => channels.send('dev:preview-failed', address),
+    readPicture: readRemotePicture,
+    onSites: (sites) => channels.tellSites(sites),
   });
 
   let stopping = false;
@@ -207,7 +228,7 @@ async function serve(argv: readonly string[]): Promise<void> {
   process.once('SIGINT', stop);
 
   // The desktop shell's launcher reads this line; anything before it is log (desktop/bridge/launchProtocol.ts).
-  process.stdout.write(formatReadyLine({ url: link(), handOffToken: server.access.handOffToken }));
+  process.stdout.write(formatReadyLine({ url: shell === undefined ? link() : `${link()}&client=shell`, handOffToken: server.access.handOffToken }));
   // Right after the line: the launcher answers it with the window's address on standard input (desktop/README.md).
   shell?.start();
   if (process.stdout.isTTY) {

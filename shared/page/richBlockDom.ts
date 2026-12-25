@@ -546,7 +546,8 @@ const RENAMED: readonly (readonly [string, string])[] = [
 
 /**
  * The content as it is saved after typing in it: no empty block an Enter left behind, no non-breaking space the browser
- * typed where a space shows the same, and bold and italic as <strong> and <em>.
+ * typed where a space shows the same, bold and italic as <strong> and <em>, and none of the bare <span>s WebKit leaves
+ * where a mark inside another was taken off.
  */
 export function withoutTypingResidue(root: Element, opened: string): void {
   // A break at the end of a block shows nothing after it, and the browser keeps one in every line it opens.
@@ -566,6 +567,13 @@ export function withoutTypingResidue(root: Element, opened: string): void {
         element.replaceWith(renamed);
       }
       assert(root.querySelector(from) === null, 'No element of the renamed kind is left');
+    }
+  }
+  if (!/<span\s*>/i.test(opened)) {
+    for (const span of Array.from(root.querySelectorAll('span'))) {
+      if (span.attributes.length === 0) {
+        span.replaceWith(...Array.from(span.childNodes));
+      }
     }
   }
   if (!NON_BREAKING.test(opened)) {

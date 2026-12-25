@@ -16,6 +16,7 @@ import { caretPlacementAt, placeCaret } from './tokenFieldCaret';
 import { appHistorySteps, EMPTY_FIELD_HISTORY, type FieldHistory, type FieldSnapshot, recordEdit, redoStep, undoStep } from './tokenFieldHistory';
 import { APP_HISTORY_EVENT, RICH_HISTORY_EVENT } from '../../editor/canvasTextFocus';
 import { chipSource, type PastedLineBreaks, pastedSegments, pastedText, selectedSource, selectionRangeIn } from './tokenFieldClipboard';
+import { caretRangeAt } from '../../../shared/page/caretAt';
 
 // ── Inline token editor ──────────────────────────────────────────────────────
 // The applied variable renders as a purple chip *inside* the field, with editable
@@ -782,8 +783,8 @@ function endRange(root: HTMLElement): Range {
 // The field's caret at a viewport point (a drop), when the point is in the field.
 function placeCaretAtPoint(root: HTMLElement, point: { readonly x: number; readonly y: number }): void {
   const ownerDocument = root.ownerDocument;
-  const range = ownerDocument.caretRangeFromPoint(point.x, point.y);
-  if (range === null || !root.contains(range.startContainer)) {
+  const range = caretRangeAt(ownerDocument, point.x, point.y);
+  if (range === undefined || !root.contains(range.startContainer)) {
     return;
   }
   const selection = ownerDocument.getSelection();

@@ -254,12 +254,20 @@ function settingsAction<T>(project: string, id: string, run: (project: string, m
   }
 }
 
+/** In the kit's reserved folder, so no bundle can hold a file of this name. */
+const FRAME_SCRIPT_FILE = '__stacki/frame.js';
+
 /**
  * Answers one `stacki-app://<id>/<path>` request from the open project. `servedFrom` is where the app's frame
  * loads its files from when that is not the scheme itself (the server's signed route, electron/http/editorServer.ts):
  * the frame's policy names it, so the app's own scripts and styles load from there and from nowhere else.
+ * `frameScript` is then what every document of the app also runs (preload/appFrameScript.ts).
  */
-export function serveAppRequest(requestURL: string, projectRoot: string | undefined, servedFrom?: string): Response {
+export function serveAppRequest(
+  requestURL: string,
+  projectRoot: string | undefined,
+  browser?: { readonly servedFrom: string; readonly frameScript: string },
+): Response {
   if (projectRoot === undefined) {
     return new Response(undefined, { status: 404 });
   }
@@ -272,7 +280,7 @@ export function serveAppRequest(requestURL: string, projectRoot: string | undefi
   } catch {
     return new Response(undefined, { status: 400 });
   }
-  const origin = servedFrom ?? `${APP_SCHEME}://${id}`;
+  const origin = browser?.servedFrom ?? `${APP_SCHEME}://${id}`;
   // The folder decides (appScan.ts): a folder that reads as this app is served, a broken or missing one is not.
   if (!appFolderRuns(projectRoot, id)) {
     return new Response(undefined, { status: 404 });
@@ -294,6 +302,9 @@ export function serveAppRequest(requestURL: string, projectRoot: string | undefi
   if (filePath === APP_SDK_FILE) {
     return new Response(appSdkSource(), { status: 200, headers: { ...headers, 'Content-Type': 'text/javascript; charset=utf-8' } });
   }
+  if (browser !== undefined && filePath === FRAME_SCRIPT_FILE) {
+    return new Response(browser.frameScript, { status: 200, headers: { ...headers, 'Content-Type': 'text/javascript; charset=utf-8' } });
+  }
   // The UI kit's reserved folder (shared/properties/appUiKit.ts): the host answers it, never the bundle.
   const kit = appHostAsset(filePath);
   if (kit.kind === 'kit') {
@@ -312,5 +323,6 @@ export function serveAppRequest(requestURL: string, projectRoot: string | undefi
     return new Response(undefined, { status: 404, headers });
   }
   // Every HTML document carries the design tokens, so `var(--stacki-accent)` works without opting in.
-  return new Response(new Blob([new Uint8Array(withAppTokens(file))]), { status: 200, headers: { ...headers, 'Content-Type': file.type } });
+  const script = browser === undefined ? '' : `<script src="${browser.servedFrom}${FRAME_SCRIPT_FILE}"></script>\n`;
+  return new Response(new Blob([new Uint8Array(withAppTokens(file, script))]), { status: 200, headers: { ...headers, 'Content-Type': file.type } });
 }

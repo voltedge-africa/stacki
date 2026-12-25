@@ -9,16 +9,37 @@
 // Order: what the services send leaves in the order they sent it, results and events alike. Sending is
 // synchronous unless `beforeSend` has something to wait for (the preview proxy opening a listener for a site that
 // was just started, previewProxy.ts); then everything after waits its turn behind it.
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { decodeWire, encodeWire, type WireTextRewrite } from '../../shared/ipc/wireCodec';
 import type { IpcEventChannel, IpcEventPayloads } from '../../shared/ipc/ipcEvents';
-import { parseClientMessage, type ServerMessage } from '../../shared/ipc/wireProtocol';
+import { parseClientMessage, type ServerMessage, type SiteAddresses } from '../../shared/ipc/wireProtocol';
 import type { ChannelCaller, ChannelRegistry } from '../host/channelRegistry';
+import type { AskablePage } from '../host/pageAsks';
 import { CLOSE_CODES, type WebSocketConnection } from './webSocket';
 
 type Listener = (caller: ChannelCaller, input: unknown) => unknown;
 
 /** A page in a browser tab: the platform cannot reach into it, so it has no `sender` (host/channelRegistry.ts). */
 const BROWSER_PAGE: ChannelCaller = {};
+
+/**
+ * How long what a page missed is kept for it. On one computer a connection drops for a moment or because the server
+ * ended, and then this is gone too; a page that stays away longer starts over when it is back.
+ */
+const AWAY_MS_MAX = 60_000;
+
+/** Who connects: what the page runs in, and the name it gives itself for as long as it is loaded. */
+interface ConnectingPage {
+  readonly client: PageClient;
+  readonly name?: string;
+  /** `again`: the page had a connection and lost it. */
+  readonly visit?: 'first' | 'again';
+}
+
+/** What is held of one connected page. */
+interface Peer extends ConnectingPage {
+  readonly onGone: Set<() => void>;
+}
 
 export interface PageChannelOptions {
   /** Rewrites of the text values that cross: the preview proxy's addresses (addressTranslation.ts). */
@@ -33,9 +54,24 @@ export interface PageChannelOptions {
   readonly onPagesChanged: (pages: number) => void;
 }
 
+/** What a page runs in: a browser's tab, or the desktop shell's own window (localAccess.ts tells them apart). */
+type PageClient = 'tab' | 'shell';
+
+/** The page a question of the server's goes to (host/pageAsks.ts), and what it runs in. */
+interface AskedPage extends AskablePage {
+  readonly client: PageClient;
+}
+
 export interface PageChannels extends ChannelRegistry {
-  /** A page's socket was accepted: its calls are answered and it hears every event from here on. */
-  readonly connect: (connection: WebSocketConnection) => void;
+  /** A page's socket was accepted: its calls are answered and it hears every event from here on, after the ones it missed. */
+  readonly connect: (connection: WebSocketConnection, page?: ConnectingPage) => void;
+  /**
+   * The page whose call is being answered, followed through every wait of its handler; else the page heard from last.
+   * Undefined when no page is connected.
+   */
+  readonly askedPage: () => AskedPage | undefined;
+  /** Tells every page which addresses the previewed sites really have (previewProxy.ts), now and as it connects. */
+  readonly tellSites: (sites: SiteAddresses) => void;
   /** Tells every page to start over (PlatformPage.reload). */
   readonly reloadPages: () => void;
   readonly pages: () => number;
@@ -46,7 +82,16 @@ export interface PageChannels extends ChannelRegistry {
 export function createPageChannels(options: PageChannelOptions): PageChannels {
   const handlers = new Map<string, Listener>();
   const receivers = new Map<string, Listener>();
-  const connections = new Set<WebSocketConnection>();
+  const connections = new Map<WebSocketConnection, Peer>();
+  // The page whose call a handler is answering. Kept per call and not in a variable: calls overlap, and a handler that
+  // waits is still answering its own page.
+  const answering = new AsyncLocalStorage<WebSocketConnection>();
+  // The events of pages whose connection dropped, by the page's name. Ends: a page's leave when it is back, and AWAY_MS_MAX
+  // after it went.
+  const away = new Map<string, { readonly missed: ServerMessage[]; readonly timer: NodeJS.Timeout }>();
+  let heardLast: WebSocketConnection | undefined = undefined;
+  let sites: SiteAddresses = [];
+  let stopping: 'no' | 'yes' = 'no';
   // The tail of the messages waiting behind a `beforeSend` that had something to wait for; undefined when none is.
   let waiting: Promise<void> | undefined = undefined;
 
@@ -68,18 +113,42 @@ export function createPageChannels(options: PageChannelOptions): PageChannels {
       });
     waiting = turn;
   };
-  const encode = (message: ServerMessage): string | Uint8Array => encodeWire(message, options.toPage);
-  const broadcast = (message: ServerMessage): void => {
+  // The sites' own addresses are what this one message is about, so it alone crosses unchanged.
+  const encode = (message: ServerMessage): string | Uint8Array => (message.kind === 'sites' ? encodeWire(message) : encodeWire(message, options.toPage));
+  const broadcast = (message: ServerMessage, except?: WebSocketConnection): void => {
+    for (const { missed } of away.values()) {
+      missed.push(message);
+    }
     if (connections.size === 0) {
       return;
     }
     inOrder(() => {
       // Encoded once, whatever the number of pages.
       const frame = encode(message);
-      for (const connection of connections) {
-        connection.send(frame);
+      for (const connection of connections.keys()) {
+        if (connection !== except) {
+          connection.send(frame);
+        }
       }
     });
+  };
+  const askedPage = (): AskedPage | undefined => {
+    const caller = answering.getStore();
+    const connection = [caller, heardLast, [...connections.keys()].at(-1)].find((candidate) => candidate !== undefined && connections.has(candidate));
+    const peer = connection === undefined ? undefined : connections.get(connection);
+    if (connection === undefined || peer === undefined) {
+      return undefined;
+    }
+    return {
+      client: peer.client,
+      ask: (question) => answer(connection, { kind: 'event', channel: 'host:ask', payload: question }),
+      onGone: (listener) => {
+        peer.onGone.add(listener);
+        return () => {
+          peer.onGone.delete(listener);
+        };
+      },
+    };
   };
   const answer = (connection: WebSocketConnection, message: ServerMessage): void => {
     inOrder(() => {
@@ -98,7 +167,7 @@ export function createPageChannels(options: PageChannelOptions): PageChannels {
     }
     // A handler may answer at once, later, or throw: all three become the one result of this call.
     Promise.resolve()
-      .then(() => handler(BROWSER_PAGE, payload))
+      .then(() => answering.run(connection, () => handler(BROWSER_PAGE, payload)))
       .then(
         (value) => answer(connection, { kind: 'result', id, ok: true, value }),
         (error: unknown) => answer(connection, { kind: 'result', id, ok: false, error: error instanceof Error ? error : new Error(String(error)) }),
@@ -114,6 +183,7 @@ export function createPageChannels(options: PageChannelOptions): PageChannels {
       connection.close(CLOSE_CODES.protocolError);
       return;
     }
+    heardLast = connection;
     if (message.kind === 'invoke') {
       invoke(connection, message.id, message.channel, message.payload);
     } else if (message.channel === 'boot:save') {
@@ -135,13 +205,43 @@ export function createPageChannels(options: PageChannelOptions): PageChannels {
       receivers.set(channel, listener);
     },
     send: <K extends IpcEventChannel>(channel: K, payload: IpcEventPayloads[K]) => broadcast({ kind: 'event', channel, payload }),
-    connect: (connection) => {
-      connections.add(connection);
+    sendToOthers: <K extends IpcEventChannel>(channel: K, payload: IpcEventPayloads[K]) => broadcast({ kind: 'event', channel, payload }, answering.getStore()),
+    askedPage,
+    tellSites: (told) => {
+      sites = told;
+      broadcast({ kind: 'sites', sites });
+    },
+    connect: (connection, page = { client: 'tab' }) => {
+      const peer: Peer = { ...page, onGone: new Set() };
+      connections.set(connection, peer);
       options.onPagesChanged(connections.size);
+      if (sites.length > 0) {
+        answer(connection, { kind: 'sites', sites });
+      }
+      const held = page.name === undefined ? undefined : away.get(page.name);
+      if (held !== undefined && page.name !== undefined) {
+        clearTimeout(held.timer);
+        away.delete(page.name);
+        for (const message of held.missed) {
+          answer(connection, message);
+        }
+      } else if (page.visit === 'again') {
+        // What it missed is gone, so what it shows may no longer be so.
+        answer(connection, { kind: 'reload' });
+      }
       connection.listen({
         onMessage: (data) => receive(connection, data),
         onClose: () => {
           if (connections.delete(connection)) {
+            const { name } = peer;
+            if (name !== undefined && stopping === 'no') {
+              const timer = setTimeout(() => away.delete(name), AWAY_MS_MAX);
+              timer.unref();
+              away.set(name, { missed: [], timer });
+            }
+            for (const listener of [...peer.onGone]) {
+              listener();
+            }
             options.onPagesChanged(connections.size);
           }
         },
@@ -150,7 +250,8 @@ export function createPageChannels(options: PageChannelOptions): PageChannels {
     reloadPages: () => broadcast({ kind: 'reload' }),
     pages: () => connections.size,
     close: () => {
-      for (const connection of connections) {
+      stopping = 'yes';
+      for (const connection of [...connections.keys()]) {
         connection.close(CLOSE_CODES.goingAway);
       }
     },

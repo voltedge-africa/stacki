@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { runTestCommand, stopTestPool, type TestCommand } from '#dist/scripts/gate/testPool.js';
 import { TEST_SUITES } from '#dist/scripts/gate/testSuites.js';
-import { startsElectron } from '#dist/scripts/gate/testDiscovery.js';
+import { startsElectron, usesBrowser } from '#dist/scripts/gate/testDiscovery.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const requireFromHere = createRequire(import.meta.url);
@@ -44,5 +44,10 @@ function programCommand(file: string): TestCommand {
     return { name: file, command: binary, argumentsList: [file], kind: 'electron' };
   }
   const command = { name: file, command: process.execPath, argumentsList: [...(options.nodeArguments ?? []), file] };
-  return startsElectron(ROOT, { file, name: file, options }) ? { ...command, kind: 'electron' } : command;
+  const suite = { file, name: file, options };
+  if (startsElectron(ROOT, suite)) {
+    return { ...command, kind: 'electron' };
+  }
+  // A program that starts a browser gets the browser's memory bound; its process group is killed when it ends either way.
+  return usesBrowser(ROOT, suite) ? { ...command, kind: 'browser' } : command;
 }

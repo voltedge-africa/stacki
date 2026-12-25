@@ -4,21 +4,21 @@
 // unusual places, broken and unterminated text, a byte-order mark, a huge file) with a result, and
 // the declaration scanner returns without throwing on any of them.
 // Method: the generated css shapes (test/helpers/projectShapes.ts, area `css`) go through the real
-// css:variables handler in the windowless harness, and every stylesheet's text goes through
+// css:variables handler in the server harness, and every stylesheet's text goes through
 // readDeclarations directly. Nothing is compiled or executed: stylesheets are only read.
 import assert from 'node:assert/strict';
 import { afterAll, test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { mainHarness } from '../../helpers/mainHarness.ts';
+import { serverHarness } from '../../helpers/serverHarness.ts';
 import { buildProject, removeProject } from '../../helpers/projectFixtures.ts';
 import { shapes } from '../../helpers/projectShapes.ts';
 import { readDeclarations } from '#dist/electron/project/cssVarRead.js';
 import { toRecord } from '#dist/shared/core/record.js';
 
 const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-cssshapes-user-'));
-const harness = mainHarness(userData);
+const harness = serverHarness(userData);
 afterAll(() => {
   harness.dispose();
   fs.rmSync(userData, { recursive: true, force: true });

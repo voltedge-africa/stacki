@@ -3,6 +3,8 @@
 import type { CatalogOf } from '../../../../core/i18n/catalog';
 
 export const messages = {
+  'recovery.connection.body': 'What you change now isn’t saved. It goes on by itself once Stacki answers.',
+  'recovery.connection.title': 'Stacki isn’t answering',
   'recovery.pane.canvas': 'The canvas',
   'recovery.pane.codeView': 'The code view',
   'recovery.pane.leftPanel': 'This panel',

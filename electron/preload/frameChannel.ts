@@ -28,8 +28,17 @@ export function listenForAppChannel(): void {
       if (current !== port) {
         return; // Replaced: the app speaks on the newer port.
       }
-      const source = window.parent;
-      window.dispatchEvent(new MessageEvent('message', { data: message.data, source }));
+      window.dispatchEvent(messageFromParent(message.data));
     };
   });
+}
+
+function messageFromParent(data: unknown): MessageEvent<unknown> {
+  try {
+    return new MessageEvent('message', { data, source: window.parent });
+  } catch {
+    // Firefox takes no window of another process as an event's `source`, and in a browser the editor's page is one.
+    // The listeners compare it with `window.parent`, so it is put on the event itself.
+    return Object.defineProperty(new MessageEvent('message', { data }), 'source', { value: window.parent });
+  }
 }

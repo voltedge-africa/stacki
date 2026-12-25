@@ -13,6 +13,7 @@ const jsonNull: unknown = JSON.parse('null');
 
 const noPayload = new Set([
   'project:pending',
+  'folders:places',
   'microphone:openSettings',
   'microphone:request',
   'microphone:status',
@@ -154,6 +155,16 @@ const fields = {
 
 const aiChat = { projectPath: '/site', chat: `c${'a'.repeat(24)}` };
 const metadataSamples: Readonly<Record<string, unknown>> = {
+  'folders:create': { parent: '/sites', name: 'New site' },
+  'folders:find': { name: 'site', entries: [{ name: 'src', kind: 'folder' }] },
+  'folders:keep': { uploaded: '/cache/uploads/run-1/ab/site', parent: '/sites' },
+  'folders:list': { folder: '/sites', show: 'folders', hidden: 'left-out' },
+  'folders:projectFile': { projectPath: '/site', uploaded: '/cache/uploads/run-1/ab/a.astro' },
+  'folders:release': { uploaded: ['/cache/uploads/run-1/ab/a.png'] },
+  'host:answer': { id: 'q1', answer: { kind: 'paths', paths: ['/sites/one'] } },
+  'host:command': { command: 'minimize' },
+  'host:copy': { text: 'copied' },
+  'preferences:keep': { changes: [{ key: 'stacki.settings.tab', value: 'apps' }] },
   // Start from GitHub (shared/ipc/githubStart.ts).
   'github:startInspect': { source: { owner: 'agency', name: 'template', branch: undefined } },
   'github:startCreate': {

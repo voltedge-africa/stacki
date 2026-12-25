@@ -3,6 +3,8 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/recovery';
 
 export const messages = {
+  'recovery.connection.body': 'Ce que vous modifiez maintenant n’est pas enregistré. Tout reprend dès que Stacki répond.',
+  'recovery.connection.title': 'Stacki ne répond pas',
   'recovery.pane.canvas': 'Le canevas',
   'recovery.pane.codeView': 'La vue du code',
   'recovery.pane.leftPanel': 'Ce panneau',

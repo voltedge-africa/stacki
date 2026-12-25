@@ -27,6 +27,8 @@ export interface MainHost {
   readonly readTrailingSlash: (projectPath: string) => string;
   /** Pushes to the page, when one is listening: a channel of the event registry and its payload (shared/ipc/ipcEvents.ts). */
   readonly send: IpcEventSend;
+  /** The same, to every page but the one whose call is being answered. */
+  readonly sendToOthers: IpcEventSend;
   /** Moves deleted files to the bin, where they can be got back from, shows a file in the file manager, and opens a web page. */
   readonly shell: Pick<PlatformShell, 'trashItem' | 'showItemInFolder' | 'openExternal'>;
   readonly showOpenDialog: (options: OpenDialogOptions) => Promise<OpenDialogResult>;

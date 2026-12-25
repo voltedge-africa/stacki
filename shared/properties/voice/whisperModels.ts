@@ -64,6 +64,15 @@ export function modelRootOf(address: string): string | undefined {
   return MODEL_ROOT.exec(address)?.[0];
 }
 
+/**
+ * `root` as Transformers.js is given it, on a page of `origin`: the server's route without the origin. It takes an
+ * `http:` address for a remote folder, never looks for a model's optional files there while remote ones are off, and
+ * goes on without the processor every decode then needs. Electron's scheme it reads as a local folder.
+ */
+export function localModelFolder(root: string, origin: string): string {
+  return root.startsWith(`${origin}/`) ? root.slice(origin.length) : root;
+}
+
 export interface WhisperModel {
   readonly id: WhisperModelId;
   /** The Hugging Face repository, `owner/name`. */

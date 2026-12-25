@@ -29,6 +29,7 @@ import { parsePasteImageUse, parsePasteImportImages } from '../properties/pasteI
 import { FILE_EXPLORER_PAYLOADS } from './fileExplorer';
 import { FORMATTING_PAYLOADS } from './formattingChannels';
 import { LINT_AUDITS_PAYLOADS } from './lintAuditsChannels';
+import { HOST_ASK_PAYLOADS } from './hostAsks';
 import { DESIGN_SESSION_PAYLOADS } from './designSession'; // Design mode (experimental): docs/design-mode/REMOVE.md
 import { parseLocaleSet } from './localeChannel';
 import { parseMergeResolution } from './mergeResolution';
@@ -358,6 +359,7 @@ export const IPC_PAYLOADS = {
   ...FORMATTING_PAYLOADS,
   // The audits the project keeps in its own ESLint, Stylelint and Lighthouse CI (shared/ipc/lintAuditsChannels.ts).
   ...LINT_AUDITS_PAYLOADS,
+  ...HOST_ASK_PAYLOADS,
   ...DESIGN_SESSION_PAYLOADS, // Design mode (experimental): docs/design-mode/REMOVE.md
   // The code editor's suggestions, hover and squiggles (shared/ipc/codeIntel.ts).
   'codeIntel:request': parseCodeIntelRequest,

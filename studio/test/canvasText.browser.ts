@@ -6,6 +6,7 @@ import { waitFor } from '../../test/helpers/waitFor.mts';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, type Page, type FrameLocator } from 'playwright';
+import { browserPath } from './browserPath';
 import { startDesktopFixture } from './desktopFixture';
 import { startStyleFixture } from './stylePanelFixture';
 
@@ -20,9 +21,8 @@ if (process.env['CANVAS_TEXT_HOST'] !== 'studio') {
   const desktop = await startDesktopFixture(source);
   await prepareContent(desktop.project);
   try {
-    const page = await desktop.application.firstWindow({ timeout: 30_000 });
+    const page = desktop.page;
     page.setDefaultTimeout(15_000);
-    await page.getByText('Open from folder', { exact: true }).click();
     await checkTextEditing(page, desktop.project);
     console.log('Desktop canvas text interactions passed.');
   } finally {
@@ -31,7 +31,7 @@ if (process.env['CANVAS_TEXT_HOST'] !== 'studio') {
 }
 const studio = await startStyleFixture({ page: source, prepare: prepareContent });
 const browser = await chromium.launch({
-  executablePath: process.env['CHROME_PATH'] ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  executablePath: browserPath(),
   headless: true,
 });
 try {
@@ -48,7 +48,8 @@ try {
 async function checkTextEditing(page: Page, root: string) {
   const frame = page.frameLocator('iframe').first();
   await frame.locator('h1').waitFor();
-  const settings = page.getByRole('button', { name: 'Settings', exact: true });
+  // The inspector's tab, not the top bar's Settings button.
+  const settings = page.locator('.right-tabs').getByRole('button', { name: 'Settings', exact: true });
   await settings.first().click();
   const sourceFile = path.join(root, 'src/pages/index.astro');
   await checkFocusAndDismiss(page, frame, sourceFile);

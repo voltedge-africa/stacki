@@ -27,7 +27,7 @@ must stay green after every numbered group.
 
 - [ ] 4.1 Build `window.avb` over the WebSocket when absent, with reconnect; verify the reconnect scenario
 - [x] 4.2 Rewrite the three custom-scheme URLs to the HTTP routes when not in Electron; verify thumbnails, an app frame and a model fetch
-- [ ] 4.3 Upload dropped files as bytes where `getFilePath` was used; verify a drop in a browser lands in the project
+- [x] 4.3 Upload dropped files as bytes where `getFilePath` was used; verify a drop in a browser lands in the project
 - [x] 4.4 Split `platform` into the server's (paths) and the client's (shortcuts, layout); verify labels on a client whose OS differs from the server's
 - [x] 4.5 Add key bindings for menu commands that work without a native menu; verify undo, redo, save and settings by key in a browser
 
@@ -41,7 +41,7 @@ must stay green after every numbered group.
 Partly done above: 4.1 redials a lost socket to the same server without a reload, but after a server restart the page must start over, because the launch token is per launch (see design); 4.3 uploads work for the file tree, assets, hosted media and fonts, not for dropped folders, the chat composer or non-image files on the terminal.
 
 - [ ] 6.1 Keep a page's session across a server restart (a session secret kept in the user data folder, rotated on sign-out) so the page reconnects without a reload; verify the restart scenario, then tick 4.1
-- [ ] 6.2 Finish uploads (dropped folders, composer, terminal) in `browser-parity` 2.3, then tick 4.3
-- [ ] 6.3 Wire the remaining Node natives into `nodeHost.ts`: imageOps (`decodeImage`), singleInstance, the paged folder listing, clipboard through the page; verify chat image previews and Copy Selection in a tab
-- [ ] 6.4 Show a visible "connection lost" notice with retry; verify by killing the server under an open page
-- [ ] 6.5 Load the 691 KB frame script by URL from the proxy instead of inline per document; verify the strict-CSP suite still passes and the document size drops
+- [x] 6.2 Finish uploads (dropped folders, composer, terminal) in `browser-parity` 2.3, then tick 4.3
+- [x] 6.3 Wire the remaining Node natives into `nodeHost.ts`: imageOps (`decodeImage`), the paged folder listing, clipboard through the page; verified by browser suites (singleInstance is left to the shell's launcher, which owns `instance.json`)
+- [x] 6.4 Show a visible "connection lost" notice with retry; verify by killing the server under an open page
+- [x] 6.5 Load the 691 KB frame script by URL from the proxy instead of inline per document; verify the strict-CSP suite still passes and the document size drops

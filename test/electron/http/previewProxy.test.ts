@@ -11,9 +11,12 @@ import net from 'node:net';
 import type { Duplex } from 'node:stream';
 import { test, type TestContext } from 'vite-plus/test';
 import { createPreviewProxy, type PreviewProxy } from '#dist/electron/http/previewProxy.js';
+import type { SiteAddresses } from '#dist/shared/ipc/wireProtocol.js';
 
 const FRAME_SCRIPT = 'window.__stackiFrame = true;';
-const SCRIPT_HASH = `'sha256-${createHash('sha256').update(FRAME_SCRIPT).digest('base64')}'`;
+const SCRIPT_DIGEST = `sha256-${createHash('sha256').update(FRAME_SCRIPT).digest('base64')}`;
+/** The element a framed document starts with: the frame script by its address on the proxy. */
+const SCRIPT_ELEMENT = new RegExp(`<script src="(/\\.stacki/frame-[0-9a-f]{32}\\.js)" integrity="${SCRIPT_DIGEST.replaceAll('+', '\\+')}"></script>`);
 const SESSION_COOKIE = 'stacki-session-47610';
 const PAGE = '<!DOCTYPE html>\n<html><head><title>Site</title></head><body><h1>Site</h1></body></html>';
 
@@ -59,15 +62,20 @@ interface Proxied {
   /** The proxy's origin for the site. */
   readonly origin: string;
   readonly failures: string[];
+  /** What the page was told of the sites' own addresses, in order. */
+  readonly sites: SiteAddresses[];
 }
 
 async function proxyFor(context: TestContext, upstream: string): Promise<Proxied> {
   const failures: string[] = [];
+  const sites: SiteAddresses[] = [];
   const proxy = createPreviewProxy({
     frameScript: FRAME_SCRIPT,
     sessionCookieName: SESSION_COOKIE,
     firstPort: 0,
     onFrameFailure: (address) => failures.push(address),
+    onSites: (told) => sites.push(told),
+    readPicture: async (address) => (address === 'https://cdn.example/a.png' ? { mediaType: 'image/png', body: Buffer.from('png') } : undefined),
   });
   context.onTestFinished(() => proxy.close());
   const opening = proxy.sync([upstream]);
@@ -78,7 +86,7 @@ async function proxyFor(context: TestContext, upstream: string): Promise<Proxied
   assert.notEqual(origin, upstream);
   assert.match(origin, /^http:\/\/127\.0\.0\.1:\d+$/);
   assert.equal(proxy.toServer(`${origin}/about/`), `${upstream}/about/`);
-  return { proxy, origin, failures };
+  return { proxy, origin, failures, sites };
 }
 
 interface Answer {
@@ -110,17 +118,51 @@ test('a site that forbids framing is framed, with the frame script first in its 
   assert.equal(framed.status, 200);
   assert.equal(framed.headers['x-frame-options'], undefined);
   assert.equal(framed.headers['content-security-policy'], undefined, 'nothing is left of a policy that only forbade framing');
-  assert.equal(framed.body, `<!DOCTYPE html><script>${FRAME_SCRIPT}</script>\n<html><head><title>Site</title></head><body><h1>Site</h1></body></html>`);
+  assert.equal(
+    framed.body.replace(SCRIPT_ELEMENT, '[script]'),
+    '<!DOCTYPE html>[script]\n<html><head><title>Site</title></head><body><h1>Site</h1></body></html>',
+  );
   // The length the site declared no longer holds, so it is not passed on.
   assert.equal(framed.headers['content-length'], undefined);
 });
 
-test('a site with a strict script policy allows the frame script by its hash, and nothing more', async (context) => {
+test('the frame script is served once, by a name of its own that a browser may keep, and the page learns the site’s real address', async (context) => {
+  const plain = await site(context, {});
+  const { origin, sites } = await proxyFor(context, plain.origin);
+  const address = SCRIPT_ELEMENT.exec((await ask(origin, '/', FRAME)).body)?.[1];
+  assert.ok(address !== undefined);
+  const script = await ask(origin, address, { 'sec-fetch-dest': 'script' });
+  assert.equal(script.body, FRAME_SCRIPT);
+  assert.match(String(script.headers['cache-control']), /immutable/);
+  assert.match(String(script.headers['content-type']), /^text\/javascript/);
+  assert.deepEqual(sites, [[{ framed: origin, own: plain.origin }]]);
+});
+
+test('a public picture is read for a script of the framed page, and for nobody else', async (context) => {
+  const plain = await site(context, {});
+  const { origin } = await proxyFor(context, plain.origin);
+  const path = `/.stacki/file?address=${encodeURIComponent('https://cdn.example/a.png')}`;
+  const own = await ask(origin, path, { 'sec-fetch-site': 'same-origin' });
+  assert.deepEqual([own.status, own.headers['content-type'], own.body], [200, 'image/png', 'png']);
+  assert.match(String(own.headers['content-security-policy']), /sandbox/);
+  assert.equal((await ask(origin, path, { 'sec-fetch-site': 'cross-site' })).status, 403);
+  assert.equal((await ask(origin, path, {})).status, 403);
+  assert.equal((await ask(origin, '/.stacki/file?address=x', { 'sec-fetch-site': 'same-origin' })).status, 404);
+  assert.equal(plain.seen.length, 0, 'the site’s own server is never asked');
+});
+
+test('a site that goes by a nonce has its own nonce on the frame script', async (context) => {
+  const strict = await site(context, { 'Content-Security-Policy': "script-src 'nonce-r4nd0m' 'strict-dynamic'" });
+  const { origin } = await proxyFor(context, strict.origin);
+  assert.match((await ask(origin, '/', FRAME)).body, /<script src="[^"]+" integrity="[^"]+" nonce="r4nd0m"><\/script>/);
+});
+
+test('a site with a strict script policy allows the frame script by its address and hash, and nothing more', async (context) => {
   const strict = await site(context, { 'Content-Security-Policy': "default-src 'self'; script-src 'self'; frame-ancestors 'self'" });
   const { origin } = await proxyFor(context, strict.origin);
   const framed = await ask(origin, '/', FRAME);
-  assert.equal(framed.headers['content-security-policy'], `default-src 'self'; script-src 'self' ${SCRIPT_HASH}`);
-  assert.ok(framed.body.includes(`<script>${FRAME_SCRIPT}</script>`));
+  const address = SCRIPT_ELEMENT.exec(framed.body)?.[1];
+  assert.equal(framed.headers['content-security-policy'], `default-src 'self'; script-src 'self' ${origin}${String(address)} '${SCRIPT_DIGEST}'`);
 });
 
 test('the same page opened in a tab of its own, and everything that is not a framed document, passes untouched', async (context) => {

@@ -373,6 +373,12 @@ export const startOutlines = () => {
   // deaf left the canvas looking broken.
   installCanvasPointer();
   outlinesStarted = true;
+  // Reported where the point lands now that the markers are read, with the rendering just announced.
+  const held = heldClick;
+  heldClick = undefined;
+  if (held !== undefined) {
+    reportClick(held);
+  }
   document.documentElement.addEventListener('mouseleave', startOutlinesClearHover);
   if (regions.size) {
     startWatching();
@@ -472,6 +478,11 @@ const lookForMotion = () => {
 // The pointer is answered only once the markers have been read (startOutlines).
 let outlinesStarted = false;
 let pointerInstalled = false;
+// A click on the canvas before then: the newest one, reported once the markers are read. The page is drawn as it is
+// parsed, and its markers are read at DOMContentLoaded, which waits for the page's deferred and module scripts; on a
+// cold dev server that is seconds in which a person sees the page and clicks it. Dropping that click left the canvas
+// selecting nothing and saying nothing.
+let heldClick: MouseEvent | undefined;
 
 /**
  * Hover, double-click, click and right-click, each resolved to the node under the pointer. Each listener is on the
@@ -532,7 +543,16 @@ const listenForPointer = () => {
   window.addEventListener(
     'click',
     (event) => {
-      if (!outlinesStarted || !canvasSelects()) {
+      if (!canvasSelects()) {
+        return;
+      }
+      if (!outlinesStarted) {
+        // Kept from the page as any canvas click is in select mode, and held until the markers are read (heldClick).
+        if (canvasInert()) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        }
+        heldClick = event;
         return;
       }
       if (replayingLinkClick()) {
@@ -545,27 +565,7 @@ const listenForPointer = () => {
       if (canvasDragged()) {
         return;
       }
-      // A click that hits no marked node still reports (no path), with
-      // `outside` saying whether it landed on something the open file simply
-      // doesn't own — which is what the app backs out of a component on.
-      // The boxes kept for hover may be stale; a click measures afresh.
-      forgetKeptBoxes();
-      const { path: nodePath, occurrence, outside, pseudo } = nodeAtEvent(event);
-      postLocated('avb:click-node', {
-        path: nodePath || undefined,
-        occurrence,
-        outside: !!outside,
-        // Where the pointer was, and the box of the copy it hit: an app capturing canvas
-        // clicks hears the point within the element (src/features/apps/canvasCapture.ts).
-        x: event.clientX,
-        y: event.clientY,
-        box: nodePath ? rectsForPath(nodePath)?.[occurrence] : undefined,
-        pressedAtMs: pressedAtMsOf(event),
-        ...iterationsField(nodePath, occurrence),
-        ...pseudoField(pseudo),
-        ...boxesField(nodePath, { measurable: pseudo === undefined }),
-        ...componentsField(nodePath, targetElementOf(event)),
-      });
+      reportClick(event);
       if (canvasInert()) {
         return; // Select mode has already kept the click from the page.
       }
@@ -574,6 +574,33 @@ const listenForPointer = () => {
     true,
   );
 };
+
+/**
+ * Tells the editor what a click selects. A click that hits no marked node still reports (no path), with `outside`
+ * saying whether it landed on something the open file simply doesn't own — which is what the app backs out of a
+ * component on. The node is found at the click's point as the page is now, so a click held until the markers were
+ * read (heldClick) names what is there once they are.
+ */
+function reportClick(event: MouseEvent): void {
+  // The boxes kept for hover may be stale; a click measures afresh.
+  forgetKeptBoxes();
+  const { path: nodePath, occurrence, outside, pseudo } = nodeAtEvent(event);
+  postLocated('avb:click-node', {
+    path: nodePath || undefined,
+    occurrence,
+    outside: !!outside,
+    // Where the pointer was, and the box of the copy it hit: an app capturing canvas
+    // clicks hears the point within the element (src/features/apps/canvasCapture.ts).
+    x: event.clientX,
+    y: event.clientY,
+    box: nodePath ? rectsForPath(nodePath)?.[occurrence] : undefined,
+    pressedAtMs: pressedAtMsOf(event),
+    ...iterationsField(nodePath, occurrence),
+    ...pseudoField(pseudo),
+    ...boxesField(nodePath, { measurable: pseudo === undefined }),
+    ...componentsField(nodePath, targetElementOf(event)),
+  });
+}
 
 // The components drawn under the pointer inside the clicked node, so the editor can name one that is picked at run
 // time (a CMS block renderer's `<Component>`), which no node of the open file says.

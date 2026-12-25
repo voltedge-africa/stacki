@@ -41,7 +41,7 @@ jobs:
   # one), and four shards run the builds and their share of the suites (a
   # stable hash of each suite's path, scripts/gate/testShard.ts). Together they
   # run exactly `bun run test` on Linux and every build and suite everywhere.
-  # Linux has no display, so the Electron probes run under a virtual one.
+  # No suite opens a window any more: the browser suites run a headless Chromium, so no job needs a display.
   static:
     name: test static (${{ matrix.os }})
     strategy:
@@ -64,14 +64,7 @@ jobs:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
       - run: npm --prefix studio ci
-      - if: runner.os == 'Linux'
-        run: |
-          sudo chown root:root node_modules/electron/dist/chrome-sandbox
-          sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
-      - if: runner.os == 'Linux'
-        run: xvfb-run --auto-servernum bun run test --checks=desktop
-      - if: runner.os != 'Linux'
-        run: bun run test --checks=desktop
+      - run: bun run test --checks=desktop
 
   studio:
     name: test studio (${{ matrix.os }})
@@ -98,14 +91,7 @@ jobs:
       # verify runs its suites in batches of 20 under a 300 s child limit, and on Windows a batch
       # that first had to install this site, build Studio and bake twice ran out (run 47107073321).
       - run: npm --prefix studio/test/fixtures/site ci --ignore-scripts --no-audit --no-fund
-      - if: runner.os == 'Linux'
-        run: |
-          sudo chown root:root node_modules/electron/dist/chrome-sandbox
-          sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
-      - if: runner.os == 'Linux'
-        run: xvfb-run --auto-servernum bun run test --checks=studio
-      - if: runner.os != 'Linux'
-        run: bun run test --checks=studio
+      - run: bun run test --checks=studio
 
   shard:
     name: test shard (${{ matrix.os }}, ${{ matrix.shard }}/4)
@@ -127,16 +113,19 @@ jobs:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
       - run: npm --prefix studio ci
-      # Electron's Linux browser probes require Chromium's setuid sandbox
-      # helper to be owned by root; the install writes it with ordinary file modes.
+      # The browser suites drive the Chromium Studio's Playwright pins (test/helpers/browserPage.ts), and fail
+      # rather than skip without it (STACKI_REQUIRE_BROWSER=1). Ubuntu's AppArmor refuses the user namespaces
+      # Chromium's own sandbox needs to unprivileged programs unless told otherwise.
       - if: runner.os == 'Linux'
-        run: |
-          sudo chown root:root node_modules/electron/dist/chrome-sandbox
-          sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
-      - if: runner.os == 'Linux'
-        run: xvfb-run --auto-servernum bun run test --shard=${{ matrix.shard }}/4
-      - if: runner.os != 'Linux'
-        run: bun run test --shard=${{ matrix.shard }}/4
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: npx playwright install --with-deps chromium
+        working-directory: studio
+      - run: node -e "console.log('STACKI_BROWSER=' + require('playwright').chromium.executablePath())" >> "$GITHUB_ENV"
+        working-directory: studio
+        shell: bash
+      - run: bun run test --shard=${{ matrix.shard }}/4
+        env:
+          STACKI_REQUIRE_BROWSER: '1'
 
   # One job per platform (`test (<os>)`). It passes only when its
   # platform's two checks jobs and all four shards passed in this run

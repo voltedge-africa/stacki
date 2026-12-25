@@ -12,7 +12,7 @@ import {
   encodeScreenshot,
   SCREENSHOT_BASE64_CHARS_TARGET,
   type ScreenshotImage,
-} from '#dist/electron/handlers/ai/screenshotCapture.js';
+} from '#dist/shared/ipc/screenshotCapture.js';
 import { SCREENSHOT_EDGE_PX_MAX } from '#dist/shared/ipc/aiChat.js';
 
 interface FakeOptions {

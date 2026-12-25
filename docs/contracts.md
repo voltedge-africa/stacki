@@ -305,6 +305,31 @@ so a late discovery cannot overwrite a new destination or manual URL. A saved li
 network discovery and survives unavailable provider access. Manual URLs from Publish settings
 override discovery. Links from a different account, project or provider are never displayed.
 
+## A page in a browser
+
+The headless server (`electron/serve.ts`) gives a browser's tab, and the desktop shell's window, the bridge Electron's
+preload gives its own. What Electron did through the window is done here instead; `clientKind()`
+(`src/lib/clientPlatform.ts`) says which of `electron`, `tab` and `shell` a page is.
+
+- **Questions of the server's** (`shared/ipc/hostAsks.ts`). A service that needs a picker, a notice or the clipboard asks
+  the page whose call it is answering (`host:ask`, answered by `host:answer`; `electron/host/pageAsks.ts`). The shell's own
+  page gets the system's dialog and clipboard when its window is attached (`electron/host/desktopShell.ts`), and is asked
+  itself when that fails. `folders:list` is paged and has no limit.
+- **Files** go up through `POST /upload`, streamed, to a folder that is gone when the server stops. A page releases a copy
+  once it was read (`folders:release`). A dropped folder is looked for on the server's disk first (`folders:find`).
+- **Answered in the page, not by the server**: `native:*`, `ai:screenshot`, `ai:record`, `apps:canvasSnapshot`, and in a tab
+  `shell:openExternal` (`src/ipc/transport/browserBridge.ts`). The page draws itself (`shared/drawing/`); the canvas and an
+  app's frame, which are other origins, draw themselves and hand the picture over a port.
+- **A lost connection.** Each page names itself on its socket. The server keeps what a page misses for a minute and hands it
+  over, in order, when the page is back; one that stayed away longer is told to start over (`electron/http/pageChannels.ts`).
+- **Preferences** under `stacki.` and `stacki-` in `localStorage` are kept in `preferences.json` in the data folder
+  (`shared/ipc/keptPreferences.ts`), so they are the same in every browser and on every port.
+- **A refused copy.** WebKit copies only in answer to a press. `navigator.clipboard.writeText` is stood in for: the shell
+  copies through the system (`host:copy`), a tab shows a Copy button (`src/features/hostAsk/refusedCopies.ts`).
+- **The microphone** is the browser's, except in the shell on Linux, whose webview refuses it: there `GET /microphone`
+  streams what the system's recorder hears, to the shell's page and to no other (`electron/http/microphoneRoute.ts`).
+- **The site's frame** has a `sandbox` without `allow-top-navigation` (`src/lib/siteFrame.ts`): a site cannot take the tab.
+
 ## Page saves
 
 `shared/ipc/pageSave.ts` is the save contract (plan §11 step 0; since step 10

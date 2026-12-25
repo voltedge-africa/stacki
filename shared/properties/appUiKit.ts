@@ -114,9 +114,9 @@ export function appHostAsset(filePath: string): AppHostAsset {
  * (or the body, or after the doctype) so a `<meta charset>` stays in the first
  * kilobyte. Any other file comes back as it is. The tokens, and the root's
  * `color-scheme` (APP_FRAME_COLOR_SCHEME), sit at zero specificity, so the
- * app's own `:root` rules win.
+ * app's own `:root` rules win. `headMarkup` is what the host adds beside them.
  */
-export function withAppTokens(file: { readonly bytes: Uint8Array; readonly type: string }): Uint8Array {
+export function withAppTokens(file: { readonly bytes: Uint8Array; readonly type: string }, headMarkup = ''): Uint8Array {
   if (!file.type.startsWith('text/html')) {
     return file.bytes;
   }
@@ -125,7 +125,7 @@ export function withAppTokens(file: { readonly bytes: Uint8Array; readonly type:
   const at = tokenInsertionIndex(html);
   assert(at >= 0, 'The tokens go inside the document');
   assert(at <= html.length, 'The tokens go inside the document');
-  return new TextEncoder().encode(html.slice(0, at) + style + html.slice(at));
+  return new TextEncoder().encode(html.slice(0, at) + headMarkup + style + html.slice(at));
 }
 
 /** The editor's tokens in one theme. */

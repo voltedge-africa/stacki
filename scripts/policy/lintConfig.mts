@@ -397,6 +397,8 @@ const SHARED_AREAS = {
     properties: ['core'],
     engine: ['core', 'page'],
     ipc: ['core', 'page', 'engine', 'properties'],
+    // Drawing a document as a picture, from inside it: run by the page and by the canvas's frame script, never by Node.
+    drawing: [],
   },
 };
 

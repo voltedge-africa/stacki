@@ -27,7 +27,8 @@ import { tooltipAnchor, tooltipHost } from '../../ui/delayedTooltip';
 import { FileEntryIcon } from '../../ui/ElementIcons';
 import { GitStatusBadge, gitTone, gitWords } from '../../ui/GitStatus';
 import { fileGitMark } from './fileGitMarks';
-import { droppedFilePaths } from '../../ipc/droppedFiles';
+import { droppedFilePaths, filesOfDrop, releaseCopies } from '../../ipc/droppedFiles';
+import { failureText } from '../../lib/failureText';
 import { importInto, trashPaths, transferInto, type FilesActionContext } from './filesActions';
 import { revealEntry } from './filesBridge';
 import { openInCanvas, openInEditor } from './fileEditorControl';
@@ -331,7 +332,12 @@ export function FileTree(props: FileTreeProps) {
       return;
     }
     // The files are read off the event now: a drop's files are gone once its handler returns.
-    void droppedFilePaths([...event.dataTransfer.files]).then((sources) => importInto(context, sources, folder));
+    void droppedFilePaths(filesOfDrop(event.dataTransfer))
+      .then(async (sources) => {
+        await importInto(context, sources, folder);
+        releaseCopies(sources);
+      })
+      .catch((error: unknown) => context.host.showToast(failureText(error), 'error'));
   };
   const onDragStart = (event: DragEvent, row: TreeRow): void => {
     const path = rowPath(row);

@@ -1,7 +1,8 @@
 // Goal: a page is pictured and measured in a browser found on this computer, everything that can go wrong is a value,
 // and however the work ends no browser process and no profile folder is left.
 // Method: finding is tested on made-up folders. The rest starts a real browser on pages this suite serves; it is
-// skipped where there is none (set STACKI_BROWSER to a Chromium-family program to choose one). What is left behind is
+// skipped where there is none (set STACKI_BROWSER to a Chromium-family program to choose one), and fails instead under
+// STACKI_REQUIRE_BROWSER=1. What is left behind is
 // looked for among the system's processes, by the profile folder's name, which every process of the browser is given.
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
@@ -13,6 +14,7 @@ import sharp from 'sharp';
 import { test, type TestContext } from 'vite-plus/test';
 import { findBrowser, type BrowserHost } from '#dist/electron/host/node/browserFinder.js';
 import { createHeadlessCapture, type CaptureTimes } from '#dist/electron/host/node/headlessCapture.js';
+import { requireBrowser } from '../../../helpers/browserPage.ts';
 import { longTemporaryFolder } from '../../../helpers/longTemporaryFolder.ts';
 import { repoPath } from '../../../helpers/sources.ts';
 import { waitFor } from '../../../helpers/waitFor.mts';
@@ -20,7 +22,13 @@ import { waitFor } from '../../../helpers/waitFor.mts';
 const posix = process.platform !== 'win32';
 const here: BrowserHost = { platform: process.platform, environment: process.env, homeDirectory: os.homedir(), temporaryDirectory: os.tmpdir() };
 const installed = findBrowser(here);
-const browserTest = test.runIf(installed.ok);
+/** A test that needs the browser: skipped with the reason where there is none, failed instead under STACKI_REQUIRE_BROWSER=1. */
+function browserTest(name: string, body: (context: TestContext) => Promise<void>): void {
+  test(name, async (context) => {
+    requireBrowser(context);
+    await body(context);
+  });
+}
 const TIMES: CaptureTimes = { loadMs: 10_000, pictureSettleMs: 50, measureSettleMs: 300, totalMs: 25_000 };
 
 function temporary(context: TestContext): string {
@@ -227,7 +235,7 @@ test.runIf(posix)('a program that is no browser, or never answers, is a value an
 });
 
 for (const signal of ['SIGTERM', 'SIGKILL'] as const) {
-  test.runIf(installed.ok && posix)(`a server ended by ${signal} takes its browser with it`, async (context) => {
+  (posix ? browserTest : test.skip)(`a server ended by ${signal} takes its browser with it`, async (context: TestContext) => {
     const asked = new Set<string>();
     const url = await serve(context, { '/': '<h1>Here</h1>' }, (page) => asked.add(page));
     const script = path.join(temporary(context), 'server.cjs');

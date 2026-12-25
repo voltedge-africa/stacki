@@ -1,7 +1,6 @@
 // Electron as the services see it: the PlatformHost (electron/host/platformHost.ts) built from Electron's own
-// modules. Those are passed in by electron/main.ts, never imported here: the main harness
-// (test/helpers/mainHarness.ts) replaces `electron` for main.js alone, so a module that imported it would reach
-// the real one, and a test of this file can hand it stand-ins.
+// modules. Those are passed in by electron/main.ts, never imported here, so a test of this file can hand it
+// stand-ins, and the services' own suites (test/helpers/serverHarness.ts) never load Electron at all.
 //
 // Nothing is read from Electron as this runs except what is known before the app is ready (its paths, its version,
 // whether it is packaged). Everything else is read when a service asks.
@@ -73,7 +72,13 @@ export function electronPlatformHost(electron: ElectronModules, side: ElectronWi
     capture: {
       photographPage: (request) => photographPage(electron.BrowserWindow, request),
       measurePage: (request) => measurePage(electron.BrowserWindow, request),
-      decodeImage: (bytes) => nativeImage.createFromBuffer(bytes),
+      shrinkImage: async (bytes, { width, quality }) => {
+        const image = nativeImage.createFromBuffer(bytes);
+        if (image.isEmpty()) {
+          return undefined;
+        }
+        return (image.getSize().width > width ? image.resize({ width, quality: 'good' }) : image).toJPEG(quality);
+      },
     },
     page: side.page,
     lifecycle: { onWillQuit: (listener) => app.on('will-quit', listener) },

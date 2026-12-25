@@ -37,8 +37,16 @@ const SENT: Readonly<Partial<Record<IpcEventChannel, readonly unknown[]>>> = {
   'emdash:installLog': ['Installing…\n'],
   'files:changed': [{ directories: [] }],
   'fs:changed': [{ files: ['/site/src/pages/index.astro'] }, { files: [], astroChanges: [{ kind: 'added', file: 'src/pages/new.astro' }] }],
+  'host:ask': [
+    { kind: 'pick', id: 'q1', title: 'Open an Astro project', choose: 'folder', filters: [] },
+    { kind: 'pick', id: 'q2', title: 'Add fonts', startAt: '/site', choose: 'files', filters: [{ name: 'Fonts', extensions: ['woff2'] }] },
+    { kind: 'notice', id: 'q3', tone: 'warning', title: 'Not saved', message: 'It was not saved.', buttons: ['OK'] },
+    { kind: 'copy', id: 'q4', text: 'src/pages/index.astro:4' },
+    { kind: 'withdrawn', id: 'q1' },
+  ],
   'instructions:changed': [{ files: ['AGENTS.md'] }, { files: [] }],
   'page:maybe-changed': [{ external: true }],
+  'preferences:changed': [{ changes: [{ key: 'stacki.settings.tab', value: 'apps' }, { key: 'stacki.rail.order' }] }],
   progress: [{ message: 'Installing dependencies' }, { message: undefined }],
   'project:folderOpened': [
     { kind: 'astro', projectPath: '/site' },

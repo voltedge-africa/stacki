@@ -1,11 +1,11 @@
 // Goal: the registry over WebSockets gives the services what Electron's `ipcMain` gave them: a call reaches its
 // handler and is answered once (its value, or the error it threw), a one-way message reaches its listener, an event
 // reaches every page, and everything leaves in the order it was sent, with the preview's addresses swapped on the
-// way out and back on the way in.
+// way out and back on the way in. A page whose connection dropped is given what it missed, or told to start over.
 // Method: the registry from the build with stand-in connections that keep what was sent to them; every message
 // goes through the real codec and the real parsers.
 import assert from 'node:assert/strict';
-import { test } from 'vite-plus/test';
+import { test, vi } from 'vite-plus/test';
 import { createPageChannels, type PageChannelOptions } from '#dist/electron/http/pageChannels.js';
 import type { WebSocketConnection, WebSocketListeners } from '#dist/electron/http/webSocket.js';
 import { decodeWire, encodeWire } from '#dist/shared/ipc/wireCodec.js';
@@ -237,4 +237,52 @@ test('closing closes every page', () => {
   channels.connect(second.connection);
   channels.close();
   assert.deepStrictEqual([first.closedWith, second.closedWith], [[1001], [1001]]);
+});
+
+test('a page that lost its connection is given what it missed, in order, before anything new', async () => {
+  const channels = createPageChannels(QUIET);
+  const before = page();
+  const other = page();
+  channels.connect(before.connection, { client: 'tab', name: 'mine', visit: 'first' });
+  channels.connect(other.connection, { client: 'tab', name: 'other', visit: 'first' });
+  before.leave();
+  channels.send('dev:log', 'starting');
+  channels.send('dev:log', 'ready');
+  const back = page();
+  channels.connect(back.connection, { client: 'tab', name: 'mine', visit: 'again' });
+  channels.send('dev:log', 'after');
+  await settled();
+  const missed = [
+    { kind: 'event', channel: 'dev:log', payload: 'starting' },
+    { kind: 'event', channel: 'dev:log', payload: 'ready' },
+    { kind: 'event', channel: 'dev:log', payload: 'after' },
+  ];
+  assert.deepStrictEqual(back.received, missed);
+  assert.deepStrictEqual(other.received, missed, 'a page that stayed heard each once');
+  assert.deepStrictEqual(before.received, []);
+
+  // Given over once: the next loss begins empty.
+  back.leave();
+  const again = page();
+  channels.connect(again.connection, { client: 'tab', name: 'mine', visit: 'again' });
+  await settled();
+  assert.deepStrictEqual(again.received, []);
+});
+
+test('a page that stayed away too long starts over, and a new page never does', async (context) => {
+  const timers = vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  context.onTestFinished(() => void vi.useRealTimers());
+  const channels = createPageChannels(QUIET);
+  const before = page();
+  channels.connect(before.connection, { client: 'tab', name: 'mine', visit: 'first' });
+  before.leave();
+  channels.send('dev:log', 'missed');
+  timers.advanceTimersByTime(60_000);
+  const back = page();
+  channels.connect(back.connection, { client: 'tab', name: 'mine', visit: 'again' });
+  const fresh = page();
+  channels.connect(fresh.connection, { client: 'tab', name: 'new', visit: 'first' });
+  await settled();
+  assert.deepStrictEqual(back.received, [{ kind: 'reload' }]);
+  assert.deepStrictEqual(fresh.received, []);
 });

@@ -14,7 +14,6 @@
 // person chose to hide their details (Settings, Privacy), main answers the id
 // only, so no detail ever reaches the renderer's app layer.
 import fs from 'node:fs';
-import type { CapturedImage } from '../host/platformHost';
 import path from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { assert } from '../../shared/core/assert';
@@ -22,6 +21,7 @@ import { appsFailure, type AppsResult } from '../../shared/properties/apps';
 import { appMembers, type AppMember, type AppPerson } from '../../shared/properties/appsRpc';
 import { githubLoginAvatar } from '../../shared/ipc/commitAvatars';
 import type { AppStorageScope } from '../../shared/properties/appStorage';
+import { snapshotPNG } from '../../shared/ipc/canvasSnapshot';
 import { appPerson, appProjectKey, readGitAuthors, readGitPerson } from '../project/appPerson';
 import { createAppStorageStore, localAppStorageDirectory, type AppStorageStore, type AppStorageTarget } from '../project/appStorageStore';
 import type { MainHost } from './mainHost';
@@ -112,12 +112,12 @@ export function registerAppDataHandlers(host: Pick<MainHost, 'ipcMain' | 'assert
   });
   ipcMain.handle('apps:hostVersion', () => ({ version: options.version() }));
   // `canvas.snapshot` (docs/apps.md): the sender's own window, cropped to the element the renderer measured.
-  // A page the platform cannot reach into (a browser tab) has no photograph to give: the expected failure.
+  // A page the platform cannot reach into (a browser tab) draws itself and never asks (src/ipc/transport/pageCaptures.ts).
   ipcMain.handle('apps:canvasSnapshot', async (event, input) => {
     try {
       const page = event.sender;
       if (page === undefined) {
-        // i18n-ignore: the headless server's stand-in; the app that asked receives it as its call's failure.
+        // i18n-ignore: only a page that is not ours asks here; it receives this as its call's failure.
         return { ok: false, ...appsFailure(new Error('canvas.snapshot needs the desktop app: this page cannot be photographed')) };
       }
       const image = await page.capturePage(input.rect, { stayHidden: false, stayAwake: false });
@@ -129,31 +129,6 @@ export function registerAppDataHandlers(host: Pick<MainHost, 'ipcMain' | 'assert
       return { ok: false, ...appsFailure(error) };
     }
   });
-}
-
-/** `canvas.snapshot`'s bound on the PNG (APP_RPC_LIMITS.snapshotBytesMax), and the narrowest it shrinks to meet it. */
-const SNAPSHOT_BYTES_MAX = 200 * 1024;
-const SNAPSHOT_WIDTH_MIN = 16;
-/** Halvings tried to meet the byte bound: 800 pixels wide halves to 16 within six. */
-const SNAPSHOT_SHRINKS_MAX = 6;
-
-// The capture as a PNG data URL, no wider than `widthMax` and within the byte bound: a busy element is halved until it fits.
-function snapshotPNG(image: CapturedImage, widthMax: number): { readonly url: string; readonly width: number; readonly height: number } {
-  assert(widthMax >= 1, 'A snapshot is at least a pixel wide');
-  let current = image.getSize().width > widthMax ? image.resize({ width: widthMax, quality: 'good' }) : image;
-  for (let shrink = 0; shrink < SNAPSHOT_SHRINKS_MAX; shrink += 1) {
-    const png = current.toPNG();
-    if (png.length <= SNAPSHOT_BYTES_MAX) {
-      const size = current.getSize();
-      return { url: `data:image/png;base64,${png.toString('base64')}`, width: size.width, height: size.height };
-    }
-    const width = Math.floor(current.getSize().width / 2);
-    if (width < SNAPSHOT_WIDTH_MIN) {
-      break;
-    }
-    current = current.resize({ width, quality: 'good' });
-  }
-  throw new Error(`The element’s snapshot is larger than ${SNAPSHOT_BYTES_MAX / 1024} KiB at any width`);
 }
 
 /** This person's local values for a project, under the user data folder. */

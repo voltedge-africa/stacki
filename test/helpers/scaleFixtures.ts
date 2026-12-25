@@ -146,6 +146,37 @@ export const GROWTH_LIMITS = {
  * apart, linear work reads about `k` and quadratic work `k²`; a test asserts a bound between the two (for 8x the
  * input, under 24 against 64), which holds on any machine because it compares the machine with itself.
  */
+// Processor time this process has used, not time on the clock: on a busy machine a run that is paused for other
+// work would otherwise look slow, and the ratio of two runs would say nothing about the code (the full gate saw
+// "8x the text took 42x as long" from a linear reader while other suites held every core). The whole process is
+// read because the per-thread reading needs a newer Node than the oldest this repository supports.
+function cpuMs(): number {
+  const used = process.cpuUsage();
+  return (used.user + used.system) / 1000;
+}
+
+/** Processor time the small size must span before its timing means anything: about fifty clock ticks. */
+const CPU_SPAN_MS = 50;
+
+/** Doublings tried before giving up on spanning the clock: a million repeats of even the quickest work. */
+const REPEAT_DOUBLINGS_MAX = 20;
+
+// How many times `work` must run to use `spanMs` of processor time.
+function repeatsToSpan(spanMs: number, work: () => void): number {
+  let repeats = 1;
+  for (let doubling = 0; doubling < REPEAT_DOUBLINGS_MAX; doubling += 1) {
+    const started = cpuMs();
+    for (let repeat = 0; repeat < repeats; repeat += 1) {
+      work();
+    }
+    if (cpuMs() - started >= spanMs) {
+      return repeats;
+    }
+    repeats *= 2;
+  }
+  return repeats;
+}
+
 export function timeGrowth(work: { readonly small: () => void; readonly large: () => void; readonly runs?: number }): number {
   const { small, large, runs = GROWTH_LIMITS.runs } = work;
   if (!Number.isSafeInteger(runs) || runs < 1 || runs > GROWTH_LIMITS.runsMax) {
@@ -154,15 +185,21 @@ export function timeGrowth(work: { readonly small: () => void; readonly large: (
   // A first pass of each warms the compiler, so neither size is timed cold.
   small();
   large();
+  // The processor clock ticks about once a millisecond, so work quicker than that reads as zero. Both sizes are
+  // repeated the same number of times, enough for the small one to span many ticks; the ratio is unchanged.
+  const repeats = repeatsToSpan(CPU_SPAN_MS, small);
+  const timed = (work: () => void): number => {
+    const started = cpuMs();
+    for (let repeat = 0; repeat < repeats; repeat += 1) {
+      work();
+    }
+    return cpuMs() - started;
+  };
   let smallMs = Number.POSITIVE_INFINITY;
   let largeMs = Number.POSITIVE_INFINITY;
   for (let run = 0; run < runs; run += 1) {
-    const smallStarted = performance.now();
-    small();
-    smallMs = Math.min(smallMs, performance.now() - smallStarted);
-    const largeStarted = performance.now();
-    large();
-    largeMs = Math.min(largeMs, performance.now() - largeStarted);
+    smallMs = Math.min(smallMs, timed(small));
+    largeMs = Math.min(largeMs, timed(large));
   }
   // A floor of a microsecond keeps a run too quick to time from dividing by zero.
   return largeMs / Math.max(smallMs, 0.001);

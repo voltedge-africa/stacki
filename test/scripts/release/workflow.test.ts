@@ -1,5 +1,5 @@
 // Goal: catch release setup regressions on any host before GitHub allocates runners.
-// Method: parse the actual workflows and package configuration, check sandbox ordering,
+// Method: parse the actual workflows and package configuration, check the browser suites' setup,
 // AppImage launch context, signing policy, and Windows checkout line endings.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -24,37 +24,55 @@ function command(step: Readonly<Record<string, unknown>>): string {
   return text(step['run'] ?? '');
 }
 
-function verifySandboxSteps(steps: readonly Record<string, unknown>[]): void {
-  const probe = steps.findIndex((step) => command(step).includes('xvfb-run --auto-servernum bun run test'));
-  assert.ok(probe >= 0, 'Linux tests must run under a virtual display');
-  const install = steps.findIndex((step) => command(step) === 'bun install --frozen-lockfile');
-  assert.ok(install >= 0, 'Linux installs dependencies before configuring the sandbox');
-  const setup = steps.slice(install + 1, probe).filter((step) => {
-    if (step['if'] === undefined) {
-      return true;
-    }
-    // The release `tests` job also gates each step on the plan; the platform clause must still name Linux.
-    return text(step['if']).includes("runner.os == 'Linux'");
-  });
-  const commands = setup.map(command).join('\n');
-  assert.ok(commands.includes('sudo chown root:root node_modules/electron/dist/chrome-sandbox'));
-  assert.ok(commands.includes('sudo chmod 4755 node_modules/electron/dist/chrome-sandbox'));
-  assert.doesNotMatch(command(steps[probe] ?? {}), /--no-sandbox/);
+/** The gate step of a job: the one that runs `bun run test`, with whatever flags. */
+function gateStep(steps: readonly Record<string, unknown>[]): number {
+  return steps.findIndex((step) => /^bun run test\b/.test(command(step)));
 }
 
-test('Check and the full suite prepare the Linux sandbox after install and before Electron tests', () => {
+/**
+ * A job that runs suites gives them a browser: the pinned Chromium is installed after the dependencies, its path is
+ * named in STACKI_BROWSER, and the gate runs with STACKI_REQUIRE_BROWSER=1 so a missing browser fails rather than skips.
+ */
+function verifyBrowserSteps(steps: readonly Record<string, unknown>[]): void {
+  const gate = gateStep(steps);
+  assert.ok(gate >= 0, 'the job runs the gate');
+  const install = steps.findIndex((step) => command(step) === 'bun install --frozen-lockfile');
+  assert.ok(install >= 0 && install < gate, 'the dependencies are installed before the gate');
+  const before = steps.slice(install + 1, gate).map(command);
+  assert.ok(before.some((line) => line === 'npx playwright install --with-deps chromium'), 'the pinned Chromium is installed before the gate');
+  assert.ok(
+    before.some((line) => line.includes('STACKI_BROWSER=') && line.includes('$GITHUB_ENV')),
+    'its path is named for the gate',
+  );
+  assert.equal(record(steps[gate]?.['env'] ?? {})['STACKI_REQUIRE_BROWSER'], '1', 'a missing browser fails the gate');
+}
+
+/** No suite opens a window any more: nothing gives the gate a virtual display or Electron's setuid sandbox. */
+function verifyNoWindowSetup(steps: readonly Record<string, unknown>[]): void {
+  for (const step of steps) {
+    assert.doesNotMatch(command(step), /xvfb-run[^\n]*bun run test|chrome-sandbox/, command(step));
+  }
+}
+
+test('the jobs that run suites give them the pinned Chromium and require it; no gate job sets up a display', () => {
   const check = workflowJobs('.github/workflows/check.yml');
   const suite = workflowJobs('.github/workflows/suite.yml');
-  for (const job of [suite['shard'], suite['static'], suite['studio'], check['static']]) {
+  const publish = workflowJobs('.github/workflows/publish-create-stacki.yml');
+  for (const job of [suite['shard'], publish['build']]) {
     const steps = jobSteps(job);
-    verifySandboxSteps(steps);
-    // Reproduce the missing setup, wrong runner guard, and wrong-order regressions.
-    const setup = steps.filter((step) => command(step).includes('sudo chmod 4755'));
-    const withoutSetup = steps.filter((step) => !setup.includes(step));
-    assert.throws(() => verifySandboxSteps(withoutSetup));
-    assert.throws(() => verifySandboxSteps([...withoutSetup, ...setup]));
-    assert.throws(() => verifySandboxSteps(steps.map((step) => (setup.includes(step) ? { ...step, if: "runner.os == 'Windows'" } : step))));
+    verifyBrowserSteps(steps);
+    verifyNoWindowSetup(steps);
+    // Reproduce the missing install, the install after the gate, and the requirement dropped.
+    const installs = steps.filter((step) => command(step).startsWith('npx playwright install'));
+    const withoutInstall = steps.filter((step) => !installs.includes(step));
+    assert.throws(() => verifyBrowserSteps(withoutInstall));
+    assert.throws(() => verifyBrowserSteps([...withoutInstall, ...installs]));
+    assert.throws(() => verifyBrowserSteps(steps.map((step) => (gateStep([step]) === 0 ? { ...step, env: {} } : step))));
   }
+  for (const job of [suite['static'], suite['studio'], check['static']]) {
+    verifyNoWindowSetup(jobSteps(job));
+  }
+  assert.throws(() => verifyNoWindowSetup([{ run: 'xvfb-run --auto-servernum bun run test' }]));
 });
 
 test('extracted AppImage smoke launches with APPDIR supplied by the missing FUSE runtime', () => {

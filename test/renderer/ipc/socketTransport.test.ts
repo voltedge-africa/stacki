@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 import { buildBridge } from '#dist/shared/ipc/bridgeTable.js';
 import { decodeWire, encodeWire, type WireFrame } from '#dist/shared/ipc/wireCodec.js';
-import { parseClientMessage, type ClientMessage, type ServerMessage } from '#dist/shared/ipc/wireProtocol.js';
+import { parseClientMessage, type ClientMessage, type ServerMessage, type SiteAddresses } from '#dist/shared/ipc/wireProtocol.js';
 import type * as MenuKeysModule from '../../../src/ipc/transport/menuKeyBindings.ts';
 import type * as NativeEditsModule from '../../../src/ipc/transport/nativeEdits.ts';
 import type * as TransportModule from '../../../src/ipc/transport/socketTransport.ts';
@@ -71,7 +71,13 @@ type Wire = ReturnType<typeof standInSocket>;
 /** The transport with every socket it dialled, a clock the test steps, and the server's answer the test sets. */
 function world(local: Readonly<Record<string, (payload: unknown) => unknown>> = {}) {
   const wires: Wire[] = [];
-  const seen: { refused: number; reloads: number; server: TransportModule.ServerAnswer } = { refused: 0, reloads: 0, server: 'gone' };
+  const seen: {
+    refused: number;
+    reloads: number;
+    server: TransportModule.ServerAnswer;
+    readonly sites: SiteAddresses[];
+    readonly links: string[];
+  } = { refused: 0, reloads: 0, server: 'gone', sites: [], links: [] };
   const waits: { readonly delayMs: number; readonly done: () => void }[] = [];
   const transport = createSocketTransport({
     dial: () => {
@@ -88,6 +94,8 @@ function world(local: Readonly<Record<string, (payload: unknown) => unknown>> = 
     onReload: () => {
       seen.reloads += 1;
     },
+    onSites: (sites) => seen.sites.push(sites),
+    onLink: (link) => seen.links.push(link),
   });
   const first = wires[0];
   assert.ok(first !== undefined, 'a socket is dialled at once');
@@ -114,6 +122,37 @@ async function settle(): Promise<void> {
     await Promise.resolve();
   }
 }
+
+test('the page is told when its server is lost and when it is back, and can ask for it now', async () => {
+  const { wire, wires, seen, transport, waitsLeft } = world();
+  wire.open();
+  assert.deepEqual(seen.links, ['open']);
+  wire.close();
+  assert.deepEqual(seen.links, ['open', 'lost']);
+  assert.equal(waitsLeft(), 1, 'it waits before it asks');
+  // "Try again": the question goes out at once, though the pause has not run out, and the next pause is the first again.
+  transport.retry();
+  await settle();
+  assert.equal(waitsLeft(), 2, 'asked, answered "gone", and waiting again');
+  seen.server = 'ready';
+  transport.retry();
+  await settle();
+  assert.equal(wires.length, 2, 'dialled again');
+  wires[1]?.open();
+  assert.deepEqual(seen.links, ['open', 'lost', 'open']);
+  // With the server there, asking again does nothing.
+  transport.retry();
+  await settle();
+  assert.equal(wires.length, 2);
+});
+
+test('the sites’ own addresses reach the page as they were said', () => {
+  const { wire, seen } = world();
+  wire.open();
+  const sites = [{ framed: 'http://127.0.0.1:47611', own: 'http://localhost:4321' }];
+  wire.answer({ kind: 'sites', sites });
+  assert.deepEqual(seen.sites, [sites]);
+});
 
 test('calls made before the socket opens go out in order when it does, and each gets its own answer', async () => {
   const { wire, transport } = world();

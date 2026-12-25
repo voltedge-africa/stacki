@@ -12,6 +12,7 @@ import { onAppProgress } from '../../ipc/appBridge';
 import Settings from '../settings/LazySettings';
 import type { Toasts } from '../state/useToasts';
 import { BusyOverlay } from './BusyOverlay';
+import { MenuBarSlot } from './MenuBarSlot';
 import { SettingsButton } from './SettingsButton';
 
 export function StartScreen({
@@ -33,6 +34,7 @@ export function StartScreen({
     <>
       <div className="app welcome-mode">
         <div className="titlebar">
+          <MenuBarSlot />
           <span className="spacer" />
           <BackgroundPublish />
           <SettingsButton />

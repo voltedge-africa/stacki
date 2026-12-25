@@ -8,6 +8,8 @@
 import { err, ok, type Result } from '../../../../shared/core/result';
 import { DICTATION_LIMITS } from '../../../../shared/properties/voice/dictationLimits';
 import { resampleLinear } from '../../../../shared/properties/voice/speechChunker';
+import { openServerMicrophone } from '../../../ipc/serverMicrophone';
+import { clientKind, clientPlatform } from '../../../lib/clientPlatform';
 import type { AudioLevelProblem } from './audioLevels';
 import workletURL from './pcmCaptureWorklet.ts?worker&url';
 import { PCM_CAPTURE_PROCESSOR } from './pcmCaptureWorklet';
@@ -16,10 +18,7 @@ import { PCM_CAPTURE_PROCESSOR } from './pcmCaptureWorklet';
 export type CaptureListener = (samples: Float32Array, rms: number) => void;
 
 interface OpenCapture {
-  readonly stream: MediaStream;
-  readonly context: AudioContext;
-  readonly node: AudioWorkletNode;
-  readonly onChunk: (event: MessageEvent) => void;
+  readonly close: () => void;
 }
 
 const listeners = new Set<CaptureListener>();
@@ -44,6 +43,11 @@ export async function listenToMicrophone(listener: CaptureListener): Promise<Res
 }
 
 async function openCapture(): Promise<Result<OpenCapture, AudioLevelProblem>> {
+  // The desktop shell's webview on Linux refuses every page the microphone, so the server records it there.
+  if (clientKind() === 'shell' && clientPlatform() === 'linux') {
+    const opened = await openServerMicrophone(tellListeners);
+    return opened.ok ? ok({ close: opened.value }) : opened;
+  }
   if (typeof navigator.mediaDevices?.getUserMedia !== 'function' || typeof AudioWorkletNode !== 'function') {
     return err('unsupported');
   }
@@ -66,14 +70,19 @@ async function openCapture(): Promise<Result<OpenCapture, AudioLevelProblem>> {
         return;
       }
       const samples = rate === DICTATION_LIMITS.sampleRateHz ? chunk.samples : resampleLinear(chunk.samples, rate, DICTATION_LIMITS.sampleRateHz);
-      for (const listener of listeners) {
-        listener(samples, chunk.rms);
-      }
+      tellListeners(samples, chunk.rms);
     };
     node.port.addEventListener('message', onChunk);
     node.port.start();
     context.createMediaStreamSource(stream).connect(node);
-    return ok({ stream, context, node, onChunk });
+    const close = (): void => {
+      node.port.removeEventListener('message', onChunk);
+      node.port.close();
+      node.disconnect();
+      stopTracks(stream);
+      void context.close().catch(() => undefined);
+    };
+    return ok({ close });
   } catch {
     stopTracks(stream);
     return err('failed');
@@ -102,11 +111,13 @@ function parseChunk(data: unknown): { readonly samples: Float32Array; readonly r
 
 function closeCapture(capture: OpenCapture): void {
   opening = undefined;
-  capture.node.port.removeEventListener('message', capture.onChunk);
-  capture.node.port.close();
-  capture.node.disconnect();
-  stopTracks(capture.stream);
-  void capture.context.close().catch(() => undefined);
+  capture.close();
+}
+
+function tellListeners(samples: Float32Array, rms: number): void {
+  for (const listener of listeners) {
+    listener(samples, rms);
+  }
 }
 
 function stopTracks(stream: MediaStream): void {

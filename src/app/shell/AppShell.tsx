@@ -6,6 +6,7 @@ import { revealInFiles } from '../../features/files/fileEditorControl';
 import { FilesKeeper } from '../../features/files/FilesKeeper';
 import { CanvasTextFormatBar } from './CanvasTextFormatBar';
 import { CanvasTextSourceCue } from './CanvasTextSourceCue';
+import { MenuBarSlot } from './MenuBarSlot';
 import { ResizablePanel } from './ResizablePanel';
 import { desktopElementActions } from './desktopElementActions';
 import { DefaultsCanvasBar } from '../../features/componentDefaults/DefaultsCanvasBar';
@@ -63,6 +64,7 @@ import { type LeftTab } from '../appTypes';
 import { openExternalURL, restoreProjectVersion } from '../../ipc/appBridge';
 import { PhonePreviewButton } from '../../features/preview/phone/PhonePreviewMenu';
 import type { ComponentProps, ReactNode } from 'react';
+import { framedSiteAddress, onSiteAddresses, ownSiteAddress, siteAddresses } from '../../lib/siteAddresses';
 import { memoPanel } from '../../lib/memoPanel';
 import { useSameValue } from '../../lib/sameValue';
 import { sameShownTree } from '../../editor/shownTree';
@@ -100,7 +102,7 @@ import { prewarmSecretsListing } from '../../features/projectSettings/secretsCac
 import { prewarmProjectRoles } from '../roles/rolesCache';
 import { prewarmInstalledApps } from '../../features/apps/installedAppsCache';
 import { prewarmPageOrder } from '../../features/pages/pageOrderPersistence';
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { PreviewModeStage } from '../../features/preview/SizedFrame';
 import { PreviewModeFrame } from './PreviewModeFrame';
 import { PreviewCover } from '../../features/preview/PreviewCover';
@@ -386,6 +388,7 @@ export function TitleBar({ app }: { readonly app: ShellView }) {
   const atCanvas = canvasOpen && app.editStack.length <= 1;
   return (
     <div className="titlebar">
+      <MenuBarSlot />
       <button
         className="app-title project-back"
         data-tooltip={translate('shell.titleBar.backToProjects')}
@@ -471,6 +474,8 @@ export function TitleBar({ app }: { readonly app: ShellView }) {
 export function UrlGroup({ app, trailing, beside }: { readonly app: ShellView; readonly trailing?: ReactNode; readonly beside?: ReactNode }) {
   const translate = useTranslate();
   const { liveUrl, patternRoute } = app;
+  // What a person reads and copies is the site's own address; in a browser the canvas frames it at another.
+  useSyncExternalStore(onSiteAddresses, siteAddresses);
   return (
     <div className="url-group">
       {/* A real input, not a label: the URL is something you copy out and
@@ -488,7 +493,7 @@ export function UrlGroup({ app, trailing, beside }: { readonly app: ShellView; r
         <Input
           className="url"
           spellCheck={false}
-          value={app.urlDraft ?? liveUrl ?? ''}
+          value={app.urlDraft ?? ownSiteAddress(liveUrl ?? '')}
           placeholder={app.devStatus === 'starting' ? translate('shell.preview.starting') : translate('shell.preview.offline')}
           readOnly={!liveUrl}
           onFocus={(event) => event.currentTarget.select()}
@@ -504,7 +509,7 @@ export function UrlGroup({ app, trailing, beside }: { readonly app: ShellView; r
               return;
             }
             event.currentTarget.blur();
-            app.goToUrl(event.currentTarget.value);
+            app.goToUrl(framedSiteAddress(event.currentTarget.value));
           }}
         />
         {trailing}

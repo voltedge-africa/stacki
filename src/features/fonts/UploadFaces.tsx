@@ -141,7 +141,7 @@ export function UploadFaces({
     event.preventDefault();
     setOver(false);
     // The files are read off the event now: a drop's files are gone once its handler returns.
-    void host.pathsOf([...event.dataTransfer.files]).then((paths) => (paths.length > 0 ? take(() => host.inspect({ paths, projectFiles: [] })) : undefined));
+    void host.pathsOf(host.filesOf(event.dataTransfer)).then((paths) => (paths.length > 0 ? take(() => host.inspect({ paths, projectFiles: [] })) : undefined));
   };
 
   return (

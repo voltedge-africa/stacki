@@ -1,5 +1,6 @@
 import { endPropFieldReveal, revealPropField } from '../../features/props/propFieldReveal';
 import { projectRelativePath } from '../../lib/projectPath';
+import { siteFrameSandbox } from '../../lib/siteFrame';
 import { frontmatterManagerHost } from './frontmatterManagerHost';
 import type { PropPlacements } from '../../editor/editGestures';
 import { DEFAULT_SLOT_FIELD } from '../../../shared/properties/componentDefaults';
@@ -598,7 +599,7 @@ export function OldVersionCover({ app }: { readonly app: ShellView }) {
           {translate('shell.oldVersion.backToNow')}
         </button>
       </div>
-      <iframe src={oldVersionUrl} title={translate('shell.oldVersion.frameTitle')} />
+      <iframe sandbox={siteFrameSandbox()} src={oldVersionUrl} title={translate('shell.oldVersion.frameTitle')} />
     </div>
   );
 }

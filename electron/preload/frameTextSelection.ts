@@ -1,4 +1,5 @@
 import type { TextMatch } from './frameTextMatch';
+import { caretRangeAt } from '../../shared/page/caretAt';
 
 export interface TextOffsets {
   readonly start: number;
@@ -93,7 +94,7 @@ export function pointOnWords(nodes: readonly Text[], x: number, y: number): bool
 }
 
 function caretOffsetsAt(runs: TextSpace['runs'], x: number, y: number) {
-  const range = document.caretRangeFromPoint(x, y);
+  const range = caretRangeAt(document, x, y);
   return range ? runsSelection(runs, range) : undefined;
 }
 

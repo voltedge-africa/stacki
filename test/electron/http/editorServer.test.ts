@@ -1,6 +1,7 @@
 // Goal: the editor's server gives its interface, its socket and its files to the page that holds this launch's
 // session and to nobody else, and each route serves exactly what the scheme it replaces served: a project's own
-// files, an app's files by a signed address, an uploaded file by its path, a later launch's folder.
+// files, an app's files by a signed address, an uploaded file by its path, an installed speech model's files, a later
+// launch's folder.
 // Method: the server from the build on a free port, over a stand-in interface folder and project folder, with
 // requests written header for header as a browser, another site's page and another program would send them.
 import assert from 'node:assert/strict';
@@ -13,6 +14,9 @@ import { test, type TestContext } from 'vite-plus/test';
 import { parseHandOff, startEditorServer, withBootBlock, type EditorServer, type HandOff } from '#dist/electron/http/editorServer.js';
 import { createPageChannels } from '#dist/electron/http/pageChannels.js';
 import { decodeWire } from '#dist/shared/ipc/wireCodec.js';
+import { VERIFIED_FILE } from '#dist/electron/app/dictationDownload.js';
+import { modelDirectory } from '#dist/electron/app/dictationStore.js';
+import { WHISPER_MODELS } from '#dist/shared/properties/voice/whisperModels.js';
 import { BOOT_ELEMENT_ID, PAGE_ROUTES, parseBootBlock, parseUploadReply } from '#dist/shared/ipc/wireProtocol.js';
 import { openWirePage } from '../../helpers/wirePage.ts';
 
@@ -29,6 +33,8 @@ interface World {
   /** How many launch links have been used. */
   readonly linksUsed: () => number;
   readonly settings: unknown[];
+  /** Where the server looks for downloaded speech models. */
+  readonly modelRoot: string;
 }
 
 async function world(context: TestContext): Promise<World> {
@@ -61,9 +67,11 @@ async function world(context: TestContext): Promise<World> {
   });
   const server = await startEditorServer({
     rendererRoot,
+    appFrameScript: '/* the app frame script */',
     preferredPort: 0,
     channels,
     bootSeed: () => ({ pendingProject: project, snapshots: [], note: '</script><script>alert(1)</script>' }),
+    preferences: () => ({ 'stacki.panel.width.left': '300' }),
     platform: 'linux',
     openProject: () => project,
     inOpenProject: (file) => file.startsWith(project + path.sep),
@@ -75,8 +83,8 @@ async function world(context: TestContext): Promise<World> {
   context.onTestFinished(() => server.close());
   const signedIn = await ask(server, `/?token=${server.access.linkToken()}`, {});
   assert.equal(signedIn.status, 303);
-  const cookie = String(signedIn.headers['set-cookie']).split(';')[0] ?? '';
-  return { server, project, uploads, handOffs, cookie, linksUsed: () => used, settings };
+  const cookie = (signedIn.headers['set-cookie'] ?? []).map((one) => one.split(';')[0]).join('; ');
+  return { server, project, uploads, handOffs, cookie, linksUsed: () => used, settings, modelRoot: path.join(root, 'models') };
 }
 
 interface Answer {
@@ -109,7 +117,7 @@ function ask(
 test('the launch link gives the session once, and the page is sent on without the token', async (context) => {
   const fresh = await world(context);
   assert.equal(fresh.linksUsed(), 1);
-  assert.match(fresh.cookie, /^stacki-session-\d+=[0-9a-f]{64}$/);
+  assert.match(fresh.cookie, /^stacki-session-\d+=[0-9a-f]{64}; stacki-client-\d+=tab$/);
   // The link that was used: no cookie a second time, in this browser or any other.
   const again = await ask(fresh.server, `/?token=${'0'.repeat(64)}`, {});
   assert.equal(again.status, 303);
@@ -150,6 +158,8 @@ test('the interface is served to the session, with what the page must know befor
   assert.deepStrictEqual(parseBootBlock(decodeWire(block)), {
     seed: { pendingProject: project, snapshots: [], note: '</script><script>alert(1)</script>' },
     platform: 'linux',
+    client: 'tab',
+    preferences: { 'stacki.panel.width.left': '300' },
   });
   const script = await ask(server, '/assets/index-abc.js', { cookie, 'sec-fetch-site': 'same-origin' });
   assert.equal(script.body.toString('utf8'), 'console.log("interface");');
@@ -214,6 +224,25 @@ test("an app's frame is sent on to an address signed for that app, which needs n
   assert.equal((await ask(server, signed.replace('/heat-map/', '/other-app/'), {})).status, 403, "one app's signature is not another's");
   assert.equal((await ask(server, '/signed-app/wrong/heat-map/index.html', {})).status, 403);
   assert.equal((await ask(server, '/app/heat-map/index.html', {})).status, 403, 'the entry needs the session');
+});
+
+test('the files of one dropped folder are kept together, each in its place, and answer the folder', async (context) => {
+  const { server, uploads, cookie } = await world(context);
+  const tree = 'ab'.repeat(8);
+  const headers = { cookie, origin: `http://127.0.0.1:${String(server.port)}` };
+  const send = (name: string, rest = ''): ReturnType<typeof ask> =>
+    ask(server, `/upload?tree=${tree}&name=${encodeURIComponent(name)}${rest}`, headers, { method: 'POST', body: Buffer.from(name) });
+  const first = await send('site/src/pages/index.astro');
+  await send('site/public/a b.txt');
+  await send('site/empty', '&kind=folder');
+  assert.equal(uploadedPath(first.body), path.join(uploads, tree, 'site'));
+  assert.equal(fs.readFileSync(path.join(uploads, tree, 'site', 'src', 'pages', 'index.astro'), 'utf8'), 'site/src/pages/index.astro');
+  assert.equal(fs.readFileSync(path.join(uploads, tree, 'site', 'public', 'a b.txt'), 'utf8'), 'site/public/a b.txt');
+  assert.ok(fs.statSync(path.join(uploads, tree, 'site', 'empty')).isDirectory());
+  for (const name of ['../out.txt', 'site/../../out.txt', '/etc/out.txt', 'site//a']) {
+    assert.equal((await send(name)).status, 400, name);
+  }
+  assert.equal((await ask(server, '/upload?tree=../../x&name=a', headers, { method: 'POST', body: Buffer.from('a') })).status, 400);
 });
 
 test('a file the page sends is kept whole and answered with its path', async (context) => {
@@ -308,6 +337,41 @@ test('a call over the socket reaches the services and is answered', async (conte
   assert.deepStrictEqual(settings, [undefined]);
 });
 
+test('the model route serves an installed model’s manifest files to the session, as the model scheme did, and nothing else', async (context) => {
+  const { server, cookie, modelRoot } = await world(context);
+  const model = WHISPER_MODELS.small;
+  const smallest = [...model.files].sort((left, right) => left.sizeBytes - right.sizeBytes)[0];
+  assert.ok(smallest !== undefined);
+  const base = `/model/whisper/${model.id}/${model.revision}/`;
+  assert.equal((await ask(server, `${base}${smallest.path}`, { cookie })).status, 404, 'not installed yet');
+  // Installed: every file at its manifest size (sparse, so nothing is written) and the marker naming the pinned hashes.
+  const directory = modelDirectory(modelRoot, model);
+  for (const file of model.files) {
+    const target = path.join(directory, ...file.path.split('/'));
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.closeSync(fs.openSync(target, 'w'));
+    fs.truncateSync(target, file.sizeBytes);
+  }
+  fs.writeFileSync(
+    path.join(directory, VERIFIED_FILE),
+    JSON.stringify({ id: model.id, revision: model.revision, files: model.files.map(({ path: file, sha256 }) => ({ path: file, sha256 })) }),
+  );
+  const served = await ask(server, `${base}${smallest.path}`, { cookie });
+  assert.equal(served.status, 200);
+  assert.equal(served.body.length, smallest.sizeBytes);
+  assert.equal(served.headers['cache-control'], 'no-store');
+  for (const target of [
+    `${base}secret.txt`,
+    `/model/whisper/${model.id}/${'b'.repeat(40)}/${smallest.path}`,
+    `/model/whisper/large/x/${smallest.path}`,
+    `/model/other/tiny/${smallest.path}`,
+    `${base}${encodeURIComponent('../../../secret.txt')}`,
+  ]) {
+    assert.equal((await ask(server, target, { cookie })).status, 404, target);
+  }
+  assert.equal((await ask(server, `${base}${smallest.path}`, {})).status, 403, 'not without the session');
+});
+
 test('the boot block refuses a page with no script to come before', () => {
-  assert.throws(() => withBootBlock('<html><body>nothing</body></html>', { seed: {}, platform: 'linux' }), /no script/);
+  assert.throws(() => withBootBlock('<html><body>nothing</body></html>', { seed: {}, platform: 'linux', client: 'tab', preferences: {} }), /no script/);
 });

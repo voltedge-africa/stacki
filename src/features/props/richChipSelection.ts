@@ -12,6 +12,7 @@
 import { PLATFORM_LIMITS } from '../../../shared/core/limits';
 import { assert } from '../../../shared/core/assert';
 import { isDOMElement } from './richContentModel';
+import { caretRangeAt } from '../../../shared/page/caretAt';
 
 /** On a chip inside the selection; never read back (richContentModel.ts reads a chip's data-expr alone). */
 export const CHIP_SELECTED_CLASS = 'is-selected';
@@ -146,7 +147,7 @@ function followPress(event: MouseEvent, chip: Element, host: HTMLElement, handle
 function selectFromChip(chip: Element, host: HTMLElement, x: number, y: number): void {
   const document = host.ownerDocument;
   const selection = document.getSelection();
-  const point = document.caretRangeFromPoint(x, y) ?? undefined;
+  const point = caretRangeAt(document, x, y);
   if (selection === null || point === undefined) {
     return;
   }

@@ -10,6 +10,7 @@
 // The whole app, runnable from anywhere: `bun run app:package` (the build, then `--runtime=this --server=built --archive`).
 
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -18,6 +19,8 @@ import sharp from 'sharp';
 import { APP_MANIFEST_FILE } from '../bridge/appFolder.ts';
 import { publicKeyOf, SIGNING_KEY_VARIABLE } from '../update/signature.ts';
 import { isRecord } from '../bridge/shellResult.ts';
+import { OWN_SHELL_MANIFEST, type OwnShell } from '../launcher/shellChoice.mts';
+import { buildShell, highestGlibc } from './buildShell.mts';
 import { fetchNeutralino } from './fetchNeutralino.mts';
 import { makeLauncherBundle, makeWindowBundle } from './macBundle.mts';
 import { stageServer } from './stageServer.mts';
@@ -82,7 +85,8 @@ export async function packageApp(options: PackageOptions): Promise<PackagedApp> 
   const appFolder = mac ? makeLauncherBundle({ bundle: root, version, runtime, launcher, iconFile: path.join(icons, 'icon.icns') }) : root;
   fs.mkdirSync(path.join(appFolder, 'shell'), { recursive: true });
 
-  const neutralino = await fetchNeutralino(`${process.platform}-${process.arch}`);
+  const platform = `${process.platform}-${process.arch}`;
+  const neutralino = await fetchNeutralino(platform);
   // The program's name is the name the window goes by: its class on Linux, and the webview's data folder.
   const shell = mac ? 'shell/Stacki.app/Contents/MacOS/stacki' : windows ? 'shell/stacki.exe' : 'shell/stacki';
   if (mac) {
@@ -90,6 +94,9 @@ export async function packageApp(options: PackageOptions): Promise<PackagedApp> 
   } else {
     fs.copyFileSync(neutralino, path.join(appFolder, shell));
     fs.chmodSync(path.join(appFolder, shell), 0o755);
+  }
+  if (platform === 'linux-x64') {
+    addOwnShell(path.join(appFolder, 'shell'));
   }
   fs.copyFileSync(path.join(ROOT, 'desktop', 'neutralino.config.json'), path.join(appFolder, 'shell', 'neutralino.config.json'));
   await sharp(path.join(icons, 'icon.png'))
@@ -113,7 +120,7 @@ export async function packageApp(options: PackageOptions): Promise<PackagedApp> 
   ];
   const manifest = {
     version,
-    platform: `${process.platform}-${process.arch}`,
+    platform,
     ...updateEntries(process.env),
     // Entries that start with `./` are paths in this folder (desktop/bridge/appFolder.ts reads this file).
     server: options.serverCommand ?? [`./${runtime}`, './server/main.js', '--shell'],
@@ -128,6 +135,36 @@ export async function packageApp(options: PackageOptions): Promise<PackagedApp> 
     writeAppImageFiles(appFolder, launcher);
   }
   return { root, appFolder };
+}
+
+// Linux x64 ships our own build of the shell (buildShell.mts) beside the released program, and the launcher takes ours
+// where the system can load it (shellChoice.mts). Where ours cannot be built, the package has the released one alone:
+// packaging does not fail for want of a toolchain.
+function addOwnShell(shellFolder: string): void {
+  const built = buildShell();
+  if (!built.ok) {
+    console.warn(`Packaging the released Neutralino alone, without Stacki's patches: ${built.reason}`);
+    return;
+  }
+  if (built.warning !== undefined) {
+    console.warn(`Stacki's shell was ${built.warning}`);
+  }
+  placeOwnShell(shellFolder, built.program);
+}
+
+/** Puts our shell in the app folder's `shell/`, with what it needs written beside it for the launcher. */
+export function placeOwnShell(shellFolder: string, program: string): void {
+  const bytes = fs.readFileSync(program);
+  const glibc = highestGlibc(bytes);
+  if (glibc === undefined) {
+    throw new Error(`${program} names no glibc version`);
+  }
+  // In a folder of its own, because the program's name is the window's class and the webview's data folder.
+  const manifest: OwnShell = { program: 'own/stacki', glibc, library: 'libwebkit2gtk-4.1.so.0', sha256: createHash('sha256').update(bytes).digest('hex') };
+  const target = path.join(shellFolder, manifest.program);
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.writeFileSync(target, bytes, { mode: 0o755 });
+  fs.writeFileSync(path.join(shellFolder, OWN_SHELL_MANIFEST), `${JSON.stringify(manifest, undefined, 2)}\n`);
 }
 
 function placeRuntime(target: string, name: string, runtime: string | undefined): AppPart {

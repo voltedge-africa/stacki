@@ -1,4 +1,6 @@
 // First, for its effect: in a browser tab it makes `window.avb`, which the modules below read as they load.
+import { takeRestReturn } from './features/pageRest/restReturn';
+import { restReturn } from './lib/restState';
 import './ipc/transport/installBridge';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
@@ -30,14 +32,16 @@ watchStrayErrors(window);
 // first (nothing is drawn meanwhile: the window is still hidden, main shows it on the first real frame). A start
 // screen needs nothing awaited. A chunk that fails to load must not leave a blank window: render anyway, and the
 // app's own lazy boundary reports the failure.
-const owed = bootSeed().project?.path;
-const shellReady =
-  owed === undefined
-    ? Promise.resolve(undefined)
+// A page that replaced a resting one takes its record first: the project's first frame is drawn from it.
+const shellReady = takeRestReturn().then(() => {
+  const owed = restReturn()?.projectPath ?? bootSeed().project?.path;
+  return owed === undefined
+    ? undefined
     : Promise.all([loadShell(), startProject(owed)]).then(
         () => undefined,
         () => undefined,
       );
+});
 void shellReady.then(() => {
   createRoot(rootElement).render(
     <LocaleProvider catalogs={DESKTOP_CATALOGS} onPreference={mirrorLocalePreference}>

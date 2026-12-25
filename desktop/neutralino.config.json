@@ -21,6 +21,7 @@
     "os.showFolderDialog",
     "os.showOpenDialog",
     "os.showSaveDialog",
+    "window.freshPage",
     "window.exitFullScreen",
     "window.focus",
     "window.getPosition",

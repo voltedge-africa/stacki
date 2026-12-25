@@ -15,6 +15,7 @@
 //        &kind=folder          that names the same tree is kept together; an empty folder is sent by itself
 //   GET  /dictation, POST /dictation/…  speech recognised by the server, for a page whose own engine is too slow (dictationRoute.ts)
 //   POST /session/end          signs every page out, in every browser: the kept session secret is replaced (sessionSecret.ts)
+//   GET  /rest, /rest/wake     the editor's resting page, and the request it holds until it is wanted (restRoute.ts)
 //   POST /shell/open           a later launch hands over a folder or a link (desktop/README.md)
 //
 // Every route but the last two kinds of caller is asked who is calling first (localAccess.ts): this computer's
@@ -35,6 +36,8 @@ import { BOOT_ELEMENT_ID, PAGE_ROUTES, type BootBlock } from '../../shared/ipc/w
 import { serveModelRequest } from '../app/dictationProtocol';
 import type { SpeechRecogniser } from '../app/dictationRecogniser';
 import { answerDictation, isDictationRoute } from './dictationRoute';
+import { answerRest } from './restRoute';
+import type { RestKeeper } from '../app/restKeeper';
 import { sendMicrophone, type RecordMicrophone } from './microphoneRoute';
 import { APP_SCHEME, serveAppRequest } from '../handlers/appsHandlers';
 import { sendFile, sendStatus, sendWebResponse } from './fileResponse';
@@ -78,6 +81,8 @@ export interface EditorServerOptions {
   /** Recognises speech for a page whose own engine is too slow; absent, the page keeps to its own (dictationRoute.ts). */
   readonly recogniser?: SpeechRecogniser;
   readonly onHandOff: (request: HandOff) => void;
+  /** The records of resting pages, for the resting page and its wait (restRoute.ts). */
+  readonly rest: RestKeeper;
   /** A launch link was used: it works no more, and `access.linkToken()` is the next one's. */
   readonly onLinkUsed: () => void;
   /**
@@ -235,6 +240,8 @@ class Routes {
     }
     if (url.pathname === PAGE_ROUTES.microphone) {
       await sendMicrophone(response, { client: this.access.clientOf(request.headers), record: this.options.recordMicrophone });
+    } else if (url.pathname === PAGE_ROUTES.rest || url.pathname === PAGE_ROUTES.restWake) {
+      answerRest(request, response, url, this.options.rest);
     } else if (url.pathname.startsWith('/asset/')) {
       await this.asset(request, response, url);
     } else if (url.pathname.startsWith('/app/')) {
@@ -251,11 +258,11 @@ class Routes {
     if (this.access.claimLink(url.searchParams.get('token') ?? '')) {
       this.options.onLinkUsed();
       const cookies = this.access.sessionCookies(url.searchParams.get('client') === 'shell' ? 'shell' : 'tab');
-      response.writeHead(303, { Location: '/', 'Set-Cookie': [...cookies], 'Cache-Control': 'no-store', 'Content-Length': '0' }).end();
+      response.writeHead(303, { Location: afterSignIn(url), 'Set-Cookie': [...cookies], 'Cache-Control': 'no-store', 'Content-Length': '0' }).end();
       return;
     }
     // A used link, opened again in the browser that used it, lands on the page it is signed in to; anywhere else it says why not.
-    response.writeHead(303, { Location: '/', 'Cache-Control': 'no-store', 'Content-Length': '0' }).end();
+    response.writeHead(303, { Location: afterSignIn(url), 'Cache-Control': 'no-store', 'Content-Length': '0' }).end();
   }
 
   /** Ends every session: the cookie is taken back from this browser, and worth nothing in any other. */
@@ -401,6 +408,12 @@ class Routes {
       this.options.onHandOff(asked);
     }
   }
+}
+
+/** Where a launch link goes on to: the editor, or the resting page or return it names, and nothing else. */
+function afterSignIn(url: URL): string {
+  const then = url.searchParams.get('then') ?? '';
+  return /^\/(rest\?id=|\?rest=)[0-9a-f-]+$/.test(then) ? then : '/';
 }
 
 /** A request path as a relative file path, or undefined when it does not decode or tries to climb. */

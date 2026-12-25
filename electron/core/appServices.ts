@@ -114,6 +114,8 @@ import { registerAuditHandlers } from '../handlers/auditHandlers';
 import { registerAiHandlers, registerAiSendChannels } from '../handlers/ai/aiHandlers';
 import { createAttachmentThumbnails } from '../handlers/ai/attachmentThumbnail';
 import { registerPageHostHandlers } from '../handlers/pageHostHandlers';
+import { createRestKeeper, type RestKeeper } from '../app/restKeeper';
+import { registerRestHandlers } from '../handlers/restHandlers';
 import { setHostTranslator } from '../host/hostWords';
 import { createPreferenceStore } from '../app/preferenceStore';
 import { DeployLinkStore } from '../project/deployLinkStore';
@@ -150,6 +152,8 @@ export interface AppServices {
   readonly httpCacheCleanup: { readonly doneVersion: () => number; readonly remember: (version: number) => void };
   /** The boot snapshot store (electron/boot/bootStore.ts), made on first use: the seed of a page's first render. */
   readonly boot: () => BootStore;
+  /** The records of resting pages, and the word that brings them back (app/restKeeper.ts). */
+  readonly rest: RestKeeper;
   /** The seed for a page that is about to load: the project it opens, if one is owed, and the snapshots. */
   readonly bootSeed: () => unknown;
   /** The preferences a page that is about to load starts with (app/preferenceStore.ts). */
@@ -953,6 +957,8 @@ export function createAppServices(platform: PlatformHost, channels: ChannelRegis
     recentProjects: () => readRecents().map((recent) => recent.path),
     preferences,
   });
+  const rest = createRestKeeper();
+  registerRestHandlers(host, rest, platform.shell);
   // The AI chat panel: its agents start on a prompt, never at load.
   const shrinkImage = platform.capture.shrinkImage;
   const aiServices = registerAiHandlers(host, {
@@ -1153,6 +1159,7 @@ export function createAppServices(platform: PlatformHost, channels: ChannelRegis
     },
     receiveFolder,
     receiveDeepLink: (raw) => deepLinks.receive(raw),
+    rest,
     holdArrivals: () => {
       folderQueue.hold();
       deepLinks.hold();

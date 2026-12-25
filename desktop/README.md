@@ -11,7 +11,8 @@ desktop/
   update/       what the server uses to find and download a new version
   scripts/      fetching Neutralino, packaging, the smoke test, a stub server
   neutralino.config.json   the fixed part of the window's configuration
-  neutralino.lock.json     the pinned Neutralino release and its checksums
+  shell/patches/           what our own Linux shell changes in Neutralino
+  neutralino.lock.json     the pinned Neutralino release, the source our Linux shell is built from, and their checksums
 ```
 
 This is plain TypeScript, not Effect (AGENTS.md §18), on purpose. The bridge has to work with nothing else of the
@@ -20,10 +21,18 @@ than all of its own work.
 
 ## Commands
 
-Run from the repository's root. The smoke test needs Linux, a display that is awake, `wmctrl`, `xprop` and ImageMagick.
+Run from the repository's root. The smoke test needs Linux, a display that is awake, `wmctrl`, `xprop` and ImageMagick. On
+a locked GNOME it skips, and says it skips, what the lock screen makes impossible: the page's color on the screen and the
+window's size. All of it runs on a private display that has a window manager:
+
+```sh
+Xvfb :90 -screen 0 1920x1080x24 & DISPLAY=:90 metacity --sm-disable &
+DISPLAY=:90 node desktop/scripts/smokeTest.mts
+```
 
 ```sh
 node desktop/scripts/fetchNeutralino.mts                      # the checked Neutralino program for this computer
+node desktop/scripts/buildShell.mts [--unpatched]             # our own Linux x64 shell; prints the program's path
 node desktop/scripts/smokeTest.mts                            # the real window around a stub server
 node desktop/scripts/smokeTest.mts --measure-only             # only launch time and memory
 node desktop/scripts/packageApp.mts --archive                 # release/desktop/: the app folder and its .tar.gz
@@ -34,6 +43,55 @@ bun run app:package                                           # builds, then rel
 node scripts/reports/resourceReport.mts                       # the owner's five limits, measured on that app folder (below)
 env -u ELECTRON_RUN_AS_NODE bun run test desktop/             # the suites; they open no window
 ```
+
+## Our own Linux shell
+
+Linux x64 ships Neutralino built from its source tag with one patch (`shell/patches/fresh-page.patch`):
+
+- A native method, `window.freshPage {url}`, ends the page's WebKit process and loads `url` in a new one. A long-lived
+  page process keeps memory it no longer uses, and nothing short of ending it gives that back. The server calls it as
+  `host.shell.freshPage`. Without a `url` it only says whether it can, which the bridge asks once when it connects.
+
+A `url` given to `freshPage` is loaded by a page that remembers nothing, so it has to carry its own access
+(`?token=…&client=shell`, a new one each time). The server is told whether the call was taken, not whether the page
+loaded.
+
+The released program has no such method, so the bridge answers `unsupported` with it, as it does on macOS, Windows and
+Linux arm64, which all ship the released program.
+
+The Linux x64 package holds both: the released program at `shell/stacki` and ours at `shell/own/stacki`, with
+`shell/own-shell.json` saying what ours needs. At each start the launcher takes ours where this system's glibc is new
+enough and `libwebkit2gtk-4.1.so.0` is there, and the released one otherwise (Ubuntu 20.04 and Debian 11 have only
+WebKitGTK 4.0), so nobody loses the app to our changes. `logs/shell.log` begins with which, and why
+(`launcher/shellChoice.mts`). The check reads files; it starts no process.
+
+A `url` given to `freshPage` is loaded by a page that remembers nothing, so it has to carry its own access
+(`?token=…&client=shell`, a new one each time). The server is told whether the call was taken, not whether the page
+loaded.
+
+The released program has no such method, so the bridge answers `unsupported` with it, as it does on macOS, Windows and
+Linux arm64, which all ship the released program.
+
+`packageApp.mts` builds the program when it is not in `~/.cache/stacki-shell-build/` yet (the first time a few
+minutes, and it needs the network).
+
+With podman or docker the build runs inside the image pinned in `neutralino.lock.json`, Ubuntu 22.04: the oldest
+distribution with `libwebkit2gtk-4.1`. Its tools come from the day of Ubuntu's archive pinned there too, so the same
+pins build the same bytes, and the program is held to its checksum like the released one. A program asks for the glibc of
+the system that built it or a newer one, so this one needs at most 2.35, and packaging stops if it asks for more.
+
+Without podman or docker, or when the build in one fails, the program is built on the machine itself and packaging warns
+with the glibc it needs (2.38 on Ubuntu 24.04). Where neither works, packaging says why and ships the released program.
+So **read the packaging log of a release**. A release machine needs:
+
+- Linux x64, `git`, and podman (rootless is enough) or docker.
+- For the build without them: apt with current package lists, `cmake`, `g++`, `pkg-config`, `dpkg`, `strip` (`ninja`
+  makes it faster). No root: the development packages it lacks are downloaded and unpacked into the cache.
+
+`neutralino.lock.json` (`shellBuild`) pins the source commit, the patch's checksum, the image's digest, the archive's day
+(`snapshot`), the packages and the built program's checksum; anything that differs stops packaging. After changing the
+patch or a pin, write the new checksums there: the patch's, then the program's, which the stopped build prints. To move to another Neutralino, change `version`, the archive's checksums, and `shellBuild`'s `tag` and `commit`
+together.
 
 ## A launch
 
@@ -370,7 +428,7 @@ Each was seen in 6.11.0 on Linux, or read in its source.
 - **It answers nothing while a file dialog is open.** Calls wait in line, and `quit` does not.
 - **It has no way to say yes to the microphone on Linux**: `getUserMedia` fails with `NotAllowedError`. The server
   records there (`GET /microphone`, the system's `parecord`), and recognises too ("Dictation" below).
-- `gtk_window` size is ignored while GNOME has blanked the screen, so do not run the smoke test on a sleeping display.
+- `gtk_window` size is ignored while GNOME has blanked or locked the screen (the smoke test skips the size checks then).
 
 Neutralino does not start the server as its extension, although it could. It would have to be running first, the
 window's address is only known once the server is, and the server would lose its way to outlive a restart of the window.

@@ -30,6 +30,7 @@ import { readScreens } from './screens.mts';
 import { scriptEngineVariables } from './scriptEngine.mts';
 import { hasStarted, READY_MS_MAX, startServer } from './serverProcess.mts';
 import { inspectorPort, writeShellBundle } from './shellBundle.mts';
+import { chooseShell, readShellFacts } from './shellChoice.mts';
 
 const LOCK_POLL_MS = 50;
 /** A server that does not answer may be on its way out: the person closed the window and started Stacki again at once. */
@@ -206,8 +207,10 @@ async function startShell(
     version: app.version,
     inspector: inspectPort === undefined ? 'off' : 'on',
   });
+  const shell = chooseShell(app.shellProgram, readShellFacts(app.shellProgram, process.env));
   const log = fs.openSync(path.join(dataFolder, 'logs', 'shell.log'), 'w', 0o600);
-  const child = spawn(app.shellProgram, [`--path=${bundleFolder}`], {
+  fs.writeSync(log, `${shell.line}\n`);
+  const child = spawn(shell.program, [`--path=${bundleFolder}`], {
     cwd: os.homedir(),
     detached: true,
     env: {

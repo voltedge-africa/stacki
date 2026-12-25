@@ -4,6 +4,7 @@
 // later launch's folder. Signing out ends every session at once.
 // Method: the server from the build on a free port, over a stand-in interface folder and project folder, with
 // requests written header for header as a browser, another site's page and another program would send them.
+import { createRestKeeper } from '#dist/electron/app/restKeeper.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http, { type IncomingHttpHeaders } from 'node:http';
@@ -68,6 +69,7 @@ async function world(context: TestContext, extra: Pick<Parameters<typeof startEd
     return { sound: false };
   });
   const server = await startEditorServer({
+    rest: createRestKeeper(),
     rendererRoot,
     appFrameScript: '/* the app frame script */',
     preferredPort: 0,

@@ -1,6 +1,14 @@
 {
   "entries": [
     {
+      "file": "test/helpers/untilState.ts",
+      "rule": "fixed-pause",
+      "count": 1,
+      "reason": "The poll interval of untilState itself, the wait on state with no time budget of its own: like waitFor, the one place a pause is the mechanism.",
+      "added": "2026-12-25",
+      "expires": "2027-06-23"
+    },
+    {
       "file": "test/electron/http/browserWake.test.ts",
       "rule": "fixed-pause",
       "count": 1,

@@ -279,6 +279,7 @@ function suitePlatform(userData: string, options: ServerHarnessOptions, recorded
         recorded.opened.push(url);
       },
       noteRecentProject: () => undefined,
+      freshPage: () => Promise.resolve({ ok: false, error: { kind: 'unsupported' } }),
     },
     clipboard: {
       writeText: async (text) => {

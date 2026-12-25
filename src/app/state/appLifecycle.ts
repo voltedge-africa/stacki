@@ -1,4 +1,5 @@
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { restoredHistory } from './restoredView';
 import { settleOpenEditor } from '../../features/files/fileEditorControl';
 import { dismissToastKey } from '../../ui/errorNotices';
 import { noteToastEvent } from '../../ui/toastRelevance';
@@ -586,7 +587,9 @@ export function useFlushing(savers: ReturnType<typeof useSavers>, coreState: Ret
   // token here was superseded, and installs nothing. No counter is kept.
   const pageLoadRef = useRef<object>({});
 
-  const historyRef = useRef<AppHistory>({ past: [], future: [], lastPush: 0, lastKey: undefined });
+  // A page that came back from rest starts with the history it left (restoredView.ts).
+  const [startingHistory] = useState(restoredHistory);
+  const historyRef = useRef<AppHistory>(startingHistory);
 
   // Snapshots belong to one page, so they're dropped when that page closes;
   // commands carry their own inverse and stay, and so do applied edits: their

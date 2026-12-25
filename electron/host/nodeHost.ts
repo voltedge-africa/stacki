@@ -18,6 +18,7 @@ import path from 'node:path';
 import type { HostAnswer, HostCommand } from '../../shared/ipc/hostAsks';
 import { assert } from '../../shared/core/assert';
 import { definedFields } from '../../shared/core/boundary';
+import { err, ok } from '../../shared/core/result';
 import type { DesktopShell } from './desktopShell';
 import type { PageAsks } from './pageAsks';
 import type { OpenDialogOptions, OpenDialogResult, PlatformHost, PlatformPage, PlatformUpdates, SecretSealer } from './platformHost';
@@ -102,6 +103,14 @@ export async function nodePlatformHost(options: NodeHostOptions): Promise<Platfo
       },
       // The Dock's and the taskbar's recent lists belong to a desktop app's icon; a server has none.
       noteRecentProject: () => undefined,
+      freshPage: async ({ url }) => {
+        const answer = await attached()?.freshPage(url);
+        // No window is as unable as a shell without the method: the caller keeps the page it has either way.
+        if (answer === undefined || (!answer.ok && answer.error.kind === 'unsupported')) {
+          return err({ kind: 'unsupported' });
+        }
+        return answer.ok ? ok(undefined) : err({ kind: 'failed', message: `the window did not start its page again (${answer.error.kind})` });
+      },
     },
     clipboard: {
       writeText: async (text) => {

@@ -182,6 +182,7 @@ export const messages = {
   'preview.text.source.saved': '{file} の {path} を更新しました',
   'preview.text.source.undo': '元に戻す',
   'preview.text.source.uses': { other: '{count} か所で使用' },
+  'preview.text.holdsValue': 'このテキストには別の場所の値が含まれているため、ここでは変更できません。何も保存されていません。',
   'preview.text.sourceChanged': '編集中にディスク上のデータが変更されました。テキストは保存されていません。もう一度選択してください。',
   'preview.text.unsafe': 'このテキストは安全に編集できません。',
   'preview.text.waitingRender': 'テキスト編集は現在のソースのレンダリングを待っています。',

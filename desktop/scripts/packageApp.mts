@@ -54,11 +54,18 @@ export interface PackagedApp {
   readonly appFolder: string;
 }
 
-// The public half of the release's signing key, which updates are checked against. A build made without the key (every
-// build but a release) carries none, and takes no update.
-function updateKeyEntry(environment: NodeJS.ProcessEnv): { readonly updateKey?: string } {
+/** Where a release says its update feed is, at packaging time. */
+export const UPDATE_FEED_VARIABLE = 'STACKI_UPDATE_FEED_URL';
+
+// The public half of the release's signing key, which updates are checked against, and where the feed is. A build made
+// without the key (every build but a release) carries neither, and takes no update.
+function updateEntries(environment: NodeJS.ProcessEnv): { readonly updateKey?: string; readonly updateFeed?: string } {
   const privateKey = environment[SIGNING_KEY_VARIABLE];
-  return privateKey === undefined || privateKey === '' ? {} : { updateKey: publicKeyOf(privateKey) };
+  if (privateKey === undefined || privateKey === '') {
+    return {};
+  }
+  const feed = environment[UPDATE_FEED_VARIABLE];
+  return { updateKey: publicKeyOf(privateKey), ...(feed === undefined || feed === '' ? {} : { updateFeed: feed }) };
 }
 
 /** Builds for the platform it runs on: the server's native modules and the runtime are this platform's too. */
@@ -107,7 +114,7 @@ export async function packageApp(options: PackageOptions): Promise<PackagedApp> 
   const manifest = {
     version,
     platform: `${process.platform}-${process.arch}`,
-    ...updateKeyEntry(process.env),
+    ...updateEntries(process.env),
     // Entries that start with `./` are paths in this folder (desktop/bridge/appFolder.ts reads this file).
     server: options.serverCommand ?? [`./${runtime}`, './server/main.js', '--shell'],
     launcher: [`./${runtime}`, `./${launcher}`],

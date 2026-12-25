@@ -183,6 +183,7 @@ export const messages = {
   'preview.text.source.saved': '{path} mis à jour dans {file}',
   'preview.text.source.undo': 'Annuler',
   'preview.text.source.uses': { one: 'Utilisé à 1 endroit', other: 'Utilisé à {count} endroits' },
+  'preview.text.holdsValue': 'Ce texte contient une valeur venue d’ailleurs et ne peut pas être modifié ici. Rien n’a été enregistré.',
   'preview.text.sourceChanged': 'Les données ont changé sur le disque pendant la modification. Le texte n’a pas été enregistré ; sélectionnez-le à nouveau.',
   'preview.text.unsafe': 'Ce texte ne peut pas être modifié en toute sécurité.',
   'preview.text.waitingRender': 'La modification du texte attend le rendu du code actuel.',

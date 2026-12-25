@@ -237,7 +237,8 @@ export function listenForQueries(): void {
       sendRects();
       return;
     }
-    if (data['type'] === 'avb:move-revert') {
+    // A refused write also drops text the canvas holds (`move-revert`); an undo ends only the moves (`move-withdraw`).
+    if (data['type'] === 'avb:move-revert' || data['type'] === 'avb:move-withdraw') {
       revertCanvasMoves();
       sendRects();
       return;

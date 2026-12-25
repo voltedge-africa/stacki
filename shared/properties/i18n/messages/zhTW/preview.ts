@@ -178,6 +178,7 @@ export const messages = {
   'preview.text.source.saved': '已更新 {file} 中的 {path}',
   'preview.text.source.undo': '復原',
   'preview.text.source.uses': { other: '用於 {count} 處' },
+  'preview.text.holdsValue': '此文字包含來自他處的值，無法在此修改。未儲存任何內容。',
   'preview.text.sourceChanged': '編輯期間磁碟上的資料已變更。文字未儲存；請重新選取。',
   'preview.text.unsafe': '此文字無法安全地編輯。',
   'preview.text.waitingRender': '文字編輯正在等候目前的來源算繪完成。',

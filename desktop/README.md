@@ -299,22 +299,25 @@ The launcher registers its own app folder: `<app>/runtime/node <app>/launcher/la
 
 ## Updates
 
-The server makes `createUpdates` (`update/updates.ts`) with the address of a static file:
+The launcher names the app folder to the server (`--app-folder=`). `app.json` there says where the feed is
+(`updateFeed`) and which key its entries are signed with (`updateKey`); `packageApp.mts` writes both from
+`STACKI_UPDATE_FEED_URL` and `STACKI_UPDATE_SIGNING_KEY`. A build without both takes no update and says so once in the
+server's log. The feed is one static file:
 
 ```json
 { "version": "1.5.0", "files": { "linux-x64": { "url": "stacki-1.5.0-linux-x64.tar.gz", "sha512": "<128 hex digits>",
                                              "signature": "<base64 Ed25519>" } } }
 ```
 
-It checks 5 seconds after launch and every 6 hours, and when the menu asks, and speaks the states of
+At start the server holds only a stub (`electron/app/shellUpdates.ts`). Five seconds later it reads the updater
+(`update/updates.ts`), which looks then, once a day after that, and when the menu asks, and speaks the states of
 `shared/ipc/updateState.ts`. A newer version is downloaded beside the app folder, checked against its SHA-512 and
 unpacked. The next launch renames the folders, so the shell and the server are always of one version; the version before
 is kept as `<app>.previous` until the new one has started. "Restart to update" is `session.restart()` followed by an
 orderly stop.
 
-Each entry is signed with Ed25519 over its version, system and SHA-512. The app carries the public key (`updateKey` in
-`app.json`, written by `packageApp.mts` from the private key in `STACKI_UPDATE_SIGNING_KEY`) and refuses anything else;
-a build made without the key takes no update. The private key is never committed. A release makes the feed with:
+Each entry is signed with Ed25519 over its version, system and SHA-512, and anything signed otherwise is refused.
+The private key is never committed. A release makes the feed with:
 
 ```bash
 STACKI_UPDATE_SIGNING_KEY="$(cat update-key.pem)" node desktop/scripts/signFeed.mts 1.5.0 latest.json linux-x64=stacki-1.5.0-linux-x64.tar.gz

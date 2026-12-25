@@ -179,6 +179,7 @@ export const messages = {
   'preview.text.source.saved': '{file} में {path} अपडेट किया गया',
   'preview.text.source.undo': 'पूर्ववत करें',
   'preview.text.source.uses': { one: '1 जगह', other: '{count} जगहों में उपयोग हुआ' },
+  'preview.text.holdsValue': 'इस टेक्स्ट में कहीं और से आया मान है, इसलिए इसे यहाँ बदला नहीं जा सकता। कुछ भी सहेजा नहीं गया।',
   'preview.text.sourceChanged': 'संपादन के दौरान डिस्क पर डेटा बदल गया। टेक्स्ट सहेजा नहीं गया; उसे फिर से चुनें।',
   'preview.text.unsafe': 'इस टेक्स्ट को सुरक्षित रूप से संपादित नहीं किया जा सकता।',
   'preview.text.waitingRender': 'टेक्स्ट संपादन मौजूदा सोर्स रेंडर की प्रतीक्षा कर रहा है।',

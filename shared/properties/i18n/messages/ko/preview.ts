@@ -179,6 +179,7 @@ export const messages = {
   'preview.text.source.saved': '{file}의 {path}을(를) 업데이트했습니다',
   'preview.text.source.undo': '실행 취소',
   'preview.text.source.uses': { other: '{count}곳에서 사용됨' },
+  'preview.text.holdsValue': '이 텍스트에는 다른 곳의 값이 들어 있어 여기서 바꿀 수 없습니다. 저장된 내용은 없습니다.',
   'preview.text.sourceChanged': '편집 중 디스크의 데이터가 변경되었습니다. 텍스트가 저장되지 않았으니 다시 선택하세요.',
   'preview.text.unsafe': '이 텍스트는 안전하게 편집할 수 없습니다.',
   'preview.text.waitingRender': '텍스트 편집이 현재 소스 렌더링을 기다리고 있습니다.',

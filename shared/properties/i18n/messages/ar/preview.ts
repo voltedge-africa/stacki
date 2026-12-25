@@ -185,6 +185,7 @@ export const messages = {
     many: 'مستخدم في {count} موضعًا',
     other: 'مستخدم في {count} موضع',
   },
+  'preview.text.holdsValue': 'يحتوي هذا النص على قيمة من مكان آخر، لذا لا يمكن تغييره هنا. لم يُحفظ شيء.',
   'preview.text.sourceChanged': 'تغيّرت البيانات على القرص أثناء التحرير. لم يُحفظ النص؛ حدّده مرة أخرى.',
   'preview.text.unsafe': 'لا يمكن تعديل هذا النص بأمان.',
   'preview.text.waitingRender': 'ينتظر تحرير النص اكتمال عرض المصدر الحالي.',

@@ -184,6 +184,7 @@ export const messages = {
   'preview.text.source.saved': '{path} bijgewerkt in {file}',
   'preview.text.source.undo': 'Ongedaan maken',
   'preview.text.source.uses': { one: '1 plek', other: 'Gebruikt op {count} plekken' },
+  'preview.text.holdsValue': 'Deze tekst bevat een waarde van elders en kan hier niet worden gewijzigd. Er is niets opgeslagen.',
   'preview.text.sourceChanged': 'De gegevens zijn tijdens het bewerken op schijf gewijzigd. De tekst is niet opgeslagen; selecteer hem opnieuw.',
   'preview.text.unsafe': 'Deze tekst kan niet veilig worden bewerkt.',
   'preview.text.waitingRender': 'Tekstbewerking wacht op de huidige bronrender.',

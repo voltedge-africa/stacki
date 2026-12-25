@@ -1,7 +1,7 @@
 // The fixture behind the browser suite of the Apps API (test/electron/http/browserApps.test.ts): asked by its parent's
 // message, it makes one call and says what came back; it also says which events it heard.
 const heard = [];
-for (const name of ['selection.change', 'project.change', 'command.run', 'overlay.click', 'canvas.change']) {
+for (const name of ['selection.change', 'project.change', 'command.run', 'overlay.click', 'canvas.change', 'overlay.message']) {
   stacki.on(name, (data) => heard.push({ name, data }));
 }
 

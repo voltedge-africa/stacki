@@ -11,7 +11,7 @@
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { previousFolderOf, READY_FOLDER, readAppFolder, updateFolderOf } from '../bridge/appFolder.ts';
+import { previousFolderOf, READY_FOLDER, readAppFolder, updateFolderOf, rejectedFileOf } from '../bridge/appFolder.ts';
 
 /** `applied`: `appFolder` now holds the new version, and this process still runs the old one's code. */
 export function applyStagedUpdate(appFolder: string): 'none' | 'applied' {
@@ -63,15 +63,6 @@ export function rollBackUpdate(appFolder: string): 'none' | 'rolledBack' {
 }
 
 /** The last version that was rolled back here, if any was. */
-export function rejectedVersion(appFolder: string): string | undefined {
-  try {
-    return fs.readFileSync(rejectedFileOf(appFolder), 'utf8').trim();
-  } catch {
-    return undefined;
-  }
-}
-
-const rejectedFileOf = (appFolder: string): string => `${appFolder}.rejected`;
 
 /** Removes the version before this one, now that this one has started. */
 export function discardPreviousVersion(appFolder: string): void {

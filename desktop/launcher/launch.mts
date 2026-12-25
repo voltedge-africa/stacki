@@ -155,7 +155,7 @@ async function startBoth(app: AppFolder, dataFolder: string, request: LaunchRequ
   // The server keeps its settings where this launch keeps its lock: one data folder, named by the launcher, so two
   // copies side by side (a test's, a person's) never read each other's.
   const mark = randomBytes(16).toString('hex');
-  const server = await startServer([...app.serverCommand, `--user-data=${dataFolder}`], dataFolder, guard, mark);
+  const server = await startServer([...app.serverCommand, `--user-data=${dataFolder}`, `--app-folder=${app.folder}`], dataFolder, guard, mark);
   guard.destroy();
   if (!server.ok) {
     return failure(`the server did not start: ${server.error}`);

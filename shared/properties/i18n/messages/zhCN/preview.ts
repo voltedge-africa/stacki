@@ -178,6 +178,7 @@ export const messages = {
   'preview.text.source.saved': '已更新 {file} 中的 {path}',
   'preview.text.source.undo': '撤销',
   'preview.text.source.uses': { other: '用于 {count} 处' },
+  'preview.text.holdsValue': '此文本包含来自别处的值，无法在此修改。未保存任何内容。',
   'preview.text.sourceChanged': '编辑期间磁盘上的数据发生了变化。文本未保存；请重新选择。',
   'preview.text.unsafe': '此文本无法安全编辑。',
   'preview.text.waitingRender': '文本编辑正在等待当前源渲染完成。',

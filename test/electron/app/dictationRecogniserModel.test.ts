@@ -89,6 +89,22 @@ test.skipIf(!installed)('a recorded sentence becomes its words within a few seco
       `a phrase ${String(Math.round(phraseMs))} ms (decode ${String(again.decodeMs)} ms), the process held ${Number.isNaN(held) ? 'not measured' : `${String(Math.round(held / 1024))} MB`}`,
   );
 
+  // The voice detector, in the same process: speech in the recording, none in silence.
+  const loudest = async (samples: Float32Array): Promise<number> => {
+    let state = new Float32Array(256);
+    let highest = 0;
+    for (let at = 0; at + 512 <= samples.length; at += 31 * 512) {
+      const windows = samples.slice(at, at + Math.min(31 * 512, Math.floor((samples.length - at) / 512) * 512));
+      const detected = await recogniser.detect({ model: MODEL, audio: windows, state });
+      assert.ok(detected.kind === 'detected', JSON.stringify(detected));
+      state = Float32Array.from(detected.state);
+      highest = Math.max(highest, ...detected.values);
+    }
+    return highest;
+  };
+  assert.ok((await loudest(audio)) > 0.9, 'the detector hears the sentence');
+  assert.ok((await loudest(new Float32Array(16_000))) < 0.2, 'and nothing in silence');
+
   // A minute after the last request the process, and with it the model and the runtime, is gone.
   fireIdle();
   assert.equal(recogniser.running(), false);

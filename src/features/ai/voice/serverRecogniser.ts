@@ -10,12 +10,18 @@
 import { err, ok, type Result } from '../../../../shared/core/result';
 import { realTimeFactor, type EngineFailure } from '../../../../shared/properties/voice/dictationEngine';
 import { DICTATION_LIMITS, msOf } from '../../../../shared/properties/voice/dictationLimits';
+import { VAD_WINDOW_SAMPLES } from '../../../../shared/properties/voice/vadWorkerProtocol';
+import { probabilityWindows } from './probabilityWindows';
 import {
   chooseRecogniser,
+  DETECT_WINDOWS_MAX,
   DICTATION_ROUTES,
+  parseDetectReply,
   parseLoadReply,
   parseMeasures,
   parseTranscribeReply,
+  VAD_STATE_SIZE,
+  type DetectReply,
   type PathMeasure,
   type RecogniserFacts,
   type RecogniserPath,
@@ -190,19 +196,140 @@ export function createChosenHost(deps: ChosenHostDeps): ChosenHost {
 }
 
 /**
- * The voice detector for the way a session was given. The detector (Silero, vadWorker.ts) runs on the page's
- * WebAssembly runtime, the one the page's own recogniser runs on. A session whose words the server recognises loads
- * nothing of that runtime: it listens by loudness, as a session does whenever the detector cannot load
- * (whisperEngine.ts). The way is the one chosen when the session started: a session that moved to the other way
- * after a failure keeps what it began with.
- *
- * Measured in the desktop shell's webview (WebKitGTK 2.52.6, 2026-12-25), the server recognising a 4 s sentence:
- * with the detector loaded, 54 s from the press to the sentence in the box and 5.5 GB in the page's process; without
- * it, 6.7 s and 230 MB. The detector's answers were right and came on time, so what its presence costs there is not
- * known; running it in the server's recogniser process instead is the work that would give these sessions it back.
+ * The voice detector (Silero) run by the server's recogniser process, for a session recognised there: the page sends
+ * the audio it hears, a call at a time, and keeps the detector's state between calls. Audio that arrives while a call
+ * is out goes with the next one, so a slow server is asked less often and never piles up calls. A call that fails
+ * ends the detector for the session, and the frames after it are judged by loudness.
  */
-export function detectorFor(host: Pick<ChosenHost, 'way'>, detector: VadHost): VadHost {
-  return { ...detector, load: async (model) => ((await host.way()) === 'page' ? detector.load(model) : 'unavailable') };
+export function createServerDetector(send: RecogniserFetch): VadHost {
+  const heard = probabilityWindows();
+  // One object per session: an answer that comes after a `reset` belongs to nobody.
+  let session: Detection | undefined;
+  let model: WhisperModelId | undefined;
+
+  const detect = async (state: Float32Array, audio: Float32Array): Promise<DetectReply | undefined> => {
+    const body = new Float32Array(state.length + audio.length);
+    body.set(state, 0);
+    body.set(audio, state.length);
+    try {
+      const answer = await send(`${DICTATION_ROUTES.detect}?model=${String(model)}`, {
+        method: 'POST',
+        body: new Uint8Array(body.buffer),
+        signal: AbortSignal.timeout(DICTATION_LIMITS.modelLoadMsMax),
+      });
+      return answer.ok ? parseDetectReply(await answer.json()) : undefined;
+    } catch {
+      return undefined;
+    }
+  };
+
+  const begin = (): Detection =>
+    createDetection(detect, (of, windowIndex, values) => {
+      if (of === session) {
+        heard.add(windowIndex, values);
+      }
+    });
+
+  return {
+    load: async (asked) => {
+      model = asked;
+      // One silent window: it loads the detector, and says whether there is one.
+      const reply = await detect(new Float32Array(VAD_STATE_SIZE), new Float32Array(VAD_WINDOW_SAMPLES));
+      return reply?.kind === 'detected' ? 'ready' : 'unavailable';
+    },
+    reset: () => {
+      session = undefined;
+      heard.clear();
+    },
+    push: (samples) => {
+      session ??= begin();
+      session.push(samples);
+    },
+    windows: heard.read,
+    forget: heard.forget,
+    release: () => undefined,
+  };
+}
+
+interface Detection {
+  readonly push: (samples: Float32Array) => void;
+}
+
+/** One session's run of the detector: the state it carries from call to call, and what waits for the next one. */
+function createDetection(
+  detect: (state: Float32Array, audio: Float32Array) => Promise<DetectReply | undefined>,
+  onHeard: (of: Detection, windowIndex: number, values: readonly number[]) => void,
+): Detection {
+  let state = new Float32Array(VAD_STATE_SIZE);
+  let waiting = new Float32Array(0);
+  let windowIndex = 0;
+  let busy = false;
+  let failed = false;
+  // Ends: each turn takes at least one window from what was heard, or returns.
+  const drain = async (): Promise<void> => {
+    busy = true;
+    while (!failed && waiting.length >= VAD_WINDOW_SAMPLES) {
+      const windows = Math.min(DETECT_WINDOWS_MAX, Math.floor(waiting.length / VAD_WINDOW_SAMPLES));
+      const audio = waiting.slice(0, windows * VAD_WINDOW_SAMPLES);
+      waiting = waiting.slice(audio.length);
+      const reply = await detect(state, audio);
+      if (reply?.kind === 'detected') {
+        onHeard(detection, windowIndex, reply.values);
+        windowIndex += windows;
+        state = Float32Array.from(reply.state);
+      } else {
+        failed = true;
+        waiting = new Float32Array(0);
+      }
+    }
+    busy = false;
+  };
+  const detection: Detection = {
+    push: (samples) => {
+      if (failed) {
+        return;
+      }
+      const joined = new Float32Array(waiting.length + samples.length);
+      joined.set(waiting, 0);
+      joined.set(samples, waiting.length);
+      waiting = joined;
+      if (!busy) {
+        void drain();
+      }
+    },
+  };
+  return detection;
+}
+
+/**
+ * The voice detector for the way a session was given: the page's worker, on the page's WebAssembly runtime, or the
+ * server's, in the recogniser's process. The way is the one chosen when the session started: a session that moved to
+ * the other way after a failure keeps what it began with.
+ *
+ * Why not the page's detector for both: measured in the desktop shell's webview (WebKitGTK 2.52.6, 2026-12-25), the
+ * server recognising a 4 s sentence took 54 s from the press to the box with the page's detector loaded, and 5.5 GB
+ * in the page's process; without it, 6.7 s and 230 MB.
+ */
+export function detectorFor(host: Pick<ChosenHost, 'way'>, detectors: { readonly page: VadHost; readonly server: VadHost }): VadHost {
+  let used = detectors.page;
+  return {
+    load: async (model) => {
+      used = (await host.way()) === 'page' ? detectors.page : detectors.server;
+      return used.load(model);
+    },
+    // Both: a session starts over before its way is known.
+    reset: () => {
+      detectors.page.reset();
+      detectors.server.reset();
+    },
+    push: (samples) => used.push(samples),
+    windows: () => used.windows(),
+    forget: (windowIndex) => used.forget(windowIndex),
+    release: () => {
+      detectors.page.release();
+      detectors.server.release();
+    },
+  };
 }
 
 const MEASURES_KEY = 'stacki.dictation.recogniser';

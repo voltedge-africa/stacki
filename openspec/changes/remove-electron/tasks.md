@@ -1,5 +1,7 @@
 # Tasks
 
+> Deferred by the owner on 2026-12-25: "for the time we have keep electron just continue on the rest". Do not start these tasks until he says so.
+
 Last. Needs every other change merged and `resource-budget` passing.
 
 - [ ] 1.1 Delete the Electron host, the preload bridge and the window code; verify nothing imports `electron`

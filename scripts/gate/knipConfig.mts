@@ -133,6 +133,8 @@ const config = {
     'electron/lib/codeFormat/formatProcess.ts',
     'electron/lib/codeIntel/serviceProcess.ts',
     'electron/project/fonts/fontReadProcess.ts',
+    // The speech recogniser's process, forked by built path: electron/serve.ts (`app/dictationRecogniserChild.js`).
+    'electron/app/dictationRecogniserChild.ts',
     // Loaded into the project's Astro dev server by built path (electron/lib/runtimePaths.ts, required from the
     // generated config in electron/preview/markerConfig.ts and imageCacheConfig.ts).
     'electron/previewServer/previewMarkers.ts',

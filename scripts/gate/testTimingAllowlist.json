@@ -1,6 +1,14 @@
 {
   "entries": [
     {
+      "file": "test/electron/http/browserWake.test.ts",
+      "rule": "fixed-pause",
+      "count": 1,
+      "reason": "Not a pause in the test: the line is Astro frontmatter written into a fixture page, so that the site renders slowly and a click can land during the page change. The test itself waits on state.",
+      "added": "2026-12-25",
+      "expires": "2027-06-23"
+    },
+    {
       "file": "studio/test/reorderPush.browser.ts",
       "rule": "fixed-pause",
       "count": 1,

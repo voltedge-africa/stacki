@@ -5,7 +5,15 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'vite-plus/test';
-import { framablePolicy, injectionOffset, policyNonce, servedScript, swapOrigin } from '#dist/electron/http/previewRewrite.js';
+import {
+  framablePolicy,
+  injectionOffset,
+  isComponentPreview,
+  policyNonce,
+  servedScript,
+  swapOrigin,
+  withoutStyleModules,
+} from '#dist/electron/http/previewRewrite.js';
 
 const SITE = 'http://127.0.0.1:4321';
 const PROXY = 'http://127.0.0.1:47611';
@@ -122,4 +130,15 @@ test('a policy that allows every inline script gains the address alone, since a 
   assert.equal(framablePolicy("script-src 'unsafe-inline' 'nonce-x'", SCRIPT), `script-src 'unsafe-inline' 'nonce-x' ${OURS}`);
   // A policy that says nothing of scripts governs none.
   assert.equal(framablePolicy('img-src *', SCRIPT), 'img-src *');
+});
+
+test('a component preview loses its style modules and keeps its styles and every other script', () => {
+  const style = '<style data-vite-dev-id="/src/a.astro">h1 { color: red }</style>';
+  const kept = '<script type="module" src="/@vite/client"></script><script type="module" src="/src/a.astro?astro&type=script&index=0&lang.ts"></script>';
+  const module = '<script type="module" src="/src/a.astro?astro&type=style&index=0&lang.css"></script>';
+  assert.equal(withoutStyleModules(`${style}${module}\n  ${kept}${module}`), `${style}${kept}`);
+  assert.equal(isComponentPreview('/__avb/preview?c=Card'), true);
+  assert.equal(isComponentPreview('/docs/__avb/preview/?c=Card'), true);
+  assert.equal(isComponentPreview('/blog/__avb/previews'), false);
+  assert.equal(isComponentPreview('/?next=/__avb/preview/x'), false);
 });

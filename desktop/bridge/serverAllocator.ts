@@ -5,7 +5,7 @@
 // it stops asking the system for them one by one and carves them from its own pools, which then never shrink. Measured
 // with the reference project open and untouched, the server held 179 to 197 MB as it comes, and 150 to 156 MB with the
 // two pools and blocks of 64 KB and larger left to the system (docs/plans/thin-client.md, "Measured results"). At
-// 32 KB and larger it holds 7 to 14 MB less again (112 MB against 120 to 127), for no measured processor time: such a
+// 32 KB and larger it holds about 7 MB less again (122 to 126 MB against 129 to 133), for no measured processor time: such a
 // block is given back the moment it is freed, and the pools are two, not one per thread.
 //
 // The settings are read by the C library once, when the process starts, so they are variables in the server's

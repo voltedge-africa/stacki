@@ -387,11 +387,17 @@ untouched 60 s, 91 to 93 MB on the start screen).
 | `--no-flush-bytecode` | 92 | 149 | the default flushing is worth 8 MB |
 | `--flush-baseline-code --bytecode-old-age=1` | 90 | 135 | |
 | `--single-threaded-gc`, `--v8-pool-size=0` or `1`, `--max-lazy`, `UV_THREADPOOL_SIZE=2` | 92 to 93 | 141 to 146 | nothing |
-| **`--optimize-for-size --flush-baseline-code --no-maglev`** | **90** | **127 to 129** | **kept** (`desktop/launcher/serverProcess.mts`) |
+| `--optimize-for-size --flush-baseline-code --no-maglev` | 90 | 127 to 129 | **breaks a very long page**: it never answers a selection |
+| `--flush-baseline-code --no-maglev` | 85 | 118 to 129 | with a project open, no different from none |
+| **`--no-maglev`** | **about 2 MB under none** | no measured difference | **kept** (`desktop/launcher/serverProcess.mts`) |
 
-Then, on top of that set: modules staged without comments or indentation (`desktop/scripts/stripSource.mts`; 88.7 to 84.0 MB on
-the start screen, 129 to 121 MB with a project open), and `MALLOC_MMAP_THRESHOLD_` at 32 KB instead of 64 (120 to 127 MB against
-112 with a project open; 16 and 8 KB give the same, `MALLOC_ARENA_MAX=1` and `MALLOC_TOP_PAD_=1` nothing).
+The full-load session passes with the kept set and failed every time with `--optimize-for-size`, on the step that selects in the long
+page. Why is not known (the recursion depth is the same with and without it). The idle figures alone did not show it: a server
+setting is checked against the full-load session before it is kept.
+
+Two other cuts are kept: modules staged without comments or indentation (`desktop/scripts/stripSource.mts`; 88.7 to 84.0 MB on
+the start screen, 129 to 121 MB with a project open), and `MALLOC_MMAP_THRESHOLD_` at 32 KB instead of 64 (129 to 133 MB against
+122 to 126 with a project open; 16 and 8 KB give the same, `MALLOC_ARENA_MAX=1` and `MALLOC_TOP_PAD_=1` nothing).
 
 What the server holds at idle (heap snapshot and `/proc/<pid>/smaps` of the packaged server). On the start screen about 54 of
 89 MB are pages of the Node binary itself, its code and its read-only data, and 33 MB are memory of its own: no cut in Stacki's

@@ -20,13 +20,10 @@ const READY_POLL_MS = 10;
 const LOG_TAIL_LINES = 6;
 
 // The runtime's own settings for the server, and for no process it starts: they are arguments, which nothing inherits.
-// The server mostly waits on the disk and the network, so it trades peak speed for a smaller resident figure: compiled
-// code that has not run lately is dropped and recompiled if wanted again, and the middle optimising compiler is off.
-// Measured on the packaged app, project open and untouched 60 s: 139 to 140 MB without them, 127 to 129 MB with them,
-// processor time 9 s to 11 to 13 s over that minute, and open-a-project inside the run to run spread (4.9 to 6.0 s).
-// Not used: `--jitless` and `--lite-mode` take WebAssembly away, and the window can then not be reached; turning both
-// optimising compilers off saves 9 MB on the start screen and takes three times the processor time.
-export const SERVER_RUNTIME_FLAGS = ['--optimize-for-size', '--flush-baseline-code', '--no-maglev'] as const;
+// The middle optimising compiler is off: the server mostly waits on the disk and the network, and without it about
+// 2 MB of the runtime's own code is never read in, for no measured processor time (docs/plans/thin-client.md, "Fourth
+// round", which lists what else was tried: `--optimize-for-size` left a very long page unable to answer a selection).
+export const SERVER_RUNTIME_FLAGS = ['--no-maglev'] as const;
 
 export interface StartedServer {
   readonly process: ProcessReference;

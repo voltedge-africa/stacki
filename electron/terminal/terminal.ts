@@ -286,23 +286,24 @@ function registerTerminalHandlers({
   });
   ipcMain.handle('terminal:resize', (_event: unknown, payload) => resizeTerminal(payload));
   ipcMain.handle('terminal:close', (_event: unknown, payload) => closeTerminal(payload.id));
-  registerViewHandlers(ipcMain.handle);
+  registerViewHandlers(ipcMain);
   ipcMain.handle('terminal:clipboardImage', (_event: unknown, payload) => saveClipboardImage(payload));
 }
 
 // A terminal's view, let go and built again (shared/ipc/terminalView.ts).
-function registerViewHandlers(handle: ReturnType<typeof createIpcRegistrar>): void {
-  handle('terminal:hold', (_event: unknown, { id }) => {
+// Named `ipcMain` here too: the channel inventory reads registrations by that name (mainBoundaries.test.ts).
+function registerViewHandlers(ipcMain: { readonly handle: ReturnType<typeof createIpcRegistrar> }): void {
+  ipcMain.handle('terminal:hold', (_event: unknown, { id }) => {
     const record = records.get(id);
     record?.hold();
     // Nobody will acknowledge what was already sent to a view that is gone, and the shell must run on.
     resetFlow(id);
     return { ok: record !== undefined };
   });
-  handle('terminal:keep', async (_event: unknown, { id, linesAboveCursor }) => ({
+  ipcMain.handle('terminal:keep', async (_event: unknown, { id, linesAboveCursor }) => ({
     ok: (await records.get(id)?.keepPlace(linesAboveCursor)) === true,
   }));
-  handle('terminal:show', async (_event: unknown, { id, from }) => {
+  ipcMain.handle('terminal:show', async (_event: unknown, { id, from }) => {
     const shown = await records.get(id)?.show(from);
     if (shown === undefined) {
       return { ok: false as const };
@@ -312,11 +313,11 @@ function registerViewHandlers(handle: ReturnType<typeof createIpcRegistrar>): vo
     lastProcessName.delete(id);
     return { ok: true as const, ...shown };
   });
-  handle('terminal:read', (_event: unknown, { id, from }) => {
+  ipcMain.handle('terminal:read', (_event: unknown, { id, from }) => {
     const record = records.get(id);
     return record === undefined ? { ok: false as const } : { ok: true as const, ...record.read(from) };
   });
-  handle('terminal:state', async (_event: unknown, { id }) => {
+  ipcMain.handle('terminal:state', async (_event: unknown, { id }) => {
     const state = await records.get(id)?.state();
     return state === undefined ? { ok: false as const } : { ok: true as const, ...state };
   });

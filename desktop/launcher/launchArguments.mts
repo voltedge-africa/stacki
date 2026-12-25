@@ -1,5 +1,6 @@
 // The launcher's command line. The system puts a link or a folder on it (a clicked `stacki://` link, a folder opened with
-// Stacki); the launcher's own flags all start with `--`.
+// Stacki); the launcher's own flags all start with `--`. A person at a terminal may say a command first: `open`, which
+// is also what no command means, `connect`, `settings` and `help`. A folder with a command's name is opened as `./open`.
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -10,6 +11,11 @@ export type LauncherTask =
   | { readonly kind: 'launch'; readonly request: LaunchRequest; readonly afterPid: number | undefined }
   /** Started by the guard once the server's process has ended (guard.mts). */
   | { readonly kind: 'afterServer' }
+  /** `stacki connect`: prints a sign-in link for one more browser (connect.mts). */
+  | { readonly kind: 'connect' }
+  | { readonly kind: 'help' }
+  /** `stacki settings`: makes the settings file when there is none, and says where it is and what is in use. */
+  | { readonly kind: 'settings' }
   /** Registers, or takes away, the menu entry and the `stacki://` scheme for this app folder. */
   | { readonly kind: 'integrate'; readonly change: 'add' | 'remove' };
 
@@ -22,6 +28,17 @@ export interface LauncherArguments {
 
 export const AFTER_SERVER_FLAG = '--after-server';
 
+export const USAGE = `Usage: stacki [command]
+
+  stacki [folder|stacki://link]        open Stacki, with that project or link; a running Stacki comes to the front
+  stacki open [folder|stacki://link]   the same
+  stacki connect                       print a link that signs one more browser in to the running Stacki
+  stacki settings                      say where the settings file is and what is in use (address, port, project, server)
+  stacki help                          this text
+
+  --data-folder=<folder>               another settings folder than the usual one
+`;
+
 export function parseLauncherArguments(args: readonly string[], workingFolder: string): LauncherArguments {
   const appFolder = valueOf(args, '--app-folder');
   const dataFolder = valueOf(args, '--data-folder');
@@ -32,6 +49,16 @@ function taskOf(args: readonly string[], workingFolder: string): LauncherTask {
   if (args.includes(AFTER_SERVER_FLAG)) {
     return { kind: 'afterServer' };
   }
+  // However many dashes: a person who asks for help is not started a window.
+  if (args[0] === 'help' || args.some((entry) => /^-+(h|help)$/.test(entry))) {
+    return { kind: 'help' };
+  }
+  if (args[0] === 'connect') {
+    return { kind: 'connect' };
+  }
+  if (args[0] === 'settings') {
+    return { kind: 'settings' };
+  }
   if (args.includes('--integrate')) {
     return { kind: 'integrate', change: 'add' };
   }
@@ -39,7 +66,11 @@ function taskOf(args: readonly string[], workingFolder: string): LauncherTask {
     return { kind: 'integrate', change: 'remove' };
   }
   const afterPid = Number(valueOf(args, '--after'));
-  return { kind: 'launch', request: requestOf(args, workingFolder), afterPid: Number.isSafeInteger(afterPid) && afterPid > 1 ? afterPid : undefined };
+  return {
+    kind: 'launch',
+    request: requestOf(args[0] === 'open' ? args.slice(1) : args, workingFolder),
+    afterPid: Number.isSafeInteger(afterPid) && afterPid > 1 ? afterPid : undefined,
+  };
 }
 
 function valueOf(args: readonly string[], flag: string): string | undefined {

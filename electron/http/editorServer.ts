@@ -17,6 +17,7 @@
 //   POST /session/end          signs every page out, in every browser: the kept session secret is replaced (sessionSecret.ts)
 //   GET  /rest, /rest/wake     the editor's resting page, and the request it holds until it is wanted (restRoute.ts)
 //   POST /shell/open           a later launch hands over a folder or a link (desktop/README.md)
+//   POST /shell/link           `stacki connect` asks for a sign-in link for one more browser (desktop/README.md)
 //
 // Every route but the last two kinds of caller is asked who is calling first (localAccess.ts): this computer's
 // browser, on this server's own page, with the launch's session. An app's frame is sandboxed without an origin, so
@@ -41,7 +42,7 @@ import type { RestKeeper } from '../app/restKeeper';
 import { sendMicrophone, type RecordMicrophone } from './microphoneRoute';
 import { APP_SCHEME, serveAppRequest } from '../handlers/appsHandlers';
 import { sendFile, sendStatus, sendWebResponse } from './fileResponse';
-import { createLaunchAccess, isOwnHost, type LaunchAccess } from './localAccess';
+import { createLaunchAccess, type LaunchAccess } from './localAccess';
 import type { PageChannels } from './pageChannels';
 import type { SessionSecret } from './sessionSecret';
 import { acceptWebSocket, isWebSocketUpgrade } from './webSocket';
@@ -49,6 +50,9 @@ import { activeMainLocale, translateMain } from '../lib/mainLocale';
 import { localeDirection } from '../../shared/core/i18n/locales';
 
 const HAND_OFF_PATH = '/shell/open';
+/** `LINK_ROUTE` of desktop/bridge/launchProtocol.ts, whose `parseLinkAnswer` reads the answer. */
+const LINK_PATH = '/shell/link';
+const LOOPBACK_ADDRESS = '127.0.0.1';
 /** A hand-off names one folder or one link: another program's input, so it is bounded. */
 const HAND_OFF_BYTES_MAX = 64 * 1024;
 const INDEX_FILE = 'index.html';
@@ -63,6 +67,14 @@ export interface EditorServerOptions {
   readonly appFrameScript: string;
   /** The port to listen on when it is free: the same at every launch, so the page's own storage survives one. */
   readonly preferredPort: number;
+  /** The address to listen on; loopback when absent. Another one is the settings file's `host`, for a server with no window. */
+  readonly host?: string;
+  /** The name other computers open this server by, when `host` is not loopback: its links and its origin carry it. */
+  readonly publicName?: string;
+  /** Whether pages reach `publicName` over HTTPS, added in front of this server under the same port. */
+  readonly https?: boolean;
+  /** What another computer's desktop app proves itself with to be given a sign-in link. */
+  readonly clientKey?: string;
   readonly channels: PageChannels;
   /** The seed of a page that is about to load (AppServices.bootSeed). */
   readonly bootSeed: () => unknown;
@@ -96,7 +108,7 @@ export interface EditorServerOptions {
 
 export interface EditorServer {
   readonly port: number;
-  /** `http://127.0.0.1:<port>`. */
+  /** `http://127.0.0.1:<port>`, or `http://<publicName>:<port>` for a server other computers open. */
   readonly origin: string;
   readonly access: LaunchAccess;
   /** Stops listening and ends every connection. */
@@ -105,9 +117,13 @@ export interface EditorServer {
 
 export async function startEditorServer(options: EditorServerOptions): Promise<EditorServer> {
   const server = http.createServer();
-  const port = await listen(server, options.preferredPort);
-  const access = createLaunchAccess(port, options.sessionSecret === undefined ? {} : { kept: options.sessionSecret });
-  const origin = `http://127.0.0.1:${String(port)}`;
+  const port = await listen(server, options.preferredPort, options.host ?? LOOPBACK_ADDRESS);
+  const access = createLaunchAccess(port, {
+    ...(options.sessionSecret === undefined ? {} : { kept: options.sessionSecret }),
+    ...(options.publicName === undefined ? {} : { publicName: options.publicName, https: options.https === true }),
+    ...(options.clientKey === undefined ? {} : { clientKey: options.clientKey }),
+  });
+  const origin = `${options.publicName !== undefined && options.https === true ? 'https' : 'http'}://${options.publicName ?? LOOPBACK_ADDRESS}:${String(port)}`;
   // An upgraded socket is no longer node:http's to close, and a server does not stop while one is open.
   const sockets = new Set<Duplex>();
   const routes = new Routes(options, access, {
@@ -167,8 +183,8 @@ export async function startEditorServer(options: EditorServerOptions): Promise<E
   };
 }
 
-/** Listens on loopback: on `preferred`, or on any free port when another program has it. */
-function listen(server: http.Server, preferred: number): Promise<number> {
+/** Listens on `host`: on `preferred`, or on any free port when another program has it. */
+function listen(server: http.Server, preferred: number, host: string): Promise<number> {
   return new Promise((resolve, reject) => {
     const listening = (): void => {
       const address = server.address();
@@ -180,9 +196,9 @@ function listen(server: http.Server, preferred: number): Promise<number> {
     };
     server.once('error', () => {
       server.once('error', reject);
-      server.listen(0, '127.0.0.1', listening);
+      server.listen(0, host, listening);
     });
-    server.listen(preferred, '127.0.0.1', listening);
+    server.listen(preferred, host, listening);
   });
 }
 
@@ -196,13 +212,17 @@ class Routes {
   async answer(request: IncomingMessage, response: ServerResponse): Promise<void> {
     const method = request.method ?? 'GET';
     // Before anything is read of the request: a name that is not this server's is a page elsewhere trying its luck.
-    if (!isOwnHost(request.headers.host, this.own.port)) {
+    if (!this.access.isOwnHost(request.headers.host)) {
       sendStatus(response, 403);
       return;
     }
     const url = new URL(request.url ?? '/', this.own.origin);
     if (url.pathname === HAND_OFF_PATH) {
       await this.handOff(request, response);
+      return;
+    }
+    if (url.pathname === LINK_PATH) {
+      this.signInLink(request, response);
       return;
     }
     if (url.pathname.startsWith('/signed-app/')) {
@@ -380,6 +400,21 @@ class Routes {
       await pipeline(request, fs.createWriteStream(target));
     }
     const body = JSON.stringify({ path: tree === undefined ? target : path.join(own, parts[0] ?? '') });
+    response
+      .writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': String(Buffer.byteLength(body)), 'Cache-Control': 'no-store' })
+      .end(body);
+  }
+
+  // Another program of the same person, proven by the token only they can read (the lock file, the server's record),
+  // or their desktop app on another computer, proven by the key they copied to it. What it is given signs one
+  // browser in, once, exactly as the link the server prints at its start does.
+  private signInLink(request: IncomingMessage, response: ServerResponse): void {
+    if (request.method !== 'POST' || !(this.access.isHandOff(request.headers) || this.access.isClient(request.headers))) {
+      sendStatus(response, 401);
+      return;
+    }
+    request.resume();
+    const body = JSON.stringify({ url: `${this.own.origin}/?token=${this.access.linkToken()}` });
     response
       .writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': String(Buffer.byteLength(body)), 'Cache-Control': 'no-store' })
       .end(body);

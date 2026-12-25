@@ -62,3 +62,76 @@ export function releaseLock(dataFolder: string, serverPid: number): void {
     // No lock file: there is nothing to release.
   }
 }
+
+/**
+ * A server that runs with no window (`electron/serve.ts` without `--shell`, the systemd service): where it answers and
+ * the token `stacki connect` asks it for a sign-in link with. One file per port, since several may run on one data folder.
+ */
+export interface ServerRecord {
+  readonly server: ProcessReference;
+  /** `http://127.0.0.1:<port>`, with no token in it. */
+  readonly origin: string;
+  readonly handOffToken: string;
+}
+
+const SERVER_RECORD = /^server-\d+\.json$/;
+
+function serverRecordFile(dataFolder: string, origin: string): string {
+  return path.join(dataFolder, `server-${new URL(origin).port}.json`);
+}
+
+/** Written whole and readable by its owner only, because it holds a token. */
+export function writeServerRecord(dataFolder: string, record: ServerRecord): void {
+  const file = serverRecordFile(dataFolder, record.origin);
+  const draft = `${file}.draft-${String(process.pid)}`;
+  fs.mkdirSync(dataFolder, { recursive: true });
+  fs.writeFileSync(draft, JSON.stringify(record), { mode: 0o600 });
+  fs.renameSync(draft, file);
+}
+
+/** Removes the record if it still names this server, so one that stops late cannot remove its successor's. */
+export function releaseServerRecord(dataFolder: string, record: ServerRecord): void {
+  const file = serverRecordFile(dataFolder, record.origin);
+  try {
+    if (parseServerRecord(fs.readFileSync(file, 'utf8'))?.server.pid === record.server.pid) {
+      fs.rmSync(file, { force: true });
+    }
+  } catch {
+    // No record: there is nothing to release.
+  }
+}
+
+/** Every windowless server's record in the data folder, whether or not its server still runs. Bounded by the folder's own entries. */
+export function readServerRecords(dataFolder: string): readonly ServerRecord[] {
+  let names: readonly string[] = [];
+  try {
+    names = fs.readdirSync(dataFolder).filter((name) => SERVER_RECORD.test(name));
+  } catch {
+    return [];
+  }
+  const records: ServerRecord[] = [];
+  for (const name of [...names].sort()) {
+    try {
+      const record = parseServerRecord(fs.readFileSync(path.join(dataFolder, name), 'utf8'));
+      if (record !== undefined) {
+        records.push(record);
+      }
+    } catch {
+      // Removed since it was listed: its server stopped.
+    }
+  }
+  return records;
+}
+
+function parseServerRecord(text: string): ServerRecord | undefined {
+  const input = parseJson(text);
+  if (!isRecord(input)) {
+    return undefined;
+  }
+  const server = parseProcessReference(input['server']);
+  const { origin, handOffToken } = input;
+  if (server === undefined || typeof origin !== 'string' || typeof handOffToken !== 'string' || handOffToken.length === 0) {
+    return undefined;
+  }
+  return isLoopbackUrl(origin) ? { server, origin, handOffToken } : undefined;
+}

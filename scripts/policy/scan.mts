@@ -31,6 +31,9 @@ export interface Violation {
 const CODE_EXTENSIONS = new Set(['.cjs', '.js', '.jsx', '.mjs', '.mts', '.ts', '.tsx']);
 const SHELL_EXTENSIONS = new Set(['.bash', '.bat', '.cmd', '.fish', '.ps1', '.sh', '.zsh']);
 const SHELL_SHEBANG = /^#!.*\b(?:ba|z|fi|k|da)?sh\b/;
+// Not scripts of this repository: files of the Linux package, which a person runs on a machine that has only the
+// package (desktop/scripts/packageApp.mts copies them in). The owner asked for them as shell on 2026-12-26.
+const SHIPPED_SHELL: ReadonlySet<string> = new Set(['deploy/install.sh', 'deploy/uninstall.sh']);
 // Byte-exact inputs: round-trip fixtures and corpora are tested as written.
 const EXEMPT_PREFIXES = ['test/fixtures/', 'test/corpus/', 'node_modules/', 'dist/', 'release/', 'studio/'];
 const EXEMPT_FILES = new Set(['bun.lock']);
@@ -66,7 +69,7 @@ export function scanFile(file: string, text: string): readonly Violation[] {
   const extension = path.extname(file);
   const lines = text.split('\n');
   const found: Violation[] = [];
-  if (SHELL_EXTENSIONS.has(extension) || SHELL_SHEBANG.test(lines[0] ?? '')) {
+  if (!SHIPPED_SHELL.has(file) && (SHELL_EXTENSIONS.has(extension) || SHELL_SHEBANG.test(lines[0] ?? ''))) {
     const message = 'Scripts are TypeScript, not shell (AGENTS.md §17).';
     found.push({ file, line: 1, rule: 'no-shell-script', message });
   }

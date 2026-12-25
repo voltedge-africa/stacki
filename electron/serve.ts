@@ -3,10 +3,14 @@
 //
 //   bun run serve -- [project-folder] [--port=<n>] [--user-data=<folder>] [--secret-key=file] [--shell]
 //
+// What the command line leaves unsaid comes from the settings file, `stacki.toml` in the user data folder
+// (desktop/bridge/settingsFile.ts): the port, the project, and for a server with no window the address it listens on
+// and the name other computers open it by.
+//
 // It starts the same services Electron's main.ts starts (core/appServices.ts), on plain Node's PlatformHost
 // (host/nodeHost.ts) and a channel registry over WebSockets (http/pageChannels.ts), then prints the address to
 // open. The address carries a token that works once; the page that presents it gets the session
-// (http/localAccess.ts). It listens on loopback only.
+// (http/localAccess.ts). It listens on loopback only, unless the settings file names another address.
 //
 // For the desktop shell (desktop/README.md, "What the server must do") it also prints one line of JSON once it
 // answers, `{"type":"stacki-ready","url":…,"handOffToken":…}`, takes a later launch's folder or link at
@@ -18,11 +22,17 @@
 // Runtime: nothing here is Node-only by intent. It runs under Node 22.18 or later as built; what Bun still
 // lacks for it is said in the plan's findings.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { createShellUpdates } from './app/shellUpdates';
 import { createSpeechRecogniser, forkRecogniser, systemRecogniserClock } from './app/dictationRecogniser';
 import { whisperRoot } from './app/dictationStore';
+import { releaseServerRecord, writeServerRecord, type ServerRecord } from '../desktop/bridge/instanceRecord';
 import { formatFirstFrameLine, formatReadyLine } from '../desktop/bridge/launchProtocol';
+import { defaultDataFolder } from '../desktop/bridge/appFolder';
+import { OPERATING_SYSTEM } from '../desktop/bridge/operatingSystem';
+import { referenceTo } from '../desktop/bridge/processes';
+import { ensureClientKey, isLoopbackHost, readSettings, type StackiSettings } from '../desktop/bridge/settingsFile';
 import { forgetAllocatorVariables } from '../desktop/bridge/serverAllocator';
 import { isBrowserLink } from './app/windowSecurity';
 import { createAppServices, type AppServices } from './core/appServices';
@@ -53,11 +63,10 @@ import { isAstroProject } from './project/projectFiles';
  * keeps a page's own storage (panel sizes, the last tab) per address, port included. Unassigned by IANA, and not a
  * port a development tool defaults to.
  */
-const DEFAULT_PORT = 47_610;
-
 interface Arguments {
   readonly folder: string | undefined;
-  readonly port: number;
+  /** Undefined: the settings file's. */
+  readonly port: number | undefined;
   readonly userData: string | undefined;
   readonly secretKey: 'keyring' | 'file';
   /** `shell`: the desktop app's window is this server's one page, and the two end together. `none`: any browser's tab. */
@@ -68,7 +77,7 @@ interface Arguments {
 
 function parseArguments(argv: readonly string[]): Arguments {
   let folder: string | undefined = undefined;
-  let port = DEFAULT_PORT;
+  let port: number | undefined = undefined;
   let userData: string | undefined = undefined;
   // The environment says it too, for a server whose command line is not the caller's to write: the desktop app's is
   // in its manifest, and a measurement or a suite must not write to the person's keyring.
@@ -110,6 +119,8 @@ export interface ServeOptions {
   readonly userData: string | undefined;
   readonly secretKey: 'keyring' | 'file';
   readonly shell?: ShellWindow;
+  /** Where the server and its sites' proxies listen, and the name other computers open them by; loopback when absent. */
+  readonly reachable?: { readonly host: string; readonly publicName: string; readonly https: boolean; readonly clientKey: string };
   /** The installed app the shell's server belongs to; absent for a server run any other way, which takes no update. */
   readonly appFolder?: string;
   /** The services asked to quit, after they were stopped or before. */
@@ -267,6 +278,7 @@ export async function startServe(given: ServeOptions): Promise<Served> {
     rendererRoot: path.dirname(RUNTIME_PATHS.rendererIndex),
     appFrameScript: fs.readFileSync(RUNTIME_PATHS.appFrameScript, 'utf8'),
     preferredPort: given.port,
+    ...(given.reachable === undefined ? {} : given.reachable),
     channels,
     bootSeed: () => started.bootSeed(),
     preferences: () => started.preferences(),
@@ -316,6 +328,7 @@ export async function startServe(given: ServeOptions): Promise<Served> {
     frameScript: fs.readFileSync(RUNTIME_PATHS.frameScript, 'utf8'),
     sessionCookieName: server.access.cookieName,
     firstPort: given.previewFirstPort ?? server.port + 1,
+    ...(given.reachable === undefined ? {} : { host: given.reachable.host, publicName: given.reachable.publicName, https: given.reachable.https }),
     onFrameFailure: (address) => registry.send('dev:preview-failed', address),
     readPicture: readRemotePicture,
     onSites: (sites) => channels.tellSites(sites),
@@ -380,9 +393,22 @@ async function serve(argv: readonly string[]): Promise<void> {
   process.on('SIGTERM', signalled);
   process.on('SIGINT', signalled);
   const idleRelease = startIdleRelease();
+  // A file a person wrote and that cannot be read stops the start with its reason: guessing would open a server
+  // on an address they did not ask for.
+  const dataFolder = given.userData ?? defaultDataFolder(process.env, OPERATING_SYSTEM);
+  const settings = readSettings(dataFolder, os.homedir());
+  if (!settings.ok) {
+    throw new Error(settings.error);
+  }
+  // The window's own server is for this computer only, whatever the file says: its window is here.
+  const publicName = shell === undefined ? publicNameOf(settings.value) : undefined;
+  const folder = given.folder ?? settings.value.project;
   served = await startServe({
-    folder: given.folder,
-    port: given.port,
+    folder,
+    port: given.port ?? settings.value.port,
+    ...(publicName === undefined
+      ? {}
+      : { reachable: { host: settings.value.host, publicName, https: settings.value.https, clientKey: ensureClientKey(dataFolder) } }),
     userData: given.userData,
     secretKey: given.secretKey,
     ...(shell === undefined ? {} : { shell }),
@@ -393,12 +419,23 @@ async function serve(argv: readonly string[]): Promise<void> {
     onFirstFrame: () => process.stdout.write(formatFirstFrameLine()),
   });
   const { server, link, close } = served;
+  // With no window there is no launcher and so no lock file: this is how `stacki connect` finds the server and proves
+  // itself to it (desktop/launcher/connect.mts). The window's server is found by the lock file its launcher keeps.
+  const userData = served.platform.paths.userData();
+  // Asked on loopback, which a server on every address answers too: the record is this computer's own way in.
+  const record: ServerRecord | undefined =
+    shell === undefined
+      ? { server: referenceTo(process.pid), origin: `http://127.0.0.1:${String(server.port)}`, handOffToken: server.access.handOffToken }
+      : undefined;
   let stopping = false;
   stop = (): void => {
     if (stopping) {
       return;
     }
     stopping = true;
+    if (record !== undefined) {
+      releaseServerRecord(userData, record);
+    }
     void close().finally(() => process.exit(0));
   };
   if (signals.asked) {
@@ -406,6 +443,9 @@ async function serve(argv: readonly string[]): Promise<void> {
     return;
   }
 
+  if (record !== undefined) {
+    writeServerRecord(userData, record);
+  }
   // The desktop shell's launcher reads this line; anything before it is log (desktop/bridge/launchProtocol.ts).
   process.stdout.write(formatReadyLine({ url: shell === undefined ? link() : `${link()}&client=shell`, handOffToken: server.access.handOffToken }));
   // Starting is work too: what it left is collected once the start screen has been quiet.
@@ -414,9 +454,23 @@ async function serve(argv: readonly string[]): Promise<void> {
   shell?.start();
   if (process.stdout.isTTY) {
     console.log(
-      `\n  Stacki is serving${given.folder === undefined ? '' : ` ${given.folder}`}.\n  Open this link in a browser on this computer (it works once):\n\n    ${link()}\n`,
+      `\n  Stacki is serving${folder === undefined ? '' : ` ${folder}`}.\n  Open this link in a browser${publicName === undefined ? ' on this computer' : ''} (it works once):\n\n    ${link()}\n\n  For another browser: stacki connect\n`,
     );
   }
+}
+
+/**
+ * The name other computers open this server by: the one the settings give, else the one address it listens on or this
+ * computer's name. Undefined for a server on loopback with no name: it is this computer's alone.
+ */
+function publicNameOf(settings: StackiSettings): string | undefined {
+  if (settings.name !== undefined) {
+    return settings.name;
+  }
+  if (isLoopbackHost(settings.host)) {
+    return undefined;
+  }
+  return settings.host === '0.0.0.0' || settings.host === '::' ? os.hostname() : settings.host;
 }
 
 /** A project folder opens at once, with its dev server started ahead of the page; any other folder is the page's to ask about. */

@@ -3,12 +3,25 @@
 
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
+import * as os from 'node:os';
 import * as path from 'node:path';
 import { test } from 'vite-plus/test';
 import { defaultDataFolder } from '../../../desktop/bridge/appFolder.ts';
+import { readServerRecords, releaseServerRecord, writeServerRecord } from '../../../desktop/bridge/instanceRecord.ts';
 import { formatReadyLine, parseLaunchRequest, parseReadyLine } from '../../../desktop/bridge/launchProtocol.ts';
+import { referenceTo } from '../../../desktop/bridge/processes.ts';
 import { ALLOCATOR_NOTE_VARIABLE, allocatorSettings, allocatorVariables, forgetAllocatorVariables } from '../../../desktop/bridge/serverAllocator.ts';
+import {
+  DEFAULT_SETTINGS,
+  ensureClientKey,
+  parseSettings,
+  readClientKey,
+  readSettings,
+  settingsFileIn,
+  writeFirstSettings,
+} from '../../../desktop/bridge/settingsFile.ts';
 import { isRecord } from '../../../desktop/bridge/shellResult.ts';
+import { runningServers } from '../../../desktop/launcher/connect.mts';
 import { desktopEntry, windowsRegistryCalls, withoutHandler } from '../../../desktop/launcher/integration.mts';
 import { graphicsDriverVariables, namesNvidiaLibrary, type GraphicsFacts } from '../../../desktop/launcher/graphicsDriver.mts';
 import { parseLauncherArguments } from '../../../desktop/launcher/launchArguments.mts';
@@ -34,6 +47,36 @@ test('the command line says what to open', () => {
   // Not judged here, whatever it holds: the server refuses a bad link with a reason the person can read.
   assert.deepEqual(requestOf('STACKI://$(id)'), { kind: 'link', link: 'STACKI://$(id)' });
   assert.deepEqual(requestOf('--integrate'), { kind: 'integrate', change: 'add' });
+});
+
+test('a command comes first on the command line, and no command opens', () => {
+  assert.deepEqual(requestOf('open'), { kind: 'focus' });
+  assert.deepEqual(requestOf('open', 'helpers'), { kind: 'folder', folder: repoPath('test/helpers') });
+  assert.deepEqual(requestOf('connect'), { kind: 'connect' });
+  assert.deepEqual(requestOf('settings'), { kind: 'settings' });
+  assert.deepEqual(requestOf('help'), { kind: 'help' });
+  assert.deepEqual(requestOf('--help'), { kind: 'help' });
+  assert.deepEqual(requestOf('---help'), { kind: 'help' }, 'a mistyped dash still gets the usage, not a window');
+  assert.deepEqual(requestOf('helpers', 'connect'), { kind: 'folder', folder: repoPath('test/helpers') }, 'a command is only the first word');
+});
+
+test('a windowless server is found by its record while it runs, and each server has its own', (context) => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-server-record-'));
+  context.onTestFinished(() => fs.rmSync(folder, { recursive: true, force: true }));
+  const running = { server: referenceTo(process.pid), origin: 'http://127.0.0.1:47610', handOffToken: 'a' };
+  const ended = { server: { pid: 2 ** 22 + 1, startedAt: 'long ago' }, origin: 'http://127.0.0.1:47611', handOffToken: 'b' };
+  writeServerRecord(folder, running);
+  writeServerRecord(folder, ended);
+  fs.writeFileSync(path.join(folder, 'server-47612.json'), '{"origin":"http://example.com:47612","handOffToken":"c","server":{"pid":5}}');
+  assert.deepEqual(readServerRecords(folder), [running, ended], 'a record that names another computer is not read');
+  if (process.platform !== 'win32') {
+    assert.equal(fs.statSync(path.join(folder, 'server-47610.json')).mode & 0o077, 0, 'it holds a token: only its owner reads it');
+  }
+  assert.deepEqual(runningServers(folder), [{ what: 'the server with no window', origin: running.origin, handOffToken: 'a' }]);
+  releaseServerRecord(folder, { ...running, server: { pid: 3, startedAt: undefined } });
+  assert.equal(readServerRecords(folder).length, 2, 'another server does not remove this one');
+  releaseServerRecord(folder, running);
+  assert.deepEqual(readServerRecords(folder), [ended]);
 });
 
 test('the ready line is found among other output, and only for this computer', () => {
@@ -93,6 +136,87 @@ test('the window’s configuration opens no door that is not needed', () => {
   if (process.platform === 'linux') {
     assert.equal(mode['hidden'], false, 'a window that starts hidden stays invisible on GNOME');
     assert.equal(mode['transparent'], true);
+  }
+});
+
+test("a window on another computer's server looks after itself and is given nothing of this computer", () => {
+  const template: unknown = JSON.parse(fs.readFileSync(repoPath('desktop/neutralino.config.json'), 'utf8'));
+  const window = { bounds: undefined, maximized: false };
+  const config = shellConfiguration(template, {
+    url: 'https://workstation.example.ts.net:47610/?token=t',
+    port: 2,
+    window,
+    version: '1.2.3',
+    inspector: 'off',
+    owner: 'window',
+  });
+  assert.equal(config['url'], 'https://workstation.example.ts.net:47610/?token=t');
+  assert.deepEqual([config['enableNativeAPI'], config['nativeAllowList'], config['enableExtensions'], config['extensions']], [false, [], false, []]);
+  const modes = config['modes'];
+  const mode = isRecord(modes) ? modes['window'] : undefined;
+  assert.ok(isRecord(mode));
+  // No server here would show it or end it.
+  assert.deepEqual([mode['hidden'], mode['exitProcessOnClose']], [false, true]);
+});
+
+test('the settings file says where the server listens, what it opens and which server the app shows', (context) => {
+  const home = '/home/person';
+  assert.deepEqual(parseSettings('', home), { ok: true, value: DEFAULT_SETTINGS }, 'no setting is needed');
+  const read = parseSettings(
+    'host = "0.0.0.0"\nport = 4000\nname = "workstation.example.ts.net"\nhttps = true\nproject = "~/sites/shop"\nserver = "https://other.example.ts.net:47610/"\nkey = "k"\n',
+    home,
+  );
+  assert.deepEqual(read, {
+    ok: true,
+    value: {
+      host: '0.0.0.0',
+      port: 4000,
+      name: 'workstation.example.ts.net',
+      https: true,
+      project: '/home/person/sites/shop',
+      server: 'https://other.example.ts.net:47610',
+      key: 'k',
+    },
+  });
+  assert.deepEqual(parseSettings('project = "sites/shop"\nname = ""', home), { ok: true, value: { ...DEFAULT_SETTINGS, project: '/home/person/sites/shop' } });
+  for (const refused of [
+    'port = 0',
+    'port = 70000',
+    'port = "4000"',
+    'port = 1.5',
+    'https = "yes"',
+    'host = 5',
+    'server = "workstation"',
+    'server = "ftp://x"',
+    'host = ',
+  ]) {
+    assert.equal(parseSettings(refused, home).ok, false, refused);
+  }
+
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-settings-'));
+  context.onTestFinished(() => fs.rmSync(folder, { recursive: true, force: true }));
+  assert.deepEqual(readSettings(folder, home), { ok: true, value: DEFAULT_SETTINGS }, 'no file is every default');
+  assert.equal(writeFirstSettings(folder), 'written');
+  assert.deepEqual(readSettings(folder, home), { ok: true, value: DEFAULT_SETTINGS }, 'the file a person is given changes nothing until they edit it');
+  const text = fs.readFileSync(settingsFileIn(folder), 'utf8');
+  for (const setting of Object.keys(DEFAULT_SETTINGS)) {
+    assert.match(text, new RegExp(`^# ${setting} = `, 'm'), `${setting} is listed with its default`);
+  }
+  fs.writeFileSync(settingsFileIn(folder), 'port = 4001\n');
+  assert.equal(writeFirstSettings(folder), 'there', 'a file a person edited is never written over');
+  assert.deepEqual(readSettings(folder, home), { ok: true, value: { ...DEFAULT_SETTINGS, port: 4001 } });
+  fs.writeFileSync(settingsFileIn(folder), 'port = \n');
+  const broken = readSettings(folder, home);
+  assert.ok(!broken.ok && broken.error.startsWith(settingsFileIn(folder)), 'a file that cannot be read is named in the reason');
+
+  // The key another computer's app is given: made once, kept, and its owner's alone.
+  assert.equal(readClientKey(folder), undefined);
+  const key = ensureClientKey(folder);
+  assert.match(key, /^[0-9a-f]{64}$/);
+  assert.equal(ensureClientKey(folder), key);
+  assert.equal(readClientKey(folder), key);
+  if (process.platform !== 'win32') {
+    assert.equal(fs.statSync(path.join(folder, 'client.key')).mode & 0o077, 0);
   }
 });
 

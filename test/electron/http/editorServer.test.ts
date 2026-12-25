@@ -4,6 +4,7 @@
 // later launch's folder. Signing out ends every session at once.
 // Method: the server from the build on a free port, over a stand-in interface folder and project folder, with
 // requests written header for header as a browser, another site's page and another program would send them.
+import { parseLinkAnswer } from '../../../desktop/bridge/launchProtocol.ts';
 import { createRestKeeper } from '#dist/electron/app/restKeeper.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -40,7 +41,10 @@ interface World {
   readonly modelRoot: string;
 }
 
-async function world(context: TestContext, extra: Pick<Parameters<typeof startEditorServer>[0], 'recogniser'> = {}): Promise<World> {
+async function world(
+  context: TestContext,
+  extra: Pick<Parameters<typeof startEditorServer>[0], 'recogniser' | 'publicName' | 'https' | 'clientKey'> = {},
+): Promise<World> {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-editor-server-'));
   context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const rendererRoot = path.join(root, 'renderer');
@@ -282,6 +286,43 @@ test('a file the page sends is kept whole and answered with its path', async (co
   assert.notEqual(uploadedPath(second.body), file, 'two files of one name do not meet');
   assert.equal((await ask(server, '/upload?name=..', { cookie, origin: own }, { method: 'POST', body: 'x' })).status, 400);
   assert.equal((await ask(server, '/upload?name=a.txt', { origin: own }, { method: 'POST', body: 'x' })).status, 403, 'no session');
+});
+
+test('stacki connect is given a sign-in link for one more browser, and only with the hand-off token', async (context) => {
+  const { server } = await world(context);
+  assert.equal((await ask(server, '/shell/link', {}, { method: 'POST' })).status, 401);
+  assert.equal((await ask(server, '/shell/link', { authorization: 'Bearer wrong' }, { method: 'POST' })).status, 401);
+  assert.equal((await ask(server, '/shell/link', { authorization: `Bearer ${server.access.handOffToken}` })).status, 401, 'a GET is refused');
+  const answer = await ask(server, '/shell/link', { authorization: `Bearer ${server.access.handOffToken}` }, { method: 'POST' });
+  assert.equal(answer.status, 200);
+  const link = parseLinkAnswer(answer.body.toString('utf8'));
+  assert.ok(link !== undefined, 'the answer is a link to this computer');
+  const url = new URL(link);
+  assert.equal(url.origin, server.origin);
+  // The link signs a browser in, as the one printed at the start does, and works once.
+  const first = await ask(server, `${url.pathname}${url.search}`, {});
+  assert.ok((first.headers['set-cookie'] ?? []).length > 0, 'the first browser to open it is given the session');
+  const second = await ask(server, `${url.pathname}${url.search}`, {});
+  assert.equal((second.headers['set-cookie'] ?? []).length, 0, 'the next one is not');
+});
+
+test("another computer's desktop app is given a link by the server's public name, for the key it was given", async (context) => {
+  const { server } = await world(context, { publicName: 'workstation.example.ts.net', https: true, clientKey: 'the key' });
+  const named = { host: `workstation.example.ts.net:${String(server.port)}` };
+  assert.equal(server.origin, `https://workstation.example.ts.net:${String(server.port)}`);
+  assert.equal((await ask(server, '/shell/link', { ...named, authorization: 'Bearer another key' }, { method: 'POST' })).status, 401);
+  assert.equal(
+    (await ask(server, '/shell/link', { host: `evil.example:${String(server.port)}`, authorization: 'Bearer the key' }, { method: 'POST' })).status,
+    403,
+  );
+  const answer = await ask(server, '/shell/link', { ...named, authorization: 'Bearer the key' }, { method: 'POST' });
+  assert.equal(answer.status, 200);
+  const link = parseLinkAnswer(answer.body.toString('utf8'));
+  assert.ok(link !== undefined);
+  assert.equal(new URL(link).origin, server.origin, 'the link names the server as other computers do');
+  const { pathname, search } = new URL(link);
+  const signedIn = await ask(server, `${pathname}${search}`, named);
+  assert.ok((signedIn.headers['set-cookie'] ?? []).length > 0, 'and signs the window in');
 });
 
 test('a later launch hands over a folder or a link with the hand-off token, and nothing without it', async (context) => {

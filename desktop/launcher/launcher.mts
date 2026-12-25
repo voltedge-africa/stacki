@@ -8,11 +8,13 @@ import * as path from 'node:path';
 import { OPERATING_SYSTEM } from '../bridge/operatingSystem.ts';
 import { isRunning, referenceTo, type ProcessReference } from '../bridge/processes.ts';
 import { cleanUpAfterServer } from './afterServer.mts';
+import { askForLink, connect } from './connect.mts';
 import { discardPreviousVersion, rollBackUpdate } from './applyUpdate.mts';
 import { defaultDataFolder, readAppFolder, type AppFolder } from '../bridge/appFolder.ts';
 import { integrate } from './integration.mts';
-import { launch } from './launch.mts';
-import { parseLauncherArguments, type LauncherTask } from './launchArguments.mts';
+import { launch, openRemoteWindow } from './launch.mts';
+import { isLoopbackHost, readSettings, settingsFileIn, writeFirstSettings } from '../bridge/settingsFile.ts';
+import { parseLauncherArguments, USAGE, type LauncherTask } from './launchArguments.mts';
 import { showMessage } from './message.mts';
 
 /** How long "restart to update" waits for the old server. It has closed its window by then, so nobody is kept waiting. */
@@ -29,12 +31,69 @@ async function main(): Promise<number> {
     await cleanUpAfterServer(data);
     return 0;
   }
+  if (task.kind === 'help') {
+    process.stdout.write(USAGE);
+    return 0;
+  }
+  if (task.kind === 'connect') {
+    return await connect(data, (line) => console.log(line));
+  }
+  if (task.kind === 'settings') {
+    return showSettings(data);
+  }
   const app = readAppFolder(folder);
   if (!app.ok) {
     await showMessage(`Stacki cannot start: ${app.error}`);
     return 1;
   }
-  return task.kind === 'integrate' ? register(app.value, task.change) : await open(app.value, data, task);
+  if (task.kind === 'integrate') {
+    return register(app.value, task.change);
+  }
+  const settings = readSettings(data, os.homedir());
+  if (!settings.ok) {
+    await showMessage(`Stacki cannot start: ${settings.error}`);
+    return 1;
+  }
+  return settings.value.server === undefined ? await open(app.value, data, task) : await openRemote(app.value, data, settings.value.server, settings.value.key);
+}
+
+function showSettings(dataFolder: string): number {
+  const made = writeFirstSettings(dataFolder);
+  const settings = readSettings(dataFolder, os.homedir());
+  console.log(`${settingsFileIn(dataFolder)}${made === 'written' ? '  (made now, with every setting at its default)' : ''}`);
+  if (!settings.ok) {
+    console.error(settings.error);
+    return 1;
+  }
+  const { host, port, name, https, project, server } = settings.value;
+  const reachable =
+    name === undefined && isLoopbackHost(host)
+      ? 'this computer only'
+      : `other computers open it as ${https ? 'https' : 'http'}://${name ?? os.hostname()}:${String(port)}`;
+  console.log(`  server with no window   ${host}:${String(port)}  (${reachable})`);
+  console.log(`  project opened at start ${project ?? 'none: the start screen'}`);
+  console.log(`  desktop app shows       ${server ?? 'a server of its own, on this computer'}`);
+  return 0;
+}
+
+// The window on another computer's server. That server is asked for a sign-in link with the key its person copied
+// here, and the window opens the link: what it shows from then on is that server's page.
+async function openRemote(app: AppFolder, dataFolder: string, server: string, key: string | undefined): Promise<number> {
+  if (key === undefined) {
+    await showMessage(`Stacki cannot open ${server}: the settings file has no key. Run 'stacki connect' on that computer and copy the key it prints.`);
+    return 1;
+  }
+  const link = await askForLink({ origin: server, handOffToken: key });
+  if (link === undefined || new URL(link).origin !== server) {
+    await showMessage(`Stacki cannot open ${server}: it did not answer, or it does not know this key. Is Stacki running there, by that name?`);
+    return 1;
+  }
+  const outcome = await openRemoteWindow(app, dataFolder, link);
+  if (outcome.kind === 'failed') {
+    await showMessage(`Stacki could not start: ${outcome.reason}`);
+    return 1;
+  }
+  return 0;
 }
 
 function register(app: AppFolder, change: 'add' | 'remove'): number {

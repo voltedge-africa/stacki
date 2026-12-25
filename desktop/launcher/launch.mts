@@ -194,11 +194,22 @@ function startingWindow(saved: WindowState, screens: readonly Rectangle[]): Wind
   return { ...saved, bounds: saved.bounds === undefined ? undefined : fitBounds(saved.bounds, screens) };
 }
 
+/**
+ * A window on another computer's server (the settings file's `server`): nothing is started here but the window, which
+ * shows the address it is given and ends when it is closed. That server's page is a browser's tab to it.
+ */
+export async function openRemoteWindow(app: AppFolder, dataFolder: string, url: string): Promise<LaunchOutcome> {
+  fs.mkdirSync(path.join(dataFolder, 'logs'), { recursive: true, mode: 0o700 });
+  const window = startingWindow(readWindowState(dataFolder), await Promise.race([readScreens(), pause(SCREENS_EXTRA_MS_MAX).then(() => [])]));
+  const shell = await startShell(app, dataFolder, { url }, { port: await freePort(), window, owner: 'window' });
+  return shell.ok ? { kind: 'handedOff' } : { kind: 'failed', reason: `the window did not start: ${shell.error}` };
+}
+
 async function startShell(
   app: AppFolder,
   dataFolder: string,
-  ready: ServerReady,
-  place: { readonly port: number; readonly window: WindowState },
+  ready: Pick<ServerReady, 'url'>,
+  place: { readonly port: number; readonly window: WindowState; readonly owner?: 'window' },
 ): Promise<Result<ProcessReference, string>> {
   const inspectPort = inspectorPort(process.env);
   const bundleFolder = writeShellBundle(dataFolder, app.shellConfigFile, app.iconFile, {
@@ -208,7 +219,7 @@ async function startShell(
     inspector: inspectPort === undefined ? 'off' : 'on',
   });
   const shell = chooseShell(app.shellProgram, readShellFacts(app.shellProgram, process.env));
-  const log = fs.openSync(path.join(dataFolder, 'logs', 'shell.log'), 'w', 0o600);
+  const log = fs.openSync(path.join(dataFolder, 'logs', place.owner === 'window' ? 'shell-remote.log' : 'shell.log'), 'w', 0o600);
   fs.writeSync(log, `${shell.line}\n`);
   const child = spawn(shell.program, [`--path=${bundleFolder}`], {
     cwd: os.homedir(),

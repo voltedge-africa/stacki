@@ -133,6 +133,7 @@ export async function packageApp(options: PackageOptions): Promise<PackagedApp> 
   fs.writeFileSync(path.join(appFolder, APP_MANIFEST_FILE), `${JSON.stringify(manifest, undefined, 2)}\n`);
   if (process.platform === 'linux') {
     writeAppImageFiles(appFolder, launcher);
+    writeInstallFiles(appFolder);
   }
   return { root, appFolder };
 }
@@ -228,6 +229,21 @@ function writeAppImageFiles(appFolder: string, launcher: string): void {
   entry.push('MimeType=x-scheme-handler/stacki;inode/directory;', 'StartupWMClass=stacki');
   fs.writeFileSync(path.join(appFolder, 'stacki.desktop'), `${entry.join('\n')}\n`);
   fs.copyFileSync(path.join(appFolder, 'shell', 'icon.png'), path.join(appFolder, 'stacki.png'));
+}
+
+/**
+ * What a person who was given the folder installs it with: `./install.sh` puts the app, the `stacki` command, the
+ * menu entry and the systemd user service in place, and `./uninstall.sh` takes them away (deploy/).
+ */
+function writeInstallFiles(appFolder: string): void {
+  for (const [name, mode] of [
+    ['install.sh', 0o755],
+    ['uninstall.sh', 0o755],
+    ['stacki.service', 0o644],
+  ] as const) {
+    fs.copyFileSync(path.join(ROOT, 'deploy', name), path.join(appFolder, name));
+    fs.chmodSync(path.join(appFolder, name), mode);
+  }
 }
 
 /** The archive the updater downloads: one folder at its top, which is the whole app. */

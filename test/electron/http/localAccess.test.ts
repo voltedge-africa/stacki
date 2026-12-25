@@ -44,6 +44,33 @@ test('the Host header names this server on loopback, by its port', () => {
   }
 });
 
+test('a server other computers open answers to the one name it was given, under the scheme in front of it', () => {
+  const named = `Workstation.example.ts.net:${String(PORT)}`;
+  assert.equal(isOwnHost(named, PORT, 'workstation.example.ts.net'), true);
+  assert.equal(isOwnHost(`127.0.0.1:${String(PORT)}`, PORT, 'workstation.example.ts.net'), true, 'this computer still reaches it on loopback');
+  assert.equal(isOwnHost(`evil.example:${String(PORT)}`, PORT, 'workstation.example.ts.net'), false);
+  assert.equal(isOwnHost('workstation.example.ts.net', PORT, 'workstation.example.ts.net'), false, 'the port is part of the name');
+
+  const plain = createLaunchAccess(PORT, { random: counted(), publicName: 'workstation.example.ts.net' });
+  const secure = createLaunchAccess(PORT, { random: counted(), publicName: 'workstation.example.ts.net', https: true });
+  const host = { host: `workstation.example.ts.net:${String(PORT)}` };
+  const post = (access: typeof plain, origin: string, from: { readonly host: string } = host): boolean =>
+    access.fromOwnPage('POST', { ...from, origin, 'sec-fetch-site': 'same-origin' }, 'own-origin');
+  assert.equal(post(plain, `http://workstation.example.ts.net:${String(PORT)}`), true);
+  assert.equal(post(plain, `https://workstation.example.ts.net:${String(PORT)}`), false, 'nothing in front adds HTTPS');
+  assert.equal(post(secure, `https://workstation.example.ts.net:${String(PORT)}`), true);
+  assert.equal(post(secure, `http://workstation.example.ts.net:${String(PORT)}`), false, 'by its public name the page is HTTPS');
+  assert.equal(post(secure, `http://127.0.0.1:${String(PORT)}`, own), true, 'loopback stays plain http');
+  assert.equal(post(secure, `https://evil.example:${String(PORT)}`), false);
+
+  // The key another computer's desktop app holds: none unless the server was given one.
+  const keyed = createLaunchAccess(PORT, { random: counted(), clientKey: 'the key' });
+  assert.equal(keyed.isClient({ authorization: 'Bearer the key' }), true);
+  assert.equal(keyed.isClient({ authorization: 'Bearer another' }), false);
+  assert.equal(plain.isClient({ authorization: 'Bearer ' }), false);
+  assert.equal(plain.isClient({ authorization: 'Bearer undefined' }), false);
+});
+
 test("a request passes from this server's own page and from the person, and from nowhere else", () => {
   const access = createLaunchAccess(PORT, { random: counted() });
   const origin = `http://127.0.0.1:${String(PORT)}`;

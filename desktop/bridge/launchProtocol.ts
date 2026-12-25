@@ -3,6 +3,7 @@
 //   server → launcher   the ready line, on the server's standard output, once it can answer requests
 //   launcher → server   the shell address, on the server's standard input, once the window has been started
 //   launcher → server   `POST /shell/open`, for the folder or link of this launch and of every later one
+//   launcher → server   `POST /shell/link`, for `stacki connect`: answered with a sign-in link for one more browser
 //
 // The launcher ends after the second and third, so nothing here is a conversation.
 
@@ -12,6 +13,9 @@ import { parseWindowState, type WindowState } from './windowState.ts';
 
 /** The server's route for `LaunchRequest`s; `Authorization: Bearer <handOffToken>` proves the caller read the lock file. */
 export const HAND_OFF_ROUTE = '/shell/open';
+
+/** The server's route that answers `{"url":…}`, a sign-in link that works once; the same proof as `HAND_OFF_ROUTE`. */
+export const LINK_ROUTE = '/shell/link';
 
 const READY_TYPE = 'stacki-ready';
 const FIRST_FRAME_TYPE = 'stacki-first-frame';
@@ -55,6 +59,19 @@ export function parseReadyLine(line: string): ServerReady | undefined {
     return undefined;
   }
   return isLoopbackUrl(url) ? { url, handOffToken } : undefined;
+}
+
+/**
+ * The sign-in link of a `LINK_ROUTE` answer, or undefined when it is none. It names the server as the server names
+ * itself: loopback, or the name other computers open it by. Whoever opens it says whether that is the server it asked.
+ */
+export function parseLinkAnswer(body: string): string | undefined {
+  const input = parseJson(body);
+  if (!isRecord(input) || typeof input['url'] !== 'string') {
+    return undefined;
+  }
+  const url = URL.parse(input['url']);
+  return url !== null && (url.protocol === 'http:' || url.protocol === 'https:') ? url.href : undefined;
 }
 
 /**

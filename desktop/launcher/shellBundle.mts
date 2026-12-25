@@ -20,6 +20,7 @@ import { isRecord, parseJson } from '../bridge/shellResult.ts';
 
 const BUNDLE_FILE = 'resources.neu';
 const BUNDLE_FOLDER = 'shell-run';
+const REMOTE_BUNDLE_FOLDER = 'shell-remote';
 
 /** The variable a developer, or a measurement, starts Stacki with to inspect its page: a port on this computer. */
 export const INSPECT_PORT_VARIABLE = 'STACKI_INSPECT_PORT';
@@ -45,6 +46,11 @@ export interface ShellStart {
   readonly port: number;
   readonly window: WindowState;
   readonly version: string;
+  /**
+   * `window`: the page is another computer's server (the settings file's `server`). No server here holds the window,
+   * so it shows itself, ends its process when it is closed, and is given no native service to call.
+   */
+  readonly owner?: 'server' | 'window';
 }
 
 /** Neutralino's configuration for one launch, on top of the fixed part in `desktop/neutralino.config.json`. */
@@ -54,7 +60,8 @@ export function shellConfiguration(template: unknown, start: ShellStart): Readon
     throw new Error('neutralino.config.json has no modes.window');
   }
   const { bounds } = start.window;
-  const hidden = startsHidden(OPERATING_SYSTEM);
+  const alone = start.owner === 'window';
+  const hidden = !alone && startsHidden(OPERATING_SYSTEM);
   const window = {
     ...modes['window'],
     width: bounds?.width ?? WINDOW_SIZE.widthPxFirst,
@@ -69,14 +76,18 @@ export function shellConfiguration(template: unknown, start: ShellStart): Readon
     enableInspector: start.inspector === 'on',
     openInspectorOnStartup: false,
     ...(bounds === undefined ? { center: true } : { center: false, x: bounds.x, y: bounds.y }),
+    ...(alone ? { exitProcessOnClose: true } : {}),
   };
-  return { ...template, version: start.version, port: start.port, url: start.url, modes: { ...modes, window } };
+  const configuration = { ...template, version: start.version, port: start.port, url: start.url, modes: { ...modes, window } };
+  // A page from another computer is given nothing of this one: no native call, and no extension to wait for.
+  return alone ? { ...configuration, enableNativeAPI: false, nativeAllowList: [], enableExtensions: false, extensions: [] } : configuration;
 }
 
 /** Writes the bundle for this launch and returns the folder Neutralino is pointed at. */
 export function writeShellBundle(dataFolder: string, configFile: string, iconFile: string, start: ShellStart): string {
   const configuration = shellConfiguration(parseJson(fs.readFileSync(configFile, 'utf8')), start);
-  const folder = path.join(dataFolder, BUNDLE_FOLDER);
+  // A window on another computer's server has a bundle of its own: this computer's Stacki may be starting beside it.
+  const folder = path.join(dataFolder, start.owner === 'window' ? REMOTE_BUNDLE_FOLDER : BUNDLE_FOLDER);
   fs.mkdirSync(folder, { recursive: true, mode: 0o700 });
   const file = path.join(folder, BUNDLE_FILE);
   const files = [

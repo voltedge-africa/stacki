@@ -241,6 +241,55 @@ Without a press the page's process stayed where it was over the same time (235 M
 is dictation's and run 2's 11 MB is too; what holds it in a run like the first was not found. Not run: a person at a
 real microphone, the Balanced and Best models, macOS and Windows.
 
+## The `stacki` command
+
+The launcher is also the command a person types; `make install` puts it on the path as `stacki`.
+
+```text
+stacki [folder|stacki://link]        open Stacki with that project or link; a running Stacki comes to the front
+stacki open [folder|stacki://link]   the same
+stacki connect                       print a link that signs one more browser on this computer in
+stacki help                          the usage
+```
+
+```text
+stacki settings                      say where the settings file is and what is in use; makes the file when there is none
+```
+
+## The settings file
+
+`stacki.toml` in the user data folder (`~/.config/Stacki` on Linux), read by the server when it starts and by the
+launcher at each launch (`bridge/settingsFile.ts`). Every setting has a default and the file lists them all.
+
+| Setting | Default | What it says |
+|---|---|---|
+| `host` | `"127.0.0.1"` | the address the server with no window listens on; `"0.0.0.0"` is every address |
+| `port` | `47610` | its port; each open site is previewed on a port after it |
+| `name` | none | the name other computers open it by |
+| `https` | `false` | whether something in front of it (`tailscale serve`) serves it over HTTPS under the same ports |
+| `project` | none | the project a server opens when started with none |
+| `server`, `key` | none | the server the desktop app shows when it is not its own; `stacki connect` there prints both |
+
+A server other computers open answers to its loopback names and to `name`, and to no other (`electron/http/localAccess.ts`):
+its links, its origin and its sites' previews all carry `name`. A browser gives a page all the editor needs only on
+loopback or over HTTPS, so over a network the server is put behind something that adds HTTPS under the same port
+numbers, and `https = true` says so. With Tailscale: `host` stays loopback, `name` is the computer's Tailscale name,
+and `tailscale serve --bg --https=<port> http://127.0.0.1:<port>` is run once for the editor's port and for each
+preview port. The desktop app's own server ignores `host`, `name` and `https`: its window is on this computer.
+
+With `server` set, the launcher starts no server. It asks that one for a sign-in link with `key` (`POST /shell/link`)
+and opens the window on it (`openRemoteWindow` in `launcher/launch.mts`). To that server the window is a browser's
+tab: it is given no native service of this computer, and it ends when it is closed. The key is kept in `client.key`
+in the server's data folder, made when a server that other computers may open first starts.
+
+`stacki connect` asks every server that runs on the data folder for a sign-in link, each of which works once
+(`launcher/connect.mts`). The window's server is found by the lock file. A server with no window (`electron/serve.ts`
+without `--shell`, which is what the systemd service of `deploy/stacki.service` runs) has no launcher and no lock file,
+so it writes `server-<port>.json` beside it while it runs: its process, its address and its hand-off token, readable by
+its owner only (`bridge/instanceRecord.ts`). The real server answers `POST /shell/link` with
+`Authorization: Bearer <handOffToken>`, or the client key, by `{"url":"<its origin>/?token=…"}`; the stub server does
+not. For a server other computers may open, `connect` also prints the `server` and `key` lines for their settings file.
+
 ## What the server must do
 
 `desktop/scripts/stubServer.mts` is the smallest program that keeps this contract; the real one is
@@ -314,6 +363,8 @@ stacki-<version>-<platform>-<architecture>/     on macOS: Stacki.app/Contents/Re
   server/dist/                with `--server=built`: the build output, which holds the services and the interface they serve
   server/node_modules/        with `--server=built`: the packages the services load, for this system only
   AppRun, stacki.desktop, stacki.png      Linux only: what `appimagetool` needs
+  install.sh, uninstall.sh, stacki.service   Linux only: `./install.sh` installs the app, the `stacki` command, the menu
+                              entry and the systemd user service for the person who runs it; `./uninstall.sh` takes them away
 ```
 
 The server's own modules in `server/dist/` are not the build as compiled: each is rewritten to load what it imports

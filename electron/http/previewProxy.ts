@@ -46,6 +46,8 @@ const SERVER_ERROR_STATUS_MIN = 500;
 /** Where the frame script asks for another origin's picture; never the site's own path. */
 const FILE_PATH = '/.stacki/file?';
 
+const LOOPBACK_ADDRESS = '127.0.0.1';
+
 export interface PreviewProxyOptions {
   /** The canvas's in-frame script, as one self-contained program (dist/electron/preload/frameScript.js). */
   readonly frameScript: string;
@@ -53,6 +55,10 @@ export interface PreviewProxyOptions {
   readonly sessionCookieName: string;
   /** The first port to try for a proxy, so a site keeps its origin (and its own storage) from one launch to the next. */
   readonly firstPort: number;
+  /** The address the proxies listen on and the name pages reach them by: the editor's own, loopback when absent (editorServer.ts). */
+  readonly host?: string;
+  readonly publicName?: string;
+  readonly https?: boolean;
   /** A frame's document at `address` (the site's own) could not be loaded, or its server failed to render it. */
   readonly onFrameFailure: (address: string) => void;
   /**
@@ -103,8 +109,8 @@ export function createPreviewProxy(options: PreviewProxyOptions): PreviewProxy {
     route.server.on('upgrade', (request: IncomingMessage, socket: Duplex, head: Buffer) => tunnel(route, request, socket, head));
     const preferred = nextPort;
     nextPort += 1;
-    return listen(route.server, preferred).then((port) => {
-      route.origin = `http://127.0.0.1:${String(port)}`;
+    return listen(route.server, preferred, options.host ?? LOOPBACK_ADDRESS).then((port) => {
+      route.origin = `${options.publicName !== undefined && options.https === true ? 'https' : 'http'}://${options.publicName ?? LOOPBACK_ADDRESS}:${String(port)}`;
       // Still wanted: a server stopped while its proxy was opening has no route any more.
       if (routes.get(origin) === route) {
         toProxy.set(origin, route.origin);
@@ -283,8 +289,8 @@ function loopbackOrigin(address: string): string | undefined {
   return url.protocol === 'http:' && url.port !== '' && isLoopbackHost(url.host) ? url.origin : undefined;
 }
 
-/** Listens on `preferred` on loopback, or on any free port when that one is taken. Resolves with the port. */
-function listen(server: http.Server, preferred: number): Promise<number> {
+/** Listens on `preferred` on `host`, or on any free port when that one is taken. Resolves with the port. */
+function listen(server: http.Server, preferred: number, host: string): Promise<number> {
   return new Promise((resolve, reject) => {
     const listening = (): void => {
       const address = server.address();
@@ -297,9 +303,9 @@ function listen(server: http.Server, preferred: number): Promise<number> {
     server.once('error', () => {
       // Taken by another program, or by the last launch that has not let go yet: any free port will do.
       server.once('error', reject);
-      server.listen(0, '127.0.0.1', listening);
+      server.listen(0, host, listening);
     });
-    server.listen(preferred, '127.0.0.1', listening);
+    server.listen(preferred, host, listening);
   });
 }
 

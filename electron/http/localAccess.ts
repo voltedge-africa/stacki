@@ -63,6 +63,10 @@ export interface LaunchAccess {
   /** The token later launches present to hand a folder or a link over (desktop/README.md, "What the server must do"). */
   readonly handOffToken: string;
   readonly isHandOff: (headers: IncomingHttpHeaders) => boolean;
+  /** Whether the caller holds the key this server's person gave another computer's desktop app. False when there is no key. */
+  readonly isClient: (headers: IncomingHttpHeaders) => boolean;
+  /** Whether a Host header names this server. */
+  readonly isOwnHost: (host: string | undefined) => boolean;
   /** The signature that lets an app's sandboxed frame, which carries no cookie, fetch that app's files and no other's. */
   readonly signApp: (appId: string) => string;
   readonly isAppSignature: (appId: string, signature: string) => boolean;
@@ -70,6 +74,15 @@ export interface LaunchAccess {
 
 export interface LaunchAccessOptions {
   readonly random?: (bytes: number) => Buffer;
+  /**
+   * The name other computers open this server by, when it listens beyond loopback (the settings file's `host` and
+   * `name`). A request may name the server so; any other name is still a page elsewhere trying its luck.
+   */
+  readonly publicName?: string;
+  /** Whether pages reach `publicName` over HTTPS, which something in front of the server adds. Loopback is always plain http. */
+  readonly https?: boolean;
+  /** What another computer's desktop app proves itself with to be given a sign-in link (`isClient`). */
+  readonly clientKey?: string;
   /** The secret kept from launch to launch. Without one, sessions end with the launch that gave them. */
   readonly kept?: SessionSecret;
 }
@@ -114,27 +127,34 @@ export function createLaunchAccess(port: number, options: LaunchAccessOptions = 
       appKey = derive('app-links');
       return [`${cookieName}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0`, `${clientCookieName}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0`];
     },
-    fromOwnPage: (method, headers, reach) => fromOwnPage(method, headers, { port, reach }),
+    fromOwnPage: (method, headers, reach) => fromOwnPage(method, headers, { port, reach, publicName: options.publicName, https: options.https === true }),
     hasSession: (headers) => sameText(cookieValue(headers.cookie, cookieName) ?? '', session),
     handOffToken,
     isHandOff: (headers) => sameText(headers.authorization ?? '', `Bearer ${handOffToken}`),
+    isClient: (headers) => options.clientKey !== undefined && sameText(headers.authorization ?? '', `Bearer ${options.clientKey}`),
+    isOwnHost: (host) => isOwnHost(host, port, options.publicName),
     signApp,
     isAppSignature: (appId, signature) => sameText(signature, signApp(appId)),
   };
 }
 
-/** Whether a Host header names this server: a loopback name and this port, exactly. */
-export function isOwnHost(host: string | undefined, port: number): boolean {
+/** Whether a Host header names this server: a loopback name, or the one name it is given for other computers, and this port, exactly. */
+export function isOwnHost(host: string | undefined, port: number, publicName?: string): boolean {
   if (host === undefined) {
     return false;
   }
   const named = host.toLowerCase();
-  return LOOPBACK_HOSTS.some((name) => named === `${name}:${String(port)}`);
+  const names = publicName === undefined ? LOOPBACK_HOSTS : [...LOOPBACK_HOSTS, publicName.toLowerCase()];
+  return names.some((name) => named === `${name}:${String(port)}`);
 }
 
-function fromOwnPage(method: string, headers: IncomingHttpHeaders, own: { readonly port: number; readonly reach: RequestReach }): boolean {
+function fromOwnPage(
+  method: string,
+  headers: IncomingHttpHeaders,
+  own: { readonly port: number; readonly reach: RequestReach; readonly publicName: string | undefined; readonly https: boolean },
+): boolean {
   const host = headers.host;
-  if (!isOwnHost(host, own.port)) {
+  if (!isOwnHost(host, own.port, own.publicName)) {
     return false;
   }
   const origin = headers.origin;
@@ -144,8 +164,13 @@ function fromOwnPage(method: string, headers: IncomingHttpHeaders, own: { readon
     if (method !== 'GET' && method !== 'HEAD') {
       return false;
     }
-  } else if (origin !== `http://${String(host).toLowerCase()}` && origin !== `http://${String(host)}`) {
-    return false;
+  } else {
+    // By its public name the page is under whatever scheme stands in front; by a loopback name, plain http.
+    const named = String(host).toLowerCase();
+    const scheme = own.https && own.publicName !== undefined && named === `${own.publicName.toLowerCase()}:${String(own.port)}` ? 'https' : 'http';
+    if (origin !== `${scheme}://${named}` && origin !== `${scheme}://${String(host)}`) {
+      return false;
+    }
   }
   // What the browser itself says of the page that asked, where it says it (every current browser does). `none` is
   // the person: an address typed, a bookmark, a link opened from another program.

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState } from 'react';
 import { CANVAS_RELEASE_MESSAGE, isScrollRestored } from '../../../shared/properties/canvasRelease';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { releasedFramesGiveMemoryBack } from '../../lib/engineMemory';
 import { markAway, usePageRest, wakePage } from '../../lib/pageIdle';
 import { siteFrameSandbox } from '../../lib/siteFrame';
 import { askForStill, CANVAS_LIVE, CANVAS_RELEASE_LIMITS, nextCanvasRelease, nextReleaseAsk, stillOf, type CanvasRelease } from './canvasRelease';
@@ -140,7 +141,8 @@ interface ReleasableFrame {
 
 /**
  * The release of this frame's page (canvasRelease.ts), driven by whether the editor rests (src/lib/pageIdle.ts). A
- * host that never starts the idle watch (Studio) is always awake, and its frames are always live.
+ * host that never starts the idle watch (Studio) is always awake, and its frames are always live; so are the frames
+ * of an engine that would keep the memory anyway (src/lib/engineMemory.ts).
  */
 function useCanvasRelease(key: string, frame: ReleasableFrame): CanvasRelease {
   const rest = usePageRest();
@@ -161,7 +163,7 @@ function useCanvasRelease(key: string, frame: ReleasableFrame): CanvasRelease {
       return;
     }
     const shownFrame = ready ? element() : undefined;
-    if (state.kind !== 'live' || shownFrame === undefined || kept.current === key) {
+    if (state.kind !== 'live' || shownFrame === undefined || kept.current === key || !releasedFramesGiveMemoryBack(navigator.userAgent)) {
       return;
     }
     kept.current = key;

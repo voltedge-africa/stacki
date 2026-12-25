@@ -2955,6 +2955,7 @@
     "src/lib/lineDiff.ts",
     "src/lib/memoPanel.tsx",
     "src/lib/packageManifest.ts",
+    "src/lib/engineMemory.ts",
     "src/lib/pageIdle.ts",
     "src/lib/pageName.ts",
     "src/lib/projectPath.ts",

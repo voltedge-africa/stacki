@@ -44,9 +44,9 @@ export function paneResized(held: PaneSize | undefined, pane: PaneSize): boolean
  */
 export type DesktopPick = 'none' | 'asked' | 'narrow' | 'wide';
 
-export function usePreviewDimensions() {
-  const [customWidth, setCustomWidth] = useState<number | undefined>(undefined);
-  const [customHeight, setCustomHeight] = useState<number | undefined>(undefined);
+export function usePreviewDimensions(start?: { readonly customWidth: number | undefined; readonly customHeight: number | undefined }) {
+  const [customWidth, setCustomWidth] = useState<number | undefined>(start?.customWidth);
+  const [customHeight, setCustomHeight] = useState<number | undefined>(start?.customHeight);
   const [desktopPick, setDesktopPick] = useState<DesktopPick>('none');
   // The pane a held pick is being looked at in, once the pick has settled; absent while it settles.
   const [pickPane, setPickPane] = useState<PaneSize | undefined>(undefined);

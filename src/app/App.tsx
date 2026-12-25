@@ -1,6 +1,7 @@
 // What the window shows: the start screen, or the project it opened. This file is in the first chunk the page
 // evaluates, so it knows nothing of editing: that is ProjectApp.tsx, which loads when a project is chosen
 // (docs/startup.md; scripts/reports/clientWeight.mts holds the start screen to a budget).
+import { restReturn } from '../lib/restState';
 import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
 import { bootSeed } from '../lib/bootSeed';
 import { pendingProject } from '../ipc/startScreenBridge';
@@ -19,7 +20,9 @@ type Shown = { readonly kind: 'start' } | { readonly kind: 'project'; readonly o
 
 /** The project this page load owes (src/lib/bootSeed.ts), when there is one. */
 function owedOpening(): ProjectOpening | undefined {
-  const { project } = bootSeed();
+  // A page back from rest owes the project its record was made in.
+  const rested = restReturn()?.projectPath;
+  const project = rested === undefined ? bootSeed().project : projectIdentityOf(rested);
   return project === undefined ? undefined : { project, kind: 'resume' };
 }
 

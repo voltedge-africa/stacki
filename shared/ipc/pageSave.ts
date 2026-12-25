@@ -58,7 +58,7 @@ export function parsePageEditResult(input: unknown): Result<PageEdited, PageEdit
   throw new Error('PageEditResult.ok: expected boolean');
 }
 
-function parseInverse(input: unknown): readonly SourceEdit[] {
+export function parseInverse(input: unknown): readonly SourceEdit[] {
   const hunks = toArray(input);
   if (hunks === undefined) {
     throw new Error('PageEdited.inverse: expected array');

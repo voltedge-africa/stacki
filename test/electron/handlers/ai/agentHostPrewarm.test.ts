@@ -23,6 +23,7 @@ import { ChatStore } from '#dist/electron/handlers/ai/chatStore.js';
 import { AI_LIMITS } from '#dist/shared/properties/ai/aiLimits.js';
 import { parseAiEventsPush } from '#dist/shared/ipc/aiChat.js';
 import type { ChatEvent } from '#dist/shared/properties/ai/chatModel.js';
+import { untilState } from '../../../helpers/untilState.ts';
 
 const FAKE_ADAPTER = path.resolve('test/fixtures/ai/fakeAdapter.mts');
 
@@ -116,14 +117,7 @@ function alive(host: AgentHost, root: string): boolean {
 
 /** Lets real I/O and microtasks run until the condition holds; unlike `setTimeout` it is untouched by mock timers. */
 async function settle(label: string, condition: () => boolean): Promise<void> {
-  const deadline = performance.now() + 10_000;
-  while (performance.now() < deadline) {
-    if (condition()) {
-      return;
-    }
-    await new Promise((resolve) => setImmediate(resolve));
-  }
-  assert.fail(`timed out waiting for ${label}`);
+  await untilState({ what: label, read: condition, until: (held) => held, every: 'turn' });
 }
 
 function debugLines(): () => string[] {
@@ -214,13 +208,20 @@ test('a message adopts the parked session: no second session/new, and the startu
 });
 
 test('a message sent while the start is still under way waits for it instead of starting a second session', async (context) => {
+  // The debounce runs on a clock the test moves. A start under way cannot be waited for: a quick answer from the
+  // program parks the session in the same turn, and the state is then never seen.
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  context.onTestFinished(() => {
+    vi.useRealTimers();
+  });
   const fixture = warmHost();
   const { host, store, project, count, events } = fixture;
   context.onTestFinished(() => host.stopAll());
   const root = project('site');
   await running(fixture, root);
   host.prewarm(root, 'codex', 'warm');
-  await settle('the start to begin', () => host.prewarmPhase() === 'starting');
+  vi.advanceTimersByTime(AI_LIMITS.prewarmDebounceMs);
+  assert.equal(host.prewarmPhase(), 'starting', 'the answer has not been read yet');
   await sendHello(host, store, root, 'codex');
   await settle('the end of the turn', () => events().filter((event) => event.kind === 'turn-end').length === 2);
   assert.equal(count('session/new'), 2);

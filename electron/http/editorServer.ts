@@ -258,11 +258,11 @@ class Routes {
     if (this.access.claimLink(url.searchParams.get('token') ?? '')) {
       this.options.onLinkUsed();
       const cookies = this.access.sessionCookies(url.searchParams.get('client') === 'shell' ? 'shell' : 'tab');
-      response.writeHead(303, { Location: '/', 'Set-Cookie': [...cookies], 'Cache-Control': 'no-store', 'Content-Length': '0' }).end();
+      response.writeHead(303, { Location: afterSignIn(url), 'Set-Cookie': [...cookies], 'Cache-Control': 'no-store', 'Content-Length': '0' }).end();
       return;
     }
     // A used link, opened again in the browser that used it, lands on the page it is signed in to; anywhere else it says why not.
-    response.writeHead(303, { Location: '/', 'Cache-Control': 'no-store', 'Content-Length': '0' }).end();
+    response.writeHead(303, { Location: afterSignIn(url), 'Cache-Control': 'no-store', 'Content-Length': '0' }).end();
   }
 
   /** Ends every session: the cookie is taken back from this browser, and worth nothing in any other. */
@@ -408,6 +408,12 @@ class Routes {
       this.options.onHandOff(asked);
     }
   }
+}
+
+/** Where a launch link goes on to: the editor, or the resting page or return it names, and nothing else. */
+function afterSignIn(url: URL): string {
+  const then = url.searchParams.get('then') ?? '';
+  return /^\/(rest\?id=|\?rest=)[0-9a-f-]+$/.test(then) ? then : '/';
 }
 
 /** A request path as a relative file path, or undefined when it does not decode or tries to climb. */

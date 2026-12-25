@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { onTestFinished, test } from 'vite-plus/test';
 import { createShellBridge, createShellEvents, type AttachedShell, type ShellBridge, type ShellEvent } from '../../../desktop/bridge/shellBridge.ts';
 import { connectToShell } from '../../../desktop/bridge/shellConnection.ts';
-import { startFakeNeutralino, type FakeNeutralino, type NativeCall } from '../../helpers/fakeNeutralino.mts';
+import { startFakeNeutralino, type FakeNeutralino, type FakeOptions, type NativeCall } from '../../helpers/fakeNeutralino.mts';
 import { waitFor } from '../../helpers/waitFor.mts';
 
 interface Attached {
@@ -16,7 +16,11 @@ interface Attached {
 }
 
 async function attach(answer: (call: NativeCall) => unknown = () => undefined): Promise<Attached> {
-  const fake = await startFakeNeutralino({ answer });
+  return await attachTo({ answer });
+}
+
+async function attachTo(options: FakeOptions): Promise<Attached> {
+  const fake = await startFakeNeutralino(options);
   onTestFinished(fake.close);
   const events = createShellEvents();
   const seen: ShellEvent[] = [];
@@ -167,4 +171,25 @@ test('a shell that has ended is not waited for', async () => {
   const fake = await startFakeNeutralino();
   await fake.close();
   assert.deepEqual(await connectToShell(fake.port, { isShellRunning: () => false, onEvent: () => undefined }), DETACHED);
+});
+
+test('a shell that can start its page again is asked whether once, then for each new page', async () => {
+  const { fake, bridge } = await attach();
+  assert.deepEqual(await bridge.freshPage('http://127.0.0.1:1/?a'), value(undefined));
+  assert.deepEqual(await bridge.freshPage('http://127.0.0.1:1/?b'), value(undefined));
+  assert.deepEqual(fake.calls, [
+    { method: 'window.freshPage', data: {} },
+    { method: 'window.freshPage', data: { url: 'http://127.0.0.1:1/?a' } },
+    { method: 'window.freshPage', data: { url: 'http://127.0.0.1:1/?b' } },
+  ]);
+});
+
+test('the released program has no such method: unsupported, and it is not asked again', async () => {
+  const { fake, bridge } = await attachTo({
+    refuse: () => ({ code: 'NE_RT_NATNTIM', message: 'window.freshPage is not implemented' }),
+  });
+  const unsupported = { ok: false, error: { kind: 'unsupported' } };
+  assert.deepEqual(await bridge.freshPage('http://127.0.0.1:1/'), unsupported);
+  assert.deepEqual(await bridge.freshPage('http://127.0.0.1:1/'), unsupported);
+  assert.equal(fake.calls.length, 1);
 });

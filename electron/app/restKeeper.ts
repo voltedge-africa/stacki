@@ -15,6 +15,8 @@ export interface RestKeeper {
   readonly peek: (id: string) => RestRecord | undefined;
   /** Something the editor has to handle: every resting page goes back to it. */
   readonly wake: () => void;
+  /** Whether the resting page of `id` has been heard from, or has nothing left to show. */
+  readonly greeted: (id: string) => boolean;
   /** Calls `answer` once `id` is to go back, at once when that was said already. Returns the leave. */
   readonly onWake: (id: string, answer: () => void) => () => void;
 }
@@ -22,6 +24,8 @@ export interface RestKeeper {
 /** What only a server has: where its resting page is, and what the page asking runs in. Absent under Electron. */
 interface RestServer {
   readonly restingAddress: (id: string) => string;
+  /** The editor's own address, as it comes back for `id`. */
+  readonly returnAddress: (id: string) => string;
   /** Whether the page asking is the desktop shell's own window, whose process a fresh one can replace. */
   readonly askedByShell: () => boolean;
 }
@@ -29,6 +33,7 @@ interface RestServer {
 interface Kept {
   readonly record: RestRecord;
   woken: boolean;
+  greeted: boolean;
   readonly waiting: Set<() => void>;
 }
 
@@ -41,7 +46,7 @@ export function createRestKeeper(): RestKeeper {
     },
     server: () => attached,
     keep: (id, record) => {
-      sessions.set(id, { record, woken: false, waiting: new Set() });
+      sessions.set(id, { record, woken: false, greeted: false, waiting: new Set() });
     },
     take: (id) => {
       const kept = sessions.get(id);
@@ -59,8 +64,13 @@ export function createRestKeeper(): RestKeeper {
         }
       }
     },
+    greeted: (id) => sessions.get(id)?.greeted ?? true,
     onWake: (id, answer) => {
       const kept = sessions.get(id);
+      // The resting page's request for this word is its greeting: it has loaded.
+      if (kept !== undefined) {
+        kept.greeted = true;
+      }
       // Nothing held for this page (the server was started again): the editor is where it belongs.
       if (kept === undefined || kept.woken) {
         answer();

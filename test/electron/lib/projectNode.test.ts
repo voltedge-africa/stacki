@@ -46,3 +46,21 @@ test('a pin written after the first answer is read', (context) => {
   fs.writeFileSync(path.join(folder, '.nvmrc'), '1\n');
   assert.equal(projectNode(folder, process.execPath).choice.kind, 'project');
 });
+
+test.skipIf(process.platform === 'win32')('what a project installed and pins is read, for a computer on another major version', (context) => {
+  // A stand-in for the computer's Node that answers as an older one does.
+  const computer = path.join(site(context, { node: '#!/bin/sh\necho \'["1.0.0","/computer/bin/node"]\'\n' }), 'node');
+  fs.chmodSync(computer, 0o755);
+  const kind = (files: Readonly<Record<string, string>>): string => projectNode(site(context, files), computer).choice.kind;
+  assert.equal(kind({}), 'bundled');
+  assert.equal(kind({ 'node_modules/plain/index.js': '' }), 'bundled');
+  assert.equal(kind({ 'node_modules/addon/build/Release/addon.node': '' }), 'project');
+  assert.equal(kind({ 'node_modules/.pnpm/addon@1/node_modules/addon/build/Release/addon.node': '' }), 'project');
+  assert.equal(kind({ 'node_modules/@scope/addon/prebuilds/linux-x64/node.abi137.node': '' }), 'project');
+  assert.equal(kind({ 'node_modules/@scope/addon/prebuilds/linux-x64/node.napi.node': '' }), 'bundled');
+  assert.equal(kind({ '.tool-versions': 'nodejs 26.0.0\n' }), 'project');
+  assert.equal(kind({ 'mise.toml': '[tools]\nnode = "26"\n' }), 'project');
+  assert.equal(kind({ 'node_modules/astro/package.json': '{"engines":{"node":"^1.0.0"}}' }), 'project');
+  const given = projectNode(site(context), computer).environment({ PATH: '/computer/bin' });
+  assert.equal(given['PREFIX'], process.platform === 'win32' ? '/computer/bin' : '/computer');
+});

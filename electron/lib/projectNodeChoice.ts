@@ -4,8 +4,9 @@
 // processes run it, and two files of the very same Node twice. So a dev server on the server's own binary costs the
 // computer about 25 MB less than one on an identical Node installed elsewhere.
 //
-// The rule that matters more: a site builds with the Node its owner chose. The app's is used only when it is the same
-// major version (the same native-module interface) as the computer's and nothing the project says points elsewhere.
+// The rule that matters more: a site builds with the Node its owner chose. A project that pins a version, or whose
+// ranges leave the app's out, keeps the computer's. A project that asks for no particular one is run on the app's,
+// whatever major version the computer's is, unless something installed in it was built for the computer's alone.
 // Whatever cannot be read is taken to point elsewhere.
 
 export interface NodeBinary {
@@ -21,8 +22,10 @@ export interface ProjectNodeFacts {
   readonly found: NodeBinary | undefined;
   /** Versions the project names one by one: `.nvmrc`, `.node-version`, Volta's, an installed `node` package. */
   readonly pins: readonly { readonly source: string; readonly version: string }[];
-  /** `engines.node` of the project's package.json. */
-  readonly engines: string | undefined;
+  /** Ranges the app's version must be inside: `engines.node`, `devEngines`, the installed Astro's own. */
+  readonly ranges: readonly { readonly source: string; readonly range: string }[];
+  /** An installed package compiled for one major version of Node, which another cannot load. */
+  readonly nativeBuild: string | undefined;
 }
 
 export type ProjectNodeChoice =
@@ -31,24 +34,40 @@ export type ProjectNodeChoice =
   | { readonly kind: 'none' };
 
 export function chooseProjectNode(facts: ProjectNodeFacts): ProjectNodeChoice {
-  const { bundled, found, pins, engines } = facts;
+  const { bundled, found, pins, ranges, nativeBuild } = facts;
   const keep = (reason: string): ProjectNodeChoice => (found === undefined ? { kind: 'none' } : { kind: 'project', bin: found.bin, reason });
   if (bundled === undefined) {
     return keep('the app has no Node of its own to lend');
   }
   const major = majorOf(bundled.version);
-  if (found !== undefined && (found.version === undefined || majorOf(found.version) !== major)) {
-    return keep(`the computer's Node is ${found.version ?? 'of a version it would not say'}, the app's is ${bundled.version}`);
+  if (found !== undefined && found.version === undefined) {
+    return keep("the computer's Node would not say its version");
+  }
+  const excluding = ranges.find((each) => !rangeAllows(each.range, bundled.version));
+  if (excluding !== undefined) {
+    return keep(`${excluding.source} is "${excluding.range}", the app's Node is ${bundled.version}`);
   }
   const otherPin = pins.find((pin) => majorOf(pin.version) !== major);
   if (otherPin !== undefined) {
     return keep(`${otherPin.source} asks for ${otherPin.version}, the app's Node is ${bundled.version}`);
   }
-  if (engines !== undefined && !rangeAllows(engines, bundled.version)) {
-    return keep(`engines.node is "${engines}", the app's Node is ${bundled.version}`);
+  const lend = (beside: string): ProjectNodeChoice => ({ kind: 'bundled', bin: bundled.bin, reason: `the app's Node ${bundled.version}: ${beside}` });
+  if (found?.version === undefined) {
+    return lend('the computer has none');
   }
-  const beside = found === undefined ? 'the computer has none' : `the computer's is ${found.version ?? ''}, the same major version`;
-  return { kind: 'bundled', bin: bundled.bin, reason: `the app's Node ${bundled.version}: ${beside}` };
+  if (majorOf(found.version) === major) {
+    return lend(`the computer's is ${found.version}, the same major version`);
+  }
+  const theirs = `the computer's Node is ${found.version}, the app's is ${bundled.version}`;
+  // A pin, even one the app's version satisfies, is the owner naming a Node: theirs is the one they named it on.
+  const [pin] = pins;
+  if (pin !== undefined) {
+    return keep(`${theirs} and ${pin.source} pins one`);
+  }
+  if (nativeBuild !== undefined) {
+    return keep(`${theirs} and ${nativeBuild} is compiled for the computer's`);
+  }
+  return lend(`the computer's is ${found.version} and the project asks for no particular one`);
 }
 
 /** The major number a version or a pin starts with; a word (`lts/iron`, `latest`) has none. */

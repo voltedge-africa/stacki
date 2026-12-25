@@ -10,6 +10,7 @@ import * as path from 'node:path';
 import type { Writable } from 'node:stream';
 import { parseReadyLine, type ServerReady } from '../bridge/launchProtocol.ts';
 import { referenceTo, SERVER_MARK_VARIABLE, type ProcessReference } from '../bridge/processes.ts';
+import { allocatorVariables } from '../bridge/serverAllocator.ts';
 import { failure, success, type Result } from '../bridge/shellResult.ts';
 
 /** A healthy server is ready in a second or two. A loaded machine or a cold disk is slower, and still starts. */
@@ -50,7 +51,8 @@ export async function startServer(
   const child = spawn(program, args, {
     cwd: os.homedir(),
     detached: true,
-    env: { ...process.env, [SERVER_MARK_VARIABLE]: mark },
+    // The allocator's settings are read when the process starts, so they are given here (bridge/serverAllocator.ts).
+    env: { ...process.env, ...allocatorVariables(process.platform, process.env), [SERVER_MARK_VARIABLE]: mark },
     stdio: ['pipe', log, log, guard],
     windowsHide: true,
   });

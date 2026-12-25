@@ -11,11 +11,15 @@
 //   - Sending to a child that has gone is an `error` event in Node, which nobody listens for and which would end the
 //     server; in Electron it is nothing. The `exit` event says it, so it is nothing here.
 //
+// A child is the same runtime as the server, so it is started with the server's allocator settings
+// (desktop/bridge/serverAllocator.ts), which the server has dropped from its own environment by then.
+//
 // Under Bun the child is a Bun process. It ignores `--max-old-space-size` (JavaScriptCore has no such limit), so there
 // only the callers' own time limits and the intelligence process's watch on its memory hold it.
 import { fork, type ChildProcess, type ForkOptions, type Serializable } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
+import { allocatorSettings } from '../../../desktop/bridge/serverAllocator';
 import { assert } from '../../../shared/core/assert';
 
 /** The options of Electron's `ForkOptions` that a call site passes, with Electron's meaning. */
@@ -56,9 +60,10 @@ export const nodeUtility: UtilityFork = {
     assert(path.isAbsolute(module), 'utilityFork: a script is named by its absolute path');
     // Held apart from the call: Node passes `windowsHide` on to spawn, though its types leave it out. Without it, a
     // server that has no console of its own opens a console window for every child on Windows.
+    const environment = options.env ?? process.env;
     const forkOptions: ForkOptions & { readonly windowsHide: boolean } = {
       ...(options.cwd === undefined ? {} : { cwd: options.cwd }),
-      env: { ...(options.env ?? process.env), STACKI_SERVICE_NAME: options.serviceName ?? '' },
+      env: { ...environment, ...allocatorSettings(process.platform, environment), STACKI_SERVICE_NAME: options.serviceName ?? '' },
       execArgv: ['--require', PARENT_PORT, ...nodeFlags(options.execArgv ?? [])],
       // Structured cloning, as Electron's messages have: bytes, dates and maps arrive as themselves.
       serialization: 'advanced',

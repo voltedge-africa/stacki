@@ -56,8 +56,13 @@ export const CODE_INTEL_LIMITS = {
   /** Memory the process may hold in all, compiled code and the compiler's WebAssembly included: past it after an
    * answer, the process ends and the next question starts a fresh one. */
   residentMegabytesMax: 1_536,
-  /** How long it may sit unused before it is stopped. */
-  idleStopMs: 5 * 60_000,
+  /**
+   * How long it may sit unused before it is stopped. A minute: the process holds the project's types (about 355 MB
+   * for a site of six pages as for one of forty, measured: docs/plans/thin-client.md), and one that has just been
+   * stopped answers its next question after a start of two to five seconds. Five minutes, as it was, kept that
+   * memory through every pause in the work.
+   */
+  idleStopMs: 60_000,
   /** Restarts after a crash or a timeout inside `crashWindowMs`; past them it stays off until the project changes. */
   restartsMax: 3,
   crashWindowMs: 5 * 60_000,

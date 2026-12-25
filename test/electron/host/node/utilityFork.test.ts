@@ -67,6 +67,7 @@ test('the script has its folder, arguments, environment, title and heap limit', 
     const v8 = require('node:v8');
     process.parentPort.postMessage({
       cwd: process.cwd(), args: process.argv.slice(2), given: process.env.GIVEN, leaked: process.env.STACKI_SERVICE_NAME ?? 'none',
+      arenas: process.env.MALLOC_ARENA_MAX ?? 'none', blocks: process.env.MALLOC_MMAP_THRESHOLD_ ?? 'none',
       title: process.title, heapMegabytes: Math.round(v8.getHeapStatistics().heap_size_limit / 1048576),
     });
     process.parentPort.on('message', () => undefined);`;
@@ -74,7 +75,7 @@ test('the script has its folder, arguments, environment, title and heap limit', 
   const child = start(context, script, {
     serviceName: 'Stacki test',
     cwd,
-    env: { ...process.env, GIVEN: 'yes' },
+    env: { ...process.env, GIVEN: 'yes', MALLOC_ARENA_MAX: '8', MALLOC_MMAP_THRESHOLD_: '' },
     execArgv: ['--js-flags=--max-old-space-size=96 --stack-trace-limit=5'],
   });
   const told = record(await nextMessage(child));
@@ -83,6 +84,9 @@ test('the script has its folder, arguments, environment, title and heap limit', 
   assert.equal(told['given'], 'yes');
   assert.equal(told['leaked'], 'none');
   assert.equal(told['title'], 'Stacki test');
+  // The server's allocator settings, on Linux, and never over one the environment sets.
+  assert.equal(told['arenas'], '8');
+  assert.equal(told['blocks'], process.platform === 'linux' ? '65536' : '');
   // V8 adds its young generation to the number it is given.
   const { heapMegabytes } = told;
   assert.equal(typeof heapMegabytes === 'number' && heapMegabytes >= 96 && heapMegabytes < 400, true, String(heapMegabytes));

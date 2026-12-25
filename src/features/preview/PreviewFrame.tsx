@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState } from 'react';
 import { CANVAS_RELEASE_MESSAGE, isScrollRestored } from '../../../shared/properties/canvasRelease';
 import { useTranslate } from '../../lib/i18n/useTranslate';
-import { usePageRest } from '../../lib/pageIdle';
+import { markAway, usePageRest, wakePage } from '../../lib/pageIdle';
 import { siteFrameSandbox } from '../../lib/siteFrame';
 import { askForStill, CANVAS_LIVE, CANVAS_RELEASE_LIMITS, nextCanvasRelease, nextReleaseAsk, stillOf, type CanvasRelease } from './canvasRelease';
 import { pageLoadEnd, pageLoadStart } from './pageLoadState';
@@ -155,8 +155,9 @@ function useCanvasRelease(key: string, frame: ReleasableFrame): CanvasRelease {
       dispatch({ kind: 'wake' });
       return;
     }
+    // A page on its way back is loaded to the end, then asked anew if the editor still rests.
     if (state.kind === 'returning') {
-      dispatch({ kind: 'rest', ask: 0 });
+      kept.current = undefined;
       return;
     }
     const shownFrame = ready ? element() : undefined;
@@ -178,9 +179,14 @@ function useCanvasRelease(key: string, frame: ReleasableFrame): CanvasRelease {
   useEffect(() => {
     if (pointedAt.current !== key) {
       pointedAt.current = key;
+      // A new page to show is not rest, whoever asked for it.
+      wakePage();
       dispatch({ kind: 'retarget' });
     }
   }, [key]);
+  // Whoever needs the canvas (a capture, an app's call) waits until it is back (whenPageIsBack).
+  const gone = state.kind === 'released' || state.kind === 'returning';
+  useEffect(() => (gone ? markAway() : undefined), [gone]);
   useEffect(() => {
     if (state.kind === 'released') {
       forget();

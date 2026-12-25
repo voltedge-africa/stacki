@@ -69,6 +69,7 @@ import type { AppStorageChange, AppStorageScope, AppStorageWriter } from '../../
 import { beginAppStep, endAppStep, stepOpen, stepStorageSet, type AppHostStep } from './appSteps';
 import { accessRoleRefusal, runAccessMethod, type AppHostAuth, type AppHostFiles, type AppHostNet } from './appAccessRpc';
 import { canPanel } from '../../lib/roleAccess';
+import { whenPageIsBack } from '../../lib/pageIdle';
 import { createAppPageIndex, type AppPageFiles, type AppPageIndex } from './appPageIndex';
 import type { CanvasCapture } from './canvasCapture';
 import { resolveCanvasCursor, type BundleBytesReader } from './appCursorImage';
@@ -515,6 +516,8 @@ async function runMethod(method: AppMethod, rawParams: unknown, session: AppSess
       ableOrThrow(host.setWidth)(APP_METHODS['canvas.setWidth'].params(rawParams).widthPx);
       return host.viewport();
     case 'canvas.scrollTo':
+      // A resting editor has let its canvas go: what is asked of the canvas waits for it (src/lib/pageIdle.ts).
+      await whenPageIsBack();
       return scrollCanvas(host, context, APP_METHODS['canvas.scrollTo'].params(rawParams));
     case 'canvas.startInsertDrag': {
       const start = APP_METHODS['canvas.startInsertDrag'].params(rawParams);
@@ -529,6 +532,7 @@ async function runMethod(method: AppMethod, rawParams: unknown, session: AppSess
     case 'canvas.insertDrag':
       return insertDragStep(context, session, APP_METHODS['canvas.insertDrag'].params(rawParams));
     case 'canvas.highlight':
+      await whenPageIsBack();
       return highlightCanvas(context, session, APP_METHODS['canvas.highlight'].params(rawParams));
     case 'canvas.setOutlineMode':
       return required(context.outlineMode, 'Outline modes').set(session.app.manifest.id, APP_METHODS['canvas.setOutlineMode'].params(rawParams).mode);
@@ -540,6 +544,7 @@ async function runMethod(method: AppMethod, rawParams: unknown, session: AppSess
       if (!snapshotAllowed(session.app.manifest.id, (context.nowMs ?? Date.now)())) {
         return { applied: false, reason: `One snapshot per ${APP_RPC_LIMITS.snapshotIntervalMs / 1000} s: try again in a moment` }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Stacki.
       }
+      await whenPageIsBack();
       const box =
         'ref' in target
           ? await refBox(context, target.ref)

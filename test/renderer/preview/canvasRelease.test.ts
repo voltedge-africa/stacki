@@ -64,7 +64,7 @@ test('coming back loads the page behind its picture, and the picture goes when t
   assert.deepEqual(run([{ kind: 'wake' }, { kind: 'shown' }], released), CANVAS_LIVE);
   assert.deepEqual(run([{ kind: 'shown' }], released), released, 'nothing is shown while nothing loads');
   assert.deepEqual(run([{ kind: 'retarget' }], released), { kind: 'returning', still }, 'another page to show loads behind the picture');
-  assert.deepEqual(run([{ kind: 'wake' }, { kind: 'rest', ask: 0 }], released), released, 'left again before the page was back: the picture stays');
+  assert.deepEqual(run([{ kind: 'wake' }, { kind: 'rest', ask: 0 }], released), { kind: 'returning', still }, 'a page asked for is loaded to the end');
   assert.deepEqual(run([{ kind: 'wake' }, { kind: 'retarget' }, { kind: 'wake' }], released), { kind: 'returning', still });
 });
 

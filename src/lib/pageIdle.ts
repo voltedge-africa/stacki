@@ -4,6 +4,10 @@
 //   awake     a person touched the page lately, or something happened that the page has to show;
 //   resting   nobody has for PAGE_IDLE_LIMITS.untouchedMs, or the window has been out of sight for hiddenMs.
 //
+// A request is not rest either: a page change, a folder handed over, a question from the server, a picture or a canvas
+// call an app asks for. Those wake the page (`wakePage`, in sight or not), and what needs the canvas waits for it to
+// be back (`whenPageIsBack`).
+//
 // What rests is each part's own business: the canvas shows a still picture of itself and unloads its page
 // (src/features/preview/canvasRelease.ts), the palette drops its live previews, the polls that ask the server and the
 // canvas "anything new?" stop asking (`everyWhileAwake`). A part lets go only of what it can bring back exactly; this
@@ -31,6 +35,8 @@ export const PAGE_IDLE_LIMITS = {
   untouchedMs: 40_000,
   /** The same for a window nobody can see (minimised, another workspace): there is no canvas to watch. */
   hiddenMs: 5_000,
+  /** The longest a request waits for what was let go to come back; past it, the request is answered with what there is. */
+  returnMsMax: 15_000,
 } as const satisfies Record<string, number>;
 
 export type PageRest = 'awake' | 'resting';
@@ -156,7 +162,23 @@ const tellPage = (): void => {
 };
 
 /** What a person's use of the page looks like from its window. Passive and in capture: nothing is taken from anyone. */
-const INPUT_EVENTS = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
+// Clicks and typed input that a script made count too: a person's assistive tool, or a driver, acts that way.
+const INPUT_EVENTS = [
+  'pointermove',
+  'pointerdown',
+  'pointerup',
+  'mousemove',
+  'click',
+  'contextmenu',
+  'keydown',
+  'keyup',
+  'input',
+  'focusin',
+  'wheel',
+  'touchstart',
+  'dragover',
+  'drop',
+] as const;
 
 type Heard = (event: Event) => void;
 
@@ -235,6 +257,49 @@ export function wakePageForNews(): void {
 
 export function usePageRest(): PageRest {
   return useSyncExternalStore(subscribePageRest, pageRest, () => 'awake');
+}
+
+/**
+ * Something was asked of the page, or there is a page to show: awake from now, in sight or not, because whoever asked
+ * needs the answer whether or not a person can see it.
+ */
+export function wakePage(): void {
+  page?.touch();
+}
+
+// What has been let go and is not back yet, and who waits for it: bounded by the parts on screen and requests in flight.
+const away = new Set<symbol>();
+const returnWaiters = new Set<() => void>();
+
+/** A part says it let go of something a request may need. Returns what it calls once that is back, or gone for good. */
+export function markAway(): () => void {
+  const part = Symbol('away');
+  away.add(part);
+  return () => {
+    away.delete(part);
+    if (away.size === 0) {
+      for (const done of [...returnWaiters]) {
+        done();
+      }
+    }
+  };
+}
+
+/** Wakes the page and resolves once everything let go is back, or after `returnMsMax`. */
+export function whenPageIsBack(): Promise<void> {
+  wakePage();
+  if (away.size === 0) {
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    const done = (): void => {
+      clearTimeout(timer);
+      returnWaiters.delete(done);
+      resolve();
+    };
+    const timer = setTimeout(done, PAGE_IDLE_LIMITS.returnMsMax);
+    returnWaiters.add(done);
+  });
 }
 
 /**

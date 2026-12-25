@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 // Makes the runnable app folder for this operating system, and on Linux its archive.
 //
-//   node desktop/scripts/packageApp.mts [--out=<folder>] [--runtime=<program>] [--server=<folder>] [--archive]
+//   node desktop/scripts/packageApp.mts [--out=<folder>] [--runtime=<program>|this] [--server=<folder>|built] [--archive]
 //
-// `--runtime` is the program that runs the server and the launcher (Node's own binary, `node -p process.execPath`), `--server` the server's bundle, whose entry
-// is `main.js`. A part that is not given is left as a placeholder that says what belongs there, so that a later step can
-// drop it in. `app.json` in the result lists every part (desktop/README.md, "The app folder").
+// `--runtime` is the program that runs the server and the launcher (Node's own binary, `node -p process.execPath`), `--server` the server's folder, whose entry
+// is `main.js`; `--server=built` makes that folder from this checkout's build (stageServer.mts). A part that is not given is left as a placeholder that says
+// what belongs there, so that a later step can drop it in. `app.json` in the result lists every part (desktop/README.md, "The app folder").
+//
+// The whole app, runnable from anywhere: `bun run app:package` (the build, then `--runtime=this --server=built --archive`).
 
 import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
@@ -17,15 +19,21 @@ import { APP_MANIFEST_FILE } from '../bridge/appFolder.ts';
 import { isRecord } from '../bridge/shellResult.ts';
 import { fetchNeutralino } from './fetchNeutralino.mts';
 import { makeLauncherBundle, makeWindowBundle } from './macBundle.mts';
+import { stageServer } from './stageServer.mts';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 /** Large enough for a task switcher on a dense screen; the 1080-pixel original costs the window megabytes. */
 const ICON_PX = 256;
+/** What `--server` takes in place of a folder: the server is made from this checkout's build. */
+export const BUILT_SERVER = 'built';
+/** What `--runtime` takes in place of a program: the Node that runs this script. */
+const THIS_RUNTIME = 'this';
 
 export interface PackageOptions {
   readonly outputFolder: string;
   /** Left out, a placeholder. */
   readonly runtime?: string;
+  /** A folder to copy, or `built` for this checkout's build output and the packages it loads (stageServer.mts). */
   readonly serverFolder?: string;
   /** Replaces the server's command, for a server that is not the packaged one. */
   readonly serverCommand?: readonly string[];
@@ -131,7 +139,11 @@ function placeServer(target: string, serverFolder: string | undefined): AppPart 
     fs.writeFileSync(path.join(target, 'PLACEHOLDER.txt'), `Here goes ${what}.\n`);
     return { path: 'server', what, state: 'placeholder' };
   }
-  fs.cpSync(serverFolder, target, { recursive: true });
+  if (serverFolder === BUILT_SERVER) {
+    stageServer(target);
+  } else {
+    fs.cpSync(serverFolder, target, { recursive: true });
+  }
   return { path: 'server', what, state: 'present' };
 }
 
@@ -182,12 +194,13 @@ function repositoryVersion(): string {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const value = (flag: string): string | undefined => process.argv.find((entry) => entry.startsWith(`--${flag}=`))?.slice(flag.length + 3);
-  const runtime = value('runtime');
+  // `this`: the program running this script, which is Node's own binary and not a version manager's stand-in for it.
+  const runtime = value('runtime') === THIS_RUNTIME ? process.execPath : value('runtime');
   const serverFolder = value('server');
   const app = await packageApp({
     outputFolder: path.resolve(value('out') ?? path.join(ROOT, 'release', 'desktop')),
     ...(runtime === undefined ? {} : { runtime }),
-    ...(serverFolder === undefined ? {} : { serverFolder }),
+    ...(serverFolder === undefined ? {} : { serverFolder: serverFolder === BUILT_SERVER ? BUILT_SERVER : path.resolve(serverFolder) }),
   });
   console.log(app.root);
   if (process.argv.includes('--archive')) {

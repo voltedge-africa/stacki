@@ -103,7 +103,11 @@ if (process.env['STUB_SERVER_FAILS'] !== undefined) {
 }
 if (process.env['STUB_SERVER_HELPER'] !== undefined) {
   // What a real server leaves behind when it is killed: a development server, say.
-  const helper = spawn(process.execPath, ['-e', 'setInterval(() => undefined, 1000)'], { stdio: 'ignore' });
+  // `detached` is how the real server starts most of them: a group of its own, so one can be stopped with all it started.
+  const helper = spawn(process.execPath, ['-e', 'setInterval(() => undefined, 1000)'], {
+    stdio: 'ignore',
+    detached: process.env['STUB_SERVER_HELPER'] === 'detached',
+  });
   report('helper', { pid: helper.pid });
 }
 await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));

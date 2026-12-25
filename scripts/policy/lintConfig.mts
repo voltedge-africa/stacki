@@ -344,6 +344,13 @@ const ELECTRON_AREAS = {
   repository: ROOT,
   root: 'electron',
   outside: ['shared'],
+  // The desktop shell's side of the server (desktop/README.md, "What the server must do"): plain modules with nothing
+  // of the repository behind them, which the server's entry and its window compile in. Named file by file, so the
+  // services themselves never come to depend on the shell.
+  outsideEdges: {
+    serve: ['desktop/bridge/launchProtocol'],
+    'host/shellWindow': ['desktop/bridge/shellSession'],
+  },
   areas: {
     main: ['*'],
     // The headless server's entry (serve.ts): like main, it composes every area.

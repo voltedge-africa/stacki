@@ -48,14 +48,14 @@ export class DesktopRun {
     });
   }
 
-  /** An app folder whose server and shell are the stubs. */
-  writeApp(folder: string, version: string): void {
+  /** An app folder whose server and shell are the stubs; `server` names another server's command in the stub's place. */
+  writeApp(folder: string, version: string, server: readonly string[] = [process.execPath, repoPath('desktop/scripts/stubServer.mts'), '--shell']): void {
     fs.mkdirSync(folder, { recursive: true });
     const code = `process.env.STACKI_FAKE_SHELL = 'run'; import(${JSON.stringify(repoPath('test/helpers/fakeNeutralino.mts'))});`;
     fs.writeFileSync(path.join(folder, 'shell'), `#!${process.execPath}\n${code}\n`, { mode: 0o755 });
     const manifest = {
       version,
-      server: [process.execPath, repoPath('desktop/scripts/stubServer.mts'), '--shell'],
+      server,
       launcher: [process.execPath, repoPath('desktop/launcher/launcher.mts')],
       shell: './shell',
       shellConfig: repoPath('desktop/neutralino.config.json'),

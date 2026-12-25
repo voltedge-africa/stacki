@@ -1,7 +1,7 @@
 // The headless server's entry: the editor's services with no window and no Electron, serving the interface to a
 // browser on this computer (docs/plans/thin-client.md).
 //
-//   bun run serve -- [project-folder] [--port=<n>] [--user-data=<folder>] [--secret-key=file]
+//   bun run serve -- [project-folder] [--port=<n>] [--user-data=<folder>] [--secret-key=file] [--shell]
 //
 // It starts the same services Electron's main.ts starts (core/appServices.ts), on plain Node's PlatformHost
 // (host/nodeHost.ts) and a channel registry over WebSockets (http/pageChannels.ts), then prints the address to
@@ -11,7 +11,9 @@
 // For the desktop shell (desktop/README.md, "What the server must do") it also prints one line of JSON once it
 // answers, `{"type":"stacki-ready","url":…,"handOffToken":…}`, takes a later launch's folder or link at
 // POST /shell/open, keeps to one port from launch to launch, and stops in order on SIGTERM and SIGINT with
-// everything it started. The shell's own session (`--shell`, desktop/bridge/shellSession.ts) is not wired yet.
+// everything it started. With `--shell` it is the desktop app's server: the launcher (desktop/launcher) starts it,
+// writes the window's address on its standard input, and the window and the server then end together
+// (host/shellWindow.ts over desktop/bridge/shellSession.ts).
 //
 // Runtime: nothing here is Node-only by intent. It runs under Node 22.18 or later as built; what Bun still
 // lacks for it is said in the plan's findings.
@@ -19,9 +21,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { whisperRoot } from './app/dictationStore';
+import { formatReadyLine } from '../desktop/bridge/launchProtocol';
+import { isBrowserLink } from './app/windowSecurity';
 import { createAppServices, type AppServices } from './core/appServices';
 import type { PlatformPage } from './host/platformHost';
 import { nodePlatformHost } from './host/nodeHost';
+import { createShellWindow, type ShellWindow } from './host/shellWindow';
 import { startEditorServer, type HandOff } from './http/editorServer';
 import { createPageChannels } from './http/pageChannels';
 import { createPreviewProxy, type PreviewProxy } from './http/previewProxy';
@@ -40,13 +45,18 @@ interface Arguments {
   readonly port: number;
   readonly userData: string | undefined;
   readonly secretKey: 'keyring' | 'file';
+  /** `shell`: the desktop app's window is this server's one page, and the two end together. `none`: any browser's tab. */
+  readonly window: 'shell' | 'none';
 }
 
 function parseArguments(argv: readonly string[]): Arguments {
   let folder: string | undefined = undefined;
   let port = DEFAULT_PORT;
   let userData: string | undefined = undefined;
-  let secretKey: Arguments['secretKey'] = 'keyring';
+  // The environment says it too, for a server whose command line is not the caller's to write: the desktop app's is
+  // in its manifest, and a measurement or a suite must not write to the person's keyring.
+  let secretKey: Arguments['secretKey'] = process.env['STACKI_SECRET_KEY'] === 'file' ? 'file' : 'keyring';
+  let window: Arguments['window'] = 'none';
   for (const argument of argv) {
     if (argument.startsWith('--port=')) {
       port = Number(argument.slice('--port='.length));
@@ -57,15 +67,17 @@ function parseArguments(argv: readonly string[]): Arguments {
       userData = path.resolve(argument.slice('--user-data='.length));
     } else if (argument === '--secret-key=file') {
       secretKey = 'file';
+    } else if (argument === '--shell') {
+      window = 'shell';
     } else if (argument.startsWith('--')) {
-      throw new Error(`Unknown option ${argument}. Usage: serve [project-folder] [--port=<n>] [--user-data=<folder>] [--secret-key=file]`);
+      throw new Error(`Unknown option ${argument}. Usage: serve [project-folder] [--port=<n>] [--user-data=<folder>] [--secret-key=file] [--shell]`);
     } else if (folder === undefined) {
       folder = path.resolve(argument);
     } else {
       throw new Error('One project folder at a time: this server holds one open project.');
     }
   }
-  return { folder, port, userData, secretKey };
+  return { folder, port, userData, secretKey, window };
 }
 
 async function serve(argv: readonly string[]): Promise<void> {
@@ -74,14 +86,33 @@ async function serve(argv: readonly string[]): Promise<void> {
   let services: AppServices | undefined = undefined;
   let proxy: PreviewProxy | undefined = undefined;
 
+  // Set below, once the server answers; `stop` is what every way of ending comes to.
+  let stop: () => void = () => undefined;
+  const shell: ShellWindow | undefined =
+    given.window === 'shell'
+      ? createShellWindow({
+          input: process.stdin,
+          holdClose: () => services?.holdClose() ?? false,
+          onGone: () => stop(),
+          onFocus: () => services?.noteWindowFocus(),
+          // The shell opens no window of its own for a link: it goes to the person's browser, as a tab's would.
+          onOpenRequested: (url) => {
+            if (isBrowserLink(url)) {
+              void platform.shell.openExternal(url).catch((error: unknown) => console.warn(`[server] could not open ${url}:`, error));
+            }
+          },
+        })
+      : undefined;
+
   const channels = createPageChannels({
     toPage: (text) => proxy?.toPage(text) ?? text,
     toServer: (text) => proxy?.toServer(text) ?? text,
     // A site started since the last message gets its proxy before the message that names it leaves.
     beforeSend: () => (proxy === undefined || services === undefined ? undefined : proxy.sync(services.previewUpstreams())),
     onBootSave: (text) => services?.boot().save(text),
-    // Electron shows its window at the first frame; a browser's tab is on screen already.
-    onFirstFrame: () => undefined,
+    // Electron shows its window at the first frame, and so does the shell where its window starts hidden; a
+    // browser's tab is on screen already.
+    onFirstFrame: () => shell?.firstFrame(),
     onPagesChanged: (pages) => {
       if (pages === 0) {
         // Nobody is listening: what arrives from outside waits for the next page, as it does while a window loads.
@@ -103,8 +134,16 @@ async function serve(argv: readonly string[]): Promise<void> {
     // Closing a tab asks nobody; the page's own `beforeunload` is where unsaved text is held.
     closeAfterSettle: () => undefined,
     keepOpen: () => undefined,
+    // A window knows whether it is in front, can come forward, and asks before it closes.
+    ...shell?.page,
   };
-  const platform = await nodePlatformHost({ userData: given.userData, secretKey: given.secretKey, appPath: path.resolve(__dirname, '..', '..'), page });
+  const platform = await nodePlatformHost({
+    userData: given.userData,
+    secretKey: given.secretKey,
+    appPath: path.resolve(__dirname, '..', '..'),
+    page,
+    ...(shell === undefined ? {} : { window: shell.services }),
+  });
   const started = createAppServices(platform, channels);
   services = started;
 
@@ -129,7 +168,7 @@ async function serve(argv: readonly string[]): Promise<void> {
     inOpenProject: (file) => started.inOpenProject(file),
     modelRoot: () => whisperRoot(platform.paths.userData()),
     uploadsRoot,
-    onHandOff: (request) => takeHandOff(started, request),
+    onHandOff: (request) => takeHandOff(started, request, page),
     onLinkUsed: () => {
       // A second browser needs a link of its own. Only a person at a terminal is told: a log file must not hold a link that works.
       if (process.stdout.isTTY) {
@@ -145,7 +184,7 @@ async function serve(argv: readonly string[]): Promise<void> {
   });
 
   let stopping = false;
-  const stop = (): void => {
+  stop = (): void => {
     if (stopping) {
       return;
     }
@@ -153,8 +192,9 @@ async function serve(argv: readonly string[]): Promise<void> {
     started.boot().flush();
     started.stopForQuit();
     proxy?.close();
-    // Both stops are bounded and end in SIGKILL, so this ends (processRunner.ts).
-    void Promise.all([server.close(), started.stopChildren()]).finally(() => {
+    // Each stop is bounded, and the children's ends in SIGKILL, so this ends (processRunner.ts, shellSession.ts). The
+    // window closes while the children stop: a person who closed it is not kept looking at it.
+    void Promise.all([server.close(), started.stopChildren(), shell?.end()]).finally(() => {
       fs.rmSync(uploadsRoot, { recursive: true, force: true });
       process.exit(0);
     });
@@ -163,7 +203,9 @@ async function serve(argv: readonly string[]): Promise<void> {
   process.once('SIGINT', stop);
 
   // The desktop shell's launcher reads this line; anything before it is log (desktop/bridge/launchProtocol.ts).
-  process.stdout.write(`${JSON.stringify({ type: 'stacki-ready', url: link(), handOffToken: server.access.handOffToken })}\n`);
+  process.stdout.write(formatReadyLine({ url: link(), handOffToken: server.access.handOffToken }));
+  // Right after the line: the launcher answers it with the window's address on standard input (desktop/README.md).
+  shell?.start();
   if (process.stdout.isTTY) {
     console.log(
       `\n  Stacki is serving${given.folder === undefined ? '' : ` ${given.folder}`}.\n  Open this link in a browser on this computer (it works once):\n\n    ${link()}\n`,
@@ -180,13 +222,14 @@ function openAtStart(services: AppServices, folder: string): void {
   }
 }
 
-function takeHandOff(services: AppServices, request: HandOff): void {
+/** A later launch's request. Whatever it asks, the person started Stacki: its window comes to the front (a tab cannot). */
+function takeHandOff(services: AppServices, request: HandOff, page: PlatformPage): void {
+  page.bringForward();
   if (request.kind === 'folder') {
     services.receiveFolder(request.folder);
   } else if (request.kind === 'link') {
     services.receiveDeepLink(request.link);
   }
-  // `focus` asks for the window, which is the shell's (not wired yet): there is nothing to bring forward here.
 }
 
 serve(process.argv.slice(2)).catch((error: unknown) => {

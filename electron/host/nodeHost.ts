@@ -6,12 +6,12 @@
 // helper processes, a project's picture and an audit's measurements (in a browser already on the computer).
 //
 // What is a stand-in, each said where it is made:
-//   - the system's file picker answers "cancelled": the page has no picker of its own yet (host/node/nativeDialogs.ts
-//     lists folders for one);
+//   - the system's file picker answers "cancelled" unless a native window is attached (host/shellWindow.ts): the
+//     page has no picker of its own yet (host/node/nativeDialogs.ts lists folders for one);
 //   - a notice that needs an answer is refused: there is no window to show it on;
 //   - "show in folder" and "open in the browser" start the system's opener, which a computer without a desktop lacks;
 //   - the editing commands and the microphone are the browser's own in a page, so they do nothing here, and a copy
-//     the server is asked to make is refused: the clipboard is the browser's too;
+//     the server is asked to make is refused unless a native window takes it: the clipboard is the browser's too;
 //   - an attached image keeps its name without a small preview: decoding is asynchronous in host/node/imageOps.ts
 //     and the transcript's preview is made synchronously;
 //   - the product does not update itself.
@@ -26,6 +26,7 @@ import { appFolders, appVersion } from './node/hostPaths';
 import { openSecretSealer } from './node/secretSeal';
 import { createTrash } from './node/trash';
 import { nodeUtility } from './node/utilityFork';
+import type { NativeWindowServices } from './shellWindow';
 
 export interface NodeHostOptions {
   /** The app's data folder; the one Electron used unless a caller keeps its own (a suite, a second copy). */
@@ -36,6 +37,8 @@ export interface NodeHostOptions {
   readonly appPath: string;
   /** The pages connected to the server, which is what a window is here (electron/http/pageChannels.ts). */
   readonly page: PlatformPage;
+  /** The desktop shell's window, when the server was started for one (`--shell`): the system's picker and clipboard. */
+  readonly window?: NativeWindowServices;
 }
 
 /** Stops being awaited only once the secret key is found or made: a store must never be asked before that. */
@@ -67,10 +70,10 @@ export async function nodePlatformHost(options: NodeHostOptions): Promise<Platfo
     },
     // The clipboard is the browser's, on the person's computer; a server has none to write. Refused, so the one
     // caller (the selection's file and line trail) says the copy failed instead of that it happened.
-    clipboard: { writeText: () => Promise.reject(new Error('This server has no clipboard to copy to.')) }, // i18n-ignore: an error's own text, shown as every channel failure's is.
+    clipboard: { writeText: options.window?.writeClipboardText ?? (() => Promise.reject(new Error('This server has no clipboard to copy to.'))) }, // i18n-ignore: an error's own text, shown as every channel failure's is.
     dialogs: {
-      // As a person who closed the picker would: the caller offers the choice again.
-      showOpenDialog: async () => ({ canceled: true, filePaths: [] }),
+      // Without a window, as a person who closed the picker would: the caller offers the choice again.
+      showOpenDialog: options.window?.showOpenDialog ?? (async () => ({ canceled: true, filePaths: [] })),
       showMessageBox: () => Promise.reject(new Error('This server has no window to show a notice on.')), // i18n-ignore: logged by the one caller, which then goes on without the notice.
     },
     utility: nodeUtility,

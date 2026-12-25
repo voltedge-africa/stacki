@@ -46,6 +46,17 @@ posix('a killed server takes its window and its own children with it, and the pe
   assert.match(desktop.shownMessage(), /Stacki stopped unexpectedly/);
 });
 
+// macOS reads the mark through `ps`, which has not been run (desktop/README.md).
+test.runIf(process.platform === 'linux')('a killed server takes what it started in a group of its own with it', async () => {
+  const desktop = new DesktopRun({ STUB_SERVER_HELPER: 'detached' });
+  await desktop.launch();
+  const { server, shell, mark } = desktop.running();
+  assert.match(mark ?? '', /^[0-9a-f]{32}$/);
+  const helper = await desktop.helperPid();
+  process.kill(server.pid, 'SIGKILL');
+  await desktop.everythingEnded(server.pid, shell.pid, helper);
+});
+
 test.runIf(process.platform === 'linux')('the person is told by the next program when the first one starts and cannot show anything', async () => {
   const desktop = new DesktopRun({ ZENITY_FAILS: '1' });
   await desktop.launch();

@@ -9,7 +9,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import type { Writable } from 'node:stream';
 import { parseReadyLine, type ServerReady } from '../bridge/launchProtocol.ts';
-import { referenceTo, type ProcessReference } from '../bridge/processes.ts';
+import { referenceTo, SERVER_MARK_VARIABLE, type ProcessReference } from '../bridge/processes.ts';
 import { failure, success, type Result } from '../bridge/shellResult.ts';
 
 /** A healthy server is ready in a second or two. A loaded machine or a cold disk is slower, and still starts. */
@@ -31,7 +31,13 @@ export function serverLogFile(dataFolder: string): string {
   return path.join(dataFolder, 'logs', 'server.log');
 }
 
-export async function startServer(command: readonly [string, ...string[]], dataFolder: string, guard: Writable): Promise<Result<StartedServer, string>> {
+/** `mark` goes into the server's environment, for finding what it started should it crash (desktop/bridge/processes.ts). */
+export async function startServer(
+  command: readonly [string, ...string[]],
+  dataFolder: string,
+  guard: Writable,
+  mark: string,
+): Promise<Result<StartedServer, string>> {
   const logFile = serverLogFile(dataFolder);
   fs.mkdirSync(path.dirname(logFile), { recursive: true });
   // The last run's log is what explains a crash, so it is kept until the run after.
@@ -41,7 +47,13 @@ export async function startServer(command: readonly [string, ...string[]], dataF
   const log = fs.openSync(logFile, 'a', 0o600);
   const [program, ...args] = command;
   // Entry 3 is the guard's pipe: the server holds it for as long as it lives, and has no other use for it (guard.mts).
-  const child = spawn(program, args, { cwd: os.homedir(), detached: true, stdio: ['pipe', log, log, guard], windowsHide: true });
+  const child = spawn(program, args, {
+    cwd: os.homedir(),
+    detached: true,
+    env: { ...process.env, [SERVER_MARK_VARIABLE]: mark },
+    stdio: ['pipe', log, log, guard],
+    windowsHide: true,
+  });
   fs.closeSync(log);
   const started = await hasStarted(child);
   if (!started.ok) {

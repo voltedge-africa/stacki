@@ -22,7 +22,7 @@ function temporaryFolder(): string {
 }
 
 function running(server: ProcessReference): InstanceRecord {
-  return { state: 'running', server, shell: SELF, origin: 'http://127.0.0.1:4000', handOffToken: 'secret' };
+  return { state: 'running', server, shell: SELF, origin: 'http://127.0.0.1:4000', handOffToken: 'secret', mark: undefined };
 }
 
 function endedProcess(): ProcessReference {

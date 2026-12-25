@@ -5,8 +5,13 @@
 // could stop the person's editor. A reference therefore also holds when the process started, and a process that started
 // at another moment is another process.
 //
-// Both are started as the leader of their own process group (`detached`), so stopping one stops whatever it started:
-// the webview's helpers, a file dialog, a development server.
+// Both are started as the leader of their own process group (`detached`), so stopping one stops whatever it started
+// in that group: the webview's helpers, a file dialog, the server's helper processes.
+//
+// The server also starts programs in groups of their own (a project's development server, an install, a terminal's
+// shell), because that is how it stops one of them with everything under it. After an orderly stop none is left. After
+// a crash they are nobody's children and in nobody's group, so they are found by a mark instead: the launcher gives
+// each server it starts a random word in its environment, which everything the server starts inherits.
 
 import { spawnSync } from 'node:child_process';
 import * as fs from 'node:fs';
@@ -27,6 +32,67 @@ const PROCESS_LIMITS = {
 } as const;
 
 const pause = (durationMs: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, durationMs));
+
+/** The variable that holds a server's mark, in its environment and in that of everything it starts. */
+export const SERVER_MARK_VARIABLE = 'STACKI_SERVER_MARK';
+/** What a mark looks like: only such a word is ever searched for, so nothing a lock file holds can widen the search. */
+const MARK_PATTERN = /^[0-9a-f]{32}$/;
+
+export function isServerMark(input: unknown): input is string {
+  return typeof input === 'string' && MARK_PATTERN.test(input);
+}
+
+/**
+ * Ends every process that carries `mark`: asked first, killed after a grace. For what a server that crashed left
+ * running; a server that stopped in order has ended its programs itself. Settles when none is left, or the wait is over.
+ */
+export async function stopMarkedProcesses(mark: string): Promise<void> {
+  if (!isServerMark(mark)) {
+    return;
+  }
+  const asked = markedProcesses(mark);
+  for (const pid of asked) {
+    signal(pid, 'SIGTERM');
+  }
+  const deadlineMs = performance.now() + PROCESS_LIMITS.graceMs;
+  // Ends when none is left or the grace is over.
+  while (asked.length > 0 && markedProcesses(mark).length > 0 && performance.now() < deadlineMs) {
+    await pause(PROCESS_LIMITS.pollMs);
+  }
+  for (const pid of markedProcesses(mark)) {
+    signal(pid, 'SIGKILL');
+  }
+}
+
+/** The processes of this user whose environment holds the mark, this one left out. Empty where the system does not say. */
+function markedProcesses(mark: string): readonly number[] {
+  const entry = `${SERVER_MARK_VARIABLE}=${mark}`;
+  switch (OPERATING_SYSTEM) {
+    case 'linux':
+      return fs.readdirSync('/proc').flatMap((name) => {
+        const pid = /^\d+$/.test(name) ? Number(name) : undefined;
+        if (pid === undefined || pid === process.pid) {
+          return [];
+        }
+        try {
+          // One variable after another, each ended by a zero byte. Another user's process cannot be read, and is not ours.
+          return fs.readFileSync(`/proc/${name}/environ`, 'latin1').split('\0').includes(entry) ? [pid] : [];
+        } catch {
+          return [];
+        }
+      });
+    case 'macos': {
+      // `-E` adds the environment to the command, for this user's own processes.
+      const rows = spawnSync('ps', ['-A', '-E', '-ww', '-o', 'pid=,command='], { encoding: 'utf8' }).stdout.split('\n');
+      return rows.flatMap((row) => {
+        const pid = Number(row.trim().split(/\s+/)[0]);
+        return row.split(/\s+/).includes(entry) && Number.isSafeInteger(pid) && pid !== process.pid ? [pid] : [];
+      });
+    }
+    case 'windows':
+      return []; // The tree is ended by `taskkill /T` while its root still lives; a root that died leaves no list to read.
+  }
+}
 
 export function referenceTo(pid: number): ProcessReference {
   return { pid, startedAt: startOf(pid) };

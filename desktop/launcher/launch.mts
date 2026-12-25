@@ -9,6 +9,7 @@
 // server and the window and gives the lock back.
 
 import { spawn } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as net from 'node:net';
 import * as os from 'node:os';
@@ -149,7 +150,10 @@ async function startBoth(app: AppFolder, dataFolder: string, request: LaunchRequ
   const launcher = [...app.launcherCommand, `--app-folder=${app.folder}`, `--data-folder=${dataFolder}`];
   const guard = startGuard(launcher);
   const screens = readScreens();
-  const server = await startServer(app.serverCommand, dataFolder, guard);
+  // The server keeps its settings where this launch keeps its lock: one data folder, named by the launcher, so two
+  // copies side by side (a test's, a person's) never read each other's.
+  const mark = randomBytes(16).toString('hex');
+  const server = await startServer([...app.serverCommand, `--user-data=${dataFolder}`], dataFolder, guard, mark);
   guard.destroy();
   if (!server.ok) {
     return failure(`the server did not start: ${server.error}`);
@@ -173,7 +177,7 @@ async function startBoth(app: AppFolder, dataFolder: string, request: LaunchRequ
     return INTERRUPTED;
   }
   const { origin } = new URL(ready.value.url);
-  updateLock(dataFolder, { state: 'running', server: server.value.process, shell: shell.value, origin, handOffToken: ready.value.handOffToken });
+  updateLock(dataFolder, { state: 'running', server: server.value.process, shell: shell.value, origin, handOffToken: ready.value.handOffToken, mark });
   server.value.input.end(formatShellAddress({ port, shell: shell.value, dataFolder, window, launcher }));
   if (request.kind !== 'focus' && (await handOff(origin, ready.value.handOffToken, request)) === 'silent') {
     // The app is up and can open it by hand, so this is a line in the log and not a failed launch.

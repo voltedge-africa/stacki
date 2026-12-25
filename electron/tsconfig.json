@@ -20,6 +20,9 @@
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true,
     "verbatimModuleSyntax": false,
+    // desktop/bridge (the shell's side of the server, desktop/README.md) names its imports with `.ts`, so that Node
+    // runs those files as they are; here they are compiled with the server and the names are rewritten to `.js`.
+    "rewriteRelativeImportExtensions": true,
     "outDir": "../dist",
     "rootDir": "..",
     "declaration": true,

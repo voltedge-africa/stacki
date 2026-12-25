@@ -6,7 +6,7 @@
 
 import * as fs from 'node:fs';
 import { lockFileIn, parseInstanceRecord, type InstanceRecord } from '../bridge/instanceRecord.ts';
-import { isRunning, stopProcessGroup } from '../bridge/processes.ts';
+import { isRunning, stopMarkedProcesses, stopProcessGroup } from '../bridge/processes.ts';
 import { removeStaleLock } from './instanceLock.mts';
 import { showMessage } from './message.mts';
 import { serverLogFile } from './serverProcess.mts';
@@ -33,5 +33,9 @@ export async function cleanUpAfterServer(dataFolder: string): Promise<'nothing' 
 export async function clearCrashedInstance(record: InstanceRecord | undefined): Promise<void> {
   if (record?.state === 'running') {
     await Promise.all([stopProcessGroup(record.shell), stopProcessGroup(record.server)]);
+    // What the server had started in groups of their own: a development server, an install, a terminal's shell.
+    if (record.mark !== undefined) {
+      await stopMarkedProcesses(record.mark);
+    }
   }
 }

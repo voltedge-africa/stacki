@@ -3,7 +3,9 @@
 // real shell would refuse is refused here too.
 //
 // Suites run it inside themselves (`startFakeNeutralino`), or as a program in the place of the real one: then it reads its
-// port from the bundle the launcher wrote, as the real one does, and SIGUSR2 is the person clicking the close button.
+// port from the bundle the launcher wrote, as the real one does, and SIGUSR2 is the person clicking the close button. As a
+// program it writes each call it took as a line of the file `STACKI_FAKE_SHELL_CALLS` names, for a suite whose server
+// is not the stub and so does not log them itself.
 
 import { createHash, randomBytes } from 'node:crypto';
 import * as fs from 'node:fs';
@@ -187,7 +189,14 @@ function windowAnswer(call: NativeCall): unknown {
 async function runAsProgram(): Promise<void> {
   const folder = process.argv.find((entry) => entry.startsWith('--path='))?.slice('--path='.length);
   const config: unknown = JSON.parse(readBundled(fs.readFileSync(path.join(String(folder), 'resources.neu')), 'neutralino.config.json').toString('utf8'));
-  const fake = await startFakeNeutralino({ port: Number(field(config, 'port')), answer: windowAnswer, onExit: () => process.exit(0) });
+  const callsFile = process.env['STACKI_FAKE_SHELL_CALLS'];
+  const answer = (call: NativeCall): unknown => {
+    if (callsFile !== undefined) {
+      fs.appendFileSync(callsFile, `${call.method}\n`);
+    }
+    return windowAnswer(call);
+  };
+  const fake = await startFakeNeutralino({ port: Number(field(config, 'port')), answer, onExit: () => process.exit(0) });
   process.on('SIGUSR2', () => fake.emit('windowClose'));
 }
 

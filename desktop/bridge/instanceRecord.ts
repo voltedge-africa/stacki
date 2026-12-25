@@ -7,7 +7,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { isLoopbackUrl } from './launchProtocol.ts';
-import { parseProcessReference, type ProcessReference } from './processes.ts';
+import { isServerMark, parseProcessReference, type ProcessReference } from './processes.ts';
 import { isRecord, parseJson } from './shellResult.ts';
 
 export type InstanceRecord =
@@ -20,6 +20,8 @@ export type InstanceRecord =
       /** `http://127.0.0.1:<port>`, with no token in it. */
       readonly origin: string;
       readonly handOffToken: string;
+      /** The word in the server's environment that everything it starts inherits (processes.ts); undefined in a lock an older version wrote. */
+      readonly mark: string | undefined;
     };
 
 const LOCK_FILE = 'instance.json';
@@ -43,7 +45,9 @@ export function parseInstanceRecord(text: string): InstanceRecord | undefined {
   if (input['state'] !== 'running' || server === undefined || shell === undefined || typeof origin !== 'string' || typeof handOffToken !== 'string') {
     return undefined;
   }
-  return isLoopbackUrl(origin) ? { state: 'running', server, shell, origin, handOffToken } : undefined;
+  return isLoopbackUrl(origin)
+    ? { state: 'running', server, shell, origin, handOffToken, mark: isServerMark(input['mark']) ? input['mark'] : undefined }
+    : undefined;
 }
 
 /** Removes the lock file if it still names this server, so a server that stops late cannot remove its successor's. */

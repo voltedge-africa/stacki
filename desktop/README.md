@@ -27,7 +27,10 @@ node desktop/scripts/fetchNeutralino.mts                      # the checked Neut
 node desktop/scripts/smokeTest.mts                            # the real window around a stub server
 node desktop/scripts/smokeTest.mts --measure-only             # only launch time and memory
 node desktop/scripts/packageApp.mts --archive                 # release/desktop/: the app folder and its .tar.gz
-node desktop/scripts/packageApp.mts --runtime="$(node -p process.execPath)" --server=<the server's bundle>
+node desktop/scripts/packageApp.mts --runtime="$(node -p process.execPath)" --server=<the server's folder>
+bun run app:start                                             # builds, then the real window on the real server, from this checkout
+bun run app:dev                                               # the same on what is built, with the server's log; Ctrl-C closes it
+bun run app:package                                           # builds, then release/desktop/ with the real server and a runtime
 env -u ELECTRON_RUN_AS_NODE bun run test desktop/             # the suites; they open no window
 ```
 
@@ -38,7 +41,9 @@ env -u ELECTRON_RUN_AS_NODE bun run test desktop/             # the suites; they
    folder or link of this launch is posted to its server, and the launcher ends. A lock whose process has ended, or whose
    server does not answer, is replaced.
 2. It puts a downloaded update in place, if there is one.
-3. It starts the guard and the server, and waits for the server's ready line.
+3. It starts the guard and the server, and waits for the server's ready line. The server is given the data folder
+   (`--user-data=<folder>`, after the manifest's own arguments) and a mark in its environment (`STACKI_SERVER_MARK`,
+   a random word), which the lock file keeps.
 4. It starts the window on the server's address, writes both processes into the lock file, tells the server how to reach
    the window, and ends.
 
@@ -49,7 +54,7 @@ From then on the server and the window look after each other:
 | The person closes the window | the server, by an event | it may ask first, then closes the window and stops |
 | The window's process dies | the server, by its socket closing | it stops |
 | The server is told to stop | the server | it closes the window |
-| The server dies (SIGKILL, out of memory, a native crash) | the guard | the window and whatever the server started are ended, and a message says so |
+| The server dies (SIGKILL, out of memory, a native crash) | the guard | the window and whatever the server started are ended, and a message says so. What it started in its own process group ends with the group; what it started in groups of their own (a project's dev server, a terminal's shell) is found by the mark in its environment |
 | The launcher is stopped halfway | the launcher | it stops what it started |
 
 **The guard** is a program every system already has, blocked on reading a pipe whose other end only the server holds:
@@ -87,7 +92,9 @@ the same build reads higher where nothing else has GTK or WebKit loaded (159 MB 
 
 ## What the server must do
 
-`desktop/scripts/stubServer.mts` is the smallest program that keeps this contract.
+`desktop/scripts/stubServer.mts` is the smallest program that keeps this contract; the real one is
+`electron/serve.ts` with `--shell` (its window is `electron/host/shellWindow.ts`), and
+`test/electron/http/serveShell.test.ts` holds it to the contract under the real launcher.
 
 1. **Print the ready line** on standard output once it answers requests: one line of JSON, made with `formatReadyLine`.
    Other output may come before it.
@@ -116,11 +123,15 @@ the same build reads higher where nothing else has GTK or WebKit loaded (159 MB 
    5 seconds, before opening anything, and bring the window to the front (`bridge.window.focus()`). Any other answer
    means "not our server", and the launch replaces this one. The link is passed on as it came: its rules are the
    server's (`docs/deep-links.md`).
-4. **Stop in order on SIGTERM and SIGINT**, with everything it started, and keep its children in its own process group,
-   so the guard can end them after a crash.
-5. **Use the same port at every launch** where it can, or keep nothing in `localStorage`. WebKit keeps website data on
+4. **Stop in order on SIGTERM and SIGINT**, with everything it started. After a crash the guard ends what is left: the
+   server's own process group, and every process that still carries the server's mark, which is how a program the
+   server started in a group of its own is found. So a server must not start a program with an environment that
+   drops `STACKI_SERVER_MARK`, unless that program is meant to outlive it.
+5. **Keep its data in the folder `--user-data=<folder>` names.** The launcher holds the lock there; a server that
+   kept its settings elsewhere would share them with a second copy that has its own lock.
+6. **Use the same port at every launch** where it can, or keep nothing in `localStorage`. WebKit keeps website data on
    disk (checked), but for one address including the port: with a new port every setting in `localStorage` is gone.
-6. **Paint the page's background dark at once**, in the first bytes of the HTML. On Linux the window is transparent until
+7. **Paint the page's background dark at once**, in the first bytes of the HTML. On Linux the window is transparent until
    then.
 
 The bridge's files import each other with their `.ts` names, so that Node can run them as they are. A bundler takes
@@ -136,8 +147,10 @@ stacki-<version>-<platform>-<architecture>/     on macOS: Stacki.app/Contents/Re
   app.json                    the manifest
   shell/                      Neutralino, its configuration, the icon
   launcher/launcher.mjs       the launcher, one file
-  runtime/node                placeholder: the program that runs the server and the launcher (Node 22.18 or later)
-  server/main.js              placeholder: the server's bundle, and the interface it serves
+  runtime/node                the program that runs the server and the launcher (Node 22.18 or later); a placeholder unless `--runtime` is given
+  server/main.js              the server's entry; a placeholder unless `--server` is given
+  server/dist/                with `--server=built`: the build output, which holds the services and the interface they serve
+  server/node_modules/        with `--server=built`: the packages the services load, for this system only
   AppRun, stacki.desktop, stacki.png      Linux only: what `appimagetool` needs
 ```
 
@@ -155,7 +168,14 @@ stacki-<version>-<platform>-<architecture>/     on macOS: Stacki.app/Contents/Re
 ```
 
 An entry that starts with `./` is a path in the folder. To fill a placeholder, pass `--runtime` or `--server`, or put the
-files there and change nothing else. The runtime must be Node's own binary, not a version manager's `node`.
+files there and change nothing else. The runtime must be Node's own binary, not a version manager's `node`
+(`--runtime=this` takes the one running the script). `--server=built` makes the server's folder from this checkout's
+build (`stageServer.mts`): files, not one bundled file, because a runtime keeps the source of every script it has
+loaded and the services load by need. The folder then runs from anywhere: `bun run app:package`, unpack, and start
+`runtime/node launcher/launcher.mjs`.
+
+`bun run app:start` does not copy anything: its app folder (`node_modules/.cache/stacki-app`) names this checkout's
+`dist/electron/serve.js`, the launcher's source and the fetched Neutralino, so a rebuild is what the next start runs.
 
 ## Links and folders
 

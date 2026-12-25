@@ -502,6 +502,7 @@
     "src/features/style/embed/styleNotice.ts",
     "src/lib/failureText.ts",
     "src/lib/nodePaths.ts",
+    "src/lib/keptState.ts",
     "src/lib/restState.ts",
     "src/ui/CopyButton.tsx",
     "src/ui/chipKind/ChipKinds.tsx",

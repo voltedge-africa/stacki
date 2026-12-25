@@ -3,6 +3,7 @@
 // this folder build on it in order; useAppScope (appComposers.ts) composes
 // them (App.tsx).
 
+import { keptFlag, useKeptState } from '../../lib/keptState';
 import { restReturn } from '../../lib/restState';
 import { restoredLeftTab, restoredRightTab } from './restoredView';
 import { usePropertySaveGuard } from '../usePropertySaveGuard';
@@ -387,7 +388,7 @@ export function useWindowState() {
   // before the source rebuilds. Set where the page tree is (appCanvasModel.ts),
   // which is built after the edit callbacks that read it.
   const canvasPathForRef = useRef<(id: string) => string | undefined>(() => undefined);
-  const [termOpen, setTermOpen] = useState(false); // bottom terminal dock
+  const [termOpen, setTermOpen] = useKeptState('terminal.open', false, keptFlag); // bottom terminal dock
   const [codeWin, setCodeWin] = useState<CodeWindowState | undefined>(undefined);
   const openCodeWindowRef = useRef<(() => boolean) | undefined>(undefined);
   const selectionKeysRef = useRef<readonly string[]>([]);

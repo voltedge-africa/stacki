@@ -47,6 +47,8 @@ export interface RestView {
   readonly customHeight: number | undefined;
   /** Navigator rows a person opened or closed, by node path. */
   readonly navigator: readonly { readonly indexes: readonly number[]; readonly collapsed: boolean }[];
+  /** What panels keep under their own names (src/lib/keptState.ts), each read back by the panel that kept it. */
+  readonly kept: readonly { readonly name: string; readonly value: unknown }[];
   /** Where each scrolled region stood, named by its place in the document. */
   readonly scrolls: readonly { readonly path: string; readonly top: number; readonly left: number }[];
 }
@@ -169,6 +171,10 @@ function parseView(input: unknown): RestView {
     navigator: items(view['navigator'], (item) => {
       const row = fields(item);
       return { indexes: items(row['indexes'], amount), collapsed: row['collapsed'] === true };
+    }),
+    kept: items(view['kept'], (item) => {
+      const value = fields(item);
+      return { name: words(value['name']), value: value['value'] };
     }),
     scrolls: items(view['scrolls'], (item) => {
       const scroll = fields(item);

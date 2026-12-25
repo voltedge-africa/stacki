@@ -148,6 +148,27 @@ test('a rested editor comes back where it was, with its undo history', async (co
   await page.press({ key: 'Z', code: 'KeyZ', shift: true, ...COMMAND });
   await there(renamed, notes);
 
+  // An open terminal: the shell runs on, and what it prints while the page rests is there on return.
+  if (process.platform !== 'win32') {
+    const go = path.join(root, 'go');
+    const done = path.join(root, 'done');
+    const rows = `[...document.querySelectorAll('.term-dock.on .xterm-rows > div')].map((row) => row.textContent.trimEnd())`;
+    await page.evaluate(`(window.suiteTyped = '', window.avb.onTerminalData((given) => { window.suiteTyped += given.data; }), true)`);
+    await page.evaluate(`(document.querySelector('.titlebar button[aria-label*="erminal"]').click(), true)`);
+    await editor.until('the shell has printed its prompt', `window.suiteTyped !== ''`);
+    // The shell may throw away what is typed as it starts, so the line is typed until it shows.
+    await page.evaluate(`(document.querySelector('.term-host .xterm-helper-textarea').focus(), true)`);
+    await editor.send('Input.insertText', { text: `until [ -e '${go}' ]; do sleep 0.1; done; echo slept-$((40+2)); : > '${done}'` });
+    await page.press({ key: 'Enter', code: 'Enter' });
+    await page.evaluate('(document.activeElement?.blur?.(), true)');
+    await rest(editor);
+    fs.writeFileSync(go, '');
+    await waitFor({ what: 'the shell to finish', read: () => fs.existsSync(done), until: (there) => there, pollCountMax: 600 });
+    await wake(editor);
+    await editor.until('the output is on the returned terminal', `${rows}.includes('slept-42')`);
+    await page.evaluate(`(document.querySelector('.titlebar button[aria-label*="erminal"]').click(), true)`);
+  }
+
   // Each thing a new page could not bring back holds it awake, and it rests once that is gone.
   // The breakpoint and tab stay as picked: nothing below depends on them.
   const holds: readonly (readonly [string, string])[] = [
@@ -157,7 +178,6 @@ test('a rested editor comes back where it was, with its undo history', async (co
     ['<div class="panel-search"><input value="typed"></div>', 'search'],
     ['<iframe src="about:blank"></iframe>', 'frame'],
     ['<div class="cm-editor cm-focused">.</div>', 'code-editor'],
-    ['<div class="xterm">.</div>', 'terminal'],
   ];
   for (const [markup, reason] of holds) {
     await page.evaluate(`document.body.insertAdjacentHTML('beforeend', '<div id="suite-hold">${markup}</div>')`);

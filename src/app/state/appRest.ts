@@ -7,6 +7,7 @@
 //
 // The rule for what may rest is an allow list: a state this module does not know how to restore keeps the editor awake.
 // The undo history crosses as data (shared/ipc/storedStep.ts): every recorded step says what it is.
+import { readKept } from '../../lib/keptState';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { setStepContext } from '../model/storedSteps';
 import { followPages } from '../model/followPages';
@@ -78,7 +79,7 @@ function appBlocker(app: ShellView): RestBlocker | undefined {
   if (app.inPreview || app.previewRef !== undefined) {
     return 'preview';
   }
-  if (app.termOpen || app.codeWin !== undefined || app.insertOpen || app.assetPick !== undefined) {
+  if (app.codeWin !== undefined || app.insertOpen || app.assetPick !== undefined) {
     return 'window';
   }
   if (!RESTING_TABS.has(app.leftTab) || app.varsGroup !== undefined) {
@@ -157,6 +158,7 @@ function recordOf(app: ShellView, still: RestStill): RestRecord | undefined {
       customWidth,
       customHeight,
       navigator: readNavigatorRows(),
+      kept: readKept(),
       scrolls: readScrolls(document),
     },
     still,
@@ -265,10 +267,6 @@ async function goToRest(app: { readonly current: ShellView }, fields: FieldWatch
   window.location.replace(`${PAGE_ROUTES.rest}?id=${id}${clientKind() === 'shell' ? '&isolate=1' : ''}`);
 }
 
-/**
- * Restores what the first render could not (restoredView.ts did the rest): the page, the selection, the Navigator's
- * rows and the scrolled panels. Returns the still to show over the editor until that is done.
- */
 // What a step brought back from data needs of this window (model/storedSteps.ts).
 function useStepContext(app: ShellView): void {
   const translate = useTranslate();
@@ -285,6 +283,10 @@ function useStepContext(app: ShellView): void {
   });
 }
 
+/**
+ * Restores what the first render could not (restoredView.ts did the rest): the page, the selection, the Navigator's
+ * rows and the scrolled panels. Returns the still to show over the editor until that is done.
+ */
 export function useRestRestore(app: ShellView): RestStill | undefined {
   useStepContext(app);
   const [record] = useState(restReturn);

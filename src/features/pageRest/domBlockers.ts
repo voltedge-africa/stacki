@@ -62,8 +62,8 @@ export function domBlocker(page: Document, fields: FieldWatch): DomBlocker | und
   if ([...page.querySelectorAll<HTMLMediaElement>('video, audio')].some((media) => !media.paused)) {
     return 'media';
   }
-  // A frame that is not the canvas holds its own state: an installed app's panel, none of which can say how to restore it.
-  if ([...page.querySelectorAll('iframe')].some((frame) => !frame.src.endsWith('#avb-design'))) {
+  // A frame that is not the canvas holds its own state, unless it is an app's that can be loaded again (AppFrame.tsx).
+  if ([...page.querySelectorAll('iframe')].some((frame) => !frame.src.endsWith('#avb-design') && frame.dataset['restReload'] === undefined)) {
     return 'frame';
   }
   // The cursor in a code editor lives only in this page, unless the editor keeps it (src/ui/codeEditorKept.ts). A

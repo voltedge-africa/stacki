@@ -1942,6 +1942,7 @@
     "src/features/apps/AppTile.tsx",
     "src/features/apps/AppWindows.tsx",
     "src/features/apps/AppsHost.tsx",
+    "src/features/apps/keptApps.ts",
     "src/features/apps/AppsPanel.tsx",
     "src/features/apps/ConnectGitHub.tsx",
     "src/features/apps/PublishMarketplace.tsx",

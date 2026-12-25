@@ -101,6 +101,7 @@ run time is not code; it is declared in `network` instead ([External services](#
 | `author.github` | no | The author's GitHub username (letters, digits and single inner hyphens, at most 39 characters). The Apps panel shows its profile picture; without it, a GitHub app shows its repository owner's picture, and otherwise an initial. |
 | `source` | no | Where the app is published: a GitHub repository's releases and the asset name. |
 | `stacki` | no | The oldest Stacki the app runs on, as `">=MAJOR.MINOR.PATCH"` (for example `">=1.1.0"`); only this form, a minimum release, is accepted. A Stacki older than that refuses to install or update to the bundle, saying "Needs Stacki 1.1.0 or later. Update Stacki."; an update check reports it instead of offering it. A copy already installed keeps working. The marketplace shows the requirement on the app's row ("Stacki 1.1.0+") and disables Install on an older Stacki; the app's details show "Needs: Stacki 1.1.0 or later". Absent: any Stacki. Stacki 1.0.x ignores the field, so it is enforced from 1.1.0 on. |
+| `reloadable` | no | `false` keeps the editor awake while the app runs. Absent or `true`: see [While nobody is using the editor](#while-nobody-is-using-the-editor). |
 | `commands` | no | Up to 16 global commands: `[{ "id": "open-images", "title": "Image library", "shortcut": "Mod+Alt+Shift+1", "panel": "images" }]`. `shortcut` must be in the reserved range; any other is refused at install. See [Shortcuts and commands](#shortcuts-and-commands). |
 | `shortcutClaims` | no | Up to 32 shortcuts the app keeps while it has focus, such as `["Mod+Z", "Mod+K"]`. See [Shortcuts and commands](#shortcuts-and-commands). |
 | `settings` | no | Up to 16 values each installer fills in, such as their own API key: `[{ "id": "api-key", "label": "API key", "kind": "secret", "required": true }]`. See [App settings](#app-settings). |
@@ -126,6 +127,18 @@ dragged by its header and resized from any edge or corner.
   remembers your last mode, your popup's position and size, and a panel width you dragged while the
   app was docked. Each is remembered per project and app, and wins over the manifest.
 - `window.kind` from early manifests is refused with a message naming `window.mode`.
+
+## While nobody is using the editor
+
+To give the computer its memory back, the editor lets its page go when nobody has used it for a
+while, and builds it again when somebody does. A running app is loaded again with it, docked or
+popped out as it was. The app's frame is a new document: keep anything worth keeping in
+[storage](#methods) as it changes, and read it when the app starts. What the app registered
+(commands, badges, overlays, custom frames) it registers again as it starts. Using the app counts as
+using the editor.
+
+An app that cannot be loaded again where it was (a live connection, a recording) says
+`"reloadable": false` in its manifest; the editor then stays awake while it runs.
 
 ## Look and feel
 

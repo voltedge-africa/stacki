@@ -141,9 +141,20 @@ test('a rested editor comes back where it was, with its undo history', async (co
   await page.press({ key: 'Enter', code: 'Enter' });
   await there(renamed, notes);
   await page.evaluate(`(document.querySelector('[data-rail-id="navigator"]').click(), document.activeElement?.blur?.(), true)`);
-  await rest(editor);
-  const records = stacki.services.rest.peek(String(await page.evaluate(`new URLSearchParams(location.search).get('id')`)));
-  assert.equal(records?.history.past.at(-1)?.kind, 'command', 'the rename is in the record as data');
+  // The file watcher's late word of the rename can wake the page at once, so the record is read while it rests.
+  let step: string | undefined;
+  await waitFor({
+    what: 'a resting page whose record holds the rename',
+    read: async () => {
+      await rest(editor);
+      const id = String(await page.evaluate(`new URLSearchParams(location.search).get('id')`));
+      step = stacki.services.rest.peek(id)?.history.past.at(-1)?.kind;
+      return step;
+    },
+    until: (kind) => kind !== undefined,
+    pollCountMax: 20,
+  });
+  assert.equal(step, 'command', 'the rename is in the record as data');
   await wake(editor);
   await page.press({ key: 'z', ...COMMAND });
   await there(notes, renamed);
@@ -252,4 +263,31 @@ test('a rested editor comes back where it was, with its undo history', async (co
   });
 
   await stacki.close();
+});
+
+test('a running app is loaded again after the editor rests', async (context) => {
+  const root = longTemporaryFolder('stacki-rest-app-');
+  const site = makeSite(root);
+  fs.cpSync(path.resolve('test/fixtures/apps/api-tour'), path.join(site, '.stacki', 'apps', 'api-tour'), { recursive: true });
+  const stacki = await launchStacki(context, {
+    project: site,
+    userData: path.join(root, 'data'),
+    viewport: EDITOR_VIEWPORT,
+    runAtStart: CLOCK,
+    client: 'shell',
+  });
+  const editor = editorPage(stacki.page);
+  const { page } = stacki;
+  const running = `document.querySelector('iframe.apps-frame') !== null`;
+  await editor.until('the project is open', PROJECT_OPEN);
+  await page.evaluate(
+    `([...document.querySelectorAll('.rail button')].find((button) => (button.getAttribute('aria-label') ?? '').startsWith('Apps')).click(), true)`,
+  );
+  await editor.until('the app is listed', `document.querySelector('.apps-row-select') !== null`);
+  await page.evaluate(`(document.querySelector('.apps-row-select').click(), true)`);
+  await editor.until('the app runs', running);
+  await page.evaluate('(document.activeElement?.blur?.(), true)');
+  await rest(editor);
+  await wake(editor, UNCOVERED);
+  await editor.until('the app runs again', running);
 });

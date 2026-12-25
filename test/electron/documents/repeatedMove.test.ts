@@ -6,7 +6,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { test } from 'vite-plus/test';
-import { mainHarness } from '../../helpers/mainHarness.ts';
+import { serverHarness } from '../../helpers/serverHarness.ts';
 import type { Edit, NodeRef } from '#dist/shared/engine/editRequest.js';
 import { parsePageDiskRead, parsePageEditResult } from '#dist/shared/ipc/pageSave.js';
 import type { PageDiskRead } from '#dist/shared/ipc/pageSave.js';
@@ -19,7 +19,7 @@ function fixture(source: string) {
   fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');
   const file = path.join(root, 'src/pages/index.astro');
   fs.writeFileSync(file, source);
-  const harness = mainHarness(path.join(root, 'user'));
+  const harness = serverHarness(path.join(root, 'user'));
   return {
     read: async () => parsePageDiskRead(await harness.invoke('page:read', file)),
     text: () => fs.readFileSync(file, 'utf8'),

@@ -22,7 +22,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { mainHarness } from '../../helpers/mainHarness.ts';
+import { serverHarness } from '../../helpers/serverHarness.ts';
 import {
   canonicalManifest,
   judgePreviewRender,
@@ -284,10 +284,10 @@ function stampsIn(code: string): PreviewStamp[] {
 
 test('markers live in memory only; the token follows the rendering chain', async () => {
   const root = project();
-  const harness = mainHarness(path.join(root, 'user'));
+  const harness = serverHarness(path.join(root, 'user'));
   try {
     const before = snapshot(root);
-    const configPath = harness.call('writeMarkerConfig', root);
+    const configPath = harness.services.devServers.writeMarkerConfig(root);
     assert.equal(typeof configPath, 'string', 'the generated config parses');
     assert.ok(typeof configPath === 'string');
     assert.ok(
@@ -336,7 +336,7 @@ test('markers live in memory only; the token follows the rendering chain', async
 });
 
 /** The real `preview:check` handler, as files change under one rendering. */
-async function judgeAsFilesChange(harness: ReturnType<typeof mainHarness>, root: string, render: PreviewRender): Promise<void> {
+async function judgeAsFilesChange(harness: ReturnType<typeof serverHarness>, root: string, render: PreviewRender): Promise<void> {
   const check = async () => parsePreviewVerdict(await harness.invoke('preview:check', { projectPath: root, render }));
   assert.deepEqual(await check(), { tag: 'current' });
 

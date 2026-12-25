@@ -15,7 +15,7 @@
 // listing the instances that pass a prop (the variant rule check), planning a
 // prop's removal across the project, and planning a component's removal. The
 // paths that never used it are run too, as the page goes through them in the
-// app: reading the page and inserting a node through the real main-process
+// app: reading the page and inserting a node through the real service
 // handlers, and marking the canvas preview's copy, which Astro 7's own
 // compiler (@astrojs/compiler-rs) must then compile. Each operation's time is
 // printed (SCALE lines); after all of them, a wait longer than the Go
@@ -36,7 +36,7 @@ import { renameComponentOptionValues, renameComponentReferences } from '#dist/el
 import { instancesPassing } from '#dist/electron/properties/variantInstances.js';
 import { parsePageDiskRead, parsePageEditResult } from '#dist/shared/ipc/pageSave.js';
 import type { PageNode } from '#dist/shared/page/pageNode.js';
-import { mainHarness } from '../../helpers/mainHarness.ts';
+import { serverHarness } from '../../helpers/serverHarness.ts';
 
 const KILOBYTE = 1024;
 const SIZES_KB = [300, 1024] as const;
@@ -218,7 +218,7 @@ for (const kilobytes of SIZES_KB) {
 // Reads the page and inserts a paragraph before its first section, through the real page handlers.
 async function insertThroughMain(root: string, pageFile: string, kilobytes: number): Promise<void> {
   fs.mkdirSync(path.join(root, 'user'), { recursive: true });
-  const harness = mainHarness(path.join(root, 'user'));
+  const harness = serverHarness(path.join(root, 'user'));
   try {
     const sourceFile = path.join(root, 'src/pages/snippet.astro');
     fs.writeFileSync(sourceFile, '<p class="added">Added</p>\n');

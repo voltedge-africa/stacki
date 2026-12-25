@@ -1,11 +1,11 @@
-// Goal: the modules main.ts hands its IPC to reach electron only through main.
-// The main harness (test/helpers/mainHarness.ts) runs main.js with a stand-in
-// electron, but every module main.js requires gets Node's own require, where
-// `electron` is the path of its binary: a handler module that imported
-// `shell` or `dialog` would hold undefined there, and in the app it would skip
-// what main.ts decides about the window. So electron's values come in through
-// the host (electron/handlers/mainHost.ts), and these modules import electron
-// for its types alone.
+// Goal: the handler modules reach electron only through the host. The headless
+// server (electron/serve.ts) and the services' suites (test/helpers/serverHarness.ts)
+// run them with no electron at all, where the electron package exports the path of
+// its binary: a handler module that imported `shell` or `dialog` would hold
+// undefined there, and in the app it would skip what main.ts decides about the
+// window. So electron's values come in through the host
+// (electron/handlers/mainHost.ts), and these modules import electron for its
+// types alone. Electron-only: test/ELECTRON-ONLY.md.
 // Method: read every module in electron/handlers and the auto-update module,
 // and require each import of electron or electron-updater to be `import type`.
 // One known-bad line is checked too, so the pattern cannot pass vacuously.

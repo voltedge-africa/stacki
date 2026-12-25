@@ -1,7 +1,7 @@
 // Goal: a "Move styles" stopped at any point (a crash, a power cut, a quit) is found when the project opens again, says
 // exactly what is done and what is left, and is finished or undone exactly, with no CSS rule ever missing: either the
 // stylesheets still hold it or the component does, and the page never uses a component that is not there.
-// Method: the real main through the windowless harness, on a temporary project. For each point the move can stop at,
+// Method: the real services through the server harness, on a temporary project. For each point the move can stop at,
 // the disk is set to exactly what the move had written by then and its journal recorded as the window records it;
 // then a fresh harness on the same app data folder plays the next launch: styleMove:pending is read, and both
 // resolutions run on separate copies, each checked text for text against the original or the moved state. The negative
@@ -12,7 +12,7 @@ import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { mainHarness } from '../../helpers/mainHarness.ts';
+import { serverHarness } from '../../helpers/serverHarness.ts';
 import { parsePendingStyleMove, parseStyleMoveResolution, type StyleMoveJournal } from '#dist/shared/properties/styleMoveJournal.js';
 
 // The move's texts: the rule `.card` leaves base.css for the component, and the page swaps its markup for <Card />.
@@ -111,7 +111,7 @@ function assertSide(target: Site, side: Side, where: string): void {
 // One launch of main on the site's project. The project scan records it as the open project, as the app's first scan
 // does, without starting a file watcher that would outlive the launch.
 async function launch(target: Site) {
-  const harness = mainHarness(target.userData);
+  const harness = serverHarness(target.userData);
   await harness.invoke('project:scan', target.root);
   return harness;
 }

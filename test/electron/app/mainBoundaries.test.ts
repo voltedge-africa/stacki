@@ -1,5 +1,5 @@
-// Goal: real main-process handlers honor the wire contract and preserve source.
-// Methodology: register main in a windowless VM, use isolated disk fixtures, and
+// Goal: real service handlers honor the wire contract and preserve source.
+// Methodology: register the services in the server harness, use isolated disk fixtures, and
 // exercise disk/network parsers plus the failure boundaries before side effects.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
@@ -8,7 +8,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import * as net from 'node:net';
 import { createHash } from 'node:crypto';
-import { mainHarness } from '../../helpers/mainHarness.ts';
+import { serverHarness } from '../../helpers/serverHarness.ts';
 import { IPC_PAYLOADS } from '#dist/shared/ipc/ipcPayloads.js';
 import { toArray, toRecord } from '#dist/shared/core/record.js';
 import { parseMarkdownPage } from '#dist/electron/parse/markdownParser.js';
@@ -23,6 +23,7 @@ import {
 } from '#dist/electron/app/mainValidation.js';
 import { parseAliases } from '#dist/electron/properties/importPaths.js';
 import { parseAstroLock } from '#dist/electron/preview/devServerChecks.js';
+import { findFreePort } from '#dist/electron/lib/nodeTools.js';
 import { directoryBudget, MAIN_LIMITS } from '#dist/electron/lib/mainLimits.js';
 import { coveredPaths } from '#dist/electron/content/contentEntries.js';
 import { LIMITS } from '#dist/shared/core/limits.js';
@@ -38,7 +39,7 @@ function fixture() {
   fs.mkdirSync(path.join(root, 'src/data'), { recursive: true });
   fs.mkdirSync(path.join(root, 'user'));
   fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');
-  const harness = mainHarness(path.join(root, 'user'));
+  const harness = serverHarness(path.join(root, 'user'));
   return {
     root,
     ...harness,
@@ -49,15 +50,15 @@ function fixture() {
   };
 }
 
-test('the complete channel inventory matches real main and terminal registration', (context) => {
+test("the complete channel inventory matches the services' and the terminal's registration", (context) => {
   const harness = fixture();
   context.onTestFinished(harness.dispose);
   const terminal = fs.readFileSync(path.resolve('dist/electron/terminal/terminal.js'), 'utf8');
   const terminalChannels = [...terminal.matchAll(/ipcMain\.handle\(['"]([^'"]+)['"]/g)].map((match) => match[1]);
-  // Every channel main registers, by name, is one the payload table parses, and the reverse: the deepEqual below. A
+  // Every channel the services register, by name, is one the payload table parses, and the reverse: the deepEqual below. A
   // handler count here grew with every feature (416 after the Fonts screen's package fonts) and proved nothing the
   // named comparison does not, so it is gone (AGENTS.md, Testing expectations: no count that grows with each feature).
-  assert.ok(harness.handlers.size > 0, 'main registered its handlers in the harness');
+  assert.ok(harness.handlers.size > 0, 'the services registered their handlers in the harness');
   assert.equal(terminalChannels.length, 4);
   assert.deepEqual([...Object.keys(IPC_PAYLOADS)].sort(), [...harness.handlers.keys(), ...terminalChannels].sort());
   // One-way `send` listeners bypass the invoke registrar, so each must name
@@ -381,8 +382,6 @@ test('directory budgets refuse malformed counts and absurd depth, but never a wi
 });
 
 test('port search skips busy sockets and rejects invalid starts', async (context) => {
-  const harness = fixture();
-  context.onTestFinished(harness.dispose);
   const server = net.createServer();
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   context.onTestFinished(() => {
@@ -390,10 +389,10 @@ test('port search skips busy sockets and rejects invalid starts', async (context
   });
   const address = server.address();
   assert.ok(address && typeof address === 'object');
-  const port = await harness.call('findFreePort', address.port);
+  const port = await findFreePort(address.port);
   assert.equal(typeof port, 'number');
   assert.notEqual(port, address.port);
-  await assert.rejects(async () => harness.call('findFreePort', -1), /Starting port must be positive/);
+  await assert.rejects(async () => findFreePort(-1), /Starting port must be positive/);
 });
 
 test('Markdown array metadata and source-file size have explicit bounds', async (context) => {

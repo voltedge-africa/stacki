@@ -3,15 +3,15 @@
 // protections hold under custom folders (a folder outside the list is not
 // written, and code under src/ is never replaced or renamed as an asset); the
 // folder picker answers only folders inside the project.
-// Method: build temporary projects on disk, drive the real main-process
-// handlers through the windowless harness, and call the scanners and helpers
+// Method: build temporary projects on disk, drive the real service
+// handlers through the server harness, and call the scanners and helpers
 // the handlers delegate to, once with no settings and once with custom ones.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { mainHarness } from '../../helpers/mainHarness.ts';
+import { serverHarness } from '../../helpers/serverHarness.ts';
 import { readProjectFolders } from '#dist/electron/lib/projectFolders.js';
 import { assetAbs, assetWriteRefusal, listAssetEntries } from '#dist/electron/project/assetFiles.js';
 import { listCssFiles } from '#dist/electron/project/styleFiles.js';
@@ -58,7 +58,7 @@ const writeFolders = (root: string, folders: unknown) => {
 
 function harnessFor(root: string) {
   const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-folders-user-'));
-  const harness = mainHarness(userData);
+  const harness = serverHarness(userData);
   return {
     ...harness,
     dispose: () => {

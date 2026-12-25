@@ -5,7 +5,7 @@
 //
 // Method: the Lumos fixture's every-component page, repeated COPIES times (about 85 KB, 2,000 source
 // elements), is written to a temporary project (never committed, removed afterwards), and the real
-// main-process handlers run through the windowless harness. Each sample reads the page, then sends one
+// main-process handlers run through the server harness. Each sample reads the page, then sends one
 // code patch through `page:edit` that flips the first Heading's `variant` (as a prop dropdown does), timed
 // whole; the reply's parse is timed alone through `page:parse`. Warm-ups first, then SAMPLES samples. The
 // reply must hold every node of the page (rule 11: nothing is cut for being big). The p50 of each timing
@@ -15,7 +15,7 @@ import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { mainHarness } from '../../helpers/mainHarness.ts';
+import { serverHarness } from '../../helpers/serverHarness.ts';
 import { fileURLToPath } from 'node:url';
 import { toArray, toRecord } from '#dist/shared/core/record.js';
 
@@ -74,7 +74,7 @@ function countNodes(nodes: readonly unknown[]): number {
 test('a canvas edit on a large Lumos page writes it and answers with the whole page', async () => {
   const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-page-edit-scale-')));
   const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-page-edit-scale-user-'));
-  const harness = mainHarness(userData);
+  const harness = serverHarness(userData);
   try {
     fs.mkdirSync(path.join(root, 'src', 'pages'), { recursive: true });
     const pagePath = path.join(root, 'src', 'pages', 'index.astro');

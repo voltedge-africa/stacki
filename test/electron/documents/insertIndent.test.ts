@@ -5,7 +5,7 @@
 // its opening tag; the parent's closing tag keeps its own line and indentation;
 // and every byte outside the inserted text is the file's own.
 // Method: each case writes a realistic page into a temporary project, reads it
-// through the real main-process handlers in the windowless harness, and sends the
+// through the real service handlers in the server harness, and sends the
 // `insert-node` request the renderer's insert gesture sends (insertGestures.ts),
 // with the node parsed from a second file as a paste or a palette recipe carries
 // it. The bytes on disk are then compared exactly, and every case also checks
@@ -19,7 +19,7 @@ import { afterAll, test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { mainHarness } from '../../helpers/mainHarness.ts';
+import { serverHarness } from '../../helpers/serverHarness.ts';
 import type { NodeRef } from '#dist/shared/engine/editRequest.js';
 import { parsePageDiskRead, parsePageEditResult, type PageDiskRead } from '#dist/shared/ipc/pageSave.js';
 import type { PageNode } from '#dist/shared/page/pageNode.js';
@@ -34,7 +34,7 @@ function fixture() {
   fs.writeFileSync(path.join(root, 'src/components/Card.astro'), '<article><slot /></article>');
   fs.mkdirSync(path.join(root, 'user'));
   fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');
-  const harness = mainHarness(path.join(root, 'user'));
+  const harness = serverHarness(path.join(root, 'user'));
   return {
     root,
     ...harness,

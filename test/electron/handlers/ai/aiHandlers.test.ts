@@ -1,14 +1,14 @@
-// Goal: the AI panel's channels, registered in the real main process, work in
+// Goal: the AI panel's channels, registered by the real services, work in
 // the open project and nowhere else, and keep chats under userData, never in
 // the project: creating a chat succeeds and writes only the store's files.
-// Methodology: load main.js in the windowless harness, open a temporary
+// Methodology: build the services in the server harness, open a temporary
 // project with project:scan, then invoke the AI channels as the renderer does.
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { afterEach, beforeEach, test, vi } from 'vite-plus/test';
-import { mainHarness } from '../../../helpers/mainHarness.ts';
+import { serverHarness } from '../../../helpers/serverHarness.ts';
 import {
   parseAiAgentsReply,
   parseAiResult,
@@ -38,7 +38,7 @@ test('a new chat in the open project is stored under userData and listed', async
   fs.mkdirSync(path.join(project, 'src/pages'), { recursive: true });
   fs.mkdirSync(userData);
   fs.writeFileSync(path.join(project, 'package.json'), '{"dependencies":{"astro":"*"}}');
-  const harness = mainHarness(userData);
+  const harness = serverHarness(userData);
   context.onTestFinished(() => {
     harness.dispose();
     fs.rmSync(root, { recursive: true, force: true });
@@ -79,7 +79,7 @@ test('the list channels: move, sections, pin, archive, unread, fork, diff, menti
   fs.mkdirSync(userData);
   fs.writeFileSync(path.join(project, 'package.json'), '{"dependencies":{"astro":"*"}}');
   fs.writeFileSync(path.join(project, 'AGENTS.md'), '# Notes');
-  const harness = mainHarness(userData);
+  const harness = serverHarness(userData);
   context.onTestFinished(() => {
     harness.dispose();
     fs.rmSync(root, { recursive: true, force: true });
@@ -191,7 +191,7 @@ test('opening an earlier session: one a chat holds is refused, and a failed impo
   fs.mkdirSync(path.join(project, 'src/pages'), { recursive: true });
   fs.mkdirSync(userData);
   fs.writeFileSync(path.join(project, 'package.json'), '{"dependencies":{"astro":"*"}}');
-  const harness = mainHarness(userData);
+  const harness = serverHarness(userData);
   context.onTestFinished(() => {
     harness.dispose();
     fs.rmSync(root, { recursive: true, force: true });

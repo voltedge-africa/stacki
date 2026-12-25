@@ -5,7 +5,7 @@
 //
 // Methodology: a temporary project on disk with a page using a component in a slot, a loop, a
 // conditional and a layout imported under another name, a second page, and a component using
-// another; the real main-process handler runs through the windowless harness; its payload passes
+// another; the real service handler runs through the server harness; its payload passes
 // the contract parser, its shares are checked file by file, and each file's live count (the real
 // parser's tree, counted by the renderer module) is compared with its share.
 import assert from 'node:assert/strict';
@@ -13,7 +13,7 @@ import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { mainHarness } from '../../helpers/mainHarness.ts';
+import { serverHarness } from '../../helpers/serverHarness.ts';
 import { parseScanResult } from '#dist/shared/properties/projectScan.js';
 import { parsePage } from '#dist/electron/parse/astroParser.js';
 import type { ScanComponent } from '#dist/shared/properties/projectScan.js';
@@ -78,7 +78,7 @@ function project(): string {
 test('project:scan writes each component’s per-file shares, and each file’s live count agrees', async (context) => {
   const root = project();
   const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-scan-uses-data-'));
-  const harness = mainHarness(userData);
+  const harness = serverHarness(userData);
   context.onTestFinished(() => {
     harness.dispose();
     fs.rmSync(root, { recursive: true, force: true });

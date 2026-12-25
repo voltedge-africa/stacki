@@ -4,20 +4,20 @@
 // specific failure and leaves the file as it was; a page the process may not read is a failure
 // result, not an exception.
 // Method: generated pages in a temporary project; the real page:read and page:edit handlers run
-// in the windowless harness. An edit is a code patch (the code window's save): one hunk
+// in the server harness. An edit is a code patch (the code window's save): one hunk
 // replacing a known word, so the bytes that must not change are every byte outside it.
 import assert from 'node:assert/strict';
 import { afterAll, test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { mainHarness } from '../../helpers/mainHarness.ts';
+import { serverHarness } from '../../helpers/serverHarness.ts';
 import { buildProject, removeProject, permissionsEnforced } from '../../helpers/projectFixtures.ts';
 import { parsePageDiskRead } from '#dist/shared/ipc/pageSave.js';
 import { toRecord } from '#dist/shared/core/record.js';
 
 const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-pageshapes-user-'));
-const harness = mainHarness(userData);
+const harness = serverHarness(userData);
 afterAll(() => {
   harness.dispose();
   fs.rmSync(userData, { recursive: true, force: true });

@@ -2,7 +2,7 @@
 // truncated for being big.
 //
 // Method: generate large inputs under os.tmpdir (never committed, removed afterwards), then run
-// the real main-process handlers through the windowless harness: `project:scan` over thousands
+// the real service handlers through the server harness: `project:scan` over thousands
 // of pages, `project:classes`, `cms:list` over thousands of data files plus one very large JSON
 // file, `assets:list` over a public/ folder of tens of thousands of files, `style:listFiles`
 // and `css:variables` over a very large stylesheet, and `assets:readText` over a very large text
@@ -14,7 +14,7 @@ import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { mainHarness } from '../../helpers/mainHarness.ts';
+import { serverHarness } from '../../helpers/serverHarness.ts';
 import { measureOperation, scaleMegabytes } from '../../helpers/scaleFixtures.ts';
 import { toArray, toRecord } from '#dist/shared/core/record.js';
 
@@ -25,7 +25,7 @@ const DATA_FILES_COUNT = 1_500;
 const MEGABYTE = 1024 * 1024;
 interface ScaleProject {
   readonly root: string;
-  readonly harness: ReturnType<typeof mainHarness>;
+  readonly harness: ReturnType<typeof serverHarness>;
   readonly dispose: () => void;
 }
 
@@ -64,7 +64,7 @@ function createScaleProject(): ScaleProject {
       ].join('\n'),
     );
   }
-  const harness = mainHarness(userData);
+  const harness = serverHarness(userData);
   return {
     root,
     harness,

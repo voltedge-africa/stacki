@@ -4,7 +4,7 @@
 // collection's entries reads md, mdx, yaml, json and toml files in nested folders with names that
 // hold spaces, unicode, brackets and emoji, with CRLF line ends and a byte-order mark.
 // Method: generated projects (test/helpers/projectShapes.ts, area `content`) go through the real
-// content:config and content:collections handlers in the windowless harness; entry listing is
+// content:config and content:collections handlers in the server harness; entry listing is
 // driven directly with a glob collection description, since running a real content config
 // needs the project's own installed Astro, which a generated fixture never has.
 import assert from 'node:assert/strict';
@@ -12,14 +12,14 @@ import { afterAll, test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { mainHarness } from '../../helpers/mainHarness.ts';
+import { serverHarness } from '../../helpers/serverHarness.ts';
 import { buildProject, removeProject } from '../../helpers/projectFixtures.ts';
 import { shapes } from '../../helpers/projectShapes.ts';
 import { listEntries } from '#dist/electron/content/contentEntries.js';
 import { toRecord } from '#dist/shared/core/record.js';
 
 const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-contentshapes-user-'));
-const harness = mainHarness(userData);
+const harness = serverHarness(userData);
 afterAll(() => {
   harness.dispose();
   fs.rmSync(userData, { recursive: true, force: true });

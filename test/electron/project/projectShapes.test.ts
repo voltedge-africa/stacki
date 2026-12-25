@@ -3,21 +3,21 @@
 // renderer's boundary parser, every page the project really has is listed, and a project
 // whose dependencies are missing says so as a structured warning.
 // Method: build each generated shape from test/helpers/projectShapes.ts in a temporary
-// folder and call the real main-process handlers through the windowless harness, as the app
+// folder and call the real service handlers through the server harness, as the app
 // does when a project is opened. Nothing in a fixture is executed or installed.
 import assert from 'node:assert/strict';
 import { afterAll, test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { mainHarness } from '../../helpers/mainHarness.ts';
+import { serverHarness } from '../../helpers/serverHarness.ts';
 import { buildProject, removeProject, permissionsEnforced } from '../../helpers/projectFixtures.ts';
 import { shapes } from '../../helpers/projectShapes.ts';
 import { parseScanResult } from '#dist/shared/properties/projectScan.js';
 import { isAstroProject } from '#dist/electron/project/projectFiles.js';
 
 const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-shapes-user-'));
-const harness = mainHarness(userData);
+const harness = serverHarness(userData);
 afterAll(() => {
   harness.dispose();
   fs.rmSync(userData, { recursive: true, force: true });

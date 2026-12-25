@@ -21,9 +21,9 @@ Server side (agent G):
 - [ ] 4.5 Shrink the resident server (shared runtime binary, a start-up snapshot, or Bun for the resident process with the person's own Node for `--permission` children); verify by measurement and record the decision
 
 Page side (agent J):
-- [ ] 4.6 Release the live canvas after an idle minute (a still picture, reloaded on input or focus) and whatever else the page holds only for interaction; verify the page's process with a project open and idle, and that returning restores selection and scroll
+- [x] 4.6 Release the live canvas after an idle minute (a still picture, reloaded on input or focus) and whatever else the page holds only for interaction; verify the page's process with a project open and idle, and that returning restores selection and scroll
 - [x] 4.7 Find why 120 palette previews leave 450 MB that WebKit does not give back, and make previews cost nothing once out of view; verify the page's process after browsing the whole palette
-- [ ] 4.8 Reduce what a 600-section page holds in the page (525 to 580 MB): the editor's own model, overlays and the frame script's indexes, never capping the page; verify on the large fixture
+- [x] 4.8 Reduce what a 600-section page holds in the page (525 to 580 MB): the editor's own model, overlays and the frame script's indexes, never capping the page; verify on the large fixture
 - [x] 4.9 Keep the WebKit network process small at full load (124 to 149 MB): response caching headers for the interface, assets and the proxy; verify at the full-load peak
 
 Both:

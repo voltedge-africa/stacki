@@ -6,14 +6,15 @@
 // documentation) and the doubling (docs/plans/thin-client.md).
 //
 // The words of the program are kept exactly, and every line stays on its line, so a stack trace of the staged server
-// names the lines of the build. A licence comment (`/*!`, `@license`, `@preserve`) stays.
+// names the lines of the build. A licence comment (`/*!`, `@license`, `@preserve`) stays, and so does `@vite-ignore`.
 
 import ts from 'typescript';
 
 /** A character a one-byte string cannot hold. */
 const WIDE = /[^\u0000-\u00ff]/g;
 const WIDE_AFTER_BACKSLASHES = /(\\*)([^\u0000-\u00ff])/g;
-const LEGAL_COMMENT = /^\/\*!|@license|@preserve/;
+/** A licence, or a hint a tool reads where the code is: the site's dev server loads some of these modules. */
+const KEPT_COMMENT = /^\/\*!|@license|@preserve|@vite-ignore/;
 const COMMENT_OR_LINE_END = /\/\*[\s\S]*?\*\/|\/\/[^\n]*|\n/g;
 /** What `\uXXXX` adds to a source for one character. */
 const ESCAPE_CHARACTERS_ADDED = 5;
@@ -41,13 +42,13 @@ export function stripSource(source: string, fileName: string): string {
   return narrowed(pieces);
 }
 
-/** What stands between two words: its licence comments and the lines it ended, or else one space. */
+/** What stands between two words: the comments kept and the lines it ended, or else one space. */
 function gapOf(gap: string): string {
   if (gap === '') {
     return '';
   }
   // Between two words there are only spaces, line ends and comments, so this reads no string as a comment.
-  const kept = (gap.match(COMMENT_OR_LINE_END) ?? []).map((part) => (LEGAL_COMMENT.test(part) ? part : part.replace(/[^\n]/g, ''))).join('');
+  const kept = (gap.match(COMMENT_OR_LINE_END) ?? []).map((part) => (KEPT_COMMENT.test(part) ? part : part.replace(/[^\n]/g, ''))).join('');
   return kept === '' ? ' ' : kept;
 }
 

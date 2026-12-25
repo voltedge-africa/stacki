@@ -41,3 +41,7 @@ test('a module with a wide character in a string is left narrow, and a file of t
 test('a file that is not a program is left alone', () => {
   assert.equal(stripSource('const = ; // ?', 'broken.js'), 'const = ; // ?');
 });
+
+test('a hint the dev server reads stays where it is', () => {
+  assert.match(stripSource('const load = (key) => import(/* @vite-ignore */ key);', 'route.js'), /import\(\/\* @vite-ignore \*\/ *key\)/);
+});

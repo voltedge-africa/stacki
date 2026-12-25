@@ -104,6 +104,7 @@ export const CANVAS_FAST_TYPES: ReadonlySet<string> = new Set([
   'avb:class-patch',
   'avb:insert-revert',
   'avb:move-revert',
+  'avb:move-withdraw',
   // A prop pick's preview and its hold (desktopPropPreview.ts, morphVariant.ts): sent in the pick's own
   // task, they too waited for the render, and the canvas started the picked option's render late.
   VARIANT_MESSAGE_TYPES.prefetch,

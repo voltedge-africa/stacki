@@ -71,6 +71,23 @@ export function injectionOffset(head: string, more: 'more-to-come' | 'complete')
   return at;
 }
 
+/** The component preview route's document (electron/previewServer/componentPreview.ts), under any base the site has. */
+export function isComponentPreview(address: string): boolean {
+  return /\/__avb\/preview\/?(\?|$)/.test(address);
+}
+
+/** The dev server's module for one stylesheet of an Astro file, asked for only to reload that style while it is edited. */
+const STYLE_MODULE = /<script type="module" src="[^"<>]*\?astro&(?:amp;)?type=style[^"<>]*"><\/script>\s*/g;
+
+/**
+ * A preview document without its style modules: its `<style>` elements already carry the CSS. Each module is a request
+ * and an element the engine never gives the memory of back, a hundred or more per preview on a large site, and a person
+ * browses hundreds of previews; what is lost is a style changing inside a preview that is already open.
+ */
+export function withoutStyleModules(document: string): string {
+  return document.replace(STYLE_MODULE, '');
+}
+
 /** The frame script as the proxy serves it: its address on the proxy, its bytes, and how a document and a policy name it. */
 export interface ServedScript {
   /** The path it is served under, its content's hash in the name: another build is another address. */

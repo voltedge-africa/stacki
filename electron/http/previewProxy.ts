@@ -27,7 +27,16 @@ import net from 'node:net';
 import type { Duplex } from 'node:stream';
 import { isLoopbackHost } from '../previewServer/loopbackGuard';
 import type { SiteAddresses } from '../../shared/ipc/wireProtocol';
-import { framablePolicy, injectionOffset, policyNonce, servedScript, swapOrigin, type ServedScript } from './previewRewrite';
+import {
+  framablePolicy,
+  injectionOffset,
+  policyNonce,
+  servedScript,
+  swapOrigin,
+  type ServedScript,
+  isComponentPreview,
+  withoutStyleModules,
+} from './previewRewrite';
 
 /** Headers that describe one connection, not the message: each side of the proxy has its own (RFC 9110 §7.6.1). */
 const CONNECTION_HEADERS = new Set(['connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization', 'te', 'trailer', 'transfer-encoding', 'upgrade']);
@@ -158,7 +167,12 @@ export function createPreviewProxy(options: PreviewProxyOptions): PreviewProxy {
       const html = frame && /^text\/html\b/i.test(answer.headers['content-type'] ?? '');
       response.writeHead(answer.statusCode ?? 502, answer.statusMessage, pageHeaders(answer, route, html ? script : undefined));
       if (html) {
-        injectScript(answer, response, script.element(policyNonce(policiesOf(answer.headers['content-security-policy']))));
+        const element = script.element(policyNonce(policiesOf(answer.headers['content-security-policy'])));
+        if (isComponentPreview(request.url ?? '')) {
+          injectIntoPreview(answer, response, element);
+        } else {
+          injectScript(answer, response, element);
+        }
       } else {
         answer.pipe(response);
       }
@@ -366,7 +380,29 @@ function pageHeaders(answer: IncomingMessage, route: Route, script: ServedScript
     }
     sent[name] = value;
   }
+  if (script !== undefined) {
+    // A frame's document is the site as it is now: a copy kept in the engine's caches is memory nothing reads.
+    sent['cache-control'] = 'no-store';
+  }
   return sent;
+}
+
+/**
+ * A component preview's document, whole, without its style modules and with `element` at its start. Read to its end
+ * first, since a module's element may be split between two chunks; the document is as long as the site makes it.
+ */
+function injectIntoPreview(answer: IncomingMessage, response: ServerResponse, element: string): void {
+  const chunks: Buffer[] = [];
+  answer.on('data', (chunk: Buffer) => chunks.push(chunk));
+  answer.on('end', () => {
+    // One character per byte, as below: the elements looked for are ASCII, and every other byte is written back as it was.
+    const document = withoutStyleModules(Buffer.concat(chunks).toString('latin1'));
+    const at = injectionOffset(document, 'complete') ?? 0;
+    response.write(Buffer.from(document.slice(0, at), 'latin1'));
+    response.write(element);
+    response.end(Buffer.from(document.slice(at), 'latin1'));
+  });
+  answer.on('error', () => response.destroy());
 }
 
 /** Streams the site's document to the page with `element` put in at its start (previewRewrite.ts injectionOffset). */

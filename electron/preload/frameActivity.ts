@@ -3,10 +3,12 @@
 // itself never sees.
 //
 // One report per PAGE_ACTIVITY_REPORT_MS at most, from listeners that take nothing from the page: passive, in capture,
-// and they read nothing of the event.
+// and they read only whether the browser made the event.
 import { PAGE_ACTIVITY_MESSAGE, PAGE_ACTIVITY_REPORT_MS } from '../../shared/properties/pageActivity';
 
-// The same signs of use as the page's own (src/lib/pageIdle.ts). `focus` in capture covers a field taking the caret.
+// A person's input, and only the browser's word for it (`isTrusted`): the document here is the site's own, and a
+// carousel that clicks itself on a timer must not keep the editor awake. No focus event either: a script's `focus()`
+// raises a trusted one, and a person's focus comes with a press or a key.
 const INPUT_EVENTS = [
   'pointermove',
   'pointerdown',
@@ -17,7 +19,6 @@ const INPUT_EVENTS = [
   'keydown',
   'keyup',
   'input',
-  'focus',
   'wheel',
   'touchstart',
   'dragover',
@@ -26,7 +27,10 @@ const INPUT_EVENTS = [
 
 export function reportPageActivity(): void {
   let reportedAtMs = Number.NEGATIVE_INFINITY;
-  const report = (): void => {
+  const report = (event: Event): void => {
+    if (!event.isTrusted) {
+      return;
+    }
     const nowMs = performance.now();
     if (nowMs - reportedAtMs < PAGE_ACTIVITY_REPORT_MS) {
       return;

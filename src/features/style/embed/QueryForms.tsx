@@ -3,7 +3,8 @@ import { centralIcon } from '../../../ui/central/CentralIcon';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
 import { check as centralCheck, chevronDown as centralChevronDown } from '../../../ui/central/centralGeometry';
 import type { InlineChip, InlineCodeView } from './useInlineTarget';
-import { InlineBranchEditor, InlineBranchPicker } from './InlineBranchEditor';
+import { InlineBranchPicker } from './InlineBranchPicker';
+import { lazyPanel } from '../../../ui/lazyPanel';
 import { useDraftOverSource } from './useDraftOverSource';
 import { CodeBlock } from '../../../ui/CodeBlock';
 import Popup, { useSurface } from '../../../ui/Popup';
@@ -12,12 +13,15 @@ import { reportErrorToast } from '../../../ui/errorNotices';
 // Media and container queries — picking one, adding and editing it — and the
 // style card's CSS code view (EmbedEditor.tsx).
 
+// Holds a code editor, so it is fetched when a style written as code is first shown.
+const InlineBranchEditor = lazyPanel(async () => ({ default: (await import('./InlineBranchEditor')).InlineBranchEditor }));
+
 const ChevronDownGlyph = centralIcon(centralChevronDown, 12);
 
 import type { ClassPlacement } from '../../../editor/classAttr';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
-import { CodeEditor } from '../components/CssCodeEditor';
+import { LazyCodeEditor } from '../components/LazyCodeEditor';
 import { ruleChainText, ruleTextFromChain } from '../model/cssRuleText';
 import SegmentedControl, { type SegmentedOption } from '../../../ui/SegmentedControl';
 import { useProjectBreakpoints } from '../../../ipc/useProjectBreakpoints';
@@ -638,7 +642,7 @@ export function EditableCssRule({
   }, [busy, draft, onSave, rule, sourceCss]);
 
   return (
-    <CodeEditor
+    <LazyCodeEditor
       value={draft}
       language="css"
       ariaLabel={translate('styleModel.embed.query.editableCss', { rule: rule.nestedDisplay ?? rule.selectorText })}

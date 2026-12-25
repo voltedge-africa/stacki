@@ -46,7 +46,7 @@ import type { ElementSnapshot } from '../model/styleTypes';
 import type { InlineResolveInput } from '../model/resolved';
 import { usePseudoTarget } from './editorModel';
 import type { LiveSetProp, SetProp } from './EditorBasics';
-import type { InlineBranchView } from './InlineBranchEditor';
+import type { InlineBranchView } from './InlineBranchPicker';
 import type { StyleCardProps } from './QueryForms';
 import { readableStyleCode, readableStyleText } from '../model/inlineCode';
 import { instanceStyleBlock, type InstanceStyleBlock, type StyledInstance } from '../model/componentStyleForwarding';

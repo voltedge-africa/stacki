@@ -2,6 +2,7 @@ import type { Terminal } from '@xterm/xterm';
 import type { PathStyle } from './terminalPaste';
 import { decideTerminalPaste, escapePosixPath, quoteWindowsPath } from './terminalPaste';
 import { requestNativePaste, saveTerminalClipboardImage, sendTerminalInput, terminalFilePath } from './terminalBridge';
+import { clientPlatform } from '../../lib/clientPlatform';
 
 interface InteractionOptions {
   readonly host: HTMLDivElement;
@@ -99,8 +100,9 @@ function dropIntoTerminal(options: InteractionOptions, event: DragEvent, pasteIm
 }
 
 function handlePasteShortcut(event: KeyboardEvent): void {
+  // The keys of the person's keyboard; the paths below are the terminal's computer's.
   const wantsPaste =
-    window.avb.platform === 'darwin'
+    clientPlatform() === 'darwin'
       ? event.metaKey && event.shiftKey && !event.ctrlKey && !event.altKey
       : event.ctrlKey && event.shiftKey && !event.metaKey && !event.altKey;
   if (wantsPaste && event.key.toLowerCase() === 'v') {

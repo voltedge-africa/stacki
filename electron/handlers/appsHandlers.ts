@@ -254,8 +254,12 @@ function settingsAction<T>(project: string, id: string, run: (project: string, m
   }
 }
 
-/** Answers one `stacki-app://<id>/<path>` request from the open project. */
-export function serveAppRequest(requestURL: string, projectRoot: string | undefined): Response {
+/**
+ * Answers one `stacki-app://<id>/<path>` request from the open project. `servedFrom` is where the app's frame
+ * loads its files from when that is not the scheme itself (the server's signed route, electron/http/editorServer.ts):
+ * the frame's policy names it, so the app's own scripts and styles load from there and from nowhere else.
+ */
+export function serveAppRequest(requestURL: string, projectRoot: string | undefined, servedFrom?: string): Response {
   if (projectRoot === undefined) {
     return new Response(undefined, { status: 404 });
   }
@@ -268,7 +272,7 @@ export function serveAppRequest(requestURL: string, projectRoot: string | undefi
   } catch {
     return new Response(undefined, { status: 400 });
   }
-  const origin = `${APP_SCHEME}://${id}`;
+  const origin = servedFrom ?? `${APP_SCHEME}://${id}`;
   // The folder decides (appScan.ts): a folder that reads as this app is served, a broken or missing one is not.
   if (!appFolderRuns(projectRoot, id)) {
     return new Response(undefined, { status: 404 });

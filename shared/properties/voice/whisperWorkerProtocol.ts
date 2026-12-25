@@ -5,7 +5,7 @@
 import { assert } from '../../core/assert';
 import { count, record, text } from '../../core/boundary';
 import { DICTATION_LIMITS, samplesOf } from './dictationLimits';
-import { parseWhisperLanguage, type DictationLanguage, type WhisperLanguage } from './whisperModels';
+import { MODEL_ROOT_PATTERN, parseWhisperLanguage, type DictationLanguage, type WhisperLanguage } from './whisperModels';
 
 /** The runtimes the worker may run the model on, in the order it tries them. */
 export const WHISPER_DEVICES = ['wasm', 'webgpu'] as const;
@@ -18,7 +18,7 @@ export type WorkerFailure = (typeof WORKER_FAILURES)[number];
 export type ToWorker =
   | {
       readonly kind: 'load';
-      /** `stacki-model://whisper/<id>/<revision>/`: where the model's files are served. */
+      /** `<model root><id>/<revision>/`: where the model's files are served (whisperModels.ts MODEL_ROOT_PATTERN). */
       readonly modelBase: string;
       readonly devices: readonly WhisperDevice[];
       readonly threads: number;
@@ -34,7 +34,7 @@ export type FromWorker =
 /** The requests one session can number: a decode every partial interval for the session bound fits easily. */
 export const REQUEST_ID_MAX = 1_000_000;
 
-const MODEL_BASE = /^stacki-model:\/\/whisper\/(turbo|small|base)\/[0-9a-f]{40}\/$/u;
+const MODEL_BASE = new RegExp(String.raw`^${MODEL_ROOT_PATTERN}(turbo|small|base)\/[0-9a-f]{40}\/$`, 'u');
 
 function device(input: unknown): WhisperDevice {
   const found = WHISPER_DEVICES.find((candidate) => candidate === input);

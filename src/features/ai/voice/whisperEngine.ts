@@ -41,6 +41,7 @@ import {
   type WhisperLanguage,
   type WhisperModelId,
 } from '../../../../shared/properties/voice/whisperModels';
+import { modelAddress } from '../../../lib/hostAddresses';
 import type { AudioLevelSource } from './audioLevels';
 import type { DictationStore } from './dictationStore';
 import type { CaptureListener } from './microphoneCapture';
@@ -154,7 +155,7 @@ export function createWorkerHost(createWorker: () => Worker): WhisperHost {
     const isolated = globalThis.crossOriginIsolated ? 'isolated' : 'shared';
     send({
       kind: 'load',
-      modelBase: `stacki-model://whisper/${entry.id}/${entry.revision}/`,
+      modelBase: modelAddress(`${entry.id}/${entry.revision}/`),
       // The model's own order (whisperModels.ts): WebGPU first for the standard model's half-precision encoder.
       devices: entry.devices,
       threads: workerThreads(navigator.hardwareConcurrency, isolated),
@@ -269,7 +270,7 @@ export function createVadHost(createWorker: () => Worker): VadHost {
             }
           }
         });
-        send({ kind: 'load', modelURL: `stacki-model://whisper/${entry.id}/${entry.revision}/${VAD_FILE_PATH}` });
+        send({ kind: 'load', modelURL: modelAddress(`${entry.id}/${entry.revision}/${VAD_FILE_PATH}`) });
       });
       return loading;
     },

@@ -1,0 +1,383 @@
+// The editor's HTTP server: the interface's files, the page's one WebSocket, and the routes that stand in for
+// Electron's three custom schemes (docs/plans/thin-client.md, "Server").
+//
+//   GET  /?token=…             the launch link: the token is exchanged for the session cookie, once, and the page
+//                              is sent on to `/` (localAccess.ts)
+//   GET  /  and its files      dist/renderer, with the boot seed in the page (the preload read it synchronously
+//                              under Electron; a page cannot wait on a socket before its first render)
+//   GET  /socket   (upgrade)   every call, one-way send and event (pageChannels.ts)
+//   GET  /asset/<path>         a file of the open project: `stacki-asset://local/<path>`
+//   GET  /app/<id>/…           an installed app's entry: sends the frame on to its signed address
+//   GET  /signed-app/<s>/<id>/…  the app's files: `stacki-app://<id>/…`, for a frame that carries no cookie
+//   GET  /model/whisper/…      a downloaded speech model's file: `stacki-model://whisper/…`
+//   POST /upload?name=…        a file the person dropped or picked in the page, kept so the services can read it by path
+//   POST /shell/open           a later launch hands over a folder or a link (desktop/README.md)
+//
+// Every route but the last two kinds of caller is asked who is calling first (localAccess.ts): this computer's
+// browser, on this server's own page, with the launch's session. An app's frame is sandboxed without an origin, so
+// it carries no cookie and no Origin of ours: its files are reached by a signature in the address instead, good
+// for that one app. A later launch is another program, not a page: it holds the hand-off token.
+//
+// Plain callbacks, not Effect: node:http delivers requests as events, and each route's work is one call into a
+// handler module that already exists.
+import { randomBytes } from 'node:crypto';
+import fs from 'node:fs';
+import http, { type IncomingMessage, type ServerResponse } from 'node:http';
+import path from 'node:path';
+import type { Duplex } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+import { encodeWireText } from '../../shared/ipc/wireCodec';
+import { BOOT_ELEMENT_ID, PAGE_ROUTES, type BootBlock } from '../../shared/ipc/wireProtocol';
+import { serveModelRequest } from '../app/dictationProtocol';
+import { APP_SCHEME, serveAppRequest } from '../handlers/appsHandlers';
+import { sendFile, sendStatus, sendWebResponse } from './fileResponse';
+import { createLaunchAccess, isOwnHost, type LaunchAccess } from './localAccess';
+import type { PageChannels } from './pageChannels';
+import { acceptWebSocket, isWebSocketUpgrade } from './webSocket';
+
+const HAND_OFF_PATH = '/shell/open';
+/** A hand-off names one folder or one link: another program's input, so it is bounded. */
+const HAND_OFF_BYTES_MAX = 64 * 1024;
+const INDEX_FILE = 'index.html';
+
+/** What a later launch asks of the running server (desktop/bridge/launchProtocol.ts `LaunchRequest`). */
+export type HandOff = { readonly kind: 'folder'; readonly folder: string } | { readonly kind: 'link'; readonly link: string } | { readonly kind: 'focus' };
+
+export interface EditorServerOptions {
+  /** The built interface: dist/renderer. */
+  readonly rendererRoot: string;
+  /** The port to listen on when it is free: the same at every launch, so the page's own storage survives one. */
+  readonly preferredPort: number;
+  readonly channels: PageChannels;
+  /** The seed of a page that is about to load (AppServices.bootSeed). */
+  readonly bootSeed: () => unknown;
+  /** The server's operating system: paths in the project are its paths, whatever computer the browser runs on. */
+  readonly platform: NodeJS.Platform;
+  readonly openProject: () => string | undefined;
+  readonly inOpenProject: (file: string) => boolean;
+  /** Where downloaded speech models are (app/dictationStore.ts whisperRoot). */
+  readonly modelRoot: () => string;
+  /** Where files the page sends are kept until the server stops. */
+  readonly uploadsRoot: string;
+  readonly onHandOff: (request: HandOff) => void;
+  /** A launch link was used: it works no more, and `access.linkToken()` is the next one's. */
+  readonly onLinkUsed: () => void;
+}
+
+export interface EditorServer {
+  readonly port: number;
+  /** `http://127.0.0.1:<port>`. */
+  readonly origin: string;
+  readonly access: LaunchAccess;
+  /** Stops listening and ends every connection. */
+  readonly close: () => Promise<void>;
+}
+
+export async function startEditorServer(options: EditorServerOptions): Promise<EditorServer> {
+  const server = http.createServer();
+  const port = await listen(server, options.preferredPort);
+  const access = createLaunchAccess(port);
+  const origin = `http://127.0.0.1:${String(port)}`;
+  const routes = new Routes(options, access, { origin, port });
+  server.on('request', (request, response) => {
+    routes.answer(request, response).catch((error: unknown) => {
+      console.error('[server] a request failed:', request.method, request.url, error);
+      if (response.headersSent) {
+        response.destroy();
+      } else {
+        sendStatus(response, 500);
+      }
+    });
+  });
+  // An upgraded socket is no longer node:http's to close, and a server does not stop while one is open.
+  const sockets = new Set<Duplex>();
+  server.on('upgrade', (request: IncomingMessage, socket: Duplex, head: Buffer) => {
+    const pathname = new URL(request.url ?? '/', origin).pathname;
+    const allowed =
+      pathname === PAGE_ROUTES.socket &&
+      isWebSocketUpgrade(request) &&
+      access.fromOwnPage('GET', request.headers, 'own-origin') &&
+      access.hasSession(request.headers);
+    if (!allowed) {
+      socket.end('HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n');
+      return;
+    }
+    sockets.add(socket);
+    socket.once('close', () => sockets.delete(socket));
+    options.channels.connect(acceptWebSocket(request, socket, head));
+  });
+  return {
+    port,
+    origin,
+    access,
+    close: () =>
+      new Promise((resolve) => {
+        options.channels.close();
+        server.close(() => resolve());
+        server.closeAllConnections();
+        for (const socket of sockets) {
+          socket.destroy();
+        }
+      }),
+  };
+}
+
+/** Listens on loopback: on `preferred`, or on any free port when another program has it. */
+function listen(server: http.Server, preferred: number): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const listening = (): void => {
+      const address = server.address();
+      if (address !== null && typeof address === 'object') {
+        resolve(address.port);
+      } else {
+        reject(new Error('editorServer: the listener has no port'));
+      }
+    };
+    server.once('error', () => {
+      server.once('error', reject);
+      server.listen(0, '127.0.0.1', listening);
+    });
+    server.listen(preferred, '127.0.0.1', listening);
+  });
+}
+
+class Routes {
+  constructor(
+    private readonly options: EditorServerOptions,
+    private readonly access: LaunchAccess,
+    private readonly own: { readonly origin: string; readonly port: number },
+  ) {}
+
+  async answer(request: IncomingMessage, response: ServerResponse): Promise<void> {
+    const method = request.method ?? 'GET';
+    // Before anything is read of the request: a name that is not this server's is a page elsewhere trying its luck.
+    if (!isOwnHost(request.headers.host, this.own.port)) {
+      sendStatus(response, 403);
+      return;
+    }
+    const url = new URL(request.url ?? '/', this.own.origin);
+    if (url.pathname === HAND_OFF_PATH) {
+      await this.handOff(request, response);
+      return;
+    }
+    if (url.pathname.startsWith('/signed-app/')) {
+      await this.signedApp(request, response, url);
+      return;
+    }
+    const assetRead = url.pathname.startsWith('/asset/') && (method === 'GET' || method === 'HEAD');
+    if (!this.access.fromOwnPage(method, request.headers, assetRead ? 'own-site' : 'own-origin')) {
+      sendStatus(response, 403);
+      return;
+    }
+    if (url.pathname === '/' && url.searchParams.has('token')) {
+      this.signIn(response, url);
+      return;
+    }
+    if (!this.access.hasSession(request.headers)) {
+      sendNoSession(response);
+      return;
+    }
+    if (method === 'POST' && url.pathname === PAGE_ROUTES.upload) {
+      await this.upload(request, response, url);
+      return;
+    }
+    if (method !== 'GET' && method !== 'HEAD') {
+      sendStatus(response, 405);
+      return;
+    }
+    if (url.pathname.startsWith('/asset/')) {
+      await this.asset(request, response, url);
+    } else if (url.pathname.startsWith('/app/')) {
+      this.appEntry(response, url);
+    } else if (url.pathname.startsWith('/model/')) {
+      await sendWebResponse(response, await serveModelRequest(`stacki-model://${url.pathname.slice('/model/'.length)}`, method, this.options.modelRoot()));
+    } else {
+      await this.interfaceFile(request, response, url);
+    }
+  }
+
+  /** The launch link: the token for the cookie, once, then on to the page without the token in its address. */
+  private signIn(response: ServerResponse, url: URL): void {
+    if (this.access.claimLink(url.searchParams.get('token') ?? '')) {
+      this.options.onLinkUsed();
+      response.writeHead(303, { Location: '/', 'Set-Cookie': this.access.sessionCookie(), 'Cache-Control': 'no-store', 'Content-Length': '0' }).end();
+      return;
+    }
+    // A used link, opened again in the browser that used it, lands on the page it is signed in to; anywhere else it says why not.
+    response.writeHead(303, { Location: '/', 'Cache-Control': 'no-store', 'Content-Length': '0' }).end();
+  }
+
+  private async interfaceFile(request: IncomingMessage, response: ServerResponse, url: URL): Promise<void> {
+    const relative = decodePath(url.pathname);
+    if (relative === undefined) {
+      sendStatus(response, 400);
+      return;
+    }
+    if (relative === '' || relative === INDEX_FILE) {
+      const html = await fs.promises.readFile(path.join(this.options.rendererRoot, INDEX_FILE), 'utf8');
+      const page = Buffer.from(withBootBlock(html, { seed: this.options.bootSeed(), platform: this.options.platform }), 'utf8');
+      // Never stored: the seed in it is this moment's, and the next load may open another project.
+      response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': String(page.length), 'Cache-Control': 'no-store' });
+      response.end(request.method === 'HEAD' ? undefined : page);
+      return;
+    }
+    const file = path.resolve(this.options.rendererRoot, relative);
+    if (!file.startsWith(this.options.rendererRoot + path.sep)) {
+      sendStatus(response, 403);
+      return;
+    }
+    // A built file's name carries the hash of its content, so it never changes under its name.
+    await sendFile(request, response, file, { 'Cache-Control': relative.startsWith('assets/') ? 'public, max-age=31536000, immutable' : 'no-cache' });
+  }
+
+  /** A file of the open project and no other: the same reach the `stacki-asset:` scheme had. */
+  private async asset(request: IncomingMessage, response: ServerResponse, url: URL): Promise<void> {
+    const decoded = decodePath(url.pathname.slice('/asset'.length));
+    if (decoded === undefined) {
+      sendStatus(response, 400);
+      return;
+    }
+    // `/asset/home/…` on POSIX; `/asset/C:/…` for a Windows drive, where the path after the slash is already whole.
+    const file = path.resolve(this.options.platform === 'win32' ? decoded : `/${decoded}`);
+    if (!this.options.inOpenProject(file)) {
+      sendStatus(response, 403);
+      return;
+    }
+    // Fonts are fetched with CORS even from the page's own origin's styles; pictures in a canvas frame come from another port.
+    await sendFile(request, response, file, { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-cache' });
+  }
+
+  /** `/app/<id>/…` from the editor's own page: on to the address the app's cookie-less frame can keep using. */
+  private appEntry(response: ServerResponse, url: URL): void {
+    const [id = '', ...rest] = url.pathname.slice('/app/'.length).split('/');
+    if (id === '') {
+      sendStatus(response, 404);
+      return;
+    }
+    response
+      .writeHead(302, {
+        Location: `/signed-app/${this.access.signApp(id)}/${id}/${rest.join('/')}${url.search}`,
+        'Cache-Control': 'no-store',
+        'Content-Length': '0',
+      })
+      .end();
+  }
+
+  private async signedApp(request: IncomingMessage, response: ServerResponse, url: URL): Promise<void> {
+    const [signature = '', id = '', ...rest] = url.pathname.slice('/signed-app/'.length).split('/');
+    if (id === '' || !this.access.isAppSignature(id, signature)) {
+      sendStatus(response, 403);
+      return;
+    }
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      sendStatus(response, 405);
+      return;
+    }
+    const servedFrom = `${this.own.origin}/signed-app/${signature}/${id}/`;
+    await sendWebResponse(response, serveAppRequest(`${APP_SCHEME}://${id}/${rest.join('/')}`, this.options.openProject(), servedFrom));
+  }
+
+  /** Keeps a file the page sent, under a folder of its own so two files of one name never meet, and answers its path. */
+  private async upload(request: IncomingMessage, response: ServerResponse, url: URL): Promise<void> {
+    const name = path.basename(url.searchParams.get('name') ?? '');
+    if (name === '' || name === '.' || name === '..') {
+      sendStatus(response, 400);
+      return;
+    }
+    const folder = path.join(this.options.uploadsRoot, randomBytes(8).toString('hex'));
+    await fs.promises.mkdir(folder, { recursive: true });
+    const file = path.join(folder, name);
+    // Streamed to disk: a dropped video is as large as it is.
+    await pipeline(request, fs.createWriteStream(file));
+    const body = JSON.stringify({ path: file });
+    response
+      .writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': String(Buffer.byteLength(body)), 'Cache-Control': 'no-store' })
+      .end(body);
+  }
+
+  private async handOff(request: IncomingMessage, response: ServerResponse): Promise<void> {
+    if (request.method !== 'POST' || !this.access.isHandOff(request.headers)) {
+      sendStatus(response, 401);
+      return;
+    }
+    const chunks: Buffer[] = [];
+    let bytes = 0;
+    for await (const chunk of request) {
+      const part: Buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk));
+      bytes += part.length;
+      if (bytes > HAND_OFF_BYTES_MAX) {
+        sendStatus(response, 413);
+        return;
+      }
+      chunks.push(part);
+    }
+    const asked = parseHandOff(Buffer.concat(chunks).toString('utf8'));
+    // Answered before anything is opened: the launcher waits five seconds at most (desktop/README.md).
+    sendStatus(response, asked === undefined ? 400 : 204);
+    if (asked !== undefined) {
+      this.options.onHandOff(asked);
+    }
+  }
+}
+
+/** A request path as a relative file path, or undefined when it does not decode or tries to climb. */
+function decodePath(pathname: string): string | undefined {
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(pathname);
+  } catch {
+    return undefined;
+  }
+  if (decoded.includes('\0')) {
+    return undefined;
+  }
+  return decoded.replace(/^\/+/, '');
+}
+
+/** What a later launch sent: one of the three requests, or undefined. */
+export function parseHandOff(body: string): HandOff | undefined {
+  let input: unknown;
+  try {
+    input = JSON.parse(body);
+  } catch {
+    return undefined;
+  }
+  if (typeof input !== 'object' || input === null) {
+    return undefined;
+  }
+  const kind: unknown = Reflect.get(input, 'kind');
+  const folder: unknown = Reflect.get(input, 'folder');
+  const link: unknown = Reflect.get(input, 'link');
+  if (kind === 'focus') {
+    return { kind };
+  }
+  if (kind === 'folder' && typeof folder === 'string' && folder.length > 0) {
+    return { kind, folder };
+  }
+  if (kind === 'link' && typeof link === 'string' && link.length > 0) {
+    return { kind, link };
+  }
+  return undefined;
+}
+
+/**
+ * `html` with the boot block before its first script: a data block (never run, so the page's script policy has
+ * nothing to say of it) holding what the page must know before its first render. `<` is written as an escape, so
+ * no text in the seed can end the block.
+ */
+export function withBootBlock(html: string, boot: BootBlock): string {
+  const at = html.indexOf('<script');
+  if (at < 0) {
+    throw new Error('withBootBlock: the interface has no script to put the seed before');
+  }
+  const text = encodeWireText(boot).replaceAll('<', '\\u003c');
+  return `${html.slice(0, at)}<script type="application/json" id="${BOOT_ELEMENT_ID}">${text}</script>\n    ${html.slice(at)}`;
+}
+
+function sendNoSession(response: ServerResponse): void {
+  // i18n-ignore: shown before the interface, and its languages, have loaded; the link's own words are English too.
+  const page = `<!doctype html><meta charset="utf-8"><title>Stacki</title><style>html{background:#111;color:#ddd;font:15px system-ui;padding:40px}</style><p>This page needs the link Stacki printed when it started. Open that link, or start Stacki again for a new one.</p>`;
+  response
+    .writeHead(403, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': String(Buffer.byteLength(page)), 'Cache-Control': 'no-store' })
+    .end(page);
+}

@@ -1,7 +1,7 @@
 // The intelligence process as Electron runs it: a utility process, with its own heap limit, that can die without
 // taking anything with it. Electron's value is passed in, so this module loads wherever the host is tested.
 import * as path from 'node:path';
-import type { ForkOptions } from 'electron';
+import type { UtilityForkOptions } from '../../host/platformHost';
 import { CODE_INTEL_LIMITS } from '../../../shared/ipc/codeIntel';
 import type { IntelChild } from './host';
 
@@ -14,7 +14,7 @@ export interface ForkedProcess {
 }
 
 export interface Utility {
-  readonly fork: (module: string, args: string[], options: ForkOptions) => ForkedProcess;
+  readonly fork: (module: string, args: string[], options: UtilityForkOptions) => ForkedProcess;
 }
 
 export function intelligenceProcess(utility: Utility): IntelChild {

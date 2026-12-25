@@ -21,7 +21,13 @@ import {
   type ToWorker,
   type WhisperDevice,
 } from '../../../../shared/properties/voice/whisperWorkerProtocol';
-import { parseWhisperLanguage, parseWhisperModelId, WHISPER_MODELS, type WhisperLanguage } from '../../../../shared/properties/voice/whisperModels';
+import {
+  modelRootOf,
+  parseWhisperLanguage,
+  parseWhisperModelId,
+  WHISPER_MODELS,
+  type WhisperLanguage,
+} from '../../../../shared/properties/voice/whisperModels';
 // The ONNX Runtime build Transformers.js uses (WebAssembly with WebGPU), shipped in Stacki's bundle. Without
 // these, Transformers.js would fetch the same files from a CDN.
 import ortModuleURL from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.mjs?url';
@@ -86,8 +92,11 @@ function configure(transformers: Transformers, request: Extract<ToWorker, { kind
   env.allowLocalModels = true;
   env.useBrowserCache = false;
   env.useWasmCache = false;
-  // The model id below is `<model>/<revision>`, so the files resolve under `stacki-model://whisper/`.
-  env.localModelPath = 'stacki-model://whisper/';
+  // The model id below is `<model>/<revision>`, so the files resolve under the root the page named: Electron's
+  // scheme, or the server's route in a browser tab.
+  const root = modelRootOf(request.modelBase);
+  assert(root !== undefined, 'configure: the parser admitted only a model address');
+  env.localModelPath = root;
   const wasm = env.backends.onnx.wasm;
   assert(wasm !== undefined, 'configure: the ONNX backend has WebAssembly settings');
   wasm.wasmPaths = { mjs: new URL(ortModuleURL, self.location.href).href, wasm: new URL(ortBinaryURL, self.location.href).href };
@@ -96,7 +105,7 @@ function configure(transformers: Transformers, request: Extract<ToWorker, { kind
 }
 
 async function loadRecognizer(transformers: Transformers, modelBase: string, device: WhisperDevice) {
-  const modelId = modelBase.replace('stacki-model://whisper/', '').replace(/\/$/u, '');
+  const modelId = modelBase.slice(modelRootOf(modelBase)?.length ?? 0).replace(/\/$/u, '');
   assert(/^(turbo|small|base)\/[0-9a-f]{40}$/u.test(modelId), 'loadRecognizer: a pinned model id');
   const pipeline = await transformers.pipeline('automatic-speech-recognition', modelId, {
     device,

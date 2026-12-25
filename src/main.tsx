@@ -1,3 +1,5 @@
+// First, for its effect: in a browser tab it makes `window.avb`, which the modules below read as they load.
+import './ipc/transport/installBridge';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { assert } from '../shared/core/assert';
@@ -8,6 +10,7 @@ import { DESKTOP_CATALOGS } from './lib/i18n/desktopCatalogs';
 import { LocaleProvider } from './lib/i18n/LocaleProvider';
 import { runAfterFirstPaint } from './app/startupMarks';
 import { bootSeed } from './lib/bootSeed';
+import { windowButtonsPlatform } from './lib/clientPlatform';
 import { loadShell } from './app/shell/lazyShell';
 import GlobalTooltip from './ui/GlobalTooltip';
 import { watchStrayErrors } from './ui/strayErrors';
@@ -17,7 +20,7 @@ import './features/style/tokens.css';
 
 const rootElement = document.getElementById('root');
 assert(rootElement !== null, 'Renderer root element exists.');
-document.documentElement.dataset['platform'] = window.avb.platform;
+document.documentElement.dataset['platform'] = windowButtonsPlatform();
 trackWindowZoom();
 // The window's own lifetime: an error nothing caught is said once, whatever is on screen.
 watchStrayErrors(window);

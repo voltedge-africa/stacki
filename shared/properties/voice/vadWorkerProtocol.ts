@@ -5,12 +5,13 @@
 import { assert } from '../../core/assert';
 import { count, record, text } from '../../core/boundary';
 import { DICTATION_LIMITS } from './dictationLimits';
+import { MODEL_ROOT_PATTERN } from './whisperModels';
 
 /** Samples per Silero window at 16 kHz: the only size the v5 model accepts. */
 export const VAD_WINDOW_SAMPLES = 512;
 /** Samples one `frames` message may carry: a second of audio, ten capture chunks. */
 const VAD_MESSAGE_SAMPLES_MAX = DICTATION_LIMITS.sampleRateHz;
-const VAD_MODEL_URL = /^stacki-model:\/\/whisper\/(turbo|small|base)\/[0-9a-f]{40}\/vad\/silero_vad\.onnx$/u;
+const VAD_MODEL_URL = new RegExp(String.raw`^${MODEL_ROOT_PATTERN}(turbo|small|base)\/[0-9a-f]{40}\/vad\/silero_vad\.onnx$`, 'u');
 
 export type ToVad =
   | { readonly kind: 'load'; readonly modelURL: string }

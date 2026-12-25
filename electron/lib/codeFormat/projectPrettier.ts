@@ -12,7 +12,7 @@
 import * as fs from 'node:fs';
 import { createRequire } from 'node:module';
 import * as path from 'node:path';
-import type { ForkOptions } from 'electron';
+import type { UtilityForkOptions } from '../../host/platformHost';
 import { assert } from '../../../shared/core/assert';
 import { pathText, record, text } from '../../../shared/core/boundary';
 import { CODE_FORMAT_LIMITS, CODE_INTEL_LIMITS, parseCodeFormatReply, type CodeFormatReply } from '../../../shared/ipc/codeIntel';
@@ -168,7 +168,7 @@ export interface FormatChild {
 }
 
 export interface FormatUtility {
-  readonly fork: (module: string, args: string[], options: ForkOptions) => FormatChild;
+  readonly fork: (module: string, args: string[], options: UtilityForkOptions) => FormatChild;
 }
 
 /** Formats in a fresh utility process, stopped past the time limit. Every way it ends answers exactly once. */

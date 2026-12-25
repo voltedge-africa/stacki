@@ -5,6 +5,7 @@
 // the language chosen in Settings instead of mixing it with the operating system's.
 import type { MenuItemConstructorOptions } from 'electron';
 import type { MainMessageKey } from '../lib/mainLocale';
+import type { MenuEventName } from '../../shared/ipc/ipcEvents';
 
 /**
  * What the View menu's reload items ask for: the site preview refreshed (⌘R), refreshed after the HTTP cache is cleared (⇧⌘R), or
@@ -17,7 +18,7 @@ export interface ApplicationMenuOptions {
   readonly isDev: boolean;
   readonly translate: (key: MainMessageKey) => string;
   /** Forwards a menu command to the renderer, which decides between app-level actions and native ones. */
-  readonly send: (channel: string) => void;
+  readonly send: (channel: `menu:${Exclude<MenuEventName, 'sound'>}`) => void;
   readonly checkForUpdates: () => void;
   /** Runs a reload; `main.ts` asks `routeReload` (reloadRouting.ts) whether there is a preview to refresh. */
   readonly reload: (command: ReloadCommand) => void;

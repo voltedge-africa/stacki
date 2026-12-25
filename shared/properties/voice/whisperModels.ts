@@ -48,8 +48,21 @@ export const VAD_FILE: ModelFile = {
   sha256: 'a4a068cd6cf1ea8355b84327595838ca748ec29a25bc91fc82e6c299ccdc5808',
   source: { repository: 'onnx-community/silero-vad', revision: 'e71cae966052b992a7eca6b17738916ce0eca4ec' },
 };
-/** The path the voice detector's file is read from: `stacki-model://whisper/<model>/<revision>/<path>`. */
+/** The path the voice detector's file is read from: `<model root><model>/<revision>/<path>`. */
 export const VAD_FILE_PATH = VAD_FILE.path;
+
+/**
+ * Where the models are served from, as a pattern, up to and including `whisper/`: Electron's scheme
+ * (`stacki-model://whisper/`) or the server's route over HTTP (`http://127.0.0.1:<port>/model/whisper/`,
+ * src/lib/hostAddresses.ts). The workers' parsers build their address checks on it, so both forms pass one check.
+ */
+export const MODEL_ROOT_PATTERN = String.raw`(?:stacki-model:\/\/|https?:\/\/[^\/\s]+\/model\/)whisper\/`;
+const MODEL_ROOT = new RegExp(`^${MODEL_ROOT_PATTERN}`, 'u');
+
+/** The root of a model address (through `whisper/`), or undefined when `address` is under neither form. */
+export function modelRootOf(address: string): string | undefined {
+  return MODEL_ROOT.exec(address)?.[0];
+}
 
 export interface WhisperModel {
   readonly id: WhisperModelId;

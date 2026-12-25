@@ -16,11 +16,12 @@ import { AI_LIMITS } from '../../../shared/properties/ai/aiLimits';
 import { chatEventChars, type ChatEvent, type ChatId } from '../../../shared/properties/ai/chatModel';
 import { noticeText } from './aiMessages';
 import { coalesceEvents } from './chatEvents';
+import type { AiEventsPush } from '../../../shared/ipc/aiChat';
 
 export interface PumpTarget {
   /** Stores one chat's batch; false when its transcript is full. */
   readonly store: (projectPath: string, chat: ChatId, events: readonly ChatEvent[]) => boolean;
-  readonly send: (channel: 'ai:events', payload: unknown) => void;
+  readonly send: (channel: 'ai:events', payload: AiEventsPush) => void;
   readonly pause: () => void;
   readonly resume: () => void;
 }

@@ -6,13 +6,9 @@
 // and the images and fonts on the page. The report goes back as plain data; the
 // renderer parses it at the boundary (shared/page/auditPerformance.ts).
 //
-// The window comes from main.ts through `openWindow`: handler modules import
-// electron for its types alone (handlers/mainHost.ts says why).
-import type { BrowserWindow, BrowserWindowConstructorOptions } from 'electron';
-import { MEASUREMENT_LIMITS } from '../../shared/page/auditPerformance';
-
-const SETTLE_MS = 2_500;
-const VIEWPORT = { width: 1366, height: 900 } as const;
+// The page it loads in is the platform's (PlatformCapture.measurePage): this module holds the two scripts that
+// run in it, which are the same whatever browser runs them.
+import type { MeasureRequest, PageMeasure } from '../host/platformHost';
 
 // Runs at dom-ready: long tasks are not buffered, so they are counted from here on.
 const OBSERVE_LONG_TASKS = `(() => {
@@ -95,38 +91,10 @@ const MEASURE = `(async () => {
   };
 })()`;
 
-/** Makes the hidden window a measurement runs in. */
-export type OpenMeasureWindow = (options: BrowserWindowConstructorOptions) => BrowserWindow;
+/** The platform's hidden page (PlatformCapture.measurePage): Electron's window, or a browser the server starts. */
+export type MeasurePage = (request: MeasureRequest) => Promise<PageMeasure>;
 
 /** One route measured; the report is plain data, or a message when the page would not load. */
-export async function measurePage(
-  url: string,
-  openWindow: OpenMeasureWindow,
-): Promise<{ readonly ok: true; readonly measurement: unknown } | { readonly ok: false; readonly message: string }> {
-  const window = openWindow({
-    show: false,
-    // Paint while hidden: LCP and layout shifts are only reported for a page that paints.
-    paintWhenInitiallyHidden: true,
-    width: VIEWPORT.width,
-    height: VIEWPORT.height,
-    useContentSize: true,
-    webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false, partition: 'stacki-audit-measure' },
-  });
-  const timer = setTimeout(() => window.destroy(), MEASUREMENT_LIMITS.pageMsMax);
-  try {
-    window.webContents.once('dom-ready', () => {
-      void window.webContents.executeJavaScript(OBSERVE_LONG_TASKS).catch(() => undefined);
-    });
-    await window.loadURL(url);
-    await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
-    const measurement: unknown = await window.webContents.executeJavaScript(MEASURE, true);
-    return { ok: true, measurement };
-  } catch (error: unknown) {
-    return { ok: false, message: error instanceof Error ? error.message : String(error) };
-  } finally {
-    clearTimeout(timer);
-    if (!window.isDestroyed()) {
-      window.destroy();
-    }
-  }
+export function measureRoute(url: string, measure: MeasurePage): Promise<PageMeasure> {
+  return measure({ url, atStart: OBSERVE_LONG_TASKS, report: MEASURE });
 }

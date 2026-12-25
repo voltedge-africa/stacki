@@ -1,8 +1,12 @@
-// The two runtime scripts that cannot load modules, each bundled into the one
+// The runtime scripts that cannot load modules, each bundled into the one
 // file the app ships. The preload runs sandboxed, where `require` reaches only
 // `electron`; the morph client reaches the canvas as one virtual module's text
 // (electron/handlers/devServers.ts), where a relative import has no folder to
-// resolve against. Their sources are modules all the same; this joins them.
+// resolve against; the frame script is written into a framed document by the
+// server's preview proxy (electron/http/previewProxy.ts), where there is no
+// module to import at all. Their sources are modules all the same; this joins
+// them. The frame script is the preload's frame half as its own program, so the
+// `preload` build makes both from the one type-checked source tree.
 //
 //   node dist/scripts/build/bundleClients.js <preload|morph>
 //
@@ -21,28 +25,52 @@ type Client = (typeof CLIENTS)[number];
 interface ClientBuild {
   readonly entry: string;
   readonly outfile: string;
-  readonly format: 'cjs' | 'esm';
+  readonly format: 'cjs' | 'esm' | 'iife';
   readonly external: readonly string[];
   /** What is wrong with the bundle's text; empty when it can ship. */
   readonly problems: (text: string) => readonly string[];
 }
 
-const BUILDS: Readonly<Record<Client, ClientBuild>> = {
-  preload: {
-    entry: 'electron/preload/preload.ts',
-    outfile: 'dist/electron/preload/preload.js',
-    format: 'cjs',
-    external: ['electron'],
-    problems: preloadProblems,
-  },
-  morph: {
-    entry: 'electron/previewClient/morphClient.ts',
-    outfile: 'dist/electron/previewClient/morphClient.js',
-    format: 'esm',
-    external: [],
-    problems: morphProblems,
-  },
+const BUILDS: Readonly<Record<Client, readonly ClientBuild[]>> = {
+  preload: [
+    {
+      entry: 'electron/preload/preload.ts',
+      outfile: 'dist/electron/preload/preload.js',
+      format: 'cjs',
+      external: ['electron'],
+      problems: preloadProblems,
+    },
+    {
+      entry: 'electron/preload/frameScript.ts',
+      outfile: 'dist/electron/preload/frameScript.js',
+      format: 'iife',
+      external: [],
+      problems: frameScriptProblems,
+    },
+  ],
+  morph: [
+    {
+      entry: 'electron/previewClient/morphClient.ts',
+      outfile: 'dist/electron/previewClient/morphClient.js',
+      format: 'esm',
+      external: [],
+      problems: morphProblems,
+    },
+  ],
 };
+
+// Written between <script> and </script> in somebody's page: it can require nothing, and no text in it may end the
+// element early (esbuild writes `<\/script` inside strings; this holds it to that).
+function frameScriptProblems(text: string): readonly string[] {
+  const problems: string[] = [];
+  if (/\brequire\(\s*["'][^"']+["']\s*\)/.test(text)) {
+    problems.push('the frame script requires a module, and a page has none to give');
+  }
+  if (/<\/script/i.test(text)) {
+    problems.push('the frame script holds the text that ends a script element');
+  }
+  return problems;
+}
 
 // The sandbox's require answers only for electron; anything else throws as the
 // preload loads, in every frame.
@@ -78,8 +106,13 @@ function morphProblems(text: string): readonly string[] {
 }
 
 function bundle(client: Client): void {
+  for (const build of BUILDS[client]) {
+    bundleOne(build);
+  }
+}
+
+function bundleOne(build: ClientBuild): void {
   const root = repositoryRoot();
-  const build = BUILDS[client];
   const outfile = path.resolve(root, build.outfile);
   esbuild.buildSync({
     entryPoints: [path.resolve(root, build.entry)],

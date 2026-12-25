@@ -78,7 +78,14 @@ export interface SafeFetchSeams {
   readonly now: () => number;
 }
 
-export type FetchEnvironment = { readonly kind: 'production' } | { readonly kind: 'test'; readonly seams: SafeFetchSeams };
+/**
+ * `loopback` is whether a link may reach this computer when its caller asks for `public-or-loopback`: allowed for
+ * Desktop's services, which run on the person's own computer (under Electron or as the headless server); refused
+ * for a hosted Studio server, which shares its machine with other people's sites.
+ */
+export type FetchEnvironment =
+  | { readonly kind: 'production'; readonly loopback: 'allowed' | 'refused' }
+  | { readonly kind: 'test'; readonly seams: SafeFetchSeams };
 
 /** Bodies of replies outside 2xx, read only for an error message. */
 const ERROR_BODY_BYTES_MAX = 64 * 1024;
@@ -88,7 +95,7 @@ const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 export const TEST_SEAMS_VARIABLE = 'STACKI_SAFE_FETCH_TEST_SEAMS';
 
 export function createSafeFetcher(environment: FetchEnvironment): SafeFetch {
-  const seams = environment.kind === 'production' ? productionSeams() : testSeams(environment.seams);
+  const seams = environment.kind === 'production' ? productionSeams(environment.loopback) : testSeams(environment.seams);
   const admission = new Admission(seams.admission, seams.now);
   return async (request) => {
     const outcome = await safeFetchRequest(request, seams, admission);
@@ -99,7 +106,7 @@ export function createSafeFetcher(environment: FetchEnvironment): SafeFetch {
   };
 }
 
-function productionSeams(): SafeFetchSeams {
+function productionSeams(loopback: 'allowed' | 'refused'): SafeFetchSeams {
   return {
     resolve: (hostname) => dns.promises.lookup(hostname, { all: true, verbatim: true }),
     dial: (address, port) => ({ host: address, port }),
@@ -109,8 +116,9 @@ function productionSeams(): SafeFetchSeams {
         console.warn(`[safeFetch] ${event.code}${event.host === undefined ? '' : ` ${event.host}`}`);
       }
     },
-    // Desktop's main process only: a hosted Studio server shares its machine, so this computer is never reachable.
-    loopbackAllowed: process.versions['electron'] !== undefined,
+    // The caller's to say (FetchEnvironment): which program this is cannot be read off the runtime, since Desktop's
+    // services run under Electron and under plain Node alike.
+    loopbackAllowed: loopback === 'allowed',
     admission: SAFE_FETCH_LIMITS,
     now: Date.now,
   };

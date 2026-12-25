@@ -107,9 +107,10 @@ Only canonical text is read (what the URL parser and getaddrinfo produce); anyth
 ## This computer: the Desktop-only exception
 
 `reach: 'public-or-loopback'` lets a link reach `localhost`, `127.0.0.0/8` or `::1`, over `http` or `https`, on any
-port, with no redirects followed. Every address `localhost` resolves to must be loopback. It is honoured **only in
-Desktop's main process** (`process.versions.electron` is set); everywhere else, the Studio server included, the
-request is treated as `public` and loopback is `blocked-address`.
+port, with no redirects followed. Every address `localhost` resolves to must be loopback. It is honoured **only for
+Desktop's services**, which say so as they start (`allowLoopbackReach` in `electron/lib/safeFetch/safeFetch.ts`,
+called by `electron/core/appServices.ts` under Electron and as the headless server alike); everywhere else, the
+Studio server included, the request is treated as `public` and loopback is `blocked-address`.
 
 Only one caller asks for it: the page-template sampler's JSON link, because the template form has always accepted
 `http://` links and a developer's own API (`http://localhost:4000/posts`) is a real flow. Sanity samples, link

@@ -22,6 +22,8 @@ export interface ThumbnailHost {
   readonly devServers: Pick<DevServers, 'current'>;
   /** Electron's userData folder, where the pictures are kept. */
   readonly userDataPath: () => string;
+  /** The platform's off-screen page (PlatformCapture.photographPage). Absent: no picture is taken, and the card keeps the one it has. */
+  readonly photograph: thumbs.PagePhotographer | undefined;
 }
 
 export class Thumbnails {
@@ -90,17 +92,23 @@ export class Thumbnails {
 
   private async captureNow(projectPath: string, signal: AbortSignal) {
     const userData = this.host.userDataPath();
+    const photograph = this.host.photograph;
+    if (photograph === undefined) {
+      // Said before a server is started for it: without a page to load the site in, the server would be for nothing.
+      // i18n-ignore: log detail, as 'skipped' is; the card simply keeps the picture it has.
+      return { ok: false as const, error: 'this platform cannot photograph a page' };
+    }
     const devServer = this.host.devServers.current();
     // Already running for this project (it is the one that is open) — use it.
     if (devServer && sameFilesystemPath(devServer.projectPath, projectPath) && devServer.url) {
       if (await serverAlive(devServer.url)) {
-        return thumbs.capture(userData, projectPath, devServer.url + '/');
+        return thumbs.capture(userData, projectPath, devServer.url + '/', photograph);
       }
     }
     if (!hasDependencies(projectPath)) {
       return { ok: false as const, error: translateMain('error.thumbnails.noDependencies') };
     }
-    return withTemporaryServer(projectPath, signal, (url) => thumbs.capture(userData, projectPath, url + '/'));
+    return withTemporaryServer(projectPath, signal, (url) => thumbs.capture(userData, projectPath, url + '/', photograph));
   }
 }
 

@@ -6,6 +6,7 @@ import { boolean, count, list, pathText, record, text } from '../../../shared/co
 import { parseIpcPayload } from '../../../shared/ipc/ipcPayloads';
 import { toProjectPath } from '../../../shared/core/brand';
 import { parseAssetEntry } from '../../ipc/assetBridge';
+import { droppedFilePaths } from '../../ipc/droppedFiles';
 import { parseMediaResult } from '../../../shared/properties/mediaHosting';
 import type { MessageRef } from '../../../shared/core/i18n/messageReference';
 import { failureOf } from '../../lib/cleanError';
@@ -50,13 +51,19 @@ export function pickUploadAssets(projectPath: string, destinationRel: string) {
 }
 
 export function uploadAssets(projectPath: string, destinationRel: string, files: readonly (File | string)[]) {
-  const filePaths = files.map((file) => (typeof file === 'string' ? file : window.avb.getFilePath(file))).filter((file): file is string => !!file);
-  const payload = parseIpcPayload('assets:upload', {
-    projectPath: toProjectPath(projectPath),
-    destRel: parseAssetDestination(destinationRel),
-    filePaths,
+  return request(parseAdded, async () => {
+    const filePaths: string[] = [];
+    for (const file of files) {
+      // A dropped file reaches the services by its path, or by the server's copy of it in a browser tab.
+      filePaths.push(...(typeof file === 'string' ? [file] : await droppedFilePaths([file])));
+    }
+    const payload = parseIpcPayload('assets:upload', {
+      projectPath: toProjectPath(projectPath),
+      destRel: parseAssetDestination(destinationRel),
+      filePaths: filePaths.filter((file) => file !== ''),
+    });
+    return window.avb.uploadAssets(payload);
   });
-  return request(parseAdded, () => window.avb.uploadAssets(payload));
 }
 
 export function moveAsset(projectPath: string, fromRel: string, toDirectoryRel: string) {

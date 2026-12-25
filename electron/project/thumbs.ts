@@ -1,11 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
-import { BrowserWindow, type NativeImage, type WebContents } from 'electron';
-import { ok, err, type Result } from '../../shared/core/result';
-
 import { toRecord } from '../../shared/core/record';
-import { CANVAS_SCROLLBAR_CSS } from '../../shared/properties/canvasScrollbar';
+import type { PagePhotograph, PhotographRequest } from '../host/platformHost';
 
 // The picture of a project on the start screen.
 //
@@ -20,18 +17,11 @@ import { CANVAS_SCROLLBAR_CSS } from '../../shared/properties/canvasScrollbar';
 // the top of it is captured: the hero, at the top of the page, at a size that
 // matches what the site is designed for, with no editor chrome in the frame
 // because there is no editor in the window.
+//
+// The window is the platform's (PlatformCapture.photographPage: electron/host/electronCapture.ts in Electron).
+// This module decides what is photographed, at what size, and what is kept of it.
 
-const VIEWPORT = { width: 1440, height: 900 } as const;
 const THUMB_WIDTH = 720;
-// Long enough for fonts, hero video posters and entrance animations to land —
-// a hero whose headline animates in letter by letter is halfway through it at a
-// second. Short enough that a project that never settles (a rotator, a marquee)
-// still gets its picture taken.
-const SETTLE_MS = 1800;
-const LOAD_TIMEOUT = 15000;
-const CAPTURE_TIMEOUT_MS = 3000;
-const CAPTURE_RETRY_MS = 150;
-
 const thumbsDirectory = (userDataPath: string): string => path.join(userDataPath, 'thumbs');
 const keyFor = (projectPath: string): string => crypto.createHash('sha1').update(projectPath).digest('hex').slice(0, 16);
 const thumbPathFor = (userDataPath: string, projectPath: string): string => path.join(thumbsDirectory(userDataPath), `${keyFor(projectPath)}.png`);
@@ -131,157 +121,32 @@ function forget(userDataPath: string, projectPath: string): void {
   }
 }
 
-// The window the page is rendered in. No preload, no node, nothing of the app:
-// this is a browser showing a website, and it should behave like one — the page
-// is the real page, not the marked-up one the canvas edits.
-function makeWindow(): BrowserWindow {
-  // The untyped original carried paintWhenInitiallyHidden inside
-  // webPreferences; Electron reads that option from the window options, so
-  // this placement is inert. Preserved exactly — changing when the page paints
-  // is a behavior change, and thumbnails work as written.
-  const webPreferences = {
-    paintWhenInitiallyHidden: true,
-    offscreen: false,
-    sandbox: true,
-    contextIsolation: true,
-    nodeIntegration: false,
-    nodeIntegrationInSubFrames: false,
-    backgroundThrottling: false,
-    images: true,
-  };
-  return new BrowserWindow({
-    show: false,
-    width: VIEWPORT.width,
-    height: VIEWPORT.height,
-    useContentSize: true,
-    backgroundColor: '#ffffff',
-    webPreferences,
-  });
-}
-
-const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
-
-async function within<T>(promise: Promise<T>, ms: number, message: string): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  try {
-    return await Promise.race([
-      promise,
-      new Promise<T>((_, reject) => {
-        timer = setTimeout(() => reject(new Error(message)), ms);
-      }),
-    ]);
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-async function captureImage(contents: WebContents): Promise<Result<NativeImage, string>> {
-  const first = await captureImageAttempt(contents);
-  if (first.ok) {
-    return first;
-  }
-  if (first.error !== 'UnknownVizError') {
-    return first;
-  }
-  // A cold compositor can reject its first copy even after load and animation frames.
-  // Retry only that transient error, once, without reloading or showing the window.
-  await wait(CAPTURE_RETRY_MS);
-  return captureImageAttempt(contents);
-}
-
-function captureImageAttempt(contents: WebContents): Promise<Result<NativeImage, string>> {
-  return within(
-    contents.capturePage({ x: 0, y: 0, width: VIEWPORT.width, height: VIEWPORT.height }, { stayHidden: false, stayAwake: false }),
-    CAPTURE_TIMEOUT_MS,
-    'the page capture did not finish',
-  ).then(ok, (error: unknown) => err(error instanceof Error ? error.message : String(error)));
-}
-
 type CaptureResult = { readonly ok: true } | { readonly ok: false; readonly error: string };
+
+/** Loads a page in a browser page of its own and photographs the top of it (PlatformCapture.photographPage). */
+export type PagePhotographer = (request: PhotographRequest) => Promise<PagePhotograph>;
 
 /**
  * Renders `url` and stores the top of the page as this project's thumbnail.
  * A thumbnail is never worth throwing over, so every failure comes back as a
  * value and the old picture stays.
  */
-async function capture(userDataPath: string, projectPath: string, url: string): Promise<CaptureResult> {
-  let win: BrowserWindow | undefined = undefined;
+async function capture(userDataPath: string, projectPath: string, url: string, photograph: PagePhotographer): Promise<CaptureResult> {
   try {
-    win = makeWindow();
     const capturedFingerprint = fingerprint(projectPath);
-    // loadURL tracks the main frame, so a failed subframe cannot reject a
-    // successful page. Race the load itself: awaiting it before the timeout
-    // promise would leave a stalled navigation holding the capture queue.
-    await within(win.loadURL(url), LOAD_TIMEOUT, 'the page did not finish loading');
-    // The picture is the page at the viewport's whole width: on a computer that draws classic scrollbars the page's
-    // own bar would be in it, and the page laid out beside it. As a user stylesheet, no rule of the page outranks it.
-    await within(win.webContents.insertCSS(CANVAS_SCROLLBAR_CSS, { cssOrigin: 'user' }), 3000, 'the page did not take a stylesheet').catch(() => '');
-
-    // Wait for the things that arrive after the load event and change what the
-    // hero looks like, then put the page back at the top: a fragment in the
-    // URL, a restored scroll position or a script's own scrollTo would
-    // otherwise photograph the middle of the page — which is the bug this
-    // replaces.
-    await within(
-      win.webContents.executeJavaScript(
-        `(async () => {
-           try { await document.fonts.ready; } catch {}
-           window.scrollTo(0, 0);
-           return document.title || '';
-         })()`,
-        true,
-      ),
-      3000,
-      'fonts did not settle',
-    ).catch(() => '');
-    await wait(SETTLE_MS);
-
-    // Back to the top, and stay there until it has been painted. Two things
-    // make this more than one line: a page with smooth scrolling animates to
-    // the top rather than jumping (so the capture catches it halfway), and a
-    // scroll that has been applied has not necessarily been drawn — the
-    // compositor paints on the next frame, and capturePage photographs
-    // whatever is on screen now.
-    await within(
-      win.webContents.executeJavaScript(
-        `new Promise((done) => {
-           document.documentElement.style.scrollBehavior = 'auto';
-           window.scrollTo(0, 0);
-           requestAnimationFrame(() => requestAnimationFrame(() => done(true)));
-         })`,
-        true,
-      ),
-      3000,
-      'the page did not repaint',
-    ).catch(() => {});
-    await wait(150);
-
-    const captured = await captureImage(win.webContents);
+    const captured = await photograph({ url, imageWidth: THUMB_WIDTH });
     if (!captured.ok) {
       return captured;
     }
-    const image = captured.value;
-    if (image.isEmpty()) {
-      // i18n-ignore: log detail for a failed thumbnail capture; the thumbnail simply stays missing.
-      return { ok: false, error: 'the capture came back empty' };
-    }
 
     fs.mkdirSync(thumbsDirectory(userDataPath), { recursive: true });
-    fs.writeFileSync(thumbPathFor(userDataPath, projectPath), image.resize({ width: THUMB_WIDTH }).toPNG());
+    fs.writeFileSync(thumbPathFor(userDataPath, projectPath), captured.png);
     fs.writeFileSync(metaPathFor(userDataPath, projectPath), JSON.stringify({ fingerprint: capturedFingerprint, capturedAt: Date.now(), url }, null, 2));
     return { ok: true };
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : String(error);
     return { ok: false, error: message || String(error) };
-  } finally {
-    try {
-      if (win && !win.isDestroyed()) {
-        win.destroy();
-      }
-    } catch {
-      /* already gone */
-    }
   }
 }
 
-export { capture, fingerprint, isStale, readMeta, readThumb, forget, thumbPathFor, VIEWPORT };
+export { capture, fingerprint, isStale, readMeta, readThumb, forget, thumbPathFor };

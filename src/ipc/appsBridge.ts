@@ -4,6 +4,7 @@
 // Studio replaces this module with its HTTP client (studio/scripts/shared-source.json,
 // studio/src/features/apps/appsClient.ts). Every reply is parsed before a component sees it.
 import { assert } from '../../shared/core/assert';
+import { appAddress } from '../lib/hostAddresses';
 import { parseIpcPayload } from '../../shared/ipc/ipcPayloads';
 import {
   parseAppReleases,
@@ -27,7 +28,7 @@ import { parseInstalledAppList, parseReadableAppSummaries, type InstalledAppList
 
 /** Where app frames load from: one origin per app. */
 export function appFrameURL(appId: string, filePath: string): string {
-  return `stacki-app://${appId}/${filePath.split('/').map(encodeURIComponent).join('/')}`;
+  return appAddress(appId, filePath.split('/').map(encodeURIComponent).join('/'));
 }
 
 /** What the panel says when the main process predates Apps (a renderer reloaded without a restart). */

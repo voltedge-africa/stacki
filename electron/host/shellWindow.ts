@@ -34,6 +34,8 @@ export interface ShellWindow {
   readonly start: () => void;
   /** The page drew its first real frame: a window that started hidden is shown. */
   readonly firstFrame: () => void;
+  /** Starts the app again once this server has ended ("restart to update"). Nothing before `start`. */
+  readonly restart: () => void;
   /** Part of every orderly stop: remembers the window's place, closes it and gives the lock back. Settles at once before `start`. */
   readonly end: () => Promise<void>;
 }
@@ -93,6 +95,7 @@ export function createShellWindow(options: ShellWindowOptions): ShellWindow {
       });
     },
     firstFrame: () => session?.firstFrame(),
+    restart: () => session?.restart(),
     end: async () => {
       settleClose('stay');
       await session?.end();

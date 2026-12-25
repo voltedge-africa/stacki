@@ -1,6 +1,7 @@
 // Finding and downloading a new version, on the server's side. The states and actions are those the update popup already
-// speaks (`shared/ipc/updateState.ts`; a test holds the two in step), and the timing is the Electron app's: a first
-// check 5 seconds after launch, then every 6 hours, a check from the menu, and "restart to update".
+// speaks (`shared/ipc/updateState.ts`; a test holds the two in step): a check when it is started (the server does
+// that shortly after launch, electron/app/shellUpdates.ts), then once a day, a check from the menu, and
+// "restart to update".
 //
 // The feed is one static JSON file, so any web host will do:
 //
@@ -19,14 +20,12 @@ import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { pipeline } from 'node:stream/promises';
-import { READY_FOLDER, readAppFolder, updateFolderOf } from '../bridge/appFolder.ts';
+import { READY_FOLDER, readAppFolder, rejectedVersion, updateFolderOf } from '../bridge/appFolder.ts';
 import { isRecord } from '../bridge/shellResult.ts';
-import { rejectedVersion } from '../launcher/applyUpdate.mts';
 import { isSignedUpdate } from './signature.ts';
 
 export const UPDATE_TIMING = {
-  firstCheckDelayMs: 5_000,
-  checkIntervalMs: 6 * 60 * 60 * 1000,
+  checkIntervalMs: 24 * 60 * 60 * 1000,
   feedMsMax: 30_000,
 } as const;
 
@@ -91,7 +90,6 @@ export interface Updates {
 export function createUpdates(host: UpdatesHost): Updates {
   let state: UpdateState = { kind: 'idle' };
   let checking: 'no' | 'yes' = 'no';
-  let first: NodeJS.Timeout | undefined = undefined;
   let repeated: NodeJS.Timeout | undefined = undefined;
 
   const publish = (next: UpdateState, news: 'reveal' | 'quiet' = 'reveal'): void => {
@@ -170,12 +168,12 @@ export function createUpdates(host: UpdatesHost): Updates {
     start: () => {
       const { appFolder } = host;
       if (appFolder !== undefined) {
-        first = setTimeout(() => void checkQuietly(appFolder), UPDATE_TIMING.firstCheckDelayMs);
-        repeated = setInterval(() => void checkQuietly(appFolder), UPDATE_TIMING.checkIntervalMs);
+        void checkQuietly(appFolder);
+        // Never what keeps the server running: the window does that.
+        repeated = setInterval(() => void checkQuietly(appFolder), UPDATE_TIMING.checkIntervalMs).unref();
       }
     },
     stop: () => {
-      clearTimeout(first);
       clearInterval(repeated);
     },
     checkFromMenu,

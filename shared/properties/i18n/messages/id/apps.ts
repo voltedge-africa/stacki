@@ -237,6 +237,8 @@ export const messages = {
     'Stacki meng-commit file LICENSE MIT standar, “Copyright (c) {year} {holder}”, ke branch bawaan. Siapa pun kemudian dapat memakai, mengubah, dan membagikan aplikasi ini.',
   'apps.license.confirm': 'Tambahkan lisensi MIT',
   'apps.license.title': 'Tambahkan lisensi MIT ke {name}?',
+  'apps.loadFromFile': 'Pasang dari berkas…',
+  'apps.review.permissions': 'Izin yang dinyatakan:',
   'apps.loadFromGitHub': 'Muat aplikasi dari GitHub',
   'apps.makePublic.body':
     'Semua orang di internet akan dapat melihat {name}: seluruh kodenya dan seluruh riwayatnya, bukan hanya file aplikasinya. Ini tidak dapat dibatalkan dari Stacki.',

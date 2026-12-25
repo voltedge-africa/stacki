@@ -247,6 +247,8 @@ export const messages = {
     'Stacki zatwierdza standardowy plik LICENSE MIT, „Copyright (c) {year} {holder}”, w gałęzi domyślnej. Każdy może wtedy używać, zmieniać i udostępniać aplikację.',
   'apps.license.confirm': 'Dodaj licencję MIT',
   'apps.license.title': 'Dodać licencję MIT do {name}?',
+  'apps.loadFromFile': 'Zainstaluj z pliku…',
+  'apps.review.permissions': 'Deklarowane uprawnienia:',
   'apps.loadFromGitHub': 'Wczytaj aplikację z GitHub',
   'apps.makePublic.body':
     'Każdy w internecie będzie mógł zobaczyć {name}: cały jej kod i całą historię, nie tylko pliki aplikacji. Tego nie można cofnąć ze Stacki.',

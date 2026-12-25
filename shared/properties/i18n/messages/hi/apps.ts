@@ -231,6 +231,8 @@ export const messages = {
     'Stacki डिफ़ॉल्ट ब्रांच में मानक MIT LICENSE फ़ाइल, “Copyright (c) {year} {holder}”, कमिट करता है। इसके बाद कोई भी ऐप को इस्तेमाल, बदल और साझा कर सकता है।',
   'apps.license.confirm': 'MIT लाइसेंस जोड़ें',
   'apps.license.title': '{name} में MIT लाइसेंस जोड़ें?',
+  'apps.loadFromFile': 'फ़ाइल से इंस्टॉल करें…',
+  'apps.review.permissions': 'इसके घोषित किए गए अधिकार:',
   'apps.loadFromGitHub': 'GitHub से ऐप लोड करें',
   'apps.makePublic.body': 'इंटरनेट पर हर कोई {name} देख सकेगा: उसका पूरा कोड और पूरा इतिहास, सिर्फ़ ऐप की फ़ाइलें नहीं। इसे Stacki से वापस नहीं किया जा सकता।',
   'apps.makePublic.confirm': 'सार्वजनिक करें',

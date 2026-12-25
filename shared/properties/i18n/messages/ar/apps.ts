@@ -243,6 +243,8 @@ export const messages = {
     'يعمل Stacki commit لملف MIT LICENSE قياسي، “Copyright (c) {year} {holder}”، إلى الـ branch الافتراضي. عندها يستطيع أي شخص استخدام التطبيق وتغييره ومشاركته.',
   'apps.license.confirm': 'إضافة ترخيص MIT',
   'apps.license.title': 'إضافة ترخيص MIT إلى {name}؟',
+  'apps.loadFromFile': 'التثبيت من ملف…',
+  'apps.review.permissions': 'الأذونات التي يصرّح بها:',
   'apps.loadFromGitHub': 'تحميل تطبيق من GitHub',
   'apps.makePublic.body': 'سيتمكن الجميع على الإنترنت من رؤية {name}: كل كوده وسجله الكامل، وليس ملفات التطبيق فقط. لا يمكن التراجع عن هذا من Stacki.',
   'apps.makePublic.confirm': 'جعله عامًا',

@@ -238,6 +238,8 @@ export const messages = {
     'Stacki commit een standaard MIT LICENSE-bestand, “Copyright (c) {year} {holder}”, naar de standaardbranch. Daarna mag iedereen de app gebruiken, wijzigen en delen.',
   'apps.license.confirm': 'MIT-licentie toevoegen',
   'apps.license.title': 'De MIT-licentie aan {name} toevoegen?',
+  'apps.loadFromFile': 'Installeren vanuit bestand…',
+  'apps.review.permissions': 'Opgegeven rechten:',
   'apps.loadFromGitHub': 'App laden van GitHub',
   'apps.makePublic.body':
     'Iedereen op internet kan {name} dan zien: alle code en de hele geschiedenis, niet alleen de bestanden van de app. Dit kan niet ongedaan worden gemaakt vanuit Stacki.',

@@ -238,6 +238,8 @@ export const messages = {
     'Stacki commite un fichier LICENSE MIT standard, « Copyright (c) {year} {holder} », sur la branche par défaut. Tout le monde pourra alors utiliser, modifier et partager l’app.',
   'apps.license.confirm': 'Ajouter la licence MIT',
   'apps.license.title': 'Ajouter la licence MIT à {name} ?',
+  'apps.loadFromFile': 'Installer depuis un fichier…',
+  'apps.review.permissions': 'Autorisations déclarées :',
   'apps.loadFromGitHub': 'Charger une app depuis GitHub',
   'apps.makePublic.body':
     'Tout internet pourra voir {name} : l’ensemble de son code et tout son historique, pas seulement les fichiers de l’app. Impossible d’annuler depuis Stacki.',

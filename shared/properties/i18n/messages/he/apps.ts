@@ -229,6 +229,8 @@ export const messages = {
     'Stacki שומר בקומיט קובץ LICENSE רגיל של MIT, “Copyright (c) {year} {holder}”, בענף ברירת המחדל. מאותו רגע כל אחד יכול להשתמש באפליקציה, לשנות אותה ולשתף אותה.',
   'apps.license.confirm': 'הוספת רישיון MIT',
   'apps.license.title': 'להוסיף את רישיון MIT ל-{name}?',
+  'apps.loadFromFile': 'התקנה מקובץ…',
+  'apps.review.permissions': 'ההרשאות שהאפליקציה מצהירה עליהן:',
   'apps.loadFromGitHub': 'טעינת אפליקציה מ-GitHub',
   'apps.makePublic.body':
     'כל מי שנמצא באינטרנט יוכל לראות את {name}: את כל הקוד שלו ואת כל ההיסטוריה שלו, לא רק את קובצי האפליקציה. אי אפשר לבטל את זה מתוך Stacki.',

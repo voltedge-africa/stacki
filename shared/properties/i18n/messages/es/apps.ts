@@ -237,6 +237,8 @@ export const messages = {
     'Stacki sube a la rama principal un archivo LICENSE MIT estándar, «Copyright (c) {year} {holder}». Así cualquiera podrá usar, modificar y compartir la app.',
   'apps.license.confirm': 'Añadir licencia MIT',
   'apps.license.title': '¿Añadir la licencia MIT a {name}?',
+  'apps.loadFromFile': 'Instalar desde un archivo…',
+  'apps.review.permissions': 'Permisos que declara:',
   'apps.loadFromGitHub': 'Cargar app desde GitHub',
   'apps.makePublic.body':
     'Todo internet podrá ver {name}: todo su código y todo su historial, no solo los archivos de la app. Esto no se puede deshacer desde Stacki.',

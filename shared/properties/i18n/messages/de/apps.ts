@@ -240,6 +240,8 @@ export const messages = {
     'Stacki committet eine Standard-MIT-LICENSE-Datei, „Copyright (c) {year} {holder}“, auf den Standard-Branch. Danach darf jeder die App nutzen, ändern und teilen.',
   'apps.license.confirm': 'MIT-Lizenz hinzufügen',
   'apps.license.title': 'MIT-Lizenz zu {name} hinzufügen?',
+  'apps.loadFromFile': 'Aus Datei installieren…',
+  'apps.review.permissions': 'Deklarierte Berechtigungen:',
   'apps.loadFromGitHub': 'App von GitHub laden',
   'apps.makePublic.body':
     'Alle im Internet können {name} sehen: den gesamten Code und den ganzen Verlauf, nicht nur die Dateien der App. Das lässt sich in Stacki nicht rückgängig machen.',

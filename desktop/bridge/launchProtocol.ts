@@ -14,6 +14,7 @@ import { parseWindowState, type WindowState } from './windowState.ts';
 export const HAND_OFF_ROUTE = '/shell/open';
 
 const READY_TYPE = 'stacki-ready';
+const FIRST_FRAME_TYPE = 'stacki-first-frame';
 const SHELL_TYPE = 'stacki-shell';
 
 export interface ServerReady {
@@ -54,6 +55,19 @@ export function parseReadyLine(line: string): ServerReady | undefined {
     return undefined;
   }
   return isLoopbackUrl(url) ? { url, handOffToken } : undefined;
+}
+
+/**
+ * The line the server prints each time a page says it has drawn its first real frame. Nobody waits for it: it is in
+ * the log for a person reading it and for the measurement of how long a launch takes (scripts/reports/resourceReport.mts).
+ */
+export function formatFirstFrameLine(): string {
+  return `${JSON.stringify({ type: FIRST_FRAME_TYPE })}\n`;
+}
+
+export function isFirstFrameLine(line: string): boolean {
+  const input = parseJson(line);
+  return isRecord(input) && input['type'] === FIRST_FRAME_TYPE;
 }
 
 /** The window shows only a server on this computer, whatever a ready line or a lock file says. */

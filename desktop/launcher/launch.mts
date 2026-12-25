@@ -27,7 +27,7 @@ import { handOff } from './handOff.mts';
 import { removeStaleLock, tryTakeLock, updateLock } from './instanceLock.mts';
 import { readScreens } from './screens.mts';
 import { hasStarted, READY_MS_MAX, startServer } from './serverProcess.mts';
-import { writeShellBundle } from './shellBundle.mts';
+import { inspectorPort, writeShellBundle } from './shellBundle.mts';
 
 const LOCK_POLL_MS = 50;
 /** A server that does not answer may be on its way out: the person closed the window and started Stacki again at once. */
@@ -197,9 +197,21 @@ async function startShell(
   ready: ServerReady,
   place: { readonly port: number; readonly window: WindowState },
 ): Promise<Result<ProcessReference, string>> {
-  const bundleFolder = writeShellBundle(dataFolder, app.shellConfigFile, app.iconFile, { ...place, url: ready.url, version: app.version });
+  const inspectPort = inspectorPort(process.env);
+  const bundleFolder = writeShellBundle(dataFolder, app.shellConfigFile, app.iconFile, {
+    ...place,
+    url: ready.url,
+    version: app.version,
+    inspector: inspectPort === undefined ? 'off' : 'on',
+  });
   const log = fs.openSync(path.join(dataFolder, 'logs', 'shell.log'), 'w', 0o600);
-  const child = spawn(app.shellProgram, [`--path=${bundleFolder}`], { cwd: os.homedir(), detached: true, stdio: ['ignore', log, log] });
+  const child = spawn(app.shellProgram, [`--path=${bundleFolder}`], {
+    cwd: os.homedir(),
+    detached: true,
+    // WebKitGTK serves its inspector on this address when the page allows inspection. Loopback only, like the page.
+    env: inspectPort === undefined ? process.env : { ...process.env, WEBKIT_INSPECTOR_HTTP_SERVER: `127.0.0.1:${String(inspectPort)}` },
+    stdio: ['ignore', log, log],
+  });
   fs.closeSync(log);
   const started = await hasStarted(child);
   child.unref();

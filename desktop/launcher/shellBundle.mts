@@ -21,12 +21,26 @@ import { isRecord, parseJson } from '../bridge/shellResult.ts';
 const BUNDLE_FILE = 'resources.neu';
 const BUNDLE_FOLDER = 'shell-run';
 
+/** The variable a developer, or a measurement, starts Stacki with to inspect its page: a port on this computer. */
+export const INSPECT_PORT_VARIABLE = 'STACKI_INSPECT_PORT';
+
+/**
+ * The port the page's inspector is served on, when the launch was asked for one. Off unless asked: an inspectable
+ * page can be driven by any program of this user, and costs the webview memory nobody else should pay.
+ */
+export function inspectorPort(environment: NodeJS.ProcessEnv): number | undefined {
+  const port = Number(environment[INSPECT_PORT_VARIABLE]);
+  return Number.isSafeInteger(port) && port > 0 && port < 65_536 ? port : undefined;
+}
+
 export interface BundleFile {
   readonly name: string;
   readonly bytes: Buffer;
 }
 
 export interface ShellStart {
+  /** `on`: the page can be inspected, by WebKit's own inspector or over the port the launcher was given (launch.mts). */
+  readonly inspector: 'on' | 'off';
   readonly url: string;
   readonly port: number;
   readonly window: WindowState;
@@ -51,6 +65,9 @@ export function shellConfiguration(template: unknown, start: ShellStart): Readon
     maximize: start.window.maximized && hidden,
     hidden,
     transparent: !hidden,
+    // Never opened by itself: a person opens it from the page's own menu, a tool reaches it over its port.
+    enableInspector: start.inspector === 'on',
+    openInspectorOnStartup: false,
     ...(bounds === undefined ? { center: true } : { center: false, x: bounds.x, y: bounds.y }),
   };
   return { ...template, version: start.version, port: start.port, url: start.url, modes: { ...modes, window } };

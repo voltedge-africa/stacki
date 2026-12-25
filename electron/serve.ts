@@ -21,7 +21,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { whisperRoot } from './app/dictationStore';
-import { formatReadyLine } from '../desktop/bridge/launchProtocol';
+import { formatFirstFrameLine, formatReadyLine } from '../desktop/bridge/launchProtocol';
 import { isBrowserLink } from './app/windowSecurity';
 import { createAppServices, type AppServices } from './core/appServices';
 import type { PlatformPage } from './host/platformHost';
@@ -112,7 +112,11 @@ async function serve(argv: readonly string[]): Promise<void> {
     onBootSave: (text) => services?.boot().save(text),
     // Electron shows its window at the first frame, and so does the shell where its window starts hidden; a
     // browser's tab is on screen already.
-    onFirstFrame: () => shell?.firstFrame(),
+    onFirstFrame: () => {
+      shell?.firstFrame();
+      // In the log: when a launch reached its first frame is what a measurement of it reads (desktop/bridge/launchProtocol.ts).
+      process.stdout.write(formatFirstFrameLine());
+    },
     onPagesChanged: (pages) => {
       if (pages === 0) {
         // Nobody is listening: what arrives from outside waits for the next page, as it does while a window loads.

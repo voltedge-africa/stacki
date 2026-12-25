@@ -12,7 +12,7 @@ import { desktopEntry, windowsRegistryCalls, withoutHandler } from '../../../des
 import { parseLauncherArguments } from '../../../desktop/launcher/launchArguments.mts';
 import { messagePrograms } from '../../../desktop/launcher/message.mts';
 import { parseScreenList, parseXrandrMonitors } from '../../../desktop/launcher/screens.mts';
-import { bundleOf, shellConfiguration } from '../../../desktop/launcher/shellBundle.mts';
+import { bundleOf, inspectorPort, shellConfiguration } from '../../../desktop/launcher/shellBundle.mts';
 import { launcherScript } from '../../../desktop/scripts/macBundle.mts';
 import { readBundled } from '../../helpers/fakeNeutralino.mts';
 import { repoPath } from '../../helpers/sources.ts';
@@ -70,7 +70,7 @@ test('Neutralino finds each file of the bundle, whatever the length of its heade
 test('the window’s configuration opens no door that is not needed', () => {
   const template: unknown = JSON.parse(fs.readFileSync(repoPath('desktop/neutralino.config.json'), 'utf8'));
   const window = { bounds: { x: 5, y: 6, width: 1100, height: 700 }, maximized: false };
-  const config = shellConfiguration(template, { url: 'http://127.0.0.1:1/?token=t', port: 2, window, version: '1.2.3' });
+  const config = shellConfiguration(template, { url: 'http://127.0.0.1:1/?token=t', port: 2, window, version: '1.2.3', inspector: 'off' });
   assert.equal(config['url'], 'http://127.0.0.1:1/?token=t');
   assert.equal(config['tokenSecurity'], 'one-time', 'the token is given out once');
   assert.equal(config['exportAuthInfo'], false, 'and never written to disk');
@@ -90,6 +90,23 @@ test('the window’s configuration opens no door that is not needed', () => {
   if (process.platform === 'linux') {
     assert.equal(mode['hidden'], false, 'a window that starts hidden stays invisible on GNOME');
     assert.equal(mode['transparent'], true);
+  }
+});
+
+test('the page can be inspected only when the launch was asked for a port, and the inspector never opens by itself', () => {
+  const template: unknown = JSON.parse(fs.readFileSync(repoPath('desktop/neutralino.config.json'), 'utf8'));
+  const window = { bounds: undefined, maximized: false };
+  const modeOf = (inspector: 'on' | 'off'): unknown => {
+    const modes = shellConfiguration(template, { url: 'http://127.0.0.1:1/', port: 2, window, version: '1.2.3', inspector })['modes'];
+    return isRecord(modes) ? modes['window'] : undefined;
+  };
+  const asked = modeOf('on');
+  assert.ok(isRecord(asked));
+  assert.deepEqual([asked['enableInspector'], asked['openInspectorOnStartup']], [true, false]);
+  assert.equal(inspectorPort({}), undefined);
+  assert.equal(inspectorPort({ STACKI_INSPECT_PORT: '9333' }), 9333);
+  for (const refused of ['', '0', '-1', '70000', 'abc', '1.5']) {
+    assert.equal(inspectorPort({ STACKI_INSPECT_PORT: refused }), undefined, refused);
   }
 });
 

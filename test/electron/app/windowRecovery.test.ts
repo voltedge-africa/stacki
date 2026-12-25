@@ -1,17 +1,16 @@
-// Goal: whatever fails in the app window or the main process ends in something a person can see and act on, and the
+// Goal: whatever fails in the app window ends in something a person can see and act on, and the
 // recovery screen is correct, safe and translated. The window is never left black.
 // Method: the glue (windowRecovery.ts) runs against a fake window and a fake clock. Failures arrive as the events
 // Electron sends; the test checks reload counts, that the recovery page is loaded after the allowance, that its three
 // links are handled and cancel the navigation, that a hang is only restarted after the wait, and that the crash log
 // is written. The page itself is rendered in all five locales and checked for escaping, its links and the absence of
-// script. The process guards run against fake registrations, including an error that is not an Error.
+// script. Electron-only (test/README.md, "Electron-only suites"); the process guards are held by processGuards.test.ts.
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { test } from 'vite-plus/test';
 import { readCrashLog } from '#dist/electron/app/crashLog.js';
-import { describeError, installProcessGuards, PROCESS_GUARD_LIMITS } from '#dist/electron/app/processGuards.js';
 import { RECOVERY_ACTIONS, recoveryActionOf, recoveryPageUrl, renderRecoveryPage } from '#dist/electron/app/recoveryPage.js';
 import { LOCALES } from '#dist/shared/core/i18n/locales.js';
 import { attachWindowRecovery } from '#dist/electron/app/windowRecovery.js';
@@ -224,49 +223,4 @@ test('the blue button has no grey hover and the page has no borders', () => {
   const hover = /a\.primary:hover \{([^}]*)\}/.exec(html)?.[1] ?? '';
   assert.match(hover, /background: #26a7ff/);
   assert.doesNotMatch(html, /border\s*:/);
-});
-
-test('process guards record an Error with its frames and a thrown string, and bound the frames', () => {
-  const notes: Array<{ source: string; reason: string; detail: string }> = [];
-  let uncaught: ((error: unknown) => void) | undefined;
-  let rejected: ((reason: unknown) => void) | undefined;
-  installProcessGuards({
-    onUncaughtException: (listener) => {
-      uncaught = listener;
-    },
-    onUnhandledRejection: (listener) => {
-      rejected = listener;
-    },
-    note: (entry) => notes.push(entry),
-    log: () => {},
-  });
-  const error = new Error('disk exploded');
-  error.stack = ['Error: disk exploded', ...Array.from({ length: 40 }, (_, index) => `    at frame${index}`)].join('\n');
-  uncaught?.(error);
-  rejected?.('plain string');
-  rejected?.({ code: 7 });
-  rejected?.(undefined);
-  assert.equal(notes.length, 4);
-  assert.equal(notes[0]?.source, 'main-error');
-  assert.match(notes[0]?.reason ?? '', /uncaught exception: disk exploded/);
-  assert.equal(notes[0]?.detail.split('\n').length, PROCESS_GUARD_LIMITS.stackLinesMax - 1);
-  assert.match(notes[1]?.reason ?? '', /unhandled rejection: plain string/);
-  assert.match(notes[2]?.reason ?? '', /\{"code":7\}/);
-  assert.match(notes[3]?.reason ?? '', /undefined/);
-});
-
-test('a guard whose recording throws does not throw', () => {
-  let uncaught: ((error: unknown) => void) | undefined;
-  installProcessGuards({
-    onUncaughtException: (listener) => {
-      uncaught = listener;
-    },
-    onUnhandledRejection: () => {},
-    note: () => {
-      throw new Error('log failed');
-    },
-    log: () => {},
-  });
-  assert.doesNotThrow(() => uncaught?.(new Error('x')));
-  assert.equal(describeError(new Error('')).reason, 'Error');
 });

@@ -6,7 +6,8 @@
 // Method: launchStacki (test/helpers/stacki.ts) on a small site with a real Astro (Studio's install): the server in
 // this process on ports the system gives, and this computer's Chromium driven over its DevTools pipe with real mouse
 // and key events. The canvas is another origin; its document is read through its own execution context. What reached
-// disk is read from disk. Every wait polls the state it is about, and the page must end without an error. Skipped
+// disk is read from disk; the site's own document tries the editor's socket and is refused. Every wait polls the
+// state it is about, and the page must end without an error. Skipped
 // where no browser of the Chromium family is installed (failed instead under STACKI_REQUIRE_BROWSER=1).
 // When STACKI_SERVE_MEASURES names a file, a second test runs the built server as a process of its own and writes its
 // memory and the time from process start to a usable editor there, for docs/plans/thin-client.md's budget.
@@ -107,6 +108,15 @@ test('in a browser the editor opens the project, selects on the canvas, saves an
   await canvas.waitUntil('the site answers in the canvas', `getComputedStyle(document.querySelector('.headline')).width.endsWith('px')`, {
     pollCountMax: 1200,
   });
+
+  // The site in the canvas cannot call the services: its document is refused the editor's socket, though the browser
+  // sends it the session cookie (Electron answered only its window's top frame; lib/ipcSenders.ts).
+  const fromSite = await canvas.evaluate(`new Promise((resolve) => {
+    const socket = new WebSocket('ws://127.0.0.1:${String(stacki.server.port)}/socket');
+    socket.onopen = () => (socket.close(), resolve('opened'));
+    socket.onerror = () => resolve('refused');
+  })`);
+  assert.equal(fromSite, 'refused');
 
   // A click on the canvas selects that element in the Navigator: the frame script is in the site's document.
   await clickInCanvas(page, canvas, '.headline');

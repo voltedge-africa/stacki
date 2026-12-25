@@ -15,7 +15,7 @@ import * as path from 'path';
 import { assert } from '../../../shared/core/assert';
 import { DEEP_LINK_SCHEME } from '../../../shared/ipc/deepLink';
 
-export const DEEP_LINK_INSTALL_LIMITS = {
+const DEEP_LINK_INSTALL_LIMITS = {
   /** Arguments of one launch looked at for links (as FOLDER_OPEN_LIMITS.argumentsMax). */
   argumentsMax: 64,
   /** Links taken from one launch; the gate keeps only the newest waiting anyway. */
@@ -23,7 +23,7 @@ export const DEEP_LINK_INSTALL_LIMITS = {
 } as const satisfies Record<string, number>;
 
 /** The environment variable that lets a development run register itself as the scheme's handler. */
-export const DEV_PROTOCOL_VARIABLE = 'STACKI_DEV_PROTOCOL';
+const DEV_PROTOCOL_VARIABLE = 'STACKI_DEV_PROTOCOL';
 
 /** The part of Electron's `app` this file uses. */
 export interface DeepLinkApp {
@@ -47,7 +47,7 @@ export type Registration =
   | { readonly kind: 'register'; readonly executable: string | undefined; readonly args: readonly string[] };
 
 /** Whether to register now, and with what. Pure: the caller does it. */
-export function deepLinkRegistration(run: DeepLinkRun, isDefault: (executable: string | undefined, args: readonly string[]) => boolean): Registration {
+function deepLinkRegistration(run: DeepLinkRun, isDefault: (executable: string | undefined, args: readonly string[]) => boolean): Registration {
   if (run.packaged) {
     // macOS reads Info.plist and Linux's .deb the desktop file; registering again is what covers Windows and an AppImage.
     return isDefault(undefined, []) ? { kind: 'none', reason: 'alreadyDefault' } : { kind: 'register', executable: undefined, args: [] };

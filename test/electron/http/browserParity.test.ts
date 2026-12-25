@@ -46,6 +46,23 @@ async function dropOn({ page, send }: EditorPage, selector: string, files: reado
   }
 }
 
+/** Has the browser fail the first request for each of the interface's files from now on; answers how many it has failed. */
+async function failFirstRequests({ page, send }: EditorPage): Promise<() => number> {
+  const seen = new Set<string>();
+  page.raw.protocol.onEvent(({ method, parameters }) => {
+    if (method !== 'Fetch.requestPaused') {
+      return;
+    }
+    const { requestId, request } = parameters;
+    const address = String(typeof request === 'object' && request !== null ? Reflect.get(request, 'url') : '');
+    const first = !seen.has(address);
+    seen.add(address);
+    void send(first ? 'Fetch.failRequest' : 'Fetch.continueRequest', { requestId, ...(first ? { errorReason: 'ConnectionAborted' } : {}) });
+  });
+  await send('Fetch.enable', { patterns: [{ urlPattern: '*/assets/*' }] });
+  return () => seen.size;
+}
+
 /** The files the server holds for the pages, one folder each. */
 function copies(uploads: string): readonly string[] {
   return fs.readdirSync(uploads);
@@ -101,8 +118,11 @@ test('a project is opened with the folder browser, by keys alone, and the siteâ€
   // Typing a name finds it, and the button takes it.
   await page.evaluate(`(document.querySelector('.folder-browser-list').focus(), ${press('s')}, ${press('i')})`);
   await until('the site is chosen', `document.querySelector('.folder-browser-chosen').textContent === ${JSON.stringify(site)}`);
+  // Every file the project's interface is made of fails once, as all that wait do when the computer's network changes.
+  const failed = await failFirstRequests(editor);
   await page.evaluate(`(document.querySelector('.folder-browser-footer button.primary').click(), true)`);
   await until('the project opens', PROJECT_OPEN);
+  assert.ok(failed() > 10, `${String(failed())} files failed once`);
 
   // The canvas frames the proxy; the address bar shows the dev server.
   const framed = new URL(await text('the canvas has an address', `${CANVAS}?.src ?? ''`));
@@ -222,7 +242,8 @@ test('a preference outlives a relaunch on another port, and the page says when i
   first.child.kill('SIGKILL');
   await until('the lost connection is said', `document.querySelector('.connection-notice[role="alert"]') !== null`);
   assert.ok(Number(await page.evaluate(`document.querySelectorAll('.connection-notice button').length`)) === 1, 'with a way to try again');
-  await visit.close();
+  // Its server was killed under it: whatever it still asked for, a panel's code included, could not come.
+  await visit.close({ expectedErrors: [/Failed to fetch/, /Unable to preload CSS/, /lost its connection to this page/] });
   await first.exited;
   const second = await startServeProcess(context, { root, project: site });
   assert.notEqual(second.url.port, first.url.port);

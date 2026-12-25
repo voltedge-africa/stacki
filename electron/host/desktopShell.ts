@@ -26,6 +26,8 @@ export interface DesktopShell {
   readonly showInFileManager: (file: string) => Promise<ShellAnswer<undefined>>;
   readonly openExternal: (url: string) => Promise<ShellAnswer<undefined>>;
   readonly writeClipboardText: (text: string) => Promise<ShellAnswer<undefined>>;
+  /** A new process for the page, loading `url`; a shell that cannot answers the failure `unsupported`. */
+  readonly freshPage: (url: string) => Promise<ShellAnswer<undefined>>;
   readonly window: {
     readonly minimize: () => Promise<ShellAnswer<undefined>>;
     readonly maximize: () => Promise<ShellAnswer<undefined>>;

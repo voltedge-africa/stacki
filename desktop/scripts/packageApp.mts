@@ -18,6 +18,7 @@ import sharp from 'sharp';
 import { APP_MANIFEST_FILE } from '../bridge/appFolder.ts';
 import { publicKeyOf, SIGNING_KEY_VARIABLE } from '../update/signature.ts';
 import { isRecord } from '../bridge/shellResult.ts';
+import { buildShell } from './buildShell.mts';
 import { fetchNeutralino } from './fetchNeutralino.mts';
 import { makeLauncherBundle, makeWindowBundle } from './macBundle.mts';
 import { stageServer } from './stageServer.mts';
@@ -82,7 +83,7 @@ export async function packageApp(options: PackageOptions): Promise<PackagedApp> 
   const appFolder = mac ? makeLauncherBundle({ bundle: root, version, runtime, launcher, iconFile: path.join(icons, 'icon.icns') }) : root;
   fs.mkdirSync(path.join(appFolder, 'shell'), { recursive: true });
 
-  const neutralino = await fetchNeutralino(`${process.platform}-${process.arch}`);
+  const neutralino = await shellProgram();
   // The program's name is the name the window goes by: its class on Linux, and the webview's data folder.
   const shell = mac ? 'shell/Stacki.app/Contents/MacOS/stacki' : windows ? 'shell/stacki.exe' : 'shell/stacki';
   if (mac) {
@@ -128,6 +129,20 @@ export async function packageApp(options: PackageOptions): Promise<PackagedApp> 
     writeAppImageFiles(appFolder, launcher);
   }
   return { root, appFolder };
+}
+
+// Linux x64 ships our own build of the shell (buildShell.mts). Where it cannot be built, and on every other platform,
+// the released program is used: packaging does not fail for want of a toolchain.
+async function shellProgram(): Promise<string> {
+  const platform = `${process.platform}-${process.arch}`;
+  if (platform === 'linux-x64') {
+    const built = buildShell();
+    if (built.ok) {
+      return built.program;
+    }
+    console.warn(`Using the released Neutralino, without Stacki's patches: ${built.reason}`);
+  }
+  return await fetchNeutralino(platform);
 }
 
 function placeRuntime(target: string, name: string, runtime: string | undefined): AppPart {

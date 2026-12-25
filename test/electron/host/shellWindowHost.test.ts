@@ -13,12 +13,13 @@ import { nodePlatformHost } from '#dist/electron/host/nodeHost.js';
 import type { PlatformHost } from '#dist/electron/host/platformHost.js';
 
 type FolderAnswer = Awaited<ReturnType<DesktopShell['pickFolder']>>;
+type FreshAnswer = Awaited<ReturnType<DesktopShell['freshPage']>>;
 
 interface World {
   readonly host: PlatformHost;
   /** What the shell and the page were asked, in order. */
   readonly asked: string[];
-  readonly state: { client: 'tab' | 'shell' | undefined; attached: boolean; folder: FolderAnswer };
+  readonly state: { client: 'tab' | 'shell' | undefined; attached: boolean; folder: FolderAnswer; fresh: FreshAnswer };
 }
 
 const nothing = (): void => undefined;
@@ -27,7 +28,12 @@ async function world(context: TestContext): Promise<World> {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-shell-host-'));
   context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const asked: string[] = [];
-  const state: World['state'] = { client: 'shell', attached: true, folder: { ok: true, value: '/chosen/in/the/window' } };
+  const state: World['state'] = {
+    client: 'shell',
+    attached: true,
+    folder: { ok: true, value: '/chosen/in/the/window' },
+    fresh: { ok: true, value: undefined },
+  };
   const done = { ok: true, value: undefined } as const;
   const noted = (what: string) => () => {
     asked.push(`shell: ${what}`);
@@ -44,6 +50,10 @@ async function world(context: TestContext): Promise<World> {
       return Promise.resolve({ ok: true, value: choose === 'many' ? ['/a.png', '/b.png'] : [] });
     },
     showInFileManager: noted('show'),
+    freshPage: (url) => {
+      asked.push(`shell: fresh page ${url}`);
+      return Promise.resolve(state.fresh);
+    },
     openExternal: noted('open'),
     writeClipboardText: (text) => {
       asked.push(`shell: copy ${text}`);
@@ -150,4 +160,19 @@ test("the menu's window commands reach the window", async (context) => {
     assert.equal(await host.remote?.run(command), true);
   }
   assert.deepEqual(asked, ['shell: minimize', 'shell: maximize', 'shell: full screen', 'shell: close']);
+});
+
+test("a fresh page is the window's to give, and unsupported without one that can", async (context) => {
+  const { host, asked, state } = await world(context);
+  const url = 'http://127.0.0.1:1/';
+  const unsupported = { ok: false, error: { kind: 'unsupported' } };
+  assert.deepEqual(await host.shell.freshPage({ url }), { ok: true, value: undefined });
+  assert.deepEqual(asked, [`shell: fresh page ${url}`]);
+  state.fresh = { ok: false, error: { kind: 'unsupported' } };
+  assert.deepEqual(await host.shell.freshPage({ url }), unsupported);
+  state.fresh = { ok: false, error: { kind: 'timeout' } };
+  assert.equal((await host.shell.freshPage({ url })).ok, false);
+  state.attached = false;
+  assert.deepEqual(await host.shell.freshPage({ url }), unsupported);
+  assert.equal(asked.length, 3, 'no window, nothing asked');
 });

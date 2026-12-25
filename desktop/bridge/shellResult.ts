@@ -8,6 +8,8 @@ export type ShellFailure =
   | { readonly kind: 'detached' }
   /** Neutralino answered, and the answer was no. */
   | { readonly kind: 'refused'; readonly code: string; readonly message: string }
+  /** This shell has no such method: the released Neutralino, or another system's window. */
+  | { readonly kind: 'unsupported' }
   /** Neutralino did not answer in time. */
   | { readonly kind: 'timeout'; readonly method: string }
   /** The argument cannot be used, or the reply was not the shape it should be. */

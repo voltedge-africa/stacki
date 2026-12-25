@@ -34,6 +34,8 @@ export interface FakeOptions {
   readonly port?: number;
   /** The `returnValue` of a call; a promise is a dialog that somebody has yet to answer. */
   readonly answer?: (call: NativeCall) => unknown;
+  /** The error a call gets in place of an answer, as the released program gives for a method it does not have. */
+  readonly refuse?: (call: NativeCall) => { readonly code: string; readonly message: string } | undefined;
   readonly onExit?: () => void;
 }
 
@@ -94,7 +96,8 @@ export async function startFakeNeutralino(options: FakeOptions = {}): Promise<Fa
         socket.end();
         return;
       }
-      reply({ success: true, returnValue: await options.answer?.(call) });
+      const error = options.refuse?.(call);
+      reply(error === undefined ? { success: true, returnValue: await options.answer?.(call) } : { error });
     }
   };
 

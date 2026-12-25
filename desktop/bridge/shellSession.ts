@@ -133,6 +133,8 @@ export function startShellSession(options: ShellSessionOptions): ShellSession {
     attached = { connection: connection.value, process: shell };
     windowState = address.window;
     void open(address.window);
+    // Asked at connect, so that the first time it is wanted costs one call. The answer is kept by the bridge.
+    void bridge.probeFreshPage();
   };
 
   /** Not waited for by anybody: a window that is told to close in the middle of this just closes. */

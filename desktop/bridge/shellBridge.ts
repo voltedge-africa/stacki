@@ -10,7 +10,7 @@ import { OPERATING_SYSTEM } from './operatingSystem.ts';
 import { openExternalUrl, showInFileManager } from './externalPrograms.ts';
 import type { ShellConnection } from './shellConnection.ts';
 import type { ShellEvent, TrayItem } from './shellMessages.ts';
-import { failure, isRecord, success, type ShellResult } from './shellResult.ts';
+import { failure, isRecord, success, type ShellFailure, type ShellResult } from './shellResult.ts';
 import { parseRectangle, WINDOW_SIZE, type Rectangle } from './windowState.ts';
 
 export type { ShellEvent, TrayItem } from './shellMessages.ts';
@@ -69,6 +69,13 @@ export interface ShellBridge {
   readonly readClipboardText: () => Promise<ShellResult<string>>;
   readonly writeClipboardText: (text: string) => Promise<ShellResult<undefined>>;
   readonly window: ShellWindow;
+  /**
+   * Ends the page's process and loads `url` in a new one, which gives back what the old one held. Only Stacki's own
+   * Linux shell can (desktop/README.md, "Our own Linux shell"); any other answers `unsupported`.
+   */
+  readonly freshPage: (url: string) => Promise<ShellResult<undefined>>;
+  /** Whether `freshPage` can work, asked once of each window and remembered. */
+  readonly probeFreshPage: () => Promise<ShellResult<undefined>>;
   /** Shows the tray icon with these entries. Neutralino cannot take it away again; it goes when the window does. */
   readonly setTray: (items: readonly TrayItem[]) => Promise<ShellResult<undefined>>;
   /** Returns what stops the listening. */
@@ -89,6 +96,9 @@ export interface ShellEvents {
 }
 
 const DETACHED = failure({ kind: 'detached' } as const);
+const UNSUPPORTED = failure({ kind: 'unsupported' } as const);
+/** The shell's own refusal, the released program's "no such method", and a configuration that does not list it. */
+const UNSUPPORTED_CODES: ReadonlySet<string> = new Set(['unsupported', 'NE_RT_NATNTIM', 'NE_RT_NATPRME']);
 /** The icon's path inside the bundle the launcher makes for Neutralino (`desktop/launcher/shellBundle.mts`). */
 const TRAY_ICON = '/icon.png';
 /** How long the window gets to close by itself. A dialog left open keeps Neutralino from hearing that it should. */
@@ -168,7 +178,34 @@ export function createShellBridge(events: ShellEvents, current: () => AttachedSh
     return resized;
   };
 
+  const freshPageSupport = new WeakMap<ShellConnection, Promise<ShellResult<undefined>>>();
+
+  const probeFreshPage = async (): Promise<ShellResult<undefined>> => {
+    const shell = current();
+    if (shell === undefined) {
+      return DETACHED;
+    }
+    const known = freshPageSupport.get(shell.connection);
+    if (known !== undefined) {
+      return await known;
+    }
+    // Without a `url` the shell only says whether it can.
+    const probed = tell('window.freshPage').then((reply) => (!reply.ok && isUnsupported(reply.error) ? UNSUPPORTED : reply));
+    freshPageSupport.set(shell.connection, probed);
+    const answer = await probed;
+    // A probe that got no answer says nothing about the program, so the next call asks again.
+    if (!answer.ok && answer.error.kind !== 'unsupported') {
+      freshPageSupport.delete(shell.connection);
+    }
+    return answer;
+  };
+
   return {
+    probeFreshPage,
+    freshPage: async (url) => {
+      const support = await probeFreshPage();
+      return support.ok ? await tell('window.freshPage', { url }) : support;
+    },
     isAttached: () => current() !== undefined,
     pickFolder: async (options) => chosenPath(await ask('os.showFolderDialog', pickerData(options), 'person'), 'os.showFolderDialog'),
     pickFiles: async (options) => {
@@ -263,6 +300,7 @@ function checked<T>(reply: ShellResult<unknown>, method: string, guard: (value: 
   return guard(reply.value) ? success(reply.value) : failure({ kind: 'invalid', message: `${method} answered with something else` });
 }
 
+const isUnsupported = (error: ShellFailure): boolean => error.kind === 'refused' && UNSUPPORTED_CODES.has(error.code);
 const isText = (value: unknown): value is string => typeof value === 'string';
 const isFlag = (value: unknown): value is boolean => typeof value === 'boolean';
 const isPathList = (value: unknown): value is readonly string[] => Array.isArray(value) && value.every(isText);

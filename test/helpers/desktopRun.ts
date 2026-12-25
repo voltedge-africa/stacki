@@ -11,6 +11,7 @@ import { onTestFinished } from 'vite-plus/test';
 import { lockFileIn, parseInstanceRecord, type InstanceRecord } from '../../desktop/bridge/instanceRecord.ts';
 import { alive } from './processTree.ts';
 import { repoPath } from './sources.ts';
+import { untilState } from './untilState.ts';
 import { waitFor } from './waitFor.mts';
 
 type Running = Extract<InstanceRecord, { state: 'running' }>;
@@ -43,7 +44,8 @@ export class DesktopRun {
           // It has ended, as it should have.
         }
       }
-      await this.guardEnded();
+      // A hook has its own time limit and cannot wait for the test's end.
+      await waitFor({ what: 'every process of this launch to end', read: () => this.processLines(), until: (lines) => lines.length === 0 });
       fs.rmSync(this.folder, { recursive: true, force: true });
     });
   }
@@ -99,28 +101,32 @@ export class DesktopRun {
   }
 
   async attached(): Promise<void> {
-    await waitFor({ what: 'the server to reach the window', read: () => this.log(), until: (log) => log.includes('"kind":"focus"') });
+    await this.logged('the server to reach the window', (log) => log.includes('"kind":"focus"'));
   }
 
   async helperPid(): Promise<number> {
-    const log = await waitFor({ what: 'the helper', read: () => this.log(), until: (text) => text.includes('"helper"') });
+    const log = await this.logged('the helper', (text) => text.includes('"helper"'));
     return Number(/"helper","detail":\{"pid":(\d+)/.exec(log)?.[1]);
+  }
+
+  /** The server's log once it says what `until` looks for. */
+  async logged(what: string, until: (log: string) => boolean): Promise<string> {
+    return await untilState({ what, read: () => this.log(), until, every: 'interval' });
+  }
+
+  private processLines(): readonly string[] {
+    return spawnSync('ps', ['-e', '-o', 'args='], { encoding: 'utf8' })
+      .stdout.split('\n')
+      .filter((line) => line.includes(this.data));
   }
 
   /** The guard and what it starts are found by the data folder on their command line. */
   async guardEnded(): Promise<void> {
-    await waitFor({
-      what: 'every process of this launch to end',
-      read: () =>
-        spawnSync('ps', ['-e', '-o', 'args='], { encoding: 'utf8' })
-          .stdout.split('\n')
-          .filter((line) => line.includes(this.data)),
-      until: (lines) => lines.length === 0,
-    });
+    await untilState({ what: 'every process of this launch to end', read: () => this.processLines(), until: (lines) => lines.length === 0, every: 'interval' });
   }
 
   async everythingEnded(...pids: readonly number[]): Promise<void> {
-    await waitFor({ what: 'the processes to end', read: () => pids.filter(alive), until: (left) => left.length === 0 });
+    await untilState({ what: 'the processes to end', read: () => pids.filter(alive), until: (left) => left.length === 0, every: 'interval' });
     await this.guardEnded();
     assert.equal(fs.existsSync(lockFileIn(this.data)), false, 'the lock is given back');
   }

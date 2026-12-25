@@ -332,7 +332,9 @@ function watchThisProcess(): void {
   isWatching = live.size > 0;
   const change = isWatching ? 'on' : 'off';
   process[change]('exit', endAllNow);
-  SIGNALS.forEach((signal) => process[change](signal, endAllAndPassOn));
+  // First in line: a program's `once` handler is taken off before it is called, so one that ran before this module
+  // could not be counted, and the signal raised again below would end the program in the middle of its own stop.
+  SIGNALS.forEach((signal) => (isWatching ? process.prependListener(signal, endAllAndPassOn) : process.off(signal, endAllAndPassOn)));
 }
 
 function endAllNow(): void {

@@ -275,3 +275,29 @@ for (const signal of ['SIGTERM', 'SIGKILL'] as const) {
     }
   });
 }
+
+// A program that stops itself in order on SIGTERM keeps that stop while it has a browser running: the signal is not
+// raised again over its own handler, even one registered with `once`, which is gone by the time this module hears it.
+test.runIf(posix)('a signal while a browser runs does not take the place of the program’s own stop', async (context) => {
+  requireBrowser(context);
+  const program = `
+    const { findBrowser } = require(${JSON.stringify(repoPath('dist/electron/host/node/browserFinder.js'))});
+    const { withHeadlessPage } = require(${JSON.stringify(repoPath('dist/electron/host/node/headlessBrowser.js'))});
+    const os = require('node:os');
+    const found = findBrowser({ platform: process.platform, environment: process.env, homeDirectory: os.homedir(), temporaryDirectory: os.tmpdir() });
+    // An orderly stop takes a few turns of the event loop: a signal raised again would end the program before them.
+    process.once('SIGTERM', () => setImmediate(() => setImmediate(() => process.exit(0))));
+    withHeadlessPage({ browser: found.value, viewport: { width: 100, height: 100 }, timeoutMs: 60000 }, () => {
+      process.stdout.write('held');
+      return new Promise(() => {});
+    });
+  `;
+  const child = spawn(process.execPath, ['-e', program], { stdio: ['ignore', 'pipe', 'inherit'] });
+  context.onTestFinished(() => void child.kill('SIGKILL'));
+  const ended = new Promise<{ readonly code: number | undefined; readonly signal: NodeJS.Signals | undefined }>((resolve) =>
+    child.once('exit', (code, signal) => resolve({ code: code ?? undefined, signal: signal ?? undefined })),
+  );
+  await new Promise<void>((resolve) => child.stdout.once('data', () => resolve()));
+  child.kill('SIGTERM');
+  assert.deepEqual(await ended, { code: 0, signal: undefined });
+});

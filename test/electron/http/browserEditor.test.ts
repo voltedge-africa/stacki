@@ -1,6 +1,6 @@
 // Goal: the real editor works in a real browser with no Electron anywhere: the built interface, served by the
 // server, opens the project it was started on, shows the page's tree, shows the site in the canvas through the
-// preview proxy, selects what is clicked on the canvas, writes a style edit to the file on disk, shows the edited
+// preview proxy, selects what is clicked on the canvas (even before the site's deferred scripts have run), writes a style edit to the file on disk, shows the edited
 // site without a reload of the editor, and undoes and redoes the edit with the menu's keys, pressed in the canvas
 // and in the page, which a browser tab has no menu for.
 // Method: launchStacki (test/helpers/stacki.ts) on a small site with a real Astro (Studio's install): the server in
@@ -13,8 +13,9 @@
 // memory and the time from process start to a usable editor there, for docs/plans/thin-client.md's budget.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
-import { test } from 'vite-plus/test';
+import { test, type TestContext } from 'vite-plus/test';
 import { withHeadlessPage } from '#dist/electron/host/node/headlessBrowser.js';
 import { linkStudioModules } from '../../helpers/linkedStudioModules.ts';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
@@ -22,13 +23,13 @@ import { startServeProcess } from '../../helpers/serveProcess.ts';
 import { launchStacki, requireBrowser, type BrowserDocument, type BrowserPage } from '../../helpers/stacki.ts';
 import { waitFor } from '../../helpers/waitFor.mts';
 
-const PAGE = `---
+const PAGE = (headScripts: string): string => `---
 const title = 'Fixture';
 ---
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>{title}</title>
+    <title>{title}</title>${headScripts}
     <style>
       .hero { padding: 40px; }
       .lede { color: rgb(10, 20, 30); }
@@ -43,18 +44,79 @@ const title = 'Fixture';
 </html>
 `;
 
+/**
+ * The page's own scripts for the click that comes before the canvas has read its markers: one counts the presses its
+ * document receives, and a deferred one is served by `held`, so DOMContentLoaded (where the frame reads the markers,
+ * electron/preload/frameQueries.ts startWhenReady) waits until the suite lets it go, while the page is parsed and drawn.
+ */
+function heldScripts(held: string): string {
+  return `
+    <script is:inline>window.suitePresses = 0; addEventListener('mouseup', () => { window.suitePresses += 1; }, true);</script>
+    <script is:inline defer src="${held}"></script>`;
+}
+
+/** The held script's server: it answers at once, except between `hold` and `release`. */
+interface HeldScript {
+  readonly url: string;
+  readonly hold: () => void;
+  readonly release: () => void;
+  /** How many times the script has been asked for. */
+  readonly asked: () => number;
+}
+
+async function startHeldScript(context: TestContext): Promise<HeldScript> {
+  let holding = false;
+  let asked = 0;
+  const waiting: http.ServerResponse[] = [];
+  const answer = (response: http.ServerResponse): void => {
+    response.writeHead(200, { 'content-type': 'text/javascript', 'cache-control': 'no-store' }).end('window.suiteHeldRan = true;');
+  };
+  const server = http.createServer((_request, response) => {
+    asked += 1;
+    if (holding) {
+      waiting.push(response);
+    } else {
+      answer(response);
+    }
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  context.onTestFinished(
+    () =>
+      new Promise<void>((resolve) => {
+        server.close(() => resolve());
+        server.closeAllConnections();
+      }),
+  );
+  const address = server.address();
+  assert.ok(address !== null && typeof address === 'object');
+  return {
+    url: `http://127.0.0.1:${String(address.port)}/held.js`,
+    hold: () => {
+      holding = true;
+    },
+    release: () => {
+      holding = false;
+      waiting.splice(0).forEach(answer);
+    },
+    asked: () => asked,
+  };
+}
+
 /** A small Astro site that its dev server can run: the packages are Studio's installs, the caches its own. */
-function makeSite(root: string): string {
+function makeSite(root: string, headScripts = ''): string {
   const site = path.join(root, 'site');
   fs.mkdirSync(path.join(site, 'src', 'pages'), { recursive: true });
   fs.writeFileSync(path.join(site, 'package.json'), JSON.stringify({ name: 'fixture-site', type: 'module', private: true, dependencies: { astro: '*' } }));
   fs.writeFileSync(path.join(site, 'astro.config.mjs'), "import { defineConfig } from 'astro/config';\nexport default defineConfig({});\n");
-  fs.writeFileSync(path.join(site, 'src', 'pages', 'index.astro'), PAGE);
+  fs.writeFileSync(path.join(site, 'src', 'pages', 'index.astro'), PAGE(headScripts));
   linkStudioModules(path.join(site, 'node_modules'));
   return site;
 }
 
 const CANVAS = `document.querySelector('iframe[title="Site preview"]')`;
+
+/** The editor shows the canvas: the frame is visible, and no earlier page is kept on show while it loads. */
+const CANVAS_SHOWN = `getComputedStyle(${CANVAS}).visibility === 'visible' && document.querySelectorAll('iframe[aria-hidden="true"]').length === 0`;
 
 /** Every tag the Navigator shows the page's tree with. */
 const NAVIGATOR_LISTS_PAGE = `['html', 'head', 'body'].every((tag) => [...document.querySelectorAll('.structure-node .label')].some((label) => label.textContent.trim() === tag))`;
@@ -81,7 +143,8 @@ async function clickInCanvas(page: BrowserPage, canvas: BrowserDocument, selecto
 test('in a browser the editor opens the project, selects on the canvas, saves an edit and undoes it with the menu keys', async (context) => {
   const root = longTemporaryFolder('stacki-browser-editor-');
   context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
-  const site = makeSite(root);
+  const held = await startHeldScript(context);
+  const site = makeSite(root, heldScripts(held.url));
   const file = path.join(site, 'src', 'pages', 'index.astro');
   const stacki = await launchStacki(context, { project: site, userData: path.join(root, 'data'), viewport: { width: 1500, height: 900 } });
   const { page } = stacki;
@@ -118,8 +181,29 @@ test('in a browser the editor opens the project, selects on the canvas, saves an
   })`);
   assert.equal(fromSite, 'refused');
 
-  // A click on the canvas selects that element in the Navigator: the frame script is in the site's document.
+  // The canvas is the editor's to show: while a replacement loads (a recovery's reload under load, say) the editor
+  // keeps the last page on show, hidden from the pointer, and swaps when the new one says it is ready
+  // (src/features/preview/PreviewFrame.tsx). A click is made only on the canvas the editor shows, fully loaded.
+  await page.waitUntil('the editor shows the loaded canvas', CANVAS_SHOWN, { pollCountMax: 1200 });
+  await canvas.waitUntil('the canvas has loaded', `document.readyState === 'complete'`, { pollCountMax: 1200 });
+
+  // A click on the canvas selects that element in the Navigator: the frame script is in the site's document. It is
+  // made while the site is drawn but its deferred script has not arrived, so the frame has not read its markers yet: a
+  // person sees the page and clicks it, and the click is held until the markers are read, then selects. The document
+  // is loaded again in place for it, so the dev server's first visit (its dependency scan, which may reload the page)
+  // is over and the editor keeps the same frame.
+  const askedBefore = held.asked();
+  held.hold();
+  await canvas.evaluate('(setTimeout(() => location.reload()), true)');
+  await waitFor({ what: 'the reloaded site asked for its deferred script', read: held.asked, until: (count) => count > askedBefore });
+  await canvas.waitUntil(
+    'the reloaded site is parsed, its deferred script not yet run',
+    `document.readyState === 'interactive' && window.suiteHeldRan !== true && window.suitePresses === 0`,
+  );
+  await page.waitUntil('the editor still shows the canvas', CANVAS_SHOWN);
   await clickInCanvas(page, canvas, '.headline');
+  await canvas.waitUntil('the press reached the site', 'window.suitePresses === 1');
+  held.release();
   await page.waitUntil('the clicked heading is selected', `${SELECTED_ROWS}.includes('.headline')`);
 
   // A style edit, typed into the Style panel's Width field, reaches the file.

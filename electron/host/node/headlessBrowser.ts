@@ -88,9 +88,16 @@ export function withHeadlessPage<Value>(work: BrowserWork, visit: (page: Headles
   assert(work.timeoutMs > 0, 'headlessBrowser: work has a time limit');
   const done = Effect.gen(function* () {
     const browser = yield* running(work.browser);
-    const page = yield* Effect.tryPromise({ try: () => openPage(browser.pipe, work.viewport), catch: (error: unknown) => launchFailure(browser, error) }).pipe(
-      Effect.timeoutOrElse({ duration: LIMITS.answerMs, orElse: () => Effect.fail(launchFailure(browser, 'It did not answer.')) }),
-    );
+    const page = yield* Effect.tryPromise({
+      // A browser that would not start ends before the last of what it printed has been read, and what it printed is
+      // the reason: the failure is said once that has arrived (or the wait for it is over).
+      try: () =>
+        openPage(browser.pipe, work.viewport).catch(async (error: unknown) => {
+          await browser.printedAll(LIMITS.closeMs);
+          throw error;
+        }),
+      catch: (error: unknown) => launchFailure(browser, error),
+    }).pipe(Effect.timeoutOrElse({ duration: LIMITS.answerMs, orElse: () => Effect.fail(launchFailure(browser, 'It did not answer.')) }));
     return yield* Effect.tryPromise({ try: () => visit(page), catch: (error: unknown) => stopped('page', wordsOf(error)) });
   });
   return Effect.runPromise(
@@ -115,6 +122,8 @@ interface RunningBrowser {
   readonly pipe: DevtoolsPipe;
   readonly profile: string;
   readonly printed: () => string;
+  /** Resolves once everything it printed has been read, or after `limitMs`, whichever is first. */
+  readonly printedAll: (limitMs: number) => Promise<void>;
 }
 
 // Starting is one synchronous step, so there is no moment at which a browser runs that nobody would end.
@@ -152,7 +161,19 @@ function start(found: FoundBrowser): RunningBrowser {
   // A program that could not be started says so in an event, after this returns.
   child.on('error', (error) => pipe.close(error.message));
   child.once('exit', () => pipe.close('The browser ended.'));
-  const browser = { child, pipe, profile, printed: () => printed };
+  const printedEnded = new Promise<void>((resolve) => {
+    if (child.stderr === null) {
+      resolve();
+    } else {
+      child.stderr.once('close', () => resolve());
+    }
+  });
+  const printedAll = async (limitMs: number): Promise<void> => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([printedEnded, new Promise<void>((resolve) => (timer = setTimeout(resolve, limitMs)))]);
+    clearTimeout(timer);
+  };
+  const browser = { child, pipe, profile, printed: () => printed, printedAll };
   live.add(browser);
   watchThisProcess();
   return browser;
@@ -366,14 +387,17 @@ async function openPage(pipe: DevtoolsPipe, viewport: Viewport): Promise<Headles
     load: async (url, options) => {
       const loaded = nextLoad(pipe, sessionId, mainFrame, options.timeoutMs);
       try {
-        // The browser answers this once the server has begun to, which for a stalled one is never: the limit covers both.
-        const opened = send('Page.navigate', { url }).then(({ errorText }) => {
+        // The browser answers this once the server has begun to, which for a stalled one is never: the load's own limit
+        // ends the wait then.
+        const navigated = send('Page.navigate', { url }).then(({ errorText }) => {
           if (typeof errorText === 'string' && errorText !== '') {
             throw new Error(`The page could not be opened: ${errorText}`);
           }
-          return loaded.done;
         });
-        await Promise.race([opened, loaded.done]);
+        // Both, never the first of them: a page that could not be opened is replaced by the browser's own error page,
+        // which loads too, and its load can come before the answer that says the navigation failed. Taking the load
+        // alone measured and pictured that error page as the site (headlessCapture.test.ts, a refused address).
+        await Promise.all([navigated, loaded.done]);
       } finally {
         loaded.stop();
       }

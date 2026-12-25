@@ -18,8 +18,9 @@ Starts after `server-core` is merged. One agent, own worktree.
 
 Not tried: font drops in a browser (2.3), pinch zoom on a real device (3.2, unit test only), a CJK input method on WebKitGTK (6.1).
 
-- [ ] 7.1 Recognise speech on the server: in WebKitGTK the model takes about 43 s to load and 13 to 23 s per phrase (3.7 s to load in Chromium), so dictation in the shell gives up before it is ready; verify a spoken sentence becomes text in the shell within a few seconds (this also completes desktop-shell 5.2)
+- [x] 7.1 Recognise speech on the server: in WebKitGTK the model takes about 43 s to load and 13 to 23 s per phrase (3.7 s to load in Chromium), so dictation in the shell gives up before it is ready; verify a spoken sentence becomes text in the shell within a few seconds (this also completes desktop-shell 5.2)
 - [ ] 7.2 While the editor swaps in a reloaded canvas the old page stays visible with pointer events off, so a click reaches neither page (`src/features/preview/PreviewFrame.tsx`): hold the press for the new page or show the new page as soon as it can hold one; verify with a browser suite that clicks during the swap
 - [ ] 7.3 Try font drops in a browser, pinch on a touchpad in the shell, and a CJK input method on WebKitGTK; verify and record
 - [ ] 7.4 Translate the few server error messages that are English only; verify the catalog parity suite
 - [ ] 7.5 Copy a person's existing Electron-era preferences to the server's `preferences.json` on first run instead of on next change; verify with a profile from 1.4.x
+- [ ] 7.6 A session the server recognises listens by loudness, because the page's Silero detector in WebKitGTK took 54 s for a sentence and grew the page to 5.5 GB: run the detector in the recogniser's process instead; verify the recorded sentence with quiet before and after it

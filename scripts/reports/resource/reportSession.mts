@@ -117,12 +117,15 @@ class PageDriver {
   }
 
   async evaluate(expression: string): Promise<unknown> {
+    // Every scripted step is a person's: the pointer moves first, so that the editor does not rest under the script
+    // (src/lib/pageIdle.ts). The idle waits are read with no inspector at all, so nothing here can shorten them.
+    const asPerson = `(window.dispatchEvent(new PointerEvent('pointermove')), ${expression})`;
     try {
-      return await (await this.connected()).evaluate(expression);
+      return await (await this.connected()).evaluate(asPerson);
     } catch {
       // Once more on a new connection; a second failure is the expression's own.
       this.disconnect();
-      return await (await this.connected()).evaluate(expression);
+      return await (await this.connected()).evaluate(asPerson);
     }
   }
 

@@ -59,7 +59,7 @@ test("the complete channel inventory matches the services' and the terminal's re
   // handler count here grew with every feature (416 after the Fonts screen's package fonts) and proved nothing the
   // named comparison does not, so it is gone (AGENTS.md, Testing expectations: no count that grows with each feature).
   assert.ok(harness.handlers.size > 0, 'the services registered their handlers in the harness');
-  assert.equal(terminalChannels.length, 4);
+  assert.equal(terminalChannels.length, 9);
   assert.deepEqual([...Object.keys(IPC_PAYLOADS)].sort(), [...harness.handlers.keys(), ...terminalChannels].sort());
   // One-way `send` listeners bypass the invoke registrar, so each must name
   // its own parser before touching the payload.

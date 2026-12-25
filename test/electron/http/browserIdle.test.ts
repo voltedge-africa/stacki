@@ -11,45 +11,9 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { test } from 'vite-plus/test';
 import { CANVAS, editorPage, EDITOR_VIEWPORT, makeSite, PROJECT_OPEN, selectOnCanvas, SELECTED_ROWS } from '../../helpers/editorInBrowser.ts';
+import { CLOCK, LIVE_AGAIN, PAST_IDLE_MS, RELEASED, STILL } from '../../helpers/idleClock.ts';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
 import { launchStacki, type BrowserDocument, type BrowserPage } from '../../helpers/stacki.ts';
-
-/**
- * The suite's clock. A timer of four seconds or more is also kept in a table, and `suiteAdvance` adds to what
- * `Date.now` answers and runs the kept timers that are due by the new time: what a wait of that long does, without
- * the wait. Shorter timers are the browser's own.
- */
-const CLOCK = `(() => {
-  let aheadMs = 0;
-  const realNow = Date.now.bind(Date);
-  const realSet = window.setTimeout.bind(window);
-  const realClear = window.clearTimeout.bind(window);
-  const long = new Map();
-  Date.now = () => realNow() + aheadMs;
-  window.setTimeout = (callback, delayMs, ...rest) => {
-    if (typeof callback !== 'function' || !(delayMs >= 4000)) {
-      return realSet(callback, delayMs, ...rest);
-    }
-    const id = realSet(() => { long.delete(id); callback(...rest); }, delayMs);
-    long.set(id, { run: () => callback(...rest), dueMs: Date.now() + delayMs });
-    return id;
-  };
-  window.clearTimeout = (id) => { long.delete(id); realClear(id); };
-  window.suiteAdvance = (ms) => {
-    aheadMs += ms;
-    for (const [id, timer] of [...long]) {
-      if (timer.dueMs <= Date.now()) {
-        long.delete(id);
-        realClear(id);
-        timer.run();
-      }
-    }
-    return true;
-  };
-})();`;
-
-/** Longer than the page's idle time (src/lib/pageIdle.ts, PAGE_IDLE_LIMITS.untouchedMs). */
-const PAST_IDLE_MS = 41_000;
 
 // Taller than the canvas, so that where it is scrolled to is something to lose.
 const PAGE = `<html lang="en">
@@ -74,11 +38,6 @@ const PAGE = `<html lang="en">
 `;
 
 const SCROLLED_TO = 700;
-const STILL = `document.querySelector('img.canvas-still')`;
-/** The page is let go: no frame, and its picture in its place. */
-const RELEASED = `${CANVAS} === null && ${STILL}?.dataset.canvasStill === 'released'`;
-/** The page is on show again: its frame is visible and nothing covers it. */
-const LIVE_AGAIN = `${STILL} === null && ${CANVAS} !== null && getComputedStyle(${CANVAS}).visibility === 'visible' && document.querySelector('.canvas-press-catcher') === null`;
 const selected = (label: string): string => `${SELECTED_ROWS}.includes(${JSON.stringify(label)})`;
 
 /** Where the middle of an element of the canvas is in the page's viewport, whatever the canvas is scaled to. */

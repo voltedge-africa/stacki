@@ -106,10 +106,8 @@ export function nextCanvasRelease(state: CanvasRelease, event: CanvasReleaseEven
         case 'shown': {
           return CANVAS_LIVE;
         }
-        // Left again before the page was back: the picture stays and the half-loaded page goes.
-        case 'rest': {
-          return { kind: 'released', still: state.still };
-        }
+        // A page asked for is loaded to the end, even if the editor rests again first: something is waiting for it.
+        case 'rest':
         case 'wake':
         case 'retarget':
         case 'pictured': {

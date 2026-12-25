@@ -6,7 +6,23 @@
 // and they read nothing of the event.
 import { PAGE_ACTIVITY_MESSAGE, PAGE_ACTIVITY_REPORT_MS } from '../../shared/properties/pageActivity';
 
-const INPUT_EVENTS = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
+// The same signs of use as the page's own (src/lib/pageIdle.ts). `focus` in capture covers a field taking the caret.
+const INPUT_EVENTS = [
+  'pointermove',
+  'pointerdown',
+  'pointerup',
+  'mousemove',
+  'click',
+  'contextmenu',
+  'keydown',
+  'keyup',
+  'input',
+  'focus',
+  'wheel',
+  'touchstart',
+  'dragover',
+  'drop',
+] as const;
 
 export function reportPageActivity(): void {
   let reportedAtMs = Number.NEGATIVE_INFINITY;

@@ -7,6 +7,7 @@
 // answers are the same shapes within the same bounds. An app's panel draws itself the same way
 // (electron/preload/appFrameScript.ts). What a drawing cannot show is listed in documentPicture.ts.
 import type { Result } from '../../../shared/core/result';
+import { whenPageIsBack } from '../../lib/pageIdle';
 import { drawDocument, type PictureRegion } from '../../../shared/drawing/documentPicture';
 import { askFrameForPicture } from '../../../shared/drawing/framePicture';
 import { createPictureAssets } from '../../../shared/drawing/pictureAssets';
@@ -49,6 +50,8 @@ export async function canvasSnapshot(payload: unknown): Promise<IpcResults['apps
 
 /** `region` of the window as it looks now, in the screen's own pixels. */
 async function photograph(region: PictureRegion): Promise<ScreenshotImage> {
+  // A resting page has let its canvas go: the picture is of the page a person would see, so it comes back first.
+  await whenPageIsBack();
   const scale = window.devicePixelRatio;
   const canvas = await drawDocument(document, {
     region,

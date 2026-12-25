@@ -13,7 +13,7 @@ function isPageIdle(value: unknown): value is typeof PageIdleModule {
 }
 const loaded = loadRenderer('src/lib/pageIdle.ts');
 assert.ok(isPageIdle(loaded), 'pageIdle exports what this test calls');
-const { createPageIdle, startPageIdle, pageRest, everyWhileAwake, wakePageForNews, PAGE_IDLE_LIMITS } = loaded;
+const { createPageIdle, startPageIdle, pageRest, everyWhileAwake, wakePageForNews, wakePage, markAway, whenPageIsBack, PAGE_IDLE_LIMITS } = loaded;
 
 const { untouchedMs, hiddenMs } = PAGE_IDLE_LIMITS;
 
@@ -250,4 +250,39 @@ test('a poll gated on the page asks nothing while it rests, and once as it wakes
   stopPoll();
   vi.advanceTimersByTime(60_000);
   assert.equal(asked, whileAwake + 2, 'a stopped poll is over');
+});
+
+test('a request wakes a page out of sight, and waits until what was let go is back, or for the stated time', async () => {
+  vi.useFakeTimers();
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const stand = standInWindow();
+  const stop = startPageIdle(stand.window);
+  onTestFinished(stop);
+  stand.setVisibility('hidden');
+  vi.advanceTimersByTime(hiddenMs);
+  assert.equal(pageRest(), 'resting');
+  stand.input('click');
+  assert.equal(pageRest(), 'awake', 'a click a script made is use too');
+  vi.advanceTimersByTime(hiddenMs);
+  wakePage();
+  assert.equal(pageRest(), 'awake', 'a request is answered in sight or not');
+
+  const back = markAway();
+  let answered = 0;
+  const first = whenPageIsBack().then(() => {
+    answered += 1;
+  });
+  await vi.advanceTimersByTimeAsync(1_000);
+  assert.equal(answered, 0, 'nothing is answered while the canvas is away');
+  back();
+  await first;
+  assert.equal(answered, 1);
+
+  const stuck = markAway();
+  onTestFinished(stuck);
+  const second = whenPageIsBack();
+  await vi.advanceTimersByTimeAsync(PAGE_IDLE_LIMITS.returnMsMax);
+  await second;
 });

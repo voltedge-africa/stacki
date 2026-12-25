@@ -8,51 +8,13 @@ import { useTranslate, useTranslateRef } from '../../../lib/i18n/useTranslate';
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Decoration, EditorView, WidgetType, type DecorationSet } from '@codemirror/view';
 import { RangeSetBuilder, type Extension } from '@codemirror/state';
-import Dropdown from '../../../ui/Dropdown';
 import { assert } from '../../../../shared/core/assert';
 import { CodeEditor } from '../components/CssCodeEditor';
+import type { InlineBranchView } from './InlineBranchPicker';
 import { useDraftOverSource } from './useDraftOverSource';
-import {
-  STYLE_BLOCK_PREFIX,
-  STYLE_BLOCK_SUFFIX,
-  declarationsFromDisplay,
-  displayStyleDeclarations,
-  interpolationRanges,
-  type StyleBranch,
-} from '../model/inlineBranches';
+import { STYLE_BLOCK_PREFIX, STYLE_BLOCK_SUFFIX, declarationsFromDisplay, displayStyleDeclarations, interpolationRanges } from '../model/inlineBranches';
 
 const COMMIT_PAUSE_MS = 300;
-
-export interface InlineBranchView {
-  readonly branches: readonly StyleBranch[];
-  readonly selected: StyleBranch;
-  readonly onSelect: (key: string) => void;
-  readonly onCommit: (body: string) => void;
-  /** `Edits Heading.astro · all instances`, when the style lives in a component. */
-  readonly writesTo: string | undefined;
-}
-
-/** The branch picker, for the CSS code section's header. */
-export function InlineBranchPicker({ view, busy }: { readonly view: InlineBranchView; readonly busy: boolean }): ReactNode {
-  const translate = useTranslate();
-  const translateRef = useTranslateRef();
-  if (view.branches.length < 2) {
-    return undefined;
-  }
-  return (
-    <Dropdown
-      className="embed-editor_inline-branch"
-      ariaLabel={translate('styleModel.embed.branch.pickerLabel')}
-      disabled={busy}
-      value={view.selected.key}
-      options={view.branches.map((branch) => ({
-        value: branch.key,
-        label: translate('styleModel.embed.branch.editing', { branch: translateRef(branch.labelRef) }),
-      }))}
-      onChange={view.onSelect}
-    />
-  );
-}
 
 export function InlineBranchEditor({ view, busy }: { readonly view: InlineBranchView; readonly busy: boolean }): ReactNode {
   const translate = useTranslate();

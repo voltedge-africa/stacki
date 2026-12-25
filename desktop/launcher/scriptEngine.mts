@@ -19,16 +19,28 @@
 // The owner's rule is the lightest option that keeps the limits (openspec/config.yaml), so the compiler is off. A
 // person who wants it back sets `JSC_useJIT=true` before starting Stacki: a value that is already set is left alone.
 //
+// The engine also sizes its heap's growth from the memory the computer has. Told it has 512 MB, it collects a little
+// sooner once a heap passes 128 MB and lets less garbage pile up while a project loads, which matters here because
+// WebKit on Linux does not give freed memory back. It is no limit: a page still grew to 2 GB under it (checked, with the option below on as well). The
+// page's memory that is not a shared library's, reference site open and left 60 s: 86.5 to 86.8 MB in four runs
+// against 87 to 95 MB in seven without, and panel switching within the noise. A person's own value is left alone.
+//
+// Tried and not kept: `JSC_useEagerCodeBlockJettisonTiming=true` saves about 6 MB more, but with the setting above
+// panel switches on a large site take 2 to 3 times as long.
+//
 // Linux only: the variable is WebKitGTK's JavaScriptCore reading its options from the environment. macOS's system
 // WebKit does not read them and Windows' WebView2 is another engine.
 
-/** JavaScriptCore's own name for the option, read from the environment by WebKitGTK's processes. */
-export const SCRIPT_COMPILER_VARIABLE = 'JSC_useJIT';
+/** JavaScriptCore's own names for the options, read from the environment by WebKitGTK's processes. */
+export const SCRIPT_ENGINE_SETTINGS = {
+  JSC_useJIT: 'false',
+  JSC_forceRAMSize: String(512 * 1024 * 1024),
+} as const;
 
-/** The variables to add to the shell's environment: the compiler off, or none where it is not ours to say. */
+/** The variables to add to the shell's environment: each of ours that the person has not set, on the platform that reads them. */
 export function scriptEngineVariables(platform: NodeJS.Platform, environment: NodeJS.ProcessEnv): Readonly<Record<string, string>> {
-  if (platform !== 'linux' || (environment[SCRIPT_COMPILER_VARIABLE] ?? '') !== '') {
+  if (platform !== 'linux') {
     return {};
   }
-  return { [SCRIPT_COMPILER_VARIABLE]: 'false' };
+  return Object.fromEntries(Object.entries(SCRIPT_ENGINE_SETTINGS).filter(([name]) => (environment[name] ?? '') === ''));
 }

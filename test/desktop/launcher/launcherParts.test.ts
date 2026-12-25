@@ -191,11 +191,12 @@ test('only the driver that draws is named, and only when no other could be the a
 });
 
 test("the page's scripts run by the interpreter on Linux, unless the person said otherwise", () => {
-  assert.deepEqual(scriptEngineVariables('linux', {}), { JSC_useJIT: 'false' });
-  assert.deepEqual(scriptEngineVariables('linux', { JSC_useJIT: '' }), { JSC_useJIT: 'false' }, 'an empty value is no choice');
-  assert.deepEqual(scriptEngineVariables('linux', { JSC_useJIT: 'true' }), {}, 'the person chose the compiler');
-  assert.deepEqual(scriptEngineVariables('linux', { JSC_useJIT: 'false' }), {}, 'already as wanted: nothing to add');
-  assert.deepEqual(scriptEngineVariables('darwin', {}), {}, "the system's WebKit does not read it");
+  const ours = { JSC_useJIT: 'false', JSC_forceRAMSize: '536870912' };
+  assert.deepEqual(scriptEngineVariables('linux', {}), ours);
+  assert.deepEqual(scriptEngineVariables('linux', { JSC_useJIT: '' }), ours, 'an empty value is no choice');
+  assert.deepEqual(scriptEngineVariables('linux', { JSC_useJIT: 'true' }), { JSC_forceRAMSize: '536870912' }, 'the person chose the compiler');
+  assert.deepEqual(scriptEngineVariables('linux', ours), {}, 'already as wanted: nothing to add');
+  assert.deepEqual(scriptEngineVariables('darwin', {}), {}, "the system's WebKit does not read them");
   assert.deepEqual(scriptEngineVariables('win32', {}), {}, 'another engine');
 });
 

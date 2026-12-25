@@ -443,8 +443,13 @@ async function fullLoadSession(
     await untilCanvasSelects(page, 'the long page answering a selection', options.log);
 
     step(`the palette, ${String(SESSION.paletteHovers)} components`);
-    await page.evaluate(clickButton('Components'));
-    await page.until('the component palette', `document.querySelectorAll('.palette-item').length > 0`);
+    // A selection the long page answers late still opens the Navigator, over the panel asked for next: the palette is
+    // asked for after a dwell, and again for as long as it is not the panel on show.
+    await pause(SESSION.panelDwellMs);
+    await page.until(
+      'the component palette',
+      `(() => { if (document.querySelector('.palette-item') !== null) { return true; } const rail = document.querySelector('button[aria-label^="Components"]'); if (rail !== null && !rail.classList.contains('on')) { rail.click(); } return false; })()`,
+    );
     const paletteSize = Number(await page.evaluate(`document.querySelectorAll('.palette-item').length`));
     for (let index = 0; index < Math.min(SESSION.paletteHovers, paletteSize); index += 1) {
       await page.evaluate(hoverPaletteItem(index));

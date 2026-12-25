@@ -92,7 +92,7 @@ async function world(context: TestContext): Promise<World> {
     },
     askedClient: () => state.client,
     uploadsRoot: path.join(root, 'uploads'),
-    shell,
+    shell: () => shell,
     quit: nothing,
     updates: { current: () => assert.fail('nobody asked about updates'), act: nothing },
     openInBrowser: nothing,

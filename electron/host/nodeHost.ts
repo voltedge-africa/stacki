@@ -44,8 +44,8 @@ export interface NodeHostOptions {
   readonly askedClient: () => 'tab' | 'shell' | undefined;
   /** Where the files a page sends are kept (electron/http/editorServer.ts). */
   readonly uploadsRoot: string;
-  /** The desktop shell's window, when this server was started with one; it says itself whether it is attached. */
-  readonly shell?: DesktopShell;
+  /** The desktop shell's window, once there is one; it says itself whether it is attached. Asked at each use. */
+  readonly shell?: () => DesktopShell | undefined;
   /** Stops the server in order, with everything it started. */
   readonly quit: () => void;
   /** The product's updates as this server knows them. */
@@ -60,7 +60,10 @@ export async function nodePlatformHost(options: NodeHostOptions): Promise<Platfo
   const secrets = await sealer(userData, options.secretKey);
   const trash = createTrash();
   const capture = createHeadlessCapture();
-  const attached = (): DesktopShell | undefined => (options.shell?.isAttached() === true ? options.shell : undefined);
+  const attached = (): DesktopShell | undefined => {
+    const shell = options.shell?.();
+    return shell?.isAttached() === true ? shell : undefined;
+  };
   /** Only for the shell's own page: a browser's copy belongs on the clipboard of the browser it was asked in. */
   const copyInShell = async (text: string): Promise<boolean> => {
     const shell = options.askedClient() === 'shell' ? attached() : undefined;

@@ -30,6 +30,7 @@ const RESTING = `location.pathname === '/rest'`;
 /** The pressed controls: the breakpoint's button, the panels' tabs and the rail's panel. */
 const ARRANGED = `[...document.querySelectorAll('button[aria-pressed="true"], [role="tab"][aria-selected="true"]')].filter((button) => button.getClientRects().length > 0).map((button) => button.getAttribute('aria-label') ?? button.textContent.trim())`;
 const HELD = `document.documentElement.dataset.restHeld`;
+const UNCOVERED = `location.pathname === '/' && document.querySelector('[data-rest-cover]') === null`;
 const RETURNED = `location.pathname === '/' && document.querySelector('[data-rest-cover]') === null && ${PROJECT_OPEN}`;
 
 /** Turns the page's clock past its idle time until it has gone: a late event of the site can wake it once more. */
@@ -41,12 +42,13 @@ async function rest(editor: EditorPage): Promise<void> {
   }
 }
 
-async function wake(editor: EditorPage): Promise<void> {
+/** `returned` says what shows the editor is back, for a left panel other than the Navigator. */
+async function wake(editor: EditorPage, returned: string = RETURNED): Promise<void> {
   // Two places: one move alone is what a pointer lying still over the window sends as the page loads.
   for (const x of [700, 720]) {
     await editor.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y: 400 });
   }
-  await editor.until('the editor is back and restored', RETURNED);
+  await editor.until('the editor is back and restored', returned);
 }
 
 async function headlinesOnCanvas(stacki: Stacki, count: number): Promise<void> {
@@ -147,6 +149,50 @@ test('a rested editor comes back where it was, with its undo history', async (co
   await there(notes, renamed);
   await page.press({ key: 'Z', code: 'KeyZ', shift: true, ...COMMAND });
   await there(renamed, notes);
+
+  // Panels stay where they were: the file open in the Files editor with its cursor, typed text holding until it is saved,
+  // and the view open in the project settings.
+  const cursor = `(window.getSelection()?.anchorOffset ?? -1)`;
+  const inEditor = `document.activeElement?.closest('[data-rest-kept="files.editor"]') !== null`;
+  await page.evaluate(`(document.querySelector('[data-rail-id="files"]').click(), true)`);
+  await editor.until('the renamed file is listed', `document.querySelector('.files-row[data-path="renamed.txt"]') !== null`);
+  await page.evaluate(`(document.querySelector('.files-row[data-path="renamed.txt"]').click(), true)`);
+  await editor.until('the file is in the editor', `document.querySelector('[data-rest-kept="files.editor"] .cm-content')?.textContent === 'A note.'`);
+  await page.evaluate(`(document.querySelector('[data-rest-kept="files.editor"] .cm-content').focus(), true)`);
+  await page.press({ key: 'End', code: 'End' });
+  await page.press({ key: 'ArrowLeft', code: 'ArrowLeft' });
+  await editor.until('the cursor is before the stop', `${cursor} === 6`);
+  await rest(editor);
+  await wake(editor, UNCOVERED);
+  await editor.until('the file is open with its cursor', `${inEditor} && ${cursor} === 6`).catch(async (error: unknown) => {
+    assert.fail(
+      `${String(error)} ${String(await page.evaluate(`JSON.stringify([${cursor}, document.activeElement?.className, document.querySelector('[data-rest-kept]')?.textContent, document.querySelector('[data-rail-id="files"]')?.getAttribute('aria-pressed'), [...document.querySelectorAll('.files-row')].map((row) => row.dataset.path + ':' + row.className)])`))}`,
+    );
+  });
+  await editor.send('Input.insertText', { text: 's' });
+  await page.evaluate(`window.suiteAdvance(${String(PAST_IDLE_MS)})`);
+  await editor.until('unsaved text holds it', `${HELD} === 'saving'`);
+  await page.press({ key: 's', ...COMMAND });
+  await waitFor({ what: 'the file is saved', read: () => fs.readFileSync(renamed, 'utf8'), until: (text) => text === 'A notes.\n', pollCountMax: 400 });
+  await rest(editor);
+  await wake(editor, UNCOVERED);
+  // The undo history of the editor itself crossed the rest.
+  await editor.until('the editor is back', inEditor);
+  await page.press({ key: 'z', ...COMMAND });
+  await editor.until('the typing is undone', `document.querySelector('[data-rest-kept="files.editor"] .cm-content').textContent === 'A note.'`);
+  await page.press({ key: 's', ...COMMAND });
+  await waitFor({ what: 'the file is saved again', read: () => fs.readFileSync(renamed, 'utf8'), until: (text) => text === 'A note.\n', pollCountMax: 400 });
+  await page.evaluate(`(document.querySelector('[data-rail-id="navigator"]').click(), document.activeElement?.blur?.(), true)`);
+
+  const inView = `document.querySelector('.settings-detail') !== null`;
+  await page.evaluate(`(document.querySelector('[data-rail-id="projectSettings"]').click(), true)`);
+  await editor.until('the settings are listed', `document.querySelector('.settings-link') !== null`);
+  await page.evaluate(`(document.querySelector('.settings-link').click(), document.activeElement?.blur?.(), true)`);
+  await editor.until('a settings view is open', inView);
+  await rest(editor);
+  await wake(editor, UNCOVERED);
+  await editor.until('the same settings view is open', inView);
+  await page.evaluate(`(document.querySelector('[data-rail-id="navigator"]').click(), document.activeElement?.blur?.(), true)`);
 
   // An open terminal: the shell runs on, and what it prints while the page rests is there on return.
   if (process.platform !== 'win32') {

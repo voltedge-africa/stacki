@@ -1,4 +1,6 @@
 import { Input } from '../../ui/Input';
+import { useKeptState } from '../../lib/keptState';
+import { keptIndex } from './keptSelection';
 import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { cmsTransport } from '../../ipc/editorEnvironment';
@@ -85,7 +87,7 @@ function useCmsSaved(onSaved: CmsViewProps['onSaved']) {
 }
 function useCmsDocument(props: CmsViewProps) {
   const [state, setState] = useState<DocumentState>({ kind: 'loading' });
-  const [selection, setSelection] = useState(0);
+  const [selection, setSelection] = useKeptState(`cms.entry:${props.rel}`, 0, keptIndex);
   const [query, setQuery] = useState('');
   const translate = useTranslate();
   const { saved, markSaved } = useCmsSaved(props.onSaved);

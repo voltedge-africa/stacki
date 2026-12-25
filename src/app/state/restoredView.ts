@@ -9,7 +9,7 @@ import { restReturn } from '../../lib/restState';
 import { toDigest } from '../../../shared/core/brand';
 import type { RestStep } from '../../../shared/ipc/restRecord';
 import type { AppHistory, HistoryEntry, LeftTab, RightTab } from '../appTypes';
-import { seededLeftTabOf } from '../model/seededLeftTab';
+import { returnedLeftTabOf } from '../model/seededLeftTab';
 
 // The record's reference was made by this app from a catalog key; a page of the same build reads it back.
 function typedRef(reference: MessageRef): TypedMessageRef {
@@ -28,10 +28,7 @@ export function restoredLeftTab(): { readonly tab: LeftTab } | undefined {
   if (view === undefined) {
     return undefined;
   }
-  if (view.leftTab === undefined || view.leftTab === 'ai') {
-    return { tab: view.leftTab };
-  }
-  return { tab: seededLeftTabOf(view.leftTab).tab };
+  return { tab: view.leftTab === undefined ? undefined : returnedLeftTabOf(view.leftTab) };
 }
 
 export function restoredRightTab(): RightTab | undefined {

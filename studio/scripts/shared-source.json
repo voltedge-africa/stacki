@@ -503,6 +503,8 @@
     "src/lib/failureText.ts",
     "src/lib/nodePaths.ts",
     "src/lib/keptState.ts",
+    "src/ui/codeEditorKept.ts",
+    "src/features/cms/keptSelection.ts",
     "src/lib/restState.ts",
     "src/ui/CopyButton.tsx",
     "src/ui/chipKind/ChipKinds.tsx",

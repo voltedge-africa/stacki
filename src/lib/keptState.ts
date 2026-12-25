@@ -57,3 +57,5 @@ export function useKeptState<T>(name: string, initial: T | (() => T), parse: (ke
 
 export const keptText = (kept: unknown): string | undefined => (typeof kept === 'string' ? kept : undefined);
 export const keptFlag = (kept: unknown): boolean | undefined => (typeof kept === 'boolean' ? kept : undefined);
+export const keptTexts = (kept: unknown): readonly string[] | undefined =>
+  Array.isArray(kept) && kept.every((item): item is string => typeof item === 'string') ? kept : undefined;

@@ -34,7 +34,8 @@ export function watchFields(page: Document): FieldWatch {
   return {
     unsaved: () => {
       const active = page.activeElement;
-      if (active === null || fieldText(active) === undefined) {
+      // A kept code editor is no field: what is typed in it is either saved or held by the editor's own state.
+      if (active === null || fieldText(active) === undefined || active.closest('[data-rest-kept]') !== null) {
         return false;
       }
       // Focused before the watch began: what it held then is unknown.
@@ -65,7 +66,9 @@ export function domBlocker(page: Document, fields: FieldWatch): DomBlocker | und
   if ([...page.querySelectorAll('iframe')].some((frame) => !frame.src.endsWith('#avb-design'))) {
     return 'frame';
   }
-  // The cursor in a code editor lives only in this page. A field's code editor without the cursor shows what the page
-  // holds; the code window is held by the editor's own state (appRest.ts). Terminals are put away by the rest itself.
-  return page.querySelector('.cm-editor.cm-focused') === null ? undefined : 'code-editor';
+  // The cursor in a code editor lives only in this page, unless the editor keeps it (src/ui/codeEditorKept.ts). A
+  // field's code editor without the cursor shows what the page holds; the code window is held by the editor's own state
+  // (appRest.ts). Terminals are put away by the rest itself.
+  const focused = [...page.querySelectorAll('.cm-editor.cm-focused')];
+  return focused.every((editor) => editor.closest('[data-rest-kept]') !== null) ? undefined : 'code-editor';
 }

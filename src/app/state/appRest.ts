@@ -7,6 +7,7 @@
 //
 // The rule for what may rest is an allow list: a state this module does not know how to restore keeps the editor awake.
 // The undo history crosses as data (shared/ipc/storedStep.ts): every recorded step says what it is.
+import { filesView } from '../../features/files/filesState';
 import { readKept } from '../../lib/keptState';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { setStepContext } from '../model/storedSteps';
@@ -29,7 +30,6 @@ import { askForStill, nextReleaseAsk } from '../../features/preview/canvasReleas
 import { CANVAS_RELEASE_MESSAGE } from '../../../shared/properties/canvasRelease';
 import { aiState } from '../../features/ai/aiStore';
 import type { ShellView } from '../App';
-import type { LeftTab } from '../appTypes';
 
 const REST_LIMITS = {
   /** How often a resting page that something kept awake looks again: a save or a reply ends without any input. */
@@ -37,19 +37,6 @@ const REST_LIMITS = {
   /** Between looks while the restored page is not there yet. */
   restoreStepMs: 50,
 } as const satisfies Record<string, number>;
-
-/** The left panels whose state a new page brings back; a closed panel too. */
-const RESTING_TABS: ReadonlySet<LeftTab> = new Set<LeftTab>([
-  undefined,
-  'navigator',
-  'elements',
-  'pages',
-  'components',
-  'assets',
-  'variables',
-  'selectors',
-  'ai',
-]);
 
 /**
  * A call that only asks: a new page asks again, so an unanswered one is no work a rest could lose (git's status and the
@@ -82,8 +69,9 @@ function appBlocker(app: ShellView): RestBlocker | undefined {
   if (app.codeWin !== undefined || app.insertOpen || app.assetPick !== undefined) {
     return 'window';
   }
-  if (!RESTING_TABS.has(app.leftTab) || app.varsGroup !== undefined) {
-    return 'panel';
+  // Text typed in the Files editor and not saved is nowhere but in this page.
+  if (filesView(app.project.path).editor?.dirty === true) {
+    return 'saving';
   }
   const chats = aiState();
   if ([...chats.views.values()].some((view) => view.running !== undefined) || [...chats.queue.values()].some((queued) => queued.length > 0)) {

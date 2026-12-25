@@ -229,6 +229,7 @@ function TextEditor(props: {
         }}
       >
         <CodeEditor
+          keptAs="files.editor"
           language={language}
           {...(indentation === undefined ? {} : { indentation })}
           stickyHeaders={false}

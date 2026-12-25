@@ -1,3 +1,4 @@
+import { toRecord } from '../../shared/core/record';
 import type { Parser } from '../../shared/core/boundary';
 import type { Result } from '../../shared/core/result';
 import type { WireCell, WireColumn, WireVariableScope } from '../../shared/ipc/ipcResults';
@@ -10,6 +11,13 @@ import { readVariables } from './editorEnvironment';
 export interface VariableSelection {
   readonly file: string;
   readonly index: number;
+}
+/** A variables group as the editor's rest kept it (src/lib/keptState.ts). */
+export function keptVariableSelection(kept: unknown): VariableSelection | undefined {
+  const value = toRecord(kept);
+  const file = value?.['file'];
+  const index = value?.['index'];
+  return typeof file === 'string' && typeof index === 'number' ? { file, index } : undefined;
 }
 export interface VariableCell extends WireCell {
   readonly ref?: string | undefined;

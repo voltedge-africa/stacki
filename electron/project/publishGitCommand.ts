@@ -1,7 +1,8 @@
 // Publishing's git commands, as effects (AGENTS.md §18). Each runs through the process runner with a lifetime of its
 // own, so closing the project never ends one, and keeps the helpers git may start (a credential daemon, a background gc).
 // Callers that still speak Promise use `runPublishGit`, the thin edge at the end.
-import { Data, Effect } from 'effect';
+import * as Data from 'effect/Data';
+import * as Effect from 'effect/Effect';
 import type { MessageRef } from '../../shared/core/i18n/messageReference';
 import { err, ok, type AppError, type Result } from '../../shared/core/result';
 import { ensureToolPath, gitEnvironment, gitFailureMessage } from '../lib/nodeTools';

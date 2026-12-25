@@ -6,7 +6,8 @@
 // (asked of GitHub at the moment of pushing, and refused when it cannot be told), and not a conventional production
 // name. A branch holding someone's own commits is refused as diverged. Commits Stacki made for a destination carry a
 // trailer, so its next publish (from any computer) may build on them; their history stays in the branch.
-import { Data, Effect } from 'effect';
+import * as Data from 'effect/Data';
+import * as Effect from 'effect/Effect';
 import { described, type Described } from '../../shared/properties/i18n/messageRef';
 import { isProductionBranchName } from '../../shared/properties/publishDestinationConflicts';
 import type { Destination } from '../../shared/properties/publishDestinations';

@@ -7,7 +7,7 @@ import {
   type PublishAccount,
   type PublishProject,
 } from '../../shared/properties/publishDiscovery';
-import { Effect } from 'effect';
+import * as Effect from 'effect/Effect';
 import { providerCommand, readReply, type ProviderFailure } from './publishDiscoveryCommand';
 
 export const findVercelAccounts = Effect.fnUntraced(function* (root: string): Effect.fn.Return<readonly PublishAccount[], ProviderFailure> {

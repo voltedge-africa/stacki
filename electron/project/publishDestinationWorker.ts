@@ -15,7 +15,8 @@
 // Wrangler files are the site's own data: parsed with the same bounded parsers as production's, never executed. The
 // project's own file and the built copy's are both read, so a build cannot rename what production is.
 import path from 'node:path';
-import { Data, Effect } from 'effect';
+import * as Data from 'effect/Data';
+import * as Effect from 'effect/Effect';
 import { publishFilesystemFailure } from './publishGitCommand';
 import { assert } from '../../shared/core/assert';
 import { err, ok, type AppError, type Result } from '../../shared/core/result';

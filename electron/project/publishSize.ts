@@ -1,7 +1,7 @@
 import { ensureToolPath } from '../lib/nodeTools';
 import path from 'node:path';
 import { err, ok, type Result } from '../../shared/core/result';
-import { Effect } from 'effect';
+import * as Effect from 'effect/Effect';
 import { publishRecords, PublishRecordsFailure } from './publishRecords';
 import { described } from '../../shared/properties/i18n/messageRef';
 

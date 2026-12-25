@@ -1,6 +1,10 @@
 import { realpath } from 'node:fs/promises';
 import path from 'node:path';
-import { Cause, Data, Effect, Exit, type Scope } from 'effect';
+import * as Cause from 'effect/Cause';
+import * as Data from 'effect/Data';
+import * as Effect from 'effect/Effect';
+import * as Exit from 'effect/Exit';
+import type * as Scope from 'effect/Scope';
 import { submitReview } from './publishReview';
 import { assert } from '../../shared/core/assert';
 import type { AppError } from '../../shared/core/result';

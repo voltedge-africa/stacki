@@ -6,7 +6,7 @@
 // the destination, production or a neighbouring destination changed meanwhile, the checks are made against what is
 // saved now, and a destination that was itself edited is refused.
 import { isDeepStrictEqual } from 'node:util';
-import { Effect } from 'effect';
+import * as Effect from 'effect/Effect';
 import { assert } from '../../shared/core/assert';
 import { err, ok, type AppError, type Result } from '../../shared/core/result';
 import { described, type Described } from '../../shared/properties/i18n/messageRef';

@@ -8,7 +8,8 @@
 // that does not match is answered, never sent, and a destination is never allowed to hold or send the link of
 // production or of another destination.
 import { PLATFORM_LIMITS } from '../../shared/core/limits';
-import { Data, Effect } from 'effect';
+import * as Data from 'effect/Data';
+import * as Effect from 'effect/Effect';
 import { runOrThrow } from '../lib/processRunner';
 import { publishGit } from './publishGitCommand';
 import fs from 'node:fs';

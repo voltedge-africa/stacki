@@ -6,7 +6,7 @@ import { record } from '../../shared/core/boundary';
 import type { Hosting } from '../../shared/properties/publishConfig';
 import { parsePublishedSiteURL } from '../../shared/properties/publishSite';
 import { discoveryIdentifier, discoveryList, type DiscoveryProvider, type PublishProject } from '../../shared/properties/publishDiscovery';
-import { Effect } from 'effect';
+import * as Effect from 'effect/Effect';
 import { runOrThrow } from '../lib/processRunner';
 import { findCloudflareAccounts, findCloudflarePages, findCloudflareWorkers } from './publishDiscoveryCloudflare';
 import { providerError, readReply, ProviderReplyFailure, type ProviderFailure } from './publishDiscoveryCommand';

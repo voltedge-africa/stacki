@@ -2,7 +2,8 @@
 import { PLATFORM_LIMITS } from '../../shared/core/limits';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { Data, Effect } from 'effect';
+import * as Data from 'effect/Data';
+import * as Effect from 'effect/Effect';
 import { runOrThrow } from '../lib/processRunner';
 
 /** A package.json or Astro config larger than this is not one publishing should read; both are a few KiB in practice. */

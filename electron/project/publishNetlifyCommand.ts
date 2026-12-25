@@ -2,7 +2,8 @@
 // What the CLI prints is classified here and goes no further: its errors can quote requests, so only a reason
 // crosses back to the caller.
 import { PLATFORM_LIMITS } from '../../shared/core/limits';
-import { Data, Effect } from 'effect';
+import * as Data from 'effect/Data';
+import * as Effect from 'effect/Effect';
 import { captureProcess } from '../lib/processRunner';
 import { assert } from '../../shared/core/assert';
 import { DISCOVERY_LIMITS, type ConnectionFailure } from '../../shared/properties/publishDiscovery';

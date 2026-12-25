@@ -1,4 +1,5 @@
-import { Data, Effect } from 'effect';
+import * as Data from 'effect/Data';
+import * as Effect from 'effect/Effect';
 import { captureProcess, type ProcessCaptureFailure } from '../lib/processRunner';
 import { assert } from '../../shared/core/assert';
 import { DISCOVERY_LIMITS, type ConnectionFailure } from '../../shared/properties/publishDiscovery';

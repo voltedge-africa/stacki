@@ -1,6 +1,7 @@
 import { symlink, realpath, mkdir } from 'node:fs/promises';
 import path from 'node:path';
-import { Effect, type Scope } from 'effect';
+import * as Effect from 'effect/Effect';
+import type * as Scope from 'effect/Scope';
 import { err, type Result } from '../../shared/core/result';
 import { runToResult } from '../lib/processRunner';
 import { publishTreeCheck } from './publishSize';

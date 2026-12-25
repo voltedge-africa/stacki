@@ -12,7 +12,9 @@
 //
 // Why a folder of files and not one bundled file: a runtime keeps the source of every script it has loaded, used or
 // not. The services load by need (the start screen needs a small part of them), so one file holding all of them would
-// cost the start screen the memory of the whole editor. As files, what is not needed is not read.
+// cost the start screen the memory of the whole editor. As files, what is not needed is not read: the server's own
+// modules are rewritten to load what they import on first use (loadOnFirstUse.mts), since as compiled they load
+// everything they could ever need when the entry is loaded.
 //
 // It copies what is built: run `bun run build` first.
 
@@ -20,9 +22,15 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isRecord } from '../bridge/shellResult.ts';
+import { loadOnFirstUse } from './loadOnFirstUse.mts';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 
+/**
+ * The parts of the build output that are the server's own CommonJS modules. The interface (`renderer`) is a browser's
+ * bundle and `resources` are files, so neither is touched.
+ */
+const SERVER_MODULE_FOLDERS = ['electron', 'shared', 'desktop'] as const;
 /** Parts of the build output only the repository's own tools read. */
 const DIST_SKIPPED = ['scripts', '.tsbuildinfo'] as const;
 /**
@@ -40,6 +48,8 @@ const FILE_ENDINGS_SKIPPED = ['.d.ts', '.d.mts', '.d.cts', '.map', '.md', '.tsbu
 
 export interface StagedServer {
   readonly folder: string;
+  /** The server's own modules, and how many of their imports are now read on first use. */
+  readonly modules: { readonly files: number; readonly importsDeferred: number; readonly importsKept: number };
   /** The packages copied, by name: what a reader checks against `dependencies`. */
   readonly packages: readonly string[];
 }
@@ -68,7 +78,38 @@ export function stageServer(target: string): StagedServer {
   fs.writeFileSync(path.join(target, 'main.js'), "'use strict';\nrequire('./dist/electron/serve.js');\n");
 
   const packages = copyPackages(dependencyNames(manifest, 'dependencies'), path.join(target, 'node_modules'));
-  return { folder: target, packages };
+  return { folder: target, packages, modules: deferImports(path.join(target, 'dist')) };
+}
+
+/**
+ * Rewrites every module of the staged server to load its imports on first use. Each folder is listed once and each
+ * file rewritten once; a module the rewrite cannot keep a valid program throws, which stops the packaging.
+ */
+function deferImports(dist: string): StagedServer['modules'] {
+  let files = 0;
+  let importsDeferred = 0;
+  let importsKept = 0;
+  for (const folder of SERVER_MODULE_FOLDERS) {
+    const root = path.join(dist, folder);
+    if (!fs.existsSync(root)) {
+      continue;
+    }
+    for (const entry of fs.readdirSync(root, { recursive: true, withFileTypes: true })) {
+      if (!entry.isFile() || !entry.name.endsWith('.js')) {
+        continue;
+      }
+      const file = path.join(entry.parentPath, entry.name);
+      const source = fs.readFileSync(file, 'utf8');
+      const rewritten = loadOnFirstUse(source, file);
+      files += 1;
+      importsDeferred += rewritten.deferred;
+      importsKept += rewritten.redeclared;
+      if (rewritten.text !== source) {
+        fs.writeFileSync(file, rewritten.text);
+      }
+    }
+  }
+  return { files, importsDeferred, importsKept };
 }
 
 /**

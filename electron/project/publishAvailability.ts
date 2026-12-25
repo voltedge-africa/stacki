@@ -6,7 +6,7 @@ import {
   type PublishAvailability,
   type PublishDestinationState,
 } from '../../shared/properties/publishState';
-import { Effect } from 'effect';
+import * as Effect from 'effect/Effect';
 import { ensureToolPath } from '../lib/nodeTools';
 import { readPublishConfig } from './publishConfig';
 import { publishingRemote } from './publishGitHub';

@@ -1,6 +1,7 @@
 import { PLATFORM_LIMITS } from '../../shared/core/limits';
 import { spawn } from 'node:child_process';
-import { Data, Effect } from 'effect';
+import * as Data from 'effect/Data';
+import * as Effect from 'effect/Effect';
 import { runOrThrow, runProcess, runToResult, type ProcessError } from '../lib/processRunner';
 import { PUBLISH_LIMITS } from '../../shared/properties/publishConfig';
 import type { PublishConfig } from '../../shared/properties/publishConfig';

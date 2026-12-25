@@ -1,6 +1,8 @@
 // The Promise edges of an effect (AGENTS.md §18). Apart from the process runner, so code that runs where no program can
 // be started, Studio's Cloudflare Worker, imports them without bringing Node's child processes along.
-import { Cause, Effect, Exit } from 'effect';
+import * as Cause from 'effect/Cause';
+import * as Effect from 'effect/Effect';
+import * as Exit from 'effect/Exit';
 
 import { err, ok, type Result } from '../../shared/core/result';
 

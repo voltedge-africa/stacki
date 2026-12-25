@@ -3,7 +3,8 @@
 import { PLATFORM_LIMITS } from '../../shared/core/limits';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { Data, Effect } from 'effect';
+import * as Data from 'effect/Data';
+import * as Effect from 'effect/Effect';
 import { described, type Described } from '../../shared/properties/i18n/messageRef';
 import { packageScriptNames } from '../../shared/properties/publishDeployLink';
 

@@ -7,7 +7,7 @@ import {
   type PublishAccount,
   type PublishProject,
 } from '../../shared/properties/publishDiscovery';
-import { Effect } from 'effect';
+import * as Effect from 'effect/Effect';
 import { providerCommand, readReply, ProviderReplyFailure, type ProviderFailure } from './publishDiscoveryCommand';
 
 // Pages uses ten entries per page, matching Wrangler's own project listing.

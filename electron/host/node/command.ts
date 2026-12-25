@@ -6,7 +6,8 @@
 // Secrets and paths go in through standard input or the environment, never built into a script's text: nothing the
 // person typed can then change what runs, and a secret is not in the argument list other processes can read.
 import { spawn } from 'node:child_process';
-import { Data, Effect } from 'effect';
+import * as Data from 'effect/Data';
+import * as Effect from 'effect/Effect';
 import { assert } from '../../../shared/core/assert';
 import { err, ok, type Result } from '../../../shared/core/result';
 

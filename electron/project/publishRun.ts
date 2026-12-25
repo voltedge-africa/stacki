@@ -3,7 +3,8 @@
 //
 // The rule every step here keeps: "nothing was sent" is said only when it is known. A step that reaches outside this
 // computer is marked before it starts and cleared only once it is confirmed or has failed on its own.
-import { Cause, Effect } from 'effect';
+import * as Cause from 'effect/Cause';
+import * as Effect from 'effect/Effect';
 import type { AppError } from '../../shared/core/result';
 import type { CustomDeploy } from '../../shared/properties/publishConfig';
 import type { DesktopPublishState, PublishInterruption, PublishRunId } from '../../shared/properties/publishState';

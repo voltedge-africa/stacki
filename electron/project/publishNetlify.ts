@@ -15,7 +15,7 @@ import type { NetlifyHosting, NetlifySiteRequest, NetlifySiteResult } from '../.
 import { parseNetlifySiteRequest, parseNetlifySiteResult } from '../../shared/properties/publishNetlify';
 import { netlifyCall, type NetlifyCallFailure, type NetlifyFailure } from './publishNetlifyCommand';
 import { DiscoveryCommandError, readReply, type ProviderFailure } from './publishDiscoveryCommand';
-import { Effect } from 'effect';
+import * as Effect from 'effect/Effect';
 
 const SITES_PER_PAGE = 50;
 const SITE_PAGES_MAX = DISCOVERY_LIMITS.itemsMax / SITES_PER_PAGE;

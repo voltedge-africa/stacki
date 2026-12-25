@@ -1,6 +1,6 @@
 // Capture a review commit without staging, committing, or switching the user's branch.
 // The branch name identifies its exact parent and tree, making retries idempotent.
-import { Effect } from 'effect';
+import * as Effect from 'effect/Effect';
 import { run } from '../lib/nodeTools';
 import { runToResult } from '../lib/processRunner';
 import { err, type AppError, type Result } from '../../shared/core/result';

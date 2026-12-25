@@ -13,7 +13,8 @@ import { DescribedError, problemOf } from '../../shared/properties/describedErro
 import { WORKER_NAME_PATTERN, workerHosting, type WorkerSetupRequest, type WorkerSetupResult } from '../../shared/properties/publishWorkerSetup';
 import { detectPackageManager } from './packageManager';
 import { wranglerInstallArguments } from './publishAccount';
-import { Data, Effect } from 'effect';
+import * as Data from 'effect/Data';
+import * as Effect from 'effect/Effect';
 import { publishCommand, type PublishCommandFailure } from './publishCommands';
 import type { ExecutableCommand } from './publishExecutable';
 import { readAstroConfig, outputDirectory, readSiteFile, type SiteFileFailure } from './publishSiteBuild';

@@ -18,7 +18,7 @@
 // moment of deploying.
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { Effect } from 'effect';
+import * as Effect from 'effect/Effect';
 import { assert } from '../../shared/core/assert';
 import { toArray, toRecord } from '../../shared/core/record';
 import { described } from '../../shared/properties/i18n/messageRef';

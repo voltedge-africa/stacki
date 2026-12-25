@@ -2,7 +2,7 @@
 // production, which domains a project serves, and which repository it builds from. Every one is a read, through the
 // person's own signed-in CLI, and every reply is parsed here (publishDestinationReplies.ts). A question that fails is a
 // refusal, never a guess.
-import { Effect } from 'effect';
+import * as Effect from 'effect/Effect';
 import { providerCommand, readReply, type ProviderFailure } from './publishDiscoveryCommand';
 import { cloudflareRead, signInCloudflare } from './publishDiscoveryCloudflare';
 import { findNetlifySite } from './publishNetlify';

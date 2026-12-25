@@ -1,6 +1,6 @@
 import { boolean, record, text } from '../../shared/core/boundary';
 import { parsePublishSource, type Hosting } from '../../shared/properties/publishConfig';
-import { Effect } from 'effect';
+import * as Effect from 'effect/Effect';
 import { runOrThrow } from '../lib/processRunner';
 import { publishingDiscovery } from './publishDiscovery';
 import { findWorkerSiteURL } from './publishLinkedProject';

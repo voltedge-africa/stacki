@@ -1,7 +1,8 @@
 import { createRequire } from 'node:module';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
-import { Data, Effect } from 'effect';
+import * as Data from 'effect/Data';
+import * as Effect from 'effect/Effect';
 import { assert } from '../../shared/core/assert';
 import { record, text } from '../../shared/core/boundary';
 import { mergeToolPaths, pathEnvironmentValue, setPathEnvironment } from '../lib/platform';

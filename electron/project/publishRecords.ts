@@ -1,6 +1,7 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import type { Readable } from 'node:stream';
-import { Data, Effect } from 'effect';
+import * as Data from 'effect/Data';
+import * as Effect from 'effect/Effect';
 import { assert } from '../../shared/core/assert';
 import { runToResult } from '../lib/processRunner';
 import { err, ok, type AppError, type Result } from '../../shared/core/result';

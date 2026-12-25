@@ -19,7 +19,8 @@ import { described, type Described } from '../../shared/properties/i18n/messageR
 import { DescribedError } from '../../shared/properties/describedError';
 import { hostingCommand, type PublishCommand } from '../../shared/properties/publishCommands';
 import type { NetlifyHosting } from '../../shared/properties/publishNetlify';
-import { Data, Effect } from 'effect';
+import * as Data from 'effect/Data';
+import * as Effect from 'effect/Effect';
 import { runToResult } from '../lib/processRunner';
 import { readAstroConfig, outputDirectory, readSiteFile, type SiteFileFailure } from './publishSiteBuild';
 import { netlifyCall } from './publishNetlifyCommand';

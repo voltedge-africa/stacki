@@ -1,6 +1,6 @@
 import { PublishingAccount } from '../project/publishAccount';
 import { publishingRepositories } from '../project/publishRepositories';
-import { Effect } from 'effect';
+import * as Effect from 'effect/Effect';
 import { publishingDiscovery } from '../project/publishDiscovery';
 import { ensureToolPath } from '../lib/nodeTools';
 import path from 'node:path';

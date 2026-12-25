@@ -10,7 +10,9 @@
 // Effects stay inside main: callers that speak Promise use `runProcessResult`, or `runToResult` for any effect.
 import { spawn, type ChildProcess } from 'node:child_process';
 import type { EventEmitter } from 'node:events';
-import { Data, Effect, Schedule } from 'effect';
+import * as Data from 'effect/Data';
+import * as Effect from 'effect/Effect';
+import * as Schedule from 'effect/Schedule';
 
 import { assert } from '../../shared/core/assert';
 import type { Result } from '../../shared/core/result';

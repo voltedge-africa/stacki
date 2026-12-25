@@ -1,5 +1,6 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
-import { Effect, Fiber } from 'effect';
+import * as Effect from 'effect/Effect';
+import * as Fiber from 'effect/Fiber';
 import { assert } from '../../shared/core/assert';
 import {
   ACCOUNT_CODE_WAIT_MS,

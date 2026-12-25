@@ -6,7 +6,8 @@
 // https origin, so the link's secret never reaches another host. Only the status is read; the body is dropped.
 //
 // The link is a secret, so no failure carries the transport's own error, which can quote the address.
-import { Data, Effect } from 'effect';
+import * as Data from 'effect/Data';
+import * as Effect from 'effect/Effect';
 import { assert } from '../../shared/core/assert';
 import { err, ok, type Result } from '../../shared/core/result';
 import { runToResult } from '../lib/processRunner';

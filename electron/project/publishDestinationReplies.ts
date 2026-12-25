@@ -17,7 +17,7 @@
 // - Netlify site (open-api swagger.yml): `id`, `custom_domain`, `domain_aliases`, `url`, `ssl_url`, and
 //   `build_settings` (`repo_url`, `repo_path`, `provider`). The spec marks nothing as required, so nothing here may
 //   read a missing key as an answer: the three domain keys and `build_settings` must be there.
-import { Effect } from 'effect';
+import * as Effect from 'effect/Effect';
 import { assert } from '../../shared/core/assert';
 import { record, text } from '../../shared/core/boundary';
 import { toRecord } from '../../shared/core/record';

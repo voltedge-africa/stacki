@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { writeFile } from 'node:fs/promises';
-import { Effect } from 'effect';
+import * as Effect from 'effect/Effect';
 import { assert } from '../../shared/core/assert';
 import { err, type AppError, type Result } from '../../shared/core/result';
 import { runToResult } from '../lib/processRunner';

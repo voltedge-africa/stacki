@@ -1,6 +1,7 @@
 // A deterministic branch lets retries recover a successful push or PR creation
 // after a lost response. Closed reviews remain closed; new content gets a new branch.
-import { Data, Effect } from 'effect';
+import * as Data from 'effect/Data';
+import * as Effect from 'effect/Effect';
 import { err, ok, type AppError, type Result } from '../../shared/core/result';
 import { runToResult } from '../lib/processRunner';
 import { parseReviewReceipt, type ReviewReceipt } from '../../shared/properties/publishReview';

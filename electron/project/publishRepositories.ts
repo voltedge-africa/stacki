@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { realpathSync } from 'node:fs';
-import { Data, Effect } from 'effect';
+import * as Data from 'effect/Data';
+import * as Effect from 'effect/Effect';
 import { run } from '../lib/nodeTools';
 import { runOrThrow } from '../lib/processRunner';
 import { gitSentence, publishGit, PublishGitFailure } from './publishGitCommand';

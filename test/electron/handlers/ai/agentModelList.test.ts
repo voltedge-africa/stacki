@@ -146,15 +146,13 @@ test('POSIX: a saved list is read again each run and after an update, which also
   fs.mkdirSync(path.join(userData, 'ai'), { recursive: true });
   store.writeAgentOptions(JSON.stringify({ claude: [saved], codex: [saved] }));
   const started: (string | undefined)[] = [];
-  const pushed: string[] = [];
+  let turnEnded = false;
   const host = new AgentHost({
-    // These tests drive starting early from a cold start; the app's own rule is the last tests of agentHostPrewarm.
-    earlyStart: 'may-start-program',
     userData,
     store,
     send: (channel: string, payload: unknown) => {
-      if (channel === 'ai:agentStatus') {
-        pushed.push(JSON.stringify(payload));
+      if (channel === 'ai:events') {
+        turnEnded ||= JSON.stringify(payload).includes('"turn-end"');
       }
     },
     files: { read: () => undefined, write: () => undefined, create: () => undefined, trash: async () => undefined },
@@ -178,7 +176,17 @@ test('POSIX: a saved list is read again each run and after an update, which also
   const first = claude();
   assert.match(JSON.stringify(first.options), /Opus 4\.8/, 'the saved list is shown at once');
   assert.deepEqual(first.agents[0], { agent: 'claude', state: 'ready', adapterVersion: ADAPTERS.claude.version, running: false, outdatedCli: '2.1.150' });
-  await settle('the fresh list', () => pushed.some((push) => push.includes('"Small"')));
+  assert.equal(started.length, 0, 'opening the panel starts no program');
+  // The program starts with the first message, and its list is read then.
+  const chat = store.create(root, 'claude', 'New chat', 1);
+  assert.ok(chat !== undefined);
+  assert.ok((await host.prompt(root, chat.id, 'hello', [])).ok);
+  // A program in the middle of a turn is not replaced, so the update comes after it.
+  await settle('the first turn to end', () => turnEnded);
+  // The panel asks again with the program running, which lists it once more for the CLI in use; the update comes
+  // after that listing has ended.
+  host.agents(root);
+  await settle('the fresh list', () => host.prewarmPhase() === 'parked');
   assert.match(JSON.stringify(claude().options[0]), /"Small"/);
   assert.equal(started.length, 1, 'one adapter for the CLI in use');
 

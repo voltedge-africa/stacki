@@ -42,8 +42,6 @@ interface Options {
   readonly freeMemoryRatio?: () => number;
   readonly adapterEnvironment?: Readonly<Record<string, string>>;
   readonly installed?: boolean;
-  /** The app's own rule is `in-running-program`; the tests of parking and the limits start cold. */
-  readonly earlyStart?: 'in-running-program' | 'may-start-program';
 }
 
 function warmHost(options: Options = {}) {
@@ -60,8 +58,6 @@ function warmHost(options: Options = {}) {
   const spawned: string[] = [];
   let clock = 1_000;
   const host: AgentHost = new AgentHost({
-    // Most tests here drive starting early from a cold start; the app's own rule is what the last two are about.
-    earlyStart: options.earlyStart ?? 'may-start-program',
     userData,
     store,
     send: (channel: string, payload: unknown) => {
@@ -143,21 +139,33 @@ async function sendHello(host: AgentHost, store: ChatStore, root: string, agent:
   return chat;
 }
 
-test('a focus starts one process and one empty session, and nothing anyone can see', async (context) => {
-  const { host, store, project, count, spawned, events, snapshotCalls } = warmHost();
+/** Starts the agent's program for this project as the app does, by a first message, and waits for that turn's end. */
+async function running(fixture: ReturnType<typeof warmHost>, root: string, agent: 'codex' | 'claude' = 'codex'): Promise<void> {
+  const ends = (): number => fixture.events().filter((event) => event.kind === 'turn-end').length;
+  const before = ends();
+  await sendHello(fixture.host, fixture.store, root, agent);
+  await settle('the first turn to end', () => ends() > before);
+}
+
+test('a focus in a running program prepares one empty session, and nothing anyone can see', async (context) => {
+  const fixture = warmHost();
+  const { host, store, project, count, spawned, events, snapshotCalls } = fixture;
   context.onTestFinished(() => host.stopAll());
   const root = project('site');
+  await running(fixture, root);
+  const chats = store.readIndex(root).chats;
+  const eventCount = events().length;
+  const snapshotCount = snapshotCalls.length;
   host.prewarm(root, 'codex', 'warm');
   assert.equal(host.prewarmPhase(), 'empty', 'nothing starts before the debounce');
-  assert.equal(spawned.length, 0);
   await settle('the parked session', () => host.prewarmPhase() === 'parked');
   assert.equal(spawned.length, 1);
   assert.equal(count('initialize'), 1);
-  assert.equal(count('session/new'), 1);
-  assert.equal(count('session/prompt'), 0, 'no model call');
-  assert.deepEqual(store.readIndex(root).chats, [], 'no new-chat row until a message is sent');
-  assert.deepEqual(events(), [], 'no transcript event');
-  assert.deepEqual(snapshotCalls, [], 'no change-ledger snapshot until a turn starts');
+  assert.equal(count('session/new'), 2);
+  assert.equal(count('session/prompt'), 1, 'no model call of its own');
+  assert.deepEqual(store.readIndex(root).chats, chats, 'no new-chat row until a message is sent');
+  assert.equal(events().length, eventCount, 'no transcript event');
+  assert.equal(snapshotCalls.length, snapshotCount, 'no change-ledger snapshot until a turn starts');
   assert.deepEqual(fs.readdirSync(root), ['notes.txt'], 'nothing is created in the project');
 });
 
@@ -167,9 +175,11 @@ test('rapid focus changes are one start, and a focus on a parked session starts 
   context.onTestFinished(() => {
     vi.useRealTimers();
   });
-  const { host, project, count, spawned } = warmHost();
+  const fixture = warmHost();
+  const { host, project, count, spawned } = fixture;
   context.onTestFinished(() => host.stopAll());
   const root = project('site');
+  await running(fixture, root);
   for (let focus = 0; focus < 5; focus++) {
     host.prewarm(root, 'codex', 'warm');
   }
@@ -178,38 +188,42 @@ test('rapid focus changes are one start, and a focus on a parked session starts 
   host.prewarm(root, 'codex', 'warm');
   vi.advanceTimersByTime(AI_LIMITS.prewarmDebounceMs);
   assert.equal(host.prewarmPhase(), 'parked', 'no second start began');
-  assert.equal(spawned.length, 1, 'one spawn');
-  assert.equal(count('session/new'), 1, 'one session');
+  assert.equal(spawned.length, 1, "one spawn, the first message's");
+  assert.equal(count('session/new'), 2, "one session besides the chat's");
 });
 
 test('a message adopts the parked session: no second session/new, and the startup line says prewarmed', async (context) => {
   const lines = debugLines();
-  const { host, store, project, count, events } = warmHost();
+  const fixture = warmHost();
+  const { host, store, project, count, events } = fixture;
   context.onTestFinished(() => host.stopAll());
   const root = project('site');
+  await running(fixture, root);
   host.prewarm(root, 'codex', 'warm');
   await settle('the parked session', () => host.prewarmPhase() === 'parked');
   await sendHello(host, store, root, 'codex', 'hello-secret-prompt');
-  await settle('the end of the turn', () => events().some((event) => event.kind === 'turn-end'));
-  assert.equal(count('session/new'), 1, 'the first message paid for no second session');
+  await settle('the end of the turn', () => events().filter((event) => event.kind === 'turn-end').length === 2);
+  assert.equal(count('session/new'), 2, 'the new chat paid for no session of its own');
   assert.equal(host.prewarmPhase(), 'empty', 'adopted once');
   const startup = lines().filter((line) => line.startsWith('[ai] startup:'));
-  assert.equal(startup.length, 1);
-  assert.match(startup[0] ?? '', /^\[ai\] startup: session=prewarmed spawnMs=(\d+|none) initializeMs=\d+ sessionNewMs=\d+ firstTokenMs=\d+$/);
+  assert.equal(startup.length, 2);
+  assert.match(startup[1] ?? '', /^\[ai\] startup: session=prewarmed spawnMs=(\d+|none) initializeMs=\d+ sessionNewMs=\d+ firstTokenMs=\d+$/);
   const everything = lines().join('\n');
   assert.doesNotMatch(everything, /hello-secret-prompt/, 'no prompt text in the log');
   assert.ok(!everything.includes(root), 'no project path in the log');
 });
 
 test('a message sent while the start is still under way waits for it instead of starting a second session', async (context) => {
-  const { host, store, project, count, events } = warmHost();
+  const fixture = warmHost();
+  const { host, store, project, count, events } = fixture;
   context.onTestFinished(() => host.stopAll());
   const root = project('site');
+  await running(fixture, root);
   host.prewarm(root, 'codex', 'warm');
   await settle('the start to begin', () => host.prewarmPhase() === 'starting');
   await sendHello(host, store, root, 'codex');
-  await settle('the end of the turn', () => events().some((event) => event.kind === 'turn-end'));
-  assert.equal(count('session/new'), 1);
+  await settle('the end of the turn', () => events().filter((event) => event.kind === 'turn-end').length === 2);
+  assert.equal(count('session/new'), 2);
 });
 
 test('without a pre-warm the first message starts the session itself, and the startup line says cold', async (context) => {
@@ -231,19 +245,21 @@ test('without a pre-warm the first message starts the session itself, and the st
 });
 
 test('a pre-warmed session takes the remembered settings before the first prompt, like a fresh one', async (context) => {
-  const { host, store, project, count, events, methods } = warmHost();
+  const fixture = warmHost();
+  const { host, store, project, count, events, methods } = fixture;
   context.onTestFinished(() => host.stopAll());
   const root = project('site');
+  await running(fixture, root);
   host.prewarm(root, 'codex', 'warm');
   await settle('the parked session', () => host.prewarmPhase() === 'parked');
   // The person picks a model after the session was parked: the next new chat starts with it.
   const remembered = host.remember('codex', { kind: 'set', option: 'model', value: 'large' });
   assert.ok(remembered.ok);
   await sendHello(host, store, root, 'codex');
-  await settle('the end of the turn', () => events().some((event) => event.kind === 'turn-end'));
-  assert.equal(count('session/new'), 1);
+  await settle('the end of the turn', () => events().filter((event) => event.kind === 'turn-end').length === 2);
+  assert.equal(count('session/new'), 2);
   const order = methods();
-  assert.ok(order.indexOf('session/set_config_option') < order.indexOf('session/prompt'), 'the setting is applied before the prompt');
+  assert.ok(order.lastIndexOf('session/set_config_option') < order.lastIndexOf('session/prompt'), 'the setting is applied before the prompt');
   const options = events().filter((event) => event.kind === 'options');
   const last = options.at(-1);
   assert.ok(last !== undefined && last.kind === 'options');
@@ -251,49 +267,58 @@ test('a pre-warmed session takes the remembered settings before the first prompt
 });
 
 test('another agent, another project and a release each discard what was parked', async (context) => {
-  const { host, store, project, count } = warmHost();
+  const fixture = warmHost();
+  const { host, store, project, count } = fixture;
   context.onTestFinished(() => host.stopAll());
   const site = project('site');
   const other = project('other');
+  await running(fixture, site, 'codex');
+  await running(fixture, site, 'claude');
+  await running(fixture, other, 'claude');
+  const sessions = count('session/new');
   host.prewarm(site, 'codex', 'warm');
   await settle('codex parked', () => host.prewarmPhase() === 'parked');
   // Agent switch: the claude start replaces the codex session, which is deleted.
   host.prewarm(site, 'claude', 'warm');
   await settle('the codex session to be deleted', () => count('session/delete') === 1);
-  await settle('claude parked', () => host.prewarmPhase() === 'parked' && count('session/new') === 2);
+  await settle('claude parked', () => host.prewarmPhase() === 'parked' && count('session/new') === sessions + 2);
   // Project switch: the start for the other project replaces it.
   host.prewarm(other, 'claude', 'warm');
   await settle('the claude session to be deleted', () => count('session/delete') === 2);
-  await settle('the other project parked', () => host.prewarmPhase() === 'parked' && count('session/new') === 3);
+  await settle('the other project parked', () => host.prewarmPhase() === 'parked' && count('session/new') === sessions + 3);
   // Panel closed: released.
   host.prewarm(other, 'claude', 'release');
   assert.equal(host.prewarmPhase(), 'empty');
   await settle('the last session to be deleted', () => count('session/delete') === 3);
   // Nothing leaks between projects: a chat in the first project starts its own session.
   host.prewarm(other, 'claude', 'warm');
-  await settle('parked again', () => host.prewarmPhase() === 'parked' && count('session/new') === 4);
+  await settle('parked again', () => host.prewarmPhase() === 'parked' && count('session/new') === sessions + 4);
   await sendHello(host, store, site, 'claude');
-  await settle('a cold session for the other project', () => count('session/new') === 5);
+  await settle('a cold session for the other project', () => count('session/new') === sessions + 5);
   assert.equal(host.prewarmPhase(), 'parked', 'the other project’s session was not taken');
 });
 
 test('a failed start is silent and the first message starts the agent as usual', async (context) => {
   const marker = path.join(temporary('fail'), 'fail');
-  fs.writeFileSync(marker, '');
   const lines = debugLines();
-  const { host, store, project, count, events } = warmHost({ adapterEnvironment: { FAKE_NEW_FAILS_FILE: marker } });
+  const fixture = warmHost({ adapterEnvironment: { FAKE_NEW_FAILS_FILE: marker } });
+  const { host, store, project, count, events } = fixture;
   context.onTestFinished(() => host.stopAll());
   const root = project('site');
+  await running(fixture, root);
+  const chats = store.readIndex(root).chats;
+  const eventCount = events().length;
+  fs.writeFileSync(marker, '');
   host.prewarm(root, 'codex', 'warm');
-  await settle('the failed start', () => count('session/new') === 1);
+  await settle('the failed start', () => count('session/new') === 2);
   await settle('the slot to be free', () => host.prewarmPhase() === 'empty');
   assert.ok(lines().some((line) => line.includes('prewarm: the agent did not start a session')));
-  assert.deepEqual(store.readIndex(root).chats, []);
-  assert.deepEqual(events(), [], 'nothing reached the panel');
+  assert.deepEqual(store.readIndex(root).chats, chats);
+  assert.equal(events().length, eventCount, 'nothing reached the panel');
   fs.rmSync(marker);
   await sendHello(host, store, root, 'codex');
-  await settle('the end of the turn', () => events().some((event) => event.kind === 'turn-end'));
-  assert.equal(count('session/new'), 2, 'the cold path ran');
+  await settle('the end of the turn', () => events().filter((event) => event.kind === 'turn-end').length === 2);
+  assert.equal(count('session/new'), 3, 'the message started a session of its own');
 });
 
 test('no start when the app is in the background, the agent is not installed, or the project is not trusted', async (context) => {
@@ -331,13 +356,12 @@ test('the process limit holds: starting early never goes past four, and a new pr
   context.onTestFinished(() => {
     vi.useRealTimers();
   });
-  const { host, store, project, spawned, count, events } = warmHost();
+  const fixture = warmHost();
+  const { host, store, project, spawned, count, events } = fixture;
   context.onTestFinished(() => host.stopAll());
   const roots = ['a', 'b', 'c', 'd', 'e'].map((name) => project(name));
   for (const root of roots.slice(0, 4)) {
-    host.prewarm(root, 'codex', 'warm');
-    vi.advanceTimersByTime(AI_LIMITS.prewarmDebounceMs);
-    await settle('a start', () => host.prewarmPhase() === 'parked' && spawned.at(-1) === root);
+    await running(fixture, root);
   }
   const first = roots[0] ?? '';
   const last = roots[3] ?? '';
@@ -347,10 +371,10 @@ test('the process limit holds: starting early never goes past four, and a new pr
   host.prewarm(fifth, 'codex', 'warm');
   vi.advanceTimersByTime(AI_LIMITS.prewarmDebounceMs);
   assert.equal(spawned.length, 4, 'a speculative start never evicts and never exceeds the limit');
-  assert.equal(host.prewarmPhase(), 'parked', 'the last start is still parked');
+  assert.equal(host.prewarmPhase(), 'empty', 'nothing was started for the fifth');
   // A real message does evict: the least recently used idle process goes first.
   await sendHello(host, store, fifth, 'codex');
-  await settle('the end of the turn', () => events().some((event) => event.kind === 'turn-end'));
+  await settle('the end of the turn', () => events().filter((event) => event.kind === 'turn-end').length === 5);
   assert.equal(spawned.length, 5);
   assert.equal(alive(host, first), false, 'the oldest idle process was evicted');
   assert.equal(alive(host, last), true);
@@ -360,9 +384,11 @@ test('the process limit holds: starting early never goes past four, and a new pr
 
 test('an idle adapter stays 30 minutes, and its parked session leaves with it', async (context) => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-  const { host, project, count } = warmHost();
+  const fixture = warmHost();
+  const { host, project, count } = fixture;
   context.onTestFinished(() => host.stopAll());
   const root = project('site');
+  await running(fixture, root);
   host.prewarm(root, 'codex', 'warm');
   vi.advanceTimersByTime(AI_LIMITS.prewarmDebounceMs);
   await settle('the parked session', () => host.prewarmPhase() === 'parked');
@@ -373,14 +399,16 @@ test('an idle adapter stays 30 minutes, and its parked session leaves with it', 
   vi.advanceTimersByTime(1);
   assert.equal(host.prewarmPhase(), 'empty', 'discarded with its process');
   assert.equal(alive(host, root), false);
-  assert.equal(count('session/new'), 1);
+  assert.equal(count('session/new'), 2);
 });
 
 test('under memory pressure an idle adapter leaves after the shorter time', async (context) => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-  const { host, project } = warmHost({ freeMemoryRatio: () => AI_LIMITS.memoryFreeRatioMin / 2 });
+  const fixture = warmHost({ freeMemoryRatio: () => AI_LIMITS.memoryFreeRatioMin / 2 });
+  const { host, project } = fixture;
   context.onTestFinished(() => host.stopAll());
   const root = project('site');
+  await running(fixture, root);
   host.prewarm(root, 'codex', 'warm');
   vi.advanceTimersByTime(AI_LIMITS.prewarmDebounceMs);
   await settle('the parked session', () => host.prewarmPhase() === 'parked');
@@ -392,13 +420,12 @@ test('under memory pressure an idle adapter leaves after the shorter time', asyn
 
 test('with more than two adapters alive the idle ones leave after the shorter time', async (context) => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-  const { host, project, spawned } = warmHost();
+  const fixture = warmHost();
+  const { host, project } = fixture;
   context.onTestFinished(() => host.stopAll());
   const roots = ['a', 'b', 'c'].map((name) => project(name));
   for (const root of roots) {
-    host.prewarm(root, 'codex', 'warm');
-    vi.advanceTimersByTime(AI_LIMITS.prewarmDebounceMs);
-    await settle('a start', () => host.prewarmPhase() === 'parked' && spawned.at(-1) === root);
+    await running(fixture, root);
   }
   const isAlive = (root: string): boolean => alive(host, root);
   assert.deepEqual(roots.map(isAlive), [true, true, true]);
@@ -413,7 +440,7 @@ test("by the app's rule nothing starts an agent's program before the first messa
   context.onTestFinished(() => {
     vi.useRealTimers();
   });
-  const { host, store, project, count, spawned, events } = warmHost({ earlyStart: 'in-running-program' });
+  const { host, store, project, count, spawned, events } = warmHost();
   context.onTestFinished(() => host.stopAll());
   const root = project('site');
   // The panel opens (it asks for the agents, which used to probe each one), the composer takes the keyboard, and a
@@ -445,7 +472,7 @@ test('a program started for the list of earlier sessions and then not used is st
   context.onTestFinished(() => {
     vi.useRealTimers();
   });
-  const { host, project, spawned } = warmHost({ earlyStart: 'in-running-program' });
+  const { host, project, spawned } = warmHost();
   context.onTestFinished(() => host.stopAll());
   const root = project('site');
   host.agents(root);

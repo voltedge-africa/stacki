@@ -5,6 +5,7 @@ import { linter, type Diagnostic } from '@codemirror/lint';
 import type { Extension } from '@codemirror/state';
 import { hoverTooltip, type HoverTooltipSource } from '@codemirror/view';
 import { codeIntelCompletion, type CompletionWords } from './codeIntelCompletion';
+import { codeIntelPresence, editorShown } from './codeIntelPresence';
 import { codeIntelSession, type CodeIntelFile, type CodeIntelSession } from './codeIntelSession';
 import { codeIntelSignature } from './codeIntelSignature';
 import { describedElement } from './codeIntelText';
@@ -19,7 +20,12 @@ export function codeIntelExtension(words: CompletionWords, file: () => CodeIntel
   const session = codeIntelSession(file);
   return [
     codeIntelCompletion(session, words),
-    linter((view) => diagnosticsFor(session, view.state.doc.toString()), { delay: CHECK_DELAY_MS }),
+    codeIntelPresence(session),
+    linter((view) => diagnosticsFor(session, view.state.doc.toString()), {
+      delay: CHECK_DELAY_MS,
+      // What changed while the editor was out of sight was not checked, so it is when the editor is seen again.
+      needsRefresh: (update) => update.transactions.some((transaction) => transaction.effects.some((effect) => effect.is(editorShown))),
+    }),
     hoverTooltip(
       async (view, position) => {
         const text = view.state.doc.toString();

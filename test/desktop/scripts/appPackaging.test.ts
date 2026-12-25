@@ -4,10 +4,14 @@
 
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
+import { createRequire } from 'node:module';
+import * as os from 'node:os';
+import * as path from 'node:path';
 import { deflateRawSync } from 'node:zlib';
 import { test } from 'vite-plus/test';
 import { isRecord } from '../../../desktop/bridge/shellResult.ts';
 import { asWindowsGuiProgram } from '../../../desktop/scripts/packageApp.mts';
+import { minifyCompiler } from '../../../desktop/scripts/stageServer.mts';
 import { readZipEntry } from '../../../desktop/scripts/zipEntry.mts';
 import { repoPath } from '../../helpers/sources.ts';
 
@@ -64,4 +68,18 @@ test('every pinned program has a checksum of its own', () => {
   const sums = Object.values(lock['programs']).map((program) => (isRecord(program) ? String(program['sha256']) : ''));
   assert.equal(new Set(sums).size, 5);
   assert.ok(sums.every((sum) => /^[0-9a-f]{64}$/.test(sum)));
+});
+
+test('the minified compiler is smaller and answers as it did', (context) => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-compiler-'));
+  context.onTestFinished(() => fs.rmSync(folder, { recursive: true, force: true }));
+  const require = createRequire(import.meta.url);
+  const file = path.join(folder, 'typescript.js');
+  fs.copyFileSync(require.resolve('typescript'), file);
+  const sizeBefore = fs.statSync(file).size;
+  minifyCompiler(file);
+  assert.ok(fs.statSync(file).size < sizeBefore / 2);
+  const minified: unknown = require(file);
+  assert.ok(typeof minified === 'object' && minified !== null && 'transpile' in minified && typeof minified.transpile === 'function');
+  assert.equal(Reflect.apply(minified.transpile, minified, ['const a: number = 1;']), 'var a = 1;\n');
 });

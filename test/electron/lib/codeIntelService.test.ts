@@ -19,6 +19,7 @@ import waits from '../../helpers/waitFor.mts';
 const { waitFor } = waits;
 const repositoryPath = (relative: string): string => fileURLToPath(new URL(`../../../${relative}`, import.meta.url));
 const ASTRO = repositoryPath('studio/node_modules/astro');
+const NODE_TYPES = repositoryPath('node_modules/@types/node');
 
 interface Site {
   readonly root: string;
@@ -376,4 +377,22 @@ test('no question runs any of the project', (context) => {
   }
   project.items(PAGE, '<style>.a { color: var(--‸) }</style>');
   assert.equal(fs.existsSync(marker), false, 'the project ran');
+});
+
+test("Astro's own types and Node's answer, and only declared @types add globals", (context) => {
+  const project = site(context, {
+    'package.json': '{"dependencies":{"astro":"*"},"devDependencies":{"@types/declared":"*"}}',
+    'node_modules/@types/declared/package.json': '{"name":"@types/declared"}',
+    'node_modules/@types/declared/index.d.ts': 'declare const declaredGlobal: number;\n',
+    'node_modules/@types/brought/package.json': '{"name":"@types/brought"}',
+    'node_modules/@types/brought/index.d.ts': 'declare const broughtGlobal: number;\n',
+    [PAGE]: '',
+    'src/lib/read.ts': '',
+  });
+  fs.symlinkSync(NODE_TYPES, path.join(project.root, 'node_modules', '@types', 'node'), 'junction');
+  assert.ok(project.labels(PAGE, page('Astro.‸', '')).includes('redirect'));
+  assert.ok(project.labels('src/lib/read.ts', 'import fs from "node:fs";\nfs.‸').includes('readFileSync'));
+  const errors = project.errors('src/lib/read.ts', 'export const used = [declaredGlobal, broughtGlobal, process.cwd()];\n');
+  assert.equal(errors.length, 1, errors.join('\n'));
+  assert.match(errors[0] ?? '', /^broughtGlobal: /);
 });

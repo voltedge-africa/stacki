@@ -9,12 +9,14 @@ import { createIdleRelease, IDLE_RELEASE_LIMITS, runtimeCollection } from '#dist
 function harness() {
   let now = 0;
   let collections = 0;
+  let heapBytes = 0;
   let timers: { readonly at: number; readonly action: () => void }[] = [];
   const release = createIdleRelease({
     collect: () => {
       collections += 1;
     },
     now: () => now,
+    heapBytes: () => heapBytes,
     after: (delayMs, action) => {
       const timer = { at: now + delayMs, action };
       timers.push(timer);
@@ -34,10 +36,14 @@ function harness() {
     }
     now = until;
   };
-  return { release, advance, collections: () => collections, pending: () => timers.length };
+  /** The work of a burst leaves this much more on the heap. */
+  const grow = (bytes: number): void => {
+    heapBytes += bytes;
+  };
+  return { release, advance, grow, collections: () => collections, pending: () => timers.length };
 }
 
-const { quietMs, secondCollectionMs } = IDLE_RELEASE_LIMITS;
+const { quietMs, secondCollectionMs, burstQuietMs, burstGrowthBytes } = IDLE_RELEASE_LIMITS;
 
 test('a quiet spell is collected twice, and then left alone until the server works again', () => {
   const { release, advance, collections, pending } = harness();
@@ -73,6 +79,45 @@ test('a server at work is not collected: the quiet is counted from its last mess
   release.touch();
   advance(secondCollectionMs);
   assert.equal(collections(), 1);
+});
+
+test('a burst that grew the heap is collected after a short quiet, at most every half minute', () => {
+  const { release, advance, grow, collections } = harness();
+  grow(burstGrowthBytes - 1);
+  release.touch();
+  advance(burstQuietMs);
+  assert.equal(collections(), 0, 'not enough more to be worth a pause');
+  grow(1);
+  release.touch();
+  advance(burstQuietMs - 1);
+  assert.equal(collections(), 0);
+  advance(1);
+  assert.equal(collections(), 1);
+  // The next burst comes at once, with the server too busy for a long quiet, and waits for the half minute to pass.
+  grow(burstGrowthBytes);
+  for (let message = 0; message < 3; message += 1) {
+    release.touch();
+    advance(quietMs / 2);
+  }
+  assert.equal(collections(), 1);
+  release.touch();
+  advance(burstQuietMs);
+  assert.equal(collections(), 2);
+});
+
+test('a burst still ends in the collections of a long quiet, and messages that never stop are not collected', () => {
+  const { release, advance, grow, collections, pending } = harness();
+  grow(burstGrowthBytes);
+  for (let message = 0; message < 50; message += 1) {
+    release.touch();
+    advance(burstQuietMs - 1);
+  }
+  assert.equal(collections(), 0);
+  advance(1);
+  assert.equal(collections(), 1);
+  advance(quietMs - burstQuietMs + secondCollectionMs);
+  assert.equal(collections(), 3);
+  assert.equal(pending(), 0);
 });
 
 test('stopping cancels what was timed', () => {

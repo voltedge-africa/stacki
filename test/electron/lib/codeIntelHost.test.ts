@@ -153,7 +153,10 @@ test('the utility process is started with a heap limit V8 takes', () => {
   child.kill();
   assert.match(started[0]?.module ?? '', /serviceProcess\.js$/);
   // Bare, a utility process ignores the flag; only `--js-flags` reaches V8 (measured: 4 GB against 1 GB).
-  assert.match(JSON.stringify(started[0]?.options), new RegExp(`"--js-flags=--max-old-space-size=${CODE_INTEL_LIMITS.heapMegabytesMax}"`));
+  assert.match(
+    JSON.stringify(started[0]?.options),
+    new RegExp(`"--js-flags=--max-old-space-size=${CODE_INTEL_LIMITS.heapMegabytesMax} --max-semi-space-size=2"`),
+  );
 });
 
 test('stop, project change and idleness end the process', async () => {
@@ -172,4 +175,32 @@ test('stop, project change and idleness end the process', async () => {
   await other;
   assert.equal(fire(), CODE_INTEL_LIMITS.idleStopMs);
   assert.equal(child().killed, true);
+});
+
+const editors = (presence: 'some' | 'none'): CodeIntelRequest => ({
+  projectPath: '/site',
+  path: toExplorerPath('a.ts'),
+  text: '',
+  query: { kind: 'editors', editors: presence },
+});
+
+test('the process goes a moment after the last editor, stays for the next one, and starts again when asked', async () => {
+  const { host, children, child, fire } = world();
+  assert.equal((await host.request(editors('none'))).kind, 'unavailable');
+  assert.equal(children.length, 0, 'saying nobody edits starts nothing');
+  const first = host.request(question('a.ts'));
+  child().answer();
+  await first;
+  // Another editor before the moment is over keeps it: the timer that would have stopped it is cancelled.
+  await host.request(editors('none'));
+  await host.request(editors('some'));
+  assert.equal(fire(), CODE_INTEL_LIMITS.idleStopMs, 'only the unused-process timer is left');
+  assert.equal(child().killed, true);
+  const again = host.request(question('a.ts'));
+  await host.request(editors('none'));
+  assert.equal(fire(), CODE_INTEL_LIMITS.releaseStopMs);
+  assert.equal(child().killed, true);
+  assert.equal((await again).kind, 'unavailable', 'a question nobody reads any more is answered');
+  void host.request(question('a.ts'));
+  assert.equal(children.length, 3);
 });

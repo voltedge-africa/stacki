@@ -1413,8 +1413,10 @@ export async function runSetup(agent: AgentId, action: SetupAction): Promise<voi
   } else {
     setSetup(reply.value);
   }
-  if (reply.value.step === 'ready') {
-    // Signed in: the agent's connector comes next, without a separate step for the person.
+  if (reply.value.step === 'ready' && action.kind !== 'detect') {
+    // Signed in by the person's own press: the agent's connector comes next, without a separate step. A look at where
+    // the CLI stands, made when the panel opens, installs nothing (the connector is a download of up to 201 MB held
+    // for seconds); the panel then offers the button that does.
     const availability = aiState().agents.find((entry) => entry.agent === agent);
     if (availability?.state === 'needs-install' || availability?.state === 'missing-cli') {
       await installAgent(agent);

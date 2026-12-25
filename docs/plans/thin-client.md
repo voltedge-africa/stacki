@@ -351,3 +351,24 @@ The server gives memory back without a second process: a full collection once it
 (`desktop/bridge/serverAllocator.ts`), and parsers made per channel on first call
 (`shared/ipc/ipcPayloads.ts`). That took the server with a project open from 169 to 248 MB down to
 about 147 MB. The 55 MB between that and the start screen's figure is what the worker is for.
+
+## Third round (2026-12-25): the server side
+
+Measured in the packaged app on Linux, on a loaded machine; summed PSS.
+
+| Figure | Before | After |
+|---|---|---|
+| Full load, peak | 1,071 MB | 751 MB |
+| Code intelligence after one answer | 376 MB | 272 MB, and it leaves 3 s after the last visible code editor |
+| Server across the full-load steps, peak | 272 to 309 MB | 258 MB |
+| Server with a project open and untouched 60 s | 145 to 149 MB | 135 MB |
+| Idle with a project open, whole app | 402.8 MB | 395.6 MB (the limit of 300 is still missed) |
+
+What did it: editors report whether they can be seen; automatic `@types` are those the site's package.json files declare; the
+intelligence child runs with a 2 MB semi-space; a burst that grew the heap is collected after 1.5 quiet seconds; TypeScript ships
+minified; opening the AI panel installs no connector.
+
+Not taken: skipping JSDoc parsing in code intelligence (about 20 MB, but hovers lose their documentation), and a helper for the
+project scan alone. Thirty modules load TypeScript when a project opens (page parsing, the scan, settings tracing, fonts,
+publishing) and every write parses, so a helper for one of them frees nothing. Keeping the compiler out of the resident server
+is the project worker above, with its four prerequisites.

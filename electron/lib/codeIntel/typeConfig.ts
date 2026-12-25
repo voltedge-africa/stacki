@@ -104,6 +104,9 @@ function finished(file: string | undefined, folder: string, written: ts.Compiler
     declarationMap: false,
     sourceMap: false,
   };
+  if (options.types === undefined && options.typeRoots === undefined) {
+    options.types = [...declaredTypes(folder)];
+  }
   delete options.outDir;
   delete options.rootDir;
   delete options.tsBuildInfoFile;
@@ -112,6 +115,60 @@ function finished(file: string | undefined, folder: string, written: ts.Compiler
     options.moduleResolution = ts.ModuleResolutionKind.Bundler;
   }
   return { file, folder, options, aliases: aliasesOf(options, folder) };
+}
+
+const TYPES_SCOPE = '@types/';
+const DEPENDENCY_FIELDS = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'] as const;
+
+// The `@types` packages whose globals a project with no `types` of its own gets: those its package.json files declare
+// (its own and every one above it, as a workspace holds them), and Node's. TypeScript would take every installed one,
+// which in a hoisted node_modules is what the dependencies of dependencies brought: parsed and held for globals nobody
+// asked for. A file that imports such a package still gets its types, through the import.
+function declaredTypes(folder: string): readonly string[] {
+  const folders = ancestorsOf(folder);
+  const names = new Set(['node']);
+  for (const at of folders) {
+    for (const name of declaredIn(`${at}/package.json`)) {
+      names.add(name);
+    }
+  }
+  // Only what is installed: naming an absent one is an error of its own.
+  return [...names].filter((name) => folders.some((at) => ts.sys.fileExists(`${at}/node_modules/${TYPES_SCOPE}${name}/package.json`)));
+}
+
+function ancestorsOf(folder: string): readonly string[] {
+  const folders = [folder];
+  // Ends at the filesystem's root, which is its own parent.
+  for (let at = folder; folderOf(at) !== at; at = folderOf(at)) {
+    folders.push(folderOf(at));
+  }
+  return folders;
+}
+
+function declaredIn(manifest: string): readonly string[] {
+  const text = ts.sys.readFile(manifest);
+  if (text === undefined) {
+    return [];
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    // A manifest being typed is not an error of this question.
+    return [];
+  }
+  if (typeof parsed !== 'object' || parsed === null) {
+    return [];
+  }
+  return DEPENDENCY_FIELDS.flatMap((field) => {
+    const listed: unknown = Reflect.get(parsed, field);
+    if (typeof listed !== 'object' || listed === null) {
+      return [];
+    }
+    return Object.keys(listed)
+      .filter((name) => name.startsWith(TYPES_SCOPE))
+      .map((name) => name.slice(TYPES_SCOPE.length));
+  });
 }
 
 function aliasesOf(options: ts.CompilerOptions, folder: string): readonly PathAlias[] {

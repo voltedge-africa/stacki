@@ -7,6 +7,7 @@
 // it is written, the files go through the same witnessed document writer the Style panel uses, and any failure puts back the files
 // already written. What was unchecked is remembered in `.stacki/breakpoint-sync.json` (shared/properties/breakpointSyncRecord.ts).
 // `restoreBreakpointSync` is that apply's Undo and Redo, from a bounded in-memory journal.
+import type { ProjectCache } from '../lib/projectCache';
 import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -680,3 +681,12 @@ async function readForUsage(abs: string): Promise<UsageRead> {
     return { kind: 'unreadable' };
   }
 }
+
+export const breakpointCache: ProjectCache = {
+  size: () => journal.size + usageCache.size,
+  release: () => {
+    journal.clear();
+    usageCache.clear();
+    usageCacheChars = 0;
+  },
+};

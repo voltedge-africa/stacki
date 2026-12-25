@@ -10,6 +10,7 @@ import { browserPath } from './browserPath';
 import { startDesktopFixture } from './desktopFixture';
 import { startStyleFixture } from './stylePanelFixture';
 
+const FIRST_PAINT_MS_MAX = 120_000;
 const source = `---
 const heading = "Shared heading";
 ---
@@ -47,7 +48,8 @@ try {
 }
 async function checkTextEditing(page: Page, root: string) {
   const frame = page.frameLocator('iframe').first();
-  await frame.locator('h1').waitFor();
+  // The first paint waits for a dev server to compile the page: the one wait here that a busy machine makes long.
+  await frame.locator('h1').waitFor({ timeout: FIRST_PAINT_MS_MAX });
   // The inspector's tab, not the top bar's Settings button.
   const settings = page.locator('.right-tabs').getByRole('button', { name: 'Settings', exact: true });
   await settings.first().click();

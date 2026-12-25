@@ -5,6 +5,7 @@
 //
 // What a preview read is kept for a few minutes, so the plan the person reviews and the write that follows use the
 // same posts (and the same revision) without fetching again. Refresh is limited to once per 30 seconds per source.
+import type { ProjectCache } from '../../../lib/projectCache';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -306,3 +307,8 @@ export function forgetFeedReads(): void {
   keptReads.clear();
   forgetRefreshTurns();
 }
+
+export const feedReadCache: ProjectCache = {
+  size: () => keptReads.size,
+  release: () => keptReads.clear(),
+};

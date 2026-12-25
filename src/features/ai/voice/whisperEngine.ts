@@ -75,12 +75,15 @@ const FAILURE_OF_WORKER: { readonly [Failure in WorkerFailure]: EngineFailure } 
   failed: 'engineCrashed',
 };
 
+/** What a host uses of a worker. */
+export type HostedWorker = Pick<Worker, 'addEventListener' | 'postMessage' | 'terminate'>;
+
 /** The real worker host: one worker for the app, created on the first session. */
-export function createWorkerHost(createWorker: () => Worker): WhisperHost {
-  let worker: Worker | undefined;
+export function createWorkerHost(createWorker: () => HostedWorker): WhisperHost {
+  let worker: HostedWorker | undefined;
   let loaded: WhisperModelId | undefined;
   let loading: { readonly model: WhisperModelId; readonly done: Promise<Result<void, EngineFailure>> } | undefined;
-  let idleTimer: ReturnType<typeof setTimeout> | undefined;
+  let idleTimer: ReturnType<typeof setInterval> | undefined;
   let nextId = 0;
   const pending = new Map<number, (result: Result<Transcript, EngineFailure>) => void>();
   let onLoad: ((message: FromWorker) => void) | undefined;
@@ -100,7 +103,7 @@ export function createWorkerHost(createWorker: () => Worker): WhisperHost {
     assert(worker !== undefined, 'createWorkerHost: a message goes to a running worker');
     worker.postMessage(message, message.kind === 'transcribe' ? [message.audio.buffer] : []);
   };
-  const start = (): Worker => {
+  const start = (): HostedWorker => {
     const created = createWorker();
     created.addEventListener('message', (event: MessageEvent) => {
       const data: unknown = event.data;
@@ -164,10 +167,25 @@ export function createWorkerHost(createWorker: () => Worker): WhisperHost {
     return done;
   };
 
+  // Ends the worker once it has been idle for the bound. One still loading or decoding then is asked again a bound
+  // later: a session given up in the middle of either would otherwise leave its worker and model for good.
+  const release = (): void => {
+    clearInterval(idleTimer);
+    idleTimer = setInterval(() => {
+      if (pending.size > 0 || loading !== undefined) {
+        return;
+      }
+      clearInterval(idleTimer);
+      worker?.terminate();
+      worker = undefined;
+      loaded = undefined;
+    }, DICTATION_LIMITS.workerIdleMs);
+  };
+
   return {
     isWarm: (model) => loaded === model,
     load: (model) => {
-      clearTimeout(idleTimer);
+      clearInterval(idleTimer);
       return load(model);
     },
     transcribe: (audio, language) => {
@@ -190,16 +208,7 @@ export function createWorkerHost(createWorker: () => Worker): WhisperHost {
         send({ kind: 'transcribe', requestId, audio, language });
       });
     },
-    release: () => {
-      clearTimeout(idleTimer);
-      idleTimer = setTimeout(() => {
-        if (pending.size === 0 && loading === undefined) {
-          worker?.terminate();
-          worker = undefined;
-          loaded = undefined;
-        }
-      }, DICTATION_LIMITS.workerIdleMs);
-    },
+    release,
   };
 }
 
@@ -219,18 +228,33 @@ export interface VadHost {
 }
 
 /** The real detector host: one worker for the app, loaded with the first session. */
-export function createVadHost(createWorker: () => Worker): VadHost {
-  let worker: Worker | undefined;
+export function createVadHost(createWorker: () => HostedWorker): VadHost {
+  let worker: HostedWorker | undefined;
   let state: 'idle' | 'ready' | 'unavailable' = 'idle';
   let loading: Promise<'ready' | 'unavailable'> | undefined;
   const heard = probabilityWindows();
   let nextId = 0;
   let generation = 0;
-  let idleTimer: ReturnType<typeof setTimeout> | undefined;
+  let idleTimer: ReturnType<typeof setInterval> | undefined;
   const send = (message: ToVad, transfer: Transferable[] = []): void => worker?.postMessage(message, transfer);
+  // As Whisper's: one still loading at the bound is asked again, so it never outlives its session for good.
+  const release = (): void => {
+    clearInterval(idleTimer);
+    idleTimer = setInterval(() => {
+      if (loading !== undefined) {
+        return;
+      }
+      clearInterval(idleTimer);
+      // A detector that could not load stays known as unavailable; it holds no session worth keeping a worker for.
+      worker?.terminate();
+      worker = undefined;
+      state = state === 'ready' ? 'idle' : state;
+      heard.clear();
+    }, DICTATION_LIMITS.workerIdleMs);
+  };
   return {
     load: (model) => {
-      clearTimeout(idleTimer);
+      clearInterval(idleTimer);
       if (state !== 'idle') {
         return Promise.resolve(state);
       }
@@ -282,18 +306,7 @@ export function createVadHost(createWorker: () => Worker): VadHost {
     },
     windows: heard.read,
     forget: heard.forget,
-    release: () => {
-      clearTimeout(idleTimer);
-      idleTimer = setTimeout(() => {
-        // A detector that could not load stays known as unavailable; it holds no session worth keeping a worker for.
-        if (loading === undefined) {
-          worker?.terminate();
-          worker = undefined;
-          state = state === 'ready' ? 'idle' : state;
-          heard.clear();
-        }
-      }, DICTATION_LIMITS.workerIdleMs);
-    },
+    release,
   };
 }
 

@@ -5,14 +5,10 @@ import { boolean, count, pathText, record, text } from '../../../shared/core/bou
 import { parseIpcPayload } from '../../../shared/ipc/ipcPayloads';
 import type { Result } from '../../../shared/core/result';
 import { failureOf } from '../../lib/cleanError';
+import type { TerminalChunk } from '../../../shared/ipc/terminalView';
 
-export interface TerminalDataEvent {
+export interface TerminalDataEvent extends TerminalChunk {
   readonly id: string;
-  readonly data: string;
-}
-export interface TerminalExitEvent {
-  readonly id: string;
-  readonly exitCode: number;
 }
 export interface TerminalProcessEvent {
   readonly id: string;
@@ -32,6 +28,22 @@ export function resizeTerminal(id: string, cols: number, rows: number) {
 export function closeTerminal(id: string) {
   const payload = parseIpcPayload('terminal:close', { id });
   return terminalRequest(parseBooleanResult, () => window.avb.closeTerminal(payload));
+}
+
+export function holdTerminal(id: string) {
+  const payload = parseIpcPayload('terminal:hold', { id });
+  return terminalRequest(parseBooleanResult, () => window.avb.holdTerminal(payload));
+}
+
+export function keepTerminal(id: string, linesAboveCursor: number) {
+  const payload = parseIpcPayload('terminal:keep', { id, linesAboveCursor });
+  return terminalRequest(parseBooleanResult, () => window.avb.keepTerminal(payload));
+}
+
+/** With `from`, only what was printed since that number; without it, the screen too (shared/ipc/terminalView.ts). */
+export function showTerminal(id: string, from?: number) {
+  const payload = parseIpcPayload('terminal:show', from === undefined ? { id } : { id, from });
+  return terminalRequest(parseShowResult, () => window.avb.showTerminal(payload));
 }
 
 export function saveTerminalClipboardImage(bytes: Uint8Array, mime: string) {
@@ -60,22 +72,20 @@ export function onTerminalData(callback: (event: TerminalDataEvent) => void): ()
   return window.avb.onTerminalData((input) => callback(parseTerminalData(input)));
 }
 
-export function onTerminalExit(callback: (event: TerminalExitEvent) => void): () => void {
-  return window.avb.onTerminalExit((input) => callback(parseTerminalExit(input)));
-}
-
 export function onTerminalProcess(callback: (event: TerminalProcessEvent) => void): () => void {
   return window.avb.onTerminalProcess((input) => callback(parseTerminalProcess(input)));
 }
 
-export function parseTerminalData(input: unknown): TerminalDataEvent {
-  const value = record(input);
-  return { id: text(value['id']), data: text(value['data']) };
+export function onTerminalTitle(callback: (event: { readonly id: string; readonly title: string }) => void): () => void {
+  return window.avb.onTerminalTitle((input) => {
+    const value = record(input);
+    callback({ id: text(value['id']), title: text(value['title']) });
+  });
 }
 
-export function parseTerminalExit(input: unknown): TerminalExitEvent {
+export function parseTerminalData(input: unknown): TerminalDataEvent {
   const value = record(input);
-  return { id: text(value['id']), exitCode: count(value['exitCode']) };
+  return { id: text(value['id']), data: text(value['data']), at: count(value['at']) };
 }
 
 export function parseTerminalProcess(input: unknown): TerminalProcessEvent {
@@ -89,6 +99,38 @@ function parseStartResult(input: unknown): IpcResults['terminal:start'] {
     return { ok: true, id: text(value['id']) };
   }
   return { ok: false, error: text(value['error']) };
+}
+
+function parseShowResult(input: unknown): IpcResults['terminal:show'] {
+  const value = record(input);
+  if (!boolean(value['ok'])) {
+    return { ok: false };
+  }
+  return {
+    ok: true,
+    screen: value['screen'] === undefined ? undefined : parseScreen(value['screen']),
+    after: output(value['after']),
+    at: count(value['at']),
+    ...(value['title'] === undefined ? {} : { title: output(value['title']) }),
+  };
+}
+
+function parseScreen(input: unknown) {
+  const value = record(input);
+  return {
+    text: output(value['text']),
+    cols: count(value['cols']),
+    rows: count(value['rows']),
+    ...(value['viewportLine'] === undefined ? {} : { viewportLine: count(value['viewportLine']) }),
+  };
+}
+
+// A terminal's output is the user's content: as long as it is (AGENTS.md rule 11).
+function output(input: unknown): string {
+  if (typeof input !== 'string') {
+    throw new Error('Terminal output: expected a string');
+  }
+  return input;
 }
 
 function parseBooleanResult(input: unknown): { readonly ok: boolean } {

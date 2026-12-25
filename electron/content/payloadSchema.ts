@@ -15,6 +15,7 @@
 // Stacki's field types (shared/properties/cmsRemoteSchema.ts) and translates
 // values with, in both directions.
 
+import type { ProjectCache } from '../lib/projectCache';
 import { assert } from '../../shared/core/assert';
 import { PLATFORM_LIMITS } from '../../shared/core/limits';
 import { payloadRequest, type PayloadTarget } from './payloadClient';
@@ -816,3 +817,8 @@ async function sampleLocalized(target: PayloadTarget, slug: string, sampled: Set
   }
   return names;
 }
+
+export const payloadSchemaCache: ProjectCache = {
+  size: () => schemas.size,
+  release: () => schemas.clear(),
+};

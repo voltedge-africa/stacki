@@ -97,6 +97,7 @@ export default function TerminalDock(props: TerminalDockProps) {
                 terminalId={tab.id}
                 projectPath={props.projectPath}
                 autoLaunch={tab.launch ?? autoLaunch}
+                shell={tab.launch === undefined ? 'any' : 'new'}
                 shown={props.open && tab.id === terminals.activeId}
                 onTitleChange={(title) => terminals.setTabTitle(tab.id, title)}
               />

@@ -2,11 +2,11 @@
 // name out of its address, so a reload after this is an ordinary one.
 import { parseRestId } from '../../../shared/ipc/restRecord';
 import { REST_QUERY } from '../../../shared/ipc/wireProtocol';
-import { takeRestRecord } from '../../ipc/restBridge';
+import { takeRestRecord } from '../../ipc/pageRestBridge';
 import { setRestReturn } from '../../lib/restState';
 
 /** Where the resting page leaves a press made on it (electron/http/restRoute.ts). */
-export const REST_PRESS_KEY = 'stacki.rest.press';
+const REST_PRESS_KEY = 'stacki.rest.press';
 
 export async function takeRestReturn(): Promise<void> {
   const address = new URL(window.location.href);

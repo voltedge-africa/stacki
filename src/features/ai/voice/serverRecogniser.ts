@@ -247,7 +247,11 @@ export function createServerDetector(send: RecogniserFetch): VadHost {
     },
     windows: heard.read,
     forget: heard.forget,
-    release: () => undefined,
+    // Nothing runs in the page: only what was heard of the session is let go.
+    release: () => {
+      session = undefined;
+      heard.clear();
+    },
   };
 }
 

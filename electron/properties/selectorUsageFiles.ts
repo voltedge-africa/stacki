@@ -6,6 +6,7 @@
 // Packages are searched only for the names and pieces the project's own files
 // did not mention, and each answer is cached until the installed packages
 // change, so the first check pays for the read and later ones mostly do not.
+import type { ProjectCache } from '../lib/projectCache';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { assert } from '../../shared/core/assert';
@@ -443,3 +444,8 @@ function remember(asked: MentionInterest, found: MentionHits, cache: PackageCach
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
+
+export const packageSearchCache: ProjectCache = {
+  size: () => packageCaches.size,
+  release: () => packageCaches.clear(),
+};

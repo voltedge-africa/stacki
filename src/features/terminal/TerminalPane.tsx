@@ -13,6 +13,8 @@ interface TerminalPaneProps {
   readonly terminalId: string;
   readonly projectPath: string;
   readonly autoLaunch: string;
+  /** `new` for a tab opened to run a command of its own (terminalRuntime.ts). */
+  readonly shell: 'new' | 'any';
   readonly onTitleChange: (title: string) => void;
   /** Whether the tab is the one on screen, in an open dock. */
   readonly shown: boolean;
@@ -25,6 +27,7 @@ const TerminalPane = forwardRef<TerminalPaneHandle, TerminalPaneProps>(function 
   const autoLaunchRef = useRef(props.autoLaunch);
   const titleChangedRef = useRef(props.onTitleChange);
   const [scrolledUp, setScrolledUp] = useState(false);
+  const shellRef = useRef(props.shell);
   autoLaunchRef.current = props.autoLaunch;
   titleChangedRef.current = props.onTitleChange;
 
@@ -47,6 +50,7 @@ const TerminalPane = forwardRef<TerminalPaneHandle, TerminalPaneProps>(function 
       terminalId: props.terminalId,
       projectPath: props.projectPath,
       autoLaunch: () => autoLaunchRef.current,
+      shell: shellRef.current,
       titleChanged: (title) => titleChangedRef.current(title),
       scrolled: setScrolledUp,
     });

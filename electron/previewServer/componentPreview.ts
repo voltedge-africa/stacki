@@ -653,11 +653,45 @@ if (selected) {
         // to the iframe viewport (so they measure small), then re-anchor to
         // the transformed stage and spill past the card. Pin them into flow
         // with an inline style, which outranks any stylesheet rule.
+        // Only an element something positions is asked for its computed style: asking every element of every preview
+        // grew the webview by a megabyte per preview loaded, never given back (measured on WebKitGTK 2.52). So the
+        // candidates are what the style rules and inline styles name. UNPOSITIONED values can make nothing fixed.
+        var UNPOSITIONED = /^(|static|relative|absolute|initial|unset)$/;
+        function positionedSelectors(rules, parent, found) {
+          for (var i = 0; i < rules.length; i++) {
+            var rule = rules[i];
+            var selector = parent;
+            if (rule.selectorText) {
+              // A nested rule's selector is read against the rule around it.
+              var own = rule.selectorText;
+              selector = parent === '' ? own : own.indexOf('&') >= 0 ? own.split('&').join(':is(' + parent + ')') : ':is(' + parent + ') ' + own;
+            }
+            if (rule.style && selector !== '' && !UNPOSITIONED.test(rule.style.position || '')) found.push(selector);
+            if (rule.styleSheet) positionedSelectors(rule.styleSheet.cssRules, selector, found);
+            if (rule.cssRules) positionedSelectors(rule.cssRules, selector, found);
+          }
+        }
+        function positionCandidates() {
+          // The browser's own rules position an open popover, and any element may say so inline.
+          var found = ['[popover]', '[style*="position"]'];
+          try {
+            for (var i = 0; i < document.styleSheets.length; i++) positionedSelectors(document.styleSheets[i].cssRules, '', found);
+            var usable = found.filter(function (selector) {
+              // A pseudo-element's selector matches no element; one this engine cannot query means every element is asked.
+              if (selector.indexOf('::') >= 0) return false;
+              stage.querySelector(selector);
+              return true;
+            });
+            return stage.querySelectorAll(usable.join(','));
+          } catch (e) {
+            // A sheet of another origin cannot be read.
+            return stage.querySelectorAll('*');
+          }
+        }
         function unfix() {
-          var all = stage.querySelectorAll('*');
-          for (var i = -1; i < all.length; i++) {
-            var el = i < 0 ? stage.firstElementChild : all[i];
-            if (!el) continue;
+          var all = positionCandidates();
+          for (var i = 0; i < all.length; i++) {
+            var el = all[i];
             var p = getComputedStyle(el).position;
             if (p === 'fixed' || p === 'sticky') el.style.position = 'relative';
           }

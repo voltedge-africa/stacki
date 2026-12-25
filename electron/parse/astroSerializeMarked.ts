@@ -330,11 +330,39 @@ function markedMap(node: MapNode, indent: string, place: MarkedPlace): string {
   return text.slice(0, -1) + node.tail + '}';
 }
 
+// A guard's last return may be written in parentheses, `return (` markup `);`. The guard's span ends at the markup,
+// so that the statements print back as written, and the closing parenthesis is in the code after it. Marked, the two
+// returns are one `return <Fragment>…</Fragment>`, which has no opening parenthesis for it to close: it is taken out
+// of that code here, once for each one the return opened. Ends after one step per child and per parenthesis.
+function withoutGuardParens(node: MapNode): MapNode {
+  const parts = node.bodyParts;
+  if (parts === undefined) {
+    return node;
+  }
+  const adjusted = [...parts];
+  for (let index = 0; index < node.children.length; index++) {
+    const child = node.children[index];
+    const after = adjusted[index + 1];
+    if (child === undefined || after === undefined || child.kind !== 'cond' || child.guard === undefined) {
+      continue;
+    }
+    const opened = /\breturn([\s(]*)$/.exec(child.guard.gap)?.[1] ?? '';
+    let rest = after;
+    for (const character of opened) {
+      if (character === '(') {
+        rest = rest.replace(/^\s*\)/, '');
+      }
+    }
+    adjusted[index + 1] = rest;
+  }
+  return { ...node, bodyParts: adjusted };
+}
+
 function markedMapCall(node: MapNode, indent: string, place: MarkedPlace): string {
   const { path, atRoot, depth, stamp, source } = place;
   assert(depth <= LIMITS.treeDepthMax, 'markedMap: depth limit');
   if (node.bodyParts !== undefined) {
-    const text = serializeMapCallback(node, (child, index) => {
+    const text = serializeMapCallback(withoutGuardParens(node), (child, index) => {
       const marked =
         child.kind === 'chunk-group' ? '' : markedText(child, '', { path: `${path}.${index}`, inSlot: true, atRoot, depth: depth + 1, stamp, source });
       // A guard (`if (!Block) return null; return <Block />`) stands where statements are: in the preview it is the

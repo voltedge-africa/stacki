@@ -183,3 +183,36 @@ test('a callback code part of any length is accepted, not refused for its size',
   const bodyParts = ['', 'x'.repeat(1_000_001)];
   assert.doesNotThrow(() => parsePageNode({ ...node, bodyParts }));
 });
+
+test('a guard whose returns are written in parentheses is marked as one return that compiles', async () => {
+  // As a person's menu has it: the early return in braces, both values in parentheses, twice even.
+  const source = [
+    '---',
+    'const items = [{ href: "/a", label: "A", menu: [] }];',
+    '---',
+    '{items.map((item) => {',
+    '  const menu = item.menu;',
+    '  if (menu && menu.length > 0) {',
+    '    return (',
+    '      <div class="menu">{item.label}</div>',
+    '    );',
+    '  }',
+    '  return ((',
+    '    <a href={item.href}>{item.label}</a>',
+    '  ));',
+    '})}',
+    '',
+  ].join('\n');
+  const model = parsed(source);
+  assert.equal(serializePage(model), source, 'the statements are written back as they were, parentheses included');
+  const marked = serializePageMarked(model);
+  assert.match(marked, /<\/Fragment>;\n\}\)\}/, 'the one return ends the callback: no parenthesis is left to close a return that opened none');
+  const result = await transform(marked, { filename: '/Menu.astro' });
+  assert.deepEqual(
+    result.diagnostics.filter((diagnostic) => diagnostic.severity === 1),
+    [],
+  );
+  const modern = await transformModern(marked, { filename: '/Menu.astro' });
+  assert.deepEqual(modern.diagnostics, [], 'the compiler of Astro 7 takes it too');
+  await compileJavaScript(modern.code, { loader: 'ts' });
+});

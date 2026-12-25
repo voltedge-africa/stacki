@@ -19,7 +19,7 @@ import { waitFor } from '../../helpers/waitFor.mts';
 
 const APP_FRAME = `document.querySelector('iframe[title="API tour"]')`;
 /** Under the 5 MB a response of a third party's may be (shared/properties/appNet.ts), and far past one socket read. */
-const LARGE_BYTES = 4 * 1024 * 1024;
+const LARGE_BYTES = 6 * 1024 * 1024;
 
 const PAGE = `---
 ---

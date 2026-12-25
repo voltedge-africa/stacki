@@ -707,6 +707,7 @@ interface AppAttributeMatch { path: string; nodeId: string; value: string }
 | `auth.token` | `{ provider }` | `AppAccessToken`: `{ accessToken, tokenType, expiresAtMs }`, refreshed by Stacki first when it is about to lapse |
 | `auth.disconnect` | `{ provider }` | `AppEditOutcome` |
 | `auth.status` | none | `AppAuthStatus[]`, one per declared provider |
+| `net.upload`, `net.read`, `net.cancel` | a body on its way, a chunk at a time; `stacki.net` calls them for you | `{ upload }`, `{ body, done }` |
 | `net.fetch` | `AppNetRequest`: `{ url, method?, headers?, body?, encoding?, auth? }` | `AppNetResponse`: `{ status, url, headers, body, encoding }`; see [Calling services from Stacki](#calling-services-from-stacki) |
 
 Edits run the editor's own gestures: each is one undo step, is saved before the promise resolves,
@@ -1698,8 +1699,8 @@ interface AppNetRequest {
   url: string;                       // https only
   method?: 'GET' | 'HEAD' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';  // GET by default
   headers?: Record<string, string>;
-  body?: string;                     // not for GET or HEAD
-  encoding?: 'utf8' | 'base64';      // the body's; utf8 by default
+  body?: string | ArrayBuffer | Uint8Array | Blob | ReadableStream; // not for GET or HEAD; any size
+  encoding?: 'utf8' | 'base64';      // a string body's; utf8 by default
   auth?: string;                     // a provider id: Stacki adds `Authorization: Bearer <its access token>`
 }
 interface AppNetResponse { status: number; url: string; headers: Record<string, string>; body: string; encoding: 'utf8' | 'base64' }
@@ -1708,13 +1709,29 @@ interface AppNetResponse { status: number; url: string; headers: Record<string, 
 - **Hosts.** Only the hosts the manifest declares in `network`, and its providers' token hosts. A
   redirect is followed only to one of them, at most 3 times; the authorization is dropped when the
   host changes.
-- **Bounds.** The body is at most 5 MiB each way; a request takes at most 30 seconds, redirects
-  included; an app makes at most 120 requests a minute; at most 32 headers.
+- **Size.** A body of any size passes, either way. A large request body is sent to Stacki a chunk at
+  a time and kept in a file until the request is made; a large answer is read from the service only as
+  fast as the app takes it. `stacki.net.fetch` gathers the whole answer into one string, so for a very
+  large one use `stacki.net.stream` below.
+- **Bounds.** An answer must start within 30 seconds, redirects included (longer for a large body
+  going up), and each next part of it within 30; an app makes at most 120 requests a minute; at most
+  32 headers.
 - **Headers.** Cookies are stripped both ways: none are sent, and `set-cookie` is never passed on.
   An app cannot send `cookie`, `host`, `origin`, `referer`, `content-length`, the connection and
   transfer headers, or `proxy-*` and `sec-*` headers, nor `authorization` together with `auth`.
 - **Answer.** The final URL after redirects, lowercase headers, and the body as text, or `base64`
   when it is not text. A status the service answers (a 404 included) is an answer, not an error.
+
+`stacki.net.stream(request)` takes the same request and answers as soon as the service does, with
+`body` a `ReadableStream` of bytes. Nothing more is read from the service until the app reads, and
+`body.cancel()` ends the request:
+
+```js
+const reply = await stacki.net.stream({ url: 'https://<the API host>/v1/export' });
+for await (const bytes of reply.body) {
+  // each part as it arrives
+}
+```
 
 ### Example: Google Analytics
 

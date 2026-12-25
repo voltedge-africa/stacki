@@ -20,7 +20,15 @@ import {
   type AppAuthStatus,
 } from '../../../vendor/stacki/shared/properties/appAuth';
 import { record } from '../../shared/validation';
-import { APP_NET_LIMITS, parseAppNetResponse, type AppNetRequest, type AppNetResponse } from '../../../vendor/stacki/shared/properties/appNet';
+import {
+  APP_NET_LIMITS,
+  parseAppNetResponse,
+  parseAppNetStreamAnswer,
+  type AppNetRequest,
+  type AppNetResponse,
+  type AppNetStreamAnswer,
+  type AppNetStreamOperation,
+} from '../../../vendor/stacki/shared/properties/appNet';
 import { request } from '../project/projectClient';
 
 /** Listeners of sign-in changes in this tab: Studio has no push channel for them, so the calls here announce them. */
@@ -85,6 +93,13 @@ export async function runAppNetFetch(_projectPath: string, appId: string, reques
   return parseAppsResult(
     await post('/studio/api/apps/net/fetch', { id: appId, request }, { timeoutMs: APP_NET_LIMITS.timeoutMs + 10_000 }),
     parseAppNetResponse,
+  );
+}
+
+export async function runAppNetStream(_projectPath: string, appId: string, operation: AppNetStreamOperation): Promise<AppsResult<AppNetStreamAnswer>> {
+  return parseAppsResult(
+    await post('/studio/api/apps/net/stream', { id: appId, operation }, { timeoutMs: APP_NET_LIMITS.timeoutMs + 10_000 }),
+    parseAppNetStreamAnswer,
   );
 }
 

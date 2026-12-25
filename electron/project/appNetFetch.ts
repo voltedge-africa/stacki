@@ -10,18 +10,20 @@
 //   app's sign-in (appSignIn.ts), so the token never reaches the app for it.
 // - No cookies go out and none come back; the request carries no credentials
 //   of the host's own.
-// - Bounded: the body each way, the time, and each app's requests a minute.
+// - Bounded: the time, and each app's requests a minute. A body is not: it passes in chunks (appNetStreams.ts).
 import { assert } from '../../shared/core/assert';
 import { appConnectHosts } from '../../shared/properties/appAuth';
 import type { AppManifest } from '../../shared/properties/apps';
 import { APP_NET_LIMITS, type AppNetRequest, type AppNetResponse } from '../../shared/properties/appNet';
-import { readBounded } from './appGitHub';
+import { NetDownload, type AppNetStreams, type NetUpload } from './appNetStreams';
 
 export interface AppNetDependencies {
   readonly fetch: (url: string, init: RequestInit) => Promise<Response>;
   readonly now: () => number;
   /** The app's access token for one of its providers (appSignIn.ts `token`). */
   readonly accessToken: (manifest: AppManifest, provider: string) => Promise<string>;
+  /** Where bodies on their way are kept. */
+  readonly streams: AppNetStreams;
 }
 
 /** Each app's requests in the last minute. */
@@ -48,7 +50,7 @@ export function createAppNetRate(now: () => number): { readonly spend: (appId: s
   };
 }
 
-/** Makes one request for an app. An undeclared host, a spent rate or an oversized answer throws, as an expected failure the caller answers. */
+/** Makes one request for an app. An undeclared host or a spent rate throws, as an expected failure the caller answers. */
 export async function appNetFetch(
   manifest: AppManifest,
   request: AppNetRequest,
@@ -65,37 +67,63 @@ export async function appNetFetch(
   if (request.auth !== undefined) {
     headers.set('authorization', `Bearer ${await dependencies.accessToken(manifest, request.auth)}`);
   }
-  const signal = AbortSignal.timeout(APP_NET_LIMITS.timeoutMs);
+  const upload = request.upload === undefined ? undefined : await dependencies.streams.take(manifest.id, request.upload);
+  try {
+    return await follow(manifest, request, { first, headers, allowed, upload }, dependencies);
+  } finally {
+    upload?.discard();
+  }
+}
+
+interface Prepared {
+  readonly first: URL;
+  readonly headers: Headers;
+  readonly allowed: ReadonlySet<string>;
+  readonly upload: NetUpload | undefined;
+}
+
+async function follow(
+  manifest: AppManifest,
+  request: AppNetRequest,
+  { first, headers, allowed, upload }: Prepared,
+  dependencies: AppNetDependencies,
+): Promise<AppNetResponse> {
   let url = first;
   let method: string = request.method;
   let body: Blob | undefined =
-    request.body === undefined ? undefined : new Blob([Buffer.from(request.body, request.encoding === 'base64' ? 'base64' : 'utf8')]);
-  if (body !== undefined && body.size > APP_NET_LIMITS.requestBytesMax) {
-    throw new Error(`The request body exceeds ${APP_NET_LIMITS.requestBytesMax} bytes`);
+    upload?.body ?? (request.body === undefined ? undefined : new Blob([Buffer.from(request.body, request.encoding === 'base64' ? 'base64' : 'utf8')]));
+  // Until the answer starts; the time a large body takes to send is added to it.
+  const abort = new AbortController();
+  const startMsMax = APP_NET_LIMITS.timeoutMs + Math.ceil(((body?.size ?? 0) / APP_NET_LIMITS.uploadBytesPerSecondMin) * 1000);
+  const timer = setTimeout(() => abort.abort(new Error('timed out')), startMsMax);
+  try {
+    // Bounded: each turn follows one redirect, and there are at most redirectsMax of them.
+    for (let redirects = 0; redirects <= APP_NET_LIMITS.redirectsMax; redirects += 1) {
+      const response = await send(dependencies, url, { method, headers, body, signal: abort.signal });
+      const location = response.status >= 300 && response.status < 400 ? (response.headers.get('location') ?? undefined) : undefined;
+      if (location === undefined) {
+        clearTimeout(timer);
+        return await answer(response, url, { manifest, request, abort, streams: dependencies.streams });
+      }
+      const next = new URL(location, url);
+      if (next.protocol !== 'https:' || !allowed.has(next.host)) {
+        throw new Error(`${manifest.name}'s request was redirected to ${next.host}, which its network list does not declare`);
+      }
+      // The signed authorization is for the host the app named; a redirect elsewhere goes without it.
+      if (next.host !== first.host) {
+        headers.delete('authorization');
+      }
+      if (response.status === 303 || ((response.status === 301 || response.status === 302) && method === 'POST')) {
+        method = 'GET';
+        body = undefined;
+        headers.delete('content-type');
+      }
+      url = next;
+    }
+    throw new Error(`${manifest.name}'s request was redirected more than ${APP_NET_LIMITS.redirectsMax} times`);
+  } finally {
+    clearTimeout(timer);
   }
-  // Bounded: each turn follows one redirect, and there are at most redirectsMax of them.
-  for (let redirects = 0; redirects <= APP_NET_LIMITS.redirectsMax; redirects += 1) {
-    const response = await send(dependencies, url, { method, headers, body, signal });
-    const location = response.status >= 300 && response.status < 400 ? (response.headers.get('location') ?? undefined) : undefined;
-    if (location === undefined) {
-      return answer(response, url);
-    }
-    const next = new URL(location, url);
-    if (next.protocol !== 'https:' || !allowed.has(next.host)) {
-      throw new Error(`${manifest.name}'s request was redirected to ${next.host}, which its network list does not declare`);
-    }
-    // The signed authorization is for the host the app named; a redirect elsewhere goes without it.
-    if (next.host !== first.host) {
-      headers.delete('authorization');
-    }
-    if (response.status === 303 || ((response.status === 301 || response.status === 302) && method === 'POST')) {
-      method = 'GET';
-      body = undefined;
-      headers.delete('content-type');
-    }
-    url = next;
-  }
-  throw new Error(`${manifest.name}'s request was redirected more than ${APP_NET_LIMITS.redirectsMax} times`);
 }
 
 async function send(
@@ -117,8 +145,28 @@ async function send(
   }
 }
 
-async function answer(response: Response, url: URL): Promise<AppNetResponse> {
-  const bytes = await readBounded(response, APP_NET_LIMITS.responseBytesMax);
+interface Answering {
+  readonly manifest: AppManifest;
+  readonly request: AppNetRequest;
+  readonly abort: AbortController;
+  readonly streams: AppNetStreams;
+}
+
+async function answer(response: Response, url: URL, { manifest, request, abort, streams }: Answering): Promise<AppNetResponse> {
+  const head = { status: response.status, url: url.toString(), headers: passedHeaders(response) };
+  const download = new NetDownload(response.body?.getReader(), abort, APP_NET_LIMITS.timeoutMs);
+  if (request.reply === 'stream') {
+    return { ...head, body: '', encoding: 'base64', next: streams.keep(manifest.id, download) };
+  }
+  const { bytes, done } = await download.first();
+  if (!done) {
+    return { ...head, body: Buffer.from(bytes).toString('base64'), encoding: 'base64', next: streams.keep(manifest.id, download) };
+  }
+  const text = textOf(bytes);
+  return text === undefined ? { ...head, body: Buffer.from(bytes).toString('base64'), encoding: 'base64' } : { ...head, body: text, encoding: 'utf8' };
+}
+
+function passedHeaders(response: Response): Record<string, string> {
   const headers: Record<string, string> = {};
   let count = 0;
   response.headers.forEach((value, name) => {
@@ -130,10 +178,7 @@ async function answer(response: Response, url: URL): Promise<AppNetResponse> {
     headers[lower] = value.slice(0, APP_NET_LIMITS.headerCharsMax);
     count += 1;
   });
-  const text = textOf(bytes);
-  return text === undefined
-    ? { status: response.status, url: url.toString(), headers, body: Buffer.from(bytes).toString('base64'), encoding: 'base64' }
-    : { status: response.status, url: url.toString(), headers, body: text, encoding: 'utf8' };
+  return headers;
 }
 
 function textOf(bytes: Uint8Array): string | undefined {

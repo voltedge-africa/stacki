@@ -8,6 +8,7 @@
 // method there adds its helper here, so the two cannot drift.
 import { assert } from '../core/assert';
 import { APP_API_VERSION, APP_METHOD_NAMES, APP_RPC_LIMITS } from './appsRpc';
+import { APP_NET_LIMITS } from './appNet';
 import { APP_FORWARDED_KEYS, APP_RESERVED_SHORTCUTS } from './appShortcuts';
 import { shortcutOfPress } from './keyPress';
 
@@ -34,6 +35,7 @@ const HAND_WRITTEN_HELPERS = {
   shortcuts: ['claim'],
   canvas: ['startInsertDrag'],
   history: ['step'],
+  net: ['fetch', 'stream'],
 } as const;
 
 /** The SDK's JavaScript: plain ES2019, no imports, defines `window.stacki`. */
@@ -308,14 +310,136 @@ export function appSdkSource(): string {
     });
   }
 
-  var api = { apiVersion: VERSION, request: request, on: on };
+  // A request's body and its answer pass in chunks (shared/properties/appNet.ts), so neither Stacki nor this frame's
+  // way to it ever holds a large one whole. Each chunk is asked for, or sent, only when the one before is done.
+  var CHUNK = ${APP_NET_LIMITS.chunkBytes};
+  function toBase64(bytes) {
+    var text = '';
+    for (var at = 0; at < bytes.length; at += 32768) { text += String.fromCharCode.apply(null, bytes.subarray(at, at + 32768)); }
+    return btoa(text);
+  }
+  function fromBase64(text) {
+    var binary = atob(text);
+    var bytes = new Uint8Array(binary.length);
+    for (var at = 0; at < binary.length; at += 1) { bytes[at] = binary.charCodeAt(at); }
+    return bytes;
+  }
+  // The body as a source of chunks: each call resolves with the next, or undefined at the end.
+  function chunksOf(body) {
+    var held;
+    var at = 0;
+    function cut() {
+      var part = held.subarray(at, at + CHUNK);
+      at += part.length;
+      return part;
+    }
+    if (typeof ReadableStream === 'function' && body instanceof ReadableStream) {
+      var reader = body.getReader();
+      return function next() {
+        if (held && at < held.length) { return Promise.resolve(cut()); }
+        return reader.read().then(function (read) {
+          if (read.done) { return undefined; }
+          held = ArrayBuffer.isView(read.value) ? new Uint8Array(read.value.buffer, read.value.byteOffset, read.value.byteLength) : new Uint8Array(read.value);
+          at = 0;
+          return next();
+        });
+      };
+    }
+    if (typeof Blob === 'function' && body instanceof Blob) {
+      return function () {
+        if (at >= body.size) { return Promise.resolve(undefined); }
+        var slice = body.slice(at, at + CHUNK);
+        at += slice.size;
+        return slice.arrayBuffer().then(function (buffer) { return new Uint8Array(buffer); });
+      };
+    }
+    held = ArrayBuffer.isView(body) ? new Uint8Array(body.buffer, body.byteOffset, body.byteLength) : new Uint8Array(body);
+    return function () { return Promise.resolve(at < held.length ? cut() : undefined); };
+  }
+  // The request as Stacki takes it: a short body goes along, any other is uploaded first.
+  function prepare(params, reply) {
+    var sent = Object.assign({}, params, { reply: reply });
+    var body = sent.body;
+    if (body === undefined || body === null || (typeof body === 'string' && body.length <= CHUNK)) { return Promise.resolve(sent); }
+    if (typeof body === 'string') { body = sent.encoding === 'base64' ? fromBase64(body) : new TextEncoder().encode(body); }
+    delete sent.body;
+    delete sent.encoding;
+    var next = chunksOf(body);
+    var upload;
+    function send() {
+      return next().then(function (chunk) {
+        if (chunk === undefined && upload !== undefined) { return undefined; }
+        var part = { chunk: chunk === undefined ? '' : toBase64(chunk) };
+        if (upload !== undefined) { part.upload = upload; }
+        return request('net.upload', part).then(function (answer) {
+          upload = answer.upload;
+          return chunk === undefined ? undefined : send();
+        });
+      });
+    }
+    return send().then(
+      function () { sent.upload = upload; return sent; },
+      function (error) {
+        if (upload !== undefined) { request('net.cancel', { stream: upload }).catch(function () {}); }
+        throw error;
+      }
+    );
+  }
+  function netStream(params) {
+    return prepare(params, 'stream').then(function (sent) {
+      return request('net.fetch', sent).then(function (reply) {
+        var stream = reply.next;
+        var body = new ReadableStream({
+          pull: function (controller) {
+            return request('net.read', { stream: stream }).then(function (part) {
+              if (part.body) { controller.enqueue(fromBase64(part.body)); }
+              if (part.done) { controller.close(); }
+            });
+          },
+          cancel: function () { return request('net.cancel', { stream: stream }); }
+        }, { highWaterMark: 0 });
+        return { status: reply.status, url: reply.url, headers: reply.headers, body: body };
+      });
+    });
+  }
+  // The whole answer as one string, however large: what is held here is what the app asked to hold.
+  function netFetch(params) {
+    return prepare(params, 'whole').then(function (sent) {
+      return request('net.fetch', sent).then(function (reply) {
+        if (!reply.next) { return reply; }
+        var parts = [fromBase64(reply.body)];
+        function rest() {
+          return request('net.read', { stream: reply.next }).then(function (part) {
+            parts.push(fromBase64(part.body));
+            return part.done ? new Blob(parts).arrayBuffer() : rest();
+          });
+        }
+        return rest().then(function (buffer) {
+          var bytes = new Uint8Array(buffer);
+          var answer = { status: reply.status, url: reply.url, headers: reply.headers };
+          var text;
+          if (bytes.indexOf(0) < 0) {
+            try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch (error) { text = undefined; }
+          }
+          answer.body = text === undefined ? toBase64(bytes) : text;
+          answer.encoding = text === undefined ? 'base64' : 'utf8';
+          return answer;
+        });
+      });
+    });
+  }
+
+  // The request by name gathers a large answer as the helper does: an app that calls it gets all of it.
+  function call(method, params) { return method === 'net.fetch' ? netFetch(params) : request(method, params); }
+  var api = { apiVersion: VERSION, request: call, on: on };
   var groups = ${groups};
   var custom = {
     overrides: { register: register, unregister: unregister },
     ui: { openFrame: openFrame },
     shortcuts: { claim: claim },
     canvas: { startInsertDrag: startInsertDrag },
-    history: { step: step }
+    history: { step: step },
+    net: { fetch: netFetch, stream: netStream }
   };
   Object.keys(groups).forEach(function (group) {
     var helpers = {};
@@ -336,7 +460,7 @@ export function appSdkSource(): string {
   assert(source.includes('window.stacki'), 'The SDK defines window.stacki');
   for (const names of Object.values(HAND_WRITTEN_HELPERS)) {
     for (const name of names) {
-      assert(source.includes(`${name}: ${name}`), 'Every hand-written helper is installed');
+      assert(source.includes(`${name}: `), 'Every hand-written helper is installed');
     }
   }
   return source;

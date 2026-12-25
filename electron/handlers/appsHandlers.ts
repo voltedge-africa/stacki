@@ -61,6 +61,8 @@ export function registerAppsHandlers(
     readonly openBrowser: (url: string) => Promise<void>;
     /** This Stacki's version: an app that needs a newer one is refused on install and update. */
     readonly version: () => string;
+    /** Where request bodies uploaded by apps wait (appAccessHandlers.ts). */
+    readonly uploads: () => string;
   },
 ): AppService {
   const fetcher: GitHubFetch = options.fetcher ?? ((url, init) => fetch(url, init));
@@ -118,6 +120,7 @@ export function registerAppsHandlers(
     vault: options.vault,
     openBrowser: options.openBrowser,
     broker: stackiBrokerOrigin(process.env, options.build),
+    uploads: options.uploads,
   });
   ipcMain.handle('apps:list', (_event, input) => service.list(root(input.projectPath)));
   // Apps added as a folder: the folders that do not read as an app, and showing one in the file manager.

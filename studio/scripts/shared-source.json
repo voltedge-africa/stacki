@@ -237,6 +237,7 @@
     "electron/project/appGitHubWrite.ts",
     "electron/project/appMarketplace.ts",
     "electron/project/appNetFetch.ts",
+    "electron/project/appNetStreams.ts",
     "electron/project/appPerson.ts",
     "electron/project/appPublishService.ts",
     "electron/project/appRepositoryPlace.ts",

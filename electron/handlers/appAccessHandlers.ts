@@ -26,6 +26,7 @@ import { appsFailure, type AppManifest, type AppsResult } from '../../shared/pro
 import { ReferencedError } from '../../shared/properties/i18n/referencedError';
 import { createAppFileBudget, runAppFileOperation } from '../project/appFilesStore';
 import { appNetFetch, createAppNetRate } from '../project/appNetFetch';
+import { createAppNetStreams } from '../project/appNetStreams';
 import { createAppSignIns, type AppSignIns, type FlowOutcome } from '../project/appSignIn';
 import { listInstalledApps } from '../project/appStore';
 import type { SecretVault } from '../project/appSettingsStore';
@@ -41,6 +42,8 @@ export function registerAppAccessHandlers(
     readonly openBrowser: (url: string) => Promise<void>;
     /** The Stacki connections broker's origin (appConnections.ts stackiBrokerOrigin). */
     readonly broker: string;
+    /** Where request bodies uploaded by apps wait: this server's own, emptied as it starts. */
+    readonly uploads: () => string;
   },
 ): AppSignIns {
   const { ipcMain } = host;
@@ -67,6 +70,9 @@ export function registerAppAccessHandlers(
 
   // Requests made for an app (appNetFetch.ts): its declared hosts only, signed with its sign-in when it asks.
   const netRate = createAppNetRate(() => Date.now());
+  // What a killed server left behind: nobody can ask for it again.
+  fs.rmSync(options.uploads(), { recursive: true, force: true });
+  const netStreams = createAppNetStreams(options.uploads);
   ipcMain.handle('apps:netFetch', async (_event, input) => {
     const project = options.root(input.projectPath);
     return withAppAsync(project, input.id, (manifest) =>
@@ -74,8 +80,13 @@ export function registerAppAccessHandlers(
         fetch: (url, init) => fetch(url, init),
         now: () => Date.now(),
         accessToken: async (signedIn, provider) => (await signIns.token(project, signedIn, provider)).accessToken,
+        streams: netStreams,
       }),
     );
+  });
+  ipcMain.handle('apps:netStream', async (_event, input) => {
+    const project = options.root(input.projectPath);
+    return withAppAsync(project, input.id, (manifest) => netStreams.run(manifest.id, input.operation));
   });
   ipcMain.handle('apps:authStatus', async (_event, input) => {
     const project = options.root(input.projectPath);

@@ -16,13 +16,16 @@
 // waits on `auth/wait`; the provider comes back to `/studio/api/apps/oauth/callback`
 // on this server. A hosted Studio refuses, as it refuses secret settings,
 // because its vault does not outlive a deployment yet.
+import path from 'node:path';
+import os from 'node:os';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import { createAppFileBudget, runAppFileOperation } from '../../../vendor/stacki/electron/project/appFilesStore';
 import { createAppSignIns, type AppSignIns } from '../../../vendor/stacki/electron/project/appSignIn';
 import { appNetFetch, createAppNetRate } from '../../../vendor/stacki/electron/project/appNetFetch';
-import { parseAppNetRequest } from '../../../vendor/stacki/shared/properties/appNet';
+import { createAppNetStreams, type AppNetStreams } from '../../../vendor/stacki/electron/project/appNetStreams';
+import { parseAppNetRequest, parseAppNetStreamOperation } from '../../../vendor/stacki/shared/properties/appNet';
 import { listInstalledApps } from '../../../vendor/stacki/electron/project/appStore';
 import type { SecretVault } from '../../../vendor/stacki/electron/project/appSettingsStore';
 import { parseAppFileOperation } from '../../../vendor/stacki/shared/properties/appFiles';
@@ -43,6 +46,9 @@ export function appAccessRoutes(root: string, vault: SecretVault) {
   const budget = createAppFileBudget(() => Date.now());
   const signIns = createAppSignIns({ fetch: (url, init) => fetch(url, init), now: () => Date.now(), vault, broker: studioBroker() });
   const netRate = createAppNetRate(() => Date.now());
+  // Made with the first upload: most servers never see one.
+  let uploads: string | undefined;
+  const netStreams = createAppNetStreams(() => (uploads ??= fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-app-uploads-'))));
   const routes = async (request: IncomingMessage, response: ServerResponse, pathname: string, readBody: () => Promise<string>): Promise<boolean> => {
     if (pathname === STUDIO_OAUTH_CALLBACK_PATH && request.method === 'GET') {
       const url = new URL(request.url ?? '/', 'http://studio');
@@ -60,7 +66,11 @@ export function appAccessRoutes(root: string, vault: SecretVault) {
       return true;
     }
     if (pathname === '/studio/api/apps/net/fetch') {
-      send(response, await netAction(root, signIns, netRate, request, readBody));
+      send(response, await netAction(root, { signIns, rate: netRate, streams: netStreams }, request, readBody));
+      return true;
+    }
+    if (pathname === '/studio/api/apps/net/stream') {
+      send(response, await streamAction(root, netStreams, request, readBody));
       return true;
     }
     if (pathname.startsWith('/studio/api/apps/auth/')) {
@@ -99,8 +109,7 @@ async function fileAction(
 // A request made for an app: anyone who may use the app, to the hosts its manifest declares (appNetFetch.ts).
 async function netAction(
   root: string,
-  signIns: AppSignIns,
-  rate: ReturnType<typeof createAppNetRate>,
+  { signIns, rate, streams }: { readonly signIns: AppSignIns; readonly rate: ReturnType<typeof createAppNetRate>; readonly streams: AppNetStreams },
   request: IncomingMessage,
   readBody: () => Promise<string>,
 ): Promise<AppsResult<unknown>> {
@@ -116,8 +125,28 @@ async function netAction(
       fetch: (url, init) => fetch(url, init),
       now: () => Date.now(),
       accessToken: async (signedIn, provider) => (await signIns.token(root, signedIn, provider)).accessToken,
+      streams,
     });
     return { ok: true, value };
+  } catch (error: unknown) {
+    if (error instanceof Error && error.message.startsWith('Assertion failed')) {
+      throw error;
+    }
+    return { ok: false, ...appsFailure(error) };
+  }
+}
+
+// A body on its way, by the same people who may make the request.
+async function streamAction(root: string, streams: AppNetStreams, request: IncomingMessage, readBody: () => Promise<string>): Promise<AppsResult<unknown>> {
+  const role = await requestRole(root, request);
+  const input = record(JSON.parse((await readBody()) || '{}'));
+  const id = parseAppId(input['id']);
+  if (!can(role, 'panel:apps') || !can(role, appAccessFeature(id))) {
+    return appsRefusal('apps.error.noThisApp');
+  }
+  try {
+    installedManifest(root, id);
+    return { ok: true, value: await streams.run(id, parseAppNetStreamOperation(input['operation'])) };
   } catch (error: unknown) {
     if (error instanceof Error && error.message.startsWith('Assertion failed')) {
       throw error;

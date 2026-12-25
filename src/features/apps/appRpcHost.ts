@@ -710,6 +710,9 @@ async function runMethod(method: AppMethod, rawParams: unknown, session: AppSess
     case 'auth.disconnect':
     case 'auth.status':
     case 'net.fetch':
+    case 'net.upload':
+    case 'net.read':
+    case 'net.cancel':
       return runAccessMethod(method, rawParams, session, context);
     case 'storage.keys':
       return { keys: await host.storage.keys(session.app.manifest.id, APP_METHODS['storage.keys'].params(rawParams).scope) };

@@ -1042,6 +1042,7 @@ export function createAppServices(platform: PlatformHost, channels: ChannelRegis
     localStorageDirectory: (project) => desktopLocalStorageDirectory(userData(), project),
     openBrowser: (url) => platform.shell.openExternal(url),
     version: () => platform.version(),
+    uploads: () => path.join(userData(), 'app-uploads'),
     vault: {
       directory: () => path.join(userData(), 'app-secrets'),
       seal: {

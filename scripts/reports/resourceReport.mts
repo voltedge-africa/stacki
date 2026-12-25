@@ -151,6 +151,20 @@ function sampleRecord(sample: MemorySample | undefined): unknown {
   };
 }
 
+/**
+ * Agent programs are the person's own tools and outside the limits, on one condition the report holds: the app starts
+ * none before the person's first message, and the report's session sends none.
+ */
+function formatAgentPrograms(result: SessionResult): string {
+  if (result.agentProgramsTooEarly.length === 0) {
+    return 'Agent programs: none was started (the session sends no message), as it must be.';
+  }
+  return [
+    `Agent programs: FAILED. ${String(result.agentProgramsTooEarly.length)} readings found one running before any message was sent (at most ${result.agentProgramsPeakMegabytes.toFixed(1)} MB together, outside the limits):`,
+    ...result.agentProgramsTooEarly.map((found) => `  ${found}`),
+  ].join('\n');
+}
+
 /** How much of a command line the record keeps: enough to say which program it is. */
 const COMMAND_SHOWN_LENGTH = 200;
 const STEP_ROLES = ['webview', 'server', 'shell', 'helper', 'terminal'] as const;
@@ -240,6 +254,7 @@ async function main(): Promise<number> {
       console.log(formatSample('Idle, start screen', result.idleStartScreen));
       console.log(formatSample('Idle, project open', result.idleProject));
       console.log(formatSample('Full load, at its peak', result.fullLoadPeak));
+      console.log(formatAgentPrograms(result));
       if (result.fullLoadSteps.length > 0) {
         console.log(formatSteps(result.fullLoadSteps));
       }
@@ -249,7 +264,7 @@ async function main(): Promise<number> {
       console.log('');
     }
 
-    const kept = runs.every((run) => allKept(run.verdicts));
+    const kept = runs.every((run) => allKept(run.verdicts) && run.result.agentProgramsTooEarly.length === 0);
     const customLimits = JSON.stringify(options.limits) !== JSON.stringify(OWNER_LIMITS);
     const official = !customLimits && options.idleSeconds === 60 && options.fullLoad === 'run' && privateDisplay === undefined;
     fs.mkdirSync(path.dirname(options.jsonFile), { recursive: true });
@@ -276,6 +291,8 @@ async function main(): Promise<number> {
             idleStartScreen: sampleRecord(result.idleStartScreen),
             idleProject: sampleRecord(result.idleProject),
             fullLoadPeak: sampleRecord(result.fullLoadPeak),
+            agentProgramsTooEarly: result.agentProgramsTooEarly,
+            agentProgramsPeakMegabytes: result.agentProgramsPeakMegabytes,
             fullLoadSteps: result.fullLoadSteps.map((step) => ({ name: step.name, held: sampleRecord(step.sample) })),
             notes: result.notes,
           })),
@@ -296,7 +313,11 @@ async function main(): Promise<number> {
     if (!official) {
       console.log('Not an official result: it was run with other limits, a shorter idle wait, without the full-load session or on a private display.');
     }
-    console.log(kept ? `Every limit was kept in ${String(runs.length)} run${runs.length === 1 ? '' : 's'}.` : 'A limit was missed or not measured.');
+    console.log(
+      kept
+        ? `Every limit was kept in ${String(runs.length)} run${runs.length === 1 ? '' : 's'}.`
+        : 'A limit was missed or not measured, or an agent program ran before a message was sent.',
+    );
     console.log(`Figures: ${options.jsonFile}`);
     return kept ? 0 : 1;
   } finally {

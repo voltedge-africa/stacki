@@ -69,6 +69,13 @@ only graphics card is NVIDIA's, run by NVIDIA's own driver, `__EGL_VENDOR_LIBRAR
 39 MB over the shell and the page's process, measured. A person who sets that variable or
 `__EGL_VENDOR_LIBRARY_DIRS` themselves has chosen, and a computer with a second card of another maker is left as it is.
 
+The server is started with the launcher's environment, its mark, and on Linux two settings for the C library's
+allocator (`MALLOC_ARENA_MAX=2`, `MALLOC_MMAP_THRESHOLD_=65536`, `bridge/serverAllocator.ts`): large blocks then go
+back to the system when they are freed, which is 30 to 45 MB of the server with a project open, measured. The
+library reads them once, at the start, so they are variables; one the person has set is left as it is. The server
+forgets the ones it was given before it starts anything, so a terminal's shell, the site's dev server and an agent's
+program do not inherit them.
+
 ### Why the launcher does not stay
 
 Measured on 2026-12-24 (Linux, Node 26.15.1), it would be a second JavaScript runtime with nothing to do:
@@ -121,13 +128,17 @@ Each run is two launches, in folders of their own, never the person's:
    come from a launch without it.
 2. **A driven launch**, through WebKit's own inspector (`STACKI_INSPECT_PORT=<port>` turns it on for that launch;
    nothing sets it otherwise): the first input answered, a project opened until the canvas answers a selection, and
-   the full-load session (a large site, every panel, a page of 600 sections, 120 palette previews, ten thousand
-   terminal lines, an installed app, the AI panel). Memory is read twice a second; the peak is the highest sum.
+   the full-load session (a large site, every panel, a question to code intelligence when the Code panel opens, a
+   page of 600 sections, 120 palette previews, ten thousand terminal lines, an installed app, the AI panel). Memory
+   is read twice a second; the peak is the highest sum.
 
 Memory is proportional memory (`Pss` of `/proc/<pid>/smaps_rollup`) summed over every process the app started: the
-shell, WebKit's processes, the guard, the server and everything the server started. Two kinds are named and left out:
-the site's own dev server and tools (the server starts them with `STACKI_SITE_PROGRAM` in their environment), and the
-programs a person runs in a terminal (the terminal's own shell is counted). The record
+shell, WebKit's processes, the guard, the server and everything the server started. Three kinds are named and left out:
+the site's own dev server and tools (the server starts them with `STACKI_SITE_PROGRAM` in their environment), the
+programs a person runs in a terminal (the terminal's own shell is counted), and agent programs (told by the line the
+server logs when it starts one). Agent programs are left out on a condition the report holds: the app starts none
+before the person's first message, and the session sends none, so **a run in which an agent's program is alive while
+idle or anywhere in the full-load session fails**, whatever the figures (`docs/plans/thin-client.md`, decision 7). The record
 (`release/reports/resource-report.json`) lists every process with its command line and what the app held as each
 step of the session ended.
 
@@ -184,6 +195,9 @@ all of them, which lowers the app's figures by up to 45 MB. The screen should be
 9. **Mark the site's own programs**: the project's dev server is started with `STACKI_SITE_PROGRAM` in its
    environment (`electron/lib/nodeTools.ts`), so a measurement can tell it, and what it starts, from the server's
    own helpers.
+10. **Say when it starts an agent's program**: one line in its log, `[ai] agent program started: agent=<name> pid=<n>`
+    (`shared/properties/ai/agentProgramLine.ts`). An agent's environment holds no variable of Stacki's, so this line is
+    how a measurement tells an agent's program, and what it starts, from the server's own helpers.
 
 The bridge's files import each other with their `.ts` names, so that Node can run them as they are. A bundler takes
 that as it is; `tsc` needs `"rewriteRelativeImportExtensions": true` (checked with `electron/tsconfig.json`'s settings).

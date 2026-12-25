@@ -16,7 +16,7 @@ import { lockFileIn, parseInstanceRecord, type InstanceRecord } from '../../../d
 import { isFirstFrameLine } from '../../../desktop/bridge/launchProtocol.ts';
 import { isRunning, stopProcessGroup } from '../../../desktop/bridge/processes.ts';
 import { INSPECT_PORT_VARIABLE } from '../../../desktop/launcher/shellBundle.mts';
-import type { AppIdentity } from './appProcesses.mts';
+import { agentProgramPids, type AppIdentity } from './appProcesses.mts';
 
 const POLL_MS = 5;
 /** How long a launch may take before the report gives up on it: far over the limit, so a slow launch is measured, not lost. */
@@ -108,7 +108,10 @@ export async function launchApp(options: LaunchOptions): Promise<RunningApp> {
   }
 
   return {
-    identity: { serverPid: record.server.pid, shellPid: record.shell.pid, mark: record.mark, dataFolder },
+    // Read anew at each use: the server's log gains a line whenever it starts an agent's program.
+    get identity(): AppIdentity {
+      return { serverPid: record.server.pid, shellPid: record.shell.pid, mark: record.mark, dataFolder, agentProgramPids: agentProgramPids(readLog(logFile)) };
+    },
     startedAtMs,
     windowShownAtMs,
     firstFrameAtMs,
@@ -186,10 +189,15 @@ function runningRecord(dataFolder: string): Running | undefined {
 }
 
 function hasFirstFrame(logFile: string): boolean {
+  return readLog(logFile).split('\n').some(isFirstFrameLine);
+}
+
+/** The server's log so far; empty before the server has written any. */
+function readLog(logFile: string): string {
   try {
-    return fs.readFileSync(logFile, 'utf8').split('\n').some(isFirstFrameLine);
+    return fs.readFileSync(logFile, 'utf8');
   } catch {
-    return false;
+    return '';
   }
 }
 

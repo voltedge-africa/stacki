@@ -21,7 +21,14 @@ than all of its own work.
 
 ## Commands
 
-Run from the repository's root. The smoke test needs Linux, a display that is awake, `wmctrl`, `xprop` and ImageMagick.
+Run from the repository's root. The smoke test needs Linux, a display that is awake, `wmctrl`, `xprop` and ImageMagick. On
+a locked GNOME it skips, and says it skips, what the lock screen makes impossible: the page's color on the screen and the
+window's size. All of it runs on a private display that has a window manager:
+
+```sh
+Xvfb :90 -screen 0 1920x1080x24 & DISPLAY=:90 metacity --sm-disable &
+DISPLAY=:90 node desktop/scripts/smokeTest.mts
+```
 
 ```sh
 node desktop/scripts/fetchNeutralino.mts                      # the checked Neutralino program for this computer
@@ -408,7 +415,7 @@ Each was seen in 6.11.0 on Linux, or read in its source.
 - **It answers nothing while a file dialog is open.** Calls wait in line, and `quit` does not.
 - **It has no way to say yes to the microphone on Linux**: `getUserMedia` fails with `NotAllowedError`. The server
   records there (`GET /microphone`, the system's `parecord`), and recognises too ("Dictation" below).
-- `gtk_window` size is ignored while GNOME has blanked the screen, so do not run the smoke test on a sleeping display.
+- `gtk_window` size is ignored while GNOME has blanked or locked the screen (the smoke test skips the size checks then).
 
 Neutralino does not start the server as its extension, although it could. It would have to be running first, the
 window's address is only known once the server is, and the server would lose its way to outlive a restart of the window.

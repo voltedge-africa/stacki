@@ -6,6 +6,10 @@
 // and checks what only a real window can show: that it appears, that the bridge moves it and changes its title, that a second
 // launch reaches the first, that closing it ends everything, and that a killed server takes its window with it. It prints how
 // long the window took and what each process costs in memory (PSS: shared pages are divided among those that share them).
+//
+// A locked GNOME shows its lock screen over every window and leaves their sizes as they are, so what is on the screen and
+// how large the window is cannot be checked then. Those checks are skipped, each one said, and the last line counts them.
+// To run all of them meanwhile, give the test a display of its own with a window manager (desktop/README.md).
 
 import assert from 'node:assert/strict';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
@@ -85,6 +89,36 @@ function runningInstance(): Running | undefined {
   return record?.state === 'running' ? record : undefined;
 }
 
+const skipped: string[] = [];
+
+/** Whether the window manager of this display is GNOME's and the person's session is locked. */
+function screenIsLocked(): boolean {
+  const read = (program: string, ...args: readonly string[]): string => {
+    try {
+      return execFileSync(program, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    } catch {
+      return ''; // A computer without it: nothing says the screen is locked.
+    }
+  };
+  // A private display beside a locked session has a window manager of its own, and everything works on it.
+  if (!read('wmctrl', '-m').includes('GNOME Shell')) {
+    return false;
+  }
+  // The session logind calls the user's graphical one. GNOME's own screen saver service can answer "off" while locked.
+  const session = read('loginctl', 'show-user', String(process.getuid?.()), '--property=Display', '--value');
+  return session !== '' && read('loginctl', 'show-session', session, '--property=LockedHint', '--value') === 'yes';
+}
+
+/** True, and said, when `check` cannot be made because the screen is locked. */
+function skipOnLockedScreen(check: string): boolean {
+  if (!screenIsLocked()) {
+    return false;
+  }
+  skipped.push(check);
+  console.log(`SKIPPED, the screen is locked: ${check}`);
+  return true;
+}
+
 /** The line `wmctrl` prints for the window of `pid`, once the window manager shows it. */
 function windowLine(pid: number): string | undefined {
   const lines = execFileSync('wmctrl', ['-l', '-p', '-G', '-x'], { encoding: 'utf8' }).split('\n');
@@ -96,6 +130,9 @@ function windowLine(pid: number): string | undefined {
  * person sees anything: an invisible window has a title, bounds and a page that says it draws.
  */
 async function requirePixels(instance: Running): Promise<void> {
+  if (skipOnLockedScreen("that the page's color is on the screen")) {
+    return;
+  }
   await waitFor('the page to be on the screen (is the display awake?)', () => {
     const [, , , x, y, width, height] = windowLine(instance.shell.pid)?.split(/\s+/) ?? [];
     // Low in the window, below the stub's heading. `wmctrl` counts a window's frame twice in its position, by a few pixels.
@@ -179,6 +216,9 @@ async function moveWindow(instance: Running): Promise<void> {
     return current?.includes('Stacki smoke test') === true ? current : undefined;
   });
   console.log(`window: ${line}`);
+  if (skipOnLockedScreen('that the window takes the size it was given')) {
+    return;
+  }
   // The window manager moves the window after the call has been answered, so the bounds are asked for again.
   await waitFor('the window to be where it was put', () => (windowLine(instance.shell.pid)?.includes(' 1100 700 ') === true ? true : undefined));
 }
@@ -214,7 +254,11 @@ async function main(): Promise<void> {
   await requireGone(first);
   const remembered = readWindowState(dataFolder);
   console.log(`closed: nothing left running; remembered ${JSON.stringify(remembered)}`);
-  assert.deepEqual(remembered, { bounds: { x: 120, y: 90, width: 1100, height: 700 }, maximized: false });
+  if (skipOnLockedScreen('that the size is remembered')) {
+    assert.equal(remembered.maximized, false);
+  } else {
+    assert.deepEqual(remembered, { bounds: { x: 120, y: 90, width: 1100, height: 700 }, maximized: false });
+  }
   assert.equal(fs.existsSync(messageFile), false, 'closing in order shows no message');
 
   const second = await start(app);
@@ -246,7 +290,7 @@ async function printResidentLauncher(): Promise<void> {
 try {
   await main();
   await printResidentLauncher();
-  console.log('smoke test: passed');
+  console.log(skipped.length === 0 ? 'smoke test: passed' : `smoke test: passed, with ${skipped.length} checks SKIPPED because the screen is locked`);
 } finally {
   const left = runningInstance();
   for (const reference of left === undefined ? [] : [left.server, left.shell]) {

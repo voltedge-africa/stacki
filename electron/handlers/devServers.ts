@@ -20,7 +20,7 @@ import { SHORT_COMMAND, errorMessage, parseOptionalString, parseRecord, readJson
 import { resolveAstroBin } from '../project/projectFiles';
 import { astroManifestPath, usesYarnPlugAndPlay } from '../lib/installFolders';
 import { translateMain } from '../lib/mainLocale';
-import { findFreePort, nodeCliCommand, resolveNodeBin, run, spawnAstroServer } from '../lib/nodeTools';
+import { findFreePort, resolveNodeBin, run, siteCliCommand, siteNode, spawnAstroServer } from '../lib/nodeTools';
 import { claimOwnedProcess, ownsProcess, signalOwnedProcess, stopOwnedProcess } from '../preview/ownedProcesses';
 import type { DevRestartReply, DevRestartRequest } from '../../shared/ipc/devServerControl';
 import { previewSupportFiles, renderComponentPreviewPage } from '../previewServer/componentPreview';
@@ -230,7 +230,7 @@ export class DevServers {
     assert(this.server === server, 'halt: only the held server is stopped');
     if (server.daemon && server.bin) {
       if (!lockNamesAnotherServer(server)) {
-        const [command, args] = nodeCliCommand(server.bin, ['dev', 'stop']);
+        const [command, args] = siteCliCommand(siteNode(server.projectPath), server.bin, ['dev', 'stop']);
         await run(command, args, server.projectPath, SHORT_COMMAND);
       }
       if (this.server === server) {
@@ -273,7 +273,7 @@ export class DevServers {
         return;
       }
       try {
-        const [cmd, argv] = nodeCliCommand(bin, ['dev', 'stop']);
+        const [cmd, argv] = siteCliCommand(siteNode(projectPath), bin, ['dev', 'stop']);
         execFile(cmd, argv, { ...SHORT_COMMAND, cwd: projectPath, shell: commandNeedsShell(cmd) }, () => {});
       } catch {
         /* best effort */
@@ -929,7 +929,7 @@ export class DevServers {
       return `${log}\n\n— Astro startup log —\n${daemonLog}`; // i18n-ignore: developer log text.
     }
     try {
-      const [logCmd, logArgs] = nodeCliCommand(localBin, ['dev', 'logs']);
+      const [logCmd, logArgs] = siteCliCommand(siteNode(projectPath), localBin, ['dev', 'logs']);
       const { stdout } = await new Promise<{ stdout: string }>((resolve, reject) =>
         execFile(logCmd, logArgs, { ...SHORT_COMMAND, cwd: projectPath, shell: commandNeedsShell(logCmd) }, (error, so) =>
           error ? reject(error) : resolve({ stdout: so.toString() }),
@@ -1004,7 +1004,9 @@ export function registerDevServerHandlers({
   ipcMain.handle('dev:restartServer', (_event, request) => devServers.restartOnRequest(request));
 
   ipcMain.handle('dev:diagnose', async (_event, projectPath) => {
-    const nodePath = resolveNodeBin() ?? undefined;
+    // The Node the dev server runs on, which is what a failure to start has to be explained by.
+    const { choice } = siteNode(projectPath);
+    const nodePath = choice.kind === 'none' ? undefined : choice.bin;
     const nodeVersion = nodePath ? nodeVersionOf(nodePath) : undefined;
 
     let astroVersion: string | undefined = undefined;

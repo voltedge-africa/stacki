@@ -113,6 +113,8 @@
     "electron/lib/mainLimits.ts",
     "electron/lib/mainTypes.ts",
     "electron/lib/nodeTools.ts",
+    "electron/lib/projectNode.ts",
+    "electron/lib/projectNodeChoice.ts",
     "electron/lib/platform.ts",
     "electron/lib/processRunner.ts",
     "electron/lib/projectFolders.ts",

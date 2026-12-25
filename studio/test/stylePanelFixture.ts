@@ -10,6 +10,8 @@ import { setTimeout } from 'node:timers/promises';
 import { writeStudioConfig } from '../scripts/workspace';
 
 const execute = promisify(execFile);
+// The first compile of a route shares this: seconds on an idle machine, far longer beside a test run.
+const WATCHER_MS_MAX = 60_000;
 const FIXTURE_FOLDERS = ['src/pages', 'src/components', 'src/styles', 'public', '.stacki/studio/state'];
 
 export async function startStyleFixture(
@@ -59,10 +61,7 @@ export async function startStyleFixture(
   };
 }
 async function startServer(root: string, astro: string, port: number) {
-  await execute(process.execPath, [astro, 'dev', '--background', '--config', './astro.studio.config.ts', '--port', String(port), '--host', '127.0.0.1'], {
-    cwd: root,
-    timeout: 60000,
-  });
+  await startBackground(root, astro, port);
   try {
     await waitForWatcher(root, port);
   } catch (error) {
@@ -70,13 +69,29 @@ async function startServer(root: string, astro: string, port: number) {
     throw error;
   }
 }
+// `astro dev --background` gives its server 30 seconds and ends it, a limit that cannot be set. A loaded machine passes
+// it on a healthy project, and the next start finds the caches the first one wrote.
+const START_TRIES_MAX = 3;
+async function startBackground(root: string, astro: string, port: number) {
+  const args = [astro, 'dev', '--background', '--config', './astro.studio.config.ts', '--port', String(port), '--host', '127.0.0.1'];
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await execute(process.execPath, args, { cwd: root, timeout: 60000 });
+      return;
+    } catch (error: unknown) {
+      if (attempt === START_TRIES_MAX || !String(error).includes('failed to start within')) {
+        throw error;
+      }
+    }
+  }
+}
 async function waitForWatcher(root: string, port: number) {
   // HTTP readiness and watcher "ready" can both precede working route discovery.
   // Probe actual route updates so tests cannot create pages in that startup gap.
   const file = path.join(root, 'src/pages/stacki-fixture-ready.astro');
-  const deadline = performance.now() + 10_000;
+  const deadline = performance.now() + WATCHER_MS_MAX;
   try {
-    for (let attempt = 0; attempt < 200; attempt++) {
+    for (let attempt = 0; attempt < WATCHER_MS_MAX / 50; attempt++) {
       if (performance.now() >= deadline) {
         break;
       }
@@ -92,7 +107,7 @@ async function waitForWatcher(root: string, port: number) {
       }
       await setTimeout(50);
     }
-    throw new Error('Fixture route discovery did not become ready within 10 seconds');
+    throw new Error(`Fixture route discovery did not become ready within ${WATCHER_MS_MAX / 1000} seconds`);
   } finally {
     await rm(file, { force: true });
   }

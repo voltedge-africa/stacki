@@ -10,6 +10,7 @@ import { onDevRestart, onPreviewFailed, probeProjectPreview, startProjectPreview
 import { parseTrailingSlash } from '../model/nodeFactory';
 import type { useCoreState } from './appLifecycle';
 import { failureText } from '../../lib/failureText';
+import { pageRest, subscribePageRest } from '../../lib/pageIdle';
 
 /** Vite's own small client script: asking for it renders no page. */
 const SERVER_ANSWER_PATH = '/@vite/client';
@@ -33,7 +34,9 @@ export function usePreviewSupervision(coreState: ReturnType<typeof useCoreState>
     const serverAddress = (): string | undefined => (previewRef.current.devStatus === 'on' ? previewRef.current.devUrl : undefined);
     const supervisor = createPreviewSupervisor({
       active: () => serverAddress() !== undefined && Date.now() >= restartingUntil,
-      visible: () => document.visibilityState === 'visible',
+      // A resting editor has let its canvas go (src/lib/pageIdle.ts): there is no page to ask after, and asking the
+      // server every few seconds would keep it from resting too. Waking asks at once, below.
+      visible: () => document.visibilityState === 'visible' && pageRest() === 'awake',
       serverAnswers: async () => {
         const address = serverAddress();
         if (address === undefined) {
@@ -79,6 +82,11 @@ export function usePreviewSupervision(coreState: ReturnType<typeof useCoreState>
     };
     document.addEventListener('visibilitychange', returned);
     window.addEventListener('focus', returned);
+    const offRest = subscribePageRest(() => {
+      if (pageRest() === 'awake') {
+        returned();
+      }
+    });
     // A restart on purpose (the preview on the local network on or off, say) is not a failure. Once the server is
     // back the pages are loaded from it; the old ones stay on show until then, and the selection is the editor's own.
     const offRestart =
@@ -103,6 +111,7 @@ export function usePreviewSupervision(coreState: ReturnType<typeof useCoreState>
       offFailure?.();
       document.removeEventListener('visibilitychange', returned);
       window.removeEventListener('focus', returned);
+      offRest();
       release();
       supervisor.stop();
       supervisorRef.current = undefined;

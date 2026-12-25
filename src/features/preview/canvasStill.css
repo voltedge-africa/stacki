@@ -1,0 +1,20 @@
+/* What stands where a canvas frame's page is while that page is not on show (PreviewFrame.tsx): the still picture of a
+   page that was let go while nobody used the editor, and the catcher that keeps a click for the page on its way. Both
+   fill the frame's own box exactly as the frame does, in every place a frame is drawn (the sized frame, the
+   all-breakpoints canvas). */
+.canvas-still,
+.canvas-press-catcher {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: inherit;
+}
+/* The picture is of the frame's whole viewport: it fills the box whatever its own pixel size is. A click on it is the
+   catcher's, which lies over it. */
+.canvas-still {
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+}

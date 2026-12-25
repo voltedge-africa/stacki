@@ -15,6 +15,7 @@ import { createCanvasRecovery, isCurrentPageFailure, type CanvasRecovery } from 
 import { onFrameOverlay, publishCanvasRecovery } from '../../features/preview/canvasRecoveryBus';
 import { tellCanvas } from '../../editor/canvasQuery';
 import { usePreviewSupervision } from './appPreviewSupervision';
+import { usePageIdleWatch } from './appPageIdle';
 import { readPage, scanProject } from '../../ipc/bridge';
 import { assert } from '../../../shared/core/assert';
 import { onAssetRequest, clearAssetRequest } from '../../ui/assetPick';
@@ -216,6 +217,7 @@ export function useDevEvents(coreState: ReturnType<typeof useCoreState>, assetPi
   const { diagnose } = assetPickScope;
   const recovery = usePreviewRecovery(coreState);
   const { serverExited } = usePreviewSupervision(coreState);
+  usePageIdleWatch(coreState.project?.path);
 
   useEffect(() => {
     const offProgress = onAppProgress((message) => setBusy(message));

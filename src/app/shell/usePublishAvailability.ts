@@ -10,6 +10,7 @@ import { createCoalescedRun } from '../../lib/coalescedRun';
 import { onWindowReturn } from '../../lib/windowReturn';
 import type { SaveState } from '../../editor/saveState';
 import type { IpcResults } from '../../../shared/ipc/ipcResults';
+import { everyWhileAwake } from '../../lib/pageIdle';
 
 export function usePublishAvailability(
   projectPath: string,
@@ -52,12 +53,13 @@ export function usePublishAvailability(
     const stopContent = onCmsInventoryChanged(invalidate);
     const stopStyles = onVariablesChanged(invalidate);
     const stopReturn = onWindowReturn(invalidate);
-    // Also catch commits and pushes made outside the editor; only one check runs at a time.
-    const timer = setInterval(refresh, 15_000);
+    // Also catch commits and pushes made outside the editor; only one check runs at a time. Not while the editor
+    // rests: nobody is there to read the answer, and the first look on waking asks.
+    const stopTimer = everyWhileAwake(15_000, refresh);
     return () => {
       active = false;
       requestRefresh.current = () => undefined;
-      clearInterval(timer);
+      stopTimer();
       clearTimeout(quiet);
       stopFiles();
       stopAssets();

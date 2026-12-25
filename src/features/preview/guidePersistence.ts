@@ -6,6 +6,7 @@ import { record } from '../../../shared/core/boundary';
 import { readMetadata, writeMetadata } from '../../ipc/projectMetadataBridge';
 import { GUIDE_DEFAULTS, type GuideSettings } from './guideModel';
 import { loadLegacyGuideSettings, parseGuideSettings, type GuideUpdate } from './guideSettings';
+import { everyWhileAwake } from '../../lib/pageIdle';
 
 export interface GuidePersistence {
   /** Why the guide could not be loaded or saved; empty while all is well. Progress is never one. */
@@ -48,11 +49,11 @@ export function useProjectGuideSettings(project: string | undefined) {
       }
     };
     const offReturn = onWindowReturn(refresh);
-    // Project metadata has no dedicated watcher; reconcile while the editor remains visible.
-    const timer = window.setInterval(refresh, 15_000);
+    // Project metadata has no dedicated watcher; reconcile while the editor remains visible and in use.
+    const stopTimer = everyWhileAwake(15_000, refresh);
     return () => {
       offReturn();
-      window.clearInterval(timer);
+      stopTimer();
       current.close();
       controller.current = undefined;
     };

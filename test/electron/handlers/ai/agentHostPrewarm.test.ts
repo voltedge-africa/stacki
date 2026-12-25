@@ -42,6 +42,8 @@ interface Options {
   readonly freeMemoryRatio?: () => number;
   readonly adapterEnvironment?: Readonly<Record<string, string>>;
   readonly installed?: boolean;
+  /** The app's own rule is `in-running-program`; the tests of parking and the limits start cold. */
+  readonly earlyStart?: 'in-running-program' | 'may-start-program';
 }
 
 function warmHost(options: Options = {}) {
@@ -58,6 +60,8 @@ function warmHost(options: Options = {}) {
   const spawned: string[] = [];
   let clock = 1_000;
   const host: AgentHost = new AgentHost({
+    // Most tests here drive starting early from a cold start; the app's own rule is what the last two are about.
+    earlyStart: options.earlyStart ?? 'may-start-program',
     userData,
     store,
     send: (channel: string, payload: unknown) => {
@@ -402,4 +406,57 @@ test('with more than two adapters alive the idle ones leave after the shorter ti
   assert.equal(roots.some(isAlive), true, 'not yet');
   vi.advanceTimersByTime(AI_LIMITS.idleMsCrowded);
   assert.deepEqual(roots.map(isAlive), [false, false, false], 'well before thirty minutes');
+});
+
+test("by the app's rule nothing starts an agent's program before the first message", async (context) => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  context.onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const { host, store, project, count, spawned, events } = warmHost({ earlyStart: 'in-running-program' });
+  context.onTestFinished(() => host.stopAll());
+  const root = project('site');
+  // The panel opens (it asks for the agents, which used to probe each one), the composer takes the keyboard, and a
+  // chat with a session of its own is shown.
+  host.agents(root);
+  host.prewarm(root, 'codex', 'warm');
+  vi.advanceTimersByTime(AI_LIMITS.prewarmDebounceMs);
+  const shown = store.create(root, 'codex', 'Earlier chat', 1);
+  assert.ok(shown !== undefined);
+  store.update(root, shown.id, (record) => ({ ...record, sessionId: 'kept-by-the-agent' }));
+  await host.catchUp(root, shown.id);
+  assert.equal(host.prewarmPhase(), 'empty');
+  assert.equal(spawned.length, 0, 'no program was started');
+  assert.equal(alive(host, root), false);
+
+  // The first message starts it, and from then on a focus prepares the next chat's session in the program that runs.
+  await sendHello(host, store, root, 'codex');
+  await settle('the end of the turn', () => events().some((event) => event.kind === 'turn-end'));
+  assert.equal(spawned.length, 1);
+  host.prewarm(root, 'codex', 'warm');
+  vi.advanceTimersByTime(AI_LIMITS.prewarmDebounceMs);
+  await settle('the parked session', () => host.prewarmPhase() === 'parked');
+  assert.equal(spawned.length, 1, 'the session is kept in the program that already runs');
+  assert.equal(count('initialize'), 1);
+});
+
+test('a program started for the list of earlier sessions and then not used is stopped within seconds', async (context) => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  context.onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const { host, project, spawned } = warmHost({ earlyStart: 'in-running-program' });
+  context.onTestFinished(() => host.stopAll());
+  const root = project('site');
+  host.agents(root);
+  // The person asked for the agent's own list: only its program has it, so it starts. Whatever the list answers,
+  // nothing is using the program afterwards.
+  await host.externalSessions(root, 'codex', undefined);
+  assert.equal(spawned.length, 1);
+  assert.equal(alive(host, root), true);
+  assert.ok(AI_LIMITS.idleMsUnused <= 30_000, 'seconds, not minutes');
+  vi.advanceTimersByTime(AI_LIMITS.idleMsUnused - 1);
+  assert.equal(alive(host, root), true, 'one millisecond before the limit');
+  vi.advanceTimersByTime(1);
+  await settle('the program to end', () => !alive(host, root));
 });

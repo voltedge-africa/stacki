@@ -31,6 +31,7 @@ import {
   SUBSCRIPTION_BILLING,
   type ClaudeBilling,
 } from '../../lib/claudeSubscriptionOnly';
+import { formatAgentProgramLine } from '../../../shared/properties/ai/agentProgramLine';
 import { withoutClaudeApiKeys } from '../../../shared/properties/ai/claudeApiKey';
 import type { SessionPermit, SessionVerdict } from './agentSetup';
 import { CLAUDE_RAW_MESSAGE_METHOD, parseClaudeSessionSignal, type ClaudeBillingSignal } from '../../../shared/properties/ai/claudeBilling';
@@ -250,6 +251,13 @@ export interface AgentHostDeps {
   readonly entryOf?: (agent: AgentId) => string | undefined;
   /** Whether the app is in front (a visible window); an agent is only started early for a person who is looking. Absent means yes. */
   readonly isForeground?: () => boolean;
+  /**
+   * What starting early (the panel's settings probe, `prewarm`) may do. Absent, and in the app, `in-running-program`:
+   * it prepares a session in an agent's program that already runs, and never starts the program, which waits for the
+   * first message (docs/plans/thin-client.md, "Agent programs"). `may-start-program` is how it was before that rule;
+   * the suites that drive parking, adoption and the limits from a cold start still ask for it.
+   */
+  readonly earlyStart?: 'in-running-program' | 'may-start-program';
   /** Free memory over total memory, 0 to 1; the operating system's by default. Idle adapters leave sooner when it is low. */
   readonly freeMemoryRatio?: () => number;
   /** A small JPEG data URL of a sent image, stored beside its name so the transcript can show it after a restart; undefined when it cannot be made. Absent: no thumbnails. */
@@ -631,7 +639,10 @@ export class AgentHost {
     // list is the CLI's own, so a saved one goes stale with an update or a new model. The saved one is shown meanwhile.
     // Only in a trusted project: nothing runs before.
     for (const availability of agents) {
-      if (trusted && availability.state === 'ready' && this.needsListing(availability.agent)) {
+      // And only of an agent whose program already runs here: an agent's program starts with the first message or
+      // when the person asks for something only it can answer (its earlier sessions), never because the panel opened
+      // (docs/plans/thin-client.md, "Agent programs"). Its first session lists its settings anyway.
+      if (trusted && availability.state === 'ready' && this.needsListing(availability.agent) && this.earlyStartAllowed(processKey(availability.agent, root))) {
         if (this.listedWith.has(availability.agent)) {
           this.dropWarm(availability.agent); // A session started early by the CLI used before holds its old list.
         }
@@ -1110,11 +1121,28 @@ export class AgentHost {
     if (!trusted.ok) {
       return trusted;
     }
+    // The person asked for the agent's own list, which only its program can give: this may start it. One started for
+    // the list and then not used is stopped after `idleMsUnused` (releaseAwake).
     const started = await this.ensureProcess(agent, root);
     if (!started.ok) {
       return started;
     }
     const process = started.value;
+    this.holdAwake(process);
+    try {
+      return await this.listExternalSessions(process, root, agent, cursor, trusted.value);
+    } finally {
+      this.releaseAwake(process);
+    }
+  }
+
+  private async listExternalSessions(
+    process: AgentProcess,
+    root: string,
+    agent: AgentId,
+    cursor: string | undefined,
+    index: ChatIndex,
+  ): Promise<Result<ExternalSessionPage, AiFailure>> {
     const ready = await process.ready;
     if (!ready.ok) {
       return ready;
@@ -1132,7 +1160,7 @@ export class AgentHost {
       return err({ code: 'agent-failed', ...described('ai.error.misunderstood', { agent: AGENTS[agent].label }) });
     }
     // Every chat's session is the agent's too: listed again, it would open the same conversation twice.
-    const held = new Set(trusted.value.chats.flatMap((record) => (record.sessionId === undefined ? [] : [record.sessionId])));
+    const held = new Set(index.chats.flatMap((record) => (record.sessionId === undefined ? [] : [record.sessionId])));
     const sessions = page.value.sessions
       .filter((session) => !held.has(session.sessionId))
       .map((session) => ({ sessionId: session.sessionId, title: session.title, updatedAt: session.updatedAtMs }));
@@ -1161,6 +1189,22 @@ export class AgentHost {
       return started;
     }
     const process = started.value;
+    // Held for the load: a process the list started has no chat's session yet, and its short idle must not end it here.
+    this.holdAwake(process);
+    try {
+      return await this.loadImportedSession(process, runtime, root, chat, sessionId);
+    } finally {
+      this.releaseAwake(process);
+    }
+  }
+
+  private async loadImportedSession(
+    process: AgentProcess,
+    runtime: ChatRuntime,
+    root: string,
+    chat: ChatId,
+    sessionId: string,
+  ): Promise<Result<{ readonly imported: true }, AiFailure>> {
     const ready = await process.ready;
     if (!ready.ok) {
       return ready;
@@ -1225,6 +1269,11 @@ export class AgentHost {
     const record = this.deps.store.find(runtime.root, runtime.chat);
     const sessionId = record?.sessionId;
     if (record === undefined || sessionId === undefined) {
+      return;
+    }
+    // A chat that is only shown starts no program: the look is taken when the agent already runs here, and a message
+    // asks the same before it is sent (`prompt`), which is when the agent starts and when its answer needs the turns.
+    if (!this.processes.has(processKey(runtime.agent, runtime.root))) {
       return;
     }
     // Each step's time goes to the log, so a slow catch-up shows which step to make faster.
@@ -1603,6 +1652,10 @@ export class AgentHost {
         ...autoCompactEnvironment(agent, this.deps.autoCompactPercent?.()),
       };
       child = (this.deps.spawnAdapter ?? spawnAdapter)(entry, root, environment);
+      if (child.pid !== undefined) {
+        // In the server's log: what a measurement tells an agent's program by (shared/properties/ai/agentProgramLine.ts).
+        console.log(formatAgentProgramLine({ agent, pid: child.pid }));
+      }
     } else {
       assert(entry === cli, 'spawnProcess: a native agent runs the CLI that was found');
       const environment = withInstructionFiles(agent, agentProcessEnvironment(shell), this.deps.userData);
@@ -2379,7 +2432,10 @@ export class AgentHost {
       return;
     }
     process.touch(this.deps.now());
-    this.armIdle(process, idleTimeoutMs({ processes: this.processes.size, freeMemoryRatio: this.freeMemoryRatio() }));
+    // No chat has a session in it and none is kept in it for the next chat: it was started for a question (the
+    // agent's earlier sessions) and has not been used.
+    const unused = process.sessions.size === 0 && !this.slot.holds({ agent: process.agent, root: process.root });
+    this.armIdle(process, unused ? AI_LIMITS.idleMsUnused : idleTimeoutMs({ processes: this.processes.size, freeMemoryRatio: this.freeMemoryRatio() }));
   }
 
   private armIdle(process: AgentProcess, delayMs: number): void {
@@ -2522,7 +2578,12 @@ export class AgentHost {
    * Why an agent must not be started early now, or undefined when it may. Track changes is not a reason: it
    * only decides whether a turn takes snapshots, and a pre-warmed session takes none until a turn begins.
    */
-  private warmBlocker(target: WarmTarget): 'background' | 'untrusted' | 'unavailable' | 'crashed' | 'held' | 'full' | undefined {
+  /** Whether something that starts early may go on for the agent and project of `key` (AgentHostDeps.earlyStart). */
+  private earlyStartAllowed(key: string): boolean {
+    return this.processes.has(key) || this.deps.earlyStart === 'may-start-program';
+  }
+
+  private warmBlocker(target: WarmTarget): 'background' | 'untrusted' | 'unavailable' | 'crashed' | 'held' | 'full' | 'not-started' | undefined {
     if (this.deps.isForeground?.() === false) {
       return 'background';
     }
@@ -2538,6 +2599,11 @@ export class AgentHost {
     }
     if (this.slot.holds(target)) {
       return 'held';
+    }
+    // Starting early prepares a session in a program that already runs (the next new chat's), and never starts the
+    // program: that waits for the first message (docs/plans/thin-client.md, "Agent programs").
+    if (!this.earlyStartAllowed(key)) {
+      return 'not-started';
     }
     // Starting early never evicts a process someone may be using, and never goes past the process limit.
     if (!this.processes.has(key) && this.processes.size >= AI_LIMITS.processesMax) {

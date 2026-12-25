@@ -148,6 +148,8 @@ test('POSIX: a saved list is read again each run and after an update, which also
   const started: (string | undefined)[] = [];
   const pushed: string[] = [];
   const host = new AgentHost({
+    // These tests drive starting early from a cold start; the app's own rule is the last tests of agentHostPrewarm.
+    earlyStart: 'may-start-program',
     userData,
     store,
     send: (channel: string, payload: unknown) => {

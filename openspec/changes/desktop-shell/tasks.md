@@ -29,7 +29,7 @@ Owner of the branch: agent B (thread "Thin client B"). Everything lives under `d
 
 Partly done above: 3.2 passed on private displays (the real `:1` display was blanked), 4.1 works on Linux through `xdg-open`, 4.2's tarball was built but not unpacked and run, 4.4's `--remove-integration` was not run.
 
-- [ ] 5.1 Connect the real server: ready line, `startShellSession` on stdin, `POST /shell/open`, `session.end()` on every stop, fixed port, dark first bytes; verify launch, hand-off and close with the real server
+- [x] 5.1 Connect the real server: ready line, `startShellSession` on stdin, `POST /shell/open`, `session.end()` on every stop, fixed port, dark first bytes; verify launch, hand-off and close with the real server
 - [ ] 5.2 Give dictation a route on Linux, where Neutralino never answers the microphone request (`NotAllowedError`); verify dictation starts in the shell
 - [x] 5.3 Unpack and run the Linux tarball and run `--remove-integration`; verify 4.2 and 4.4 fully, then tick them
 - [ ] 5.4 Sign the update feed and roll back a version that does not start; verify with a bad build in a local feed

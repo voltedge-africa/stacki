@@ -78,7 +78,7 @@ async function main(): Promise<void> {
     page = await inspectPage(inspectPort, INSPECTOR_MS_MAX);
     const engine = await page.evaluate('navigator.userAgent');
     console.log(`The shell's page: ${String(engine)}`);
-    const missed = await runAppTour(tourPage(page), site);
+    const missed = await runAppTour(tourPage(page), site, 'unreachable');
     assert.deepEqual(missed, [], 'every method of the Apps API was called');
     assert.equal(running.shownMessage(), '', 'the launcher reported no crash');
     console.log(`Passed: every method of the Apps API, in ${String(Math.round((performance.now() - startedAtMs) / 1000))} s.`);

@@ -1,6 +1,7 @@
 // Design mode (experimental, removable: docs/design-mode/REMOVE.md): where a part of the canvas column is, for the
 // canvas and the bar, which sit over it in a fixed layer and so must follow it as panels open, close and resize.
 import { useEffect, useState, type CSSProperties } from 'react';
+import { everyWhileAwake } from '../../lib/pageIdle';
 
 interface Box {
   readonly left: number;
@@ -46,11 +47,11 @@ export function useCanvasColumn(selector: string): { readonly style: CSSProperti
         observer.observe(child);
       }
     }
-    const beat = window.setInterval(update, LOOK_AGAIN_MS);
+    const stopBeat = everyWhileAwake(LOOK_AGAIN_MS, update);
     window.addEventListener('resize', update);
     return () => {
       observer.disconnect();
-      window.clearInterval(beat);
+      stopBeat();
       window.removeEventListener('resize', update);
     };
   }, [selector]);

@@ -51,6 +51,7 @@ import {
 } from './editorModel';
 import { useEditorRefs, useScanState, useSelectionState, useNativeState, useContentRebuild, useApplyResolve } from './useEditorFoundation';
 import { reportFailureToast } from '../../../ui/errorNotices';
+import { everyWhileAwake } from '../../../lib/pageIdle';
 
 // How many times one background refresh reads again because what it read from moved while it
 // ran. An undo moves the history tick twice (once as it starts, once when it has landed) and the
@@ -785,15 +786,16 @@ export function useChangeSubscriptions(
     if (phase !== 'ready') {
       return;
     }
-    const id = window.setInterval(() => {
+    // Not while the editor rests (src/lib/pageIdle.ts): each turn asks the canvas and the server, and renders the
+    // panel with the answers. The turn missed is taken as a person comes back.
+    return everyWhileAwake(DESIGNER_SYNC_INTERVAL_MS, () => {
       // A hidden panel is not polled: it catches up when it is shown (panelActivity.ts).
       if (!stylePanelAwake()) {
         return;
       }
       void syncFromDesigner(); // classes / attributes / native styles
       void backgroundRefresh(); // embed-code edits (self-throttled)
-    }, DESIGNER_SYNC_INTERVAL_MS);
-    return () => window.clearInterval(id);
+    });
   }, [phase, syncFromDesigner, backgroundRefresh]);
 }
 

@@ -10,6 +10,12 @@
 // does not change between Astro and Vite versions. It stores nothing of its own scroll, only that it was shown.
 // Storage is the frame's own origin's session storage, which every document of the route in this window shares; a
 // storage that throws (blocked, full, private mode) means nothing is remembered and nothing breaks.
+//
+// The same restore serves a page the editor unloaded while nobody used it (frameRelease.ts): as it goes, the page keeps
+// its scroll for its next document (`keepScrollForReturn`), and that document says when it is back in place, so the
+// editor shows it only then (shared/properties/canvasRelease.ts).
+import { CANVAS_RELEASE_MESSAGE } from '../../shared/properties/canvasRelease';
+
 export const SCROLL_MEMORY_LIMITS = {
   /** Animation frames spent putting the page back: the page may not be tall enough yet while images and fonts load. */
   restoreFramesMax: 60,
@@ -68,6 +74,16 @@ export function rememberScrollAcrossRecovery(): void {
   if (remembered !== undefined) {
     restoreScroll(remembered);
   }
+}
+
+/**
+ * Keeps this page's scroll for the next document of its route, which restores it as it starts: called as the editor is
+ * about to unload the page (frameRelease.ts). A page scrolled nowhere keeps that too, so its next document still says
+ * when it is in place.
+ */
+export function keepScrollForReturn(): void {
+  const route = location.pathname.slice(0, SCROLL_MEMORY_LIMITS.routeCharsMax);
+  store(RESTORE_PREFIX + route, JSON.stringify({ x: window.scrollX, y: window.scrollY }));
 }
 
 // The editor's word as a canvas opens over this page (stash) or closes back to the page it came from (restore).
@@ -177,15 +193,34 @@ function parseScroll(saved: string): RememberedScroll | undefined {
 function restoreScroll(target: RememberedScroll): void {
   let frames = 0;
   let ended = false;
+  // Said once, the first time the page stands where it was, or when the restore gives up: the editor waits for it
+  // before it shows a page it had unloaded, and a restore that cannot finish must not keep the page hidden.
+  let reported = false;
+  const report = (): void => {
+    if (reported) {
+      return;
+    }
+    reported = true;
+    try {
+      window.parent.postMessage({ type: CANVAS_RELEASE_MESSAGE.restored }, '*');
+    } catch {
+      // No parent to tell.
+    }
+  };
   const end = (): void => {
     ended = true;
+    report();
   };
   for (const name of ['wheel', 'touchstart', 'keydown', 'pointerdown']) {
     window.addEventListener(name, end, { once: true, passive: true });
   }
   const started = performance.now();
   const step = (): void => {
-    if (ended || performance.now() - started > SCROLL_MEMORY_LIMITS.restoreWaitMsMax) {
+    if (ended) {
+      return;
+    }
+    if (performance.now() - started > SCROLL_MEMORY_LIMITS.restoreWaitMsMax) {
+      report();
       return;
     }
     // A frame the canvas has not shown yet (it is swapped in once loaded) has no viewport to scroll: wait for one, and
@@ -196,12 +231,17 @@ function restoreScroll(target: RememberedScroll): void {
     }
     frames += 1;
     if (frames > SCROLL_MEMORY_LIMITS.restoreFramesMax) {
+      report();
       return;
     }
     const scroller = document.scrollingElement ?? document.documentElement;
     const top = Math.min(target.y, Math.max(0, scroller.scrollHeight - window.innerHeight));
     if (Math.abs(window.scrollY - top) > SCROLL_MEMORY_LIMITS.restoreTolerancePx) {
       window.scrollTo({ left: target.x, top, behavior: 'instant' });
+    }
+    // In place only when the page is tall enough to stand at the remembered position itself, not at its present end.
+    if (Math.abs(top - target.y) <= SCROLL_MEMORY_LIMITS.restoreTolerancePx && Math.abs(window.scrollY - target.y) <= SCROLL_MEMORY_LIMITS.restoreTolerancePx) {
+      report();
     }
     requestAnimationFrame(step);
   };

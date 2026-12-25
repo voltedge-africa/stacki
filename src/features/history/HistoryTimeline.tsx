@@ -23,6 +23,7 @@ import type { HistoryGraphRow } from './historyGraph';
 import { gitBranchColors, gitBranchColor, gitRefColor } from '../../lib/gitBranchColors';
 import { Button } from '../../ui/Button';
 import { timelineCache, timelineKey } from './timelineCache';
+import { everyWhileAwake } from '../../lib/pageIdle';
 
 function initialTimeline(key: string): TimelineState {
   const cached = timelineCache.get(key);
@@ -195,12 +196,12 @@ function useTimeline({ projectPath, branch, head }: HistoryTimelineProps, refere
     };
     void reader.request();
     // Git refs can move without a source-file event, including commits on other branches.
-    const timer = window.setInterval(refresh, 15_000);
+    const stopTimer = everyWhileAwake(15_000, refresh);
     const offReturn = onWindowReturn(refresh);
     return () => {
       closed = true;
       requestRef.current += 1;
-      window.clearInterval(timer);
+      stopTimer();
       offReturn();
     };
   }, [branch, head, projectPath, reference, key]);

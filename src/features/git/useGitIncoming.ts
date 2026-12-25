@@ -4,6 +4,7 @@ import type { IpcResults } from '../../../shared/ipc/ipcResults';
 import { readIncomingGitCommits } from './gitChipBridge';
 import { createCoalescedRun } from '../../lib/coalescedRun';
 import { onWindowReturn } from '../../lib/windowReturn';
+import { everyWhileAwake } from '../../lib/pageIdle';
 
 export type GitIncomingState =
   | { readonly kind: 'checking' }
@@ -56,11 +57,12 @@ export function useGitIncoming(projectPath: string | undefined, info: IpcResults
     };
     refresh();
     const offReturn = onWindowReturn(refresh);
-    const timer = window.setInterval(refresh, CHECK_INTERVAL_MS);
+    // Not while the editor rests: the first look on waking asks.
+    const stopTimer = everyWhileAwake(CHECK_INTERVAL_MS, refresh);
     return () => {
       closed = true;
       offReturn();
-      window.clearInterval(timer);
+      stopTimer();
     };
   }, [projectPath, branch, remote, head, key]);
   // The key travels with the count: one taken for another branch or commit is never shown.

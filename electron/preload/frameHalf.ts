@@ -18,6 +18,8 @@ import { listenForQueries, startWhenReady } from './frameQueries';
 import { installCanvasPointer } from './frameTargets';
 import { listenForAppChannel } from './frameChannel';
 import { rememberScrollAcrossRecovery } from './frameScrollMemory';
+import { answerCanvasRelease } from './frameRelease';
+import { reportPageActivity } from './frameActivity';
 import { reportErrorOverlay } from './frameErrorOverlay';
 import { reportSectionFailures } from './frameSectionFailures';
 import { installPageScrollReport } from './frameScrollbar';
@@ -28,6 +30,9 @@ export function installFrameHalf(): void {
   const post = (message: unknown) => window.parent.postMessage(message, '*');
   // First, so a frame can say it is there whatever happens to the rest (frameAlive.ts).
   answerAliveChecks();
+  // A person using the frame keeps the editor awake (frameActivity.ts); a frame nobody uses may be let go (frameRelease.ts).
+  reportPageActivity();
+  answerCanvasRelease();
   answerCanvasContext();
   // Registered first, so a double click on an image is heard before text editing (which takes the nearest words of a
   // stretched link) and before the one that opens a component.

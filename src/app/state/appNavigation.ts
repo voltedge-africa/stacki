@@ -44,6 +44,7 @@ import type { Toasts } from './useToasts';
 import { addressPath, addressTarget } from './addressTarget';
 import { useComponentPickPanel } from './componentPickPanel';
 import { failureText } from '../../lib/failureText';
+import { everyWhileAwake } from '../../lib/pageIdle';
 
 // Notices, the dev server and the project’s lifecycle.
 export function useLifecycle(coreState: ReturnType<typeof useCoreState>, toasts: Toasts) {
@@ -561,12 +562,13 @@ export function useGitInfo(coreState: ReturnType<typeof useCoreState>, lifecycle
     requestRefresh.current = () => void reader.request();
     // Git changes need not touch source files; keep branch and HEAD current independently.
     const offReturn = onWindowReturn(refresh);
-    const timer = window.setInterval(refresh, 15_000);
+    // Not while the editor rests: the first look on waking asks.
+    const stopTimer = everyWhileAwake(15_000, refresh);
     return () => {
       closed = true;
       requestRefresh.current = () => undefined;
       offReturn();
-      window.clearInterval(timer);
+      stopTimer();
     };
   }, [refreshGit]);
   useEffect(() => {

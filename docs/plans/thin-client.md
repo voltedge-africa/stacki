@@ -388,3 +388,12 @@ untouched 60 s, 91 to 93 MB on the start screen).
 | `--flush-baseline-code --bytecode-old-age=1` | 90 | 135 | |
 | `--single-threaded-gc`, `--v8-pool-size=0` or `1`, `--max-lazy`, `UV_THREADPOOL_SIZE=2` | 92 to 93 | 141 to 146 | nothing |
 | **`--optimize-for-size --flush-baseline-code --no-maglev`** | **90** | **127 to 129** | **kept** (`desktop/launcher/serverProcess.mts`) |
+
+Then, on top of that set: modules staged without comments or indentation (`desktop/scripts/stripSource.mts`; 88.7 to 84.0 MB on
+the start screen, 129 to 121 MB with a project open), and `MALLOC_MMAP_THRESHOLD_` at 32 KB instead of 64 (120 to 127 MB against
+112 with a project open; 16 and 8 KB give the same, `MALLOC_ARENA_MAX=1` and `MALLOC_TOP_PAD_=1` nothing).
+
+What the server holds at idle (heap snapshot and `/proc/<pid>/smaps` of the packaged server). On the start screen about 54 of
+89 MB are pages of the Node binary itself, its code and its read-only data, and 33 MB are memory of its own: no cut in Stacki's
+modules reaches under 80 MB there. With a project open the heap holds 44 MB, of it 17 strings (module sources) and 11 compiled
+code; no cache of the project's data is large, so there was none to drop. The TypeScript compiler is the largest module by far.

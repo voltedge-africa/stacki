@@ -201,17 +201,17 @@ test("the page's scripts run by the interpreter on Linux, unless the person said
 
 test("the server's allocator settings are given on Linux, never over the person's own, and forgotten by the server", () => {
   const given = allocatorVariables('linux', { HOME: '/home/person' });
-  assert.deepEqual(given, { MALLOC_ARENA_MAX: '2', MALLOC_MMAP_THRESHOLD_: '65536', [ALLOCATOR_NOTE_VARIABLE]: 'MALLOC_ARENA_MAX,MALLOC_MMAP_THRESHOLD_' });
+  assert.deepEqual(given, { MALLOC_ARENA_MAX: '2', MALLOC_MMAP_THRESHOLD_: '32768', [ALLOCATOR_NOTE_VARIABLE]: 'MALLOC_ARENA_MAX,MALLOC_MMAP_THRESHOLD_' });
   assert.deepEqual(allocatorVariables('darwin', {}), {});
   // A helper process of the server's gets the settings alone: it starts nothing that would have to forget them.
-  assert.deepEqual(allocatorSettings('linux', { MALLOC_ARENA_MAX: '8' }), { MALLOC_MMAP_THRESHOLD_: '65536' });
+  assert.deepEqual(allocatorSettings('linux', { MALLOC_ARENA_MAX: '8' }), { MALLOC_MMAP_THRESHOLD_: '32768' });
   assert.deepEqual(allocatorSettings('win32', {}), {});
   assert.deepEqual(allocatorVariables('win32', {}), {});
 
   // The person set one of them: theirs stays, and the note names only what was added.
   const theirs = { MALLOC_ARENA_MAX: '8' };
   const beside = allocatorVariables('linux', theirs);
-  assert.deepEqual(beside, { MALLOC_MMAP_THRESHOLD_: '65536', [ALLOCATOR_NOTE_VARIABLE]: 'MALLOC_MMAP_THRESHOLD_' });
+  assert.deepEqual(beside, { MALLOC_MMAP_THRESHOLD_: '32768', [ALLOCATOR_NOTE_VARIABLE]: 'MALLOC_MMAP_THRESHOLD_' });
   assert.deepEqual(allocatorVariables('linux', { MALLOC_ARENA_MAX: '8', MALLOC_MMAP_THRESHOLD_: '1' }), {});
 
   // The server's side: what was added is gone before it starts anything, and the person's own is still there.

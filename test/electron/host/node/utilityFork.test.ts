@@ -86,7 +86,7 @@ test('the script has its folder, arguments, environment, title and heap limit', 
   assert.equal(told['title'], 'Stacki test');
   // The server's allocator settings, on Linux, and never over one the environment sets.
   assert.equal(told['arenas'], '8');
-  assert.equal(told['blocks'], process.platform === 'linux' ? '65536' : '');
+  assert.equal(told['blocks'], process.platform === 'linux' ? '32768' : '');
   // V8 adds its young generation to the number it is given.
   const { heapMegabytes } = told;
   assert.equal(typeof heapMegabytes === 'number' && heapMegabytes >= 96 && heapMegabytes < 400, true, String(heapMegabytes));

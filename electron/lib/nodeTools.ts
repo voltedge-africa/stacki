@@ -7,6 +7,7 @@ import { commandNeedsShell, mergeToolPaths, pathEnvironmentValue, setPathEnviron
 import { userInfo } from 'os';
 import type { ChildProcess, ExecFileOptions } from 'child_process';
 import { toRecord } from '../../shared/core/record';
+import { projectNode, type ProjectNode } from './projectNode';
 import { assert } from '../../shared/core/assert';
 import * as path from 'path';
 import * as fs from 'fs';
@@ -208,13 +209,22 @@ export function resolveCliEntry(binPath: string) {
 // Runs the CLI's JS entry point under a resolved Node instead of going
 // through the .bin shim, so the shebang's own PATH lookup — the thing that
 // fails on a GUI launch — never happens. Returns [command, argv].
-export function nodeCliCommand(binPath: string, args: readonly string[]): [string, string[]] {
-  const node = resolveNodeBin();
+export function nodeCliCommand(binPath: string, args: readonly string[], node: string | undefined = resolveNodeBin()): [string, string[]] {
   if (!node) {
     return [binPath, [...args]];
   }
   const entry = resolveCliEntry(binPath);
   return entry ? [node, [entry, ...args]] : [binPath, [...args]];
+}
+
+/** The Node for a site's own programs, and the environment that goes with it (projectNode.ts). */
+export function siteNode(projectPath: string): ProjectNode {
+  return projectNode(projectPath, resolveNodeBin());
+}
+
+/** `nodeCliCommand` on the site's Node. */
+export function siteCliCommand(node: ProjectNode, binPath: string, args: readonly string[]): [string, string[]] {
+  return nodeCliCommand(binPath, args, node.choice.kind === 'none' ? undefined : node.choice.bin);
 }
 
 export function run(cmd: string, args: readonly string[], cwd: string, options: ExecFileOptions = {}) {
@@ -431,7 +441,9 @@ export const SITE_PROGRAM_VARIABLE = 'STACKI_SITE_PROGRAM';
 // editor is showing. The project's own config is used rather than the app's
 // generated one — the picture is of the site, not of the canvas.
 export function spawnAstroServer(projectPath: string, localBin: string, args: readonly string[], extraEnvironment: Readonly<Record<string, string>> = {}) {
-  const [cmd, argv] = nodeCliCommand(localBin, args);
+  // The app's own Node where the site allows it, else the computer's (projectNode.ts).
+  const node = siteNode(projectPath);
+  const [cmd, argv] = siteCliCommand(node, localBin, args);
   return spawn(cmd, argv, {
     cwd: projectPath,
     shell: commandNeedsShell(cmd),
@@ -442,6 +454,13 @@ export function spawnAstroServer(projectPath: string, localBin: string, args: re
     // ASTRO_DEV_BACKGROUND keeps the server this process: Astro >= 7 otherwise forks a detached one when it finds an
     // AI agent's variables in the environment (Stacki started from an agent's shell). Nothing hears that one exit, so
     // a dead preview went unnoticed and left the canvas blank (docs/canvas-recovery.md).
-    env: { ...process.env, ...extraEnvironment, ASTRO_DEV_BACKGROUND: '1', FORCE_COLOR: '0', NO_COLOR: '1', [SITE_PROGRAM_VARIABLE]: 'astro' },
+    env: {
+      ...node.environment(process.env),
+      ...extraEnvironment,
+      ASTRO_DEV_BACKGROUND: '1',
+      FORCE_COLOR: '0',
+      NO_COLOR: '1',
+      [SITE_PROGRAM_VARIABLE]: 'astro',
+    },
   });
 }

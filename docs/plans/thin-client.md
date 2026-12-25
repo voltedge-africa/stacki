@@ -418,3 +418,28 @@ What the server holds at idle (heap snapshot and `/proc/<pid>/smaps` of the pack
 89 MB are pages of the Node binary itself, its code and its read-only data, and 33 MB are memory of its own: no cut in Stacki's
 modules reaches under 80 MB there. With a project open the heap holds 44 MB, of it 17 strings (module sources) and 11 compiled
 code; no cache of the project's data is large, so there was none to drop. The TypeScript compiler is the largest module by far.
+
+## Fifth round (2026-12-25): one Node for the server and the site
+
+The kernel holds a binary file's code and read-only data once for all its processes, and twice for two identical files. The
+server ran the packaged `runtime/node`, the site's dev server the computer's. The dev server now runs on the packaged one when
+the computer's Node is the same major version and nothing in the project points elsewhere (`electron/lib/projectNodeChoice.ts`:
+`.nvmrc`, `.node-version`, `volta.node`, an installed `node` package, `engines.node`); `server.log` says which and why.
+
+Reference project open and untouched 60 s, no other copy of the app running, the computer's Node a private copy of 26.15.1:
+
+| PSS, MB | Before | After |
+|---|---|---|
+| Server | 122 to 124 | 94 to 98 |
+| Dev server | 291 to 299 | 270 to 279 |
+| Both | 414 to 421 | 366 to 373 |
+
+The saving exists only where the computer's Node has the packaged runtime's major version (26). Installs, the project's own
+command-line tools and terminals stay on the computer's Node: they are short-lived or the person's own.
+
+| What the server starts | Runs on |
+|---|---|
+| Dev server, build for SEO, thumbnails and preview copies, `astro dev stop` and `logs`, config check | the choice above |
+| Code intelligence, Prettier, font reader, dictation, content config, Sanity types, Studio's local server, CLI apps, agent bridges | the server's own binary, as before |
+| Lint and format tools, module parse check, package CLIs, npm and other package managers, Studio install | the computer's Node, as before |
+| Terminals, agent programs, git, publishing tools | the person's own programs |

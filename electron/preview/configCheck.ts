@@ -23,7 +23,7 @@ import { toRecord } from '../../shared/core/record';
 import { DEV_CONFIG_ERROR_CHARS_MAX } from '../../shared/ipc/devServerControl';
 import { astroManifestPath } from '../lib/installFolders';
 import { MAIN_LIMITS } from '../lib/mainLimits';
-import { resolveNodeBin } from '../lib/nodeTools';
+import { siteNode } from '../lib/nodeTools';
 
 export const CONFIG_CHECK_LIMITS = {
   /** A config loads in well under a second; a TypeScript one starts a small Vite server first. Past this, unchecked. */
@@ -83,11 +83,16 @@ export interface ConfigCheckDeps {
   readonly timeoutMs?: number;
 }
 
+function siteNodeBin(projectPath: string): string | undefined {
+  const { choice } = siteNode(projectPath);
+  return choice.kind === 'none' ? undefined : choice.bin;
+}
+
 /** Whether the Astro config of `projectPath` loads now. `environment`: the extra variables the dev server gets. */
 export async function checkAstroConfig(
   projectPath: string,
   environment: Readonly<Record<string, string>>,
-  { nodeBin = resolveNodeBin, timeoutMs = CONFIG_CHECK_LIMITS.timeoutMs }: ConfigCheckDeps = {},
+  { nodeBin = () => siteNodeBin(projectPath), timeoutMs = CONFIG_CHECK_LIMITS.timeoutMs }: ConfigCheckDeps = {},
 ): Promise<ConfigCheck> {
   assert(path.isAbsolute(projectPath), 'checkAstroConfig: the project folder is absolute');
   assert(timeoutMs > 0, 'checkAstroConfig: the check has time to run');
@@ -175,7 +180,8 @@ function runCheck(node: string, args: readonly string[], cwd: string, environmen
         shell: false,
         windowsHide: true,
         // Telemetry off: Astro records a config error as an event, and this is not the person's run of Astro.
-        env: { ...process.env, ...environment, ASTRO_TELEMETRY_DISABLED: '1', FORCE_COLOR: '0', NO_COLOR: '1' },
+        // The same Node, found the same way, as the dev server this check answers for.
+        env: { ...siteNode(cwd).environment(process.env), ...environment, ASTRO_TELEMETRY_DISABLED: '1', FORCE_COLOR: '0', NO_COLOR: '1' },
       },
       (error, stdout, stderr) => {
         if (error === null) {

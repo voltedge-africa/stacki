@@ -25,7 +25,7 @@ const DESKTOP_FOLDER = path.resolve(import.meta.dirname, '..');
 const REPOSITORY_FOLDER = path.resolve(DESKTOP_FOLDER, '..');
 const CACHE_FOLDER = path.join(os.homedir(), '.cache', 'stacki-shell-build');
 /** Changes when this script would build something else from the same pins. */
-const RECIPE = 2;
+const RECIPE = 3;
 const PROGRAM = 'neutralino-linux_x64';
 const TRIPLET = 'x86_64-linux-gnu';
 /** Needed in the sysroot though its name does not end in `-dev`: gtk's pkg-config file names it. */
@@ -49,7 +49,14 @@ export interface ShellBuildPin {
   readonly patches: readonly ShellPatch[];
   readonly packages: readonly string[];
   /** The image the program is built in, and the C library that image has: the newest one the program may ask for. */
-  readonly container: { readonly image: string; readonly glibc: string };
+  readonly container: {
+    readonly image: string;
+    readonly glibc: string;
+    /** The day of Ubuntu's archive the build's tools come from, so that the same pins build the same program. */
+    readonly snapshot: string;
+    /** The program that build makes. */
+    readonly sha256: string;
+  };
 }
 
 type ContainerEngine = (typeof CONTAINER_ENGINES)[number];
@@ -72,7 +79,7 @@ export function parseShellBuildPin(lock: unknown): ShellBuildPin {
     throw new Error('neutralino.lock.json: the image of shellBuild is not pinned by digest');
   }
   return {
-    container: { image, glibc: textOf(container, 'glibc') },
+    container: { image, glibc: textOf(container, 'glibc'), snapshot: textOf(container, 'snapshot'), sha256: textOf(container, 'sha256') },
     repository: textOf(pin, 'repository'),
     tag: textOf(pin, 'tag'),
     commit: textOf(pin, 'commit'),
@@ -115,9 +122,13 @@ export function buildShell(options: { readonly patched: boolean } = { patched: t
   const engine = CONTAINER_ENGINES.find((name) => onPath(name) && succeeds(name, ['info']));
   let whyNotContainer = 'neither podman nor docker answers';
   if (engine !== undefined) {
-    const built = cachedOrBuilt(keyOf(pin.container.image), ['git'], (work) => compileInContainer(engine, source, work));
+    const built = cachedOrBuilt(keyOf(`${pin.container.image} ${pin.container.snapshot}`), ['git'], (work) => compileInContainer(engine, source, work));
     if (built.ok) {
       requireGlibcAtMost(built.program, pin.container.glibc);
+      // A patched program is the one a release ships, so it is held to its checksum like the released one.
+      if (options.patched) {
+        requireChecksum(built.program, pin.container.sha256);
+      }
       return built;
     }
     whyNotContainer = built.reason;
@@ -186,6 +197,9 @@ function compileInContainer(engine: ContainerEngine, source: Source, work: strin
   const packages = [...IMAGE_TOOLS, ...source.pin.packages];
   const recipe = [
     `FROM ${source.pin.container.image}`,
+    // The snapshot's server answers over HTTPS alone, and the bare image has no certificates to check it with.
+    'RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates',
+    `RUN sed -i -E 's#http://(archive|security)\\.ubuntu\\.com/ubuntu/?#http://snapshot.ubuntu.com/ubuntu/${source.pin.container.snapshot}/#g' /etc/apt/sources.list`,
     `RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ${packages.join(' ')}`,
     // The build asks git for the commit, of a folder another user may own as the container sees it.
     "RUN git config --system --add safe.directory '*'",
@@ -221,6 +235,13 @@ function compileOnHost(source: Source, work: string): string {
   const program = path.join(folder, 'bin', PROGRAM);
   run('strip', ['--strip-all', program], {});
   return program;
+}
+
+function requireChecksum(program: string, pinned: string): void {
+  const sha256 = createHash('sha256').update(fs.readFileSync(program)).digest('hex');
+  if (sha256 !== pinned) {
+    throw new PinMismatch(`${program} is not the pinned one: sha256 ${sha256}, expected ${pinned} (shellBuild.container.sha256)`);
+  }
 }
 
 /** The newest `GLIBC_x.y` a program names among the symbols it needs; undefined when it names none. */

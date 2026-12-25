@@ -59,13 +59,26 @@ loaded.
 The released program has no such method, so the bridge answers `unsupported` with it, as it does on macOS, Windows and
 Linux arm64, which all ship the released program.
 
+The Linux x64 package holds both: the released program at `shell/stacki` and ours at `shell/own/stacki`, with
+`shell/own-shell.json` saying what ours needs. At each start the launcher takes ours where this system's glibc is new
+enough and `libwebkit2gtk-4.1.so.0` is there, and the released one otherwise (Ubuntu 20.04 and Debian 11 have only
+WebKitGTK 4.0), so nobody loses the app to our changes. `logs/shell.log` begins with which, and why
+(`launcher/shellChoice.mts`). The check reads files; it starts no process.
+
+A `url` given to `freshPage` is loaded by a page that remembers nothing, so it has to carry its own access
+(`?token=…&client=shell`, a new one each time). The server is told whether the call was taken, not whether the page
+loaded.
+
+The released program has no such method, so the bridge answers `unsupported` with it, as it does on macOS, Windows and
+Linux arm64, which all ship the released program.
+
 `packageApp.mts` builds the program when it is not in `~/.cache/stacki-shell-build/` yet (the first time a few
 minutes, and it needs the network).
 
 With podman or docker the build runs inside the image pinned in `neutralino.lock.json`, Ubuntu 22.04: the oldest
-distribution with `libwebkit2gtk-4.1`. A program asks for the glibc of the system that built it or a newer one, so this
-one needs at most 2.35, and packaging stops if it asks for more. The released Neutralino needs only 2.25 and also runs on
-WebKitGTK 4.0, so it still starts on Ubuntu 20.04 and Debian 11 where ours does not.
+distribution with `libwebkit2gtk-4.1`. Its tools come from the day of Ubuntu's archive pinned there too, so the same
+pins build the same bytes, and the program is held to its checksum like the released one. A program asks for the glibc of
+the system that built it or a newer one, so this one needs at most 2.35, and packaging stops if it asks for more.
 
 Without podman or docker, or when the build in one fails, the program is built on the machine itself and packaging warns
 with the glibc it needs (2.38 on Ubuntu 24.04). Where neither works, packaging says why and ships the released program.
@@ -75,9 +88,9 @@ So **read the packaging log of a release**. A release machine needs:
 - For the build without them: apt with current package lists, `cmake`, `g++`, `pkg-config`, `dpkg`, `strip` (`ninja`
   makes it faster). No root: the development packages it lacks are downloaded and unpacked into the cache.
 
-`neutralino.lock.json` (`shellBuild`) pins the source commit, the patch's checksum, the image's digest and the packages;
-a source or patch that differs stops packaging. To change the patch, edit it against that tag and write its new `sha256`
-there. To move to another Neutralino, change `version`, the archive's checksums, and `shellBuild`'s `tag` and `commit`
+`neutralino.lock.json` (`shellBuild`) pins the source commit, the patch's checksum, the image's digest, the archive's day
+(`snapshot`), the packages and the built program's checksum; anything that differs stops packaging. After changing the
+patch or a pin, write the new checksums there: the patch's, then the program's, which the stopped build prints. To move to another Neutralino, change `version`, the archive's checksums, and `shellBuild`'s `tag` and `commit`
 together.
 
 ## A launch

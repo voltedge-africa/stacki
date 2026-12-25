@@ -75,8 +75,9 @@ async function takeRequest(request: http.IncomingMessage, response: http.ServerR
     body += String(chunk);
   }
   const asked = parseLaunchRequest(body);
-  response.writeHead(asked === undefined ? 400 : 204).end();
+  // Written before the answer: the launcher ends as soon as it is answered, and whoever reads the log then must find it.
   report('asked', asked);
+  response.writeHead(asked === undefined ? 400 : 204).end();
   await session.bridge.window.focus();
 }
 

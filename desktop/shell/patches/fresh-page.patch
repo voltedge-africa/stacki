@@ -1,8 +1,9 @@
-Stacki's two changes to Neutralino's Linux window (desktop/README.md, "Our build of the Linux shell").
+Stacki's two changes to Neutralino's Linux window (desktop/README.md, "Our own Linux shell").
 
 Why: a web page's process never gives its memory back to the system, so the editor can only come to rest in a new one.
-`window.freshPage` ends the page's process and loads an address in another; the window stays as it was. And the page is
-drawn without the graphics card (hardware acceleration "never"), so its process loads no graphics driver.
+`window.freshPage` ends the page's process and loads an address in another; the window stays as it was. The view's
+hardware acceleration policy is also "never". With WebKitGTK 2.52 and the NVIDIA driver the page's process still maps
+the driver and WebGL still works, so nothing is known to come of that second change.
 
 Applies to the source tag pinned in desktop/neutralino.lock.json, which also pins this file's checksum.
 
@@ -78,7 +79,7 @@ index 0d95254..ac50aa5 100755
      WebKitSettings *settings =
          webkit_web_view_get_settings((WebKitWebView*)(m_webview));
      webkit_settings_set_javascript_can_access_clipboard(settings, true);
-+    // Stacki: the page draws without the graphics card, so its process loads no graphics driver.
++    // Stacki: no hardware acceleration for the page's view. WebGL still works under it (WebKitGTK 2.52).
 +    // 2 is WEBKIT_HARDWARE_ACCELERATION_POLICY_NEVER.
 +    if (webkit_settings_set_hardware_acceleration_policy) {
 +      webkit_settings_set_hardware_acceleration_policy(settings, 2);

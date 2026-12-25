@@ -33,7 +33,7 @@
     "patches": [
       {
         "file": "desktop/shell/patches/fresh-page.patch",
-        "sha256": "514a0a40383c8a9f3ae0c1e68306a30f010fc13e19d4807c5840799bc6b3337a"
+        "sha256": "5541c1efff405a4a076f8271837a1006c6aacd919eb5b06805a8831b71d2fd38"
       }
     ],
     "packages": ["libgtk-3-dev", "libglib2.0-dev", "libx11-dev", "libxcb1-dev", "libxrandr-dev", "libxtst-dev", "libpng-dev"]

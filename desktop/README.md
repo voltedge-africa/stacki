@@ -44,8 +44,12 @@ Linux x64 ships Neutralino built from its source tag with one patch (`shell/patc
 - A native method, `window.freshPage {url}`, ends the page's WebKit process and loads `url` in a new one. A long-lived
   page process keeps memory it no longer uses, and nothing short of ending it gives that back. The server calls it as
   `host.shell.freshPage`. Without a `url` it only says whether it can, which the bridge asks once when it connects.
-- The page's view never uses hardware acceleration, which keeps the graphics driver out of the page process. WebGL and
-  GPU compositing are off for everything in the window, the site in the canvas included.
+- The view's hardware acceleration policy is "never". It was meant to keep the graphics driver out of the page's
+  process, and does not with WebKitGTK 2.52 and the NVIDIA driver: the driver is still mapped and WebGL still works.
+
+A `url` given to `freshPage` is loaded by a page that remembers nothing, so it has to carry its own access
+(`?token=…&client=shell`, a new one each time). The server is told whether the call was taken, not whether the page
+loaded.
 
 The released program has no such method, so the bridge answers `unsupported` with it, as it does on macOS, Windows and
 Linux arm64, which all ship the released program.

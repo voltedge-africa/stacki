@@ -75,7 +75,7 @@ export interface SecretSealer {
 }
 
 /** Why the host did not do what was asked. `unsupported`: this window never will. */
-export type HostFailure = { readonly kind: 'unsupported' } | { readonly kind: 'failed'; readonly message: string };
+type HostFailure = { readonly kind: 'unsupported' } | { readonly kind: 'failed'; readonly message: string };
 
 export interface PlatformShell {
   /** Moves a file or folder to the bin, where it can be got back from. Rejects when it could not. */

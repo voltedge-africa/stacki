@@ -229,7 +229,7 @@ export async function launchStacki(context: TestContext, options: LaunchOptions 
  * One recorded answer of `window.avb`: the first whose method matches, and whose `input` the call's input contains,
  * answers it. A method no answer names is absent from the bridge; a call no answer of its method matches rejects.
  */
-export interface AvbAnswer {
+interface AvbAnswer {
   readonly method: string;
   /** What the call's first argument must hold, compared field by field as far as this goes; absent matches every call. */
   readonly input?: unknown;

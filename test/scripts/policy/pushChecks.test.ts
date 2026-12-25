@@ -1,6 +1,7 @@
 // Goal: a push cannot pass on compilation alone or run stale tests.
 // Method: execute the real push wrapper against temporary compiler and gate
-// programs, checking order, failure propagation, and isolation from hook environment variables.
+// programs, checking order, failure propagation, isolation from hook environment variables, and that the full gate
+// requires its browser (STACKI_REQUIRE_BROWSER=1).
 // The ref cases feed lines in git's pre-push format, so a change to which field is read fails here.
 // The skip cases inject the evidence (a gate marker, a tag on green main) so no test reads git or
 // GitHub, and pin that one unproven ref, or nothing pushed, still runs the full gate.
@@ -38,6 +39,8 @@ assert.equal(process.env.GIT_COMMON_DIR, undefined);
 assert.equal(process.env.GIT_DIR, undefined);
 assert.equal(process.env.GIT_WORK_TREE, undefined);
 assert.equal(process.env.GIT_INDEX_FILE, undefined);
+// The browser suites run or fail before a push; they are never skipped (test/helpers/browserPage.ts).
+assert.equal(process.env.STACKI_REQUIRE_BROWSER, '1');
 assert.deepEqual(process.argv.slice(2), []);
 require('node:fs').appendFileSync('trace', 'full gate\\n');
 process.exit(${options.gateStatus});`,

@@ -18,12 +18,12 @@ import { toRecord } from '#dist/shared/core/record.js';
 import { waitFor } from './waitFor.mts';
 
 /** The variable that turns a missing browser from a skip into a failure. */
-export const REQUIRE_BROWSER_VARIABLE = 'STACKI_REQUIRE_BROWSER';
+const REQUIRE_BROWSER_VARIABLE = 'STACKI_REQUIRE_BROWSER';
 
 const found = findBrowser({ platform: process.platform, environment: process.env, homeDirectory: os.homedir(), temporaryDirectory: os.tmpdir() });
 
 /** This computer's browser, or why a suite cannot have one. */
-export function browserOrReason(): { readonly ok: true; readonly browser: FoundBrowser } | { readonly ok: false; readonly reason: string } {
+function browserOrReason(): { readonly ok: true; readonly browser: FoundBrowser } | { readonly ok: false; readonly reason: string } {
   return found.ok
     ? { ok: true, browser: found.value }
     : { ok: false, reason: `no Chromium-family browser is installed (looked for ${found.error.looked.length} programs; STACKI_BROWSER names one)` };
@@ -41,7 +41,7 @@ export function requireBrowser(context: TestContext): FoundBrowser {
 }
 
 /** A key as the DevTools protocol presses it. */
-export interface KeyPress {
+interface KeyPress {
   readonly key: string;
   /** The physical key, `KeyZ`; derived from a single letter or digit when absent. */
   readonly code?: string;

@@ -37,7 +37,7 @@ export interface HeadlessPage {
 }
 
 /** The page's DevTools session, and the browser's events. */
-export interface PageProtocol {
+interface PageProtocol {
   /** The page's own session. */
   readonly session: string;
   /** Sends a command to the page's session, or to `session` when one is named (a frame's, once attached). */

@@ -5,10 +5,13 @@
 // Everything it loads is loaded by Node as written, because most suites test the compiled CommonJS in
 // dist/ and the modules Node runs with its own type stripping: the same files the app runs.
 //
-// Three projects hold the limits the machine needs (testPool.ts says why): `pool`, everything that opens
-// no window; `electron`, the suites that start real Electron processes, a few at a time; and `alone`, the
-// suites that measure timing, with nothing beside them. Inside one Vitest run they go one after another;
-// the gate runs `pool` and `electron` as two runs at once, then `alone` (runTests.ts runSuites).
+// Four projects hold the limits the machine needs (testPool.ts says why): `pool`, everything that opens
+// no window and starts no browser; `electron`, the suites that start real Electron processes, a few at a
+// time (none since the browser suites left Electron; it stays until Electron is removed, and an empty lane
+// is skipped); `browser`, the suites that drive a headless Chromium (testDiscovery.ts usesBrowser), a few at
+// a time; and `alone`, the suites that measure timing, with nothing beside them. Inside one Vitest run they
+// go one after another; the gate runs `pool`, `electron` and `browser` as runs at once, then `alone`
+// (runTests.ts runSuites).
 
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -65,15 +68,18 @@ export function testConfig(environment: NodeJS.ProcessEnv): TestOptions {
   const suites = discovery.suitesFor(discovery.discoverTestFiles(ROOT)).filter((suite) => selected?.has(suite.file) ?? true);
   const jobs = pool.parseJobs(environment['STACKI_TEST_JOBS'], os.availableParallelism());
   const electronJobs = pool.parseElectronJobs(environment['STACKI_TEST_ELECTRON_JOBS'], jobs);
+  const browserJobs = pool.parseBrowserJobs(environment['STACKI_TEST_BROWSER_JOBS'], jobs);
   // The gate runs `pool` beside `electron` and gives the pool what the window suites leave (runTests.ts).
   // A run by hand (`vp test`) sets neither, and the pool takes every job.
   const poolJobs = pool.parseJobs(environment['STACKI_TEST_POOL_JOBS'] ?? String(jobs), os.availableParallelism());
-  const alone = suites.filter((suite) => suite.options.phase === 'alone');
-  const pooled = suites.filter((suite) => suite.options.phase !== 'alone');
-  const electron = pooled.filter((suite) => discovery.startsElectron(ROOT, suite));
-  const plain = pooled.filter((suite) => !electron.includes(suite));
+  const lanes = suites.map((suite) => ({ suite, lane: discovery.laneOf(ROOT, suite) }));
+  const inLane = (lane: ReturnType<typeof discovery.laneOf>): readonly { readonly file: string }[] =>
+    lanes.filter((entry) => entry.lane === lane).map((entry) => entry.suite);
   // Vitest starts every suite of a project with the same flags; the few a suite asks for are harmless to the rest.
   const nodeArguments = [...new Set(['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON', ...suites.flatMap((suite) => suite.options.nodeArguments ?? [])])];
+  // Every Electron process a suite starts stays out of the Dock and off the screen (hideDockPreload.mts). Only the
+  // `electron` lane starts one; the others run without the preload.
+  const dockPreload = pool.withDockPreload(environment['NODE_OPTIONS'], path.join(ROOT, 'test', 'helpers', 'hideDockPreload.mts'));
   const project = (name: string, files: readonly { readonly file: string }[], maxWorkers: number, groupOrder: number): TestProjectInlineConfiguration => ({
     root: ROOT,
     plugins: [programSuites],
@@ -94,8 +100,7 @@ export function testConfig(environment: NodeJS.ProcessEnv): TestOptions {
       hookTimeout: pool.POOL_LIMITS.commandMsMax,
       server: { deps: { external: [/^(?!.*\.test\.ts(?:\?|$))/] } },
       env: {
-        // Every Electron process a suite starts stays out of the Dock and off the screen (hideDockPreload.mts).
-        NODE_OPTIONS: pool.withDockPreload(environment['NODE_OPTIONS'], path.join(ROOT, 'test', 'helpers', 'hideDockPreload.mts')),
+        ...(name === 'electron' ? { NODE_OPTIONS: dockPreload } : {}),
         PATH: `${path.join(ROOT, 'node_modules', '.bin')}${path.delimiter}${environment['PATH'] ?? ''}`,
       },
     },
@@ -115,6 +120,11 @@ export function testConfig(environment: NodeJS.ProcessEnv): TestOptions {
     ...(runFolder === undefined ? {} : { reporters: [[path.join(ROOT, 'scripts', 'gate', 'gateReporter.mts'), { folder: runFolder }]] }),
     // What a passing suite prints is noise; a failing one's output is its evidence.
     silent: 'passed-only',
-    projects: [project('pool', plain, poolJobs, 0), project('electron', electron, electronJobs, 1), project('alone', alone, 1, 2)],
+    projects: [
+      project('pool', inLane('pool'), poolJobs, 0),
+      project('electron', inLane('electron'), electronJobs, 1),
+      project('browser', inLane('browser'), browserJobs, 2),
+      project('alone', inLane('alone'), 1, 3),
+    ],
   };
 }

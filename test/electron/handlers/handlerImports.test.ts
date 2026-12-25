@@ -5,7 +5,7 @@
 // undefined there, and in the app it would skip what main.ts decides about the
 // window. So electron's values come in through the host
 // (electron/handlers/mainHost.ts), and these modules import electron for its
-// types alone. Electron-only: test/ELECTRON-ONLY.md.
+// types alone. Electron-only: test/README.md, "Electron-only suites".
 // Method: read every module in electron/handlers and the auto-update module,
 // and require each import of electron or electron-updater to be `import type`.
 // One known-bad line is checked too, so the pattern cannot pass vacuously.

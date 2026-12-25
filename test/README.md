@@ -33,6 +33,17 @@ which it often starts itself) and passes when it exits with 0
 (`scripts/gate/programSuite.mts`). `scripts/gate/testConfig.mts` is the whole
 configuration.
 
+Suites that call the services by channel use `helpers/serverHarness.ts` (the
+service core on a suite's own PlatformHost, every call through the wire
+codec). Suites that need the interface use `helpers/stacki.ts`:
+`launchStacki` (the server in the suite's process and a headless Chromium
+signed in to it) or `mountInBrowser` (one component in a page with a replayed
+`window.avb`); either fails `close()` on a page error. The gate runs them in a
+`browser` lane of their own (`--browser-jobs=<n>`). Where no Chromium-family
+browser is installed they are skipped with the reason (`STACKI_BROWSER` names
+one); under `STACKI_REQUIRE_BROWSER=1`, which the pre-push gate and CI set,
+they fail instead. No suite needs a display.
+
 `bun run test simulator/` runs the editor-core simulator (`simulator/`): seeded runs of
 the step-wise actor over a fake disk, checked against the nine invariants of
 plan §10, plus the oracle scenarios over the hostile corpus in
@@ -57,6 +68,67 @@ not in the gate. `STACKI_SPIKE_SEEDS`, `STACKI_SPIKE_SAMPLES` and
 The gate stays offline. Several older content tests use an optional
 external project and report a skip if it is absent; the content worker
 regressions still run.
+
+## Electron-only suites
+
+Suites and test tooling that go with Electron. Electron still ships while the thin client is built
+(docs/plans/thin-client.md), so the suites below still run: their subject is Electron's own and disappears
+only when Electron is deleted. The change that removes Electron deletes every file listed in this section in
+one step, with the module it tests. Each line says what replaces the subject, or that nothing does.
+
+Found by reading every suite whose subject imports `electron`, or exists only for Electron's window, menu,
+cache or process model (2026-12-25, branch `t3/server-test-harness`).
+
+### Suites
+
+- `electron/app/ipcSenders.test.ts` (lib/ipcSenders.ts, the sender guard): replaced by the server's Host,
+  Origin and session checks, held by `electron/http/editorServer.test.ts` and `electron/http/localAccess.test.ts`,
+  and in a real browser by `electron/http/browserEditor.test.ts` (the canvas's site is refused the socket).
+- `electron/app/windowHealth.test.ts` (app/windowHealth.ts, reload or recover a failing window): nothing; a
+  browser tab reloads itself and the shell's window is Neutralino's. The crash log it writes to stays:
+  `electron/app/crashLog.test.ts`.
+- `electron/app/windowRecovery.test.ts` (app/windowRecovery.ts and recoveryPage.ts, the recovery screen):
+  nothing yet. The process guards it also tested stay: `electron/app/processGuards.test.ts`.
+- `electron/app/applicationMenu.test.ts` (app/applicationMenu.ts, the native menu in every language): replaced
+  by the in-app menu bar and key bindings (openspec change browser-parity), which bring their own suites.
+- `electron/app/reloadRouting.test.ts` (⌘R and ⇧⌘R through the native menu): replaced by the in-app key
+  bindings, as above.
+- `electron/app/httpCacheCleanup.test.ts` (clearing Electron's HTTP cache once per version): nothing; a browser
+  keeps its own cache.
+- `electron/app/microphoneAccess.test.ts` (app/microphoneAccess.ts, macOS's per-application microphone
+  permission): nothing; in a browser the browser asks. The module stays in the core until then
+  (`PlatformHost.microphone`).
+- `electron/handlers/handlerImports.test.ts` (handler modules import `electron` for its types alone): nothing;
+  with no `electron` package there is nothing to import.
+- `renderer/ui/testWindowsHidden.test.ts` (no test puts a window on the screen): nothing; no suite opens a
+  window. Goes with the helpers below.
+
+Not on this list, because their subject outlives Electron:
+
+- `electron/handlers/ai/screenshotCapture.test.ts`: the screenshot encoder over a stand-in image. Rewrite it onto
+  `electron/host/node/imageOps.ts` when the encoder moves there and the frame script's bitmap replaces
+  `capturePage` (docs/plans/thin-client.md, "What replaces each Electron-only part").
+- `electron/app/dictationDownload.test.ts`: the downloader and the store serve the server too, and its scheme's
+  replacement, the `/model` route, is held by `electron/http/editorServer.test.ts`.
+
+Deleted already, because what replaces them is covered: `electron/project/deepLink/deepLinkInstall.test.ts`, by
+`desktop/launcher/launcherHandOff.test.ts` (a first launch's own link, a second launch's link and folder handed
+over), `desktop/launcher/launcherParts.test.ts` (what a command line opens, Windows' scheme keys, macOS's
+`open location`, the Linux handler) and `electron/host/node/singleInstance.test.ts` (the lock file).
+
+### Test tooling
+
+- `helpers/hideWindows.mts`, `helpers/hideDockPreload.mts` and `helpers/visibleWindowAllowlist.json`: keep
+  Electron windows off the screen and out of the Dock. `scripts/gate/testConfig.mts` preloads the Dock helper
+  into the `electron` lane only.
+- `helpers/capturePage.mts`: retries an Electron window's `capturePage`; no suite uses it now. Its rule in
+  `scripts/release/windowsRiskScan.mts` and its entry in `scripts/gate/knipConfig.mts` go with it.
+- The gate's `electron` lane: `startsElectron` in `scripts/gate/testDiscovery.ts`, the `electron` project in
+  `scripts/gate/testConfig.mts`, `kind: 'electron'`, `electronJobs` and `--electron-jobs` in
+  `scripts/gate/testPool.ts` and `runTests.ts`, `runner: 'electron'` in `scripts/gate/testSuites.ts` and
+  `scripts/gate/programSuite.mts`. The lane is empty now and the gate skips an empty lane.
+- `.github/workflows/candidate.yml`: the packaged Linux app's smoke test under `xvfb-run` goes with the Electron
+  package. No gate job sets up a display or Electron's sandbox any more.
 
 ## The round-trip gate
 

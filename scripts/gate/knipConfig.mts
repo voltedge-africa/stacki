@@ -165,7 +165,7 @@ const config = {
     // Loaded by path inside a suite's generated entry (test/renderer/cms/sheetSourceChromium.test.ts): the bundled table host.
     'test/helpers/readOnlyTableHost.tsx',
     // The retrying screenshot helper for an Electron window, which windowsRiskScan.mts names; no suite opens one now,
-    // and it goes with Electron (test/ELECTRON-ONLY.md).
+    // and it goes with Electron (test/README.md, "Electron-only suites").
     'test/helpers/capturePage.mts',
     // Desktop files Studio names other than by a named or default import (studioUses()).
     ...STUDIO.entries,

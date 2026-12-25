@@ -22,8 +22,10 @@ export interface TestCommand {
   /**
    * `electron`: the command launches real Electron processes with windows. The pool runs at most
    * `PoolOptions.electronJobs` of these at once, however many jobs it has for other commands.
+   * `browser`: the command starts a headless browser (and usually a server and a site's dev server
+   * beside it); at most `PoolOptions.browserJobs` at once.
    */
-  readonly kind?: 'electron';
+  readonly kind?: 'electron' | 'browser';
   /**
    * This command's own time limit, for the few that run many suites in one process (Studio's
    * verify ran 600 s on GitHub's macOS runner and hit the default). At most `commandMsLimit`.
@@ -50,6 +52,8 @@ export interface PoolOptions {
   readonly environment: NodeJS.ProcessEnv;
   /** At most this many `kind: 'electron'` commands at once; absent means no separate cap. */
   readonly electronJobs?: number;
+  /** At most this many `kind: 'browser'` commands at once; absent means no separate cap. */
+  readonly browserJobs?: number;
 }
 
 export const POOL_LIMITS = {
@@ -61,6 +65,13 @@ export const POOL_LIMITS = {
    * inside what a laptop paints without contention, whatever `jobsMax` allows for the rest.
    */
   electronJobsDefault: 4,
+  /**
+   * Browser suites running at once by default. Each runs a headless Chromium (a browser process, a GPU
+   * process and a renderer per page), the editor's server and often a site's Astro dev server. The
+   * server and its dev server held 350 MB PSS on the walking skeleton (browserEditor's
+   * STACKI_SERVE_MEASURES, 2026-12-25); the browser's own share is not measured. Four, as for Electron.
+   */
+  browserJobsDefault: 4,
   /** Output kept per command; a failure's cause is almost always at the end. */
   outputBytesMax: 4 * 1024 * 1024,
   /**
@@ -85,6 +96,8 @@ export const POOL_LIMITS = {
   commandRssBytesMax: 4 * 1024 * 1024 * 1024,
   /** The same for `kind: 'electron'` commands: main, GPU, renderers and a dev server together. */
   electronRssBytesMax: 6 * 1024 * 1024 * 1024,
+  /** The same for `kind: 'browser'` commands: the browser's processes, the server and a dev server together. */
+  browserRssBytesMax: 6 * 1024 * 1024 * 1024,
   /** The static checks (type-aware lint, Studio verify's batches): large, still bounded. */
   staticCheckRssBytesMax: 10 * 1024 * 1024 * 1024,
   /** How often the memory sampler reads the running groups; one `ps` serves every command. */
@@ -208,15 +221,19 @@ export async function runTestPool(
   assertJobs(options.jobs);
   const electronJobs = options.electronJobs ?? options.jobs;
   assertElectronJobs(electronJobs);
+  const browserJobs = options.browserJobs ?? options.jobs;
+  assertLaneJobs('Browser', browserJobs);
   const outcomes: (TestOutcome | undefined)[] = commands.map(() => undefined);
   const pending = commands.map((_, index) => index);
   let electronRunning = 0;
-  // The first pending command that may start now: an Electron command waits while its cap is
-  // full, and a later command of another kind goes first. A worker that finds none ends; the
-  // workers running Electron commands are still alive and take the rest as they finish.
+  let browserRunning = 0;
+  // The first pending command that may start now: an Electron or a browser command waits while its
+  // cap is full, and a later command of another kind goes first. A worker that finds none ends; the
+  // workers running capped commands are still alive and take the rest as they finish.
   const claim = (): number | undefined => {
     for (const [position, index] of pending.entries()) {
-      if (commands[index]?.kind === 'electron' && electronRunning >= electronJobs) {
+      const kind = commands[index]?.kind;
+      if ((kind === 'electron' && electronRunning >= electronJobs) || (kind === 'browser' && browserRunning >= browserJobs)) {
         continue;
       }
       pending.splice(position, 1);
@@ -232,9 +249,12 @@ export async function runTestPool(
         throw new Error(`Test pool index ${index} is outside the command list`);
       }
       const isElectron = command.kind === 'electron';
+      const isBrowser = command.kind === 'browser';
       electronRunning += isElectron ? 1 : 0;
+      browserRunning += isBrowser ? 1 : 0;
       const outcome = await runTestCommand(command, options);
       electronRunning -= isElectron ? 1 : 0;
+      browserRunning -= isBrowser ? 1 : 0;
       outcomes[index] = outcome;
       onDone(outcome);
     }
@@ -258,7 +278,7 @@ export function runTestCommand(command: TestCommand, options: PoolOptions): Prom
   if (limitMs <= 0 || limitMs > POOL_LIMITS.commandMsLimit) {
     throw new Error(`runTestCommand: ${command.name}'s limit of ${limitMs} ms is outside 1 to ${POOL_LIMITS.commandMsLimit}`);
   }
-  const rssBytesMax = command.rssBytesMax ?? (command.kind === 'electron' ? POOL_LIMITS.electronRssBytesMax : POOL_LIMITS.commandRssBytesMax);
+  const rssBytesMax = command.rssBytesMax ?? kindRssBytesMax(command.kind);
   if (rssBytesMax <= 0 || rssBytesMax > POOL_LIMITS.staticCheckRssBytesMax) {
     throw new Error(`runTestCommand: ${command.name}'s memory bound of ${rssBytesMax} bytes is outside 1 to ${POOL_LIMITS.staticCheckRssBytesMax}`);
   }
@@ -336,6 +356,27 @@ export function parseJobs(flag: string | undefined, cpus: number): number {
   return jobs;
 }
 
+/** The memory bound of a command of `kind`, when the command names none of its own. */
+function kindRssBytesMax(kind: TestCommand['kind']): number {
+  if (kind === 'electron') {
+    return POOL_LIMITS.electronRssBytesMax;
+  }
+  return kind === 'browser' ? POOL_LIMITS.browserRssBytesMax : POOL_LIMITS.commandRssBytesMax;
+}
+
+/** Parse `--browser-jobs=<n>`; absent means the default, never more than `jobs`. */
+export function parseBrowserJobs(flag: string | undefined, jobs: number): number {
+  if (flag === undefined) {
+    return Math.min(POOL_LIMITS.browserJobsDefault, jobs);
+  }
+  const browserJobs = Number(flag);
+  if (!Number.isSafeInteger(browserJobs)) {
+    throw new Error(`--browser-jobs expects a whole number, got ${JSON.stringify(flag)}`);
+  }
+  assertLaneJobs('Browser', browserJobs);
+  return browserJobs;
+}
+
 /** Parse `--electron-jobs=<n>`; absent means the default, never more than `jobs`. */
 export function parseElectronJobs(flag: string | undefined, jobs: number): number {
   if (flag === undefined) {
@@ -359,11 +400,15 @@ export function withDockPreload(existing: string | undefined, preloadPath: strin
 }
 
 function assertElectronJobs(electronJobs: number): void {
-  if (electronJobs < 1) {
-    throw new Error(`Electron jobs must be at least 1, got ${electronJobs}`);
+  assertLaneJobs('Electron', electronJobs);
+}
+
+function assertLaneJobs(lane: 'Electron' | 'Browser', laneJobs: number): void {
+  if (laneJobs < 1) {
+    throw new Error(`${lane} jobs must be at least 1, got ${laneJobs}`);
   }
-  if (electronJobs > POOL_LIMITS.jobsMax) {
-    throw new Error(`Electron jobs must be at most ${POOL_LIMITS.jobsMax}, got ${electronJobs}`);
+  if (laneJobs > POOL_LIMITS.jobsMax) {
+    throw new Error(`${lane} jobs must be at most ${POOL_LIMITS.jobsMax}, got ${laneJobs}`);
   }
 }
 

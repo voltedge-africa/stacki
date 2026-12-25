@@ -19,6 +19,7 @@
 // lacks for it is said in the plan's findings.
 import fs from 'node:fs';
 import path from 'node:path';
+import { createSpeechRecogniser, forkRecogniser, systemRecogniserClock } from './app/dictationRecogniser';
 import { whisperRoot } from './app/dictationStore';
 import { formatFirstFrameLine, formatReadyLine } from '../desktop/bridge/launchProtocol';
 import { isBrowserLink } from './app/windowSecurity';
@@ -34,6 +35,7 @@ import { createShellWindow, type ShellWindow } from './host/shellWindow';
 import { startEditorServer, type HandOff } from './http/editorServer';
 import { createPageChannels } from './http/pageChannels';
 import { createPreviewProxy, type PreviewProxy } from './http/previewProxy';
+import { openSessionSecret } from './http/sessionSecret';
 import { readRemotePicture } from './http/remotePicture';
 import { RUNTIME_PATHS } from './lib/runtimePaths';
 import { isAstroProject } from './project/projectFiles';
@@ -196,6 +198,19 @@ async function serve(argv: readonly string[]): Promise<void> {
       // A second browser needs a link of its own. Only a person at a terminal is told: a log file must not hold a link that works.
       if (process.stdout.isTTY) {
         console.log(`  That link is used. For another browser on this computer:\n\n    ${link()}\n`);
+      }
+    },
+    // Whisper in a process of its own, there only while somebody dictates (app/dictationRecogniser.ts).
+    recogniser: createSpeechRecogniser({
+      start: () => forkRecogniser(path.join(__dirname, 'app', 'dictationRecogniserChild.js')),
+      modelRoot: () => whisperRoot(platform.paths.userData()),
+      clock: systemRecogniserClock,
+    }),
+    // Kept in the data folder, so a page left open is still signed in after a restart (http/sessionSecret.ts).
+    sessionSecret: openSessionSecret({ userData: platform.paths.userData(), seal: platform.secrets }),
+    onSignedOut: () => {
+      if (process.stdout.isTTY) {
+        console.log(`  Every browser is signed out. To come back:\n\n    ${link()}\n`);
       }
     },
   });

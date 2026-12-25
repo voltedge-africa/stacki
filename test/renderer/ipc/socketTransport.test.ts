@@ -74,10 +74,11 @@ function world(local: Readonly<Record<string, (payload: unknown) => unknown>> = 
   const seen: {
     refused: number;
     reloads: number;
+    restarts: number;
     server: TransportModule.ServerAnswer;
     readonly sites: SiteAddresses[];
     readonly links: string[];
-  } = { refused: 0, reloads: 0, server: 'gone', sites: [], links: [] };
+  } = { refused: 0, reloads: 0, restarts: 0, server: 'gone', sites: [], links: [] };
   const waits: { readonly delayMs: number; readonly done: () => void }[] = [];
   const transport = createSocketTransport({
     dial: () => {
@@ -93,6 +94,9 @@ function world(local: Readonly<Record<string, (payload: unknown) => unknown>> = 
     },
     onReload: () => {
       seen.reloads += 1;
+    },
+    onRestarted: () => {
+      seen.restarts += 1;
     },
     onSites: (sites) => seen.sites.push(sites),
     onLink: (link) => seen.links.push(link),
@@ -303,6 +307,28 @@ test('the page asks a lost server less and less often, dials when it answers, an
   // A later loss starts from the short pause again.
   second.close();
   assert.equal(await tick(), 250);
+});
+
+test('a server that was started again is said to the page, which is not told to start over and whose calls are answered', async () => {
+  const { wire, wires, seen, transport, tick } = world();
+  wire.open();
+  const lost = transport.invoke('settings:get', undefined);
+  wire.close();
+  await assert.rejects(lost, CONNECTION_LOST);
+  seen.server = 'ready';
+  await tick();
+  const second = wires[1];
+  assert.ok(second !== undefined);
+  second.open();
+  second.answer({ kind: 'restarted' });
+  assert.equal(seen.restarts, 1);
+  assert.equal(seen.reloads, 0);
+  assert.equal(seen.refused, 0);
+  const call = transport.invoke('settings:get', undefined);
+  const sent = second.sent.at(-1);
+  assert.ok(sent !== undefined && sent.kind === 'invoke');
+  second.answer({ kind: 'result', id: sent.id, ok: true, value: { locale: 'en' } });
+  assert.deepStrictEqual(await call, { locale: 'en' });
 });
 
 test('a server that no longer knows the page is reported once and never dialled', async () => {

@@ -51,6 +51,11 @@ export const messages = {
   'host.menu.quitBody': 'Wszystkie jego karty przestaną działać, dopóki nie uruchomisz Stacki ponownie.',
   'host.menu.quitConfirm': 'Zakończ Stacki',
   'host.menu.quitTitle': 'Zakończyć Stacki?',
+  'host.menu.signOut': 'Wyloguj ze wszystkich przeglądarek…',
+  'host.menu.signOutBody':
+    'Wszystkie otwarte karty Stacki przestaną działać, w tej przeglądarce i w każdej innej. Aby wrócić, otwórz Stacki ponownie w przeglądarce.',
+  'host.menu.signOutConfirm': 'Wyloguj',
+  'host.menu.signOutTitle': 'Wylogować ze wszystkich przeglądarek?',
   'host.menu.systemDoes': 'Robi to system',
   'host.menu.systemKey': 'W systemie: {key}',
 } as const satisfies CatalogOf<MessageKey>;

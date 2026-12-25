@@ -51,6 +51,10 @@ export const messages = {
   'host.menu.quitBody': '在你重新啟動 Stacki 之前，它的所有分頁都無法使用。',
   'host.menu.quitConfirm': '結束 Stacki',
   'host.menu.quitTitle': '要結束 Stacki 嗎？',
+  'host.menu.signOut': '從所有瀏覽器登出…',
+  'host.menu.signOutBody': '無論在這個瀏覽器還是其他瀏覽器中，所有開啟的 Stacki 分頁都無法使用。要回來，請重新在瀏覽器中開啟 Stacki。',
+  'host.menu.signOutConfirm': '登出',
+  'host.menu.signOutTitle': '要從所有瀏覽器登出嗎？',
   'host.menu.systemDoes': '由系統執行',
   'host.menu.systemKey': '在系統中：{key}',
 } as const satisfies CatalogOf<MessageKey>;

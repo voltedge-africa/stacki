@@ -22,7 +22,17 @@ export interface ServeProcess {
 }
 
 /** Starts the server on `project` (on the start screen without one), with its own data under `root` (removed with the test), and waits for its ready line. */
-export async function startServeProcess(context: TestContext, place: { readonly root: string; readonly project?: string }): Promise<ServeProcess> {
+export async function startServeProcess(
+  context: TestContext,
+  place: {
+    readonly root: string;
+    readonly project?: string;
+    /** The port to listen on; any free one when absent. A suite that starts the server twice at one address names it. */
+    readonly port?: number;
+    /** `kept`: `root` outlives this server, for the one started after it; whoever made it removes it. */
+    readonly folder?: 'removed' | 'kept';
+  },
+): Promise<ServeProcess> {
   const environment = { ...process.env };
   delete environment['ELECTRON_RUN_AS_NODE'];
   const startedAtMs = performance.now();
@@ -33,7 +43,7 @@ export async function startServeProcess(context: TestContext, place: { readonly 
       ...(place.project === undefined ? [] : [place.project]),
       `--user-data=${path.join(place.root, 'data')}`,
       '--secret-key=file',
-      '--port=0',
+      `--port=${String(place.port ?? 0)}`,
     ],
     {
       env: environment,
@@ -59,7 +69,9 @@ export async function startServeProcess(context: TestContext, place: { readonly 
   context.onTestFinished(async () => {
     child.kill('SIGKILL');
     await exited;
-    fs.rmSync(place.root, { recursive: true, force: true });
+    if (place.folder !== 'kept') {
+      fs.rmSync(place.root, { recursive: true, force: true });
+    }
   });
   // One pass per chunk of output; the ready line or the child's end is the bound.
   for (let ready = printed.includes('"stacki-ready"'); !ready; ready = printed.includes('"stacki-ready"')) {

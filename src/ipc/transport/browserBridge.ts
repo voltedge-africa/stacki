@@ -24,7 +24,7 @@ import type { BootBridge } from '../../lib/bootSeed';
 import { declareBrowserClient, platformOfBrowser } from '../../lib/clientPlatform';
 import { serveAddressesFrom } from '../../lib/hostAddresses';
 import { raiseMenuCommandsWith } from '../../lib/menuRaise';
-import { retryServerLinkWith, setServerLink } from '../../lib/serverLink';
+import { noteServerRestart, retryServerLinkWith, setServerLink } from '../../lib/serverLink';
 import { ownSiteAddress, setSiteAddresses } from '../../lib/siteAddresses';
 import { parseIpcPayload } from '../../../shared/ipc/ipcPayloads';
 import { sendDroppedFilesWith } from '../droppedFiles';
@@ -66,8 +66,8 @@ export function browserBridge(page: Window): BrowserBridge | undefined {
   const transport = createSocketTransport({
     dial: socketDialler(page),
     local: { ...edits.local, ...captures, ...(boot.client === 'tab' ? { 'shell:openExternal': (address: unknown) => openInBrowser(page, address) } : {}) },
-    // Asked before each dial after a loss. A server that answers and does not know this browser's session is
-    // another launch: the answer is its page that says to open the new link.
+    // Asked before each dial after a loss. A server that answers and does not know this browser's session has
+    // signed it out: the answer is its page that says to open a new link.
     server: () =>
       fetch(`${origin}/`, { method: 'HEAD', cache: 'no-store' }).then(
         (answer) => (answer.ok ? 'ready' : 'refuses'),
@@ -75,6 +75,7 @@ export function browserBridge(page: Window): BrowserBridge | undefined {
       ),
     wait: (delayMs) => new Promise((resolve) => page.setTimeout(resolve, delayMs)),
     onRefused: () => page.location.reload(),
+    onRestarted: noteServerRestart,
     onReload: () => page.location.reload(),
     onSites: setSiteAddresses,
     onLink: (link) => {

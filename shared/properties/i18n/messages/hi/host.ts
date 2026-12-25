@@ -51,6 +51,10 @@ export const messages = {
   'host.menu.quitBody': 'जब तक आप Stacki दोबारा शुरू नहीं करते, इसके सभी टैब काम करना बंद कर देंगे।',
   'host.menu.quitConfirm': 'Stacki बंद करें',
   'host.menu.quitTitle': 'Stacki बंद करें?',
+  'host.menu.signOut': 'सभी ब्राउज़र से साइन आउट करें…',
+  'host.menu.signOutBody': 'Stacki के सभी खुले टैब काम करना बंद कर देंगे, इस ब्राउज़र में और किसी भी दूसरे ब्राउज़र में। वापस आने के लिए Stacki को फिर से ब्राउज़र में खोलें।',
+  'host.menu.signOutConfirm': 'साइन आउट करें',
+  'host.menu.signOutTitle': 'सभी ब्राउज़र से साइन आउट करें?',
   'host.menu.systemDoes': 'यह आपका सिस्टम करता है',
   'host.menu.systemKey': 'आपके सिस्टम पर: {key}',
 } as const satisfies CatalogOf<MessageKey>;

@@ -135,6 +135,43 @@ What makes a result unofficial is said in its output: other limits, a shorter id
 display. It also says when other programs had WebKit loaded: proportional memory divides WebKit's libraries among
 all of them, which lowers the app's figures by up to 45 MB. The screen should be unlocked and awake.
 
+## Dictation
+
+In the shell the server turns the speech into words (`electron/app/dictationRecogniser.ts`): the page sends each
+window of audio to `POST /dictation/transcribe` and the answer is that request's reply. The model runs in a process
+of its own, started by the first dictation and ended a minute after the last, so a server nobody dictates to holds
+nothing of it. A page chooses per session between that and its own worker (`shared/properties/voice/serverRecogniser.ts`
+`chooseRecogniser`): by what each way measured the last times (model load time and decode time against audio time,
+kept in the browser's storage), and before anything is measured by whether the page has a graphics adapter (WebGPU),
+which the webview has not and Chromium has. A way that fails is left for the other in the same session.
+
+A session the server recognises does not load the page's voice detector (Silero, on WebAssembly) and listens by
+loudness. In this webview the detector's presence cost 54 s to the sentence and 5.5 GB in the page's process, with
+right and timely answers from it; why is not known. Running the detector in the recogniser's process would give those
+sessions it back and is not done.
+
+`scripts/reports/dictationReport.mts` measures it in the real app with the real model and a recorded sentence in place
+of the microphone (a stand-in `parecord` first on that launch's PATH; nothing of the person's is touched):
+
+```sh
+node scripts/reports/dictationReport.mts --models=<a data folder's models/whisper>            # about two minutes
+node scripts/reports/dictationReport.mts --models=<folder> --control                          # the same waits, no press
+```
+
+Measured on 2026-12-25 (Fast model, a 4.1 s sentence, WebKitGTK 2.52.6, display `:1`, a busy computer), two runs:
+
+| | Run 1 | Run 2 |
+| --- | --- | --- |
+| Press to the sentence in the message box | 9.3 s | 6.4 s |
+| Model load in the recogniser | 1.9 s | 1.3 s |
+| Page's process before, while dictating, 60 s after the stop (MB PSS) | 221, 233, 284 | 233, 241, 244 |
+| Recogniser's process while dictating (MB PSS) | 524 | 614 |
+| Recogniser's process gone after the stop | 63 s | 60 s |
+
+Without a press the page's process stayed where it was over the same time (235 MB, 230 MB, 235 MB), so run 1's 63 MB
+is dictation's and run 2's 11 MB is too; what holds it in a run like the first was not found. Not run: a person at a
+real microphone, the Balanced and Best models, macOS and Windows.
+
 ## What the server must do
 
 `desktop/scripts/stubServer.mts` is the smallest program that keeps this contract; the real one is
@@ -302,8 +339,8 @@ Each was seen in 6.11.0 on Linux, or read in its source.
 - **A close click needs an answer** (`exitProcessOnClose: false`), which is why a dead server's window has to be ended
   from outside.
 - **It answers nothing while a file dialog is open.** Calls wait in line, and `quit` does not.
-- **It has no way to say yes to the microphone on Linux**: `getUserMedia` fails with `NotAllowedError`. Dictation needs
-  another way there, such as recording in the server or opening Stacki in a browser.
+- **It has no way to say yes to the microphone on Linux**: `getUserMedia` fails with `NotAllowedError`. The server
+  records there (`GET /microphone`, the system's `parecord`), and recognises too ("Dictation" below).
 - `gtk_window` size is ignored while GNOME has blanked the screen, so do not run the smoke test on a sleeping display.
 
 Neutralino does not start the server as its extension, although it could. It would have to be running first, the

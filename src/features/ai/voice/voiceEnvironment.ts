@@ -15,7 +15,9 @@ import {
 } from '../../../ipc/dictationBridge';
 import { browserAudioLevels, type AudioLevelSource } from './audioLevels';
 import { createDictationStore, type DictationStore } from './dictationStore';
+import { clientKind } from '../../../lib/clientPlatform';
 import { listenToMicrophone } from './microphoneCapture';
+import { createChosenHost, createServerHost, detectorFor, recogniserFacts, storedMeasures, type RecogniserFetch } from './serverRecogniser';
 import { captureAudioLevels, createVadHost, createWhisperRecognition, createWorkerHost } from './whisperEngine';
 
 /** The slice of the Web Speech API's recognizer that dictation uses. */
@@ -136,9 +138,23 @@ function browserWhisper(): WhisperEnvironment | undefined {
     remove: removeDictationModel,
     onProgress: onDictationProgress,
   });
-  const host = createWorkerHost(() => new Worker(new URL('./whisperWorker.ts', import.meta.url), { type: 'module', name: 'stacki-whisper' }));
+  // Two ways to the words: the page's own worker, and the server's process where the page was served by a server
+  // that has one. Each session takes one (serverRecogniser.ts); neither starts anything before a session does.
+  const send: RecogniserFetch = (address, init) => fetch(address, { ...init, cache: 'no-store' });
+  const host = createChosenHost({
+    page: createWorkerHost(() => new Worker(new URL('./whisperWorker.ts', import.meta.url), { type: 'module', name: 'stacki-whisper' })),
+    server: createServerHost(send),
+    facts: () => recogniserFacts({ served: clientKind() !== 'electron', fetch: send, navigator }),
+    measures: storedMeasures(() => localStorage),
+    nowMs: () => performance.now(),
+  });
   // Silero VAD in its own worker, so a Whisper decode never delays it (vadWorker.ts).
-  const vad = createVadHost(() => new Worker(new URL('./vadWorker.ts', import.meta.url), { type: 'module', name: 'stacki-vad' }));
+  // Silero VAD in its own worker, so a Whisper decode never delays it (vadWorker.ts); loaded only for a session the
+  // page itself recognises (serverRecogniser.ts `detectorFor`).
+  const vad = detectorFor(
+    host,
+    createVadHost(() => new Worker(new URL('./vadWorker.ts', import.meta.url), { type: 'module', name: 'stacki-vad' })),
+  );
   return {
     store,
     createRecognition: () => createWhisperRecognition({ host, vad, store, listen: listenToMicrophone, nowMs: () => performance.now() }),

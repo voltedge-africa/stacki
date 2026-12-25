@@ -8,7 +8,7 @@
 //             on another site that reaches 127.0.0.1 through a DNS name of its own (rebinding) is refused here.
 //   Origin    when the browser sends one, it is this server's own. A page of another origin, the previewed site's
 //             included, cannot call a route or open the socket through the person's browser.
-//   Session   the launch's cookie, which only the launch link gives. Another program on the computer has no link.
+//   Session   the cookie only a launch link gives. Another program on the computer has no link.
 //
 // Cookies are not kept apart by port, so the previewed site (another port of the same host) is the same *site* as
 // the editor to a browser, and a SameSite cookie goes with its requests. That is why Origin and `Sec-Fetch-Site`
@@ -17,9 +17,15 @@
 //
 // The launch link carries a token that works once: the first page to present it is given the cookie and sent on
 // to the same address without it, so the token does not stay in the address bar, the history or a Referer.
+//
+// The session outlives the launch: its cookie is made from a secret kept in the user data folder (sessionSecret.ts),
+// so a page left open while the server was started again is still signed in, and its app frames' signed addresses
+// still hold. A browser that never had a link still has nothing: first contact is the launch's own token, new at
+// every launch. Signing out makes a new secret, which ends every session made from the old one.
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import type { IncomingHttpHeaders } from 'node:http';
 import { assert } from '../../shared/core/assert';
+import type { SessionSecret } from './sessionSecret';
 
 /** The names a browser on this computer reaches this server by. */
 const LOOPBACK_HOSTS = ['127.0.0.1', 'localhost', '[::1]'] as const;
@@ -45,6 +51,11 @@ export interface LaunchAccess {
   readonly clientOf: (headers: IncomingHttpHeaders) => 'tab' | 'shell';
   /** The session cookie's name: the preview proxy keeps it from the site's own server (previewProxy.ts). */
   readonly cookieName: string;
+  /**
+   * Signs every page out, in every browser: the secret their sessions were made from is replaced. Answers the
+   * `Set-Cookie` values that take the cookies back from the browser that asked.
+   */
+  readonly endSessions: () => readonly string[];
   /** Whether the request names this server, comes from a page allowed to ask, and (for anything but a GET) says where it came from. */
   readonly fromOwnPage: (method: string, headers: IncomingHttpHeaders, reach: RequestReach) => boolean;
   /** Whether the request carries the session. */
@@ -57,13 +68,24 @@ export interface LaunchAccess {
   readonly isAppSignature: (appId: string, signature: string) => boolean;
 }
 
-export function createLaunchAccess(port: number, random: (bytes: number) => Buffer = randomBytes): LaunchAccess {
+export interface LaunchAccessOptions {
+  readonly random?: (bytes: number) => Buffer;
+  /** The secret kept from launch to launch. Without one, sessions end with the launch that gave them. */
+  readonly kept?: SessionSecret;
+}
+
+export function createLaunchAccess(port: number, options: LaunchAccessOptions = {}): LaunchAccess {
   assert(Number.isInteger(port), 'createLaunchAccess: a port is a whole number');
   assert(port > 0, 'createLaunchAccess: the server is listening');
+  const random = options.random ?? randomBytes;
   const secret = (): string => random(SECRET_BYTES).toString('hex');
-  const session = secret();
+  // What the session and the app links are made from. Each is derived for its one use, so neither tells the other,
+  // and the session for this port, so a second server on the same data folder has a session of its own.
+  let root = options.kept?.current() ?? random(SECRET_BYTES);
+  const derive = (use: string): Buffer => createHmac('sha256', root).update(use).digest();
+  let session = derive(`session:${String(port)}`).toString('hex');
+  let appKey = derive('app-links');
   const handOffToken = secret();
-  const appKey = random(SECRET_BYTES);
   const cookieName = `stacki-session-${String(port)}`;
   const clientCookieName = `stacki-client-${String(port)}`;
   let link = secret();
@@ -78,13 +100,20 @@ export function createLaunchAccess(port: number, random: (bytes: number) => Buff
       return true;
     },
     // HttpOnly: no script reads it, the previewed site's least of all. SameSite=Strict: a link on another site
-    // never arrives signed in. No Secure: loopback is plain http, and nothing leaves the computer.
+    // never arrives signed in. No Secure: loopback is plain http, and nothing leaves the computer. No Max-Age: the
+    // browser's own session decides how long it keeps it; the server decides how long it is worth anything.
     sessionCookies: (client) => [
       `${cookieName}=${session}; HttpOnly; SameSite=Strict; Path=/`,
       `${clientCookieName}=${client}; HttpOnly; SameSite=Strict; Path=/`,
     ],
     clientOf: (headers) => (cookieValue(headers.cookie, clientCookieName) === 'shell' ? 'shell' : 'tab'),
     cookieName,
+    endSessions: () => {
+      root = options.kept?.rotate() ?? random(SECRET_BYTES);
+      session = derive(`session:${String(port)}`).toString('hex');
+      appKey = derive('app-links');
+      return [`${cookieName}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0`, `${clientCookieName}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0`];
+    },
     fromOwnPage: (method, headers, reach) => fromOwnPage(method, headers, { port, reach }),
     hasSession: (headers) => sameText(cookieValue(headers.cookie, cookieName) ?? '', session),
     handOffToken,

@@ -51,6 +51,11 @@ export const messages = {
   'host.menu.quitBody': 'Все его вкладки перестанут работать, пока вы снова не запустите Stacki.',
   'host.menu.quitConfirm': 'Выйти из Stacki',
   'host.menu.quitTitle': 'Выйти из Stacki?',
+  'host.menu.signOut': 'Выйти во всех браузерах…',
+  'host.menu.signOutBody':
+    'Все открытые вкладки Stacki перестанут работать, в этом браузере и в любом другом. Чтобы вернуться, снова откройте Stacki в браузере.',
+  'host.menu.signOutConfirm': 'Выйти',
+  'host.menu.signOutTitle': 'Выйти во всех браузерах?',
   'host.menu.systemDoes': 'Это делает система',
   'host.menu.systemKey': 'В системе: {key}',
 } as const satisfies CatalogOf<MessageKey>;

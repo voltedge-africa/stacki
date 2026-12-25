@@ -51,6 +51,11 @@ export const messages = {
   'host.menu.quitBody': 'Tutte le sue schede smettono di funzionare finché non riavvii Stacki.',
   'host.menu.quitConfirm': 'Esci da Stacki',
   'host.menu.quitTitle': 'Uscire da Stacki?',
+  'host.menu.signOut': 'Esci da tutti i browser…',
+  'host.menu.signOutBody':
+    'Tutte le schede aperte di Stacki smettono di funzionare, in questo browser e in ogni altro. Per tornare, apri di nuovo Stacki in un browser.',
+  'host.menu.signOutConfirm': 'Esci',
+  'host.menu.signOutTitle': 'Uscire da tutti i browser?',
   'host.menu.systemDoes': 'Lo fa il tuo sistema',
   'host.menu.systemKey': 'Sul tuo sistema: {key}',
 } as const satisfies CatalogOf<MessageKey>;

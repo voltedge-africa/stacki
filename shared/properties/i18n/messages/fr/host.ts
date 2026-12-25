@@ -51,6 +51,11 @@ export const messages = {
   'host.menu.quitBody': 'Tous ses onglets cessent de fonctionner jusqu’au prochain démarrage de Stacki.',
   'host.menu.quitConfirm': 'Quitter Stacki',
   'host.menu.quitTitle': 'Quitter Stacki ?',
+  'host.menu.signOut': 'Se déconnecter de tous les navigateurs…',
+  'host.menu.signOutBody':
+    'Tous les onglets ouverts de Stacki cessent de fonctionner, dans ce navigateur et dans tout autre. Pour revenir, ouvrez de nouveau Stacki dans un navigateur.',
+  'host.menu.signOutConfirm': 'Se déconnecter',
+  'host.menu.signOutTitle': 'Se déconnecter de tous les navigateurs ?',
   'host.menu.systemDoes': 'Votre système s’en charge',
   'host.menu.systemKey': 'Sur votre système : {key}',
 } as const satisfies CatalogOf<MessageKey>;

@@ -51,6 +51,10 @@ export const messages = {
   'host.menu.quitBody': 'כל הלשוניות שלו יפסיקו לעבוד עד להפעלה הבאה של Stacki.',
   'host.menu.quitConfirm': 'יציאה מ־Stacki',
   'host.menu.quitTitle': 'לצאת מ־Stacki?',
+  'host.menu.signOut': 'יציאה מכל הדפדפנים…',
+  'host.menu.signOutBody': 'כל הלשוניות הפתוחות של Stacki יפסיקו לעבוד, בדפדפן הזה ובכל דפדפן אחר. כדי לחזור, יש לפתוח שוב את Stacki בדפדפן.',
+  'host.menu.signOutConfirm': 'יציאה',
+  'host.menu.signOutTitle': 'לצאת מכל הדפדפנים?',
   'host.menu.systemDoes': 'המערכת עושה זאת',
   'host.menu.systemKey': 'במערכת: {key}',
 } as const satisfies CatalogOf<MessageKey>;

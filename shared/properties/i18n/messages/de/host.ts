@@ -51,6 +51,11 @@ export const messages = {
   'host.menu.quitBody': 'Alle Tabs davon funktionieren nicht mehr, bis du Stacki wieder startest.',
   'host.menu.quitConfirm': 'Stacki beenden',
   'host.menu.quitTitle': 'Stacki beenden?',
+  'host.menu.signOut': 'Von allen Browsern abmelden…',
+  'host.menu.signOutBody':
+    'Alle offenen Tabs von Stacki funktionieren nicht mehr, in diesem Browser und in jedem anderen. Um zurückzukommen, öffne Stacki erneut in einem Browser.',
+  'host.menu.signOutConfirm': 'Abmelden',
+  'host.menu.signOutTitle': 'Von allen Browsern abmelden?',
   'host.menu.systemDoes': 'Das macht dein System',
   'host.menu.systemKey': 'Auf deinem System: {key}',
 } as const satisfies CatalogOf<MessageKey>;

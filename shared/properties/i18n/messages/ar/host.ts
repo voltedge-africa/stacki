@@ -58,6 +58,10 @@ export const messages = {
   'host.menu.quitBody': 'تتوقف كل علامات تبويبه عن العمل حتى تشغّل Stacki من جديد.',
   'host.menu.quitConfirm': 'إنهاء Stacki',
   'host.menu.quitTitle': 'إنهاء Stacki؟',
+  'host.menu.signOut': 'تسجيل الخروج من كل المتصفحات…',
+  'host.menu.signOutBody': 'تتوقف كل علامات تبويب Stacki المفتوحة عن العمل، في هذا المتصفح وفي أي متصفح آخر. للعودة، افتح Stacki في متصفح من جديد.',
+  'host.menu.signOutConfirm': 'تسجيل الخروج',
+  'host.menu.signOutTitle': 'تسجيل الخروج من كل المتصفحات؟',
   'host.menu.systemDoes': 'نظامك يفعل هذا',
   'host.menu.systemKey': 'على نظامك: {key}',
 } as const satisfies CatalogOf<MessageKey>;

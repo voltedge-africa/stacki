@@ -17,7 +17,15 @@ import { browserAudioLevels, type AudioLevelSource } from './audioLevels';
 import { createDictationStore, type DictationStore } from './dictationStore';
 import { clientKind } from '../../../lib/clientPlatform';
 import { listenToMicrophone } from './microphoneCapture';
-import { createChosenHost, createServerHost, detectorFor, recogniserFacts, storedMeasures, type RecogniserFetch } from './serverRecogniser';
+import {
+  createChosenHost,
+  createServerDetector,
+  createServerHost,
+  detectorFor,
+  recogniserFacts,
+  storedMeasures,
+  type RecogniserFetch,
+} from './serverRecogniser';
 import { captureAudioLevels, createVadHost, createWhisperRecognition, createWorkerHost } from './whisperEngine';
 
 /** The slice of the Web Speech API's recognizer that dictation uses. */
@@ -148,13 +156,12 @@ function browserWhisper(): WhisperEnvironment | undefined {
     measures: storedMeasures(() => localStorage),
     nowMs: () => performance.now(),
   });
-  // Silero VAD in its own worker, so a Whisper decode never delays it (vadWorker.ts).
-  // Silero VAD in its own worker, so a Whisper decode never delays it (vadWorker.ts); loaded only for a session the
-  // page itself recognises (serverRecogniser.ts `detectorFor`).
-  const vad = detectorFor(
-    host,
-    createVadHost(() => new Worker(new URL('./vadWorker.ts', import.meta.url), { type: 'module', name: 'stacki-vad' })),
-  );
+  // Silero VAD, where the session's words are recognised (serverRecogniser.ts `detectorFor`): in a worker of its
+  // own beside the page's Whisper (vadWorker.ts), so a decode never delays it, or in the server's recogniser process.
+  const vad = detectorFor(host, {
+    page: createVadHost(() => new Worker(new URL('./vadWorker.ts', import.meta.url), { type: 'module', name: 'stacki-vad' })),
+    server: createServerDetector(send),
+  });
   return {
     store,
     createRecognition: () => createWhisperRecognition({ host, vad, store, listen: listenToMicrophone, nowMs: () => performance.now() }),

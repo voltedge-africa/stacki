@@ -86,6 +86,9 @@ async function checkTextEditing(page: Page, root: string) {
   await checkRuntimeMarkup(page, frame, sourceFile);
   await frame.locator('h1 span').click();
   await page.locator('.node-outline.sel').filter({ hasText: 'accent' }).waitFor();
+  // The outline is drawn by the canvas; a key pressed there acts on what the app has selected, which
+  // its Navigator row shows.
+  await page.locator('.structure-node.selected').filter({ hasText: 'accent' }).waitFor();
   await page.keyboard.press('Delete');
   await frame.locator('h1 span').waitFor({ state: 'detached' });
   assert.doesNotMatch(await savedText(sourceFile, '<h1>Welcome  again</h1>'), /class="accent"/);
@@ -102,7 +105,8 @@ async function checkRuntimeMarkup(page: Page, frame: FrameLocator, sourceFile: s
   });
   await openText(frame, '#split span');
   await replaceText(page, frame, 'Animation edited');
-  await frame.locator('[data-avb-text-editor]').press('Enter');
+  // A paragraph takes line breaks: Enter types one there, and a click elsewhere saves.
+  await frame.locator('#outside').click();
   await frame.locator('#split').filter({ hasText: 'Animation edited' }).waitFor();
   assert.match(await savedText(sourceFile, 'Animation edited'), /<p id="split">Animation edited<\/p>/);
   const before = await readFile(sourceFile, 'utf8');
@@ -131,7 +135,7 @@ async function checkSingleClickSelection(page: Page, frame: FrameLocator, source
   // Leaving one text editor for another text element must return to selection,
   // rather than immediately making the second element editable.
   await openText(frame, 'h1');
-  await frame.locator('[data-avb-text-editor]').press('Meta+a');
+  await frame.locator('[data-avb-text-editor]').press('ControlOrMeta+a');
   await frame.locator('#button-text').click();
   await checkContentField(page, 'Button label');
   assert.equal(await frame.locator('[data-avb-text-editor]').count(), 0);
@@ -233,7 +237,7 @@ async function checkWhitespace(page: Page, frame: FrameLocator) {
 }
 
 async function replaceText(page: Page, frame: FrameLocator, value: string) {
-  await frame.locator('[data-avb-text-editor]').press('Meta+a');
+  await frame.locator('[data-avb-text-editor]').press('ControlOrMeta+a');
   await page.keyboard.insertText(value);
 }
 
@@ -257,13 +261,13 @@ async function checkCaretPlacement(page: Page, frame: FrameLocator) {
   await page.keyboard.insertText('X');
   await checkContentField(page, 'HeXllo world again');
   assert.equal(await frame.locator('h1').textContent(), 'HeXllo world again');
-  await page.keyboard.press('Meta+z');
+  await page.keyboard.press('ControlOrMeta+z');
   await checkContentField(page, 'Hello world again');
   assert.equal(await frame.locator('h1').textContent(), 'Hello world again');
-  await page.keyboard.press('Meta+Shift+z');
+  await page.keyboard.press('ControlOrMeta+Shift+z');
   await checkContentField(page, 'HeXllo world again');
   assert.equal(await frame.locator('h1').textContent(), 'HeXllo world again');
-  await page.keyboard.press('Meta+a');
+  await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Delete');
   assert.equal(await frame.locator('h1 span').textContent(), 'world');
@@ -325,7 +329,7 @@ async function checkWrappedSlots(page: Page, frame: FrameLocator, sourceFile: st
     await openText(frame, selector);
     await replaceText(page, frame, text);
     await checkContentField(page, text);
-    await frame.locator('[data-avb-text-editor]').press('Meta+a');
+    await frame.locator('[data-avb-text-editor]').press('ControlOrMeta+a');
     // Clicking a different element must save and select it in the same gesture.
     await frame.locator('#outside').click();
     await frame.locator('[data-avb-text-editor]').waitFor({ state: 'detached' });

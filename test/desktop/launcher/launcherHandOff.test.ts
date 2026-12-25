@@ -59,6 +59,18 @@ posix('a launch that finds a downloaded version puts it in place and starts it',
   assert.equal(fs.existsSync(`${desktop.app}.update`), false);
 });
 
+posix('a new version that does not start is taken out again, and the previous one starts', async () => {
+  const desktop = new DesktopRun();
+  // A server that ends at once: the version is complete on disk and cannot be started.
+  desktop.writeApp(path.join(`${desktop.app}.update`, 'ready'), '1.0.1', [process.execPath, '-e', 'process.exit(3)']);
+  assert.equal(await desktop.launch('stacki://open?folder=%2Fsite'), 0);
+  assert.match(fs.readFileSync(path.join(desktop.app, 'app.json'), 'utf8'), /"version":"1\.0\.0"/);
+  assert.equal(fs.readFileSync(`${desktop.app}.rejected`, 'utf8').trim(), '1.0.1');
+  assert.deepEqual([fs.existsSync(`${desktop.app}.previous`), fs.existsSync(`${desktop.app}.update`)], [false, false]);
+  assert.ok(alive(desktop.running().server.pid));
+  await waitFor({ what: 'the link to reach the old version', read: () => desktop.log(), until: (log) => log.includes('"kind":"link"') });
+});
+
 posix('"restart to update" comes back as a new instance once the old one has ended', async () => {
   const desktop = new DesktopRun();
   await desktop.launch();

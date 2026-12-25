@@ -211,3 +211,14 @@ test('two loads of one model asked together are one load', async (context) => {
   assert.deepEqual(second, first);
   assert.equal(started.length, 1);
 });
+
+test('the voice detector needs no loaded model, is answered by the same process, and counts towards its minute', async (context) => {
+  const { recogniser, pass, started } = world(context);
+  const state = new Float32Array(256).fill(0.25);
+  const detected = await recogniser.detect({ model: 'base', audio: window(1_024), state });
+  assert.deepEqual(detected, { kind: 'detected', values: [0.5, 0.5], state: Array.from(state) });
+  assert.equal((await recogniser.transcribe({ model: 'base', audio: window(160), language: 'en' })).kind, 'transcribed');
+  assert.equal(started.length, 1);
+  pass(RECOGNISER_IDLE_MS);
+  assert.equal(recogniser.running(), false);
+});

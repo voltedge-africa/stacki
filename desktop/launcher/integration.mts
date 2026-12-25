@@ -62,38 +62,51 @@ export function windowsRegistryCalls(app: IntegratedApp, change: 'add' | 'remove
   ];
 }
 
+/** Where a Linux registration is written, and what runs the desktop's own programs: given, so no test touches the person's. */
+export interface LinuxDesktop {
+  readonly environment: Readonly<Record<string, string | undefined>>;
+  readonly homeFolder: string;
+  /** Undefined when the program ran and said it worked, else what went wrong. */
+  readonly run: (call: ProgramCall) => string | undefined;
+}
+
 /** Adds or removes the registration; undefined when it worked, else what went wrong. */
 export function integrate(app: IntegratedApp, change: 'add' | 'remove'): string | undefined {
   switch (OPERATING_SYSTEM) {
     case 'macos':
       return 'on macOS the app bundle itself says which links it opens';
     case 'windows':
-      return firstProblem(windowsRegistryCalls(app, change));
+      return firstProblem(windowsRegistryCalls(app, change), runProgram);
     case 'linux':
-      return integrateLinux(app, change);
+      return integrateLinux(app, change, { environment: process.env, homeFolder: os.homedir(), run: runProgram });
   }
 }
 
-function integrateLinux(app: IntegratedApp, change: 'add' | 'remove'): string | undefined {
-  const dataHome = process.env['XDG_DATA_HOME'] ?? path.join(os.homedir(), '.local', 'share');
-  const folder = path.join(dataHome, 'applications');
+export function integrateLinux(app: IntegratedApp, change: 'add' | 'remove', desktop: LinuxDesktop): string | undefined {
+  const folder = path.join(baseFolder(desktop, 'XDG_DATA_HOME', path.join('.local', 'share')), 'applications');
   const file = path.join(folder, DESKTOP_FILE);
+  // Most desktops notice the new file by themselves, and some have no such program, so its outcome says nothing.
+  const refresh: ProgramCall = { program: 'update-desktop-database', args: [folder] };
   if (change === 'remove') {
     fs.rmSync(file, { force: true });
-    spawnSync('update-desktop-database', [folder], { stdio: 'ignore' });
-    return forgetHandler();
+    desktop.run(refresh);
+    return forgetHandler(path.join(baseFolder(desktop, 'XDG_CONFIG_HOME', '.config'), 'mimeapps.list'));
   }
   fs.mkdirSync(folder, { recursive: true });
   fs.writeFileSync(file, desktopEntry(app));
-  const problem = firstProblem([{ program: 'xdg-mime', args: ['default', DESKTOP_FILE, LINK_TYPE] }]);
-  // Most desktops notice the new file by themselves, and some have no such program, so its outcome says nothing.
-  spawnSync('update-desktop-database', [folder], { stdio: 'ignore' });
+  const problem = firstProblem([{ program: 'xdg-mime', args: ['default', DESKTOP_FILE, LINK_TYPE] }], desktop.run);
+  desktop.run(refresh);
   return problem;
 }
 
+// The XDG base folder a variable names, or its usual place: the specification reads an empty one as unset.
+function baseFolder(desktop: LinuxDesktop, variable: 'XDG_DATA_HOME' | 'XDG_CONFIG_HOME', usual: string): string {
+  const named = desktop.environment[variable];
+  return named === undefined || named === '' ? path.join(desktop.homeFolder, usual) : named;
+}
+
 /** `xdg-mime` can choose a program for links and has no way to take the choice back, so its file is edited here. */
-function forgetHandler(): string | undefined {
-  const file = path.join(process.env['XDG_CONFIG_HOME'] ?? path.join(os.homedir(), '.config'), 'mimeapps.list');
+function forgetHandler(file: string): string | undefined {
   try {
     if (fs.existsSync(file)) {
       const text = fs.readFileSync(file, 'utf8');
@@ -124,12 +137,17 @@ export function withoutHandler(text: string): string {
     .join('\n');
 }
 
-function firstProblem(calls: readonly ProgramCall[]): string | undefined {
+function firstProblem(calls: readonly ProgramCall[], run: LinuxDesktop['run']): string | undefined {
   for (const call of calls) {
-    const outcome = spawnSync(call.program, call.args, { encoding: 'utf8', windowsHide: true });
-    if (outcome.status !== 0) {
-      return `${call.program} failed: ${outcome.error?.message ?? outcome.stderr.trim()}`;
+    const problem = run(call);
+    if (problem !== undefined) {
+      return problem;
     }
   }
   return undefined;
+}
+
+function runProgram(call: ProgramCall): string | undefined {
+  const outcome = spawnSync(call.program, call.args, { encoding: 'utf8', windowsHide: true });
+  return outcome.status === 0 ? undefined : `${call.program} failed: ${outcome.error?.message ?? outcome.stderr.trim()}`;
 }

@@ -117,7 +117,7 @@ interface MemoryUse {
 
 /** Every process in the groups the launcher made. */
 function memoryOf(groups: readonly number[]): readonly MemoryUse[] {
-  const rows = execFileSync('ps', ['-e', '-o', 'pid=,pgid=,comm='], { encoding: 'utf8' }).trim().split('\n');
+  const rows = execFileSync('ps', ['-e', '-o', 'pid=,pgid=,comm='], { encoding: 'utf8', maxBuffer: Infinity }).trim().split('\n');
   return rows.flatMap((row) => {
     const [pid, group, ...name] = row.trim().split(/\s+/);
     if (!groups.includes(Number(group))) {
@@ -133,7 +133,7 @@ function memoryOf(groups: readonly number[]): readonly MemoryUse[] {
 }
 
 function guardGroups(): readonly number[] {
-  const rows = execFileSync('ps', ['-e', '-o', 'pid=,args='], { encoding: 'utf8' }).trim().split('\n');
+  const rows = execFileSync('ps', ['-e', '-o', 'pid=,args='], { encoding: 'utf8', maxBuffer: Infinity }).trim().split('\n');
   return rows.filter((row) => row.includes('xargs') && row.includes(dataFolder)).map((row) => Number(row.trim().split(/\s+/)[0]));
 }
 

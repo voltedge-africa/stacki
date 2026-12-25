@@ -15,7 +15,7 @@
 import os from 'node:os';
 import { assert } from '../../shared/core/assert';
 import { DICTATION_LIMITS } from '../../shared/properties/voice/dictationLimits';
-import type { LoadReply, RecogniserReply, TranscribeReply } from '../../shared/properties/voice/serverRecogniser';
+import type { DetectReply, LoadReply, RecogniserReply, TranscribeReply } from '../../shared/properties/voice/serverRecogniser';
 import type { DictationLanguage, WhisperModelId } from '../../shared/properties/voice/whisperModels';
 import type { WorkerFailure } from '../../shared/properties/voice/whisperWorkerProtocol';
 import { nodeUtility } from '../host/node/utilityFork';
@@ -56,6 +56,8 @@ export interface SpeechRecogniser {
     readonly audio: Float32Array;
     readonly language: DictationLanguage;
   }) => Promise<TranscribeReply>;
+  /** The voice detector over whole windows of one session's audio; the model's folder holds it beside Whisper. */
+  readonly detect: (request: { readonly model: WhisperModelId; readonly audio: Float32Array; readonly state: Float32Array }) => Promise<DetectReply>;
   /** Whether a process is alive now. */
   readonly running: () => boolean;
   /** Ends the process now: the server is stopping. */
@@ -67,7 +69,7 @@ interface Running {
   model: WhisperModelId | undefined;
   loading: { readonly model: WhisperModelId; readonly done: Promise<LoadReply> } | undefined;
   /** What waits for an answer, by request number, with what it is told if none comes. Ends: answered, or the process ends. */
-  readonly pending: Map<number, { readonly settle: (reply: RecogniserReply) => void; readonly kind: 'load' | 'transcribe'; readonly cancelBound: () => void }>;
+  readonly pending: Map<number, { readonly settle: (reply: RecogniserReply) => void; readonly kind: ToRecogniser['kind']; readonly cancelBound: () => void }>;
 }
 
 /** The threads the runtime may use: the page's own bound (dictationEngine.ts `workerThreads`), one core left for the rest. */
@@ -81,8 +83,7 @@ export function createSpeechRecogniser(options: SpeechRecogniserOptions): Speech
   let nextId = 0;
   let cancelIdle: () => void = () => undefined;
 
-  const failed = (kind: 'load' | 'transcribe', failure: WorkerFailure, detail: string): RecogniserReply =>
-    kind === 'load' ? { kind: 'loadFailed', failure, detail } : { kind: 'transcribeFailed', failure, detail };
+  const failed = (kind: ToRecogniser['kind'], failure: WorkerFailure, detail: string): RecogniserReply => ({ kind: `${kind}Failed` as const, failure, detail });
 
   /** Lets go of `gone` and fails what waited on it. Does nothing for a process already let go of. */
   const letGo = (gone: Running, failure: WorkerFailure, detail: string): void => {
@@ -220,6 +221,13 @@ export function createSpeechRecogniser(options: SpeechRecogniserOptions): Speech
       }
       const reply = await ask(target, { kind: 'transcribe', requestId: requestId(), audio, language }, DICTATION_LIMITS.decodeMsMax);
       assert(reply.kind === 'transcribed' || reply.kind === 'transcribeFailed', 'dictationRecogniser: a transcribe is answered as one');
+      return reply;
+    },
+    detect: async ({ model, audio, state }) => {
+      const message = { kind: 'detect', requestId: requestId(), modelRoot: options.modelRoot(), model, audio, state } as const;
+      // The first call loads the detector, so it is given the time a load is.
+      const reply = await ask(started(), message, DICTATION_LIMITS.modelLoadMsMax);
+      assert(reply.kind === 'detected' || reply.kind === 'detectFailed', 'dictationRecogniser: a detect is answered as one');
       return reply;
     },
     running: () => running !== undefined,

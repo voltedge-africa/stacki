@@ -145,7 +145,13 @@ export function usePropertyUndo(navigation: ReturnType<typeof useNavigation>, hi
         // As after the edit itself: the panel, the page and the scan re-read.
         await completePropertySave();
       };
-      pushCommand({ label: translate('shell.history.propertyChange'), labelRef: messageRef('shell.history.propertyChange'), undo: step, redo: step });
+      pushCommand({
+        label: translate('shell.history.propertyChange'),
+        labelRef: messageRef('shell.history.propertyChange'),
+        undo: step,
+        redo: step,
+        stored: () => ({ kind: 'propertyBatch', token: next }),
+      });
     },
     [pushCommand, completePropertySave, translate],
   );

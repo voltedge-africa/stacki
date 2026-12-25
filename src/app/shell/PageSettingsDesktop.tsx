@@ -3,6 +3,7 @@
 // the same history Cmd+Z reads; after it the scan is read again and the canvas opens the page where it now lives.
 // The layout's props are drawn by the Properties panel's own editors on the layout instance, written by the same
 // handlers; a CMS template's settings are the Create page template dialog's own fields, read back from its code.
+import { storedRevert, type PageFollow } from '../../../shared/ipc/storedStep';
 import { useEffect, useMemo, useState } from 'react';
 import { err, ok, type Result } from '../../../shared/core/result';
 import { messageRef } from '../../../shared/properties/i18n/messageRef';
@@ -93,6 +94,7 @@ function useDesktopHost(app: ShellView, page: ScanPage, offers: { readonly redir
         let token = applied.value.undo;
         app.pushCommand({
           labelRef: undoLabel(request, name),
+          stored: () => storedRevert('page:revertSettings', { token }, followOf(applied.value)),
           undo: async () => {
             const back = await revertPageSettings(token, 'undo');
             if (!back.ok) {
@@ -116,6 +118,12 @@ function useDesktopHost(app: ShellView, page: ScanPage, offers: { readonly redir
     }),
     [app, page, projectPath, redirects, translate],
   );
+}
+
+// The pages this step moved, which a page that brings the step back follows too.
+function followOf(applied: PageSettingsApplied): PageFollow {
+  const name = (file: string): string => file.slice('src/pages/'.length);
+  return { moves: applied.summary.moves.map((move) => ({ from: name(move.from), to: name(move.to) })), back: undefined, forward: undefined };
 }
 
 // After a step (or its undo), the scan is read again and the canvas shows the page it was on, wherever that is now.
@@ -333,6 +341,7 @@ function ContentTemplateForm(props: {
     const token = done.value.undo;
     app.pushCommand({
       labelRef: messageRef('pages.settings.undo.template', { name }),
+      stored: () => storedRevert('page:revertSettings', { token }),
       undo: async () => {
         const back = await revertPageSettings(token, 'undo');
         if (!back.ok) {

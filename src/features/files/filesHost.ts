@@ -1,6 +1,7 @@
 // What the Files panel needs from the app around it. The panel is a feature: it cannot reach the page editor, the
 // Pages panel's rename planner or the Components panel's rename (eslint `stacki/source-layers`), so the app layer
 // (src/app/shell/DesktopFiles.tsx) hands them in here. A host without them still works: every move is a plain move.
+import type { StoredStep } from '../../../shared/ipc/storedStep';
 import type { ExplorerPath } from '../../../shared/ipc/fileExplorer';
 
 export type FilesToastKind = 'info' | 'success' | 'warning' | 'error';
@@ -9,6 +10,8 @@ export interface FilesUndo {
   readonly label: string;
   readonly undo: () => Promise<void>;
   readonly redo: () => Promise<void>;
+  /** The same step as data (shared/ipc/storedStep.ts). */
+  readonly stored: () => StoredStep;
 }
 
 /**

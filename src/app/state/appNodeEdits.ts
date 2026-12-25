@@ -32,15 +32,15 @@ import type { InsertTarget } from '../../editor/insertTarget';
 import { type NodeClipboard } from '../appTypes';
 import { findEditorNodeById as findNodeById } from '../../editor/pageState';
 import { type EditorModel, type EditorNode } from '../../editor/pageView';
-import { confirmDialog } from '../../ui/ConfirmDialog';
-import { createdComponentFiles, movedStyleFiles, sequencedFiles } from '../model/componentCreation';
+import { movedStyleFiles, sequencedFiles } from '../model/componentCreation';
+import { componentFilesOf } from '../model/createdComponentCalls';
 
 import type { MovedStyles, MoveJournal } from './componentStyleChoices';
 import { windowHeld } from '../../ui/busyLock';
 import { readText } from '../../ipc/bridge';
 import {
+  componentCreatePayload,
   createProjectComponent,
-  discardProjectComponent,
   findImportPath,
   onSoundSettingChanged,
   readComponentUsage,
@@ -397,30 +397,22 @@ export function useCreateComponent(
         return;
       }
       const createdPath = created.path;
-      // The folders the file's creation made, so Undo takes them back with it once they are empty; Redo may make them again.
-      let createdFolders = created.folders;
-      const componentFiles = createdComponentFiles(
+      const componentFiles = componentFilesOf(
         {
-          discard: async ({ checksum, force }) =>
-            (await discardProjectComponent({ projectPath, path: createdPath, checksum, force, folders: createdFolders })).outcome,
-          create: async () => {
-            const again = await createProjectComponent(input);
-            createdFolders = again.folders;
-            return again.checksum;
-          },
-          confirmDelete: async () =>
-            (await confirmDialog({
-              title: translate('shell.component.deleteTitle', { rel: created.rel }),
-              body: translate('shell.component.deleteBody'),
-              confirmLabel: translate('shell.component.deleteConfirm'),
-              cancelLabel: translate('shell.component.deleteKeep'),
-              danger: true,
-            })) === true,
+          projectPath,
+          input: componentCreatePayload(input),
+          path: createdPath,
+          rel: created.rel,
+          folders: created.folders,
+          checksum: created.checksum,
+          onDisk: true,
+        },
+        {
+          translate,
           rescan: async () => {
             await rescan(projectPath);
           },
         },
-        created.checksum,
       );
       // Copy first, delete last. The component now holds the moved rules; read it back before anything leaves its source.
       let journal: MoveJournal | undefined = undefined;

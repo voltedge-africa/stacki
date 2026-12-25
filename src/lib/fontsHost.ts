@@ -1,6 +1,7 @@
 // The narrow door between the Fonts screen and whoever holds the project: Electron on Desktop
 // (src/ipc/fontsBridge.ts). The screen knows nothing else about its host. What the person may do arrives here
 // too, from their role; the host's own checks are what hold.
+import type { StoredStep } from '../../shared/ipc/storedStep';
 import type { FontCatalog, OnlinePreviewRequest } from '../../shared/properties/fonts/fontCatalog';
 import type { CatalogRequest, PackageFonts } from '../../shared/properties/fonts/fontProviderRequests';
 import type { FontCapabilities, FontCapabilitiesRequest } from '../../shared/properties/fonts/fontCapabilities';
@@ -21,6 +22,8 @@ export interface FontsUndo {
   readonly label: string;
   readonly undo: () => Promise<void>;
   readonly redo: () => Promise<void>;
+  /** The same step as data (shared/ipc/storedStep.ts). */
+  readonly stored: () => StoredStep;
 }
 
 /** What the person may do here: look always; add a font only with Fonts, Code and Assets together. */
@@ -63,6 +66,8 @@ export interface FontsHost {
   /** Shows a project file in the Files panel, at a line when given; undefined where the host has no Files panel. */
   readonly openFile: ((file: string, line: number | undefined) => void) | undefined;
   /** Hands the app an undo step for a change that was written. */
+  /** The undo step `token` names, as data (shared/ipc/storedStep.ts). */
+  readonly storedStep: (token: string) => StoredStep;
   readonly record: (step: FontsUndo) => void;
   /** Calls back when the project's files may have changed elsewhere; returns the way to stop. */
   readonly watch: (changed: () => void) => () => void;

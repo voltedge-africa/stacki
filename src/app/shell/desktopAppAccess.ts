@@ -8,6 +8,9 @@
 // editor says so. An app's `history.step` (src/features/apps/appSteps.ts) is
 // recorded the same way, as one command, and a burst of steps with one merge
 // key folds into one under the editor's burst rule (recordCommand, editSteps.ts).
+import type { StoredStep } from '../../../shared/ipc/storedStep';
+import { storedHistoryWrite } from '../../ipc/appDataBridge';
+import { storedCall, storedCalls } from '../../../shared/ipc/storedStep';
 import type React from 'react';
 import { assert } from '../../../shared/core/assert';
 import { APP_FILE_LIMITS, type AppFileChange, type AppFileState } from '../../../shared/properties/appFiles';
@@ -57,7 +60,14 @@ export function desktopAppFiles(appRef: React.MutableRefObject<ShellView>, trans
           throw new Error(restored.message);
         }
       };
-      appRef.current.pushCommand({ label, undo: restore(change.before), redo: restore(change.after) });
+      const back = (states: readonly AppFileState[]) =>
+        storedCall('apps:files', { projectPath: projectPath(), id: appId, operation: { kind: 'restore', states } });
+      appRef.current.pushCommand({
+        label,
+        undo: restore(change.before),
+        redo: restore(change.after),
+        stored: () => storedCalls([back(change.before)], [back(change.after)]),
+      });
       return answer;
     },
   };
@@ -70,7 +80,7 @@ export function desktopAppStepRecorder(
 ): (step: AppHostStep) => void {
   return (step) => {
     if (step.snapshotChars <= APP_FILE_LIMITS.undoSnapshotCharsMax) {
-      appRef.current.pushCommand(stepCommand(step));
+      appRef.current.pushCommand(stepCommand(step, appRef.current.project.path));
     } else {
       appRef.current.showToast(translateRef.current('shell.apps.tooLargeToUndo', { label: step.label }), 'info');
     }
@@ -79,18 +89,31 @@ export function desktopAppStepRecorder(
 
 // The command for one step: when the burst rule folds it into the step before, the two become one
 // step (foldAppSteps), unless they cannot be one: another app's, too many paths, or too large to hold.
-function stepCommand(step: AppHostStep): Omit<UndoCommand, 'kind'> {
+function storedAppStep(projectPath: string, { appId, files, storage }: AppHostStep['changes']): StoredStep {
+  const side = (which: 'before' | 'after') => [
+    ...(files.length === 0
+      ? []
+      : [storedCall('apps:files', { projectPath, id: appId, operation: { kind: 'restore', states: files.map((span) => span[which]) } })]),
+    ...storage.map((span) => storedHistoryWrite(projectPath, appId, span.key, span[which])),
+  ];
+  return storedCalls(side('before'), side('after'));
+}
+
+function stepCommand(step: AppHostStep, projectPath: string): Omit<UndoCommand, 'kind'> {
   return {
     label: step.label,
     coalesceKey: step.mergeKey,
     undo: step.undo,
     redo: step.redo,
+    stored: () => storedAppStep(projectPath, step.changes),
     fold: (earlier) => {
       const folded = foldAppSteps(step, earlier.undo);
       if (folded === undefined) {
         return undefined;
       }
-      return folded.snapshotChars <= APP_FILE_LIMITS.undoSnapshotCharsMax ? { label: folded.label, undo: folded.undo, redo: folded.redo } : undefined;
+      return folded.snapshotChars <= APP_FILE_LIMITS.undoSnapshotCharsMax
+        ? { label: folded.label, undo: folded.undo, redo: folded.redo, stored: () => storedAppStep(projectPath, folded.changes) }
+        : undefined;
     },
   };
 }

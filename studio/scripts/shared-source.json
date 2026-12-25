@@ -402,6 +402,7 @@
     "shared/ipc/designSession.ts",
     "shared/ipc/pasteImagePrepare.ts",
     "shared/ipc/restRecord.ts",
+    "shared/ipc/storedStep.ts",
     "shared/page/markdownRead.ts",
     "shared/page/paste/pasteMarkdown.ts",
     "shared/page/paste/pasteModel.ts",

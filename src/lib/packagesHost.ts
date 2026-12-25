@@ -2,6 +2,7 @@
 // (src/ipc/packagesBridge.ts). The screen knows nothing else about its host. What the person may do arrives here too,
 // from their role; the host's own checks are what hold. A host that cannot run installs (hosted Studio) says so in
 // the state it describes (`canRun`), and the screen shows status only.
+import type { StoredStep } from '../../shared/ipc/storedStep';
 import type {
   JobStatus,
   OnlineCheck,
@@ -21,6 +22,8 @@ export interface PackagesUndo {
   readonly label: string;
   readonly undo: () => Promise<void>;
   readonly redo: () => Promise<void>;
+  /** The same step as data (shared/ipc/storedStep.ts). */
+  readonly stored: () => StoredStep;
 }
 
 /** Look always; change only with Code permission as well, because every change rewrites package.json. */
@@ -42,6 +45,8 @@ export interface PackagesHost {
   readonly job: () => Promise<PackagesResult<JobStatus>>;
   readonly cancel: () => Promise<PackagesResult<{ readonly cancelled: true }>>;
   /** Hands the app an undo step for a change that was kept. */
+  /** The undo step `token` names, as data (shared/ipc/storedStep.ts). */
+  readonly storedStep: (token: string) => StoredStep;
   readonly record: (step: PackagesUndo) => void;
   /** Calls back when the project's files may have changed elsewhere; returns the way to stop. */
   readonly watch: (changed: () => void) => () => void;

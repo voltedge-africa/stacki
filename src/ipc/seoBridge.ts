@@ -1,5 +1,6 @@
 // Desktop's door for the robots.txt and sitemap editors: each request is checked before it leaves and each
 // reply parsed before use.
+import { storedCall, storedCalls } from '../../shared/ipc/storedStep';
 import { parseIpcPayload } from '../../shared/ipc/ipcPayloads';
 import { parseSeoChanged, parseSeoResult, parseSeoSourceText, parseSeoState } from '../../shared/properties/seo/seoContract';
 import type { SeoHost, SeoUndo } from '../lib/seoHost';
@@ -39,6 +40,11 @@ export function desktopSeoHost(options: {
 }): SeoHost {
   const { projectPath, write, code, record } = options;
   return {
+    storedStep: (token) =>
+      storedCalls(
+        [storedCall('seo:revert', { projectPath, request: { token, direction: 'undo' } })],
+        [storedCall('seo:revert', { projectPath, request: { token, direction: 'redo' } })],
+      ),
     project: projectPath,
     write,
     code,

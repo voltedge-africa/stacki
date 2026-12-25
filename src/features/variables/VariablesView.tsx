@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { storedCall, storedCalls } from '../../../shared/ipc/storedStep';
 import { onVariablesChanged } from '../../ipc/editorEnvironment';
 import type { VariableBlock, VariableCell, VariableFile, VariableSelection } from '../../ipc/variablesBridge';
 import type { WireColumn } from '../../../shared/ipc/ipcResults';
@@ -536,6 +537,11 @@ function useVariableRename(model: VariableModel) {
         labelRef: messageRef(undoLabel),
         undo: () => apply(back),
         redo: () => apply(renames),
+        stored: () =>
+          storedCalls(
+            [storedCall('css:renameVariables', { projectPath: project.path, renames: back })],
+            [storedCall('css:renameVariables', { projectPath: project.path, renames })],
+          ),
       });
       await refresh();
       return true;

@@ -1,5 +1,6 @@
 // Desktop's door for the Fonts screen: each request is checked before it leaves and each reply parsed before
 // use.
+import { storedCall, storedCalls } from '../../shared/ipc/storedStep';
 import { droppedFilePaths, filesOfDrop } from './droppedFiles';
 import { parseIpcPayload } from '../../shared/ipc/ipcPayloads';
 import { parseCatalogReply } from '../../shared/properties/fonts/fontCatalog';
@@ -20,6 +21,11 @@ export function desktopFontsHost(options: {
 }): FontsHost {
   const { projectPath, access, record, openFile, openPackages } = options;
   return {
+    storedStep: (token) =>
+      storedCalls(
+        [storedCall('fonts:revert', { projectPath, request: { token, direction: 'undo' } })],
+        [storedCall('fonts:revert', { projectPath, request: { token, direction: 'redo' } })],
+      ),
     project: projectPath,
     access,
     record: (step) => {

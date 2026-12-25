@@ -6,8 +6,10 @@
 // (electron/http/restRoute.ts). The first sign it is wanted brings it back, and the new page restores the record.
 //
 // The rule for what may rest is an allow list: a state this module does not know how to restore keeps the editor awake.
-// In particular an undo step that is a function (a rename, a CMS or settings write, a style rule moved between files)
-// cannot cross to a new page, so a history that holds one does not rest.
+// The undo history crosses as data (shared/ipc/storedStep.ts): every recorded step says what it is.
+import { useTranslate } from '../../lib/i18n/useTranslate';
+import { setStepContext } from '../model/storedSteps';
+import { followPages } from '../model/followPages';
 import { useEffect, useRef, useState } from 'react';
 import type { RestRecord, RestSelection, RestStep, RestStill } from '../../../shared/ipc/restRecord';
 import { PAGE_ROUTES } from '../../../shared/ipc/wireProtocol';
@@ -91,15 +93,14 @@ function appBlocker(app: ShellView): RestBlocker | undefined {
   return restSteps(app) === undefined ? 'undo-step' : undefined;
 }
 
-/** The undo history as data, or undefined when a step of it is not data (or is still waiting for its write). */
+/** The undo history as data, or undefined while a step of it is still waiting for its write. */
 function restSteps(app: ShellView): RestRecord['history'] | undefined {
   const { past, future } = app.historyRef.current;
   let whole = true;
   const steps = (entries: typeof past): RestStep[] =>
-    entries.flatMap((entry) => {
-      if (entry.kind !== 'edits' || entry.files !== undefined) {
-        whole = false;
-        return [];
+    entries.flatMap((entry): RestStep[] => {
+      if (entry.kind === 'cmd') {
+        return [{ kind: 'command', step: entry.stored(), label: entry.label, labelRef: entry.labelRef }];
       }
       const { outcome } = entry.record;
       if (outcome.tag === 'pending') {
@@ -107,7 +108,7 @@ function restSteps(app: ShellView): RestRecord['history'] | undefined {
         return [];
       }
       // A step with nothing of its own (folded, dropped) is passed over by undo, and need not cross.
-      return outcome.tag === 'applied' ? [{ applied: outcome.applied, label: entry.label }] : [];
+      return outcome.tag === 'applied' ? [{ kind: 'edits', applied: outcome.applied, label: entry.label, files: entry.files?.stored() }] : [];
     });
   const history = { past: steps(past), future: steps(future) };
   return whole ? history : undefined;
@@ -259,7 +260,24 @@ async function goToRest(app: { readonly current: ShellView }, fields: FieldWatch
  * Restores what the first render could not (restoredView.ts did the rest): the page, the selection, the Navigator's
  * rows and the scrolled panels. Returns the still to show over the editor until that is done.
  */
+// What a step brought back from data needs of this window (model/storedSteps.ts).
+function useStepContext(app: ShellView): void {
+  const translate = useTranslate();
+  const latest = useRef(app);
+  latest.current = app;
+  setStepContext({
+    translate,
+    rescan: async () => {
+      window.dispatchEvent(new Event('stacki:pages-renamed'));
+      await latest.current.rescan(latest.current.project.path);
+    },
+    completePropertySave: () => latest.current.completePropertySave(),
+    follow: (follow, direction) => followPages(latest.current, follow, direction),
+  });
+}
+
 export function useRestRestore(app: ShellView): RestStill | undefined {
+  useStepContext(app);
   const [record] = useState(restReturn);
   const [done, setDone] = useState(record === undefined);
   const step = useRef<'page' | 'opening' | 'selection' | 'canvas'>('page');

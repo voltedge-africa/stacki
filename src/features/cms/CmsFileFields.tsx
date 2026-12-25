@@ -8,6 +8,7 @@
 // the same serializer (shared/properties/cmsConstants.ts), so what is shown is
 // what is written. Every add and delete is one undo step, which puts the file's
 // previous text back only while the file still holds what the edit left.
+import { storedCall, storedCalls } from '../../../shared/ipc/storedStep';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { assert } from '../../../shared/core/assert';
 import { data, type Data } from '../../../shared/core/boundary';
@@ -199,6 +200,10 @@ function useConstantEdits(props: CmsFileFieldsProps, reload: () => Promise<void>
     },
     [projectPath, fileRel, reload, showToast, translate],
   );
+  const restoreCall = useCallback(
+    (text: string, expected: string) => storedCall('cms:editConstants', { projectPath, rel: fileRel, edit: { kind: 'restore', text, expected } }),
+    [projectPath, fileRel],
+  );
   const record = useCallback(
     (label: MessageKey, before: string, after: string) => {
       assert(before !== after, 'CmsFileFields: a recorded edit changed the file');
@@ -208,9 +213,10 @@ function useConstantEdits(props: CmsFileFieldsProps, reload: () => Promise<void>
         coalesceKey: `cms-constants:${fileRel}:${crypto.randomUUID()}`,
         undo: () => restore(before, after),
         redo: () => restore(after, before),
+        stored: () => storedCalls([restoreCall(before, after)], [restoreCall(after, before)]),
       });
     },
-    [fileRel, onRecordUndo, restore, translate],
+    [fileRel, onRecordUndo, restore, restoreCall, translate],
   );
   const add = useCallback(
     async (field: ConstantField): Promise<ConstantRefusal | undefined> => {

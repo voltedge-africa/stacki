@@ -1,5 +1,6 @@
 // Desktop's door for the Redirects screen: each request is checked before it leaves and each reply parsed before
 // use.
+import { storedCall, storedCalls } from '../../shared/ipc/storedStep';
 import { parseIpcPayload } from '../../shared/ipc/ipcPayloads';
 import {
   parseRedirectsChanged,
@@ -22,6 +23,11 @@ export function desktopRedirectsHost(options: {
 }): RedirectsHost {
   const { projectPath } = options;
   return {
+    storedStep: (token) =>
+      storedCalls(
+        [storedCall('redirects:revert', { projectPath, request: { token, direction: 'undo' } })],
+        [storedCall('redirects:revert', { projectPath, request: { token, direction: 'redo' } })],
+      ),
     project: projectPath,
     access: options.access,
     record: options.record,

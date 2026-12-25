@@ -12,6 +12,7 @@
 // reply goes on untouched. For an agent whose subagents the panel can follow (Claude) a send is one message and each
 // pin becomes its own subagent there. Otherwise (Codex) each pin is a message in a chat of its own, all sent at once.
 // Each send is its own chat's reply: stopping or answering one leaves the others alone.
+import type { StoredStep } from '../../../../shared/ipc/storedStep';
 import { assert } from '../../../../shared/core/assert';
 import { isDangerousMode, pinSendMode } from '../../../../shared/properties/ai/agentPresentation';
 import { PIN_LIMITS, type PinSendMode } from '../../../../shared/properties/ai/commentPinBrief';
@@ -20,6 +21,7 @@ import {
   boardImageIds,
   pinImageChars,
   toPinId,
+  parsePin,
   toPinImageId,
   type CommentPin,
   type PinAnchor,
@@ -360,6 +362,7 @@ function offerUndo(before: CommentPin, message: string, translate: Translator): 
 export interface PinHistoryStep {
   readonly undo: () => Promise<void>;
   readonly redo: () => Promise<void>;
+  readonly stored: () => StoredStep;
 }
 
 /** What the shell installs to record a step on the app's history (DesktopPins.tsx), which bounds how many it keeps. */
@@ -373,10 +376,13 @@ export function setPinHistory(next: PinHistory | undefined): void {
 
 // A removal the person made. A removal Stacki makes (a pin whose work finished) is not theirs to undo and is not recorded.
 function recordRemoval(removed: PinSnapshot, translate: Translator): void {
-  const projectPath = pinState().projectPath;
+  history?.(removalStep(pinState().projectPath, removed, translate));
+}
+
+// A removal as a step. One left over from another project changes nothing: its board is not the one open.
+function removalStep(projectPath: string | undefined, removed: PinSnapshot, translate: Translator): PinHistoryStep {
   let snapshot = removed;
-  history?.({
-    // A step left over from another project changes nothing here: its board is not the one open.
+  return {
     undo: async () => {
       if (pinState().projectPath === projectPath && restorePin(snapshot) === 'full') {
         throw new Error(translate('ai.pins.full', { count: PIN_LIMITS.pinsMax }));
@@ -389,7 +395,14 @@ function recordRemoval(removed: PinSnapshot, translate: Translator): void {
         takePin(present.id);
       }
     },
-  });
+    stored: () => ({ kind: 'pinRemoval', projectPath: projectPath ?? '', pin: snapshot.pin, images: [...snapshot.images] }),
+  };
+}
+
+/** A removal's step brought back from its data (shared/ipc/storedStep.ts). */
+export function revivedPinRemoval(data: Extract<StoredStep, { readonly kind: 'pinRemoval' }>, translate: Translator): PinHistoryStep {
+  const images = new Map(data.images.map(([id, bytes]) => [toPinImageId(id), bytes]));
+  return removalStep(data.projectPath, { pin: parsePin(data.pin), images }, translate);
 }
 
 // Puts a pin back as the snapshot has it: in place of what is on the board under its id, or added again.

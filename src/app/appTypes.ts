@@ -8,6 +8,7 @@ import type { AssetRequest } from '../ui/assetPick';
 import type { CoalescedRun } from '../lib/coalescedRun';
 import type { EditsRecord } from '../editor/pageEdits';
 import type { EditorNode } from '../editor/pageView';
+import type { StoredStep } from '../../shared/ipc/storedStep';
 import type { TypedMessageRef } from '../../shared/properties/i18n/messageRef';
 import type { VariableSelection } from '../ipc/variablesBridge';
 
@@ -20,6 +21,8 @@ export interface UndoCommand {
   readonly kind: 'cmd';
   readonly undo: () => unknown | Promise<unknown>;
   redo: () => unknown | Promise<unknown>;
+  /** The same step as data, as it stands now: what a page that replaces this one runs (model/storedSteps.ts). */
+  stored: () => StoredStep;
   label?: string;
   /** The step's name as a reference, so it is worded in the language chosen when it is undone, not when it was made. Wins over `label`. */
   labelRef?: TypedMessageRef | undefined;
@@ -34,7 +37,7 @@ export interface UndoCommand {
 }
 
 /** A command made of two, as `UndoCommand.fold` answers it. */
-export type FoldedCommand = Pick<UndoCommand, 'undo' | 'redo' | 'label'>;
+export type FoldedCommand = Pick<UndoCommand, 'undo' | 'redo' | 'label' | 'stored'>;
 
 /** An undo step of the open page: its writes' inverses, which Undo submits
  * against the checksums they were returned with (plan §11.9: undo is inverse
@@ -66,6 +69,8 @@ export interface StepFiles {
   readonly undo: () => Promise<void>;
   readonly redo: () => Promise<void>;
   readonly redoAfterPage: () => Promise<void>;
+  /** The same files work as data, as it stands now (model/storedSteps.ts). */
+  readonly stored: () => StoredStep;
 }
 
 export type HistoryEntry = UndoCommand | EditsEntry;

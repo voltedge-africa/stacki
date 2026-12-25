@@ -6,6 +6,7 @@
 // answers the panel's questions from it. One panel, one selection, so a
 // module-level record is enough.
 
+import type { StoredStep } from '../../../../shared/ipc/storedStep';
 import { forgetOwed, whileAwake } from './panelActivity';
 import { assert } from '../../../../shared/core/assert';
 import { LIMITS } from '../../../../shared/core/limits';
@@ -206,6 +207,8 @@ export type UndoCommand = {
   coalesceKey?: string;
   undo: () => void | Promise<void>;
   redo: () => void | Promise<void>;
+  /** The same step as data (shared/ipc/storedStep.ts). */
+  stored: () => StoredStep;
 };
 
 const state: HostState = {

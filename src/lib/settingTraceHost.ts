@@ -2,6 +2,7 @@
 // (src/ipc/settingTraceBridge.ts). Given by the app around Settings, so every screen's "Set in code" row (Site,
 // Config, Redirects) traces the same way without each screen's own host knowing about it. Absent where the host
 // has no code window or the role has no Code permission: the rows then open the file as they always did.
+import type { StoredStep } from '../../shared/ipc/storedStep';
 import { createContext } from 'react';
 import type {
   LiteralChanged,
@@ -19,6 +20,8 @@ export interface SettingTraceUndo {
   readonly label: string;
   readonly undo: () => Promise<void>;
   readonly redo: () => Promise<void>;
+  /** The same step as data (shared/ipc/storedStep.ts). */
+  readonly stored: () => StoredStep;
 }
 
 export interface SettingTraceHost {
@@ -29,6 +32,8 @@ export interface SettingTraceHost {
   /** Opens a project file in the code window, scrolled to and banding the lines when given. */
   readonly open: (file: string, at: CodeReveal | undefined) => void;
   /** Hands the app an undo step for a literal that was changed. */
+  /** The undo step `token` names, as data (shared/ipc/storedStep.ts). */
+  readonly storedStep: (token: string) => StoredStep;
   readonly record: (step: SettingTraceUndo) => void;
   /** Says a change was saved, as a toast. */
   readonly notify: (message: string) => void;

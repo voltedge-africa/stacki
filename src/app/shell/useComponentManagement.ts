@@ -1,6 +1,7 @@
 // Desktop's side of the Components panel's "…" menu (src/features/palette/paletteManagement.ts): confirm, call main, rescan,
 // and record one undo step per gesture on the same history Cmd+Z reads. Main refuses what it must (a component still used,
 // a path outside the component folders) with a typed error; this shows that sentence and changes nothing else.
+import { storedRevert } from '../../../shared/ipc/storedStep';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ScanComponent } from '../../../shared/properties/projectScan';
 import { assert } from '../../../shared/core/assert';
@@ -64,6 +65,7 @@ export function useComponentManagement(app: ShellView): PaletteManagement {
       showToast(translate('palette.manage.duplicateDone', { name: copy.name }), 'success');
       pushCommand({
         label: translate('palette.manage.labelDuplicate', { name: item.name }),
+        stored: () => ({ kind: 'componentDuplicate', projectPath, target, copy: { kind: copy.kind, path: copy.path } }),
         // Undo takes the copy out the same way a deletion does; a copy that something now uses is kept, and the person is told.
         undo: async () => {
           const removed = await removeProjectComponent(projectPath, { kind: copy.kind, path: copy.path }, 'refuse');
@@ -114,6 +116,7 @@ export function useComponentManagement(app: ShellView): PaletteManagement {
       showToast(translate('palette.manage.deleteDone', { name: item.name }), 'success');
       pushCommand({
         label: translate('palette.manage.labelDelete', { name: item.name }),
+        stored: () => ({ kind: 'componentRemoval', projectPath, target, token: undoToken }),
         undo: async () => {
           const restored = await restoreRemovedProjectComponent(undoToken);
           if (!restored.ok) {
@@ -160,6 +163,7 @@ export function useComponentManagement(app: ShellView): PaletteManagement {
           showToast(translate(change === 'move' ? 'palette.manage.moveDone' : 'palette.manage.renameDone', { name: component.name }), 'success');
           pushCommand({
             label: translate(change === 'move' ? 'palette.manage.labelMove' : 'palette.manage.labelRename', { name: component.name }),
+            stored: () => storedRevert('component:revertRename', { token: undoToken }),
             undo: async () => {
               const back = await revertProjectComponentRename(undoToken, 'undo');
               if (!back.ok) {

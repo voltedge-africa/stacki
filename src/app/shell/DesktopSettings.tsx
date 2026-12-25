@@ -4,6 +4,7 @@
 // folding are the first feature's; this file only tells it which views the person's role may open and how to
 // draw the Instructions one. A role with only `panel:instructions` sees Settings with just that link.
 // The root's rows are the rail order's Settings list (SettingsRailRows.tsx): reorderable, and shared with the rail.
+import type { SettingsUndo } from '../../lib/settingsSteps';
 import { canRailTab, settingsViewsOf } from '../../lib/roleAccess';
 import { can } from '../../../shared/properties/projectRoles';
 import { DesktopSearchFiles } from './DesktopSearchFiles';
@@ -51,7 +52,7 @@ export default function DesktopSettings({
   /** The app's undo, run by a toast's Undo (Redirects) so the history stays in step; undefined where there is none. */
   readonly undo?: (() => Promise<void>) | undefined;
   /** The app's undo, which the robots.txt, sitemap, font, config, redirect and package changes join. */
-  readonly pushCommand: (command: { readonly label: string; readonly undo: () => Promise<void>; redo: () => Promise<void> }) => void;
+  readonly pushCommand: (command: SettingsUndo) => void;
   readonly projectPath: string;
   readonly showToast: (message: string, kind?: 'info' | 'success' | 'warning' | 'error') => void;
   /** Opens a rail panel a person moved into Settings, in the panel area. */
@@ -95,7 +96,7 @@ export default function DesktopSettings({
             projectPath={projectPath}
             write={can(role, 'panel:searchFiles')}
             code={can(role, 'code:edit')}
-            record={(step) => pushCommand({ label: step.label, undo: step.undo, redo: step.redo })}
+            record={(step) => pushCommand({ label: step.label, undo: step.undo, redo: step.redo, stored: step.stored })}
             previewKey={previewKey}
             onOpenFile={canRailTab(role, 'files') ? onOpenFile : undefined}
             pages={pages}
@@ -107,7 +108,7 @@ export default function DesktopSettings({
             projectPath={projectPath}
             code={can(role, 'code:edit')}
             assets={can(role, 'panel:assets')}
-            record={(step) => pushCommand({ label: step.label, undo: step.undo, redo: step.redo })}
+            record={(step) => pushCommand({ label: step.label, undo: step.undo, redo: step.redo, stored: step.stored })}
             notify={(message) => showToast(message, 'success')}
             onOpenFile={canRailTab(role, 'files') ? onOpenFile : undefined}
           />
@@ -116,7 +117,7 @@ export default function DesktopSettings({
           <DesktopRedirects
             projectPath={projectPath}
             code={can(role, 'code:edit')}
-            record={(step) => pushCommand({ label: step.label, undo: step.undo, redo: step.redo })}
+            record={(step) => pushCommand({ label: step.label, undo: step.undo, redo: step.redo, stored: step.stored })}
             openFile={can(role, 'code:edit') ? openFile : undefined}
             config={can(role, 'panel:config')}
             undo={undo}
@@ -126,7 +127,7 @@ export default function DesktopSettings({
           <DesktopPackages
             projectPath={projectPath}
             code={can(role, 'code:edit')}
-            record={(step) => pushCommand({ label: step.label, undo: step.undo, redo: step.redo })}
+            record={(step) => pushCommand({ label: step.label, undo: step.undo, redo: step.redo, stored: step.stored })}
             openFile={can(role, 'code:edit') ? openFile : undefined}
           />
         )}
@@ -134,7 +135,7 @@ export default function DesktopSettings({
           <DesktopConfigOptions
             projectPath={projectPath}
             code={can(role, 'code:edit')}
-            record={(step) => pushCommand({ label: step.label, undo: step.undo, redo: step.redo })}
+            record={(step) => pushCommand({ label: step.label, undo: step.undo, redo: step.redo, stored: step.stored })}
             notify={(message) => showToast(message, 'success')}
             openFile={can(role, 'code:edit') ? openFile : undefined}
           />
@@ -154,7 +155,7 @@ function useEnvSchemaHost(
   projectPath: string,
   { code }: { readonly code: boolean },
   openFile: ((file: string, at?: CodeReveal) => void) | undefined,
-  pushCommand: (command: { readonly label: string; readonly undo: () => Promise<void>; redo: () => Promise<void> }) => void,
+  pushCommand: (command: SettingsUndo) => void,
 ): EnvSchemaHost {
   const translate = useTranslate();
   const latest = useRef({ openFile, pushCommand });
@@ -166,7 +167,7 @@ function useEnvSchemaHost(
         projectPath,
         code,
         translate,
-        record: (step) => latest.current.pushCommand({ label: step.label, undo: step.undo, redo: step.redo }),
+        record: (step) => latest.current.pushCommand({ label: step.label, undo: step.undo, redo: step.redo, stored: step.stored }),
         openFile: canOpen ? (file, at) => latest.current.openFile?.(file, at) : undefined,
       }),
     [projectPath, code, canOpen, translate],
@@ -178,7 +179,7 @@ function useEnvSchemaHost(
 function useSettingTraceHost(
   projectPath: string,
   openFile: ((file: string, at?: CodeReveal) => void) | undefined,
-  pushCommand: (command: { readonly label: string; readonly undo: () => Promise<void>; redo: () => Promise<void> }) => void,
+  pushCommand: (command: SettingsUndo) => void,
   showToast: (message: string, kind?: 'info' | 'success' | 'warning' | 'error') => void,
 ): SettingTraceHost | undefined {
   const latest = useRef({ openFile, pushCommand, showToast });
@@ -190,7 +191,7 @@ function useSettingTraceHost(
         ? desktopSettingTraceHost({
             projectPath,
             open: (file, at) => latest.current.openFile?.(file, at),
-            record: (step) => latest.current.pushCommand({ label: step.label, undo: step.undo, redo: step.redo }),
+            record: (step) => latest.current.pushCommand({ label: step.label, undo: step.undo, redo: step.redo, stored: step.stored }),
             notify: (message) => latest.current.showToast(message, 'success'),
           })
         : undefined,

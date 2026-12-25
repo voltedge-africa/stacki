@@ -3,6 +3,8 @@
 // so it never surfaces leftovers the user did not just create; those stay in
 // the style selectors panel. The check waits for the deletion to reach disk:
 // until then the file still uses the class and every verdict says "used".
+import type { StoredStep } from '../../../shared/ipc/storedStep';
+import { storedSelectors } from './selectorsBridge';
 import { assert } from '../../../shared/core/assert';
 import { ENGLISH_TRANSLATE } from '../../../shared/properties/i18n/englishTranslator';
 import { messageRef, type Translator, type TypedMessageRef } from '../../../shared/properties/i18n/messageRef';
@@ -59,6 +61,7 @@ export interface DeleteCleanupHost {
     readonly labelRef?: TypedMessageRef | undefined;
     readonly undo: () => Promise<void>;
     redo: () => Promise<void>;
+    readonly stored: () => StoredStep;
   }) => void;
 }
 
@@ -108,6 +111,7 @@ export async function offerStyleCleanup(host: DeleteCleanupHost, names: readonly
             labelRef: messageRef('selectors.cleanup.title'),
             undo: () => restoreSelectors(host.projectPath, changes, 'before', translate),
             redo: () => restoreSelectors(host.projectPath, changes, 'after', translate),
+            stored: () => storedSelectors(host.projectPath, changes),
           });
           host.showToast(translate('selectors.deleteCleanup.removed', { count: removed }), 'success');
         },

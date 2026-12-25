@@ -2,6 +2,7 @@
 // remove selectors, undo or redo a removal, and edit the keep list (names and
 // locked stylesheets). Every
 // answer is parsed before the panel sees it.
+import { storedCall, storedCalls, type StoredCall, type StoredStep } from '../../../shared/ipc/storedStep';
 import { assert } from '../../../shared/core/assert';
 import { ENGLISH_TRANSLATE } from '../../../shared/properties/i18n/englishTranslator';
 import type { Translator } from '../../../shared/properties/i18n/messageRef';
@@ -78,6 +79,17 @@ export async function removeSelectors(
   const input = parseIpcPayload('style:removeSelectors', { projectPath, ids, files, reach });
   const result = parseSelectorRemovalResult(await window.avb.removeSelectors(input));
   return result.ok ? result : { ok: false, error: propertyErrorTextFor(result.error, translate) };
+}
+
+/** `restoreSelectors` both ways, as data. */
+export function storedSelectors(projectPath: string, changes: readonly SelectorFileChange[]): StoredStep {
+  const call = (to: 'before' | 'after') => storedCall('style:restoreSelectors', { projectPath, changes, to });
+  return storedCalls([call('before')], [call('after')]);
+}
+
+/** One write of the keep list's bytes over `base`, as data. */
+export function keepListCall(projectPath: string, source: string, base: string): StoredCall {
+  return storedCall('project:writeMetadata', { projectPath, write: { kind: 'styles', source, base } });
 }
 
 export async function restoreSelectors(

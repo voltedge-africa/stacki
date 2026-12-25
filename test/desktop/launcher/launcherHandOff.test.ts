@@ -7,7 +7,7 @@ import * as path from 'node:path';
 import { test } from 'vite-plus/test';
 import { DesktopRun } from '../../helpers/desktopRun.ts';
 import { alive } from '../../helpers/processTree.ts';
-import { waitFor } from '../../helpers/waitFor.mts';
+import { untilState } from '../../helpers/untilState.ts';
 
 // The Windows paths have not been run (desktop/README.md).
 const posix = test.skipIf(process.platform === 'win32');
@@ -52,9 +52,9 @@ posix('a launch that finds a downloaded version puts it in place and starts it',
   const desktop = new DesktopRun();
   desktop.writeApp(path.join(`${desktop.app}.update`, 'ready'), '1.0.1');
   assert.equal(await desktop.launch('stacki://open?folder=%2Fsite'), 0);
-  const log = await waitFor({ what: 'the new version to be asked', read: () => desktop.log(), until: (text) => text.includes('"asked"') });
+  const log = await desktop.logged('the new version to be asked', (text) => text.includes('"asked"'));
   assert.match(log, /"kind":"link"/, 'what the launch was asked to open is not lost');
-  await waitFor({ what: 'the old version to go', read: () => fs.existsSync(`${desktop.app}.previous`), until: (there) => !there });
+  await untilState({ what: 'the old version to go', read: () => fs.existsSync(`${desktop.app}.previous`), until: (there) => !there, every: 'interval' });
   assert.match(fs.readFileSync(path.join(desktop.app, 'app.json'), 'utf8'), /"version":"1\.0\.1"/);
   assert.equal(fs.existsSync(`${desktop.app}.update`), false);
 });
@@ -68,16 +68,21 @@ posix('a new version that does not start is taken out again, and the previous on
   assert.equal(fs.readFileSync(`${desktop.app}.rejected`, 'utf8').trim(), '1.0.1');
   assert.deepEqual([fs.existsSync(`${desktop.app}.previous`), fs.existsSync(`${desktop.app}.update`)], [false, false]);
   assert.ok(alive(desktop.running().server.pid));
-  await waitFor({ what: 'the link to reach the old version', read: () => desktop.log(), until: (log) => log.includes('"kind":"link"') });
+  await desktop.logged('the link to reach the old version', (log) => log.includes('"kind":"link"'));
 });
 
 posix('"restart to update" comes back as a new instance once the old one has ended', async () => {
   const desktop = new DesktopRun();
   await desktop.launch();
-  await waitFor({ what: 'the window', read: () => desktop.log(), until: (log) => log.includes('"kind":"focus"') });
+  await desktop.attached();
   const { server } = desktop.running();
   process.kill(server.pid, 'SIGUSR2');
-  await waitFor({ what: 'the new instance', read: () => desktop.instance()?.server.pid, until: (pid) => pid !== undefined && pid !== server.pid });
+  await untilState({
+    what: 'the new instance',
+    read: () => desktop.instance()?.server.pid,
+    until: (pid) => pid !== undefined && pid !== server.pid,
+    every: 'interval',
+  });
   assert.equal(alive(server.pid), false);
   assert.equal(desktop.shownMessage(), '');
 });

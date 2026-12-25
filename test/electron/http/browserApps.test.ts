@@ -64,19 +64,23 @@ browserTest('an app opens in a tab, draws with the UI kit, and every API group a
   await inBrowser(server.url.href, async (editor) => {
     const { page, until } = editor;
     await until('the project is open', PROJECT_OPEN);
-    await page.evaluate(`document.querySelector('[data-rail-item="apps"], [aria-label^="Apps"]').click()`);
-    await until(
-      'the app is open',
-      `(() => { if (${APP_FRAME} !== null) { return true; } document.querySelector('.apps-row-select')?.click(); return false; })()`,
+    await page.evaluate(
+      `([...document.querySelectorAll('.rail button')].find((button) => (button.getAttribute('aria-label') ?? '').startsWith('Apps')).click(), true)`,
     );
+    await until('the app is listed', `document.querySelector('.apps-row-select') !== null`);
+    await page.evaluate(`(document.querySelector('.apps-row-select').click(), true)`);
+    await until('the app is open', `${APP_FRAME} !== null`);
     await until('the app has run', `window.suiteAnswers.some((answer) => answer.id === 'ready')`);
 
     // It is drawn with Stacki's own controls and tokens.
-    const kit = await value(editor, 'suite.kit');
+    // The kit's elements draw after the document has loaded, so they are looked at until they have.
+    const kit = await waitFor({
+      what: 'the kit is drawn',
+      read: () => value(editor, 'suite.kit'),
+      until: (drawn) => field(drawn, 'switched') === true && field(drawn, 'buttonFill') === 'rgb(0, 153, 255)',
+    });
     assert.equal(field(kit, 'panelToken'), '#111111', JSON.stringify(kit));
-    assert.equal(field(kit, 'buttonFill'), 'rgb(0, 153, 255)', JSON.stringify(kit));
     assert.equal(field(kit, 'dropdown'), true, JSON.stringify(kit));
-    assert.equal(field(kit, 'switched'), true, JSON.stringify(kit));
 
     await answersAboutItself(editor);
     await answersAboutTheCanvas(editor, site);
@@ -121,8 +125,12 @@ async function answersAboutTheCanvas(editor: EditorPage, site: string): Promise<
   });
   assert.match(heard, /"name":"canvas\.change"/);
   assert.equal(field(await value(editor, 'node.get', { nodeId }), 'name'), 'h1');
-  const rects = field(await value(editor, 'node.measure', { nodeId }), 'rects');
-  assert.ok(Array.isArray(rects) && rects.length === 1, JSON.stringify(rects));
+  // The canvas has just become a tablet; it answers for an element once it has drawn it again.
+  await waitFor({
+    what: 'the heading is measured',
+    read: async () => field(await value(editor, 'node.measure', { nodeId }), 'rects'),
+    until: (rects) => Array.isArray(rects) && rects.length === 1,
+  });
   assert.deepEqual(await value(editor, 'canvas.scrollTo', { nodeId }), { applied: true });
   assert.deepEqual(await value(editor, 'canvas.highlight', { nodeId }), { applied: true });
   assert.deepEqual(await value(editor, 'canvas.capture', { on: true }), { applied: true });

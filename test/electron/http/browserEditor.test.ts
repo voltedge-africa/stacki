@@ -146,6 +146,12 @@ browserTest('in a browser the editor opens the project, selects on the canvas, s
     // The menu's undo key, pressed while the canvas has the keyboard, is forwarded to the page and undoes the edit.
     await askCanvas(page, { kind: 'key', press: undoPress });
     await onDisk('undo took the edit out of the file', (source) => !source.includes('321px'));
+    // On the canvas too, by when the page has heard of its own undo: a key that came before would find nothing to redo.
+    await inPage(
+      'the canvas is without the width',
+      `(${CANVAS}.contentWindow.postMessage({ suiteAsk: { kind: 'width', id: 'undone', selector: '.headline' } }, '*'), window.suiteAnswers.some((answer) => answer.id === 'undone' && answer.value.endsWith('px') && answer.value !== '321px'))`,
+      isTrue,
+    );
     // The redo key pressed in the page itself, outside any field, puts it back.
     await page.evaluate(
       `(document.activeElement?.blur?.(), document.body.dispatchEvent(new KeyboardEvent('keydown', ${JSON.stringify({ ...undoPress, key: 'Z', shiftKey: true, bubbles: true, cancelable: true })})), true)`,

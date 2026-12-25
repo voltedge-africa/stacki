@@ -62,6 +62,11 @@ browserTest('a dropped connection comes back, a refused copy is made on a press,
     await page.runAtStart(WRAPPED);
     await page.load(server.url.origin, { timeoutMs: 30_000 });
     await until('the project is open', PROJECT_OPEN);
+    // The site is up, so nothing the page asked for is on its way when the line goes.
+    await until(
+      'the heading is selected on the canvas',
+      `(${CANVAS}?.contentWindow.postMessage({ suiteAsk: { kind: 'click', selector: '.headline' } }, '*'), ${SELECTED_ROWS}.includes('.headline'))`,
+    );
 
     await page.evaluate(`(window.suiteLine = 'cut', window.suiteSockets.at(-1).close(), true)`);
     await until('the lost connection is said', `${NOTICE} !== null`);
@@ -74,8 +79,8 @@ browserTest('a dropped connection comes back, a refused copy is made on a press,
     // The same page, still in its project, and its calls and events go through again.
     assert.equal(await page.evaluate(PROJECT_OPEN), true);
     await until(
-      'the heading is selected on the canvas',
-      `(${CANVAS}?.contentWindow.postMessage({ suiteAsk: { kind: 'click', selector: '.headline' } }, '*'), ${SELECTED_ROWS}.includes('.headline'))`,
+      'the link is selected on the canvas',
+      `(${CANVAS}?.contentWindow.postMessage({ suiteAsk: { kind: 'click', selector: 'a' } }, '*'), !${SELECTED_ROWS}.includes('.headline') && ${SELECTED_ROWS}.length > 0)`,
     );
     assert.equal(
       await page.evaluate(`window.avb.listFolder({ folder: ${JSON.stringify(site)}, show: 'everything', hidden: 'left-out' }).then((page) => page.ok)`),

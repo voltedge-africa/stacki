@@ -18,7 +18,10 @@ const BUNDLED_ENTRIES: ReadonlyMap<string, string> = new Map([
   ['electron/preload/', 'electron/preload/preload.ts'],
   ['electron/previewClient/', 'electron/previewClient/morphClient.ts'],
 ]);
-const bundledAway = (file: string): boolean => [...BUNDLED_ENTRIES].some(([folder, entry]) => file.startsWith(folder) && file !== entry);
+// Read by browsers alone, inside the bundles of the page and of its frames: Node has no use for it (shared/tsconfig.json).
+const BROWSER_ONLY = 'shared/drawing/';
+const bundledAway = (file: string): boolean =>
+  file.startsWith(BROWSER_ONLY) || [...BUNDLED_ENTRIES].some(([folder, entry]) => file.startsWith(folder) && file !== entry);
 
 test('all compiler output lives under dist', () => {
   for (const directory of ['electron', 'shared']) {

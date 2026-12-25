@@ -7,7 +7,6 @@
 // over WebSockets is the real one, with stand-in connections.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { test, type TestContext } from 'vite-plus/test';
 import { createPreferenceStore } from '#dist/electron/app/preferenceStore.js';
@@ -18,6 +17,7 @@ import type { WebSocketConnection, WebSocketListeners } from '#dist/electron/htt
 import { createIpcRegistrar } from '#dist/electron/lib/ipcRegistrar.js';
 import { decodeWire, encodeWire } from '#dist/shared/ipc/wireCodec.js';
 import { parseServerMessage, type ClientMessage, type ServerMessage } from '#dist/shared/ipc/wireProtocol.js';
+import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
 import { waitFor } from '../../helpers/waitFor.mts';
 
 const CLOCK = { now: Date.now, setTimer: setTimeout, clearTimer: (timer: ReturnType<typeof setTimeout>) => clearTimeout(timer) };
@@ -39,7 +39,7 @@ interface World {
 }
 
 function world(context: TestContext, remote: 'server' | 'window' = 'server'): World {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-page-host-')));
+  const root = longTemporaryFolder('stacki-page-host-');
   const home = path.join(root, 'home');
   const uploads = path.join(root, 'uploads');
   const project = path.join(home, 'work', 'site');

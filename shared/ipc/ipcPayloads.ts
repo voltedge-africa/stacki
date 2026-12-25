@@ -1035,8 +1035,10 @@ export const IPC_PAYLOADS = {
   'terminal:clipboardImage': onFirstCall(() => object({ bytes: imageBytes, mime: text })),
   'terminal:close': onFirstCall(() => object({ id: text })),
   'terminal:hold': onFirstCall(() => object({ id: text })),
-  'terminal:keep': onFirstCall(() => object({ id: text, text, cols: terminalDimension, rows: terminalDimension, viewportLine: optional(count) })),
-  'terminal:show': onFirstCall(() => object({ id: text })),
+  'terminal:keep': onFirstCall(() => object({ id: text, linesAboveCursor: count })),
+  'terminal:show': onFirstCall(() => object({ id: text, from: optional(count) })),
+  'terminal:read': onFirstCall(() => object({ id: text, from: count })),
+  'terminal:state': onFirstCall(() => object({ id: text })),
   'terminal:resize': onFirstCall(() => object({ id: text, cols: terminalDimension, rows: terminalDimension })),
   'terminal:start': onFirstCall(() =>
     object({

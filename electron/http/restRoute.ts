@@ -68,7 +68,7 @@ export function answerRest(request: IncomingMessage, response: ServerResponse, u
   response.end(request.method === 'HEAD' ? undefined : page);
 }
 
-export function restingDocument(id: string, still: RestStill): string {
+function restingDocument(id: string, still: RestStill): string {
   const blocks = still.blocks.map((block) => `<i style="${placed(block)};background:${colour(block.color)}"></i>`).join('');
   const canvas = still.canvas;
   const picture =

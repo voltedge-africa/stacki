@@ -584,6 +584,8 @@ export const METHOD_PARITY = {
   holdTerminal: { tab: 'server', suite: 'browserTerminalSleep' },
   keepTerminal: { tab: 'server', suite: 'browserTerminalSleep' },
   showTerminal: { tab: 'server', suite: 'browserTerminalSleep' },
+  readTerminal: { tab: 'server', suite: 'browserTerminalSleep' },
+  terminalState: { tab: 'server', suite: 'browserTerminalSleep' },
   settings: { tab: 'server', suite: 'browserApps' },
   setPreference: { tab: 'server', needs: 'notice' },
   setLocale: { tab: 'server', suite: 'browserApps' },

@@ -646,6 +646,21 @@ const metadataSamples: Readonly<Record<string, unknown>> = {
   // The Astro copy of a plain website (shared/ipc/astroCopy.ts; its bad shapes are in astroCopyContract.test.ts).
   'project:checkAstroCopy': { sourcePath: '/sites/shop', parentPath: '/sites', name: 'shop-astro' },
   'project:createAstroCopy': { sourcePath: '/sites/shop', parentPath: '/sites', name: 'shop-astro' },
+  // A terminal's view, let go and asked for again (shared/ipc/terminalView.ts).
+  'terminal:keep': { id: 'site:term-1', linesAboveCursor: 4 },
+  'terminal:show': { id: 'site:term-1', from: 12 },
+  'terminal:read': { id: 'site:term-1', from: 0 },
+  // A resting page's record, by its own key.
+  'rest:keep': {
+    id: '0f0e2a8c-0000-4000-8000-000000000000',
+    record: {
+      projectPath: '/site',
+      history: { past: [], future: [] },
+      view: { rightTab: 'style', device: 'desktop', navigator: [], scrolls: [] },
+      still: { background: '#111', blocks: [] },
+    },
+  },
+  'rest:take': { id: '0f0e2a8c-0000-4000-8000-000000000000' },
   // The interface language mirrored to main: a shipped locale or "system".
   'locale:set': { preference: 'de' },
   // The update popup's two buttons.

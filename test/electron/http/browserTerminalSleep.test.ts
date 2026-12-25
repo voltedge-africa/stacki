@@ -83,5 +83,31 @@ posix('a hidden terminal leaves the page and comes back with every line, where i
   const typed = path.join(root, 'typed');
   await type(`: > '${typed}'`);
   await waitFor({ what: 'the shell to take what is typed', read: () => fs.existsSync(typed), until: (there) => there });
+
+  // The server has all of it as data, and knows where the screen stands.
+  const kept: unknown = await page.evaluate(`(async () => {
+    const id = ${JSON.stringify(`${site}:term-1`)};
+    let text = '';
+    let page = await window.avb.readTerminal({ id, from: 0 });
+    for (; page.ok; page = await window.avb.readTerminal({ id, from: page.next })) {
+      text += page.data;
+      if (page.next === page.end) break;
+    }
+    return { rows: ['row 1', 'row 600'].filter((row) => text.includes(row + String.fromCharCode(13))), state: await window.avb.terminalState({ id }) };
+  })()`);
+  assert.ok(typeof kept === 'object' && kept !== null && 'rows' in kept && 'state' in kept);
+  assert.deepEqual(kept.rows, ['row 1', 'row 600']);
+  assert.ok(typeof kept.state === 'object' && kept.state !== null && 'alternate' in kept.state);
+  assert.equal(kept.state.alternate, false);
+
+  // A page that replaces this one finds the same shell with its lines, and types into it.
+  await page.evaluate(`(window.suiteOld = true, location.reload(), true)`);
+  await until('the page is new', `window.suiteOld === undefined && (${PROJECT_OPEN})`);
+  await page.evaluate(`(${DOCK_BUTTON}.click(), true)`);
+  await until('the terminal is back', `document.querySelector('.term-host .xterm') !== null`);
+  await waitFor({ what: 'the last rows on the new page', read: rows, until: (shown) => shown.includes('row 600'), pollCountMax: 600 });
+  const again = path.join(root, 'again');
+  await type(`: > '${again}'`);
+  await waitFor({ what: 'the same shell to take what is typed', read: () => fs.existsSync(again), until: (there) => there });
   await stacki.close();
 });

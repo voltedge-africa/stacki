@@ -121,7 +121,7 @@ export const IPC_EVENTS = {
   progress: parseProgress,
   'project:folderOpened': parseFolderOpenChoice,
   'studio:progress': parseStudioInstallProgress,
-  'terminal:data': object({ id: text, data: text }),
+  'terminal:data': object({ id: text, data: text, at: count }),
   'terminal:exit': object({ id: text, exitCode: count }),
   'terminal:process': object({ id: text, name: text }),
   'terminal:title': object({ id: text, title: text }),

@@ -181,13 +181,13 @@ state and CodeMirror transactions. **Cost:** thin wrapper; replaceable by a loca
 
 ### `@xterm/addon-fit`, `@xterm/addon-serialize`, `@xterm/headless`, `@xterm/xterm`
 
-**Does:** the integrated terminal. The serialize add-on writes a terminal's buffer out as the text
-that rebuilds it; a hidden tab hands that text to the server, which keeps it in a headless terminal
-with what the shell prints meanwhile (`electron/terminal/heldTerminals.ts`), so the page holds no
-terminal for a tab nobody sees. **Why not the platform:** no terminal emulator exists in the browser
+**Does:** the integrated terminal. The server keeps a headless terminal beside each shell
+(`electron/terminal/terminalRecord.ts`) and the serialize add-on writes its screen out as the text
+that rebuilds it, so the page holds no terminal for a tab nobody sees and a new page gets the old
+one's screen. **Why not the platform:** no terminal emulator exists in the browser
 or in Node, and only xterm knows every attribute, mode and wrapped line its buffer holds. **Cost:**
 renderer weight, loaded with the first terminal; `headless` and `serialize` are runtime dependencies
-of the server, loaded with the first hidden terminal; paired with `node-pty`.
+of the server, loaded with the first terminal; paired with `node-pty`.
 
 ### `known-css-properties`
 

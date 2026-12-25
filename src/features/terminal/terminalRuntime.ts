@@ -1,15 +1,14 @@
-// One terminal tab: xterm on screen, a shell in main behind it.
+// One terminal tab: xterm on screen, a shell on the server behind it.
 //
 // A tab nobody sees keeps no terminal. Xterm costs the page its DOM and 12 bytes a cell, so 10,000 lines of 120
-// columns are 16 MB a tab. Hidden for PARK_AFTER_MS, a tab's buffer is written out as text (the characters, their
-// colors, the modes and the cursor), the server holds it and what the shell prints after (electron/terminal/
-// heldTerminals.ts), and xterm is let go. Showing the tab builds it again from what the server holds, at the line it was
-// scrolled to. No line is lost: the server keeps as many as the visible terminal does. A terminal that a full-screen
-// program has keeps its xterm, because text cannot restore all such a program set (terminalSleep.ts).
+// columns are 16 MB a tab. The server keeps everything the shell printed and a screen of it (electron/terminal/
+// terminalRecord.ts), so hidden for PARK_AFTER_MS a tab just lets its xterm go, and builds one again from the server
+// when it is shown, at the line it was scrolled to (shared/ipc/terminalView.ts). A terminal that a full-screen program
+// has keeps its xterm, because text cannot restore all such a program set (terminalSleep.ts).
 //
-// A window that reloads starts on an empty terminal: what the server holds belongs to the tab that handed it over.
+// A page that replaced another one (a reload, the return from rest) finds its tabs' shells the same way: a tab asks the
+// server for its screen first, and starts a shell only when there is none.
 import { FitAddon } from '@xterm/addon-fit';
-import { SerializeAddon } from '@xterm/addon-serialize';
 import { Terminal } from '@xterm/xterm';
 import { assert } from '../../../shared/core/assert';
 import {
@@ -17,7 +16,6 @@ import {
   holdTerminal,
   keepTerminal,
   onTerminalData,
-  onTerminalExit,
   onTerminalTitle,
   resizeTerminal,
   sendTerminalInput,
@@ -25,9 +23,9 @@ import {
   startTerminal,
 } from './terminalBridge';
 import { installTerminalInteractions } from './terminalInteractions';
-import { keptText, maySleep, type SleepingTerminal } from './terminalSleep';
+import { linesAboveCursor, maySleep } from './terminalSleep';
+import { TERMINAL_VIEW_LINES, unseenText, type TerminalShown } from '../../../shared/ipc/terminalView';
 
-const SCROLLBACK_LINES_MAX = 10_000;
 const SCROLL_BOTTOM_SLACK_LINES = 2;
 /** How long a tab is hidden before its terminal is handed over: longer than a glance at another tab. */
 const PARK_AFTER_MS = 5_000;
@@ -68,23 +66,45 @@ interface TerminalRuntimeOptions {
   readonly terminalId: string;
   readonly projectPath: string;
   readonly autoLaunch: () => string;
+  /** `new`: a tab opened to run its own command, which must not take over a shell an earlier page left under its id. */
+  readonly shell: 'new' | 'any';
   readonly titleChanged: (title: string) => void;
   readonly scrolled: (up: boolean) => void;
+}
+
+const mounted = new Set<TerminalRuntime>();
+
+/**
+ * Lets every terminal's view go now, shown or not: what the editor does before its page is let go. False when one could
+ * not be (a full-screen program has it, or it is still starting): the page must stay then.
+ */
+export async function putTerminalsAway(): Promise<boolean> {
+  const away = await Promise.all([...mounted].map((runtime) => runtime.putAway()));
+  return away.every(Boolean);
+}
+
+/** For a page that stays after all. */
+export function bringTerminalsBack(): void {
+  for (const runtime of mounted) {
+    runtime.bringBack();
+  }
 }
 
 export class TerminalRuntime {
   private terminal: Terminal | undefined;
   private fitAddon: FitAddon | undefined;
-  private serializeAddon: SerializeAddon | undefined;
   /**
-   * Where the tab's text is. `here`: in this page's xterm. `parking`: still here, while the server starts to hold its
-   * output. `parked`: with the server. `waking`: on its way back.
+   * Where the tab's screen is. `here`: in this page's xterm. `parking`: still here, while the server stops sending.
+   * `parked`: only with the server, which is also where a tab not yet looked at starts. `waking`: on its way here.
    */
-  private view: 'here' | 'parking' | 'parked' | 'waking' = 'here';
-  /** The text of a parked tab whose server could not take it. */
-  private unkept: SleepingTerminal | undefined;
-  /** Output that arrived while the text was on its way back: written after it. */
-  private readonly queued: string[] = [];
+  private view: 'here' | 'parking' | 'parked' | 'waking' = 'parked';
+  /** How far into the shell's output this page has been given (shared/ipc/terminalView.ts). */
+  private at = 0;
+  /** Output that arrived while the screen was on its way: written after it. */
+  private readonly queued: { readonly data: string; readonly at: number }[] = [];
+  /** Put away for the whole page's sake: not woken by being on screen. */
+  private away = false;
+  private fresh: boolean;
   private shown = true;
   private parkTimer: ReturnType<typeof setTimeout> | undefined;
   private ready = false;
@@ -92,7 +112,9 @@ export class TerminalRuntime {
   private process: ProcessState = { kind: 'idle' };
   private removeBridgeListeners: () => void = () => undefined;
 
-  public constructor(private readonly options: TerminalRuntimeOptions) {}
+  public constructor(private readonly options: TerminalRuntimeOptions) {
+    this.fresh = options.shell === 'new';
+  }
 
   public mount(): () => void {
     assert(!this.disposed, 'A disposed terminal runtime cannot mount');
@@ -113,9 +135,13 @@ export class TerminalRuntime {
     const resize = (): void => this.fit();
     observer.observe(this.options.host);
     window.addEventListener('resize', resize);
+    // For the tab's life, not the terminal's: a parked tab still has a title to change.
+    this.installBridgeListeners();
+    mounted.add(this);
     this.initialize();
     return () => {
       this.disposed = true;
+      mounted.delete(this);
       clearTimeout(this.parkTimer);
       observer.disconnect();
       window.removeEventListener('resize', resize);
@@ -134,69 +160,92 @@ export class TerminalRuntime {
       return;
     }
     clearTimeout(this.parkTimer);
-    if (this.view === 'parked') {
-      void this.wake();
-    } else if (!this.terminal?.element) {
+    if (!this.terminal?.element) {
       this.initialize();
     }
+  }
+
+  public async putAway(): Promise<boolean> {
+    this.away = true;
+    clearTimeout(this.parkTimer);
+    return this.park({ evenIfShown: true });
+  }
+
+  public bringBack(): void {
+    this.away = false;
+    this.initialize();
   }
 
   private parkLater(): void {
     clearTimeout(this.parkTimer);
     if (!this.shown && !this.disposed && this.terminal !== undefined && this.view === 'here') {
-      this.parkTimer = setTimeout(() => void this.park(), PARK_AFTER_MS);
+      this.parkTimer = setTimeout(() => void this.park({ evenIfShown: false }), PARK_AFTER_MS);
     }
   }
 
-  private async park(): Promise<void> {
+  private wanted(): boolean {
+    return this.shown && !this.away;
+  }
+
+  /** Whether the tab has no view left in this page, or never had one. */
+  private async park({ evenIfShown }: { readonly evenIfShown: boolean }): Promise<boolean> {
     const terminal = this.terminal;
-    const serializeAddon = this.serializeAddon;
-    if (this.shown || this.disposed || this.view !== 'here' || terminal === undefined || serializeAddon === undefined) {
-      return;
+    if (this.view === 'parked') {
+      return true;
+    }
+    if (this.disposed || this.view !== 'here' || terminal === undefined || (this.shown && !evenIfShown)) {
+      return false;
+    }
+    // No shell behind it, so nothing the server could give back, and nothing that would be lost.
+    if (this.process.kind === 'idle' || this.process.kind === 'failed') {
+      return true;
     }
     if (this.process.kind !== 'ready' || !maySleep(terminal)) {
       this.parkLater();
-      return;
+      return false;
     }
     this.view = 'parking';
     const held = await holdTerminal(this.options.terminalId);
     // Everything the server sent is here by the time it answers; this waits for xterm to have it too.
     await new Promise<void>((resolve) => this.write(terminal, '', resolve));
     if (this.disposed) {
-      return;
+      return false;
     }
     if (!held.ok || !held.value.ok) {
       this.view = 'here';
       this.parkLater();
-      return;
+      return false;
     }
-    if (this.shown || !maySleep(terminal)) {
+    if ((this.shown && !evenIfShown) || !maySleep(terminal)) {
       await this.takeBack(terminal);
-      return;
+      return false;
     }
-    const kept = keptText(terminal, serializeAddon);
+    const above = linesAboveCursor(terminal);
     this.letGo();
-    const answer = await keepTerminal(this.options.terminalId, kept);
-    if (!answer.ok || !answer.value.ok) {
-      console.warn('[terminal] the server did not keep a hidden terminal');
-      this.unkept = kept;
+    if (above !== undefined) {
+      const answer = await keepTerminal(this.options.terminalId, above);
+      if (!answer.ok || !answer.value.ok) {
+        console.warn('[terminal] the server did not keep where a hidden terminal was scrolled to');
+      }
     }
-    // Only now may the tab ask for it back: asked sooner, the server would not have the text yet.
+    // Only now may the tab ask for it back: asked sooner, the server would not have the place yet.
     this.view = 'parked';
-    if (this.shown && !this.disposed) {
+    if (this.wanted() && !this.disposed) {
       await this.wake();
     }
+    return true;
   }
 
-  // Parking that stops before the terminal was let go: the output the server collected meanwhile is written after all.
+  // Parking that stops before the terminal was let go: what it was not sent meanwhile is written after all.
   private async takeBack(terminal: Terminal): Promise<void> {
     this.view = 'waking';
-    const answer = await showTerminal(this.options.terminalId);
+    const answer = await showTerminal(this.options.terminalId, this.at);
     if (this.disposed) {
       return;
     }
     if (answer.ok && answer.value.ok) {
       this.write(terminal, answer.value.after);
+      this.at = answer.value.at;
     }
     this.arrived(terminal);
   }
@@ -206,14 +255,20 @@ export class TerminalRuntime {
       return;
     }
     this.view = 'waking';
-    const answer = await showTerminal(this.options.terminalId);
+    const answer = this.fresh ? undefined : await showTerminal(this.options.terminalId);
+    this.fresh = false;
     if (this.disposed) {
       return;
     }
-    const shown = answer.ok && answer.value.ok ? answer.value : undefined;
-    const screen = shown?.screen ?? this.unkept;
-    this.unkept = undefined;
-    const terminal = this.create(screen);
+    const shown = answer?.ok === true && answer.value.ok ? answer.value : undefined;
+    const terminal = this.create(shown?.screen);
+    this.restore(terminal, shown);
+    this.arrived(terminal);
+    this.initialize();
+  }
+
+  private restore(terminal: Terminal, shown: TerminalShown | undefined): void {
+    const screen = shown?.screen;
     if (screen !== undefined) {
       // Before the callbacks are installed, so nothing in the old text is answered or announced a second time.
       this.write(terminal, screen.text, () => {
@@ -223,17 +278,24 @@ export class TerminalRuntime {
       });
     }
     this.installTerminalCallbacks(terminal);
-    if (shown !== undefined) {
-      this.write(terminal, shown.after);
+    if (shown === undefined || screen === undefined) {
+      this.process = { kind: 'idle' };
+      this.at = 0;
+      return;
     }
-    this.arrived(terminal);
-    this.initialize();
+    this.process = { kind: 'ready', size: { cols: screen.cols, rows: screen.rows } };
+    this.at = shown.at;
+    this.write(terminal, shown.after);
+    if (shown.title !== undefined) {
+      this.options.titleChanged(shown.title);
+    }
   }
 
   private arrived(terminal: Terminal): void {
     this.view = 'here';
-    for (const data of this.queued.splice(0)) {
-      this.write(terminal, data);
+    for (const chunk of this.queued.splice(0)) {
+      this.write(terminal, unseenText(chunk, this.at));
+      this.at = Math.max(this.at, chunk.at);
     }
     this.parkLater();
   }
@@ -242,7 +304,6 @@ export class TerminalRuntime {
     this.terminal?.dispose();
     this.terminal = undefined;
     this.fitAddon = undefined;
-    this.serializeAddon = undefined;
     this.ready = false;
   }
 
@@ -302,22 +363,17 @@ export class TerminalRuntime {
     this.terminal?.scrollToBottom();
   }
 
-  // Puts the terminal on screen: made on the first time, or one built again out of sight.
+  // Puts the terminal on screen: fetched from the server first, or one built again out of sight.
   private initialize(): void {
-    if (this.terminal?.element || this.disposed || this.view !== 'here') {
-      return;
-    }
     const host = this.options.host;
-    if (host.offsetWidth === 0 || host.offsetHeight === 0) {
+    if (this.terminal?.element || this.disposed || host.offsetWidth === 0 || host.offsetHeight === 0) {
       return;
     }
-    let terminal = this.terminal;
-    if (terminal === undefined) {
-      terminal = this.create(undefined);
-      this.installTerminalCallbacks(terminal);
-      this.installBridgeListeners();
+    if (this.view === 'parked' && this.wanted()) {
+      void this.wake();
+    } else if (this.view === 'here' && this.terminal !== undefined) {
+      this.open(this.terminal, host);
     }
-    this.open(terminal, host);
   }
 
   // Made at the size its text was written at; the fit that follows wraps the lines anew, as any resize does.
@@ -327,16 +383,13 @@ export class TerminalRuntime {
       fontSize: 12,
       fontFamily: "'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace",
       theme: TERMINAL_THEME,
-      scrollback: SCROLLBACK_LINES_MAX,
+      scrollback: TERMINAL_VIEW_LINES,
       ...(size === undefined ? {} : { cols: size.cols, rows: size.rows }),
     });
     const fitAddon = new FitAddon();
-    const serializeAddon = new SerializeAddon();
     terminal.loadAddon(fitAddon);
-    terminal.loadAddon(serializeAddon);
     this.terminal = terminal;
     this.fitAddon = fitAddon;
-    this.serializeAddon = serializeAddon;
     return terminal;
   }
 
@@ -349,14 +402,19 @@ export class TerminalRuntime {
     }
   }
 
-  // Output for the terminal as it is now: written, or kept for after the text that is on its way back.
-  private receive(data: string, written: () => void): void {
-    if (this.terminal === undefined || this.view === 'waking') {
-      this.queued.push(data);
+  // Output for the terminal as it is now: written, or kept for after the screen that is on its way.
+  private receive(chunk: { readonly data: string; readonly at: number }): void {
+    const written = (): void => acknowledgeTerminalData(this.options.terminalId, chunk.data.length);
+    if (this.view === 'waking') {
+      this.queued.push(chunk);
       written();
-      return;
+    } else if (this.terminal === undefined) {
+      // The server has it, and the screen asked for later will too; the shell must not wait for a view.
+      written();
+    } else {
+      this.write(this.terminal, unseenText(chunk, this.at), written);
+      this.at = Math.max(this.at, chunk.at);
     }
-    this.write(this.terminal, data, written);
   }
 
   private open(terminal: Terminal, host: HTMLDivElement): void {
@@ -390,20 +448,11 @@ export class TerminalRuntime {
     });
   }
 
-  // For the tab's life, not the terminal's: a parked tab has a title to change and an end to report.
   private installBridgeListeners(): void {
-    const removeData = onTerminalData(({ id, data }) => {
-      if (id !== this.options.terminalId || this.disposed) {
-        return;
+    const removeData = onTerminalData((event) => {
+      if (event.id === this.options.terminalId && !this.disposed) {
+        this.receive(event);
       }
-      this.receive(data, () => acknowledgeTerminalData(id, data.length));
-    });
-    const removeExit = onTerminalExit(({ id, exitCode }) => {
-      if (id !== this.options.terminalId || this.disposed) {
-        return;
-      }
-      const code = exitCode === 0 ? '' : ` with code ${exitCode}`;
-      this.receive(`\r\n\x1b[90m[process exited${code}]\x1b[0m\r\n`, () => undefined);
     });
     const removeTitle = onTerminalTitle(({ id, title }) => {
       if (id === this.options.terminalId && !this.disposed) {
@@ -412,7 +461,6 @@ export class TerminalRuntime {
     });
     this.removeBridgeListeners = () => {
       removeData();
-      removeExit();
       removeTitle();
     };
   }

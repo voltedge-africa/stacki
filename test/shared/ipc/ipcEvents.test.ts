@@ -53,7 +53,7 @@ const SENT: Readonly<Partial<Record<IpcEventChannel, readonly unknown[]>>> = {
     { kind: 'rejected', reason: 'missing' },
   ],
   'studio:progress': [{ projectPath: '/site', requestId: 'r1', stage: 'files', output: '' }],
-  'terminal:data': [{ id: 't1', data: '\u001b[1mok\u001b[0m' }],
+  'terminal:data': [{ id: 't1', data: '\u001b[1mok\u001b[0m', at: 10 }],
   'terminal:exit': [{ id: 't1', exitCode: 0 }],
   'terminal:process': [{ id: 't1', name: 'node' }],
   'terminal:title': [{ id: 't1', title: 'vim' }],
@@ -86,7 +86,7 @@ test('each channel parses what the server sends on it', () => {
 });
 
 test('a parsed payload keeps the fields the renderer reads', () => {
-  assert.deepEqual(parseIpcEvent('terminal:data', { id: 't1', data: 'x', extra: 1 }), { id: 't1', data: 'x' });
+  assert.deepEqual(parseIpcEvent('terminal:data', { id: 't1', data: 'x', at: 1, extra: 1 }), { id: 't1', data: 'x', at: 1 });
   assert.deepEqual(parseIpcEvent('dev:exit', { code: undefined, log: 'gone' }), { code: undefined, log: 'gone' });
   assert.deepEqual(parseIpcEvent('progress', { message: undefined }), { message: undefined });
   assert.deepEqual(parseIpcEvent('fs:changed', { files: ['/a'] }), { files: ['/a'] });

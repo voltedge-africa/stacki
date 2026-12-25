@@ -1,3 +1,4 @@
+import type { TerminalPage, TerminalScreenState, TerminalShown } from './terminalView';
 import type { RemoteWireDocument } from '../properties/cmsRemoteTypeWire';
 import type { FontInspection, FontPlan, FontsChanged, FontsResult, FontsState } from '../properties/fonts/fontsContract';
 import type { FontCatalog } from '../properties/fonts/fontCatalog';
@@ -1157,12 +1158,8 @@ export interface IpcResults extends AiResults, AgentResults, FileExplorerResults
   readonly 'terminal:close': { readonly ok: boolean };
   readonly 'terminal:hold': { readonly ok: boolean };
   readonly 'terminal:keep': { readonly ok: boolean };
-  readonly 'terminal:show':
-    | { readonly ok: false }
-    | {
-        readonly ok: true;
-        readonly screen: { readonly text: string; readonly cols: number; readonly rows: number; readonly viewportLine?: number | undefined } | undefined;
-        readonly after: string;
-      };
+  readonly 'terminal:show': { readonly ok: false } | ({ readonly ok: true } & TerminalShown);
+  readonly 'terminal:read': { readonly ok: false } | ({ readonly ok: true } & TerminalPage);
+  readonly 'terminal:state': { readonly ok: false } | ({ readonly ok: true } & TerminalScreenState);
   readonly 'terminal:clipboardImage': { readonly ok: true; readonly path: string } | { readonly ok: false; readonly error: string };
 }

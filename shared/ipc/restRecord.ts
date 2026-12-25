@@ -12,7 +12,7 @@ import type { SourceEdit } from '../engine/intent';
 import { parseInverse } from './pageSave';
 
 /** One applied write of an undo step: the bytes it left and the edits that take it back. */
-export interface RestWrite {
+interface RestWrite {
   readonly checksum: Digest;
   readonly inverse: readonly SourceEdit[];
 }
@@ -22,7 +22,7 @@ export interface RestStep {
   readonly label: string | undefined;
 }
 
-export interface RestHistory {
+interface RestHistory {
   readonly past: readonly RestStep[];
   readonly future: readonly RestStep[];
 }
@@ -30,7 +30,7 @@ export interface RestHistory {
 /** A node by where it stands in the page's tree, which a fresh parse keeps; handles are a page's own. */
 export type RestSelection = { readonly kind: 'named'; readonly id: string } | { readonly kind: 'path'; readonly indexes: readonly number[] };
 
-export interface RestPage {
+interface RestPage {
   /** Project-relative. */
   readonly file: string;
   /** The address the editor showed. */

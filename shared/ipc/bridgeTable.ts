@@ -436,6 +436,8 @@ export const BRIDGE_INVOKE = {
   holdTerminal: 'terminal:hold',
   keepTerminal: 'terminal:keep',
   showTerminal: 'terminal:show',
+  readTerminal: 'terminal:read',
+  terminalState: 'terminal:state',
   settings: 'settings:get',
   setPreference: 'settings:set',
   setLocale: 'locale:set',

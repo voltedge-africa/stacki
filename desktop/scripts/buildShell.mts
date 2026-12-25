@@ -1,12 +1,16 @@
 #!/usr/bin/env node
 // Builds Stacki's own Linux x64 shell: Neutralino at the pinned source tag with the patches in `desktop/shell/patches`
-// (desktop/README.md, "Our own Linux shell"). No root: the development packages the build needs and this machine lacks
-// are downloaded with apt and unpacked into a folder of their own.
+// (desktop/README.md, "Our own Linux shell"). No root.
+//
+// With podman or docker it builds inside a pinned image of the oldest distribution the program should run on, because a
+// program asks for the C library of the system that built it, or a newer one. Without them it builds on this machine, and
+// says which C library the result asks for; the development packages this machine lacks are then downloaded with apt and
+// unpacked into a folder of their own.
 //
 //   node desktop/scripts/buildShell.mts [--unpatched]
 //
-// `desktop/neutralino.lock.json` (`shellBuild`) pins the source commit, each patch's checksum and the packages. The
-// built program is cached under `~/.cache/stacki-shell-build`, named by a checksum of those. A machine that cannot
+// `desktop/neutralino.lock.json` (`shellBuild`) pins the source commit, each patch's checksum, the image and the
+// packages. The built program is cached under `~/.cache/stacki-shell-build`, named by a checksum of those. A machine that cannot
 // build gets the reason as a value; a source or a patch that is not the pinned one throws.
 
 import { execFileSync } from 'node:child_process';
@@ -21,12 +25,17 @@ const DESKTOP_FOLDER = path.resolve(import.meta.dirname, '..');
 const REPOSITORY_FOLDER = path.resolve(DESKTOP_FOLDER, '..');
 const CACHE_FOLDER = path.join(os.homedir(), '.cache', 'stacki-shell-build');
 /** Changes when this script would build something else from the same pins. */
-const RECIPE = 1;
+const RECIPE = 2;
 const PROGRAM = 'neutralino-linux_x64';
 const TRIPLET = 'x86_64-linux-gnu';
 /** Needed in the sysroot though its name does not end in `-dev`: gtk's pkg-config file names it. */
 const EXTRA_PACKAGE = 'wayland-protocols';
-const TOOLS = ['git', 'cmake', 'g++', 'gcc', 'pkg-config', 'apt-get', 'dpkg', 'strip'] as const;
+const HOST_TOOLS = ['cmake', 'g++', 'gcc', 'pkg-config', 'apt-get', 'dpkg', 'strip'] as const;
+const CONTAINER_ENGINES = ['podman', 'docker'] as const;
+/** What the image needs beside the pinned packages. */
+const IMAGE_TOOLS = ['build-essential', 'ca-certificates', 'cmake', 'git', 'ninja-build', 'pkg-config'] as const;
+/** The C++ library goes into the program, so it asks no newer one of the machine that runs it than its build's system has. */
+const LINK_FLAGS = '-static-libstdc++ -static-libgcc';
 
 export interface ShellPatch {
   readonly file: string;
@@ -39,20 +48,31 @@ export interface ShellBuildPin {
   readonly commit: string;
   readonly patches: readonly ShellPatch[];
   readonly packages: readonly string[];
+  /** The image the program is built in, and the C library that image has: the newest one the program may ask for. */
+  readonly container: { readonly image: string; readonly glibc: string };
 }
 
-export type ShellBuild = { readonly ok: true; readonly program: string } | { readonly ok: false; readonly reason: string };
+type ContainerEngine = (typeof CONTAINER_ENGINES)[number];
+
+export type ShellBuild =
+  /** `warning`: the program was built on this machine, so it runs on fewer systems than a release's should. */
+  { readonly ok: true; readonly program: string; readonly warning?: string } | { readonly ok: false; readonly reason: string };
 
 export function parseShellBuildPin(lock: unknown): ShellBuildPin {
   const pin = isRecord(lock) ? lock['shellBuild'] : undefined;
   if (!isRecord(pin)) {
     throw new Error('neutralino.lock.json has no shellBuild');
   }
-  const { patches, packages } = pin;
-  if (!Array.isArray(patches) || !Array.isArray(packages)) {
-    throw new Error('neutralino.lock.json: shellBuild needs `patches` and `packages`');
+  const { patches, packages, container } = pin;
+  if (!Array.isArray(patches) || !Array.isArray(packages) || !isRecord(container)) {
+    throw new Error('neutralino.lock.json: shellBuild needs `patches`, `packages` and `container`');
+  }
+  const image = textOf(container, 'image');
+  if (!image.includes('@sha256:')) {
+    throw new Error('neutralino.lock.json: the image of shellBuild is not pinned by digest');
   }
   return {
+    container: { image, glibc: textOf(container, 'glibc') },
     repository: textOf(pin, 'repository'),
     tag: textOf(pin, 'tag'),
     commit: textOf(pin, 'commit'),
@@ -84,36 +104,56 @@ export function buildShell(options: { readonly patched: boolean } = { patched: t
     return { ok: false, reason: `our own shell is built for Linux x64 only, not ${process.platform}-${process.arch}` };
   }
   const pin = readShellBuildPin();
-  const patches = options.patched ? pin.patches.map(checkedPatch) : [];
-  const key = createHash('sha256')
-    .update(JSON.stringify([RECIPE, pin.commit, options.patched ? pin.patches.map((patch) => patch.sha256) : [], pin.packages]))
-    .digest('hex')
-    .slice(0, 16);
+  const patches = options.patched ? pin.patches : [];
+  const source: Source = { pin, patches: patches.map(checkedPatch) };
+  const keyOf = (where: string): string =>
+    createHash('sha256')
+      .update(JSON.stringify([RECIPE, where, pin.commit, patches.map((patch) => patch.sha256), pin.packages]))
+      .digest('hex')
+      .slice(0, 16);
+
+  const engine = CONTAINER_ENGINES.find((name) => onPath(name) && succeeds(name, ['info']));
+  let whyNotContainer = 'neither podman nor docker answers';
+  if (engine !== undefined) {
+    const built = cachedOrBuilt(keyOf(pin.container.image), ['git'], (work) => compileInContainer(engine, source, work));
+    if (built.ok) {
+      requireGlibcAtMost(built.program, pin.container.glibc);
+      return built;
+    }
+    whyNotContainer = built.reason;
+  }
+  const built = cachedOrBuilt(keyOf('this machine'), ['git', ...HOST_TOOLS], (work) => compileOnHost(source, work));
+  if (!built.ok) {
+    return { ok: false, reason: `${built.reason} (and no container build: ${whyNotContainer})` };
+  }
+  const glibc = highestGlibc(fs.readFileSync(built.program));
+  const warning = `built on this machine, not in the pinned image (${whyNotContainer}): the shell needs glibc ${glibc ?? 'unknown'} or newer`;
+  return { ...built, warning };
+}
+
+interface Source {
+  readonly pin: ShellBuildPin;
+  /** Paths of the patches to apply, their checksums already held against the pin. */
+  readonly patches: readonly string[];
+}
+
+/** `compile` gets an empty folder and answers the program it made there. */
+function cachedOrBuilt(key: string, tools: readonly string[], compile: (work: string) => string): ShellBuild {
   const program = path.join(CACHE_FOLDER, key, PROGRAM);
   if (fs.existsSync(program)) {
     return { ok: true, program };
   }
-  const missing = TOOLS.filter((tool) => !onPath(tool));
+  const missing = tools.filter((tool) => !onPath(tool));
   if (missing.length > 0) {
     return { ok: false, reason: `this machine has no ${missing.join(', ')}` };
   }
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-shell-'));
   try {
-    const source = path.join(work, 'source');
-    run('git', ['clone', '--quiet', '--depth=1', `--branch=${pin.tag}`, pin.repository, source], {});
-    const commit = execFileSync('git', ['-C', source, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-    if (commit !== pin.commit) {
-      throw new PinMismatch(`${pin.tag} is commit ${commit}, pinned ${pin.commit}`);
-    }
-    for (const patch of patches) {
-      run('git', ['-C', source, 'apply', '--whitespace=nowarn', patch], {});
-    }
-    compile(source, prepareSysroot(pin.packages));
+    const compiled = compile(work);
     fs.mkdirSync(path.dirname(program), { recursive: true });
     // Copied beside and renamed: a build that is stopped half way leaves no program under the cached name.
     const unfinished = `${program}.unfinished`;
-    fs.copyFileSync(path.join(source, 'bin', PROGRAM), unfinished);
-    run('strip', ['--strip-all', unfinished], {});
+    fs.copyFileSync(compiled, unfinished);
     fs.chmodSync(unfinished, 0o755);
     fs.renameSync(unfinished, program);
     return { ok: true, program };
@@ -124,6 +164,79 @@ export function buildShell(options: { readonly patched: boolean } = { patched: t
     return { ok: false, reason: error instanceof Error ? error.message : String(error) };
   } finally {
     fs.rmSync(work, { recursive: true, force: true });
+  }
+}
+
+/** The pinned source in `<work>/source`, patched. */
+function fetchSource({ pin, patches }: Source, work: string): string {
+  const source = path.join(work, 'source');
+  run('git', ['clone', '--quiet', '--depth=1', `--branch=${pin.tag}`, pin.repository, source], {});
+  const commit = execFileSync('git', ['-C', source, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+  if (commit !== pin.commit) {
+    throw new PinMismatch(`${pin.tag} is commit ${commit}, pinned ${pin.commit}`);
+  }
+  for (const patch of patches) {
+    run('git', ['-C', source, 'apply', '--whitespace=nowarn', patch], {});
+  }
+  return source;
+}
+
+// The image is the pinned one with the build's tools in it, kept under a name made of both, so apt runs once per pin.
+function compileInContainer(engine: ContainerEngine, source: Source, work: string): string {
+  const packages = [...IMAGE_TOOLS, ...source.pin.packages];
+  const recipe = [
+    `FROM ${source.pin.container.image}`,
+    `RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ${packages.join(' ')}`,
+    // The build asks git for the commit, of a folder another user may own as the container sees it.
+    "RUN git config --system --add safe.directory '*'",
+    '',
+  ].join('\n');
+  const tag = `localhost/stacki-shell-build:${createHash('sha256').update(recipe).digest('hex').slice(0, 16)}`;
+  if (!succeeds(engine, ['image', 'inspect', tag])) {
+    const context = path.join(work, 'image');
+    fs.mkdirSync(context);
+    fs.writeFileSync(path.join(context, 'Containerfile'), recipe);
+    run(engine, ['build', '--tag', tag, '--file', path.join(context, 'Containerfile'), context], {});
+  }
+  const folder = fetchSource(source, work);
+  const flags = '-ffile-prefix-map=/source=neutralino';
+  const commands = [
+    'cmake -S /source -B /source/build -G Ninja -DCMAKE_BUILD_TYPE=Release',
+    `cmake --build /source/build --parallel ${String(os.availableParallelism())}`,
+    `strip --strip-all /source/bin/${PROGRAM}`,
+  ].join(' && ');
+  // Docker's root is the machine's: without `--user` the build would leave files that only root can remove. Rootless
+  // podman's root is already this user.
+  const user = engine === 'docker' ? ['--user', `${String(process.getuid?.())}:${String(process.getgid?.())}`] : [];
+  const environment = ['--env', `CFLAGS=${flags}`, '--env', `CXXFLAGS=${flags}`, '--env', `LDFLAGS=${LINK_FLAGS}`];
+  // `label=disable`: a system with SELinux would otherwise keep the container out of the folder.
+  const options = ['run', '--rm', '--security-opt', 'label=disable', ...user, ...environment, '--volume', `${folder}:/source`];
+  run(engine, [...options, tag, 'sh', '-c', commands], {});
+  return path.join(folder, 'bin', PROGRAM);
+}
+
+function compileOnHost(source: Source, work: string): string {
+  const folder = fetchSource(source, work);
+  compile(folder, prepareSysroot(source.pin.packages));
+  const program = path.join(folder, 'bin', PROGRAM);
+  run('strip', ['--strip-all', program], {});
+  return program;
+}
+
+/** The newest `GLIBC_x.y` a program names among the symbols it needs; undefined when it names none. */
+export function highestGlibc(program: Buffer): string | undefined {
+  const versions = [...program.toString('latin1').matchAll(/GLIBC_(\d+(?:\.\d+)+)\0/g)].map((match) => String(match[1]));
+  return [...versions].sort(compareVersions).at(-1);
+}
+
+function compareVersions(left: string, right: string): number {
+  return left.localeCompare(right, 'en', { numeric: true });
+}
+
+function requireGlibcAtMost(program: string, pinned: string): void {
+  const needed = highestGlibc(fs.readFileSync(program));
+  if (needed === undefined || compareVersions(needed, pinned) > 0) {
+    throw new PinMismatch(`${program} asks for glibc ${needed ?? '(none found)'}, and the pinned image should give at most ${pinned}`);
   }
 }
 
@@ -140,6 +253,15 @@ function checkedPatch(patch: ShellPatch): string {
 
 function onPath(tool: string): boolean {
   return (process.env['PATH'] ?? '').split(path.delimiter).some((folder) => folder !== '' && fs.existsSync(path.join(folder, tool)));
+}
+
+function succeeds(program: string, parameters: readonly string[]): boolean {
+  try {
+    execFileSync(program, parameters, { stdio: 'ignore' });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function run(program: string, parameters: readonly string[], options: { readonly cwd?: string; readonly env?: NodeJS.ProcessEnv }): void {
@@ -226,8 +348,7 @@ function compile(source: string, sysroot: string): void {
     PKG_CONFIG_PATH: packageFileFolders(sysroot).join(path.delimiter),
     CFLAGS: flags,
     CXXFLAGS: flags,
-    // The C++ library goes into the program, so it asks no newer one of the machine that runs it than the release does.
-    LDFLAGS: `-L${path.join(sysroot, 'usr', 'lib', TRIPLET)} -static-libstdc++ -static-libgcc`,
+    LDFLAGS: `-L${path.join(sysroot, 'usr', 'lib', TRIPLET)} ${LINK_FLAGS}`,
   };
   const build = path.join(source, 'build');
   const generator = onPath('ninja') ? ['-G', 'Ninja'] : [];
@@ -238,6 +359,9 @@ function compile(source: string, sysroot: string): void {
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const built = buildShell({ patched: !process.argv.includes('--unpatched') });
   if (built.ok) {
+    if (built.warning !== undefined) {
+      console.warn(built.warning);
+    }
     console.log(built.program);
   } else {
     console.error(`The shell was not built: ${built.reason}`);

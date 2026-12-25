@@ -138,6 +138,9 @@ async function shellProgram(): Promise<string> {
   if (platform === 'linux-x64') {
     const built = buildShell();
     if (built.ok) {
+      if (built.warning !== undefined) {
+        console.warn(`Stacki's shell was ${built.warning}`);
+      }
       return built.program;
     }
     console.warn(`Using the released Neutralino, without Stacki's patches: ${built.reason}`);

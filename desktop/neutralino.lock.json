@@ -33,9 +33,14 @@
     "patches": [
       {
         "file": "desktop/shell/patches/fresh-page.patch",
-        "sha256": "5541c1efff405a4a076f8271837a1006c6aacd919eb5b06805a8831b71d2fd38"
+        "sha256": "94414bb82fdd6607f03f5749984a1e6c0c128b77084e0b73c237713f862dde86"
       }
     ],
-    "packages": ["libgtk-3-dev", "libglib2.0-dev", "libx11-dev", "libxcb1-dev", "libxrandr-dev", "libxtst-dev", "libpng-dev"]
+    "packages": ["libgtk-3-dev", "libglib2.0-dev", "libx11-dev", "libxcb1-dev", "libxrandr-dev", "libxtst-dev", "libpng-dev"],
+    "container": {
+      "image": "docker.io/library/ubuntu@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f",
+      "distribution": "Ubuntu 22.04",
+      "glibc": "2.35"
+    }
   }
 }

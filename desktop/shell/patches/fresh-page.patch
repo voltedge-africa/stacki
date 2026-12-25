@@ -1,9 +1,7 @@
-Stacki's two changes to Neutralino's Linux window (desktop/README.md, "Our own Linux shell").
+Stacki's one change to Neutralino's Linux window (desktop/README.md, "Our own Linux shell").
 
 Why: a web page's process never gives its memory back to the system, so the editor can only come to rest in a new one.
-`window.freshPage` ends the page's process and loads an address in another; the window stays as it was. The view's
-hardware acceleration policy is also "never". With WebKitGTK 2.52 and the NVIDIA driver the page's process still maps
-the driver and WebGL still works, so nothing is known to come of that second change.
+`window.freshPage` ends the page's process and loads an address in another; the window stays as it was.
 
 Applies to the source tag pinned in desktop/neutralino.lock.json, which also pins this file's checksum.
 
@@ -52,42 +50,28 @@ index 98303d8..b0a0533 100644
  json setBadge(const json &input);
  json move(const json &input);
 diff --git a/lib/webview/webview.h b/lib/webview/webview.h
-index 0d95254..ac50aa5 100755
+index 0d95254..86d8049 100755
 --- a/lib/webview/webview.h
 +++ b/lib/webview/webview.h
-@@ -181,6 +181,9 @@ static webkit_navigation_action_get_request_func webkit_navigation_action_get_re
+@@ -181,6 +181,8 @@ static webkit_navigation_action_get_request_func webkit_navigation_action_get_re
  static webkit_uri_request_get_uri_func webkit_uri_request_get_uri = nullptr;
  static webkit_navigation_action_get_navigation_type_func webkit_navigation_action_get_navigation_type = nullptr;
  static webkit_policy_decision_ignore_func webkit_policy_decision_ignore = nullptr;
-+// Stacki: both absent from an older libwebkit2gtk, so each is checked before use.
++// Stacki: absent from a libwebkit2gtk older than 2.34, so it is checked before use.
 +static void (*webkit_web_view_terminate_web_process)(WebKitWebView*) = nullptr;
-+static void (*webkit_settings_set_hardware_acceleration_policy)(WebKitSettings*, int) = nullptr;
  
  static void *dlib = nullptr;
  
-@@ -295,6 +298,9 @@ public:
+@@ -295,6 +297,8 @@ public:
      webkit_navigation_action_get_navigation_type = (webkit_navigation_action_get_navigation_type_func)(dlsym(dlib, "webkit_navigation_action_get_navigation_type"));
      webkit_policy_decision_ignore = (webkit_policy_decision_ignore_func)(dlsym(dlib, "webkit_policy_decision_ignore"));
  
 +    webkit_web_view_terminate_web_process = (void (*)(WebKitWebView*))(dlsym(dlib, "webkit_web_view_terminate_web_process"));
-+    webkit_settings_set_hardware_acceleration_policy = (void (*)(WebKitSettings*, int))(dlsym(dlib, "webkit_settings_set_hardware_acceleration_policy"));
 +
      // Initialize webview widget
      m_webview = webkit_web_view_new();
  
-@@ -307,6 +313,11 @@ public:
-     WebKitSettings *settings =
-         webkit_web_view_get_settings((WebKitWebView*)(m_webview));
-     webkit_settings_set_javascript_can_access_clipboard(settings, true);
-+    // Stacki: no hardware acceleration for the page's view. WebGL still works under it (WebKitGTK 2.52).
-+    // 2 is WEBKIT_HARDWARE_ACCELERATION_POLICY_NEVER.
-+    if (webkit_settings_set_hardware_acceleration_policy) {
-+      webkit_settings_set_hardware_acceleration_policy(settings, 2);
-+    }
-     if (debug) {
-       webkit_settings_set_enable_write_console_messages_to_stdout(settings,
-                                                                   true);
-@@ -471,6 +482,21 @@ public:
+@@ -471,6 +475,21 @@ public:
      webkit_web_view_load_uri((WebKitWebView*)(m_webview), url.c_str());
    }
  

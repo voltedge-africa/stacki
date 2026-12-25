@@ -11,7 +11,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'vite-plus/test';
 import {
-  CANVAS,
   editorPage,
   EDITOR_VIEWPORT,
   HEADLINE_SELECTED,
@@ -58,7 +57,8 @@ async function headlinesOnCanvas(stacki: Stacki, count: number): Promise<void> {
 test('a rested editor comes back where it was, with its undo history', async (context) => {
   const root = longTemporaryFolder('stacki-rest-');
   const site = makeSite(root);
-  const other = makeSite(root, { folder: 'other' });
+  // Its one heading tells it apart from the first project's page.
+  const other = makeSite(root, { folder: 'other', page: '<html lang="en"><head><title>Other</title></head><body><h1>Other project</h1></body></html>\n' });
   const file = path.join(site, 'src', 'pages', 'index.astro');
   const written = (count: number) =>
     waitFor({
@@ -143,9 +143,17 @@ test('a rested editor comes back where it was, with its undo history', async (co
   // A second launch names another project while the editor rests.
   stacki.services.receiveFolder(other);
   stacki.services.rest.wake();
-  await editor.until('the other project is open', `location.pathname === '/' && ${PROJECT_OPEN}`);
-  await editor.until('it frames a site', `${CANVAS} !== null`);
-  await (await stacki.frame()).waitUntil('its canvas is drawn', `document.querySelector('h1') !== null`);
+  await waitFor({
+    what: 'the other project is on the canvas',
+    // The window starts over for another project, so the frame may be gone between two looks.
+    read: () =>
+      stacki
+        .frame()
+        .then((canvas) => canvas.evaluate(`document.querySelector('h1')?.textContent`))
+        .catch(() => undefined),
+    until: (heading) => heading === 'Other project',
+    pollCountMax: 1200,
+  });
 
   await stacki.close();
 });

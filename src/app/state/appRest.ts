@@ -47,8 +47,12 @@ const RESTING_TABS: ReadonlySet<LeftTab> = new Set<LeftTab>([
   'ai',
 ]);
 
-/** Reads the editor repeats or runs long on its own: a new page asks them again, so none is work a rest could lose. */
-const BACKGROUND_READS: ReadonlySet<string> = new Set(['dev:probe', 'style:selectorUsage']);
+/**
+ * A call that only asks: a new page asks again, so an unanswered one is no work a rest could lose (git's status and the
+ * selector usage can take many seconds, and the preview's probe repeats). Any other call unanswered keeps the editor
+ * awake, a new one of these names too until it is listed here.
+ */
+const ASKS = /:(read|list|probe|scan|inspect|diagnose|check|classes|metadata)|(Status|Usage|List|Info)$/;
 
 export type RestBlocker = string;
 
@@ -61,8 +65,12 @@ export function appBlocker(app: ShellView): RestBlocker | undefined {
   if (app.devStatus !== 'on' || app.busy !== undefined) {
     return 'busy';
   }
-  if (page.save.tag !== 'clean' || app.propertySave.saving.current || bridgeCallsInFlight().some((channel) => !BACKGROUND_READS.has(channel))) {
+  if (page.save.tag !== 'clean' || app.propertySave.saving.current) {
     return 'saving';
+  }
+  const unanswered = bridgeCallsInFlight().find((channel) => !ASKS.test(channel));
+  if (unanswered !== undefined) {
+    return `call:${unanswered}`;
   }
   if (app.inPreview || app.previewRef !== undefined) {
     return 'preview';

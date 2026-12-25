@@ -20,7 +20,7 @@ Owner of the branch: agent B (thread "Thin client B"). Everything lives under `d
 
 ## 4. Links, packaging, updates
 
-- [ ] 4.1 Register `stacki://` on Linux (.desktop), and write the macOS and Windows registrations; verify the Linux path delivers a link to a running instance
+- [x] 4.1 Register `stacki://` on Linux (.desktop), and write the macOS and Windows registrations; verify the Linux path delivers a link to a running instance
 - [x] 4.2 Write packaging scripts and the manifest for where server bundle and runtime go; verify a runnable app folder and tarball on Linux
 - [x] 4.3 Implement the update check against a static manifest replacing the app folder on next launch; verify with a local manifest
 - [x] 4.4 Write `desktop/README.md` with layout, the server contract, signing needs and untested platforms; verify every command in it runs as written
@@ -32,5 +32,5 @@ Partly done above: 3.2 passed on private displays (the real `:1` display was bla
 - [x] 5.1 Connect the real server: ready line, `startShellSession` on stdin, `POST /shell/open`, `session.end()` on every stop, fixed port, dark first bytes; verify launch, hand-off and close with the real server
 - [x] 5.2 Give dictation a route on Linux, where Neutralino never answers the microphone request (`NotAllowedError`); verify dictation starts in the shell
 - [x] 5.3 Unpack and run the Linux tarball and run `--remove-integration`; verify 4.2 and 4.4 fully, then tick them
-- [ ] 5.4 Sign the update feed and roll back a version that does not start; verify with a bad build in a local feed
+- [x] 5.4 Sign the update feed and roll back a version that does not start; verify with a bad build in a local feed
 - [ ] 5.5 Check Wayland, two monitors and doubled scaling on Linux; verify window state and drag

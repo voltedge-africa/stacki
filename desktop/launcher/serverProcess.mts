@@ -19,6 +19,15 @@ const READY_POLL_MS = 10;
 /** How much of the end of the log goes into the message about a server that did not start. */
 const LOG_TAIL_LINES = 6;
 
+// The runtime's own settings for the server, and for no process it starts: they are arguments, which nothing inherits.
+// The server mostly waits on the disk and the network, so it trades peak speed for a smaller resident figure: compiled
+// code that has not run lately is dropped and recompiled if wanted again, and the middle optimising compiler is off.
+// Measured on the packaged app, project open and untouched 60 s: 139 to 140 MB without them, 127 to 129 MB with them,
+// processor time 9 s to 11 to 13 s over that minute, and open-a-project inside the run to run spread (4.9 to 6.0 s).
+// Not used: `--jitless` and `--lite-mode` take WebAssembly away, and the window can then not be reached; turning both
+// optimising compilers off saves 9 MB on the start screen and takes three times the processor time.
+export const SERVER_RUNTIME_FLAGS = ['--optimize-for-size', '--flush-baseline-code', '--no-maglev'] as const;
+
 export interface StartedServer {
   readonly process: ProcessReference;
   /** Takes the shell's address, one line. */
@@ -48,7 +57,7 @@ export async function startServer(
   const log = fs.openSync(logFile, 'a', 0o600);
   const [program, ...args] = command;
   // Entry 3 is the guard's pipe: the server holds it for as long as it lives, and has no other use for it (guard.mts).
-  const child = spawn(program, args, {
+  const child = spawn(program, [...SERVER_RUNTIME_FLAGS, ...args], {
     cwd: os.homedir(),
     detached: true,
     // The allocator's settings are read when the process starts, so they are given here (bridge/serverAllocator.ts).

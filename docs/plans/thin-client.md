@@ -372,3 +372,19 @@ Not taken: skipping JSDoc parsing in code intelligence (about 20 MB, but hovers 
 project scan alone. Thirty modules load TypeScript when a project opens (page parsing, the scan, settings tracing, fonts,
 publishing) and every write parses, so a helper for one of them frees nothing. Keeping the compiler out of the resident server
 is the project worker above, with its four prerequisites.
+
+## Fourth round (2026-12-25): the resident server's runtime settings
+
+Server PSS in the packaged app on Linux, reference project, each flag alone against none (139 to 146 MB with a project open and
+untouched 60 s, 91 to 93 MB on the start screen).
+
+| Setting | Start screen | Project open | Verdict |
+|---|---|---|---|
+| `--jitless`, `--lite-mode` | | | the window cannot be reached: no WebAssembly |
+| `--no-turbofan`; `--no-maglev` | 87; 89 | 139; 143 | alone, little |
+| Both of those together | 84 | 133 | processor time 9 s to 29 s |
+| `--optimize-for-size` | 91 | 139 | alone, nothing |
+| `--no-flush-bytecode` | 92 | 149 | the default flushing is worth 8 MB |
+| `--flush-baseline-code --bytecode-old-age=1` | 90 | 135 | |
+| `--single-threaded-gc`, `--v8-pool-size=0` or `1`, `--max-lazy`, `UV_THREADPOOL_SIZE=2` | 92 to 93 | 141 to 146 | nothing |
+| **`--optimize-for-size --flush-baseline-code --no-maglev`** | **90** | **127 to 129** | **kept** (`desktop/launcher/serverProcess.mts`) |

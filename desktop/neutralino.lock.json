@@ -40,7 +40,9 @@
     "container": {
       "image": "docker.io/library/ubuntu@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f",
       "distribution": "Ubuntu 22.04",
-      "glibc": "2.35"
+      "glibc": "2.35",
+      "snapshot": "20261225T000000Z",
+      "sha256": "df911e620a5b4d6d977a6ced0c10446a24cc343f58446dd87eaca71f4f67b568"
     }
   }
 }

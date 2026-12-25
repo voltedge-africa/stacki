@@ -4,12 +4,14 @@
 //
 // The whole file is read once, on first use, and held; a change is written a moment later, so a panel being dragged
 // wider is one write and not sixty. A damaged file is set aside, never overwritten: what a person arranged may still
-// be read out of it by hand.
+// be read out of it by hand. On the first run, before there is a file, what the Electron app kept is copied into one
+// (app/electronPreferences.ts); once the file is there it alone is the truth.
 import fs from 'node:fs';
 import path from 'node:path';
 import { dictionary, record, text } from '../../shared/core/boundary';
 import { createCoalescedSaver, type SaveClock } from '../../shared/core/debouncedSaver';
 import { isKeptPreference, type PreferenceChange } from '../../shared/ipc/keptPreferences';
+import { readElectronPreferences } from './electronPreferences';
 
 const PREFERENCES_FILE = 'preferences.json';
 const FORMAT = 1;
@@ -27,7 +29,7 @@ export function createPreferenceStore<Timer>(clock: SaveClock<Timer>, userData: 
   let kept: Map<string, string> | undefined;
   const file = (): string => path.join(userData(), PREFERENCES_FILE);
   const all = (): Map<string, string> => {
-    kept ??= read(file());
+    kept ??= read(file()) ?? copyElectronPreferences(userData(), file());
     return kept;
   };
   const saver = createCoalescedSaver(clock, SAVE_TIMING, () => write(file(), all()));
@@ -49,12 +51,23 @@ export function createPreferenceStore<Timer>(clock: SaveClock<Timer>, userData: 
   };
 }
 
-function read(file: string): Map<string, string> {
+/** The first run: what was kept before is written at once, so it is copied once and a later change is never undone. */
+function copyElectronPreferences(userData: string, file: string): Map<string, string> {
+  const copied = readElectronPreferences(userData);
+  if (copied.size > 0) {
+    write(file, copied);
+  }
+  return copied;
+}
+
+/** What the file keeps; absent when there has never been one. */
+function read(file: string): Map<string, string> | undefined {
   let source: string;
   try {
     source = fs.readFileSync(file, 'utf8');
   } catch {
-    return new Map(); // The first run, or a folder that cannot be read: the interface's own defaults.
+    // Neither the file nor one set aside: the first run. A file that cannot be read gives the interface's own defaults.
+    return fs.existsSync(file) || fs.existsSync(`${file}.damaged`) ? new Map() : undefined;
   }
   try {
     const parsed: unknown = JSON.parse(source);

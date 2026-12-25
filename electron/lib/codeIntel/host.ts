@@ -1,10 +1,17 @@
 // The intelligence process's keeper, in main. The process is started by the first question and stopped when the project
-// closes or changes, or after sitting unused. One question is with it at a time; those waiting are bounded, and a newer
+// closes or changes, a moment after the last code editor closes, or after sitting unused. One question is with it at a time; those waiting are bounded, and a newer
 // question of a kind replaces an older one still waiting. A question that outlasts its time, or a process that dies,
 // answers "unavailable" and the next question starts a fresh process; after a few of those close together it stays off
 // until the project changes. Nothing here blocks: every answer is a promise.
 import { assert } from '../../../shared/core/assert';
-import { CODE_INTEL_LIMITS, parseCodeIntelReply, UNAVAILABLE, type CodeIntelReply, type CodeIntelRequest } from '../../../shared/ipc/codeIntel';
+import {
+  CODE_INTEL_LIMITS,
+  parseCodeIntelReply,
+  UNAVAILABLE,
+  type CodeIntelReply,
+  type CodeIntelRequest,
+  type EditorPresence,
+} from '../../../shared/ipc/codeIntel';
 import { parseServiceAnswer } from './messages';
 
 /** What the host needs of a child process: Electron's utility process, or a stand-in in tests. */
@@ -54,6 +61,8 @@ class Keeper {
   private failures: readonly number[] = [];
   private disabledFor: string | undefined;
   private idle: Timer | undefined;
+  /** Runs out when no code editor has been visible for a moment. */
+  private leaving: Timer | undefined;
   private id = 0;
   /** The process that has answered once. */
   private warm: IntelChild | undefined;
@@ -61,6 +70,11 @@ class Keeper {
   constructor(private readonly parts: IntelHostParts) {}
 
   request(request: CodeIntelRequest): Promise<CodeIntelReply> {
+    if (request.query.kind === 'editors') {
+      this.editors(request.query.editors);
+      return Promise.resolve(UNAVAILABLE);
+    }
+    this.stay();
     if (this.disabledFor === request.projectPath) {
       return Promise.resolve(UNAVAILABLE);
     }
@@ -80,6 +94,28 @@ class Keeper {
     this.disabledFor = undefined;
   }
 
+  // With no editor left nobody reads an answer, so the process goes, with whatever it was asked. Its failures are
+  // kept: closing an editor does not mend what made it crash.
+  private editors(editors: EditorPresence): void {
+    if (editors === 'some') {
+      this.stay();
+      return;
+    }
+    if (this.running === undefined || this.leaving !== undefined) {
+      return;
+    }
+    this.leaving = this.parts.setTimer(() => {
+      this.leaving = undefined;
+      this.end();
+      this.drain();
+    }, CODE_INTEL_LIMITS.releaseStopMs);
+  }
+
+  private stay(): void {
+    this.leaving?.cancel();
+    this.leaving = undefined;
+  }
+
   private drain(): void {
     for (const waiting of this.queue.splice(0)) {
       waiting.resolve(UNAVAILABLE);
@@ -88,6 +124,7 @@ class Keeper {
 
   // Ends the process and answers whatever it was working on.
   private end(): void {
+    this.stay();
     this.idle?.cancel();
     this.idle = undefined;
     const running = this.running;

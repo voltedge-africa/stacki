@@ -173,3 +173,31 @@ test('stop, project change and idleness end the process', async () => {
   assert.equal(fire(), CODE_INTEL_LIMITS.idleStopMs);
   assert.equal(child().killed, true);
 });
+
+const editors = (presence: 'some' | 'none'): CodeIntelRequest => ({
+  projectPath: '/site',
+  path: toExplorerPath('a.ts'),
+  text: '',
+  query: { kind: 'editors', editors: presence },
+});
+
+test('the process goes a moment after the last editor, stays for the next one, and starts again when asked', async () => {
+  const { host, children, child, fire } = world();
+  assert.equal((await host.request(editors('none'))).kind, 'unavailable');
+  assert.equal(children.length, 0, 'saying nobody edits starts nothing');
+  const first = host.request(question('a.ts'));
+  child().answer();
+  await first;
+  // Another editor before the moment is over keeps it: the timer that would have stopped it is cancelled.
+  await host.request(editors('none'));
+  await host.request(editors('some'));
+  assert.equal(fire(), CODE_INTEL_LIMITS.idleStopMs, 'only the unused-process timer is left');
+  assert.equal(child().killed, true);
+  const again = host.request(question('a.ts'));
+  await host.request(editors('none'));
+  assert.equal(fire(), CODE_INTEL_LIMITS.releaseStopMs);
+  assert.equal(child().killed, true);
+  assert.equal((await again).kind, 'unavailable', 'a question nobody reads any more is answered');
+  void host.request(question('a.ts'));
+  assert.equal(children.length, 3);
+});

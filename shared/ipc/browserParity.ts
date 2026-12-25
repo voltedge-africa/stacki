@@ -23,7 +23,7 @@ export const BROWSER_SUITES = [
   'browserWake',
   'browserWriting',
 ] as const;
-export type BrowserSuite = (typeof BROWSER_SUITES)[number];
+type BrowserSuite = (typeof BROWSER_SUITES)[number];
 
 /**
  * What a call needs of the computer beyond the files, and what answers it: with the desktop shell attached, and with
@@ -79,7 +79,7 @@ export const HOST_NEEDS = {
     tab: 'the page draws itself (src/ipc/transport/pageCaptures.ts)',
   },
 } as const;
-export type HostNeed = keyof typeof HOST_NEEDS;
+type HostNeed = keyof typeof HOST_NEEDS;
 
 export interface MethodParity {
   /** Who answers a tab: the server over its socket, or the page itself. */

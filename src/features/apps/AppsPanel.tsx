@@ -409,7 +409,7 @@ function useLatest<T>(value: T): () => T {
   return useCallback(() => box.current, [box]);
 }
 
-export interface InstallActions {
+interface InstallActions {
   readonly admin: boolean;
   readonly busy: boolean;
   /** Shows the Marketplace tab; absent for a role without `marketplace:view`. */

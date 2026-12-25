@@ -500,6 +500,7 @@ const metadataSamples: Readonly<Record<string, unknown>> = {
   'apps:authToken': { projectPath: '/site', id: 'heat-map', provider: 'google' },
   'apps:authDisconnect': { projectPath: '/site', id: 'heat-map', provider: 'google' },
   'apps:netFetch': { projectPath: '/site', id: 'heat-map', request: { url: 'https://api.example.test/v1/report', method: 'POST', body: '{}', auth: 'google' } },
+  'apps:netStream': { projectPath: '/site', id: 'heat-map', operation: { kind: 'read', stream: '0f0e2a8c-0000-4000-8000-000000000000' } },
   'mediaHosting:connections': { projectPath: '/site' },
   'mediaHosting:save': {
     projectPath: '/site',

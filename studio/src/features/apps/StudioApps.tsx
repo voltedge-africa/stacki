@@ -30,7 +30,16 @@ import {
   writeStudioAppStorage,
 } from './appDataClient';
 import { studioFileStamps, studioFileTree } from './pageFilesClient';
-import { connectAppAuth, disconnectAppAuth, onAppAuthChanged, readAppAccessToken, readAppAuthStatus, runAppFileCall, runAppNetFetch } from './accessClient';
+import {
+  connectAppAuth,
+  disconnectAppAuth,
+  onAppAuthChanged,
+  readAppAccessToken,
+  readAppAuthStatus,
+  runAppFileCall,
+  runAppNetFetch,
+  runAppNetStream,
+} from './accessClient';
 import { useCanvasCapture } from '../../../vendor/stacki/src/features/apps/useCanvasCapture';
 import { useMeasureRequests } from '../../../vendor/stacki/src/features/apps/overlayMeasure';
 import type {
@@ -353,7 +362,7 @@ function studioAppHost(current: { readonly current: { readonly props: EditorProp
       status: (appId) => readAppAuthStatus('', appId),
       watch: (listener) => onAppAuthChanged(listener),
     },
-    net: { fetch: (appId, request) => runAppNetFetch('', appId, request) },
+    net: { fetch: (appId, request) => runAppNetFetch('', appId, request), stream: (appId, operation) => runAppNetStream('', appId, operation) },
     // Pages and components read from the server and parsed here, as opening them would; ids match an opened page's.
     pageFiles: {
       list: () => {

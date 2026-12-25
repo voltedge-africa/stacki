@@ -15,6 +15,7 @@ import { isPathWithin } from '../lib/platform';
 import { buildShellEnv } from '../lib/shellEnvironment';
 import { translateMain } from '../lib/mainLocale';
 import { loadScreens, TerminalRecord } from './terminalRecord';
+import { scrollbackFile, sweepScrollback } from './outputLog';
 import type { IpcEventSend } from '../../shared/ipc/ipcEvents';
 
 // Embedded terminal — a real login shell in the open project, hosted by
@@ -263,13 +264,18 @@ function registerTerminalHandlers({
   ipcMain: appIpc,
   send,
   projectRoot,
+  dataFolder,
 }: {
   readonly ipcMain: Pick<ChannelRegistry, 'handle' | 'on'>;
   readonly send: Send;
   readonly projectRoot: () => string | undefined;
+  /** Where this server keeps its data: older output of its terminals goes there. */
+  readonly dataFolder: () => string;
 }): void {
+  const scrollbackFolder = (): string => path.join(dataFolder(), 'terminal-scrollback');
+  sweepScrollback(scrollbackFolder());
   const ipcMain = { handle: createIpcRegistrar(appIpc), on: appIpc.on };
-  ipcMain.handle('terminal:start', (_event: unknown, payload) => startTerminal(payload, { send, root: projectRoot() }));
+  ipcMain.handle('terminal:start', (_event: unknown, payload) => startTerminal(payload, { send, root: projectRoot(), folder: scrollbackFolder() }));
   // `on`, not `handle`: keystrokes and acks are high-frequency one-way signals
   // that need no reply, so they shouldn't pay for a round trip.
   ipcMain.on('terminal:input', (_event: unknown, input: unknown) => {
@@ -327,7 +333,7 @@ type StartResult = IpcResults['terminal:start'];
 
 async function startTerminal(
   payload: IpcPayloads['terminal:start'],
-  { send, root }: { readonly send: Send; readonly root: string | undefined },
+  { send, root, folder }: { readonly send: Send; readonly root: string | undefined; readonly folder: string },
 ): Promise<StartResult> {
   // The shell can go anywhere the user takes it, but the app only ever opens
   // one *at* the project it has open — same reach as the asset protocol.
@@ -363,8 +369,8 @@ async function startTerminal(
 
   terminals.set(id, { proc, cwd: abs });
   const record = new TerminalRecord(screens, payload, {
-    answer: (data) => writeTerminalInput(id, data),
-    titled: (title) => send('terminal:title', { id, title }),
+    voice: { answer: (data) => writeTerminalInput(id, data), titled: (title) => send('terminal:title', { id, title }) },
+    file: scrollbackFile(folder),
   });
   records.set(id, record);
   flowState.set(id, { unacked: 0, paused: false });

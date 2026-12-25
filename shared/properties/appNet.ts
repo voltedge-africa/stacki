@@ -5,20 +5,27 @@
 // bound, and the answer. The request itself runs in Desktop's main process or
 // the Studio server (electron/project/appNetFetch.ts), to the hosts the app's
 // manifest declares in `network` and its sign-in providers' token hosts only.
+//
+// A body of any size passes, either way, in chunks, and neither the host nor the editor's page holds more than a chunk
+// of it (AGENTS.md rule 11). A request body too large to send along is uploaded first, a chunk at a time, into a file
+// (`net.upload`); a response larger than a chunk answers with `next`, and the rest is asked for chunk by chunk
+// (`net.read`), so a slow app slows the download and fills nothing. The SDK does both inside `stacki.net`.
 import { assert } from '../core/assert';
 import { record, text } from '../core/boundary';
 import { parseAuthProviderId } from './appAuth';
 
 export const APP_NET_LIMITS = {
   urlCharsMax: 4096,
-  /** A request body, in bytes. */
-  requestBytesMax: 5 * 1024 * 1024,
-  /** A response body, in bytes; past it the request fails rather than answer part of it. */
-  responseBytesMax: 5 * 1024 * 1024,
+  /** How a body is cut on its way, either way: not how much of it may pass. */
+  chunkBytes: 256 * 1024,
+  /** A body nobody has asked for, or added to, this long is let go. */
+  streamIdleMs: 300_000,
+  /** The slowest upload waited for: its time is added to `timeoutMs`. */
+  uploadBytesPerSecondMin: 64 * 1024,
   /** Headers one request sends, and one response answers with. */
   headersMax: 32,
   headerCharsMax: 8192,
-  /** How long one request may take, redirects included. */
+  /** How long the answer may take to start, redirects included, and then each next chunk of it. */
   timeoutMs: 30_000,
   /** Redirects followed, each to a declared host. */
   redirectsMax: 3,
@@ -47,6 +54,10 @@ export interface AppNetRequest {
   /** The body as text, or base64 when `encoding` says so. */
   readonly body: string | undefined;
   readonly encoding: 'utf8' | 'base64';
+  /** The id of a body uploaded before (`net.upload`), in place of `body`. */
+  readonly upload: string | undefined;
+  /** `stream`: answer with the head at once and `next`, whatever the body's size. */
+  readonly reply: 'whole' | 'stream';
   /** A sign-in provider of the app: the host adds `Authorization: Bearer <its access token>`. */
   readonly auth: string | undefined;
 }
@@ -60,7 +71,20 @@ export interface AppNetResponse {
   readonly body: string;
   /** `utf8` when the body is text, else `base64`. */
   readonly encoding: 'utf8' | 'base64';
+  /** Present when `body` is only the first of it, `base64`: the id the rest is read by. */
+  readonly next?: string | undefined;
 }
+
+/** What is done with a body on its way (`net.upload`, `net.read`, `net.cancel`). */
+export type AppNetStreamOperation =
+  | { readonly kind: 'upload'; readonly upload: string | undefined; readonly chunk: string }
+  | { readonly kind: 'read'; readonly stream: string }
+  | { readonly kind: 'cancel'; readonly stream: string };
+
+export type AppNetStreamAnswer =
+  | { readonly kind: 'upload'; readonly upload: string }
+  | { readonly kind: 'read'; readonly body: string; readonly done: boolean }
+  | { readonly kind: 'cancel' };
 
 /** `net.fetch`'s params: an https URL, a known method, bounded headers and body. */
 export function parseAppNetRequest(input: unknown): AppNetRequest {
@@ -78,19 +102,74 @@ export function parseAppNetRequest(input: unknown): AppNetRequest {
   }
   let body: string | undefined;
   if (value['body'] !== undefined) {
-    body = text(value['body']);
-    if (method === 'GET' || method === 'HEAD') {
-      throw new Error(`A ${method} request has no body`);
-    }
-    const bytesMax = encoding === 'base64' ? Math.ceil(APP_NET_LIMITS.requestBytesMax / 3) * 4 : APP_NET_LIMITS.requestBytesMax;
-    if (body.length > bytesMax) {
-      throw new Error(`body exceeds ${APP_NET_LIMITS.requestBytesMax} bytes`);
-    }
-    if (encoding === 'base64' && (!/^[A-Za-z0-9+/]*={0,2}$/.test(body) || body.length % 4 !== 0)) {
-      throw new Error('body is not base64');
-    }
+    body = encoding === 'base64' ? base64Text(value['body']) : content(value['body']);
   }
-  return { url, method, headers, body, encoding, auth };
+  const upload = value['upload'] === undefined ? undefined : parseStreamId(value['upload']);
+  if ((body !== undefined || upload !== undefined) && (method === 'GET' || method === 'HEAD')) {
+    throw new Error(`A ${method} request has no body`);
+  }
+  if (body !== undefined && upload !== undefined) {
+    throw new Error('A request has a body or an upload, not both');
+  }
+  const reply = value['reply'] === 'stream' ? 'stream' : 'whole';
+  return { url, method, headers, body, encoding, upload, reply, auth };
+}
+
+/** An operation on a body on its way, as an app sends it and as it crosses IPC or HTTP. */
+export function parseAppNetStreamOperation(input: unknown): AppNetStreamOperation {
+  const value = record(input);
+  switch (value['kind']) {
+    case 'upload':
+      return { kind: 'upload', upload: value['upload'] === undefined ? undefined : parseStreamId(value['upload']), chunk: base64Text(value['chunk']) };
+    case 'read':
+    case 'cancel':
+      return { kind: value['kind'], stream: parseStreamId(value['stream']) };
+    default:
+      throw new Error('A stream operation is upload, read or cancel');
+  }
+}
+
+export function parseAppNetStreamAnswer(input: unknown): AppNetStreamAnswer {
+  const value = record(input);
+  switch (value['kind']) {
+    case 'upload':
+      return { kind: 'upload', upload: parseStreamId(value['upload']) };
+    case 'read':
+      return { kind: 'read', body: content(value['body']), done: value['done'] === true };
+    case 'cancel':
+      return { kind: 'cancel' };
+    default:
+      throw new Error('A stream answer is upload, read or cancel');
+  }
+}
+
+/** `net.upload`'s params, without the kind the method names. */
+export const parseAppNetUpload = (input: unknown): AppNetStreamOperation => parseAppNetStreamOperation({ ...record(input), kind: 'upload' });
+export const parseAppNetRead = (input: unknown): AppNetStreamOperation => parseAppNetStreamOperation({ ...record(input), kind: 'read' });
+export const parseAppNetCancel = (input: unknown): AppNetStreamOperation => parseAppNetStreamOperation({ ...record(input), kind: 'cancel' });
+
+function parseStreamId(input: unknown): string {
+  const value = text(input);
+  if (!/^[0-9a-f-]{36}$/.test(value)) {
+    throw new Error('Not a stream id');
+  }
+  return value;
+}
+
+// A body is the person's content: as long as it is (AGENTS.md rule 11).
+function content(input: unknown): string {
+  if (typeof input !== 'string') {
+    throw new Error('A body is a string');
+  }
+  return input;
+}
+
+function base64Text(input: unknown): string {
+  const value = content(input);
+  if (value.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(value)) {
+    throw new Error('body is not base64');
+  }
+  return value;
 }
 
 /** An https URL without credentials, bounded. Which hosts it may name is the host's to check against the manifest. */
@@ -155,10 +234,7 @@ export function parseAppNetResponse(input: unknown): AppNetResponse {
   if (encoding === undefined) {
     throw new Error('A response body is utf8 or base64');
   }
-  const body = text(value['body']);
-  if (body.length > Math.ceil(APP_NET_LIMITS.responseBytesMax / 3) * 4) {
-    throw new Error('A response body exceeds its bound');
-  }
+  const body = content(value['body']);
   const headerEntries = Object.entries(record(value['headers']));
   if (headerEntries.length > APP_NET_LIMITS.headersMax * 4) {
     throw new Error('A response has too many headers');
@@ -167,5 +243,6 @@ export function parseAppNetResponse(input: unknown): AppNetResponse {
   for (const [name, raw] of headerEntries) {
     headers[name] = text(raw).slice(0, APP_NET_LIMITS.headerCharsMax);
   }
-  return { status, url: parseNetURL(value['url']), headers, body, encoding };
+  const next = value['next'] === undefined ? undefined : parseStreamId(value['next']);
+  return { status, url: parseNetURL(value['url']), headers, body, encoding, ...(next === undefined ? {} : { next }) };
 }

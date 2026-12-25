@@ -65,7 +65,7 @@ import {
 import { parseAppSettingValuesReply } from '../properties/appSettings';
 import { parseAppFileOperation, type AppFileOperation } from '../properties/appFiles';
 import { parseAuthProviderId } from '../properties/appAuth';
-import { parseAppNetRequest } from '../properties/appNet';
+import { parseAppNetRequest, parseAppNetStreamOperation } from '../properties/appNet';
 import { parseAppStorageKey, parseAppStorageScope, parseAppStorageValue, parseAppStorageWriter } from '../properties/appStorage';
 import {
   parseMediaConnectionDraft,
@@ -769,6 +769,7 @@ export const IPC_PAYLOADS = {
   'apps:authDisconnect': onFirstCall(() => object({ ...project, id: parseAppId, provider: parseAuthProviderId })),
   // A request main makes for an app (shared/properties/appNet.ts), to the hosts its manifest declares only.
   'apps:netFetch': onFirstCall(() => object({ ...project, id: parseAppId, request: parseAppNetRequest })),
+  'apps:netStream': onFirstCall(() => object({ ...project, id: parseAppId, operation: parseAppNetStreamOperation })),
   'mediaHosting:connections': onFirstCall(() => object({ ...project })),
   'mediaHosting:save': onFirstCall(() => object({ ...project, draft: parseMediaConnectionDraft })),
   'mediaHosting:remove': onFirstCall(() => object({ ...project, id: parseMediaConnectionId })),

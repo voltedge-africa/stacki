@@ -14,7 +14,7 @@ import { parseAppId } from './apps';
 import { parseAppFileContent, parseFilePathShape } from './appFiles';
 import { parseAppPermissionId } from './appPermissions';
 import { parseAuthProviderId, type AppAuthStatus } from './appAuth';
-import { parseAppNetRequest } from './appNet';
+import { parseAppNetCancel, parseAppNetRead, parseAppNetRequest, parseAppNetUpload } from './appNet';
 import { parseAppStorageKey, parseAppStorageScope, parseAppStorageValue, type AppStorageScope } from './appStorage';
 import { APP_SHORTCUTS, parseAppCommands, parseCommandShortcut, parseShortcutClaims, type AppReservedShortcut } from './appShortcuts';
 import type { AppThemeView } from './appUiKit';
@@ -1017,6 +1017,10 @@ export const APP_METHODS = {
   'auth.status': { params: nothing },
   /** A request the host makes to a declared host (shared/properties/appNet.ts), signed with a sign-in when `auth` names one. */
   'net.fetch': { params: parseAppNetRequest },
+  /** A body on its way, a chunk at a time, either way; `stacki.net` does it for the app. */
+  'net.upload': { params: parseAppNetUpload },
+  'net.read': { params: parseAppNetRead },
+  'net.cancel': { params: parseAppNetCancel },
 } as const satisfies Readonly<Record<string, { readonly params: ParamsParser<unknown> }>>;
 
 export type AppMethod = keyof typeof APP_METHODS;

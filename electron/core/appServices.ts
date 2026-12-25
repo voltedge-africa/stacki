@@ -1042,6 +1042,7 @@ export function createAppServices(platform: PlatformHost, channels: ChannelRegis
     localStorageDirectory: (project) => desktopLocalStorageDirectory(userData(), project),
     openBrowser: (url) => platform.shell.openExternal(url),
     version: () => platform.version(),
+    uploads: () => path.join(userData(), 'app-uploads'),
     vault: {
       directory: () => path.join(userData(), 'app-secrets'),
       seal: {
@@ -1149,7 +1150,7 @@ export function createAppServices(platform: PlatformHost, channels: ChannelRegis
     registerSendChannels: () => {
       // Terminals open in the project the app has open: same reach as the asset
       // route, which is what `openProjectRoot` already scopes.
-      registerTerminalHandlers({ ipcMain: channels, send, projectRoot: () => openProjectRoot });
+      registerTerminalHandlers({ ipcMain: channels, send, projectRoot: () => openProjectRoot, dataFolder: userData });
       registerAiSendChannels(channels, aiServices.host);
     },
     noteWindowFocus: () => {

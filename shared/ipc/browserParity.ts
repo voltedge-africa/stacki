@@ -510,6 +510,7 @@ export const METHOD_PARITY = {
   appAuthToken: { tab: 'server' },
   disconnectAppAuth: { tab: 'server' },
   appNetFetch: { tab: 'server', suite: 'browserApps' },
+  appNetStream: { tab: 'server', suite: 'browserApps' },
   mediaConnections: { tab: 'server', suite: 'browserParity' },
   saveMediaConnection: { tab: 'server' },
   removeMediaConnection: { tab: 'server' },
@@ -757,6 +758,9 @@ export const APP_METHOD_PARITY = {
   'auth.disconnect': {},
   'auth.status': {},
   'net.fetch': {},
+  'net.upload': {},
+  'net.read': {},
+  'net.cancel': {},
 } as const satisfies Readonly<Record<AppMethod, { readonly note?: string }>>;
 
 /** What a person does with apps around the API, and what proves it in a tab and in the shell's page. */

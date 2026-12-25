@@ -23,6 +23,7 @@ import {
   readAppAuthStatus,
   runAppFileCall,
   runAppNetFetch,
+  runAppNetStream,
 } from '../../ipc/appAccessBridge';
 import type { ShellView } from '../App';
 import type { UndoCommand } from '../appTypes';
@@ -119,7 +120,10 @@ function stepCommand(step: AppHostStep, projectPath: string): Omit<UndoCommand, 
 }
 
 export function desktopAppNet(appRef: React.MutableRefObject<ShellView>): AppHostNet {
-  return { fetch: (appId, request) => runAppNetFetch(appRef.current.project.path, appId, request) };
+  return {
+    fetch: (appId, request) => runAppNetFetch(appRef.current.project.path, appId, request),
+    stream: (appId, operation) => runAppNetStream(appRef.current.project.path, appId, operation),
+  };
 }
 
 export function desktopAppAuth(appRef: React.MutableRefObject<ShellView>): AppHostAuth {

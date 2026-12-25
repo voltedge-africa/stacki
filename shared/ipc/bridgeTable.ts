@@ -362,6 +362,7 @@ export const BRIDGE_INVOKE = {
   appAuthToken: 'apps:authToken',
   disconnectAppAuth: 'apps:authDisconnect',
   appNetFetch: 'apps:netFetch',
+  appNetStream: 'apps:netStream',
   mediaConnections: 'mediaHosting:connections',
   saveMediaConnection: 'mediaHosting:save',
   removeMediaConnection: 'mediaHosting:remove',

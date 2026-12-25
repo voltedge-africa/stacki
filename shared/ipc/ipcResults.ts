@@ -29,7 +29,7 @@ import type { LintAuditsResults } from './lintAuditsChannels';
 import type { DesignSessionResults } from './designSession'; // Design mode (experimental): docs/design-mode/REMOVE.md
 import type { AppFileAnswer } from '../properties/appFiles';
 import type { AppAccessToken, AppAuthStatus } from '../properties/appAuth';
-import type { AppNetResponse } from '../properties/appNet';
+import type { AppNetResponse, AppNetStreamAnswer } from '../properties/appNet';
 import type { AccountState } from './publishAccount';
 import type { PreviewHealth } from './previewHealth';
 import type { DevNetworkReply, DevNetworkState } from './devNetwork';
@@ -710,6 +710,7 @@ export interface IpcResults extends AiResults, AgentResults, FileExplorerResults
   readonly 'apps:authToken': AppsResult<AppAccessToken>;
   readonly 'apps:authDisconnect': AppsResult<readonly AppAuthStatus[]>;
   readonly 'apps:netFetch': AppsResult<AppNetResponse>;
+  readonly 'apps:netStream': AppsResult<AppNetStreamAnswer>;
   readonly 'mediaHosting:connections': MediaConnectionList;
   readonly 'mediaHosting:save': MediaSaveResult;
   readonly 'mediaHosting:remove': MediaConnectionList;

@@ -4,7 +4,8 @@
 // columns are 16 MB a tab. The server keeps everything the shell printed and a screen of it (electron/terminal/
 // terminalRecord.ts), so hidden for PARK_AFTER_MS a tab just lets its xterm go, and builds one again from the server
 // when it is shown, at the line it was scrolled to (shared/ipc/terminalView.ts). A terminal that a full-screen program
-// has keeps its xterm, because text cannot restore all such a program set (terminalSleep.ts).
+// has keeps its xterm, because text cannot restore all such a program set (terminalSleep.ts). The view draws the last
+// TERMINAL_VIEW_LINES; what came before is scrolled into from the server (terminalHistoryView.ts).
 //
 // A page that replaced another one (a reload, the return from rest) finds its tabs' shells the same way: a tab asks the
 // server for its screen first, and starts a shell only when there is none.
@@ -22,6 +23,7 @@ import {
   showTerminal,
   startTerminal,
 } from './terminalBridge';
+import { TerminalHistory } from './terminalHistoryView';
 import { installTerminalInteractions } from './terminalInteractions';
 import { linesAboveCursor, maySleep } from './terminalSleep';
 import { TERMINAL_VIEW_LINES, unseenText, type TerminalShown } from '../../../shared/ipc/terminalView';
@@ -53,6 +55,9 @@ const TERMINAL_THEME = {
   brightCyan: '#8adcfb',
   brightWhite: '#ffffff',
 } as const;
+
+/** What the live view and its older output (terminalHistoryView.ts) look like alike. */
+const LOOK = { fontSize: 12, fontFamily: "'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace", theme: TERMINAL_THEME } as const;
 
 interface TerminalDimensions {
   readonly cols: number;
@@ -111,6 +116,7 @@ export class TerminalRuntime {
   private disposed = false;
   private process: ProcessState = { kind: 'idle' };
   private removeBridgeListeners: () => void = () => undefined;
+  private history: TerminalHistory | undefined;
 
   public constructor(private readonly options: TerminalRuntimeOptions) {
     this.fresh = options.shell === 'new';
@@ -135,6 +141,13 @@ export class TerminalRuntime {
     const resize = (): void => this.fit();
     observer.observe(this.options.host);
     window.addEventListener('resize', resize);
+    this.history = new TerminalHistory({
+      host: this.options.host,
+      terminalId: this.options.terminalId,
+      live: () => this.terminal,
+      create: ({ scrollback, ...size }) => new Terminal({ ...LOOK, ...size, scrollback, disableStdin: true }),
+      shown: (open) => this.options.scrolled(open),
+    });
     // For the tab's life, not the terminal's: a parked tab still has a title to change.
     this.installBridgeListeners();
     mounted.add(this);
@@ -146,6 +159,7 @@ export class TerminalRuntime {
       observer.disconnect();
       window.removeEventListener('resize', resize);
       removeInteractions();
+      this.history?.dispose();
       this.removeBridgeListeners();
       this.removeBridgeListeners = () => undefined;
       this.letGo();
@@ -156,6 +170,7 @@ export class TerminalRuntime {
   public setVisibility(visibility: 'shown' | 'hidden'): void {
     this.shown = visibility === 'shown';
     if (!this.shown) {
+      this.history?.close();
       this.parkLater();
       return;
     }
@@ -243,6 +258,15 @@ export class TerminalRuntime {
     if (this.disposed) {
       return;
     }
+    if (answer.ok && answer.value.ok && answer.value.screen !== undefined) {
+      // Too far behind to be caught up: built anew from the screen the server sent.
+      this.letGo();
+      const rebuilt = this.create(answer.value.screen);
+      this.restore(rebuilt, answer.value);
+      this.arrived(rebuilt);
+      this.initialize();
+      return;
+    }
     if (answer.ok && answer.value.ok) {
       this.write(terminal, answer.value.after);
       this.at = answer.value.at;
@@ -301,6 +325,7 @@ export class TerminalRuntime {
   }
 
   private letGo(): void {
+    this.history?.close();
     this.terminal?.dispose();
     this.terminal = undefined;
     this.fitAddon = undefined;
@@ -360,6 +385,7 @@ export class TerminalRuntime {
   }
 
   public scrollToBottom(): void {
+    this.history?.close();
     this.terminal?.scrollToBottom();
   }
 
@@ -379,10 +405,8 @@ export class TerminalRuntime {
   // Made at the size its text was written at; the fit that follows wraps the lines anew, as any resize does.
   private create(size: { readonly cols: number; readonly rows: number } | undefined): Terminal {
     const terminal = new Terminal({
+      ...LOOK,
       cursorBlink: true,
-      fontSize: 12,
-      fontFamily: "'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace",
-      theme: TERMINAL_THEME,
       scrollback: TERMINAL_VIEW_LINES,
       ...(size === undefined ? {} : { cols: size.cols, rows: size.rows }),
     });

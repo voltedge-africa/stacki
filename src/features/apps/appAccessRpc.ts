@@ -10,7 +10,7 @@ import { can, type RoleView } from '../../../shared/properties/projectRoles';
 import type { AppsResult } from '../../../shared/properties/apps';
 import { parseAppFilePath, type AppFileAnswer, type AppFileContent, type AppFileListing, type AppFileOperation } from '../../../shared/properties/appFiles';
 import type { AppAccessToken, AppAuthStatus } from '../../../shared/properties/appAuth';
-import type { AppNetRequest, AppNetResponse } from '../../../shared/properties/appNet';
+import type { AppNetRequest, AppNetResponse, AppNetStreamAnswer, AppNetStreamOperation } from '../../../shared/properties/appNet';
 import { APP_METHODS, type AppEditOutcome, type AppMethod } from '../../../shared/properties/appsRpc';
 import type { AppRpcContext, AppSession } from './appRpcHost';
 import { failOpenStep, stepFileChange } from './appSteps';
@@ -39,6 +39,8 @@ export interface AppHostAuth {
 /** Requests the host makes for apps, to their declared hosts only (electron/project/appNetFetch.ts). */
 export interface AppHostNet {
   readonly fetch: (appId: string, request: AppNetRequest) => Promise<AppsResult<AppNetResponse>>;
+  /** A body on its way, a chunk at a time. */
+  readonly stream: (appId: string, operation: AppNetStreamOperation) => Promise<AppsResult<AppNetStreamAnswer>>;
 }
 
 /** The methods this module runs. */
@@ -54,6 +56,9 @@ export const APP_ACCESS_METHODS = [
   'auth.disconnect',
   'auth.status',
   'net.fetch',
+  'net.upload',
+  'net.read',
+  'net.cancel',
 ] as const satisfies readonly AppMethod[];
 export type AppAccessMethod = (typeof APP_ACCESS_METHODS)[number];
 
@@ -76,7 +81,17 @@ export async function runAccessMethod(
   rawParams: unknown,
   session: AppSession,
   context: AppRpcContext,
-): Promise<AppFileListing | AppFileContent | AppFileOutcome | AppAuthStatus | AppAccessToken | readonly AppAuthStatus[] | AppEditOutcome | AppNetResponse> {
+): Promise<
+  | AppFileListing
+  | AppFileContent
+  | AppFileOutcome
+  | AppAuthStatus
+  | AppAccessToken
+  | readonly AppAuthStatus[]
+  | AppEditOutcome
+  | AppNetResponse
+  | AppNetStreamAnswer
+> {
   const { id: appId, name } = session.app.manifest;
   // The params were checked for every app; the app's own folder rules need its id.
   const own = (path: string, options: { readonly allowRoot: boolean }): string => parseAppFilePath(path, appId, options);
@@ -132,13 +147,12 @@ export async function runAccessMethod(
     }
     case 'auth.status':
       return valueOf(await auth(context).status(appId));
-    case 'net.fetch': {
-      const net = context.host.net;
-      if (net === undefined) {
-        throw new Error('Requests through Stacki are not available to apps in this editor');
-      }
-      return valueOf(await net.fetch(appId, APP_METHODS['net.fetch'].params(rawParams)));
-    }
+    case 'net.fetch':
+      return valueOf(await network(context).fetch(appId, APP_METHODS['net.fetch'].params(rawParams)));
+    case 'net.upload':
+    case 'net.read':
+    case 'net.cancel':
+      return valueOf(await network(context).stream(appId, APP_METHODS[method].params(rawParams)));
     default: {
       const exhaustive: never = method;
       return exhaustive;
@@ -224,4 +238,12 @@ function auth(context: AppRpcContext): AppHostAuth {
     throw new Error('Signing in is not available to apps in this editor');
   }
   return part;
+}
+
+function network(context: AppRpcContext): AppHostNet {
+  const net = context.host.net;
+  if (net === undefined) {
+    throw new Error('Requests through Stacki are not available to apps in this editor');
+  }
+  return net;
 }

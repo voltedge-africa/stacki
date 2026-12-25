@@ -10,7 +10,14 @@ import { parseAppId, parseAppsResult, type AppsResult } from '../../shared/prope
 import { parseAppFileAnswer, type AppFileAnswer, type AppFileOperation } from '../../shared/properties/appFiles';
 import { parseAppAccessToken, parseAppAuthStatus, parseAppAuthStatuses, type AppAccessToken, type AppAuthStatus } from '../../shared/properties/appAuth';
 import { record } from '../../shared/core/boundary';
-import { parseAppNetResponse, type AppNetRequest, type AppNetResponse } from '../../shared/properties/appNet';
+import {
+  parseAppNetResponse,
+  parseAppNetStreamAnswer,
+  type AppNetRequest,
+  type AppNetResponse,
+  type AppNetStreamAnswer,
+  type AppNetStreamOperation,
+} from '../../shared/properties/appNet';
 
 const RESTART = 'Restart Stacki to use this app feature.';
 
@@ -46,6 +53,12 @@ export async function disconnectAppAuth(projectPath: string, appId: string, prov
 export async function runAppNetFetch(projectPath: string, appId: string, request: AppNetRequest): Promise<AppsResult<AppNetResponse>> {
   const input = parseIpcPayload('apps:netFetch', { projectPath, id: appId, request });
   return parseAppsResult(await invoke(() => window.avb.appNetFetch(input)), parseAppNetResponse);
+}
+
+/** A body of an app's request on its way, a chunk at a time. */
+export async function runAppNetStream(projectPath: string, appId: string, operation: AppNetStreamOperation): Promise<AppsResult<AppNetStreamAnswer>> {
+  const input = parseIpcPayload('apps:netStream', { projectPath, id: appId, operation });
+  return parseAppsResult(await invoke(() => window.avb.appNetStream(input)), parseAppNetStreamAnswer);
 }
 
 /** Hears an app's sign-in change (connected or disconnected, from any window); returns the stop. */

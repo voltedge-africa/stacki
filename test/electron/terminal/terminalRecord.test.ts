@@ -3,9 +3,14 @@
 // no view still answers its program.
 // Method: the module over the real headless xterm; a second headless terminal stands for the page's view.
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
 import { createRequire } from 'node:module';
 import type { Terminal as TerminalType } from '@xterm/headless';
 import { test } from 'vite-plus/test';
+import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
+import { OUTPUT_MEMORY_CHARS, scrollbackFile, sweepScrollback } from '#dist/electron/terminal/outputLog.js';
 import { loadScreens, TerminalRecord } from '#dist/electron/terminal/terminalRecord.js';
 import { TERMINAL_VIEW_LINES, unseenText } from '#dist/shared/ipc/terminalView.js';
 
@@ -15,13 +20,14 @@ assert.ok(has(headless));
 const { Terminal } = headless;
 
 const SIZE = { cols: 40, rows: 10 };
+const FOLDER = longTemporaryFolder('stacki-terminal-record-');
 const PAGE_CHARS = 64 * 1024;
 const numbered = (from: number, count: number): string => Array.from({ length: count }, (_, index) => `line ${from + index}\r\n`).join('');
 const silent = { answer: () => undefined, titled: () => undefined };
 const nothing = (): void => undefined;
 
-async function record(voice: ConstructorParameters<typeof TerminalRecord>[2] = silent): Promise<TerminalRecord> {
-  return new TerminalRecord(await loadScreens(), SIZE, voice);
+async function record(voice: ConstructorParameters<typeof TerminalRecord>[2]['voice'] = silent): Promise<TerminalRecord> {
+  return new TerminalRecord(await loadScreens(), SIZE, { voice, file: scrollbackFile(FOLDER) });
 }
 
 /** The text's lines as a view of the same size shows them, scrollback included. */
@@ -49,6 +55,41 @@ test('every character printed is read back in pages, past what any view holds', 
   assert.equal(pages.join(''), printed);
   assert.equal(kept.read(100).data, printed.slice(100, 100 + PAGE_CHARS));
   kept.dispose();
+});
+
+test('output far past what stays in memory is all read back, from a file that goes with the terminal', async () => {
+  const kept = await record();
+  const before = fs.existsSync(FOLDER) ? fs.readdirSync(FOLDER) : [];
+  // Characters of two and four bytes among them: the file must give back each as it was.
+  const piece = (index: number): string => `${index} é漢🎉 ${'x'.repeat(5_000)}\r\n`;
+  const pieces = Array.from({ length: (OUTPUT_MEMORY_CHARS * 3) / 5_000 }, (_, index) => piece(index));
+  for (const data of pieces) {
+    kept.output(data, nothing);
+  }
+  const printed = pieces.join('');
+  const [file] = fs.readdirSync(FOLDER).filter((name) => !before.includes(name));
+  assert.ok(file, 'older output went to a file');
+  assert.ok(fs.statSync(path.join(FOLDER, file)).size >= (printed.length - OUTPUT_MEMORY_CHARS) * 2);
+  const pages: string[] = [];
+  let from = 0;
+  for (let page = kept.read(from); from < page.end; page = kept.read(from)) {
+    pages.push(page.data);
+    from = page.next;
+  }
+  assert.ok(pages.join('') === printed, 'all of it, as printed');
+  assert.ok((await kept.show(0))?.screen, 'a view too far behind is given the screen');
+  kept.dispose();
+  assert.equal(fs.existsSync(path.join(FOLDER, file)), false);
+});
+
+test('what a server that no longer runs left behind is removed, and what a running one holds is not', () => {
+  const folder = longTemporaryFolder('stacki-terminal-sweep-');
+  const ended = spawnSync(process.execPath, ['-e', '']).pid;
+  fs.writeFileSync(path.join(folder, `${ended}-1-1.utf16`), 'left');
+  const held = path.basename(scrollbackFile(folder));
+  fs.writeFileSync(path.join(folder, held), 'held');
+  sweepScrollback(folder);
+  assert.deepEqual(fs.readdirSync(folder), [held]);
 });
 
 test('a view let go comes back with its lines and those printed meanwhile, at the line it was scrolled to', async () => {

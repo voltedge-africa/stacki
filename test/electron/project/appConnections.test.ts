@@ -21,6 +21,7 @@ import { STACKI_CONNECTION_PROVIDERS, parseBrokerOrigin, stackiBrokerOrigin } fr
 import { APP_NET_LIMITS, parseAppNetRequest } from '#dist/shared/properties/appNet.js';
 import { createAppSignIns } from '#dist/electron/project/appSignIn.js';
 import { appNetFetch, createAppNetRate } from '#dist/electron/project/appNetFetch.js';
+import { createAppNetStreams } from '#dist/electron/project/appNetStreams.js';
 import { writeAppSettings } from '#dist/electron/project/appSettingsStore.js';
 
 const BROKER = 'https://broker.example.test';
@@ -67,6 +68,9 @@ function vault() {
     },
   };
 }
+
+/** For requests whose bodies fit one chunk: nothing is ever uploaded, so no folder is made. */
+const noStreams = () => createAppNetStreams(() => path.join(os.tmpdir(), 'stacki-no-uploads'));
 
 interface Call {
   readonly url: string;
@@ -177,7 +181,7 @@ test('net.fetch reaches declared hosts only, signs when asked, and keeps cookies
     }
     return new Response('{"rows":[]}', { status: 200, headers: { 'content-type': 'application/json', 'set-cookie': 'session=1' } });
   });
-  const dependencies = { fetch: fake.fetch, now: () => 0, accessToken: async () => 'access-token' };
+  const dependencies = { fetch: fake.fetch, now: () => 0, accessToken: async () => 'access-token', streams: noStreams() };
   const request = (input: unknown) => parseAppNetRequest(input);
 
   const answer = await appNetFetch(
@@ -213,13 +217,12 @@ test('net.fetch reaches declared hosts only, signs when asked, and keeps cookies
   assert.throws(() => request({ url: 'https://analyticsdata.example.test/', headers: { cookie: 'a=1' } }), /cookie/);
   assert.throws(() => request({ url: 'https://analyticsdata.example.test/', headers: { authorization: 'x' }, auth: 'google' }), /authorization/);
   assert.throws(() => request({ url: 'https://analyticsdata.example.test/', method: 'GET', body: 'x' }), /no body/);
-  assert.throws(() => request({ url: 'https://analyticsdata.example.test/', method: 'POST', body: 'x'.repeat(APP_NET_LIMITS.requestBytesMax + 1) }), /exceeds/);
 });
 
 test('net.fetch is rate limited per app', async () => {
   const manifest = parseAppManifest(MANIFEST_INPUT);
   const rate = createAppNetRate(() => 0);
-  const dependencies = { fetch: network(() => new Response('ok')).fetch, now: () => 0, accessToken: async () => 'token' };
+  const dependencies = { fetch: network(() => new Response('ok')).fetch, now: () => 0, accessToken: async () => 'token', streams: noStreams() };
   for (let index = 0; index < APP_NET_LIMITS.requestsPerMinuteMax; index += 1) {
     await appNetFetch(manifest, parseAppNetRequest({ url: 'https://analyticsdata.example.test/' }), rate, dependencies);
   }

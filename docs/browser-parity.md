@@ -72,7 +72,7 @@ no browser suite makes it (the server's registration of its channel is checked b
 
 ## Bridge methods
 
-505 methods: 494 from the server, 11 answered by the page; 120 seen in a browser suite.
+506 methods: 495 from the server, 11 answered by the page; 121 seen in a browser suite.
 
 | Method | Channel | A tab gets it from | Needs | Browser suite |
 | --- | --- | --- | --- | --- |
@@ -422,6 +422,7 @@ no browser suite makes it (the server's registration of its channel is checked b
 | appAuthToken | apps:authToken | server | — | — |
 | disconnectAppAuth | apps:authDisconnect | server | — | — |
 | appNetFetch | apps:netFetch | server | — | browserApps |
+| appNetStream | apps:netStream | server | — | browserApps |
 | mediaConnections | mediaHosting:connections | server | — | browserParity |
 | saveMediaConnection | mediaHosting:save | server | — | — |
 | removeMediaConnection | mediaHosting:remove | server | — | — |
@@ -603,7 +604,7 @@ were not run in the system webview.
 
 ### The Apps API
 
-79 methods, each called by a running app in a tab and in the shell’s page (`browserApps`); 0 are reached only in part.
+82 methods, each called by a running app in a tab and in the shell’s page (`browserApps`); 0 are reached only in part.
 Sign-in, `net.fetch`, the insert drag and overrides are made to the end against stand-ins on this computer
 (`browserAppsServices`). In the shell the sign-in is followed up to the address handed to the system’s browser.
 
@@ -688,3 +689,6 @@ Sign-in, `net.fetch`, the insert drag and overrides are made to the end against 
 | auth.disconnect | works | works | — |
 | auth.status | works | works | — |
 | net.fetch | works | works | — |
+| net.upload | works | works | — |
+| net.read | works | works | — |
+| net.cancel | works | works | — |

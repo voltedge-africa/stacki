@@ -308,3 +308,34 @@ test('a site that is no longer run loses its proxy, and only loopback servers ev
   assert.equal(proxy.toServer(origin), origin);
   await assert.rejects(ask(origin, '/', {}), 'nothing listens there any more');
 });
+
+test('a site whose server starts again keeps to the first ports, which a person may have opened to another computer', async (context) => {
+  // Three free ports in a row, found by asking for one and trying the two after it.
+  const probe = http.createServer();
+  const first = await listenOn(probe, context);
+  await new Promise<void>((resolve) => probe.close(() => resolve()));
+  const sites: SiteAddresses[] = [];
+  const proxy = createPreviewProxy({
+    frameScript: FRAME_SCRIPT,
+    sessionCookieName: SESSION_COOKIE,
+    firstPort: first,
+    onFrameFailure: () => undefined,
+    onSites: (told) => sites.push(told),
+    readPicture: async () => undefined,
+  });
+  context.onTestFinished(() => proxy.close());
+  const portOf = (upstream: string): number => Number(new URL(proxy.toPage(upstream)).port);
+  await proxy.sync(['http://127.0.0.1:4321']);
+  assert.equal(portOf('http://127.0.0.1:4321'), first);
+  // The site's server started again on another port: a new origin, and the same proxy port.
+  await proxy.sync(['http://127.0.0.1:4322']);
+  assert.equal(portOf('http://127.0.0.1:4322'), first, 'the port the first proxy gave back');
+  await proxy.sync(['http://127.0.0.1:4323']);
+  assert.equal(portOf('http://127.0.0.1:4323'), first, 'and again, however often it starts');
+  // A second site beside it takes the next one, and the lower one is the first to be given out again.
+  await proxy.sync(['http://127.0.0.1:4323', 'http://127.0.0.1:4400']);
+  assert.equal(portOf('http://127.0.0.1:4400'), first + 1);
+  await proxy.sync(['http://127.0.0.1:4400']);
+  await proxy.sync(['http://127.0.0.1:4400', 'http://127.0.0.1:4500']);
+  assert.equal(portOf('http://127.0.0.1:4500'), first);
+});

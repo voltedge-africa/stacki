@@ -24,12 +24,12 @@ test('Bun starts from its own path, never through a shell', () => {
   assert.equal(bunBinary({ npm_execpath: '/usr/lib/node_modules/npm/bin/npm-cli.js' }), undefined, 'npm cannot run the gate');
 });
 
-test('the package script runs the preflight under type stripping', () => {
+test('the package script runs the preflight as TypeScript, with Bun', () => {
   const manifest: unknown = JSON.parse(readFileSync('package.json', 'utf8'));
   assert.ok(typeof manifest === 'object' && manifest !== null);
   const scripts: unknown = new Map(Object.entries(manifest)).get('scripts');
   assert.ok(typeof scripts === 'object' && scripts !== null);
-  assert.equal(new Map(Object.entries(scripts)).get('release:preflight'), 'node --experimental-strip-types scripts/release/releasePreflight.mts');
+  assert.equal(new Map(Object.entries(scripts)).get('release:preflight'), 'bun scripts/release/releasePreflight.mts');
 });
 
 test('a missed resource limit is always said, and stops the release only once the limits are required', () => {

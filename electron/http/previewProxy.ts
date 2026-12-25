@@ -90,6 +90,8 @@ interface Route {
   readonly tunnels: Set<Duplex>;
   /** The proxy's own origin, once it listens. */
   origin: string | undefined;
+  /** The port this proxy was to have, which is its own until it is dropped; 0 when any port will do. */
+  readonly preferred: number;
 }
 
 export function createPreviewProxy(options: PreviewProxyOptions): PreviewProxy {
@@ -98,17 +100,30 @@ export function createPreviewProxy(options: PreviewProxyOptions): PreviewProxy {
   const opening = new Map<string, Promise<void>>();
   const toProxy = new Map<string, string>();
   const toUpstream = new Map<string, string>();
-  let nextPort = options.firstPort;
+  // The ports the open proxies were to have. A site whose server starts again is a new origin and a new proxy, and it
+  // gets the lowest port that is free again, not one further on: a person who opened the first ports to another
+  // computer (`tailscale serve`) has opened the ones a site will ever be on. Ends after one step per open proxy.
+  const held = new Set<number>();
+  const lowestFreePort = (): number => {
+    if (options.firstPort === 0) {
+      return 0;
+    }
+    let port = options.firstPort;
+    while (held.has(port)) {
+      port += 1;
+    }
+    return port;
+  };
   const tellSites = (): void => options.onSites([...toProxy].map(([own, framed]) => ({ framed, own })));
 
   const open = (origin: string): Promise<void> => {
     const upstream = new URL(origin);
-    const route: Route = { upstream, server: http.createServer(), tunnels: new Set(), origin: undefined };
+    const preferred = lowestFreePort();
+    held.add(preferred);
+    const route: Route = { upstream, server: http.createServer(), tunnels: new Set(), origin: undefined, preferred };
     routes.set(origin, route);
     route.server.on('request', (request, response) => forward(route, request, response));
     route.server.on('upgrade', (request: IncomingMessage, socket: Duplex, head: Buffer) => tunnel(route, request, socket, head));
-    const preferred = nextPort;
-    nextPort += 1;
     return listen(route.server, preferred, options.host ?? LOOPBACK_ADDRESS).then((port) => {
       route.origin = `${options.publicName !== undefined && options.https === true ? 'https' : 'http'}://${options.publicName ?? LOOPBACK_ADDRESS}:${String(port)}`;
       // Still wanted: a server stopped while its proxy was opening has no route any more.
@@ -124,6 +139,7 @@ export function createPreviewProxy(options: PreviewProxyOptions): PreviewProxy {
 
   const drop = (origin: string, route: Route): void => {
     routes.delete(origin);
+    held.delete(route.preferred);
     toProxy.delete(origin);
     if (route.origin !== undefined) {
       toUpstream.delete(route.origin);

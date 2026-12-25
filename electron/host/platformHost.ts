@@ -10,6 +10,7 @@
 // refusal, and the service that asked reports that as the expected failure it is. Nothing here pretends.
 //
 // The types are this file's own, shaped so Electron's values fit them as they are.
+import type { Result } from '../../shared/core/result';
 import type { HostCommand } from '../../shared/ipc/hostAsks';
 import type { UpdateAction, UpdateState } from '../../shared/ipc/updateState';
 import type { PageAsks } from './pageAsks';
@@ -73,6 +74,9 @@ export interface SecretSealer {
   readonly decrypt: (data: Buffer) => string;
 }
 
+/** Why the host did not do what was asked. `unsupported`: this window never will. */
+export type HostFailure = { readonly kind: 'unsupported' } | { readonly kind: 'failed'; readonly message: string };
+
 export interface PlatformShell {
   /** Moves a file or folder to the bin, where it can be got back from. Rejects when it could not. */
   readonly trashItem: (path: string) => Promise<void>;
@@ -82,6 +86,11 @@ export interface PlatformShell {
   readonly openExternal: (url: string) => Promise<void>;
   /** Tells the system a project was opened, for its own recent lists (the Dock's menu, the taskbar's jump list). */
   readonly noteRecentProject: (projectPath: string) => void;
+  /**
+   * Starts the window's page again in a new process, at `url`, so that what the old one held is given back. The page
+   * that asked is gone before it could be told anything, so `url` has to carry all the new one needs.
+   */
+  readonly freshPage: (options: { readonly url: string }) => Promise<Result<void, HostFailure>>;
 }
 
 export interface PlatformClipboard {

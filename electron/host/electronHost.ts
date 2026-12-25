@@ -5,6 +5,7 @@
 // Nothing is read from Electron as this runs except what is known before the app is ready (its paths, its version,
 // whether it is packaged). Everything else is read when a service asks.
 import type { App, BrowserWindow, Clipboard, Dialog, NativeImage, SafeStorage, Shell, SystemPreferences, UtilityProcess, ForkOptions } from 'electron';
+import { err } from '../../shared/core/result';
 import { measurePage, photographPage } from './electronCapture';
 import type { PlatformHost, PlatformPage, PlatformUpdates } from './platformHost';
 
@@ -56,6 +57,7 @@ export function electronPlatformHost(electron: ElectronModules, side: ElectronWi
       openExternal: (url) => shell.openExternal(url),
       // The Dock menu's and the taskbar's recent list; picking one comes back as `open-file` on macOS.
       noteRecentProject: (projectPath) => app.addRecentDocument(projectPath),
+      freshPage: () => Promise.resolve(err({ kind: 'unsupported' })),
     },
     clipboard: { writeText: (text) => clipboard.writeText(text) },
     dialogs: {

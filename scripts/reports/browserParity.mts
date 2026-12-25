@@ -104,8 +104,10 @@ function appSection(): string {
   return [
     '## Stacki apps',
     '',
-    'The shell’s page is run here in the same headless Chromium as the tab, with no window behind it: nothing below',
-    'was run in the system webview.',
+    'The suites run the shell’s page in the same headless Chromium as the tab, with no window behind it. The Apps API',
+    'steps of `browserApps` were also run once in the real shell (`node scripts/reports/shellApps.mts`, the packaged app',
+    'in WebKitGTK 2.52 on Linux, 2026-12-25): every method passed. The other suites named below, sign-in among them,',
+    'were not run in the system webview.',
     '',
     table(
       ['What', 'Proof'],

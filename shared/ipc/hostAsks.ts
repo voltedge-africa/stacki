@@ -57,6 +57,8 @@ export type HostAsk =
   | ({ readonly kind: 'notice' } & NoticeQuestion)
   /** Put this text on the clipboard: it is the browser's, on the person's computer. */
   | { readonly kind: 'copy'; readonly id: string; readonly text: string }
+  /** Open this web page in a new tab of the person's own browser (a sign-in, a provider's page). */
+  | { readonly kind: 'open'; readonly id: string; readonly url: string }
   /** The question is answered or given up: take it off the screen. */
   | { readonly kind: 'withdrawn'; readonly id: string };
 
@@ -75,6 +77,8 @@ export function parseHostAsk(input: unknown): HostAsk {
     }
     case 'copy':
       return { kind: 'copy', id: text(fields['id']), text: text(fields['text']) };
+    case 'open':
+      return { kind: 'open', id: text(fields['id']), url: pathText(fields['url']) };
     case 'withdrawn':
       return { kind: 'withdrawn', id: text(fields['id']) };
     default:
@@ -87,6 +91,7 @@ export type HostAnswer =
   | { readonly kind: 'paths'; readonly paths: readonly string[] }
   | { readonly kind: 'notice'; readonly button: number; readonly checked: boolean }
   | { readonly kind: 'copied' }
+  | { readonly kind: 'opened' }
   /** Closed without a choice. */
   | { readonly kind: 'dismissed' }
   /** The page could not do it (the browser refused the clipboard). */
@@ -106,6 +111,8 @@ function parseHostAnswer(input: unknown): HostAnswer {
       return { kind: 'notice', button: count(fields['button']), checked: boolean(fields['checked']) };
     case 'copied':
       return { kind: 'copied' };
+    case 'opened':
+      return { kind: 'opened' };
     case 'dismissed':
       return { kind: 'dismissed' };
     case 'failed':

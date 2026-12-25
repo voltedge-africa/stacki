@@ -232,6 +232,8 @@ export const messages = {
     'Stacki commits a standard MIT LICENSE file, “Copyright (c) {year} {holder}”, to the default branch. Anyone may then use, change and share the app.',
   'apps.license.confirm': 'Add MIT license',
   'apps.license.title': 'Add the MIT license to {name}?',
+  'apps.loadFromFile': 'Install from file…',
+  'apps.review.permissions': 'Permissions it declares:',
   'apps.loadFromGitHub': 'Load App From GitHub',
   'apps.makePublic.body':
     "Everyone on the internet will be able to see {name}: all of its code and its whole history, not only the app's files. This cannot be undone from Stacki.",

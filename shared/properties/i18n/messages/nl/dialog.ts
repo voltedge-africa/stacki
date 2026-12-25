@@ -44,6 +44,15 @@ export const messages = {
   'dialog.update.ready.later': 'Later', // same
   'dialog.update.ready.restartNow': 'Nu herstarten',
   'dialog.update.upToDate.title': 'Je bent up-to-date',
+  'dialog.secretsImport.title': 'Opgeslagen sleutels opnieuw invoeren',
+  'dialog.secretsImport.message':
+    'Enkele sleutels die de vorige versie van Stacki had opgeslagen, konden niet worden geopend. Voer ze opnieuw in. De oude waarden zijn niet verwijderd.',
+  'dialog.secretsImport.cms': 'CMS-sleutel ({name})',
+  'dialog.secretsImport.media': 'Sleutels voor mediahosting ({name})',
+  'dialog.secretsImport.deploy': 'Deploylink',
+  'dialog.secretsImport.claude': 'Claude API-sleutel',
+  'dialog.secretsImport.settings': 'App-instellingen ({name})',
+  'dialog.secretsImport.signIn': 'App-aanmelding ({name})',
   'dialog.usage.continue': 'Doorgaan',
   'dialog.usage.detail':
     'Stacki verstuurt één telling op dagen dat je een project opent. Er worden geen projectnamen, bestandsinhoud, apparaat-id of activiteitsgeschiedenis verstuurd. Dagtotalen worden maximaal 366 dagen bewaard bij Cloudflare; het netwerk ziet het IP-adres van de verbinding, maar de gebruiksdatabase slaat het niet op. Je kunt dit op elk moment uitzetten via Bestand → Instellingen.',

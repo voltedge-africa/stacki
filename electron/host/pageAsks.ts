@@ -19,6 +19,7 @@ export interface PageAsks {
   readonly pick: (question: Omit<PickQuestion, 'id'>) => Promise<HostAnswer>;
   readonly notice: (question: Omit<NoticeQuestion, 'id'>) => Promise<HostAnswer>;
   readonly copy: (text: string) => Promise<HostAnswer>;
+  readonly open: (url: string) => Promise<HostAnswer>;
   /** A page's answer; false when nothing waits for it any more. */
   readonly answer: (id: string, answer: HostAnswer) => boolean;
 }
@@ -51,6 +52,7 @@ export function createPageAsks(page: () => AskablePage | undefined): PageAsks {
     pick: (question) => put((id) => ({ kind: 'pick', id, ...question })),
     notice: (question) => put((id) => ({ kind: 'notice', id, ...question })),
     copy: (text) => put((id) => ({ kind: 'copy', id, text })),
+    open: (url) => put((id) => ({ kind: 'open', id, url })),
     answer: (id, answer) => {
       const settle = waiting.get(id);
       settle?.(answer);

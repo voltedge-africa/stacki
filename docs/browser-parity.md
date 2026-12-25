@@ -576,8 +576,10 @@ no browser suite makes it (the server's registration of its channel is checked b
 
 ## Stacki apps
 
-The shell’s page is run here in the same headless Chromium as the tab, with no window behind it: nothing below
-was run in the system webview.
+The suites run the shell’s page in the same headless Chromium as the tab, with no window behind it. The Apps API
+steps of `browserApps` were also run once in the real shell (`node scripts/reports/shellApps.mts`, the packaged app
+in WebKitGTK 2.52 on Linux, 2026-12-25): every method passed. The other suites named below, sign-in among them,
+were not run in the system webview.
 
 | What | Proof |
 | --- | --- |
@@ -593,7 +595,9 @@ was run in the system webview.
 
 ### The Apps API
 
-79 methods, each called by a running app in a tab and in the shell’s page (`browserApps`); 6 are reached only in part.
+79 methods, each called by a running app in a tab and in the shell’s page (`browserApps`); 0 are reached only in part.
+Sign-in, `net.fetch`, the insert drag and overrides are made to the end against stand-ins on this computer
+(`browserAppsServices`). In the shell the sign-in is followed up to the address handed to the system’s browser.
 
 | Method | Tab | Shell | Reached in part |
 | --- | --- | --- | --- |
@@ -610,7 +614,7 @@ was run in the system webview.
 | canvas.snapshot | works | works | — |
 | canvas.capture | works | works | — |
 | canvas.startInsertDrag | works | works | — |
-| canvas.insertDrag | works | works | a cancelled drag; the drop is not made |
+| canvas.insertDrag | works | works | — |
 | canvas.highlight | works | works | — |
 | canvas.setOutlineMode | works | works | — |
 | panels.open | works | works | — |
@@ -648,7 +652,7 @@ was run in the system webview.
 | commands.trigger | works | works | — |
 | overrides.register | works | works | — |
 | overrides.unregister | works | works | — |
-| overrides.resolve | works | works | answered with no call waiting; the pick that raises one is not driven |
+| overrides.resolve | works | works | — |
 | overlay.set | works | works | — |
 | overlay.clear | works | works | — |
 | overlay.post | works | works | — |
@@ -671,8 +675,8 @@ was run in the system webview.
 | files.delete | works | works | — |
 | files.move | works | works | — |
 | files.mkdir | works | works | — |
-| auth.connect | works | works | only the refusal for an undeclared provider: a real sign-in needs the provider |
-| auth.token | works | works | only the refusal for an undeclared provider |
-| auth.disconnect | works | works | called for a provider that is not connected |
+| auth.connect | works | works | — |
+| auth.token | works | works | — |
+| auth.disconnect | works | works | — |
 | auth.status | works | works | — |
-| net.fetch | works | works | a host that does not answer and an undeclared host: the suite makes no outside request |
+| net.fetch | works | works | — |

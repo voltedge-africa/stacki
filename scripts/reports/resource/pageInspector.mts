@@ -4,8 +4,8 @@
 //
 // The protocol is the inspector's JSON messages over one WebSocket. A page is a target, and what is said to it is
 // wrapped: `Target.sendMessageToTarget` carries the message as text, and the answer comes back in a
-// `Target.dispatchMessageFromTarget` event. Only three commands are used: `Runtime.evaluate`, `Page.enable` and
-// `Page.setBootstrapScript`.
+// `Target.dispatchMessageFromTarget` event. Only four commands are used: `Runtime.evaluate`, `Runtime.awaitPromise`,
+// `Page.enable` and `Page.setBootstrapScript`.
 //
 // The canvas is another origin, and this WebKit gives a frame no evaluation context of its own over the inspector
 // (checked in 2.52: a frame target answers with the page's). So a small actor is put in every document as it is
@@ -18,6 +18,8 @@ const CONNECT_POLL_MS = 25;
 export interface InspectedPage {
   /** Evaluates an expression in the page and returns its value, which must be one JSON can carry. Throws when the expression throws. */
   readonly evaluate: (expression: string) => Promise<unknown>;
+  /** The same for an expression that answers a promise: this WebKit's `Runtime.evaluate` does not wait for one. */
+  readonly evaluateAwaited: (expression: string) => Promise<unknown>;
   /** Runs `source` in every document made from now on, before its own scripts, and in the page as it is now. */
   readonly runInEveryDocument: (source: string) => Promise<void>;
   readonly close: () => void;
@@ -115,6 +117,20 @@ function connect(port: number, waitMsMax: number): Promise<InspectedPage> {
       return field(outcome, 'value');
     };
 
+    const evaluateAwaited = async (expression: string): Promise<unknown> => {
+      const reply = await send('Runtime.evaluate', { expression: `Promise.resolve(${expression})` });
+      const promiseObjectId = field(field(reply.result, 'result'), 'objectId');
+      if (field(reply.result, 'wasThrown') === true || typeof promiseObjectId !== 'string') {
+        throw new Error(`the expression threw in the page: ${String(field(field(reply.result, 'result'), 'description'))}\n${expression.slice(0, 400)}`);
+      }
+      const settled = await send('Runtime.awaitPromise', { promiseObjectId, returnByValue: true });
+      if (settled.error !== undefined || field(settled.result, 'wasThrown') === true) {
+        const why = settled.error ?? field(field(settled.result, 'result'), 'description');
+        throw new Error(`the promise was rejected in the page: ${JSON.stringify(why)}\n${expression.slice(0, 400)}`);
+      }
+      return field(field(settled.result, 'result'), 'value');
+    };
+
     socket.addEventListener('error', () => fail(new Error('the inspector refused the connection')));
     socket.addEventListener('close', () => fail(new Error('the inspector closed the connection')));
     socket.addEventListener('message', (event) => {
@@ -129,6 +145,7 @@ function connect(port: number, waitMsMax: number): Promise<InspectedPage> {
           settled = true;
           resolve({
             evaluate,
+            evaluateAwaited,
             runInEveryDocument: async (source) => {
               await send('Page.enable', {});
               await send('Page.setBootstrapScript', { source });

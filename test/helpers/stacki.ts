@@ -113,7 +113,9 @@ export async function launchStacki(context: TestContext, options: LaunchOptions 
       return {
         ...host.platform,
         ...(computer.remote === undefined ? {} : { remote: computer.remote }),
-        ...(options.questions === 'page' ? { dialogs: computer.dialogs, clipboard: computer.clipboard } : {}),
+        ...(options.questions === 'page'
+          ? { dialogs: computer.dialogs, clipboard: computer.clipboard, shell: { ...host.platform.shell, openExternal: computer.shell.openExternal } }
+          : {}),
       };
     },
   });

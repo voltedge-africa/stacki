@@ -236,6 +236,8 @@ export const messages = {
     'Stacki varsayılan dala standart bir MIT LICENSE dosyası, “Copyright (c) {year} {holder}”, commit eder. Böylece herkes uygulamayı kullanabilir, değiştirebilir ve paylaşabilir.',
   'apps.license.confirm': 'MIT lisansı ekle',
   'apps.license.title': '{name} uygulamasına MIT lisansı eklensin mi?',
+  'apps.loadFromFile': 'Dosyadan yükle…',
+  'apps.review.permissions': 'Bildirdiği izinler:',
   'apps.loadFromGitHub': 'Uygulamayı GitHub’dan yükle',
   'apps.makePublic.body':
     'İnternetteki herkes {name} deposunu görebilecek: yalnızca uygulamanın dosyalarını değil, tüm kodunu ve bütün geçmişini. Bu, Stacki’den geri alınamaz.',

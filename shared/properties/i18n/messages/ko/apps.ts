@@ -231,6 +231,8 @@ export const messages = {
     'Stacki가 기본 브랜치에 표준 MIT LICENSE 파일(“Copyright (c) {year} {holder}”)을 커밋합니다. 그러면 누구나 앱을 사용, 변경, 공유할 수 있습니다.',
   'apps.license.confirm': 'MIT 라이선스 추가',
   'apps.license.title': '{name}에 MIT 라이선스를 추가할까요?',
+  'apps.loadFromFile': '파일에서 설치…',
+  'apps.review.permissions': '앱이 선언한 권한:',
   'apps.loadFromGitHub': 'GitHub에서 앱 불러오기',
   'apps.makePublic.body':
     '인터넷의 모든 사람이 {name}을(를) 볼 수 있게 됩니다: 앱 파일뿐 아니라 모든 코드와 전체 기록이 공개됩니다. Stacki에서는 되돌릴 수 없습니다.',

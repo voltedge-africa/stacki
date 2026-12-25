@@ -28,7 +28,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { can, type RoleView } from '../../../shared/properties/projectRoles';
 import { appAuthorLogin, type AppStaged, type AppSummary, type AppsResult } from '../../../shared/properties/apps';
 import { appAccessFeature } from '../../../shared/properties/appsRpc';
-import { applyAppUpdate, commitApp, discardApp, listInstalledAppList, uninstallApp } from '../../ipc/appsBridge';
+import { applyAppUpdate, chooseAppFile, commitApp, discardApp, listInstalledAppList, uninstallApp } from '../../ipc/appsBridge';
 import { setAppAutoUpdate } from '../../ipc/appMarketplaceBridge';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
 import { AppsIcon, GitHubIcon, PlusIcon, SparkleIcon, RefreshIcon } from '../../ui/Icons';
@@ -163,6 +163,17 @@ export default function AppsPanel(props: AppsPanelProps) {
       setConnecting(true);
     },
     buildApp: () => void requestBuildApp(translate, props.notify),
+    // The system's picker in the desktop shell; in a browser's tab the page's own, which also takes a file from the person's computer.
+    fromFile: () =>
+      void run(
+        () => chooseAppFile(projectPath),
+        (value) => {
+          if (value !== undefined) {
+            setView('installed');
+            setStaged(value);
+          }
+        },
+      ),
   };
   usePanelRequests(install);
   // An app asking for its own settings (`app.openSettings`): its details open at that section.
@@ -406,6 +417,8 @@ export interface InstallActions {
   readonly connect: () => void;
   /** Opens the AI chat with the build prompt in its message box, unsent (appPrompt.ts). */
   readonly buildApp: () => void;
+  /** Picks an app's zip and shows its review before anything is installed. */
+  readonly fromFile: () => void;
 }
 
 interface AppActions extends AppItemActions {
@@ -433,6 +446,7 @@ export function InstallMenu({ install }: { readonly install: InstallActions }) {
         // The same sparkle as the AI chat's rail button: the item opens that chat. First, because building is the common start.
         { label: translate('apps.build.label'), icon: <SparkleIcon size={14} />, onSelect: install.buildApp },
         install.admin && { label: translate('apps.loadFromGitHub'), icon: <GitHubIcon size={14} />, disabled: install.busy, onSelect: install.connect },
+        install.admin && { label: translate('apps.loadFromFile'), icon: <AppsIcon size={14} />, disabled: install.busy, onSelect: install.fromFile },
       ]}
     />
   );
@@ -664,6 +678,16 @@ function InstallReview({
       </div>
       {manifest.description !== '' && <p>{manifest.description}</p>}
       <AppNetworkNote network={manifest.network} />
+      {manifest.permissions.length > 0 && (
+        <div className="apps-note">
+          {translate('apps.review.permissions')}
+          <ul>
+            {manifest.permissions.map((permission) => (
+              <li key={permission.id}>{permission.label}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       <p className="apps-note">SHA-256 {staged.sha256.slice(0, 16)}…</p>
       <div className="apps-actions">
         <Button type="button" variant="primary" className="apps-button" disabled={busy} onClick={onInstall}>

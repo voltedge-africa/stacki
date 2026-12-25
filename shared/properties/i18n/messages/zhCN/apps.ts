@@ -227,6 +227,8 @@ export const messages = {
   'apps.license.body': 'Stacki 会向默认分支提交一个标准 MIT LICENSE 文件，内容为“Copyright (c) {year} {holder}”。之后任何人都可以使用、修改和分享此应用。',
   'apps.license.confirm': '添加 MIT 许可证',
   'apps.license.title': '为 {name} 添加 MIT 许可证？',
+  'apps.loadFromFile': '从文件安装…',
+  'apps.review.permissions': '它声明的权限：',
   'apps.loadFromGitHub': '从 GitHub 加载应用',
   'apps.makePublic.body': '互联网上的所有人都将能看到 {name}：包括其全部代码和完整历史，而不仅是应用文件。此操作无法在 Stacki 中撤销。',
   'apps.makePublic.confirm': '设为公开',

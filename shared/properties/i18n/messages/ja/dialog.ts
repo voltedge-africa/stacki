@@ -44,6 +44,15 @@ export const messages = {
   'dialog.update.ready.later': '後で',
   'dialog.update.ready.restartNow': '今すぐ再起動',
   'dialog.update.upToDate.title': '最新の状態です',
+  'dialog.secretsImport.title': '保存したキーの再入力',
+  'dialog.secretsImport.message':
+    '以前のバージョンの Stacki が保存した一部のキーを開けませんでした。次の項目を入力し直してください。古い値は削除されていません。',
+  'dialog.secretsImport.cms': 'CMS キー（{name}）',
+  'dialog.secretsImport.media': 'メディアホスティングのキー（{name}）',
+  'dialog.secretsImport.deploy': 'デプロイリンク',
+  'dialog.secretsImport.claude': 'Claude API キー',
+  'dialog.secretsImport.settings': 'アプリの設定（{name}）',
+  'dialog.secretsImport.signIn': 'アプリのサインイン（{name}）',
   'dialog.usage.continue': '続ける',
   'dialog.usage.detail':
     'Stackiは、プロジェクトを開いた日に1回だけカウントを送信します。プロジェクト名、ファイルの内容、デバイスID、操作履歴は送信しません。日ごとの合計はCloudflareに最長366日間保存されます。Cloudflareのネットワークには接続元IPが見えますが、利用状況データベースには保存されません。この機能はファイル → 設定でいつでもオフにできます。',

@@ -239,6 +239,8 @@ export const messages = {
     'Stacki は標準の MIT LICENSE ファイル（“Copyright (c) {year} {holder}”）をデフォルトブランチにコミットします。以後、誰でもこのアプリを使用、変更、共有できます。',
   'apps.license.confirm': 'MIT ライセンスを追加',
   'apps.license.title': '{name} に MIT ライセンスを追加しますか？',
+  'apps.loadFromFile': 'ファイルからインストール…',
+  'apps.review.permissions': 'このアプリが宣言する権限:',
   'apps.loadFromGitHub': 'GitHub からアプリを読み込む',
   'apps.makePublic.body':
     'インターネット上の誰もが {name} を閲覧できるようになります。アプリのファイルだけでなく、すべてのコードと履歴全体が対象です。この操作は Stacki から元に戻せません。',

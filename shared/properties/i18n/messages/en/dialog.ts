@@ -44,6 +44,15 @@ export const messages = {
   'dialog.update.ready.later': 'Later',
   'dialog.update.ready.restartNow': 'Restart Now',
   'dialog.update.upToDate.title': 'You’re up to date',
+  'dialog.secretsImport.title': 'Saved Keys to Enter Again',
+  'dialog.secretsImport.message':
+    'Some keys saved by the earlier version of Stacki could not be opened. Enter these again. The old values have not been removed.',
+  'dialog.secretsImport.cms': 'CMS key ({name})',
+  'dialog.secretsImport.media': 'Media hosting keys ({name})',
+  'dialog.secretsImport.deploy': 'Deploy link',
+  'dialog.secretsImport.claude': 'Claude API key',
+  'dialog.secretsImport.settings': 'App settings ({name})',
+  'dialog.secretsImport.signIn': 'App sign-in ({name})',
   'dialog.usage.continue': 'Continue',
   'dialog.usage.detail':
     'Stacki sends one count on days you open a project. It sends no project names, file contents, device identifier, or activity history. Daily totals are kept on Cloudflare for up to 366 days; its network sees the connection IP, but the usage database does not store it. Turn this off any time in File → Settings.',

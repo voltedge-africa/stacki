@@ -246,6 +246,8 @@ export const messages = {
     'Stacki добавит в основную ветку стандартный файл LICENSE (MIT) с текстом «Copyright (c) {year} {holder}». После этого любой сможет использовать, изменять и распространять приложение.',
   'apps.license.confirm': 'Добавить лицензию MIT',
   'apps.license.title': 'Добавить лицензию MIT в {name}?',
+  'apps.loadFromFile': 'Установить из файла…',
+  'apps.review.permissions': 'Заявленные разрешения:',
   'apps.loadFromGitHub': 'Загрузить приложение с GitHub',
   'apps.makePublic.body': 'Все в интернете смогут видеть {name}: весь его код и всю историю, а не только файлы приложения. Отменить это из Stacki нельзя.',
   'apps.makePublic.confirm': 'Сделать публичным',

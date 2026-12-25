@@ -21,7 +21,7 @@ import { definedFields } from '../../shared/core/boundary';
 import type { DesktopShell } from './desktopShell';
 import type { PageAsks } from './pageAsks';
 import type { OpenDialogOptions, OpenDialogResult, PlatformHost, PlatformPage, PlatformUpdates, SecretSealer } from './platformHost';
-import type { RunCommand } from './node/command';
+import { runCommand, type RunCommand } from './node/command';
 import { createHeadlessCapture } from './node/headlessCapture';
 import { appFolders, appVersion } from './node/hostPaths';
 import { readImage } from './node/imageOps';
@@ -91,6 +91,10 @@ export async function nodePlatformHost(options: NodeHostOptions): Promise<Platfo
         void Promise.resolve(shown).catch((error: unknown) => console.warn('[server] the file manager could not be asked:', error));
       },
       openExternal: async (url) => {
+        // A person in a browser's tab gets the page in that browser, not in whichever one this computer opens links with.
+        if (options.askedClient() === 'tab' && (await options.asks.open(url)).kind === 'opened') {
+          return;
+        }
         const opened = await attached()?.openExternal(url);
         if (opened?.ok !== true) {
           openWithSystem(url);
@@ -236,10 +240,15 @@ async function runInShell(shell: DesktopShell, command: Exclude<HostCommand, 'op
  * refused Linux's `basic_text` under Electron (deploy links, the Claude key) refuse a key kept by file permissions.
  */
 async function sealer(userData: string, secretKey: NodeHostOptions['secretKey']): Promise<SecretSealer> {
-  const opened = await (secretKey === 'keyring' ? openSecretSealer(userData) : openSecretSealer(userData, { platform: process.platform, run: noKeyring }));
+  const opened = await openSecretSealer(userData, { platform: process.platform, run: keyringRunner(secretKey) });
   const kept = opened.crypt({ keyFile: 'accepted' });
   const guarded = opened.crypt({ keyFile: 'refused' });
   return { available: kept.available, strong: guarded.available, encrypt: kept.encrypt, decrypt: kept.decrypt };
+}
+
+/** How keyring programs are started: a key kept in its file starts none, so a suite never reaches the person's keyring. */
+export function keyringRunner(secretKey: NodeHostOptions['secretKey']): RunCommand {
+  return secretKey === 'keyring' ? runCommand : noKeyring;
 }
 
 /** A computer where no keyring program can be started, so the key is kept in its file: what a suite and a container need. */

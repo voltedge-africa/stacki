@@ -22,6 +22,7 @@ import {
   type WhisperDevice,
 } from '../../../../shared/properties/voice/whisperWorkerProtocol';
 import {
+  localModelFolder,
   modelRootOf,
   parseWhisperLanguage,
   parseWhisperModelId,
@@ -112,7 +113,7 @@ function configure(transformers: Transformers, request: Extract<ToWorker, { kind
   // scheme, or the server's route in a browser tab.
   const root = modelRootOf(request.modelBase);
   assert(root !== undefined, 'configure: the parser admitted only a model address');
-  env.localModelPath = root;
+  env.localModelPath = localModelFolder(root, self.location.origin);
   const wasm = env.backends.onnx.wasm;
   assert(wasm !== undefined, 'configure: the ONNX backend has WebAssembly settings');
   wasm.wasmPaths = { mjs: new URL(ortModuleURL, self.location.href).href, wasm: new URL(ortBinaryURL, self.location.href).href };

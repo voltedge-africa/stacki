@@ -1,5 +1,6 @@
 // Goal: what the desktop app does through a native window works in a browser's tab: a project is opened with the
-// in-app folder browser; a file and a whole folder dropped from the computer land in the project; a dropped project
+// in-app folder browser; a file and a whole folder dropped from the computer land in the project, a picture among its
+// assets, and a file dropped on the terminal is a path its shell can read; a dropped project
 // folder opens where it lies; the menu bar runs its commands and the address bar shows the site's own address; copying
 // the selection reaches the browser's clipboard; a preference is there after a relaunch on another port; and a lost
 // server is said on screen, and gone from it when the server is back for this page.
@@ -33,6 +34,15 @@ async function dropOn({ page }: EditorPage, selector: string, files: readonly st
   for (const type of ['dragEnter', 'dragOver', 'drop']) {
     await page.command('Input.dispatchDragEvent', { type, ...at, data });
   }
+}
+
+/** The files the server holds for the pages, one folder each. */
+function copies(uploads: string): readonly string[] {
+  return fs.readdirSync(uploads).flatMap((run) => fs.readdirSync(path.join(uploads, run)));
+}
+
+function railButton(name: string): string {
+  return `[...document.querySelectorAll('.rail button')].find((button) => (button.getAttribute('aria-label') ?? '').startsWith(${JSON.stringify(name)}))`;
 }
 
 /** Opens the menu named `menu` in the menu bar and chooses `item`. */
@@ -103,16 +113,17 @@ browserTest('files and folders dropped on the page land in the project, and a dr
   fs.writeFileSync(path.join(outside, 'kit', 'readme.txt'), 'kit');
   fs.writeFileSync(path.join(outside, 'kit', 'icons', 'a b.svg'), '<svg xmlns="http://www.w3.org/2000/svg"/>');
   fs.writeFileSync(path.join(outside, 'notes.txt'), 'notes from outside');
+  fs.writeFileSync(path.join(outside, 'photo.svg'), '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>');
   // More bytes than any one message: the file is streamed.
   fs.writeFileSync(path.join(outside, 'large.bin'), Buffer.alloc(24 * 1024 * 1024, 7));
+  fs.mkdirSync(path.join(site, 'public'));
+  fs.writeFileSync(path.join(site, 'public', 'here.svg'), '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>');
   const shop = makeSite(root, { folder: 'shop' });
   const server = await serveEditor(context, { root, project: site });
   await inBrowser(server.url.href, async (editor) => {
     const { page, until } = editor;
     await until('the project is open', PROJECT_OPEN);
-    await page.evaluate(
-      `([...document.querySelectorAll('.rail button')].find((button) => (button.getAttribute('aria-label') ?? '').startsWith('Files')).click(), true)`,
-    );
+    await page.evaluate(`(${railButton('Files')}.click(), true)`);
     await until('the file tree is shown', `document.querySelector('.files-tree') !== null`);
     await dropOn(editor, '.files-tree', [path.join(outside, 'kit'), path.join(outside, 'notes.txt'), path.join(outside, 'large.bin')]);
     const landed = (name: string): string => path.join(site, name);
@@ -130,9 +141,36 @@ browserTest('files and folders dropped on the page land in the project, and a dr
     const uploads = path.join(root, 'data', 'uploads');
     await waitFor({
       what: 'no copy is left',
-      read: () => fs.readdirSync(uploads).flatMap((run) => fs.readdirSync(path.join(uploads, run))).length,
+      read: () => copies(uploads).length,
       until: (count) => count === 0,
     });
+
+    // The Assets panel takes a picture into the project's assets.
+    await page.evaluate(`(${railButton('Assets')}.click(), true)`);
+    const publicFolder = `[...document.querySelectorAll('.asset-folder')].find((row) => row.textContent.trim() === 'public')`;
+    await until('the public folder is listed', `(${publicFolder}?.setAttribute('data-suite', 'public'), ${publicFolder} !== undefined)`);
+    await dropOn(editor, '[data-suite="public"]', [path.join(outside, 'photo.svg')]);
+    await waitFor({
+      what: 'the dropped picture is an asset',
+      read: () => fs.existsSync(landed('public/photo.svg')),
+      until: (there) => there,
+    });
+
+    // The terminal is given a path it can read: the shell copies the file from it.
+    await page.evaluate(`(document.querySelector('.titlebar button[aria-label*="erminal"]').click(), true)`);
+    await until('the terminal is open', `document.querySelector('.term-host .xterm') !== null`);
+    await page.evaluate(`(document.querySelector('.term-host .xterm-helper-textarea').focus(), true)`);
+    await page.command('Input.insertText', { text: 'cp ' });
+    await dropOn(editor, '.term-host', [path.join(outside, 'notes.txt')]);
+    await waitFor({ what: 'the terminal’s copy is on the server', read: () => copies(uploads).length, until: (count) => count === 1 });
+    // The path is typed once the server has answered with it, which nothing on the page says.
+    await page.evaluate('new Promise((resolve) => setTimeout(resolve, 500))');
+    await page.command('Input.insertText', { text: ' from-terminal.txt' });
+    for (const type of ['rawKeyDown', 'char', 'keyUp']) {
+      await page.command('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });
+    }
+    await waitFor({ what: 'the shell copied it', read: () => fs.existsSync(landed('from-terminal.txt')), until: (there) => there });
+    assert.equal(fs.readFileSync(landed('from-terminal.txt'), 'utf8'), 'notes from outside');
 
     // A project folder dropped on the window opens where it is: found beside the open project by what is in it.
     await dropOn(editor, '.titlebar', [shop]);

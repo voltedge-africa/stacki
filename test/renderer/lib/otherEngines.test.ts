@@ -6,7 +6,7 @@
 // with them was looked at by hand; the browser suites (test/electron/http/browser*.test.ts) run in Chromium.
 import assert from 'node:assert/strict';
 import { test, type TestContext } from 'vite-plus/test';
-import type * as CaretModule from '../../../shared/drawing/caretAt.ts';
+import type * as CaretModule from '../../../shared/page/caretAt.ts';
 import type * as RefusedModule from '../../../src/features/hostAsk/refusedCopies.ts';
 import type * as PinchModule from '../../../src/lib/pinchAsWheel.ts';
 import loadRendererModule from '../../helpers/rendererModule.ts';
@@ -15,7 +15,7 @@ const has = (value: unknown, name: string): boolean => typeof value === 'object'
 const isCaret = (value: unknown): value is typeof CaretModule => has(value, 'caretRangeAt');
 const isPinch = (value: unknown): value is typeof PinchModule => has(value, 'sendPinchAsWheel');
 const isRefused = (value: unknown): value is typeof RefusedModule => has(value, 'catchRefusedCopies');
-const [caret, pinch, refused] = ['shared/drawing/caretAt.ts', 'src/lib/pinchAsWheel.ts', 'src/features/hostAsk/refusedCopies.ts'].map(loadRendererModule);
+const [caret, pinch, refused] = ['shared/page/caretAt.ts', 'src/lib/pinchAsWheel.ts', 'src/features/hostAsk/refusedCopies.ts'].map(loadRendererModule);
 assert.ok(isCaret(caret) && isPinch(pinch) && isRefused(refused));
 
 /** A range that says where it was put. */

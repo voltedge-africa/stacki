@@ -12,7 +12,7 @@
 import { PLATFORM_LIMITS } from '../../../shared/core/limits';
 import { assert } from '../../../shared/core/assert';
 import { isDOMElement } from './richContentModel';
-import { caretRangeAt } from '../../../shared/drawing/caretAt';
+import { caretRangeAt } from '../../../shared/page/caretAt';
 
 /** On a chip inside the selection; never read back (richContentModel.ts reads a chip's data-expr alone). */
 export const CHIP_SELECTED_CLASS = 'is-selected';

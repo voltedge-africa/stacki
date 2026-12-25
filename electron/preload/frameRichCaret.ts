@@ -4,7 +4,7 @@
 // caret goes instead to the nearest line: the one closest in height, then the character closest across it, so a press
 // past a line's end is that line's end. A drag from such a point selects from there, and Shift extends.
 import { caretByGeometry, selectTextOffsets } from './frameTextSelection';
-import { caretRangeAt } from '../../shared/drawing/caretAt';
+import { caretRangeAt } from '../../shared/page/caretAt';
 
 /** Text nodes and empty lines read for one press are bounded. */
 const CARET_LIMITS = { nodesMax: 5_000, depthMax: 64 } as const;

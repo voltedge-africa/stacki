@@ -18,7 +18,7 @@
 import { assert } from '../../shared/core/assert';
 import { isElement, isText } from './frameBasics';
 import { elementsWithPath, pathsOf, runsOf } from './frameRegions';
-import { caretRangeAt } from '../../shared/drawing/caretAt';
+import { caretRangeAt } from '../../shared/page/caretAt';
 
 // Bounds on the walk: siblings scanned per container, and containers per path.
 const INLINE_LIMITS = { childrenMax: 4096, containersMax: 256, descendantsMax: 4096 } as const;

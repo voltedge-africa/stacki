@@ -7,7 +7,7 @@ import { placeTextCaret, textEditorRoot, textSelection, type TextSpace } from '.
 import { installNativeTextEvents } from './frameTextNativeEvents';
 import { installInterceptedPointer, pointOnWords } from './frameTextPointer';
 import { holdTextEditing, isCanvasTextEditing, styleTextEditor } from './frameTextEditing';
-import { caretRangeAt } from '../../shared/drawing/caretAt';
+import { caretRangeAt } from '../../shared/page/caretAt';
 
 export interface NativeTextResult {
   /** What to save: empty when nothing changed or the edit was cancelled. */

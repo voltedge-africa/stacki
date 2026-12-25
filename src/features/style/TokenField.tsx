@@ -16,7 +16,7 @@ import { caretPlacementAt, placeCaret } from './tokenFieldCaret';
 import { appHistorySteps, EMPTY_FIELD_HISTORY, type FieldHistory, type FieldSnapshot, recordEdit, redoStep, undoStep } from './tokenFieldHistory';
 import { APP_HISTORY_EVENT, RICH_HISTORY_EVENT } from '../../editor/canvasTextFocus';
 import { chipSource, type PastedLineBreaks, pastedSegments, pastedText, selectedSource, selectionRangeIn } from './tokenFieldClipboard';
-import { caretRangeAt } from '../../../shared/drawing/caretAt';
+import { caretRangeAt } from '../../../shared/page/caretAt';
 
 // ── Inline token editor ──────────────────────────────────────────────────────
 // The applied variable renders as a purple chip *inside* the field, with editable

@@ -1,5 +1,5 @@
 import type { TextMatch } from './frameTextMatch';
-import { caretRangeAt } from '../../shared/drawing/caretAt';
+import { caretRangeAt } from '../../shared/page/caretAt';
 
 export interface TextOffsets {
   readonly start: number;

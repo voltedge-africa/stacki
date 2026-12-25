@@ -6,7 +6,7 @@
 import { clientKind } from './clientPlatform';
 
 const EVERYTHING_BUT_THE_TOP =
-  'allow-same-origin allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads allow-pointer-lock allow-presentation allow-orientation-lock';
+  'allow-same-origin allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads allow-pointer-lock';
 
 /** The `sandbox` of a site's frame; none in Electron's window. */
 export function siteFrameSandbox(): string | undefined {

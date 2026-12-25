@@ -16,6 +16,7 @@ import { err, ok, type Result } from '../../../shared/core/result';
 import { powerShellCommand, runCommand, type CommandRequest, type RunCommand } from './command';
 import { moveToFreedesktopTrash } from './trashFreedesktop';
 import { systemFailure, type TrashFailure, type TrashResult } from './trashResult';
+import { hostWords } from '../hostWords';
 
 export interface TrashHost {
   readonly platform: NodeJS.Platform;
@@ -55,7 +56,7 @@ class TrashError extends Error {
   readonly code: string;
 
   constructor(item: string, failure: TrashFailure) {
-    super(`Could not move ${item} to the Trash: ${failure.detail}`);
+    super(hostWords('error.server.trashFailed', { item, detail: failure.detail }));
     this.name = 'TrashError';
     this.code = failure.code ?? failure.kind;
   }
@@ -136,22 +137,41 @@ async function moveWithFinder(item: string, found: fs.Stats, host: TrashHost): P
 /** The exit code the script gives when the bin would not take the item, so it was not asked to. */
 const NO_BIN_EXIT_CODE = 3;
 
+/** What the script below says when it refuses, as words for the person: PowerShell's own console cannot carry every language. */
+const REFUSALS = {
+  'bin-off': 'error.server.trashBinOff',
+  'drive-without-bin': 'error.server.trashDriveNoBin',
+  'network-folder': 'error.server.trashNetworkFolder',
+  'too-large': 'error.server.trashTooLarge',
+} as const;
+
+function refusalWords(printed: string): string {
+  if (printed === '') {
+    return hostWords('error.server.trashStillThere');
+  }
+  return isRefusal(printed) ? hostWords(REFUSALS[printed]) : printed;
+}
+
+function isRefusal(printed: string): printed is keyof typeof REFUSALS {
+  return Object.hasOwn(REFUSALS, printed);
+}
+
 // SHFileOperation, which Microsoft.VisualBasic calls, deletes for good without a word where there is no recycle bin or
 // the item is larger than it. So the script first asks what kind of drive this is and what its bin is set to take.
 const RECYCLE_SCRIPT = [
   '$item = $env:STACKI_TRASH_ITEM',
   `function Refuse($why) { [Console]::Error.WriteLine($why); exit ${NO_BIN_EXIT_CODE} }`,
   '$root = [IO.Path]::GetPathRoot($item)',
-  "if ($root -notmatch '^[A-Za-z]:') { Refuse 'A network folder has no Recycle Bin.' }",
-  "if ([IO.DriveInfo]::new($root).DriveType -ne [IO.DriveType]::Fixed) { Refuse 'This drive has no Recycle Bin.' }",
+  "if ($root -notmatch '^[A-Za-z]:') { Refuse 'network-folder' }",
+  "if ([IO.DriveInfo]::new($root).DriveType -ne [IO.DriveType]::Fixed) { Refuse 'drive-without-bin' }",
   "$volume = Get-CimInstance Win32_Volume -Filter ('DriveLetter=''' + $root.Substring(0, 2) + '''')",
   "$guid = if ($volume -and $volume.DeviceID -match '\\{[^}]+\\}') { $Matches[0] } else { '' }",
   "$settings = Get-ItemProperty -LiteralPath ('HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\BitBucket\\Volume\\' + $guid) -ErrorAction SilentlyContinue",
-  "if ($settings.NukeOnDelete -eq 1) { Refuse 'The Recycle Bin is turned off for this drive.' }",
+  "if ($settings.NukeOnDelete -eq 1) { Refuse 'bin-off' }",
   '$entry = Get-Item -LiteralPath $item -Force',
   '$isLink = [bool]($entry.Attributes -band [IO.FileAttributes]::ReparsePoint)',
   '$bytes = if ($isLink) { 0 } elseif ($entry.PSIsContainer) { (Get-ChildItem -LiteralPath $item -Recurse -Force -File | Measure-Object Length -Sum).Sum } else { $entry.Length }',
-  "if ($settings.MaxCapacity -and $bytes -gt ([long]$settings.MaxCapacity * 1MB)) { Refuse 'This is larger than the Recycle Bin.' }",
+  "if ($settings.MaxCapacity -and $bytes -gt ([long]$settings.MaxCapacity * 1MB)) { Refuse 'too-large' }",
   'Add-Type -AssemblyName Microsoft.VisualBasic',
   "if ($entry.PSIsContainer) { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($item, 'OnlyErrorDialogs', 'SendToRecycleBin', 'ThrowException') } else { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($item, 'OnlyErrorDialogs', 'SendToRecycleBin', 'ThrowException') }",
 ];
@@ -173,10 +193,10 @@ async function runAndConfirm(item: string, request: CommandRequest, run: RunComm
   if (!ran.ok) {
     return err(
       ran.error.kind === 'timeout'
-        ? { kind: 'refused', code: 'ETIMEDOUT', detail: 'The system did not answer in time.' }
-        : { kind: 'refused', code: ran.error.code, detail: `${request.command} could not be started.` },
+        ? { kind: 'refused', code: 'ETIMEDOUT', detail: hostWords('error.server.trashNoAnswer') }
+        : { kind: 'refused', code: ran.error.code, detail: hostWords('error.server.trashNotStarted', { command: request.command }) },
     );
   }
-  const detail = ran.value.stderr.trim() || 'The item is still where it was.';
+  const detail = refusalWords(ran.value.stderr.trim());
   return err({ kind: ran.value.exitCode === NO_BIN_EXIT_CODE ? 'no-bin' : 'refused', code: undefined, detail });
 }

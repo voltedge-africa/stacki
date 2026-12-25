@@ -14,6 +14,8 @@
 //   For trying the script out, each of which makes the result unofficial and is said in the output:
 //   --idle-seconds=<n>     wait this long before reading idle memory, not 60
 //   --skip-full-load       leave the full-load session out (its limit is then not measured, and the report fails)
+//   --only-full-load       leave the untouched launch out: a full-load check in about two minutes (the idle and
+//                          launch limits are then not measured, and the report fails)
 //   --limit-idle-mb=<n> --limit-full-load-mb=<n> --limit-launch-s=<n> --limit-interactive-s=<n> --limit-open-s=<n>
 //                          another limit than the owner's, to see the report fail
 //
@@ -48,6 +50,7 @@ interface Options {
   readonly jsonFile: string;
   readonly idleSeconds: number;
   readonly fullLoad: 'run' | 'skip';
+  readonly idleLaunch: 'run' | 'skip';
   readonly limits: ResourceLimits;
 }
 
@@ -63,6 +66,7 @@ function readOptions(argv: readonly string[]): Options {
       json: { type: 'string' },
       'idle-seconds': { type: 'string' },
       'skip-full-load': { type: 'boolean' },
+      'only-full-load': { type: 'boolean' },
       'limit-idle-mb': { type: 'string' },
       'limit-full-load-mb': { type: 'string' },
       'limit-launch-s': { type: 'string' },
@@ -80,6 +84,9 @@ function readOptions(argv: readonly string[]): Options {
     }
     return value;
   };
+  if (values['skip-full-load'] === true && values['only-full-load'] === true) {
+    throw new UsageError('--only-full-load and --skip-full-load leave nothing to measure between them');
+  }
   const display = values.display ?? process.env['DISPLAY'] ?? 'private';
   return {
     appFolder: path.resolve(values.app ?? defaultAppFolder()),
@@ -88,6 +95,7 @@ function readOptions(argv: readonly string[]): Options {
     jsonFile: path.resolve(values.json ?? path.join(ROOT, 'release', 'reports', 'resource-report.json')),
     idleSeconds: positive('idle-seconds', values['idle-seconds'], 60),
     fullLoad: values['skip-full-load'] === true ? 'skip' : 'run',
+    idleLaunch: values['only-full-load'] === true ? 'skip' : 'run',
     limits: {
       idleMegabytes: positive('limit-idle-mb', values['limit-idle-mb'], OWNER_LIMITS.idleMegabytes),
       fullLoadMegabytes: positive('limit-full-load-mb', values['limit-full-load-mb'], OWNER_LIMITS.fullLoadMegabytes),
@@ -244,6 +252,7 @@ async function main(): Promise<number> {
         referenceSite: reference.folder,
         largeSite: large.folder,
         fullLoad: options.fullLoad,
+        idleLaunch: options.idleLaunch,
         log: (line) => console.log(`  ${line}`),
       });
       const verdicts = judge(result.measurements, options.limits);
@@ -266,7 +275,7 @@ async function main(): Promise<number> {
 
     const kept = runs.every((run) => allKept(run.verdicts) && run.result.agentProgramsTooEarly.length === 0);
     const customLimits = JSON.stringify(options.limits) !== JSON.stringify(OWNER_LIMITS);
-    const official = !customLimits && options.idleSeconds === 60 && options.fullLoad === 'run' && privateDisplay === undefined;
+    const official = !customLimits && options.idleSeconds === 60 && options.fullLoad === 'run' && options.idleLaunch === 'run' && privateDisplay === undefined;
     fs.mkdirSync(path.dirname(options.jsonFile), { recursive: true });
     fs.writeFileSync(
       options.jsonFile,

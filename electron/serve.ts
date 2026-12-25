@@ -326,6 +326,17 @@ async function serve(argv: readonly string[]): Promise<void> {
   const given = parseArguments(argv);
   // Set below, once the server answers; `stop` is what every way of ending comes to.
   let stop: () => void = () => undefined;
+  // Listened for from the first moment and for as long as the process lives: a signal with no listener ends it at once,
+  // with its children left running. One that arrives while it starts is carried out once it has; a second one does not
+  // wait for that. One that arrives while it stops changes nothing.
+  const signals = { asked: false };
+  const signalled = (): void => {
+    if (served === undefined && signals.asked) {
+      process.exit(0);
+    }
+    signals.asked = true;
+    stop();
+  };
   let served: Served | undefined = undefined;
   const shell: ShellWindow | undefined =
     given.window === 'shell'
@@ -342,6 +353,8 @@ async function serve(argv: readonly string[]): Promise<void> {
           },
         })
       : undefined;
+  process.on('SIGTERM', signalled);
+  process.on('SIGINT', signalled);
   const idleRelease = startIdleRelease();
   served = await startServe({
     folder: given.folder,
@@ -364,8 +377,10 @@ async function serve(argv: readonly string[]): Promise<void> {
     stopping = true;
     void close().finally(() => process.exit(0));
   };
-  process.once('SIGTERM', stop);
-  process.once('SIGINT', stop);
+  if (signals.asked) {
+    stop();
+    return;
+  }
 
   // The desktop shell's launcher reads this line; anything before it is log (desktop/bridge/launchProtocol.ts).
   process.stdout.write(formatReadyLine({ url: shell === undefined ? link() : `${link()}&client=shell`, handOffToken: server.access.handOffToken }));

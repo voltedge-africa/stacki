@@ -270,9 +270,11 @@ real microphone, the Balanced and Best models, macOS and Windows.
    - `openRequested` events are links that wanted a new window. The shell opens nothing by itself; `bridge.openExternal`
      does.
 3. **Answer `POST /shell/open`** with `Authorization: Bearer <handOffToken>` and a body `parseLaunchRequest` reads:
-   `{"kind":"folder","folder":"/…"}`, `{"kind":"link","link":"stacki://…"}` or `{"kind":"focus"}`. Answer 2xx within
-   5 seconds, before opening anything, and bring the window to the front (`bridge.window.focus()`). Any other answer
-   means "not our server", and the launch replaces this one. The link is passed on as it came: its rules are the
+   `{"kind":"folder","folder":"/…"}`, `{"kind":"link","link":"stacki://…"}` or `{"kind":"focus"}`. Send `102
+   Processing` as soon as the token is right, then answer 2xx before opening anything, and bring the window to the
+   front (`bridge.window.focus()`). A server that says nothing at all for 5 seconds is taken to hang; one that has
+   sent the 102 is never replaced for being slow. Any other final answer means "not our server", and the launch
+   replaces this one. The link is passed on as it came: its rules are the
    server's (`docs/deep-links.md`).
 4. **Stop in order on SIGTERM and SIGINT**, with everything it started. After a crash the guard ends what is left: the
    server's own process group, and every process that still carries the server's mark, which is how a program the

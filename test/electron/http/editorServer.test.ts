@@ -92,6 +92,23 @@ async function world(context: TestContext, extra: Pick<Parameters<typeof startEd
   return { server, project, uploads, handOffs, cookie, linksUsed: () => used, settings, modelRoot: path.join(root, 'models') };
 }
 
+/** The interim statuses a hand-off is answered with before its final one. */
+function informed(server: EditorServer, headers: Readonly<Record<string, string>>): Promise<readonly number[]> {
+  return new Promise((resolve, reject) => {
+    const statuses: number[] = [];
+    const request = http.request(
+      { host: '127.0.0.1', port: server.port, path: '/shell/open', method: 'POST', headers: { host: `127.0.0.1:${String(server.port)}`, ...headers } },
+      (response) => {
+        response.resume();
+        response.on('end', () => resolve(statuses));
+      },
+    );
+    request.on('information', (interim) => statuses.push(interim.statusCode));
+    request.on('error', reject);
+    request.end('{"kind":"focus"}');
+  });
+}
+
 interface Answer {
   readonly status: number;
   readonly headers: IncomingHttpHeaders;
@@ -280,6 +297,9 @@ test('a later launch hands over a folder or a link with the hand-off token, and 
   assert.equal((await post({ cookie }, '{"kind":"focus"}')).status, 401, 'a page is not a launcher');
   assert.equal((await post({ authorization: `Bearer ${server.access.linkToken()}` }, '{"kind":"focus"}')).status, 401);
   assert.deepStrictEqual(handOffs, [{ kind: 'folder', folder: '/home/me/site' }, { kind: 'link', link: 'stacki://open?x=1' }, { kind: 'focus' }]);
+  // The launcher is told the request arrived before anything is done with it; a stranger is told nothing of the kind.
+  assert.deepEqual(await informed(server, bearer), [102]);
+  assert.deepEqual(await informed(server, {}), []);
   assert.equal(parseHandOff('{"kind":"link","link":""}'), undefined);
   assert.equal(parseHandOff('null'), undefined);
 });

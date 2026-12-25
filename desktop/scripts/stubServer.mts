@@ -70,6 +70,7 @@ async function takeRequest(request: http.IncomingMessage, response: http.ServerR
     response.writeHead(401).end();
     return;
   }
+  response.writeProcessing();
   let body = '';
   for await (const chunk of request.setEncoding('utf8')) {
     body += String(chunk);

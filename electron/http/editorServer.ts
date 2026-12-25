@@ -390,6 +390,9 @@ class Routes {
       sendStatus(response, 401);
       return;
     }
+    // "Received, working", before anything is done with it: a launcher that hears this does not take us to hang
+    // (desktop/launcher/handOff.mts).
+    response.writeProcessing();
     const chunks: Buffer[] = [];
     let bytes = 0;
     for await (const chunk of request) {
@@ -402,7 +405,7 @@ class Routes {
       chunks.push(part);
     }
     const asked = parseHandOff(Buffer.concat(chunks).toString('utf8'));
-    // Answered before anything is opened: the launcher waits five seconds at most (desktop/README.md).
+    // Answered before anything is opened: the launcher is waiting to end (desktop/README.md).
     sendStatus(response, asked === undefined ? 400 : 204);
     if (asked !== undefined) {
       this.options.onHandOff(asked);

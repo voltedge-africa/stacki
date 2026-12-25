@@ -21,6 +21,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import * as esbuild from 'esbuild';
 import { isRecord } from '../bridge/shellResult.ts';
 import { loadOnFirstUse } from './loadOnFirstUse.mts';
 
@@ -89,10 +90,22 @@ export function stageServer(target: string): StagedServer {
     `${JSON.stringify({ name: manifest['name'], productName: manifest['productName'], version: manifest['version'], private: true }, undefined, 2)}\n`,
   );
   // The entry is not the server itself, so that the server's own files keep the paths they have in a checkout.
-  fs.writeFileSync(path.join(target, 'main.js'), "'use strict';\nrequire('./dist/electron/serve.js');\n");
+  fs.writeFileSync(path.join(target, 'main.js'), "'use strict';\nrequire('./dist/electron/serve.js').runServe(process.argv.slice(2));\n");
 
   const packages = copyPackages([...dependencyNames(manifest, 'dependencies'), ...SERVER_PACKAGES], path.join(target, 'node_modules'));
+  minifyCompiler(path.join(target, 'node_modules', 'typescript', 'lib', 'typescript.js'));
   return { folder: target, packages, modules: deferImports(path.join(target, 'dist')) };
+}
+
+/**
+ * The TypeScript compiler is the largest module of the server and of code intelligence, and a runtime keeps a script's
+ * whole source: minified it is 3.6 MB for 9.1, and a process that loaded it holds 8 to 20 MB less
+ * (docs/plans/thin-client.md). Only this package is minified: the server's own modules keep their lines, so that a
+ * stack trace names them.
+ */
+export function minifyCompiler(file: string): void {
+  const source = fs.readFileSync(file, 'utf8');
+  fs.writeFileSync(file, esbuild.transformSync(source, { minify: true, platform: 'node' }).code);
 }
 
 /**

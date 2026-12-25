@@ -251,13 +251,6 @@ export interface AgentHostDeps {
   readonly entryOf?: (agent: AgentId) => string | undefined;
   /** Whether the app is in front (a visible window); an agent is only started early for a person who is looking. Absent means yes. */
   readonly isForeground?: () => boolean;
-  /**
-   * What starting early (the panel's settings probe, `prewarm`) may do. Absent, and in the app, `in-running-program`:
-   * it prepares a session in an agent's program that already runs, and never starts the program, which waits for the
-   * first message (docs/plans/thin-client.md, "Agent programs"). `may-start-program` is how it was before that rule;
-   * the suites that drive parking, adoption and the limits from a cold start still ask for it.
-   */
-  readonly earlyStart?: 'in-running-program' | 'may-start-program';
   /** Free memory over total memory, 0 to 1; the operating system's by default. Idle adapters leave sooner when it is low. */
   readonly freeMemoryRatio?: () => number;
   /** A small JPEG data URL of a sent image, stored beside its name so the transcript can show it after a restart; undefined when it cannot be made. Absent: no thumbnails. */
@@ -642,7 +635,7 @@ export class AgentHost {
       // And only of an agent whose program already runs here: an agent's program starts with the first message or
       // when the person asks for something only it can answer (its earlier sessions), never because the panel opened
       // (docs/plans/thin-client.md, "Agent programs"). Its first session lists its settings anyway.
-      if (trusted && availability.state === 'ready' && this.needsListing(availability.agent) && this.earlyStartAllowed(processKey(availability.agent, root))) {
+      if (trusted && availability.state === 'ready' && this.needsListing(availability.agent) && this.processes.has(processKey(availability.agent, root))) {
         if (this.listedWith.has(availability.agent)) {
           this.dropWarm(availability.agent); // A session started early by the CLI used before holds its old list.
         }
@@ -2578,12 +2571,7 @@ export class AgentHost {
    * Why an agent must not be started early now, or undefined when it may. Track changes is not a reason: it
    * only decides whether a turn takes snapshots, and a pre-warmed session takes none until a turn begins.
    */
-  /** Whether something that starts early may go on for the agent and project of `key` (AgentHostDeps.earlyStart). */
-  private earlyStartAllowed(key: string): boolean {
-    return this.processes.has(key) || this.deps.earlyStart === 'may-start-program';
-  }
-
-  private warmBlocker(target: WarmTarget): 'background' | 'untrusted' | 'unavailable' | 'crashed' | 'held' | 'full' | 'not-started' | undefined {
+  private warmBlocker(target: WarmTarget): 'background' | 'untrusted' | 'unavailable' | 'crashed' | 'held' | 'not-started' | undefined {
     if (this.deps.isForeground?.() === false) {
       return 'background';
     }
@@ -2602,12 +2590,9 @@ export class AgentHost {
     }
     // Starting early prepares a session in a program that already runs (the next new chat's), and never starts the
     // program: that waits for the first message (docs/plans/thin-client.md, "Agent programs").
-    if (!this.earlyStartAllowed(key)) {
+    // It therefore never evicts a process someone may be using, and never goes past the process limit.
+    if (!this.processes.has(key)) {
       return 'not-started';
-    }
-    // Starting early never evicts a process someone may be using, and never goes past the process limit.
-    if (!this.processes.has(key) && this.processes.size >= AI_LIMITS.processesMax) {
-      return 'full';
     }
     return undefined;
   }

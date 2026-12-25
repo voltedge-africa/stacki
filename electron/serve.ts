@@ -25,8 +25,9 @@ import { formatFirstFrameLine, formatReadyLine } from '../desktop/bridge/launchP
 import { forgetAllocatorVariables } from '../desktop/bridge/serverAllocator';
 import { isBrowserLink } from './app/windowSecurity';
 import { createAppServices, type AppServices } from './core/appServices';
+import type { ChannelRegistry } from './host/channelRegistry';
 import { createPageAsks } from './host/pageAsks';
-import type { PlatformPage } from './host/platformHost';
+import type { PlatformHost, PlatformPage } from './host/platformHost';
 import { nodePlatformHost } from './host/nodeHost';
 import { appVersion } from './host/node/hostPaths';
 import { startIdleRelease } from './host/node/idleRelease';
@@ -34,8 +35,8 @@ import { openWithSystem } from './host/node/systemOpener';
 import { makeUploadsFolder } from './host/node/uploadsFolder';
 import { recordMicrophone } from './host/node/microphoneRecorder';
 import { createShellWindow, type ShellWindow } from './host/shellWindow';
-import { startEditorServer, type HandOff } from './http/editorServer';
-import { createPageChannels } from './http/pageChannels';
+import { startEditorServer, type EditorServer, type HandOff } from './http/editorServer';
+import { createPageChannels, type PageChannels } from './http/pageChannels';
 import { createPreviewProxy, type PreviewProxy } from './http/previewProxy';
 import { openSessionSecret } from './http/sessionSecret';
 import { readRemotePicture } from './http/remotePicture';
@@ -89,33 +90,46 @@ function parseArguments(argv: readonly string[]): Arguments {
   return { folder, port, userData, secretKey, window };
 }
 
-async function serve(argv: readonly string[]): Promise<void> {
-  // Before anything is started: the allocator's settings were this process's alone (desktop/bridge/serverAllocator.ts).
-  forgetAllocatorVariables(process.env);
-  const given = parseArguments(argv);
+/** A server to start: what the command line says, and the seams a suite starts the same server through (test/helpers/stacki.ts). */
+export interface ServeOptions {
+  readonly folder: string | undefined;
+  /** 0: any free port. */
+  readonly port: number;
+  readonly userData: string | undefined;
+  readonly secretKey: 'keyring' | 'file';
+  readonly shell?: ShellWindow;
+  /** The services asked to quit, after they were stopped or before. */
+  readonly quit: () => void;
+  readonly onFirstFrame?: () => void;
+  readonly idleRelease?: ReturnType<typeof startIdleRelease>;
+  /** The platform the services get, made from this computer's; this computer's when absent. */
+  readonly platformOf?: (computer: PlatformHost, page: PlatformPage) => PlatformHost;
+  /** Stands between the services and the pages' channels, to see what passes. */
+  readonly registryOf?: (channels: PageChannels) => ChannelRegistry;
+  /** Where the sites' proxies start looking for a port; the one after the server's when absent, 0 for any. */
+  readonly previewFirstPort?: number;
+  /** `none`: a page is offered neither this computer's microphone nor its browser, as a suite's must not be. */
+  readonly reach?: 'computer' | 'none';
+}
+
+export interface Served {
+  readonly services: AppServices;
+  readonly platform: PlatformHost;
+  readonly server: EditorServer;
+  readonly previewOrigin: () => string | undefined;
+  readonly uploadsRoot: string;
+  /** The address that signs a browser in, once. */
+  readonly link: () => string;
+  /** Stops the server and everything the services started. */
+  readonly close: () => Promise<void>;
+}
+
+export async function startServe(given: ServeOptions): Promise<Served> {
+  const { shell, idleRelease } = given;
   // Made as this function goes on; what is made first reaches the rest through these, never before they are set.
   let services: AppServices | undefined = undefined;
   let proxy: PreviewProxy | undefined = undefined;
 
-  // Set below, once the server answers; `stop` is what every way of ending comes to.
-  let stop: () => void = () => undefined;
-  const shell: ShellWindow | undefined =
-    given.window === 'shell'
-      ? createShellWindow({
-          input: process.stdin,
-          holdClose: () => services?.holdClose() ?? false,
-          onGone: () => stop(),
-          onFocus: () => services?.noteWindowFocus(),
-          // The shell opens no window of its own for a link: it goes to the person's browser, as a tab's would.
-          onOpenRequested: (url) => {
-            if (isBrowserLink(url)) {
-              void platform.shell.openExternal(url).catch((error: unknown) => console.warn(`[server] could not open ${url}:`, error));
-            }
-          },
-        })
-      : undefined;
-
-  const idleRelease = startIdleRelease();
   const channels = createPageChannels({
     toPage: (text) => proxy?.toPage(text) ?? text,
     toServer: (text) => proxy?.toServer(text) ?? text,
@@ -130,8 +144,7 @@ async function serve(argv: readonly string[]): Promise<void> {
     // browser's tab is on screen already.
     onFirstFrame: () => {
       shell?.firstFrame();
-      // In the log: when a launch reached its first frame is what a measurement of it reads (desktop/bridge/launchProtocol.ts).
-      process.stdout.write(formatFirstFrameLine());
+      given.onFirstFrame?.();
     },
     onPagesChanged: (pages) => {
       if (pages === 0) {
@@ -158,7 +171,7 @@ async function serve(argv: readonly string[]): Promise<void> {
     ...shell?.page,
   };
   const uploadsRoot = makeUploadsFolder(given.userData);
-  const platform = await nodePlatformHost({
+  const computer = await nodePlatformHost({
     userData: given.userData,
     secretKey: given.secretKey,
     appPath: path.resolve(__dirname, '..', '..'),
@@ -167,15 +180,17 @@ async function serve(argv: readonly string[]): Promise<void> {
     asks: createPageAsks(() => channels.askedPage()),
     askedClient: () => channels.askedPage()?.client,
     uploadsRoot,
-    quit: () => stop(),
-    openInBrowser: () => openWithSystem(link()),
+    quit: given.quit,
+    openInBrowser: () => (given.reach === 'none' ? undefined : openWithSystem(link())),
     // A server run from its sources has no installer and so nothing to compare with: asked, it says so in the update popup.
     updates: {
       current: () => ({ kind: 'idle' }),
       act: () => channels.send('update:state', { state: { kind: 'notice', notice: 'development', version: appVersion() }, reveal: true }),
     },
   });
-  const started = createAppServices(platform, channels);
+  const platform = given.platformOf?.(computer, page) ?? computer;
+  const registry = given.registryOf?.(channels) ?? channels;
+  const started = createAppServices(platform, registry);
   services = started;
 
   started.loadSettings();
@@ -201,7 +216,7 @@ async function serve(argv: readonly string[]): Promise<void> {
     modelRoot: () => whisperRoot(platform.paths.userData()),
     uploadsRoot,
     // The shell's webview on macOS and Windows has a microphone, and the system asks the person for it.
-    ...(process.platform === 'linux' ? { recordMicrophone } : {}),
+    ...(process.platform === 'linux' && given.reach !== 'none' ? { recordMicrophone } : {}),
     onHandOff: (request) => takeHandOff(started, request, page),
     onLinkUsed: () => {
       // A second browser needs a link of its own. Only a person at a terminal is told: a log file must not hold a link that works.
@@ -226,28 +241,75 @@ async function serve(argv: readonly string[]): Promise<void> {
   proxy = createPreviewProxy({
     frameScript: fs.readFileSync(RUNTIME_PATHS.frameScript, 'utf8'),
     sessionCookieName: server.access.cookieName,
-    firstPort: server.port + 1,
-    onFrameFailure: (address) => channels.send('dev:preview-failed', address),
+    firstPort: given.previewFirstPort ?? server.port + 1,
+    onFrameFailure: (address) => registry.send('dev:preview-failed', address),
     readPicture: readRemotePicture,
     onSites: (sites) => channels.tellSites(sites),
   });
 
+  let stopped: Promise<void> | undefined = undefined;
+  const close = (): Promise<void> => {
+    stopped ??= (async () => {
+      idleRelease?.stop();
+      started.boot().flush();
+      started.stopForQuit();
+      proxy?.close();
+      // Each stop is bounded, and the children's ends in SIGKILL, so this ends (processRunner.ts, shellSession.ts). The
+      // window closes while the children stop: a person who closed it is not kept looking at it.
+      await Promise.all([server.close(), started.stopChildren(), shell?.end()]).finally(() => fs.rmSync(uploadsRoot, { recursive: true, force: true }));
+    })();
+    return stopped;
+  };
+  const previewOrigin = (): string | undefined => {
+    const upstream = started.previewUpstreams()[0];
+    const proxied = upstream === undefined ? undefined : proxy?.toPage(upstream);
+    return proxied === undefined || proxied === upstream ? undefined : new URL(proxied).origin;
+  };
+  return { services: started, platform, server, previewOrigin, uploadsRoot, link, close };
+}
+
+async function serve(argv: readonly string[]): Promise<void> {
+  // Before anything is started: the allocator's settings were this process's alone (desktop/bridge/serverAllocator.ts).
+  forgetAllocatorVariables(process.env);
+  const given = parseArguments(argv);
+  // Set below, once the server answers; `stop` is what every way of ending comes to.
+  let stop: () => void = () => undefined;
+  let served: Served | undefined = undefined;
+  const shell: ShellWindow | undefined =
+    given.window === 'shell'
+      ? createShellWindow({
+          input: process.stdin,
+          holdClose: () => served?.services.holdClose() ?? false,
+          onGone: () => stop(),
+          onFocus: () => served?.services.noteWindowFocus(),
+          // The shell opens no window of its own for a link: it goes to the person's browser, as a tab's would.
+          onOpenRequested: (url) => {
+            if (isBrowserLink(url)) {
+              void served?.platform.shell.openExternal(url).catch((error: unknown) => console.warn(`[server] could not open ${url}:`, error));
+            }
+          },
+        })
+      : undefined;
+  const idleRelease = startIdleRelease();
+  served = await startServe({
+    folder: given.folder,
+    port: given.port,
+    userData: given.userData,
+    secretKey: given.secretKey,
+    ...(shell === undefined ? {} : { shell }),
+    ...(idleRelease === undefined ? {} : { idleRelease }),
+    quit: () => stop(),
+    // In the log: when a launch reached its first frame is what a measurement of it reads (desktop/bridge/launchProtocol.ts).
+    onFirstFrame: () => process.stdout.write(formatFirstFrameLine()),
+  });
+  const { server, link, close } = served;
   let stopping = false;
   stop = (): void => {
     if (stopping) {
       return;
     }
     stopping = true;
-    idleRelease?.stop();
-    started.boot().flush();
-    started.stopForQuit();
-    proxy?.close();
-    // Each stop is bounded, and the children's ends in SIGKILL, so this ends (processRunner.ts, shellSession.ts). The
-    // window closes while the children stop: a person who closed it is not kept looking at it.
-    void Promise.all([server.close(), started.stopChildren(), shell?.end()]).finally(() => {
-      fs.rmSync(uploadsRoot, { recursive: true, force: true });
-      process.exit(0);
-    });
+    void close().finally(() => process.exit(0));
   };
   process.once('SIGTERM', stop);
   process.once('SIGINT', stop);
@@ -284,7 +346,15 @@ function takeHandOff(services: AppServices, request: HandOff, page: PlatformPage
   }
 }
 
-serve(process.argv.slice(2)).catch((error: unknown) => {
-  console.error(error instanceof Error ? error.message : String(error));
-  process.exit(1);
-});
+/** The command: `node serve.js`, or the desktop app's entry, which calls it (desktop/scripts/stageServer.mts). */
+export function runServe(argv: readonly string[]): void {
+  serve(argv).catch((error: unknown) => {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exit(1);
+  });
+}
+
+// A suite imports this module for `startServe` and starts nothing by that.
+if (require.main === module) {
+  runServe(process.argv.slice(2));
+}

@@ -32,10 +32,8 @@ import type { Toasts } from './useToasts';
 import { takeHeadStart, type ProjectOpening } from './projectOpening';
 import { toEditorPageState, type CurrentPage, type EditorPageState, type OpenFile } from '../../editor/pageState';
 import {
-  closeProject,
   onFilesChanged,
   diagnoseProject,
-  onAppProgress,
   onDevExit,
   onPreviewFailed,
   onDevLog,
@@ -47,6 +45,7 @@ import {
   editProjectPage,
   editProjectPageBatch,
 } from '../../ipc/appBridge';
+import { closeProject, onAppProgress } from '../../ipc/startScreenBridge';
 import { type OpenFileOptions, openFileSelection, parseTrailingSlash } from '../model/nodeFactory';
 import { savedForNavigation } from '../model/appKeys';
 import { keepsAcrossPages } from '../model/pageQueries';

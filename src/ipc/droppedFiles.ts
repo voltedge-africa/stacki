@@ -8,7 +8,7 @@
 // A dropped folder is a `File` with no bytes; what is in it is reached through its directory entry, which a browser
 // gives only while the drop is being handled. `filesOfDrop` reads the files off the drop and remembers each folder's
 // entry with it, so the rest of the way a dropped folder is passed along like a file.
-import { parseIpcPayload } from '../../shared/ipc/ipcPayloads';
+import { parsedPayload } from './payloads';
 
 /** How the page sends what it was given to the server (./transport/uploads.ts). Each answers the path of the copy. */
 export interface FileSender {
@@ -95,8 +95,10 @@ export async function droppedFilePaths(files: readonly File[]): Promise<readonly
 export function releaseCopies(paths: readonly string[]): void {
   const uploaded = paths.filter((path) => copies.delete(path));
   if (uploaded.length > 0) {
-    window.avb.releaseUploads(parseIpcPayload('folders:release', { uploaded })).catch((error: unknown) => {
-      console.warn('[uploads] copies the server made were not removed; they go when it stops:', error);
-    });
+    parsedPayload('folders:release', { uploaded })
+      .then((payload) => window.avb.releaseUploads(payload))
+      .catch((error: unknown) => {
+        console.warn('[uploads] copies the server made were not removed; they go when it stops:', error);
+      });
   }
 }

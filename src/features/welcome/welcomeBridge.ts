@@ -1,7 +1,9 @@
+// What the start screen asks on its own passes its payload as it is (typed by the contract, checked by the server):
+// reading the parsers for it would cost every start (src/ipc/payloads.ts).
 import type { IpcResults } from '../../../shared/ipc/ipcResults';
 import type { Parser } from '../../../shared/core/boundary';
 import { boolean, count, list, optional, pathText, record, text } from '../../../shared/core/boundary';
-import { parseIpcPayload } from '../../../shared/ipc/ipcPayloads';
+import { parsedPayload } from '../../ipc/payloads';
 import type { Result } from '../../../shared/core/result';
 import type { CreatePackageManager } from '../../../shared/properties/packageManager';
 import type { CreateFormatter } from '../../../shared/properties/formatting/formatterRegistry';
@@ -54,36 +56,30 @@ export function parseParentDialog(input: unknown): ParentDialog {
 }
 
 export function listRecentProjects() {
-  const payload = parseIpcPayload('recents:list', undefined);
-  return welcomeRequest(parseRecentProjects, () => window.avb.listRecents(payload));
+  return welcomeRequest(parseRecentProjects, () => window.avb.listRecents(undefined));
 }
 
 export function refreshRecentThumbnail(projectPath: string) {
-  const payload = parseIpcPayload('recents:refreshThumb', projectPath);
-  return welcomeRequest(parseRefreshThumb, () => window.avb.refreshThumb(payload));
+  return welcomeRequest(parseRefreshThumb, () => window.avb.refreshThumb(projectPath));
 }
 
 export function removeRecentProject(projectPath: string) {
-  const payload = parseIpcPayload('recents:remove', projectPath);
-  return welcomeRequest(parseSuccess, () => window.avb.removeRecent(payload));
+  return welcomeRequest(parseSuccess, async () => window.avb.removeRecent(await parsedPayload('recents:remove', projectPath)));
 }
 
 /** "Open from folder": the folder the person picks, and whether it is an Astro project, a plain website or neither. */
 export function chooseSiteFolder() {
-  const payload = parseIpcPayload('project:openSiteDialog', undefined);
-  return welcomeRequest(parseSiteFolderChoice, () => window.avb.openSiteDialog(payload));
+  return welcomeRequest(parseSiteFolderChoice, async () => window.avb.openSiteDialog(await parsedPayload('project:openSiteDialog', undefined)));
 }
 
 /** A folder dropped on the window: what main finds at `folderPath`, which came from the drag and is checked there. */
 export function inspectFolder(folderPath: string) {
-  const payload = parseIpcPayload('project:inspectFolder', folderPath);
-  return welcomeRequest(parseFolderOpenChoice, () => window.avb.inspectFolder(payload));
+  return welcomeRequest(parseFolderOpenChoice, async () => window.avb.inspectFolder(await parsedPayload('project:inspectFolder', folderPath)));
 }
 
 /** The folders the app's icon or the command line handed over before the window listened; main sends later ones itself. */
 export function takeOpenedFolders() {
-  const payload = parseIpcPayload('project:takeOpenedFolders', undefined);
-  return welcomeRequest(parseFolderOpenChoices, () => window.avb.takeOpenedFolders(payload));
+  return welcomeRequest(parseFolderOpenChoices, () => window.avb.takeOpenedFolders(undefined));
 }
 
 /** A folder the app's icon or a second launch handed over while the window listens. */
@@ -93,19 +89,16 @@ export function subscribeOpenedFolders(receive: (choice: FolderOpenChoice) => vo
 
 /** Whether an Astro copy may go at `request`: the dialog's live check of its name and location. */
 export function checkAstroCopy(request: AstroCopyRequest) {
-  const payload = parseIpcPayload('project:checkAstroCopy', request);
-  return welcomeRequest(parseAstroCopyCheck, () => window.avb.checkAstroCopy(payload));
+  return welcomeRequest(parseAstroCopyCheck, async () => window.avb.checkAstroCopy(await parsedPayload('project:checkAstroCopy', request)));
 }
 
 /** Makes the Astro copy, installs it and starts its history; the log streams on `create:log`. */
 export function createAstroCopy(request: AstroCopyRequest) {
-  const payload = parseIpcPayload('project:createAstroCopy', request);
-  return welcomeRequest(parseAstroCopyReply, () => window.avb.createAstroCopy(payload));
+  return welcomeRequest(parseAstroCopyReply, async () => window.avb.createAstroCopy(await parsedPayload('project:createAstroCopy', request)));
 }
 
 export function chooseStarterParent() {
-  const payload = parseIpcPayload('project:parentDialog', undefined);
-  return welcomeRequest(parseParentDialog, () => window.avb.parentDialog(payload));
+  return welcomeRequest(parseParentDialog, async () => window.avb.parentDialog(await parsedPayload('project:parentDialog', undefined)));
 }
 
 export function createStarterProject(
@@ -113,28 +106,34 @@ export function createStarterProject(
   name: string,
   choices: { readonly packageManager: CreatePackageManager; readonly formatter: CreateFormatter },
 ) {
-  const payload = parseIpcPayload('project:createStarter', {
-    starter: 'lumos',
-    parentPath,
-    name,
-    packageManager: choices.packageManager,
-    formatter: choices.formatter,
-  });
-  return welcomeRequest(parseStarterResult, () => window.avb.createStarter(payload));
+  return welcomeRequest(parseStarterResult, async () =>
+    window.avb.createStarter(
+      await parsedPayload('project:createStarter', {
+        starter: 'lumos',
+        parentPath,
+        name,
+        packageManager: choices.packageManager,
+        formatter: choices.formatter,
+      }),
+    ),
+  );
 }
 
 export function createAstroProject(options: AstroProjectOptions) {
-  const payload = parseIpcPayload('project:createAstro', {
-    parentPath: options.parentPath,
-    name: options.name,
-    template: options.template,
-    install: options.install,
-    git: options.git,
-    ai: options.ai,
-    packageManager: options.packageManager,
-    formatter: options.formatter,
-  });
-  return welcomeRequest(parseAstroResult, () => window.avb.createAstroProject(payload));
+  return welcomeRequest(parseAstroResult, async () =>
+    window.avb.createAstroProject(
+      await parsedPayload('project:createAstro', {
+        parentPath: options.parentPath,
+        name: options.name,
+        template: options.template,
+        install: options.install,
+        git: options.git,
+        ai: options.ai,
+        packageManager: options.packageManager,
+        formatter: options.formatter,
+      }),
+    ),
+  );
 }
 
 export function subscribeCreateLog(append: (chunk: string) => void): () => void {

@@ -74,6 +74,8 @@ export interface SessionOptions {
   readonly referenceSite: string;
   readonly largeSite: string;
   readonly fullLoad: 'run' | 'skip';
+  /** `skip` leaves out the launch nobody touches: its idle and launch figures are then not measured. */
+  readonly idleLaunch: 'run' | 'skip';
   readonly log: (line: string) => void;
 }
 
@@ -83,8 +85,8 @@ export interface SessionResult {
   readonly idleProject: MemorySample | undefined;
   readonly fullLoadPeak: MemorySample | undefined;
   /** How long the window and the first frame each took, which the launch figure is the later of. */
-  readonly windowShownSeconds: number;
-  readonly firstFrameSeconds: number;
+  readonly windowShownSeconds: number | undefined;
+  readonly firstFrameSeconds: number | undefined;
   readonly fullLoadSamples: number;
   /**
    * Each time an agent's program was found running when none may be: while idle, and anywhere in the full-load
@@ -208,32 +210,35 @@ async function untilCanvasSelects(page: PageDriver, what: string, log: (line: st
 export async function runSession(options: SessionOptions): Promise<SessionResult> {
   const notes: string[] = [];
   const agentPrograms = new AgentProgramWatch();
-  const quiet = await quietLaunch(options, agentPrograms);
-  if (quiet.otherWebKitProcesses > 0) {
+  const quiet = options.idleLaunch === 'run' ? await quietLaunch(options, agentPrograms) : undefined;
+  if (quiet === undefined) {
+    notes.push('The launch nobody touches was skipped (--only-full-load): the idle and launch limits are not measured.');
+  }
+  if (quiet !== undefined && quiet.otherWebKitProcesses > 0) {
     notes.push(
       `${String(quiet.otherWebKitProcesses)} WebKit processes of other programs were running. Proportional memory divides WebKit's libraries among every process that has them loaded, so the webview's figures here are lower than on a computer where the app is the only one (by up to 45 MB, measured).`,
     );
   }
   const driven = await drivenLaunch(options, notes, agentPrograms);
-  if (options.idleSeconds !== 60) {
+  if (quiet !== undefined && options.idleSeconds !== 60) {
     notes.push(
       `Idle was read after ${String(options.idleSeconds)} seconds, not the 60 the limits name: the idle figures of this run are not the official ones.`,
     );
   }
   return {
     measurements: {
-      idleStartScreenMegabytes: megabytesOf(quiet.idleStartScreen.countedKilobytes),
-      idleProjectMegabytes: megabytesOf(quiet.idleProject.countedKilobytes),
+      idleStartScreenMegabytes: quiet === undefined ? undefined : megabytesOf(quiet.idleStartScreen.countedKilobytes),
+      idleProjectMegabytes: quiet === undefined ? undefined : megabytesOf(quiet.idleProject.countedKilobytes),
       fullLoadPeakMegabytes: driven.fullLoad === undefined ? undefined : megabytesOf(driven.fullLoad.peak.countedKilobytes),
-      launchSeconds: Math.max(quiet.windowShownSeconds, quiet.firstFrameSeconds),
+      launchSeconds: quiet === undefined ? undefined : Math.max(quiet.windowShownSeconds, quiet.firstFrameSeconds),
       interactiveSeconds: driven.interactiveSeconds,
       openProjectSeconds: driven.openProjectSeconds,
     },
-    idleStartScreen: quiet.idleStartScreen,
-    idleProject: quiet.idleProject,
+    idleStartScreen: quiet?.idleStartScreen,
+    idleProject: quiet?.idleProject,
     fullLoadPeak: driven.fullLoad?.peak,
-    windowShownSeconds: quiet.windowShownSeconds,
-    firstFrameSeconds: quiet.firstFrameSeconds,
+    windowShownSeconds: quiet?.windowShownSeconds,
+    firstFrameSeconds: quiet?.firstFrameSeconds,
     fullLoadSamples: driven.fullLoad?.samples ?? 0,
     fullLoadSteps: driven.fullLoad?.steps ?? [],
     agentProgramsTooEarly: agentPrograms.tooEarly,
@@ -424,7 +429,7 @@ async function fullLoadSession(
       await pause(SESSION.panelDwellMs);
     }
     notes.push(
-      `Code intelligence was asked one question about ${CODE_QUESTION_FILE} when the Code panel opened. It ends a minute after its last question, so it is in the steps of that minute and not in later ones.`,
+      `Code intelligence was asked one question about ${CODE_QUESTION_FILE} when the Code panel opened. It ends a few seconds after the last visible code editor closes, so it is in the steps that show one and not in later ones.`,
     );
 
     step('settings');

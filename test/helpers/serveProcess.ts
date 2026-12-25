@@ -33,7 +33,7 @@ export async function startServeProcess(
     readonly folder?: 'removed' | 'kept';
   },
 ): Promise<ServeProcess> {
-  const environment = { ...process.env };
+  const environment: NodeJS.ProcessEnv = { ...process.env, STACKI_DEV_SERVER_PORT: '0' };
   delete environment['ELECTRON_RUN_AS_NODE'];
   const startedAtMs = performance.now();
   const child = spawn(

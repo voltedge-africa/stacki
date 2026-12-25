@@ -63,6 +63,9 @@ export const CODE_INTEL_LIMITS = {
    * memory through every pause in the work.
    */
   idleStopMs: 60_000,
+  /** How long after the last visible code editor closes before the process is stopped: long enough for one editor
+   * to replace another (another file, another panel), short enough that nobody pays for it afterwards. */
+  releaseStopMs: 3_000,
   /** Restarts after a crash or a timeout inside `crashWindowMs`; past them it stays off until the project changes. */
   restartsMax: 3,
   crashWindowMs: 5 * 60_000,
@@ -99,7 +102,13 @@ export type CodeIntelQuery =
   | { readonly kind: 'resolve'; readonly position: number; readonly entry: CompletionEntryRef }
   | { readonly kind: 'hover'; readonly position: number }
   | { readonly kind: 'signature'; readonly position: number }
-  | { readonly kind: 'diagnostics' };
+  | { readonly kind: 'diagnostics' }
+  /** Not a question: whether any code editor is visible. The host keeps or stops the process by it, and answers
+   * `unavailable`; it never reaches the process. */
+  | { readonly kind: 'editors'; readonly editors: EditorPresence };
+
+export const EDITOR_PRESENCES = ['some', 'none'] as const;
+export type EditorPresence = (typeof EDITOR_PRESENCES)[number];
 
 export interface CodeIntelRequest {
   readonly projectPath: string;
@@ -265,6 +274,8 @@ function parseQuery(input: unknown, documentLength: number): CodeIntelQuery {
       return { kind: 'signature', position: position() };
     case 'diagnostics':
       return { kind: 'diagnostics' };
+    case 'editors':
+      return { kind: 'editors', editors: member(EDITOR_PRESENCES, source['editors']) };
     default:
       throw new Error('Code intelligence: unknown query');
   }

@@ -18,6 +18,7 @@ import { assert } from '../../../shared/core/assert';
 import { err, ok } from '../../../shared/core/result';
 import type { TrashHost } from './trash';
 import { systemFailure, type TrashFailure, type TrashResult } from './trashResult';
+import { hostWords } from '../hostWords';
 
 const LIMITS = {
   /** Linux's longest file name, in bytes. */
@@ -66,7 +67,7 @@ export async function moveToFreedesktopTrash(item: string, host: Pick<TrashHost,
     }
     if ((await fs.promises.lstat(source)).dev !== volume) {
       // Copying would empty the volume mounted here and then fail to remove the place it is mounted on.
-      return err({ kind: 'refused', code: 'EBUSY', detail: 'Another volume is mounted here.' });
+      return err({ kind: 'refused', code: 'EBUSY', detail: hostWords('error.server.trashOtherVolume') });
     }
     return await copyInto(home, source, host.now());
   } catch (error: unknown) {

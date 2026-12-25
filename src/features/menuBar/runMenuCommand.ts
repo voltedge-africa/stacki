@@ -2,7 +2,7 @@
 // raised as the same event; what belongs to the window or the program is asked of the server (host:command); what the
 // browser does for a page (full screen, cutting, selecting) is done here.
 import type { HostCommand } from '../../../shared/ipc/hostAsks';
-import { parseIpcPayload } from '../../../shared/ipc/ipcPayloads';
+import { parsedPayload } from '../../ipc/payloads';
 import type { MenuCommand } from '../../../shared/ipc/menuCommands';
 import { PAGE_ROUTES } from '../../../shared/ipc/wireProtocol';
 import { boolean, record, text } from '../../../shared/core/boundary';
@@ -16,7 +16,7 @@ import { askPerson } from '../../ui/hostQuestions';
 
 /** Asks the server for a window or program command; false when nothing around it can. */
 async function runHostCommand(command: HostCommand): Promise<boolean> {
-  const reply = record(await window.avb.runHostCommand(parseIpcPayload('host:command', { command })));
+  const reply = record(await window.avb.runHostCommand(await parsedPayload('host:command', { command })));
   return boolean(reply['done']);
 }
 
@@ -62,7 +62,7 @@ async function carryOut(command: PageMenuCommand, translate: Translator): Promis
       return;
     case 'checkForUpdates':
       // The answer comes in the update popup (src/features/update/), whatever it is: `retry` is the menu's own check.
-      await window.avb.actOnUpdate(parseIpcPayload('update:act', { action: 'retry' }));
+      await window.avb.actOnUpdate(await parsedPayload('update:act', { action: 'retry' }));
       return;
     case 'about':
       await showAbout(translate);

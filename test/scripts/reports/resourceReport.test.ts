@@ -7,6 +7,7 @@
 // on made-up figures. The sites the report opens are generated twice and compared. No app is started and no display
 // is needed: the run itself is `node scripts/reports/resourceReport.mts`, which the release preflight runs.
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -29,6 +30,7 @@ import {
   SITE_PROGRAM_VARIABLE,
   type AppIdentity,
 } from '../../../scripts/reports/resource/appProcesses.mts';
+import { repoPath } from '../../helpers/sources.ts';
 
 const MARK = '0123456789abcdef0123456789abcdef';
 const DATA_FOLDER = '/home/person/.config/Stacki';
@@ -265,4 +267,17 @@ test('the sites the report opens are the same on every run, and the large one ho
   const reference = writeSite(path.join(temporaryFolder(), 'reference'), REFERENCE_SITE, sources);
   assert.equal(fs.existsSync(path.join(reference.folder, '.stacki')), false);
   assert.throws(() => writeSite(path.join(temporaryFolder(), 'none'), REFERENCE_SITE, { ...sources, modulesFolder: temporaryFolder() }), /holds no Astro/);
+});
+
+test('the report takes --only-full-load, and refuses it beside --skip-full-load', () => {
+  const script = repoPath('scripts/reports/resourceReport.mts');
+  const run = (...options: readonly string[]) =>
+    spawnSync(process.execPath, [script, `--app=${path.join(temporaryFolder(), 'no-app')}`, ...options], { encoding: 'utf8' });
+  const both = run('--only-full-load', '--skip-full-load');
+  assert.notEqual(both.status, 0);
+  assert.match(both.stderr, /leave nothing to measure/);
+  // Accepted: what it then stops at is the app folder that is not there.
+  const alone = run('--only-full-load');
+  assert.notEqual(alone.status, 0);
+  assert.doesNotMatch(alone.stderr, /leave nothing to measure|Unknown option/);
 });

@@ -276,6 +276,9 @@ function answer(workspace: Workspace, request: CodeIntelRequest): CodeIntelReply
     }
     case 'diagnostics':
       return { kind: 'diagnostics', diagnostics: diagnostics(question) };
+    case 'editors':
+      // The host answers this itself.
+      return UNAVAILABLE;
     default: {
       const exhaustive: never = query;
       return exhaustive;

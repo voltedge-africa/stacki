@@ -33,8 +33,11 @@ export interface LaunchOptions {
   readonly display: string;
   /** A folder of this launch's own; its settings, cache and webview data go under it. */
   readonly workFolder: string;
-  /** The port the page's inspector is served on. */
-  readonly inspectPort: number;
+  /**
+   * The port the page's inspector is served on; undefined for the launch a person makes, which has no inspector. The
+   * inspector costs the page's process about 25 MB, so what is measured for the idle limits is a launch without it.
+   */
+  readonly inspectPort: number | undefined;
   /** A folder or link to open at once, as the first launch's argument. */
   readonly open?: string;
 }
@@ -151,7 +154,7 @@ function launchEnvironment(options: LaunchOptions, configFolder: string, message
     XDG_CACHE_HOME: path.join(options.workFolder, 'cache'),
     XDG_DATA_HOME: dataHome,
     STACKI_SECRET_KEY: 'file',
-    [INSPECT_PORT_VARIABLE]: String(options.inspectPort),
+    ...(options.inspectPort === undefined ? {} : { [INSPECT_PORT_VARIABLE]: String(options.inspectPort) }),
   };
 }
 

@@ -22,6 +22,7 @@ import { fitBounds, readWindowState, type Rectangle, type WindowState } from '..
 import { clearCrashedInstance } from './afterServer.mts';
 import { applyStagedUpdate } from './applyUpdate.mts';
 import type { AppFolder } from '../bridge/appFolder.ts';
+import { graphicsDriverVariables, readGraphicsFacts } from './graphicsDriver.mts';
 import { startGuard } from './guard.mts';
 import { handOff } from './handOff.mts';
 import { removeStaleLock, tryTakeLock, updateLock } from './instanceLock.mts';
@@ -208,8 +209,13 @@ async function startShell(
   const child = spawn(app.shellProgram, [`--path=${bundleFolder}`], {
     cwd: os.homedir(),
     detached: true,
-    // WebKitGTK serves its inspector on this address when the page allows inspection. Loopback only, like the page.
-    env: inspectPort === undefined ? process.env : { ...process.env, WEBKIT_INSPECTOR_HTTP_SERVER: `127.0.0.1:${String(inspectPort)}` },
+    env: {
+      ...process.env,
+      // Only the driver that draws is loaded, where that can be known (graphicsDriver.mts).
+      ...graphicsDriverVariables(readGraphicsFacts(), process.env),
+      // WebKitGTK serves its inspector on this address when the page allows inspection. Loopback only, like the page.
+      ...(inspectPort === undefined ? {} : { WEBKIT_INSPECTOR_HTTP_SERVER: `127.0.0.1:${String(inspectPort)}` }),
+    },
     stdio: ['ignore', log, log],
   });
   fs.closeSync(log);

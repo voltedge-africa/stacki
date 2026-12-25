@@ -37,7 +37,7 @@ import { requireAppFolder, startPrivateDisplay, type PrivateDisplay } from './re
 import { LARGE_SITE, REFERENCE_SITE, writeSite, type WrittenSite } from './resource/fixtureSite.mts';
 import { allKept, formatVerdicts, judge, megabytesOf, OWNER_LIMITS, type LimitVerdict, type ResourceLimits } from './resource/resourceLimits.mts';
 import type { MemorySample } from './resource/appProcesses.mts';
-import { missingTools, runSession, type SessionResult } from './resource/reportSession.mts';
+import { missingTools, runSession, type SessionResult, type SessionStep } from './resource/reportSession.mts';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
@@ -146,8 +146,29 @@ function sampleRecord(sample: MemorySample | undefined): unknown {
       name: process.row.name,
       megabytes: megabytesOf(process.pssKilobytes),
       ...(process.verdict.kind === 'counted' ? { counted: process.verdict.role } : { leftOut: process.verdict.reason }),
+      command: process.command.slice(0, COMMAND_SHOWN_LENGTH),
     })),
   };
+}
+
+/** How much of a command line the record keeps: enough to say which program it is. */
+const COMMAND_SHOWN_LENGTH = 200;
+const STEP_ROLES = ['webview', 'server', 'shell', 'helper', 'terminal'] as const;
+
+/** The full-load session step by step: what each kind of process held as the step ended. */
+function formatSteps(steps: readonly SessionStep[]): string {
+  const megabytes = (kilobytes: number): string => megabytesOf(kilobytes).toFixed(0).padStart(8);
+  const rows = steps.map(({ name, sample }) => {
+    const byRole = STEP_ROLES.map((role) =>
+      sample.processes.reduce((sum, process) => (process.verdict.kind === 'counted' && process.verdict.role === role ? sum + process.pssKilobytes : sum), 0),
+    );
+    return `  ${name.slice(0, 38).padEnd(38)} ${megabytes(sample.countedKilobytes)} ${byRole.map(megabytes).join(' ')}`;
+  });
+  return [
+    `Full load, as each step ended (MB):`,
+    `  ${'step'.padEnd(38)} ${'all'.padStart(8)} ${STEP_ROLES.map((role) => role.padStart(8)).join(' ')}`,
+    ...rows,
+  ].join('\n');
 }
 
 function machineRecord(display: string, kind: 'private' | 'given'): Readonly<Record<string, unknown>> {
@@ -219,6 +240,9 @@ async function main(): Promise<number> {
       console.log(formatSample('Idle, start screen', result.idleStartScreen));
       console.log(formatSample('Idle, project open', result.idleProject));
       console.log(formatSample('Full load, at its peak', result.fullLoadPeak));
+      if (result.fullLoadSteps.length > 0) {
+        console.log(formatSteps(result.fullLoadSteps));
+      }
       for (const note of result.notes) {
         console.log(`  note: ${note}`);
       }
@@ -252,6 +276,7 @@ async function main(): Promise<number> {
             idleStartScreen: sampleRecord(result.idleStartScreen),
             idleProject: sampleRecord(result.idleProject),
             fullLoadPeak: sampleRecord(result.fullLoadPeak),
+            fullLoadSteps: result.fullLoadSteps.map((step) => ({ name: step.name, held: sampleRecord(step.sample) })),
             notes: result.notes,
           })),
         },

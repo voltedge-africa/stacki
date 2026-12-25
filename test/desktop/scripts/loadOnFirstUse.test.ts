@@ -90,7 +90,7 @@ const fs = require("fs");
 exports.joined = path_1.join("a", String(double(2)), String(typeof fs.readFileSync));
 `;
   const rewritten = loadOnFirstUse(source, 'main.js');
-  assert.equal(rewritten.text, source, 'an import for its effect, a destructured one and Node`s own modules are not touched');
+  assert.equal(rewritten.text, source, 'an import for its effect, a destructured one and the modules of Node itself are not touched');
   assert.equal(rewritten.deferred, 0);
 });
 
@@ -140,7 +140,7 @@ exports.right = () => \`right of \${(0, left_1.left)()}\`;
   assert.equal(call(run('left.js')['viaRight']), 'right of left');
 });
 
-test('every line stays on its line, so a stack trace still names the build`s lines', () => {
+test('every line stays on its line, so a stack trace still names the lines of the build', () => {
   const source = `${HEAD}const counted_1 = require("./counted");\nconst other_1 = require("./counted");\nexports.sum = () => counted_1.double(1) +\n  other_1.double(2);\n`;
   const rewritten = loadOnFirstUse(source, 'main.js').text;
   assert.equal(rewritten.split('\n').length, source.split('\n').length);

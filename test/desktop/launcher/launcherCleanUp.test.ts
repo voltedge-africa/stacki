@@ -8,9 +8,19 @@ import { test } from 'vite-plus/test';
 import { lockFileIn } from '../../../desktop/bridge/instanceRecord.ts';
 import { readWindowState } from '../../../desktop/bridge/windowState.ts';
 import { DesktopRun } from '../../helpers/desktopRun.ts';
+import { waitFor } from '../../helpers/waitFor.mts';
 
 // The Windows paths have not been run (desktop/README.md).
 const posix = test.skipIf(process.platform === 'win32');
+
+/**
+ * The notice, once it is there. The guard starts the message program after it has ended what was left, and that
+ * program writes the notice after it has started: on a loaded computer the processes are gone before the notice is
+ * written (it failed the gate once that way, and never alone). So the notice is waited for, not read at once.
+ */
+async function shownNotice(desktop: DesktopRun): Promise<string> {
+  return waitFor({ what: 'the notice a crash shows', read: () => desktop.shownMessage(), until: (message) => message !== '', pollCountMax: 400 });
+}
 
 posix('closing the window ends everything and remembers where it was', async () => {
   const desktop = new DesktopRun({ STUB_SERVER_HELPER: '1' });
@@ -43,7 +53,7 @@ posix('a killed server takes its window and its own children with it, and the pe
   const helper = await desktop.helperPid();
   process.kill(server.pid, 'SIGKILL');
   await desktop.everythingEnded(server.pid, shell.pid, helper);
-  assert.match(desktop.shownMessage(), /Stacki stopped unexpectedly/);
+  assert.match(await shownNotice(desktop), /Stacki stopped unexpectedly/);
 });
 
 // macOS reads the mark through `ps`, which has not been run (desktop/README.md).
@@ -63,7 +73,7 @@ test.runIf(process.platform === 'linux')('the person is told by the next program
   const { server, shell } = desktop.running();
   process.kill(server.pid, 'SIGKILL');
   await desktop.everythingEnded(server.pid, shell.pid);
-  assert.match(desktop.shownMessage(), /^--title Stacki --error Stacki stopped unexpectedly/);
+  assert.match(await shownNotice(desktop), /^--title Stacki --error Stacki stopped unexpectedly/);
 });
 
 posix('a killed window ends the server', async () => {

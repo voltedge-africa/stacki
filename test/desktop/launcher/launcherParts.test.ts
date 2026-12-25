@@ -9,6 +9,7 @@ import { defaultDataFolder } from '../../../desktop/bridge/appFolder.ts';
 import { formatReadyLine, parseLaunchRequest, parseReadyLine } from '../../../desktop/bridge/launchProtocol.ts';
 import { isRecord } from '../../../desktop/bridge/shellResult.ts';
 import { desktopEntry, windowsRegistryCalls, withoutHandler } from '../../../desktop/launcher/integration.mts';
+import { graphicsDriverVariables, namesNvidiaLibrary, type GraphicsFacts } from '../../../desktop/launcher/graphicsDriver.mts';
 import { parseLauncherArguments } from '../../../desktop/launcher/launchArguments.mts';
 import { messagePrograms } from '../../../desktop/launcher/message.mts';
 import { parseScreenList, parseXrandrMonitors } from '../../../desktop/launcher/screens.mts';
@@ -159,4 +160,30 @@ test('settings stay in the folder they have always been in', () => {
   assert.match(defaultDataFolder({ XDG_CONFIG_HOME: 'relative' }, 'linux'), /\.config.Stacki$/);
   assert.match(defaultDataFolder({}, 'macos'), /Application Support.Stacki$/);
   assert.equal(defaultDataFolder({ APPDATA: '/roaming' }, 'windows'), path.join('/roaming', 'Stacki'));
+});
+
+test('only the driver that draws is named, and only when no other could be the answer', () => {
+  const nvidiaOnly: GraphicsFacts = {
+    platform: 'linux',
+    cardVendors: ['0x10de'],
+    nvidiaDriverLoaded: true,
+    nvidiaVendorFile: '/usr/share/glvnd/egl_vendor.d/10_nvidia.json',
+  };
+  const named = { __EGL_VENDOR_LIBRARY_FILENAMES: '/usr/share/glvnd/egl_vendor.d/10_nvidia.json' };
+  assert.deepEqual(graphicsDriverVariables(nvidiaOnly, {}), named);
+  assert.deepEqual(graphicsDriverVariables({ ...nvidiaOnly, cardVendors: ['0x10de', '0x10de'] }, {}), named, 'two cards of the same maker');
+
+  assert.deepEqual(graphicsDriverVariables({ ...nvidiaOnly, cardVendors: ['0x8086', '0x10de'] }, {}), {}, 'a second card needs its own driver');
+  assert.deepEqual(graphicsDriverVariables({ ...nvidiaOnly, cardVendors: [] }, {}), {}, 'no card that could be read');
+  assert.deepEqual(graphicsDriverVariables({ ...nvidiaOnly, nvidiaDriverLoaded: false }, {}), {}, "the open driver is Mesa's");
+  assert.deepEqual(graphicsDriverVariables({ ...nvidiaOnly, nvidiaVendorFile: undefined }, {}), {});
+  assert.deepEqual(graphicsDriverVariables({ ...nvidiaOnly, platform: 'darwin' }, {}), {});
+  assert.deepEqual(graphicsDriverVariables(nvidiaOnly, { __EGL_VENDOR_LIBRARY_FILENAMES: '/a.json' }), {}, 'the person chose a driver');
+  assert.deepEqual(graphicsDriverVariables(nvidiaOnly, { __EGL_VENDOR_LIBRARY_DIRS: '/vendors' }), {}, 'the person chose a folder of drivers');
+
+  assert.equal(namesNvidiaLibrary({ file_format_version: '1.0.0', ICD: { library_path: 'libEGL_nvidia.so.0' } }), true);
+  assert.equal(namesNvidiaLibrary({ ICD: { library_path: '/usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.0' } }), true);
+  assert.equal(namesNvidiaLibrary({ ICD: { library_path: 'libEGL_mesa.so.0' } }), false);
+  assert.equal(namesNvidiaLibrary({ ICD: 'libEGL_nvidia.so.0' }), false);
+  assert.equal(namesNvidiaLibrary('libEGL_nvidia.so.0'), false);
 });

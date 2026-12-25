@@ -229,11 +229,25 @@ browserTest('in a browser the editor opens the project, selects on the canvas, s
     // The menu's undo key, pressed while the canvas has the keyboard, is forwarded to the page and undoes the edit.
     await askCanvas(page, { kind: 'key', press: undoPress });
     await onDisk('undo took the edit out of the file', (source) => !source.includes('321px'));
-    // The redo key pressed in the page itself, outside any field, puts it back.
-    await page.evaluate(
-      `(document.activeElement?.blur?.(), document.body.dispatchEvent(new KeyboardEvent('keydown', ${JSON.stringify({ ...undoPress, key: 'Z', shiftKey: true, bubbles: true, cancelable: true })})), true)`,
-    );
-    await onDisk('redo put the edit back', (source) => source.includes('width: 321px'));
+    // The redo key pressed in the page itself, outside any field, puts it back. The file changes before the page has
+    // heard that its undo is done, and a redo pressed in that gap finds nothing to redo: on a loaded computer the gap
+    // is long enough to land in (it failed the gate twice and never alone). So the key is pressed until the edit is
+    // back; a redo with nothing left to redo changes nothing, so pressing again cannot put back more than was undone.
+    const redoPress = `(document.activeElement?.blur?.(), document.body.dispatchEvent(new KeyboardEvent('keydown', ${JSON.stringify({ ...undoPress, key: 'Z', shiftKey: true, bubbles: true, cancelable: true })})), true)`;
+    await waitFor({
+      what: 'redo put the edit back',
+      read: async () => {
+        const current = fs.readFileSync(file, 'utf8');
+        if (!current.includes('width: 321px')) {
+          await page.evaluate(redoPress);
+        }
+        return fs.readFileSync(file, 'utf8');
+      },
+      until: (source) => source.includes('width: 321px'),
+      // Half a second between presses is longer than a redo takes, so a press does not land on one still running.
+      pollIntervalMs: 500,
+      pollCountMax: 60,
+    });
 
     const serverPid = server.child.pid;
     assert.ok(serverPid !== undefined);

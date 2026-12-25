@@ -63,6 +63,8 @@ export interface AppProcess {
 /** An app's process with what it holds: proportional memory in kilobytes, 0 for one with none to report (a zombie, one that just ended). */
 export interface MeasuredProcess extends AppProcess {
   readonly pssKilobytes: number;
+  /** The command line, for a reader who asks what a helper is. Empty for a process that has ended. */
+  readonly command: string;
 }
 
 export interface MemorySample {
@@ -247,7 +249,8 @@ function isGuard(row: ProcessRow, app: AppIdentity): boolean {
 export function withMemory(processes: readonly AppProcess[], procRoot = '/proc'): readonly MeasuredProcess[] {
   return processes.map((process) => {
     const rollup = readText(path.join(procRoot, String(process.row.pid), 'smaps_rollup'));
-    return { ...process, pssKilobytes: rollup === undefined ? 0 : (parsePss(rollup) ?? 0) };
+    const command = splitZeroEnded(readText(path.join(procRoot, String(process.row.pid), 'cmdline')) ?? '').join(' ');
+    return { ...process, pssKilobytes: rollup === undefined ? 0 : (parsePss(rollup) ?? 0), command };
   });
 }
 

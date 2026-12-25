@@ -13,6 +13,7 @@ import { readPreferences } from '../../ipc/preferencesBridge';
 import { Button } from '../../ui/Button';
 import { formatShortcutLabel, useCodeFormat } from '../../ui/useCodeFormat';
 import { PointerMenu, type PointerMenuPoint } from '../../ui/PointerMenu';
+import { clientKind } from '../../lib/clientPlatform';
 import { currentDesktopPlatform } from '../../lib/shortcutLabel';
 import { useFormat, useTranslate } from '../../lib/i18n/useTranslate';
 import CodeEditor, { type CodeEditorHandle } from '../../ui/CodeEditor';
@@ -449,6 +450,16 @@ function useDirtyReport(projectPath: string, path: ExplorerPath, { dirty }: { re
     void guardClose({ unsaved: dirty }).catch(() => undefined);
   }, [projectPath, path, dirty]);
   useEffect(() => () => void guardClose({ unsaved: false }).catch(() => undefined), []);
+  // A tab's close button never reaches main, so only the browser's own question can hold unsaved text there. Not in
+  // Electron, where this would cancel the close without saying why.
+  useEffect(() => {
+    if (!dirty || clientKind() !== 'tab') {
+      return undefined;
+    }
+    const hold = (event: BeforeUnloadEvent): void => event.preventDefault();
+    window.addEventListener('beforeunload', hold);
+    return () => window.removeEventListener('beforeunload', hold);
+  }, [dirty]);
 }
 
 // Switching files, closing the editor, leaving the project and closing the window ask here first.

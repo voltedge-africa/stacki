@@ -3,6 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { installedNativeBuild } from './nativeBuild';
 import { toRecord } from '../../shared/core/record';
 import { pathEnvironmentValue, setPathEnvironment } from './platform';
 import { chooseProjectNode, type NodeBinary, type ProjectNodeChoice, type ProjectNodeFacts } from './projectNodeChoice';
@@ -31,11 +32,15 @@ export function projectNode(directory: string, found: string | undefined): Proje
   const manifest = readManifest(directory);
   const pins = readPins(directory, manifest);
   const computer = found === undefined ? undefined : askNode(found, directory, JSON.stringify(pins));
+  const bundled = bundledNode();
+  const installed = installedFolders(directory);
   const facts: ProjectNodeFacts = {
-    bundled: bundledNode(),
+    bundled,
     found: computer,
     pins,
-    engines: textOf(toRecord(manifest['engines'])?.['node']),
+    ranges: readRanges(manifest, installed),
+    // Looked for only when it can matter: the same major version loads whatever the computer's compiled.
+    nativeBuild: computer?.version?.split('.')[0] === bundled?.version.split('.')[0] ? undefined : installedNativeBuild(installed),
   };
   const choice = chooseProjectNode(facts);
   if (choice.kind !== 'none' && said.get(directory) !== choice.reason) {
@@ -111,6 +116,7 @@ function readPins(directory: string, manifest: Readonly<Record<string, unknown>>
       break;
     }
   }
+  pins.push(...otherPins(directory));
   const volta = textOf(toRecord(manifest['volta'])?.['node']);
   if (volta !== undefined) {
     pins.push({ source: 'volta.node', version: volta });
@@ -120,6 +126,48 @@ function readPins(directory: string, manifest: Readonly<Record<string, unknown>>
     pins.push({ source: 'the installed `node` package', version: installed });
   }
   return pins;
+}
+
+/** asdf's and mise's own files, nearest first. */
+function otherPins(directory: string): ProjectNodeFacts['pins'] {
+  const forms = [
+    { file: '.tool-versions', line: /^\s*(?:nodejs|node)\s+(\S+)/m },
+    { file: 'mise.toml', line: /^\s*(?:nodejs|node)\s*=\s*\[?\s*["']([^"']+)/m },
+    { file: '.mise.toml', line: /^\s*(?:nodejs|node)\s*=\s*\[?\s*["']([^"']+)/m },
+  ] as const;
+  return forms.flatMap(({ file, line }) => {
+    for (const folder of foldersUpFrom(directory)) {
+      const version = line.exec(readText(path.join(folder, file)) ?? '')?.[1];
+      if (version !== undefined) {
+        return [{ source: file, version }];
+      }
+    }
+    return [];
+  });
+}
+
+/** Where the project's dependencies are: its own `node_modules`, and those above it up to the one holding Astro. */
+function installedFolders(directory: string): readonly string[] {
+  const folders: string[] = [];
+  for (const folder of foldersUpFrom(directory)) {
+    const modules = path.join(folder, 'node_modules');
+    folders.push(modules);
+    if (fs.existsSync(path.join(modules, 'astro', 'package.json'))) {
+      return folders;
+    }
+  }
+  return folders.slice(0, 1);
+}
+
+function readRanges(manifest: Readonly<Record<string, unknown>>, installed: readonly string[]): ProjectNodeFacts['ranges'] {
+  const runtime = toRecord(toRecord(manifest['devEngines'])?.['runtime']);
+  const astro = installed.map((modules) => readManifest(path.join(modules, 'astro'))).find((each) => each['engines'] !== undefined);
+  const named = [
+    { source: 'engines.node', range: textOf(toRecord(manifest['engines'])?.['node']) },
+    { source: 'devEngines.runtime', range: runtime?.['name'] === 'node' ? textOf(runtime['version']) : undefined },
+    { source: "the installed Astro's engines.node", range: textOf(toRecord(astro?.['engines'])?.['node']) },
+  ];
+  return named.flatMap(({ source, range }) => (range === undefined ? [] : [{ source, range }]));
 }
 
 /** The folder and each folder above it: as many as the path has parts. */

@@ -6,6 +6,7 @@
 // highlighter and CodeMirror all load here, behind the start screen, so a cold start never parses
 // them (src/app/shell/lazyShell.ts, docs/startup.md). `App.tsx` imports this file only through
 // `loadShell()`.
+import { EditorRest } from './EditorRest';
 import { routeToPath } from '../model/nodeFactory';
 import { schemaFor } from '../model/pageGestures';
 import { type ProjectIdentity } from '../appTypes';
@@ -41,6 +42,7 @@ export default function ProjectWindow({ app, project }: { readonly app: AppView;
   return (
     <RenderProbe name="Editor">
       <AppShell app={shell} />
+      <EditorRest app={shell} />
     </RenderProbe>
   );
 }

@@ -50,6 +50,10 @@ export interface PageChannelOptions {
   /** The boot path's two reports, which are not channels of the registry (electron/boot/bootChannels.ts). */
   readonly onBootSave: (text: string) => void;
   readonly onFirstFrame: () => void;
+  /** Told of each event sent to every page, whether or not one is connected. */
+  readonly onEvent?: (channel: IpcEventChannel) => void;
+  /** A question was put to the page and none is connected. */
+  readonly onNoPage?: () => void;
   /** The number of connected pages changed. */
   readonly onPagesChanged: (pages: number) => void;
 }
@@ -139,6 +143,7 @@ export function createPageChannels(options: PageChannelOptions): PageChannels {
     const connection = [caller, heardLast, [...connections.keys()].at(-1)].find((candidate) => candidate !== undefined && connections.has(candidate));
     const peer = connection === undefined ? undefined : connections.get(connection);
     if (connection === undefined || peer === undefined) {
+      options.onNoPage?.();
       return undefined;
     }
     return {
@@ -206,8 +211,14 @@ export function createPageChannels(options: PageChannelOptions): PageChannels {
     on: (channel, listener) => {
       receivers.set(channel, listener);
     },
-    send: <K extends IpcEventChannel>(channel: K, payload: IpcEventPayloads[K]) => broadcast({ kind: 'event', channel, payload }),
-    sendToOthers: <K extends IpcEventChannel>(channel: K, payload: IpcEventPayloads[K]) => broadcast({ kind: 'event', channel, payload }, answering.getStore()),
+    send: <K extends IpcEventChannel>(channel: K, payload: IpcEventPayloads[K]) => {
+      options.onEvent?.(channel);
+      broadcast({ kind: 'event', channel, payload });
+    },
+    sendToOthers: <K extends IpcEventChannel>(channel: K, payload: IpcEventPayloads[K]) => {
+      options.onEvent?.(channel);
+      broadcast({ kind: 'event', channel, payload }, answering.getStore());
+    },
     askedPage,
     tellSites: (told) => {
       sites = told;

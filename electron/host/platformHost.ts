@@ -10,6 +10,7 @@
 // refusal, and the service that asked reports that as the expected failure it is. Nothing here pretends.
 //
 // The types are this file's own, shaped so Electron's values fit them as they are.
+import { err, type Result } from '../../shared/core/result';
 import type { HostCommand } from '../../shared/ipc/hostAsks';
 import type { UpdateAction, UpdateState } from '../../shared/ipc/updateState';
 import type { PageAsks } from './pageAsks';
@@ -82,6 +83,21 @@ export interface PlatformShell {
   readonly openExternal: (url: string) => Promise<void>;
   /** Tells the system a project was opened, for its own recent lists (the Dock's menu, the taskbar's jump list). */
   readonly noteRecentProject: (projectPath: string) => void;
+  /**
+   * Ends the page's web process and loads `url` in a new one, so that what the old process held goes back to the
+   * system (the editor's rest, electron/handlers/restHandlers.ts). Left out, or `unsupported`, where the shell cannot.
+   */
+  readonly freshPage?: (options: { readonly url: string }) => Promise<Result<void, HostFailure>>;
+}
+
+export interface HostFailure {
+  readonly code: 'unsupported' | 'failed';
+  readonly message: string;
+}
+
+/** What a host that cannot start a fresh page process answers. */
+export function unsupportedFreshPage(): Promise<Result<void, HostFailure>> {
+  return Promise.resolve(err({ code: 'unsupported', message: 'This shell cannot replace its page process' }));
 }
 
 export interface PlatformClipboard {

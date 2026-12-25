@@ -3,6 +3,8 @@
 // this folder build on it in order; useAppScope (appComposers.ts) composes
 // them (App.tsx).
 
+import { restReturn } from '../../lib/restState';
+import { restoredLeftTab, restoredRightTab } from './restoredView';
 import { usePropertySaveGuard } from '../usePropertySaveGuard';
 import type { RemoteCmsSelection } from '../../features/cms/remoteCmsShared';
 import type { CmsFileSettingsTarget } from '../../features/cms/CmsPanel';
@@ -310,7 +312,10 @@ export function usePanelState(
   const { currentPage } = projectState;
 
   const [seededPanel] = useState(() => seededLeft(opening));
-  const [leftTab, setLeftTab] = useState<LeftTab>(seededPanel.tab);
+  const [leftTab, setLeftTab] = useState<LeftTab>(() => {
+    const restored = restoredLeftTab();
+    return restored === undefined ? seededPanel.tab : restored.tab;
+  });
   useEffect(() => {
     if (seededPanel.showInstructions) {
       requestSettingsSection('instructions');
@@ -390,11 +395,11 @@ export function useWindowState() {
   // Breakpoint lives here, not in PreviewPane: a re-mount of that pane must
   // not silently drop the user out of the view they picked (which would
   // reload every preview iframe and flash the canvas white).
-  const [device, setDevice] = useState<PreviewDevice>('desktop');
+  const [device, setDevice] = useState<PreviewDevice>(() => restReturn()?.view.device ?? 'desktop');
   // The custom width and height dragged or typed on the canvas, here beside the device for the
   // same reason, and because the preview mode draws the page at that size too: a resize in
   // either mode is the size the other opens on (AppShell PreviewModeView).
-  const previewDimensions = usePreviewDimensions();
+  const previewDimensions = usePreviewDimensions(restReturn()?.view);
   // A width the style panel asks the canvas for (a picked media query, see
   // features/style/model/queryWidth.ts). Counted, so asking for the same width
   // twice still applies it after the canvas was resized by hand in between.
@@ -428,7 +433,7 @@ export function useWindowState() {
   // scrolls the row into view — a counter, not the id, so clicking the same
   // element twice still reveals it.
   const [revealTick, setRevealTick] = useState(0);
-  const [rightTab, setRightTab] = useState<RightTab>('style');
+  const [rightTab, setRightTab] = useState<RightTab>(() => restoredRightTab() ?? 'style');
   // ⌘Enter asks the props panel to open Settings and take the caret into the
   // class field — a counter, so pressing it again re-focuses.
   // Git state, read here so the History panel and the title-bar chip cannot

@@ -428,6 +428,8 @@ export const BRIDGE_INVOKE = {
   projectFileOf: 'folders:projectFile',
   releaseUploads: 'folders:release',
   keepPreferences: 'preferences:keep',
+  keepRestRecord: 'rest:keep',
+  takeRestRecord: 'rest:take',
   startTerminal: 'terminal:start',
   resizeTerminal: 'terminal:resize',
   closeTerminal: 'terminal:close',

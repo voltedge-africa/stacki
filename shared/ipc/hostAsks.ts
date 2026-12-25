@@ -10,6 +10,7 @@
 // any more (another page answered, the call was given up) is said to be so and changes nothing.
 import { boolean, count, list, object, optional, pathText, record, text, type Parsed } from '../core/boundary';
 import { parsePreferenceChange } from './keptPreferences';
+import { parseRestId, parseRestRecord, type RestRecord } from './restRecord';
 
 const PICK_CHOICES = ['folder', 'file', 'files'] as const;
 
@@ -218,6 +219,13 @@ export const HOST_ASK_PAYLOADS = {
   'folders:release': object({ uploaded: list(pathText) }),
   /** Preferences the page changed, for the server to keep (shared/ipc/keptPreferences.ts). */
   'preferences:keep': object({ changes: list(parsePreferenceChange) }),
+  /** The editor's page is about to be let go: its record is kept, and a fresh page process is asked for where one can be. */
+  'rest:keep': (input: unknown) => {
+    const fields = record(input);
+    return { id: parseRestId(fields['id']), record: parseRestRecord(fields['record']) };
+  },
+  /** The page that replaced it takes the record, once. */
+  'rest:take': object({ id: parseRestId }),
 } as const;
 
 export interface HostAskResults {
@@ -233,4 +241,7 @@ export interface HostAskResults {
   readonly 'folders:projectFile': FolderResult<string | undefined>;
   readonly 'folders:release': { readonly ok: true };
   readonly 'preferences:keep': { readonly saved: boolean };
+  /** `fresh`: the shell is loading the resting page in a new process. `page`: the page goes there itself. */
+  readonly 'rest:keep': { readonly by: 'fresh' | 'page' };
+  readonly 'rest:take': { readonly record: RestRecord | undefined };
 }

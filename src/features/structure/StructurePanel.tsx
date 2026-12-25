@@ -1,3 +1,5 @@
+import { offerNavigatorMemory } from '../../lib/restState';
+import { nodeIdAt, nodePaths } from '../../lib/nodePaths';
 import { Button } from '../../ui/Button';
 import { TreeDragRow, useTreeDragCleanup } from '../../ui/TreeDragDrop';
 import { ErrorToast } from '../../ui/ErrorToast';
@@ -274,6 +276,37 @@ interface TreeState {
   readonly hideTooltip: () => void;
 }
 
+// The rows a person opened or closed, for the editor's rest, which must bring them back (src/lib/restState.ts): named
+// by place in the tree, since ids are one page's own.
+function useRestMemory(
+  nodes: EditableProps['pageState']['model']['nodes'],
+  toggled: ReadonlyMap<string, boolean>,
+  setToggled: (change: (previous: ReadonlyMap<string, boolean>) => ReadonlyMap<string, boolean>) => void,
+): void {
+  const latest = useRef({ nodes, toggled });
+  latest.current = { nodes, toggled };
+  useEffect(
+    () =>
+      offerNavigatorMemory({
+        read: () => {
+          const paths = nodePaths(latest.current.nodes);
+          return [...latest.current.toggled].flatMap(([id, collapsed]) => {
+            const indexes = paths.get(id);
+            return indexes === undefined ? [] : [{ indexes, collapsed }];
+          });
+        },
+        write: (rows) => {
+          const entries = rows.flatMap(({ indexes, collapsed }) => {
+            const id = nodeIdAt(latest.current.nodes, indexes);
+            return id === undefined ? [] : [[id, collapsed] as const];
+          });
+          setToggled((previous) => new Map([...previous, ...entries]));
+        },
+      }),
+    [setToggled],
+  );
+}
+
 function useTreeState(props: EditableProps): TreeState {
   const [dropTarget, setDropTarget] = useState<DropTarget | undefined>(undefined);
   const [dropNote, setDropNote] = useState<DropNote | undefined>(undefined);
@@ -294,6 +327,7 @@ function useTreeState(props: EditableProps): TreeState {
     setDropTarget(undefined);
     setDropNote(undefined);
   });
+  useRestMemory(props.pageState.model.nodes, toggled, setToggled);
   useArrowNavigation(props, toggled, setToggled, { searching: isSearching(query) });
   useSelectionExpansion(props, setToggled);
   useRevealRow(bodyRef, (props.revealTick ?? 0) + searchRevealTick, props.selectedId, props.selectedPseudo);

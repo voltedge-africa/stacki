@@ -62,6 +62,8 @@ export interface SocketTransport extends BridgeTransport {
   readonly deliver: (channel: string, payload: unknown) => 'heard' | 'unheard';
   /** Asks for a lost server now, and starts the pauses between tries over: the person pressed "Try again". */
   readonly retry: () => void;
+  /** Calls sent and not yet answered. */
+  readonly inFlight: () => number;
 }
 
 /** What a call fails with once the server is gone: the sentence a toast shows. */
@@ -223,6 +225,7 @@ export function createSocketTransport(options: SocketTransportOptions): SocketTr
       };
     },
     deliver,
+    inFlight: () => pending.size,
     retry: () => {
       retryDelayMs = RETRY_FIRST_MS;
       askNow();

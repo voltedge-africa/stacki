@@ -37,6 +37,8 @@ import { makeUploadsFolder } from './host/node/uploadsFolder';
 import { recordMicrophone } from './host/node/microphoneRecorder';
 import { createShellWindow, type ShellWindow } from './host/shellWindow';
 import { startEditorServer, type EditorServer, type HandOff } from './http/editorServer';
+import { isWakingEvent } from './http/restRoute';
+import { PAGE_ROUTES } from '../shared/ipc/wireProtocol';
 import { createPageChannels, type PageChannels } from './http/pageChannels';
 import { createPreviewProxy, type PreviewProxy } from './http/previewProxy';
 import { openSessionSecret } from './http/sessionSecret';
@@ -177,6 +179,14 @@ export async function startServe(given: ServeOptions): Promise<Served> {
         void tellUnopened(platform, told).then(imported.told, (error: unknown) => console.warn('[secrets] the notice was not shown:', error));
       }
     },
+    // A resting page has no socket, so what it would have heard brings it back instead. A page still connected hears
+    // it itself (its own watch wakes it, src/app/state/appPageIdle.ts).
+    onEvent: (channel) => {
+      if (isWakingEvent(channel) && channels.pages() === 0) {
+        services?.rest.wake();
+      }
+    },
+    onNoPage: () => services?.rest.wake(),
     onPagesChanged: (pages) => {
       if (pages === 0) {
         // Nobody is listening: what arrives from outside waits for the next page, as it does while a window loads.
@@ -267,7 +277,14 @@ export async function startServe(given: ServeOptions): Promise<Served> {
     uploadsRoot,
     // The shell's webview on macOS and Windows has a microphone, and the system asks the person for it.
     ...(process.platform === 'linux' && given.reach !== 'none' ? { recordMicrophone } : {}),
-    onHandOff: (request) => takeHandOff(started, request, page),
+    onHandOff: (request) => {
+      takeHandOff(started, request, page);
+      // A folder or a link waits for a page: a resting one comes back to take it.
+      if (request.kind !== 'focus') {
+        started.rest.wake();
+      }
+    },
+    rest: started.rest,
     onLinkUsed: () => {
       // A second browser needs a link of its own. Only a person at a terminal is told: a log file must not hold a link that works.
       if (process.stdout.isTTY) {
@@ -287,6 +304,10 @@ export async function startServe(given: ServeOptions): Promise<Served> {
         console.log(`  Every browser is signed out. To come back:\n\n    ${link()}\n`);
       }
     },
+  });
+  started.rest.attach({
+    restingAddress: (id) => `${server.origin}${PAGE_ROUTES.rest}?id=${id}`,
+    askedByShell: () => channels.askedPage()?.client === 'shell',
   });
   proxy = createPreviewProxy({
     frameScript: fs.readFileSync(RUNTIME_PATHS.frameScript, 'utf8'),

@@ -14,6 +14,7 @@
 //   - shortcuts follow the browser's computer, paths the server's (src/lib/clientPlatform.ts).
 //
 // src/main.tsx imports ./installBridge first, so all of it is in place before any other module of the page runs.
+import { reportCallsInFlight } from '../../lib/restState';
 import { definedFields, list, object, pathText } from '../../../shared/core/boundary';
 import { buildBridge } from '../../../shared/ipc/bridgeTable';
 import { parsePreferenceChange } from '../../../shared/ipc/keptPreferences';
@@ -88,6 +89,7 @@ export function browserBridge(page: Window): BrowserBridge | undefined {
     },
   });
   retryServerLinkWith(transport.retry);
+  reportCallsInFlight(transport.inFlight);
   const kept = keepStorage(page, boot.preferences, transport);
   const client = platformOfBrowser(page.navigator.platform);
   declareBrowserClient(client, boot.client);

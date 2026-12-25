@@ -3,13 +3,14 @@
 // (docs/startup.md; scripts/reports/clientWeight.mts holds the start screen to a budget).
 import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
 import { bootSeed } from '../lib/bootSeed';
-import { pendingProject } from '../ipc/appBridge';
+import { pendingProject } from '../ipc/startScreenBridge';
 import PanelBoundary from '../ui/PanelBoundary';
 import type { ProjectAppProps } from './ProjectApp';
-import { loadShell, loadedShell } from './shell/lazyShell';
+import { loadShell, loadedShell, startProject } from './shell/lazyShell';
 import { StartScreen } from './shell/StartScreen';
 import { useOpenProjectMenu } from './state/openProjectMenu';
-import { giveHeadStart, projectIdentityOf, type ProjectOpening } from './state/projectOpening';
+import { projectIdentityOf } from './state/projectIdentity';
+import type { ProjectOpening } from './state/projectOpening';
 import { useToasts, type Toasts } from './state/useToasts';
 
 export type { AppView, ShellView } from './ProjectApp';
@@ -60,11 +61,8 @@ function Start({ toasts, show }: { readonly toasts: Toasts; readonly show: (open
       }
       openingRef.current = opening;
       // Code and project together: main starts the watch, the dev server and the scan while the shell's chunk loads.
-      if (opening.kind === 'fresh') {
-        giveHeadStart(opening.project.path);
-      }
-      loadShell().then(
-        (shell) => show(opening, shell.default),
+      Promise.all([loadShell(), startProject(opening.project.path)]).then(
+        ([shell]) => show(opening, shell.default),
         (error: unknown) => {
           openingRef.current = undefined;
           reportFailure(error);

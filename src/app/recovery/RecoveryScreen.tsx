@@ -3,7 +3,7 @@ import { useTranslate } from '../../lib/i18n/useTranslate';
 import { Button } from '../../ui/Button';
 import { LogBlock } from '../../ui/LogBlock';
 import { RECOVERY_DETAILS_LIMITS } from './recoveryDetails';
-import { closeProject } from '../../ipc/appBridge';
+import { closeProject } from '../../ipc/startScreenBridge';
 import { chooseSiteFolder } from '../../features/welcome/welcomeBridge';
 import { askNestedSites } from '../../features/welcome/nestedSites';
 import { ConfirmHost } from '../../ui/ConfirmDialog';

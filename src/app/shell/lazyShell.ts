@@ -16,6 +16,18 @@ export function loadShell(): Promise<ProjectAppModule> {
   });
 }
 
+/**
+ * Asks for what the project needs from the server (state/projectOpening.ts) beside the window's code. That module is
+ * fetched here, not imported: its contracts are no part of a start screen. A failure is left for the window, which asks
+ * for each thing itself and reports it.
+ */
+export function startProject(projectPath: string): Promise<void> {
+  return import('../state/projectOpening').then(
+    (opening) => opening.giveHeadStart(projectPath),
+    () => undefined,
+  );
+}
+
 /** The chunk's module once it has loaded, for a window that awaited it: its first render draws the shell itself. */
 export function loadedShell(): ProjectAppModule | undefined {
   return loaded;

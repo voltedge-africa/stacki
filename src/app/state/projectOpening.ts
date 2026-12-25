@@ -1,8 +1,9 @@
 // The project a window is opening, and the head start it gets.
 //
 // The project window's code loads when a project is chosen (shell/lazyShell.ts). What the project needs from main does not
-// wait for it: the watch, the dev server and the scan are asked for in the same moment, and the window takes the answers
-// over when it mounts (`takeHeadStart`). So choosing a project costs the longer of the two, not their sum.
+// wait for it: the watch, the dev server and the scan are asked for in the same moment (shell/lazyShell.ts), and the
+// window takes the answers over when it mounts (`takeHeadStart`). So opening a project costs the longer of the two, not
+// their sum.
 import type { ScanResult } from '../../../shared/properties/projectScan';
 import type { IpcResults } from '../../../shared/ipc/ipcResults';
 import { assert } from '../../../shared/core/assert';
@@ -28,11 +29,6 @@ interface HeadStart {
 
 /** What was asked for ahead of the project window, each part handed over once. */
 let headStart: { readonly projectPath: string; readonly parts: Partial<HeadStart> } | undefined;
-
-export function projectIdentityOf(projectPath: string): ProjectIdentity {
-  assert(projectPath.length > 0, 'projectIdentityOf: a project has a folder');
-  return { path: projectPath, name: projectPath.split(/[\\/]/).filter(Boolean).pop() ?? projectPath };
-}
 
 /** Asks main for everything a chosen project needs first. The watch goes out first: it is what allows reads of the folder. */
 export function giveHeadStart(projectPath: string): void {

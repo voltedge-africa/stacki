@@ -12,7 +12,7 @@ import { runAfterFirstPaint } from './app/startupMarks';
 import { bootSeed } from './lib/bootSeed';
 import { clientKind, windowButtonsPlatform } from './lib/clientPlatform';
 import { ServedPage } from './app/shell/ServedPage';
-import { loadShell } from './app/shell/lazyShell';
+import { loadShell, startProject } from './app/shell/lazyShell';
 import GlobalTooltip from './ui/GlobalTooltip';
 import { watchStrayErrors } from './ui/strayErrors';
 import './app/styles.css';
@@ -30,10 +30,11 @@ watchStrayErrors(window);
 // first (nothing is drawn meanwhile: the window is still hidden, main shows it on the first real frame). A start
 // screen needs nothing awaited. A chunk that fails to load must not leave a blank window: render anyway, and the
 // app's own lazy boundary reports the failure.
+const owed = bootSeed().project?.path;
 const shellReady =
-  bootSeed().project === undefined
+  owed === undefined
     ? Promise.resolve(undefined)
-    : loadShell().then(
+    : Promise.all([loadShell(), startProject(owed)]).then(
         () => undefined,
         () => undefined,
       );

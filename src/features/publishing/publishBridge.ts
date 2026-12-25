@@ -1,4 +1,4 @@
-import { parseIpcPayload } from '../../../shared/ipc/ipcPayloads';
+import { parsedPayload } from '../../ipc/payloads';
 import type { PublishRequestTarget } from '../../../shared/properties/publishDestinations';
 import { parseBackgroundPublish, parseDesktopPublishState, type PublishRunId } from '../../../shared/properties/publishState';
 import { parsePublishAvailability, type PublishAvailability } from '../../../shared/properties/publishState';
@@ -7,7 +7,7 @@ import { parsePublishedSiteURL } from '../../../shared/properties/publishSite';
 import { publishedSiteURL } from '../../ipc/publishSiteHost';
 
 export async function readPublishedSiteURL(projectPath: string): Promise<string | undefined> {
-  const input = parseIpcPayload('publish:siteURL', projectPath);
+  const input = await parsedPayload('publish:siteURL', projectPath);
   let response: unknown;
   try {
     response = await publishedSiteURL(input);
@@ -18,7 +18,7 @@ export async function readPublishedSiteURL(projectPath: string): Promise<string 
 }
 
 export async function readPublishAvailability(projectPath: string): Promise<Result<PublishAvailability, string>> {
-  const input = parseIpcPayload('publish:availability', projectPath);
+  const input = await parsedPayload('publish:availability', projectPath);
   let response: unknown;
   try {
     response = await window.avb.publishAvailability(input);
@@ -30,29 +30,29 @@ export async function readPublishAvailability(projectPath: string): Promise<Resu
 }
 
 export async function startPublish(projectPath: string, target: PublishRequestTarget, commitMessage?: string) {
-  const input = parseIpcPayload('publish:start', { projectPath, target, commitMessage });
+  const input = await parsedPayload('publish:start', { projectPath, target, commitMessage });
   return parseDesktopPublishState(await window.avb.publishStart(input));
 }
 
 export async function readPublishState(projectPath: string) {
-  const input = parseIpcPayload('publish:state', projectPath);
+  const input = await parsedPayload('publish:state', projectPath);
   return parseDesktopPublishState(await window.avb.publishState(input));
 }
 
 /** Stops that run. A stale id changes nothing and answers idle. */
 export async function stopPublish(run: PublishRunId) {
-  const input = parseIpcPayload('publish:stop', { run });
+  const input = await parsedPayload('publish:stop', { run });
   return parseDesktopPublishState(await window.avb.publishStop(input));
 }
 
 /** The publish of a project other than the open one. */
 export async function readBackgroundPublish(openProject: string | undefined) {
-  const input = parseIpcPayload('publish:background', openProject);
-  return parseBackgroundPublish(await window.avb.publishBackground(input));
+  // Asked by the start screen on its own: a path or nothing, so no parser is fetched for it.
+  return parseBackgroundPublish(await window.avb.publishBackground(openProject));
 }
 
 /** Says a finished run's outcome has been read. */
 export async function dismissPublish(run: PublishRunId) {
-  const input = parseIpcPayload('publish:dismiss', { run });
+  const input = await parsedPayload('publish:dismiss', { run });
   return parseDesktopPublishState(await window.avb.publishDismiss(input));
 }

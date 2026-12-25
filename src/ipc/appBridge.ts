@@ -99,10 +99,6 @@ export function readProjectClasses(projectPath: string): Promise<readonly string
   return window.avb.listProjectClasses(payload).then(list(text));
 }
 
-export function pendingProject(): Promise<string | undefined> {
-  return window.avb.pendingProject().then((input) => optional(pathText)(input));
-}
-
 export function readAppSettings(): Promise<{ readonly sound: boolean }> {
   return window.avb.settings().then((input) => {
     const sound = record(input)['sound'];
@@ -147,11 +143,6 @@ export function editProjectPageBatch(request: EditBatchRequest): Promise<Result<
 export function previewProjectPageEdit(request: EditRequest, source: string): Promise<Result<PageEdited, PageEditError>> {
   const payload = parseIpcPayload('page:previewEdit', { ...request, source });
   return window.avb.previewPageEdit(payload).then(parsePageEditResult);
-}
-
-export function closeProject(nextProjectPath: string | undefined): Promise<void> {
-  const payload = parseIpcPayload('project:close', nextProjectPath);
-  return window.avb.closeProject(payload).then((input) => void parseOkResult(input));
 }
 
 /** Whether every file a canvas rendering came from still holds the bytes its
@@ -426,10 +417,6 @@ export function restoreProjectVersion(projectPath: string, reference: string): P
     const value = record(input);
     return { ok: boolean(value['ok']), parked: boolean(value['parked']) };
   });
-}
-
-export function onAppProgress(callback: (message: string | undefined) => void): () => void {
-  return window.avb.onProgress((input) => callback(optional(text)(record(input)['message'])));
 }
 
 export function onPreviewFailed(callback: (url: string) => void): () => void {

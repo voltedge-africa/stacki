@@ -2905,6 +2905,8 @@
     "src/ipc/cmsConnectionsBridge.ts",
     "src/ipc/codeFormatBridge.ts",
     "src/ipc/droppedFiles.ts",
+    "src/ipc/payloads.ts",
+    "src/ipc/payloads.ts",
     "src/ipc/editorEnvironment.ts",
     "src/ipc/emdashBridge.ts",
     "src/ipc/gitTransport.ts",

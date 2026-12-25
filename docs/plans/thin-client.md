@@ -434,7 +434,8 @@ Reference project open and untouched 60 s, no other copy of the app running, the
 | Dev server | 291 to 299 | 270 to 279 |
 | Both | 414 to 421 | 366 to 373 |
 
-The saving exists only where the computer's Node has the packaged runtime's major version (26). Installs, the project's own
+A computer on another major version is lent the packaged one too when the project pins nothing and every range admits it,
+unless an installed add-on is compiled for the computer's (`electron/lib/nativeBuild.ts`). Installs, the project's own
 command-line tools and terminals stay on the computer's Node: they are short-lived or the person's own.
 
 | What the server starts | Runs on |

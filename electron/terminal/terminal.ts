@@ -564,4 +564,9 @@ function cleanupTerminals(): void {
   stopPolling();
 }
 
-export { registerTerminalHandlers, cleanupTerminals };
+/** How many shells and held screens are kept, for diagnostics. */
+function terminalsKept(): number {
+  return terminals.size + held.count();
+}
+
+export { registerTerminalHandlers, cleanupTerminals, terminalsKept };

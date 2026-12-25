@@ -13,6 +13,7 @@
 // Reading every byte of fifty apps on every list would be slow, so each folder's
 // reading is kept against a stamp of its files' paths, sizes and times, which a
 // walk of stat calls finds. A folder whose stamp has not moved is not read again.
+import type { ProjectCache } from '../lib/projectCache';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -403,3 +404,8 @@ function expectedFailure(error: unknown): ReturnType<typeof appsFailure> {
 function isMissing(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT';
 }
+
+export const appFolderCache: ProjectCache = {
+  size: () => cache.size,
+  release: () => cache.clear(),
+};

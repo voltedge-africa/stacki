@@ -8,6 +8,7 @@
 // project-relative, so Studio's server, which answers each call in a fresh staging copy of the project, can undo a
 // step another call wrote. The texts are the step's witness: a token applied to a project that does not hold its
 // "after" is refused as changed.
+import type { ProjectCache } from '../../lib/projectCache';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
@@ -153,3 +154,8 @@ export function replayStep(root: string, token: string, direction: StepDirection
 export function realChanges(changes: readonly FileChange[]): readonly FileChange[] {
   return changes.filter((change) => change.before !== change.after);
 }
+
+export const sourceStepCache: ProjectCache = {
+  size: () => steps.size,
+  release: () => steps.clear(),
+};

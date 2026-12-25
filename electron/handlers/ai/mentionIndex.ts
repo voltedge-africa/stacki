@@ -86,6 +86,11 @@ export class MentionIndex {
 
   constructor(private readonly environment: MentionEnvironment) {}
 
+  /** How many projects' file lists are held. */
+  get size(): number {
+    return this.scans.size;
+  }
+
   /** Forget every scan: the next query looks at the disk again. */
   invalidate(): void {
     this.scans.clear();

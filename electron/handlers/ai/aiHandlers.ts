@@ -80,6 +80,8 @@ export interface AiServices {
   readonly stopAll: () => void;
   /** Forget the scanned file and skill lists of the `@` picker; main calls it when a window gains focus. */
   readonly invalidateMentions: () => void;
+  /** How many projects' file lists the `@` picker holds, for diagnostics. */
+  readonly mentionsHeld: () => number;
 }
 
 export function registerAiHandlers(host: Pick<MainHost, 'ipcMain' | 'openProject' | 'send' | 'shell'>, options: AiHandlerOptions): AiServices {
@@ -410,6 +412,7 @@ export function registerAiHandlers(host: Pick<MainHost, 'ipcMain' | 'openProject
       agents?.stopAll();
     },
     invalidateMentions: () => mentions.invalidate(),
+    mentionsHeld: () => mentions.size,
   };
 }
 

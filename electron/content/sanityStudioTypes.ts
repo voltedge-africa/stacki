@@ -7,6 +7,7 @@
 // Desktop only: Stacki Studio's server never runs a project's code, and keeps the names read from source and content.
 // Nothing here fails a read: a schema that cannot be run leaves the types as they were.
 
+import type { ProjectCache } from '../lib/projectCache';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -249,3 +250,8 @@ export function withStudioTypes(service: CmsRemoteService, root: string): CmsRem
     },
   };
 }
+
+export const studioTypesCache: ProjectCache = {
+  size: () => reads.size,
+  release: () => reads.clear(),
+};

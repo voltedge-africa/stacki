@@ -21,7 +21,7 @@ import { assert } from '../../../shared/core/assert';
 import { err, ok, type Result } from '../../../shared/core/result';
 import { toRecord } from '../../../shared/core/record';
 import type { FoundBrowser } from './browserFinder';
-import { DevtoolsPipe } from './devtoolsPipe';
+import { DevtoolsPipe, type DevtoolsEvent, type DevtoolsParameters } from './devtoolsPipe';
 
 export interface HeadlessPage {
   /** A script run in every document from now on, before any of the page's own. */
@@ -32,8 +32,18 @@ export interface HeadlessPage {
   readonly evaluate: (expression: string) => Promise<unknown>;
   /** What the page shows, as a PNG `width` pixels wide. */
   readonly picture: (options: { readonly width: number }) => Promise<Buffer>;
-  /** Any other command of the DevTools protocol, on this page: a press or a drop as the browser itself delivers one. */
-  readonly command: (method: string, parameters: Readonly<Record<string, unknown>>) => Promise<Readonly<Record<string, unknown>>>;
+  /** The DevTools protocol itself, for what the members above do not say (input, frames, the console): a suite's driver. */
+  readonly protocol: PageProtocol;
+}
+
+/** The page's DevTools session, and the browser's events. */
+interface PageProtocol {
+  /** The page's own session. */
+  readonly session: string;
+  /** Sends a command to the page's session, or to `session` when one is named (a frame's, once attached). */
+  readonly send: (method: string, parameters?: DevtoolsParameters, session?: string) => Promise<DevtoolsParameters>;
+  /** Every event of the browser, of the page and of what is attached to it. Returns the function that stops listening. */
+  readonly onEvent: (listener: (event: DevtoolsEvent) => void) => () => void;
 }
 
 export interface Viewport {
@@ -377,12 +387,16 @@ async function openPage(pipe: DevtoolsPipe, viewport: Viewport): Promise<Headles
       }
       return toRecord(result)?.['value'];
     },
-    command: send,
     picture: async ({ width }) => {
       assert(width > 0, 'headlessBrowser: a picture is at least one pixel wide');
       const { data } = await send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, ...viewport, scale: width / viewport.width } });
       assert(typeof data === 'string', 'headlessBrowser: a picture is sent as text');
       return Buffer.from(data, 'base64');
+    },
+    protocol: {
+      session: sessionId,
+      send: (method, parameters, session) => pipe.send(method, parameters, session ?? sessionId),
+      onEvent: (listener) => pipe.onEvent(listener),
     },
   };
 }

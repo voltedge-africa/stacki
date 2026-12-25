@@ -18,7 +18,7 @@ import { PublishRun } from '#dist/electron/project/publishRun.js';
 import { PUBLISH_TEMPORARY_SEAMS } from '#dist/electron/project/publishTemporary.js';
 import { DEFAULT_PUBLISH_CONFIG } from '#dist/shared/properties/publishConfig.js';
 import { parseBackgroundPublish, parsePublishRunId, type DesktopPublishState, type PublishRunId } from '#dist/shared/properties/publishState.js';
-import { mainHarness } from '../../helpers/mainHarness.ts';
+import { serverHarness } from '../../helpers/serverHarness.ts';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
 import { fakeLinkStore, finished, publishSite, REPOSITORY_URL, scriptsRun, write } from '../../helpers/publishSite.ts';
 import { waitFor } from '../../helpers/waitFor.mts';
@@ -159,7 +159,7 @@ async function assertRepositorySound(site: Site, head: string): Promise<void> {
 test('closing the project leaves a deploy running, and it completes', async (context) => {
   const block = blocker(context);
   const site = await publishSite(context, { publish: SCRIPTED, files: { 'package.json': scripts({ ship: block.command }) } });
-  const main = mainHarness(site.userData);
+  const main = serverHarness(site.userData);
   context.onTestFinished(main.dispose);
   const background = async () => parseBackgroundPublish(await main.invoke('publish:background', undefined));
   await main.invoke('project:scan', site.root);

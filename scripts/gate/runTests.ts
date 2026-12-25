@@ -14,6 +14,7 @@
 //   bun run test --list               the suites, without running them
 //   bun run test --jobs=4             at most four suites at once
 //   bun run test --electron-jobs=2    at most two suites that open Electron windows at once
+//   bun run test --browser-jobs=2     at most two suites that drive a headless browser at once
 //   bun run test --shard=2/4          the full gate's builds and only shard 2 of 4's suites, no static
 //                                    checks (testShard.ts), for CI's matrix
 //   bun run test --checks=all         the full gate's builds and static checks, no suites; CI runs
@@ -37,9 +38,19 @@ import fs = require('node:fs');
 import os = require('node:os');
 import path = require('node:path');
 import { gatePlanFor, targetedNotice, type BuildStage, type ChecksPart } from './gatePlan';
-import { parseElectronJobs, parseJobs, POOL_LIMITS, runTestCommand, runTestPool, stopTestPool, type TestCommand, type TestOutcome } from './testPool';
+import {
+  parseBrowserJobs,
+  parseElectronJobs,
+  parseJobs,
+  POOL_LIMITS,
+  runTestCommand,
+  runTestPool,
+  stopTestPool,
+  type TestCommand,
+  type TestOutcome,
+} from './testPool';
 import { repositoryRoot } from '../lib/repoRoot';
-import { discoverTestFiles, selectSuites, suitesFor } from './testDiscovery';
+import { discoverTestFiles, laneOf, selectSuites, suitesFor, type SuiteLane } from './testDiscovery';
 import { outcomesFor, readOutcomes, TEST_RUN_FOLDER, writeSelection, type SuiteOutcome } from './testRun';
 import { flushAndExit } from './flushExit';
 import { judgeQuarantine } from './quarantine';
@@ -50,11 +61,16 @@ const root = repositoryRoot();
 const flags = process.argv.slice(2).filter((argument) => argument.startsWith('--'));
 const unknownFlags = flags.filter(
   (flag) =>
-    !flag.startsWith('--jobs=') && !flag.startsWith('--electron-jobs=') && !flag.startsWith('--shard=') && !flag.startsWith('--checks=') && flag !== '--list',
+    !flag.startsWith('--jobs=') &&
+    !flag.startsWith('--electron-jobs=') &&
+    !flag.startsWith('--browser-jobs=') &&
+    !flag.startsWith('--shard=') &&
+    !flag.startsWith('--checks=') &&
+    flag !== '--list',
 );
 if (unknownFlags.length > 0) {
   console.error(
-    `Unknown flag: ${unknownFlags.join(', ')} (supported: --jobs=<n>, --electron-jobs=<n>, --shard=<k>/<n>, --checks=<all|desktop|studio>, --list)`,
+    `Unknown flag: ${unknownFlags.join(', ')} (supported: --jobs=<n>, --electron-jobs=<n>, --browser-jobs=<n>, --shard=<k>/<n>, --checks=<all|desktop|studio>, --list)`,
   );
   process.exit(1);
 }
@@ -79,6 +95,7 @@ if (checksOnly && (shard !== undefined || process.argv.slice(2).some((argument) 
 }
 const jobs = parseJobs(flags.find((flag) => flag.startsWith('--jobs='))?.slice('--jobs='.length), os.availableParallelism());
 const electronJobs = parseElectronJobs(flags.find((flag) => flag.startsWith('--electron-jobs='))?.slice('--electron-jobs='.length), jobs);
+const browserJobs = parseBrowserJobs(flags.find((flag) => flag.startsWith('--browser-jobs='))?.slice('--browser-jobs='.length), jobs);
 const queries = process.argv.slice(2).filter((argument) => !argument.startsWith('--'));
 if (shard !== undefined && queries.length > 0) {
   console.error('--shard splits the full gate; it cannot be combined with named suites.');
@@ -93,6 +110,14 @@ if (selected.length === 0 || unmatched.length > 0) {
   console.error(`No test suite matches: ${unmatched.join(', ')} (bun run test --list)`);
   process.exit(1);
 }
+// How many of the selected suites each lane holds (testConfig.mts): a lane with none starts no Vitest run and holds no jobs.
+const laneSizes: Readonly<Record<SuiteLane, number>> = (() => {
+  const sizes: Record<SuiteLane, number> = { pool: 0, electron: 0, browser: 0, alone: 0 };
+  for (const suite of selected) {
+    sizes[laneOf(root, suite)] += 1;
+  }
+  return sizes;
+})();
 if (flags.includes('--list')) {
   console.log(selected.map((suite) => `${suite.name}  (${suite.file})`).join('\n'));
   process.exit(0);
@@ -271,8 +296,28 @@ process.on('SIGINT', () => {
   // in groups of their own (testPool.ts), so they are stopped here, Studio's verify among them.
   noteBesideChecksStopped();
   stopTestPool();
+  // The browser lane's Vitest runs in a group of its own (runVitest), which the terminal does not reach.
+  sweepOwnGroups();
   process.exit(130);
 });
+// The groups of the Vitest runs started in a group of their own, while they run.
+const ownGroups = new Set<number>();
+process.once('exit', sweepOwnGroups);
+
+/** Kills every process left in the groups of Vitest runs started in a group of their own. */
+function sweepOwnGroups(): void {
+  for (const group of ownGroups) {
+    killGroup(group);
+  }
+}
+
+function killGroup(group: number): void {
+  try {
+    process.kill(-group, 'SIGKILL');
+  } catch {
+    // ESRCH: nothing is left in the group, which is the usual end.
+  }
+}
 let testsStartedMs = Date.now();
 
 // A check's output is shown when it finishes (lint warnings included), so checks running side by
@@ -402,44 +447,65 @@ async function runGate(): Promise<readonly SuiteOutcome[]> {
     return [];
   }
   testsStartedMs = Date.now();
-  console.log(`\n[gate] ${names.length} test suites, ${jobs} at a time, ${electronJobs} of them with Electron windows`);
+  console.log(
+    `\n[gate] ${names.length} test suites, ${jobs} at a time, ${laneSizes.electron === 0 ? 0 : electronJobs} of them with Electron windows, ` +
+      `${laneSizes.browser === 0 ? 0 : browserJobs} in a browser`,
+  );
   const outcomes = await runSuites();
   failed.push(...outcomes.filter((outcome) => !outcome.passed).map((outcome) => outcome.name));
   return outcomes;
 }
 
-// The suites run in Vitest's three projects (testConfig.mts): `pool`, the suites that open no window;
-// `electron`, the ones that do; and `alone`, the timing suites that must have nothing beside them.
-// `pool` and `electron` run at the same time, as two Vitest runs, and `alone` after both. Why two runs:
-// Vitest refuses projects with different `maxWorkers` in one `sequence.groupOrder`, so inside one run the
-// window suites could only start after the last pool suite, and they took about half the suites' wall
-// time on their own. `--jobs` stays the total of suites at once: the pool takes what the window suites
-// leave. Each run prints each suite's line as it finishes (gateReporter.mts) and writes its outcomes in a
-// folder of its own (testRun.ts), merged here.
+// The suites run in Vitest's four projects (testConfig.mts): `pool`, the suites that open no window and start no
+// browser; `electron`, the ones that open Electron windows; `browser`, the ones that drive a headless browser; and
+// `alone`, the timing suites that must have nothing beside them. `pool`, `electron` and `browser` run at the same time,
+// as Vitest runs of their own, and `alone` after them. Why separate runs: Vitest refuses projects with different
+// `maxWorkers` in one `sequence.groupOrder`, so inside one run the capped lanes could only start after the last pool
+// suite, and they took about half the suites' wall time on their own. `--jobs` stays the total of suites at once: the
+// pool takes what the capped lanes leave, and a lane with no selected suite starts no run and holds no jobs (the
+// `electron` lane is empty since the browser suites left Electron). Each run prints each suite's line as it finishes
+// (gateReporter.mts) and writes its outcomes in a folder of its own (testRun.ts), merged here.
 //
 // In a full run Studio's verify may still be running: the pool gives up one job per beside check for its
 // whole run, because a Vitest run's worker count is fixed when it starts and cannot grow back when Studio
-// finishes. The pool keeps at least one job, so `--jobs` at or below the window jobs plus one runs one
+// finishes. The pool keeps at least one job, so `--jobs` at or below the capped lanes' jobs plus one runs one
 // more process than asked while Studio runs. A suite that fails does not stop Studio's verify: the gate
 // waits for it (its verdict is part of the result, and `alone` needs it finished), and a Studio failure
 // does not stop the suites, so both results are reported.
 async function runSuites(): Promise<readonly SuiteOutcome[]> {
-  const poolJobs = Math.max(1, jobs - electronJobs - besideChecksRunning.length);
-  const [pool, electron] = await Promise.all([runVitest(['pool'], poolJobs), runVitest(['electron'], electronJobs)]);
+  const reserved = (laneSizes.electron > 0 ? electronJobs : 0) + (laneSizes.browser > 0 ? browserJobs : 0);
+  const poolJobs = Math.max(1, jobs - reserved - besideChecksRunning.length);
+  const [pool, electron, browser] = await Promise.all([
+    runLane('pool', poolJobs, { group: 'gate' }),
+    runLane('electron', electronJobs, { group: 'gate' }),
+    // A browser suite starts a browser, a server and a site's dev server: its run is a process group of its own, and
+    // whatever it leaves there is killed when it ends (sweepOwnGroups).
+    runLane('browser', browserJobs, { group: 'own' }),
+  ]);
   if (besideChecksRunning.length > 0) {
     console.log(`\n[gate] Waiting for ${besideChecksRunning.join(', ')} before the suites that run alone.`);
   }
   // The `alone` suites measure timing, so Studio's verify must have settled before they start.
   await besideChecks;
-  const alone = await runVitest(['alone'], 1);
-  const outcomes = outcomesFor(names, [...pool.outcomes, ...electron.outcomes, ...alone.outcomes]);
+  const alone = await runLane('alone', 1, { group: 'gate' });
+  const outcomes = outcomesFor(names, [...pool.outcomes, ...electron.outcomes, ...browser.outcomes, ...alone.outcomes]);
   // Vitest can fail for a reason no suite carries (its config, a global setup): that is a failed run too.
-  for (const run of [pool, electron, alone]) {
+  for (const run of [pool, electron, browser, alone]) {
     if (run.code !== 0 && outcomes.every((outcome) => outcome.passed)) {
       throw new Error(`Vitest (${run.projects.join(', ')}) ended with code ${run.code}, though every suite passed; its message is above.`);
     }
   }
   return outcomes;
+}
+
+/** One lane's Vitest run, or nothing at all when the lane holds none of the selected suites. */
+function runLane(lane: SuiteLane, laneJobs: number, options: VitestOptions): Promise<VitestRun> {
+  return laneSizes[lane] === 0 ? Promise.resolve({ projects: [lane], code: 0, outcomes: [] }) : runVitest([lane], laneJobs, options);
+}
+
+/** `own`: the run is a process group of its own, killed when it ends; `gate`: it is in the gate's group, as the terminal's Ctrl-C reaches it. */
+interface VitestOptions {
+  readonly group: 'own' | 'gate';
 }
 
 interface VitestRun {
@@ -451,7 +517,7 @@ interface VitestRun {
 // One Vitest run over the named projects. A project with none of the selected suites is not an error:
 // a run by name selects only some (`--passWithNoTests`), and a suite that was never reported is still
 // counted failed by `outcomesFor`.
-async function runVitest(projects: readonly string[], projectJobs: number): Promise<VitestRun> {
+async function runVitest(projects: readonly string[], projectJobs: number, options: VitestOptions): Promise<VitestRun> {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-test-run-'));
   try {
     writeSelection(
@@ -466,16 +532,27 @@ async function runVitest(projects: readonly string[], projectJobs: number): Prom
         [TEST_RUN_FOLDER]: folder,
         // A module cache of its own for each Vitest process (testConfig.mts says why).
         STACKI_TEST_CACHE: projects.join('-'),
-        STACKI_TEST_JOBS: String(Math.max(projectJobs, electronJobs)),
+        STACKI_TEST_JOBS: String(Math.max(projectJobs, electronJobs, browserJobs)),
         STACKI_TEST_ELECTRON_JOBS: String(electronJobs),
+        STACKI_TEST_BROWSER_JOBS: String(browserJobs),
         ...(projects.includes('pool') ? { STACKI_TEST_POOL_JOBS: String(projectJobs) } : {}),
       },
       stdio: ['ignore', 'inherit', 'inherit'],
+      // Windows has no process groups; there the run stays in the gate's tree.
+      detached: options.group === 'own' && process.platform !== 'win32',
     });
+    const group = options.group === 'own' && process.platform !== 'win32' ? vitest.pid : undefined;
+    if (group !== undefined) {
+      ownGroups.add(group);
+    }
     const code = await new Promise<number | string>((resolve, reject) => {
       vitest.once('error', reject);
       vitest.once('close', (exitCode, signal) => resolve(exitCode ?? signal ?? 'unknown'));
     });
+    if (group !== undefined) {
+      killGroup(group);
+      ownGroups.delete(group);
+    }
     return { projects, code, outcomes: readOutcomes(folder) };
   } finally {
     fs.rmSync(folder, { recursive: true, force: true });

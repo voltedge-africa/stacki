@@ -1,11 +1,9 @@
 // Goal: the native text of the main process (the usage notice, file pickers, failure sentences) follows the language the
 // person chose, falls back to English instead of showing a key, and keeps its placeholders in every language.
-// Method: the real loader and the real shipped catalogs run per locale; the application menu is rebuilt for each locale to prove a language change reaches
-// every item. Negative space: unknown keys, missing parameters and a locale that fails to load.
+// Method: the real loader and the real shipped catalogs run per locale. Negative space: unknown keys, missing parameters
+// and a locale that fails to load. (The native menu rebuilt per locale is applicationMenu.test.ts.)
 import assert from 'node:assert/strict';
-import type { MenuItemConstructorOptions } from 'electron';
 import { test } from 'vite-plus/test';
-import { buildApplicationMenuTemplate } from '#dist/electron/app/applicationMenu.js';
 import { MAIN_ENGLISH, loadMainLocale, setMainLocale, translateMain } from '#dist/electron/lib/mainLocale.js';
 import { LOCALES } from '#dist/shared/core/i18n/locales.js';
 
@@ -38,44 +36,5 @@ test('a locale that cannot load leaves English dialogs', async () => {
   } finally {
     console.warn = warn;
     setMainLocale(MAIN_ENGLISH);
-  }
-});
-
-test('rebuilding the menu after a language change relabels every item and keeps the actions', async () => {
-  const labelsOf = async (locale: (typeof LOCALES)[number]) => {
-    const loaded = await loadMainLocale(locale);
-    const sent: string[] = [];
-    const template = buildApplicationMenuTemplate({
-      isMac: true,
-      isDev: false,
-      translate: loaded.translate,
-      send: (channel) => void sent.push(channel),
-      checkForUpdates: () => undefined,
-      reload: () => undefined,
-    });
-    const labels: string[] = [];
-    const pending: MenuItemConstructorOptions[] = [...template];
-    // Menus are at most three levels deep; the cap makes a malformed template fail instead of looping.
-    for (let visited = 0; visited < 500; visited += 1) {
-      const item = pending.shift();
-      if (item === undefined) {
-        break;
-      }
-      if (item.label !== undefined) {
-        labels.push(item.label);
-      }
-      if (Array.isArray(item.submenu)) {
-        pending.push(...item.submenu);
-      }
-      assert.ok(item.role === undefined || item.label !== undefined, `the ${item.role} role item is spelled out, not left to the OS language`);
-    }
-    return labels;
-  };
-  const english = await labelsOf('en');
-  assert.ok(english.includes('Zoom In') && english.includes('Window') && english.includes('Quit Stacki'));
-  for (const locale of NON_ENGLISH) {
-    const translated = await labelsOf(locale);
-    assert.equal(translated.length, english.length, `${locale} has every item`);
-    assert.ok(translated.filter((label, index) => label !== english[index]).length > english.length / 2, `${locale} changes most labels`);
   }
 });

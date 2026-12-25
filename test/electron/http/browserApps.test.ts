@@ -1,6 +1,6 @@
 // Goal: a Stacki app works in a browser's tab as it does in the desktop app: its panel opens, draws with the UI kit,
 // and every group of the Apps API answers, `canvas.snapshot` with a picture included.
-// Method: the built server and this computer's Chromium, with test/fixtures/apps/api-tour in the project. The app is
+// Method: launchStacki, which is the server in this process and this computer's Chromium, with test/fixtures/apps/api-tour in the project. The app is
 // opened from the Apps panel. The page asks it by message to make one call at a time, through the SDK an author uses,
 // and reads what came back; what a call should have done is then looked for in the editor or on disk. `net.fetch` is
 // asked for a host that can never answer (`.invalid`), so nothing leaves the computer.
@@ -8,11 +8,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'vite-plus/test';
-import { hasBrowser, inBrowser, makeSite, PROJECT_OPEN, serveEditor, type EditorPage } from '../../helpers/editorInBrowser.ts';
+import { editorPage, EDITOR_VIEWPORT, makeSite, PROJECT_OPEN, type EditorPage } from '../../helpers/editorInBrowser.ts';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
+import { launchStacki } from '../../helpers/stacki.ts';
 import { waitFor } from '../../helpers/waitFor.mts';
-
-const browserTest = test.runIf(hasBrowser);
 
 const APP_FRAME = `document.querySelector('iframe[title="API tour"]')`;
 
@@ -56,38 +55,42 @@ async function value(editor: EditorPage, method: string, params: Readonly<Record
   return answer.value;
 }
 
-browserTest('an app opens in a tab, draws with the UI kit, and every API group answers', async (context) => {
+test('an app opens in a tab, draws with the UI kit, and every API group answers', async (context) => {
   const root = longTemporaryFolder('stacki-apps-tab-');
   const site = makeSite(root);
   fs.cpSync(path.resolve('test/fixtures/apps/api-tour'), path.join(site, '.stacki', 'apps', 'api-tour'), { recursive: true });
-  const server = await serveEditor(context, { root, project: site });
-  await inBrowser(server.url.href, async (editor) => {
-    const { page, until } = editor;
-    await until('the project is open', PROJECT_OPEN);
-    await page.evaluate(
-      `([...document.querySelectorAll('.rail button')].find((button) => (button.getAttribute('aria-label') ?? '').startsWith('Apps')).click(), true)`,
-    );
-    await until('the app is listed', `document.querySelector('.apps-row-select') !== null`);
-    await page.evaluate(`(document.querySelector('.apps-row-select').click(), true)`);
-    await until('the app is open', `${APP_FRAME} !== null`);
-    await until('the app has run', `window.suiteAnswers.some((answer) => answer.id === 'ready')`);
+  const stacki = await launchStacki(context, { project: site, userData: path.join(root, 'data'), viewport: EDITOR_VIEWPORT });
+  const editor = editorPage(stacki.page);
+  const { page, until } = editor;
+  await until('the project is open', PROJECT_OPEN);
+  // What the app says before anything was asked of it.
+  await page.evaluate(
+    `(window.suiteReady = false, window.addEventListener('message', (event) => { window.suiteReady ||= event.data?.suiteAnswer?.id === 'ready'; }), true)`,
+  );
+  await page.evaluate(
+    `([...document.querySelectorAll('.rail button')].find((button) => (button.getAttribute('aria-label') ?? '').startsWith('Apps')).click(), true)`,
+  );
+  await until('the app is listed', `document.querySelector('.apps-row-select') !== null`);
+  await page.evaluate(`(document.querySelector('.apps-row-select').click(), true)`);
+  await until('the app is open', `${APP_FRAME} !== null`);
+  await until('the app has run', `window.suiteReady`);
 
-    // It is drawn with Stacki's own controls and tokens.
-    // The kit's elements draw after the document has loaded, so they are looked at until they have.
-    const kit = await waitFor({
-      what: 'the kit is drawn',
-      read: () => value(editor, 'suite.kit'),
-      until: (drawn) => field(drawn, 'switched') === true && field(drawn, 'buttonFill') === 'rgb(0, 153, 255)',
-    });
-    assert.equal(field(kit, 'panelToken'), '#111111', JSON.stringify(kit));
-    assert.equal(field(kit, 'dropdown'), true, JSON.stringify(kit));
-
-    await answersAboutItself(editor);
-    await answersAboutTheCanvas(editor, site);
-    await answersAboutFiles(editor, site);
-    await answersAboutTheEditor(editor);
-    await isInTheScreenshot(editor, site);
+  // It is drawn with Stacki's own controls and tokens.
+  // The kit's elements draw after the document has loaded, so they are looked at until they have.
+  const kit = await waitFor({
+    what: 'the kit is drawn',
+    read: () => value(editor, 'suite.kit'),
+    until: (drawn) => field(drawn, 'switched') === true && field(drawn, 'buttonFill') === 'rgb(0, 153, 255)',
   });
+  assert.equal(field(kit, 'panelToken'), '#111111', JSON.stringify(kit));
+  assert.equal(field(kit, 'dropdown'), true, JSON.stringify(kit));
+
+  await answersAboutItself(editor);
+  await answersAboutTheCanvas(editor, site);
+  await answersAboutFiles(editor, site);
+  await answersAboutTheEditor(editor);
+  await isInTheScreenshot(editor, site);
+  await stacki.close();
 });
 
 async function answersAboutItself(editor: EditorPage): Promise<void> {

@@ -7,7 +7,7 @@
 // is merged; one that overlaps the patch is a `merge-conflict` with the disk
 // untouched, never an overwrite. A patch whose witnesses do not hold is refused
 // and writes nothing; one as large as a file is applied whole.
-// Method: the real main-process handlers in the windowless harness on
+// Method: the real service handlers in the server harness on
 // temporary files; outside edits are made directly on disk between requests.
 // The wire parser gets its known-good and each known-bad shape; the corpus is
 // swept with malformed intermediates written and then repaired, byte for byte.
@@ -17,7 +17,7 @@ import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { mainHarness } from '../../helpers/mainHarness.ts';
+import { serverHarness } from '../../helpers/serverHarness.ts';
 import { diffCodePatch, type CodeHunk } from '#dist/shared/engine/codePatch.js';
 import { parseEditRequest, type Edit } from '#dist/shared/engine/editRequest.js';
 import type { PageNode } from '#dist/shared/page/pageNode.js';
@@ -36,7 +36,7 @@ function fixture() {
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   fs.mkdirSync(path.join(root, 'user'));
   fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');
-  const harness = mainHarness(path.join(root, 'user'));
+  const harness = serverHarness(path.join(root, 'user'));
   return {
     root,
     ...harness,

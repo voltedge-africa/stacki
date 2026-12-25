@@ -1,27 +1,10 @@
-// The real editor in a real browser, for the suites that prove what a browser's tab can do: the built headless server
-// on a small site with a real Astro (Studio's install), and this computer's Chromium driven over its DevTools pipe
-// (electron/host/node/headlessBrowser.ts). Skipped where no browser of the Chromium family is installed, or where the
-// interface was never built.
-//
-// The page is driven by script. The canvas is another origin, which the page cannot reach into, so a small actor is
-// put in every document before its own scripts: inside a frame it does what the page asks of it by message.
-import assert from 'node:assert/strict';
+// The editor on a small site, for the suites that prove what a browser's tab can do: a site with a real Astro (Studio's
+// install), and the looks and presses those suites share, over the page launchStacki opens (stacki.ts).
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import type { TestContext } from 'vite-plus/test';
-import { findBrowser, type BrowserHost } from '#dist/electron/host/node/browserFinder.js';
-import { withHeadlessPage, type HeadlessPage } from '#dist/electron/host/node/headlessBrowser.js';
+import type { BrowserDocument, BrowserPage, Stacki } from './stacki.ts';
 import { linkStudioModules } from './linkedStudioModules.ts';
-import { startServeProcess, type ServeProcess } from './serveProcess.ts';
 import { waitFor } from './waitFor.mts';
-
-const here: BrowserHost = { platform: process.platform, environment: process.env, homeDirectory: os.homedir(), temporaryDirectory: os.tmpdir() };
-const installed = findBrowser(here);
-const built = fs.existsSync(path.resolve('dist/renderer/index.html')) && fs.existsSync(path.resolve('dist/electron/preload/frameScript.js'));
-
-/** Whether the browser and the built interface are here: `test.runIf(hasBrowser)` is how a suite asks. */
-export const hasBrowser = installed.ok && built;
 
 const PAGE = `---
 const title = 'Fixture';
@@ -55,106 +38,79 @@ export function makeSite(root: string, { folder = 'site', page = PAGE }: { reado
   return site;
 }
 
+/** The size every one of these suites looks at the editor in. */
+export const EDITOR_VIEWPORT = { width: 1500, height: 900 } as const;
+
 /** Looks at the state waited for, 50 ms apart: a minute, which covers a cold Astro. Fewer while a suite is being written. */
 const POLLS_MAX = Number(process.env['STACKI_SUITE_POLLS'] ?? 1_200);
-
-const ACTOR = `(() => {
-  if (window.parent === window) {
-    window.suiteAnswers = [];
-    window.addEventListener('message', (event) => {
-      if (event.data !== null && typeof event.data === 'object' && event.data.suiteAnswer !== undefined) {
-        window.suiteAnswers.push(event.data.suiteAnswer);
-      }
-    });
-    return;
-  }
-  // A click a person made (the browser's own event), which a suite sends through DevTools.
-  window.addEventListener('click', (event) => {
-    if (event.isTrusted) {
-      window.parent.postMessage({ suiteAnswer: { id: 'clicked' } }, '*');
-    }
-  }, true);
-  window.addEventListener('message', (event) => {
-    const ask = event.data !== null && typeof event.data === 'object' ? event.data.suiteAsk : undefined;
-    if (ask === undefined) {
-      return;
-    }
-    if (ask.kind === 'click') {
-      const element = document.querySelector(ask.selector);
-      if (element === null) {
-        return;
-      }
-      const box = element.getBoundingClientRect();
-      const at = { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2, bubbles: true, cancelable: true, composed: true, button: 0, view: window };
-      element.dispatchEvent(new PointerEvent('pointerdown', { ...at, pointerId: 1, isPrimary: true, buttons: 1 }));
-      element.dispatchEvent(new MouseEvent('mousedown', { ...at, buttons: 1 }));
-      element.dispatchEvent(new PointerEvent('pointerup', { ...at, pointerId: 1, isPrimary: true }));
-      element.dispatchEvent(new MouseEvent('mouseup', at));
-      element.dispatchEvent(new MouseEvent('click', at));
-    } else if (ask.kind === 'key') {
-      document.body.dispatchEvent(new KeyboardEvent('keydown', { ...ask.press, bubbles: true, cancelable: true, composed: true }));
-    } else if (ask.kind === 'width') {
-      const element = document.querySelector(ask.selector);
-      window.parent.postMessage({ suiteAnswer: { id: ask.id, value: element === null ? 'missing' : getComputedStyle(element).width } }, '*');
-    }
-  });
-})();`;
 
 /** The canvas's frame, as an expression in the page. */
 export const CANVAS = `document.querySelector('iframe[title="Site preview"]')`;
 /** The rows of the Navigator that are selected, by their text. */
 export const SELECTED_ROWS = `[...document.querySelectorAll('.structure-node.selected .label')].map((label) => label.textContent.trim())`;
+/** The project is open and its page's tree is in the Navigator. */
+export const PROJECT_OPEN = `['html', 'head', 'body'].every((tag) => [...document.querySelectorAll('.structure-node .label')].some((label) => label.textContent.trim() === tag))`;
 
 export interface EditorPage {
-  readonly page: HeadlessPage;
-  /** Waits until `expression`, evaluated in the page, is true. */
+  readonly page: BrowserPage;
+  /** A command of the DevTools protocol, on this page: a press or a drop as the browser itself delivers one. */
+  readonly send: (method: string, parameters: Readonly<Record<string, unknown>>) => Promise<unknown>;
+  /** Waits until `expression`, evaluated in the page, is true. A page that starts over meanwhile is looked at again. */
   readonly until: (what: string, expression: string) => Promise<void>;
   /** Waits until `expression` is a text that is not empty, and answers it. */
   readonly text: (what: string, expression: string) => Promise<string>;
-  /** Asks the canvas's document to do something (the actor). */
-  readonly askCanvas: (ask: Readonly<Record<string, unknown>>) => Promise<void>;
 }
 
-/** Drives one page of a browser of its own at `address`. The limit covers a cold Astro on a loaded runner. */
-export async function inBrowser<Value>(address: string, visit: (editor: EditorPage) => Promise<Value>): Promise<Value> {
-  assert.ok(installed.ok);
-  const visited = await withHeadlessPage({ browser: installed.value, viewport: { width: 1500, height: 900 }, timeoutMs: 150_000 }, async (page) => {
-    await page.runAtStart(ACTOR);
-    await page.load(address, { timeoutMs: 30_000 });
-    return visit(driverOf(page));
-  });
-  if (!visited.ok) {
-    assert.fail(`${visited.error.kind}: ${visited.error.detail}`);
-  }
-  return visited.value;
-}
-
-function driverOf(page: HeadlessPage): EditorPage {
-  // A page that starts over while it is being asked has no answer yet: the next look asks the new one.
-  const look = (expression: string): Promise<unknown> =>
-    page.evaluate(expression).catch((error: unknown) => {
-      if (error instanceof Error && /navigated or closed|context was destroyed|Cannot find context/.test(error.message)) {
-        return undefined;
-      }
-      throw error;
-    });
+export function editorPage(page: BrowserPage): EditorPage {
   return {
     page,
-    until: async (what, expression) => {
-      await waitFor({ what, read: () => look(expression), until: (value) => value === true, pollCountMax: POLLS_MAX });
-    },
+    send: (method, parameters) => page.raw.protocol.send(method, parameters),
+    until: (what, expression) => page.waitUntil(what, expression, { pollCountMax: POLLS_MAX }),
     text: async (what, expression) =>
-      String(await waitFor({ what, read: () => look(expression), until: (value) => typeof value === 'string' && value !== '', pollCountMax: POLLS_MAX })),
-    askCanvas: async (ask) => {
-      await page.evaluate(`(${CANVAS}.contentWindow.postMessage({ suiteAsk: ${JSON.stringify(ask)} }, '*'), true)`);
-    },
+      String(
+        await waitFor({
+          what,
+          read: () => page.evaluate(expression).catch(() => undefined),
+          until: (value) => typeof value === 'string' && value !== '',
+          pollCountMax: POLLS_MAX,
+        }),
+      ),
   };
 }
 
-/** The server on `project`, with its own data under `root`. */
-export function serveEditor(context: TestContext, place: { readonly root: string; readonly project?: string }): Promise<ServeProcess> {
-  return startServeProcess(context, place);
+/** A whole click on an element, as the canvas's own script hears one. */
+function clickOf(selector: string): string {
+  return `(() => {
+    const element = document.querySelector(${JSON.stringify(selector)});
+    if (element === null) { return false; }
+    const box = element.getBoundingClientRect();
+    const at = { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2, bubbles: true, cancelable: true, composed: true, button: 0, view: window };
+    element.dispatchEvent(new PointerEvent('pointerdown', { ...at, pointerId: 1, isPrimary: true, buttons: 1 }));
+    element.dispatchEvent(new MouseEvent('mousedown', { ...at, buttons: 1 }));
+    element.dispatchEvent(new PointerEvent('pointerup', { ...at, pointerId: 1, isPrimary: true }));
+    element.dispatchEvent(new MouseEvent('mouseup', at));
+    element.dispatchEvent(new MouseEvent('click', at));
+    return true;
+  })()`;
 }
 
-/** The project is open and its page's tree is in the Navigator. */
-export const PROJECT_OPEN = `['html', 'head', 'body'].every((tag) => [...document.querySelectorAll('.structure-node .label')].some((label) => label.textContent.trim() === tag))`;
+/**
+ * Clicks an element on the canvas until the Navigator says what `selected` asks for. More than once, since the site may
+ * be drawn before the canvas takes clicks, and selecting what is selected changes nothing. Answers the canvas's document.
+ */
+export async function selectOnCanvas(stacki: Stacki, selector: string, selected: string): Promise<BrowserDocument> {
+  const canvas = await stacki.frame();
+  await waitFor({
+    what: `${selector} is selected on the canvas`,
+    read: async () => {
+      await canvas.evaluate(clickOf(selector)).catch(() => undefined);
+      return stacki.page.evaluate(selected).catch(() => undefined);
+    },
+    until: (value) => value === true,
+    pollCountMax: POLLS_MAX,
+  });
+  return canvas;
+}
+
+/** The heading every site here has is what is selected. */
+export const HEADLINE_SELECTED = `${SELECTED_ROWS}.includes('.headline')`;

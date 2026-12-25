@@ -74,10 +74,7 @@ jobs:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
       - run: npm --prefix studio ci
-      - run: |
-          sudo chown root:root node_modules/electron/dist/chrome-sandbox
-          sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
-      - run: xvfb-run --auto-servernum bun run test --checks=desktop
+      - run: bun run test --checks=desktop
 
   # The Windows risk set (windowsRiskSuites.mts): about two minutes of suites that catch the
   # Windows-only bug classes a developer's Mac cannot (short temp paths, cmd.exe and .cmd shims,

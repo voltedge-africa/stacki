@@ -1,7 +1,6 @@
 // Electron as the services see it: the PlatformHost (electron/host/platformHost.ts) built from Electron's own
-// modules. Those are passed in by electron/main.ts, never imported here: the main harness
-// (test/helpers/mainHarness.ts) replaces `electron` for main.js alone, so a module that imported it would reach
-// the real one, and a test of this file can hand it stand-ins.
+// modules. Those are passed in by electron/main.ts, never imported here, so a test of this file can hand it
+// stand-ins, and the services' own suites (test/helpers/serverHarness.ts) never load Electron at all.
 //
 // Nothing is read from Electron as this runs except what is known before the app is ready (its paths, its version,
 // whether it is packaged). Everything else is read when a service asks.

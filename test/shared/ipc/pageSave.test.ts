@@ -5,7 +5,7 @@
 // now. Opening a page writes nothing; an edit of any page, byte-order mark and
 // line endings included, changes exactly its own bytes.
 // Method: the wire parsers get one known-good and each known-bad shape; the
-// real main-process handlers run in the windowless harness against temporary
+// real service handlers run in the server harness against temporary
 // files, with outside edits made directly on disk between read and write.
 import assert from 'node:assert/strict';
 import { test, vi } from 'vite-plus/test';
@@ -13,7 +13,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { mainHarness } from '../../helpers/mainHarness.ts';
+import { serverHarness } from '../../helpers/serverHarness.ts';
 import { IPC_PAYLOADS, parseIpcPayload } from '#dist/shared/ipc/ipcPayloads.js';
 import { parsePageDiskRead, parsePageEditResult } from '#dist/shared/ipc/pageSave.js';
 import { diffCodePatch } from '#dist/shared/engine/codePatch.js';
@@ -50,7 +50,7 @@ function fixture() {
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   fs.mkdirSync(path.join(root, 'user'));
   fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');
-  const harness = mainHarness(path.join(root, 'user'));
+  const harness = serverHarness(path.join(root, 'user'));
   return {
     root,
     ...harness,

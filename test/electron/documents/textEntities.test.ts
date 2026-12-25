@@ -14,7 +14,7 @@ import { afterAll, test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { mainHarness } from '../../helpers/mainHarness.ts';
+import { serverHarness } from '../../helpers/serverHarness.ts';
 import { entityTextHunks } from '#dist/electron/documents/textEntities.js';
 import { textValue } from '#dist/shared/page/htmlText.js';
 import { parsePageDiskRead, parsePageEditResult } from '#dist/shared/ipc/pageSave.js';
@@ -83,7 +83,7 @@ function fixture() {
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   fs.mkdirSync(path.join(root, 'user'));
   fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');
-  const harness = mainHarness(path.join(root, 'user'));
+  const harness = serverHarness(path.join(root, 'user'));
   return {
     root,
     ...harness,

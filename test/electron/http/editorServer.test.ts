@@ -1,6 +1,7 @@
 // Goal: the editor's server gives its interface, its socket and its files to the page that holds this launch's
 // session and to nobody else, and each route serves exactly what the scheme it replaces served: a project's own
-// files, an app's files by a signed address, an uploaded file by its path, a later launch's folder.
+// files, an app's files by a signed address, an uploaded file by its path, an installed speech model's files, a later
+// launch's folder.
 // Method: the server from the build on a free port, over a stand-in interface folder and project folder, with
 // requests written header for header as a browser, another site's page and another program would send them.
 import assert from 'node:assert/strict';
@@ -13,6 +14,9 @@ import { test, type TestContext } from 'vite-plus/test';
 import { parseHandOff, startEditorServer, withBootBlock, type EditorServer, type HandOff } from '#dist/electron/http/editorServer.js';
 import { createPageChannels } from '#dist/electron/http/pageChannels.js';
 import { decodeWire } from '#dist/shared/ipc/wireCodec.js';
+import { VERIFIED_FILE } from '#dist/electron/app/dictationDownload.js';
+import { modelDirectory } from '#dist/electron/app/dictationStore.js';
+import { WHISPER_MODELS } from '#dist/shared/properties/voice/whisperModels.js';
 import { BOOT_ELEMENT_ID, PAGE_ROUTES, parseBootBlock, parseUploadReply } from '#dist/shared/ipc/wireProtocol.js';
 import { openWirePage } from '../../helpers/wirePage.ts';
 
@@ -29,6 +33,8 @@ interface World {
   /** How many launch links have been used. */
   readonly linksUsed: () => number;
   readonly settings: unknown[];
+  /** Where the server looks for downloaded speech models. */
+  readonly modelRoot: string;
 }
 
 async function world(context: TestContext): Promise<World> {
@@ -78,7 +84,7 @@ async function world(context: TestContext): Promise<World> {
   const signedIn = await ask(server, `/?token=${server.access.linkToken()}`, {});
   assert.equal(signedIn.status, 303);
   const cookie = (signedIn.headers['set-cookie'] ?? []).map((one) => one.split(';')[0]).join('; ');
-  return { server, project, uploads, handOffs, cookie, linksUsed: () => used, settings };
+  return { server, project, uploads, handOffs, cookie, linksUsed: () => used, settings, modelRoot: path.join(root, 'models') };
 }
 
 interface Answer {
@@ -329,6 +335,41 @@ test('a call over the socket reaches the services and is answered', async (conte
   context.onTestFinished(() => tab.close());
   assert.deepStrictEqual(await tab.invoke('settings:get'), { kind: 'result', id: 1, ok: true, value: { sound: false } });
   assert.deepStrictEqual(settings, [undefined]);
+});
+
+test('the model route serves an installed model’s manifest files to the session, as the model scheme did, and nothing else', async (context) => {
+  const { server, cookie, modelRoot } = await world(context);
+  const model = WHISPER_MODELS.small;
+  const smallest = [...model.files].sort((left, right) => left.sizeBytes - right.sizeBytes)[0];
+  assert.ok(smallest !== undefined);
+  const base = `/model/whisper/${model.id}/${model.revision}/`;
+  assert.equal((await ask(server, `${base}${smallest.path}`, { cookie })).status, 404, 'not installed yet');
+  // Installed: every file at its manifest size (sparse, so nothing is written) and the marker naming the pinned hashes.
+  const directory = modelDirectory(modelRoot, model);
+  for (const file of model.files) {
+    const target = path.join(directory, ...file.path.split('/'));
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.closeSync(fs.openSync(target, 'w'));
+    fs.truncateSync(target, file.sizeBytes);
+  }
+  fs.writeFileSync(
+    path.join(directory, VERIFIED_FILE),
+    JSON.stringify({ id: model.id, revision: model.revision, files: model.files.map(({ path: file, sha256 }) => ({ path: file, sha256 })) }),
+  );
+  const served = await ask(server, `${base}${smallest.path}`, { cookie });
+  assert.equal(served.status, 200);
+  assert.equal(served.body.length, smallest.sizeBytes);
+  assert.equal(served.headers['cache-control'], 'no-store');
+  for (const target of [
+    `${base}secret.txt`,
+    `/model/whisper/${model.id}/${'b'.repeat(40)}/${smallest.path}`,
+    `/model/whisper/large/x/${smallest.path}`,
+    `/model/other/tiny/${smallest.path}`,
+    `${base}${encodeURIComponent('../../../secret.txt')}`,
+  ]) {
+    assert.equal((await ask(server, target, { cookie })).status, 404, target);
+  }
+  assert.equal((await ask(server, `${base}${smallest.path}`, {})).status, 403, 'not without the session');
 });
 
 test('the boot block refuses a page with no script to come before', () => {

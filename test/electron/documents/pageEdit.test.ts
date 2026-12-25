@@ -9,7 +9,7 @@
 // sent back as a revert, is Undo: it restores the bytes, and after an outside
 // edit it maps or is refused — it never reverts that edit.
 // Method: the wire parsers get known-good and known-bad shapes; the real
-// main-process handlers run in the windowless harness on temporary files, with
+// main-process handlers run in the server harness on temporary files, with
 // outside edits made directly on disk between requests.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
@@ -18,7 +18,7 @@ import * as fs from 'node:fs';
 import mainFs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { mainHarness } from '../../helpers/mainHarness.ts';
+import { serverHarness } from '../../helpers/serverHarness.ts';
 import { EDIT_BATCH_EDITS_MAX, parseEditBatchRequest, parseEditRequest, type Edit, type NodeRef } from '#dist/shared/engine/editRequest.js';
 import { parsePageDiskRead, parsePageEditResult, type PageDiskRead } from '#dist/shared/ipc/pageSave.js';
 import { parsePageNode, type PageNode } from '#dist/shared/page/pageNode.js';
@@ -40,7 +40,7 @@ function fixture() {
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   fs.mkdirSync(path.join(root, 'user'));
   fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');
-  const harness = mainHarness(path.join(root, 'user'));
+  const harness = serverHarness(path.join(root, 'user'));
   return {
     root,
     ...harness,

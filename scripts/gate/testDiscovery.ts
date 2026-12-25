@@ -85,6 +85,30 @@ export function startsElectron(root: string, suite: Suite): boolean {
   return STARTS_ELECTRON.test(fs.readFileSync(path.join(root, suite.file), 'utf8'));
 }
 
+// A suite that drives a headless browser names one of the entries that start one: the suites' harness
+// (test/helpers/stacki.ts, browserPage.ts) or the server's own browser client (electron/host/node/headlessBrowser.ts,
+// headlessCapture.ts).
+const USES_BROWSER = /\b(?:launchStacki|mountInBrowser|openBrowserPage|requireBrowser|withHeadlessPage|createHeadlessCapture)\b/;
+
+/** Whether this suite starts a headless browser, so the gate runs it in the `browser` lane with its own job limit. */
+export function usesBrowser(root: string, suite: Suite): boolean {
+  return USES_BROWSER.test(fs.readFileSync(path.join(root, suite.file), 'utf8'));
+}
+
+/** The lane a suite runs in (scripts/gate/testConfig.mts says what each is for). */
+export type SuiteLane = 'pool' | 'electron' | 'browser' | 'alone';
+
+/** A suite's lane: `alone` when it asks for it, then Electron before a browser, since an Electron suite opens windows. */
+export function laneOf(root: string, suite: Suite): SuiteLane {
+  if (suite.options.phase === 'alone') {
+    return 'alone';
+  }
+  if (startsElectron(root, suite)) {
+    return 'electron';
+  }
+  return usesBrowser(root, suite) ? 'browser' : 'pool';
+}
+
 // A query's letters only, lower-cased: `test:popoverdropdown`, `popover-dropdown`
 // and `popoverDropdown` all name the same suite.
 function folded(text: string): string {

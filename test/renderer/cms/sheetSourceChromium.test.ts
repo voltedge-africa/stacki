@@ -4,22 +4,21 @@
 // shown, Refresh tinted, its tooltip naming the last fetch) and the sheet's menu open. The tag and the link's kind are
 // fills, never borders; the step's scroll box keeps a stable scrollbar gutter; nothing is appended as a paragraph.
 // Method: the host's answers are made first, in this process, by the real sheet source service fetching from a local
-// HTTPS stand-in for Google through safeFetch's test seams (no network); the page's `window.avb` replays them. The real
-// components are bundled for the browser with their own stylesheets and mounted in ONE hidden Electron window (mock
-// keychain, throwaway user data), driven by script; boxes and styles are read once each state is drawn and settled.
-// Screenshots go to STACKI_SHEET_SOURCE_SHOTS when it names a folder.
+// HTTPS stand-in for Google through safeFetch's test seams (no network); the page's `window.avb` replays them through
+// the wire codec. The real components are bundled for the browser with their own stylesheets and mounted in one
+// headless Chromium page (mountInBrowser, test/helpers/stacki.ts), driven with real mouse events and script; boxes and
+// styles are read once each state is drawn and settled, and the page must end without an error. Screenshots go to
+// STACKI_SHEET_SOURCE_SHOTS when it names a folder. Skipped where no Chromium-family browser is installed (failed
+// instead under STACKI_REQUIRE_BROWSER=1).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
-import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { test } from 'vite-plus/test';
-import { buildSync } from 'esbuild';
 import { sheetSourceService } from '#dist/electron/content/sources/sheet/sheetSourceService.js';
 import { scratchFolder, sheetFetch, startSheetServer } from '../../helpers/sheetServer.ts';
+import { mountInBrowser, type BrowserPage } from '../../helpers/stacki.ts';
+import { FRAMES_DRAWN_EXPRESSION, MOTION_SETTLED_EXPRESSION } from '../../helpers/waitFor.mts';
 
-const require = createRequire(import.meta.url);
 const ID = '1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-abcd';
 const SHARE_LINK = `https://docs.google.com/spreadsheets/d/${ID}/edit?usp=sharing#gid=0`;
 const ROWS = [
@@ -33,30 +32,21 @@ const ROWS = [
 
 const STYLES = ['src/features/style/tokens.css', 'src/app/styles.css'];
 
-const ENTRY = (answers: string) => `
+// The read-only table's header shows the listing's facts (webRefresh.ts on the host), handed to the component as props.
+const ENTRY = (web: string) => `
 import { createRoot } from 'react-dom/client';
 import ${JSON.stringify(path.resolve('src/features/cms/sources/addSource/registeredSteps'))};
 import { AddSourceDialog } from ${JSON.stringify(path.resolve('src/features/cms/sources/addSource/AddSourceDialog'))};
 import { readOnlyTable } from ${JSON.stringify(path.resolve('test/helpers/readOnlyTableHost.tsx'))};
 
-const answers = ${answers};
-window.avb = {
-  contentRemoteRead: async ({ request }) => {
-    if (request.operation === 'sourceStart') return { ok: true, value: answers.start };
-    if (request.operation === 'sourcePlan') return { ok: true, value: answers.plan };
-    if (request.operation === 'sheetRead') return { ok: true, value: request.request.kind === 'preview' ? answers.preview : answers.status };
-    return { ok: false, message: 'Not in this test.' };
-  },
-  contentRemoteEdit: async () => ({ ok: false, message: 'Not in this test.' }),
-  openExternal: async () => ({ ok: true }),
-};
+const web = ${web};
 const root = createRoot(document.getElementById('root'));
 if (location.hash === '#table') {
   const access = {
     kind: 'read',
     reason: 'These rows come from the web. Change them where they live.',
     errored: false,
-    refresh: { projectPath: '/project', collection: 'locations', kind: 'sheet-link', web: answers.web },
+    refresh: { projectPath: '/project', collection: 'locations', kind: 'sheet-link', web },
   };
   root.render(<div className="cms-view" style={{ width: 900, height: 360, display: 'flex', flexDirection: 'column' }}>{readOnlyTable(access, { calls: [] })}</div>);
 } else {
@@ -64,131 +54,15 @@ if (location.hash === '#table') {
 }
 `;
 
-const PROBE = `const { app, BrowserWindow } = require('electron');
-const path = require('path');
-const fs = require('fs');
-app.disableHardwareAcceleration();
-app.on('window-all-closed', () => app.quit());
-const { MOTION_SETTLED_EXPRESSION, pollUntil } = require(${JSON.stringify(path.resolve('test/helpers/waitFor.mts'))});
-const { capturePageRetrying } = require(${JSON.stringify(path.resolve('test/helpers/capturePage.mts'))});
-process.on('unhandledRejection', (error) => {
-  console.error('probe failed: ' + String((error && error.stack) || error));
-  app.exit(1);
-});
-let win;
-const js = (code) => win.webContents.executeJavaScript(code);
-const drawn = async (what, expression) => {
-  await pollUntil({ what, read: () => js(expression), until: (seen) => seen === true });
-  await pollUntil({ what: what + ', settled', read: () => js(MOTION_SETTLED_EXPRESSION), until: (settled) => settled });
-};
-const dir = process.env.STACKI_SHEET_SOURCE_SHOTS;
-const shots = [];
-const shot = async (name) => {
-  if (dir) {
-    // Two frames, so the capture holds what was just drawn and not the frame before it.
-    await js('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))');
-    fs.mkdirSync(dir, { recursive: true });
-    const file = path.join(dir, name + '.png');
-    fs.writeFileSync(file, (await capturePageRetrying(win.webContents)).toPNG());
-    shots.push(file);
-  }
-};
-// Hovers an element by selector with real input events, so the app's own tooltip opens.
-const hover = async (selector) => {
-  const box = await js('(() => { const r = document.querySelector(' + JSON.stringify(selector) + ').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()');
-  win.webContents.sendInputEvent({ type: 'mouseMove', x: box.x, y: box.y });
-};
-const tipShown = "document.querySelector('.rail-tooltip') !== null && document.querySelector('.rail-tooltip').getBoundingClientRect().width > 0";
-app.whenReady().then(async () => {
-  win = new BrowserWindow({ show: false, width: 900, height: 760, backgroundColor: '#191919' });
-  const out = {};
-  await win.loadURL('file://' + path.join(__dirname, 'index.html') + '?case=' + Date.now() + '#step');
-  await drawn('the empty step', "document.querySelector('.sheet-link-field input') !== null");
-  await hover('.sheet-link-field .settings-info');
-  await drawn('the link tooltip', tipShown);
-  out.linkTip = await js("document.querySelector('.rail-tooltip').textContent");
-  await shot('sheet-step-link-tooltip');
-  win.webContents.sendInputEvent({ type: 'mouseMove', x: 5, y: 700 });
-  await js(\`(() => {
-    const input = document.querySelector('.sheet-link-field input');
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, ${JSON.stringify(SHARE_LINK)});
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  })()\`);
-  await drawn('the Load button', "[...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Load' && !b.disabled)");
-  await js("[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Load').click()");
-  await drawn('the preview', "document.querySelectorAll('.csv-preview tbody tr').length === 4");
-  await js(\`(() => {
-    const input = document.querySelector('.sheet-step label.csv-field input');
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, 'locations');
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  })()\`);
-  await drawn('the review button', "[...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Review changes' && !b.disabled)");
-  out.step = await js(\`(() => {
-    const kind = getComputedStyle(document.querySelector('.sheet-link-kind'));
-    const body = getComputedStyle(document.querySelector('.add-source-body'));
-    const primary = [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Review changes');
-    return {
-      kindText: document.querySelector('.sheet-link-kind').textContent,
-      kindBorder: kind.borderTopWidth + ' ' + kind.borderTopStyle, kindBackground: kind.backgroundColor,
-      gutter: body.scrollbarGutter,
-      paragraphs: document.querySelectorAll('.add-source-dialog p').length,
-      snapshotOn: document.querySelector('.sheet-step .source-switch-row [role="switch"]').getAttribute('aria-checked'),
-      // The saved-copy row stays a flex row in the dialog: its label never sits against the switch.
-      snapshotGap: (() => {
-        const row = document.querySelector('.sheet-step .source-switch-row');
-        const label = row.querySelector('.ui-switch-row-label').getBoundingClientRect();
-        const knob = row.querySelector('[role="switch"]').getBoundingClientRect();
-        return { gap: Math.round(knob.left - label.right), display: getComputedStyle(row).display, rowWidth: Math.round(row.getBoundingClientRect().width) };
-      })(),
-      primaryBackground: getComputedStyle(primary).backgroundColor,
-      native: document.querySelectorAll('.add-source-dialog select').length,
-    };
-  })()\`);
-  await shot('sheet-step-preview');
-  await js("[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Review changes').click()");
-  await drawn('the review', "document.querySelectorAll('.add-source-file').length === 4");
-  out.review = await js("[...document.querySelectorAll('.add-source-file')].map((s) => s.getAttribute('aria-label'))");
-  await shot('sheet-review');
+const TIP_SHOWN = "document.querySelector('.rail-tooltip') !== null && document.querySelector('.rail-tooltip').getBoundingClientRect().width > 0";
 
-  await win.loadURL('file://' + path.join(__dirname, 'index.html') + '?case=' + Date.now() + '#table');
-  await drawn('the stale table', "document.querySelector('.cms-web-stale-tag') !== null && document.querySelector('.cms-source-refresh.is-stale') !== null");
-  await hover('.cms-web-stale-tag');
-  await drawn('the stale tooltip', tipShown);
-  out.table = await js(\`(() => {
-    const tag = getComputedStyle(document.querySelector('.cms-web-stale-tag'));
-    const refresh = document.querySelector('.cms-source-refresh.is-stale');
-    return {
-      tagText: document.querySelector('.cms-web-stale-tag').firstChild.textContent,
-      tagBorder: tag.borderTopWidth + ' ' + tag.borderTopStyle, tagBackground: tag.backgroundColor,
-      tip: document.querySelector('.rail-tooltip').textContent,
-      refreshTitle: (refresh.dataset.tooltip || ''), refreshWidth: refresh.getBoundingClientRect().width,
-      paragraphs: document.querySelectorAll('.cms-table-view p').length,
-    };
-  })()\`);
-  await shot('sheet-table-stale');
-  win.webContents.sendInputEvent({ type: 'mouseMove', x: 5, y: 700 });
-  await js("document.querySelector('button[aria-label=\\"Source options\\"]').click()");
-  await drawn('the sheet menu', "document.querySelectorAll('[role=\\"menuitem\\"]').length === 3");
-  out.menu = await js("[...document.querySelectorAll('[role=\\"menuitem\\"] .menu-label')].map((l) => l.textContent)");
-  await shot('sheet-table-menu');
-  out.shots = shots;
-  console.log(JSON.stringify(out));
-  app.quit();
-});`;
-
-function electronBinary(): string | undefined {
-  try {
-    const binary: unknown = require('electron');
-    return typeof binary === 'string' ? binary : undefined;
-  } catch {
-    return undefined;
-  }
+/** Waits until `expression` holds and the motion it started has settled. */
+async function drawn(page: BrowserPage, what: string, expression: string): Promise<void> {
+  await page.waitUntil(what, expression);
+  await page.waitUntil(`${what}, settled`, MOTION_SETTLED_EXPRESSION);
 }
 
-const electron = electronBinary();
-
-test('the sheet link step, its review and a stale sheet table, in Chromium', { skip: electron === undefined }, async (context) => {
-  assert.ok(electron !== undefined);
+test('the sheet link step, its review and a stale sheet table, in Chromium', async (context) => {
   const server = await startSheetServer(context, (request, response) => {
     if (String(request.headers.host ?? '') === 'docs.google.com') {
       response.writeHead(307, { location: 'https://doc-0s-sheets.googleusercontent.com/export/abc?format=csv' });
@@ -240,39 +114,115 @@ test('the sheet link step, its review and a stale sheet table, in Chromium', { s
     },
   };
 
-  const directory = path.resolve('node_modules/.stacki-test/sheet-source-chromium');
-  fs.mkdirSync(directory, { recursive: true });
-  const entry = path.join(directory, 'entry.tsx');
-  fs.writeFileSync(entry, ENTRY(JSON.stringify(answers)));
-  buildSync({
-    entryPoints: [entry],
-    outfile: path.join(directory, 'entry.js'),
-    bundle: true,
-    format: 'iife',
-    platform: 'browser',
-    jsx: 'automatic',
-    define: { 'process.env.NODE_ENV': '"production"' },
-    logLevel: 'silent',
+  const entryFolder = scratchFolder(context, 'stacki-sheet-entry-');
+  const entry = path.join(entryFolder, 'entry.tsx');
+  fs.writeFileSync(entry, ENTRY(JSON.stringify(answers.web)));
+  const mounted = await mountInBrowser(context, {
+    entry,
+    styles: STYLES,
+    viewport: { width: 900, height: 760 },
+    avbReplay: [
+      { method: 'contentRemoteRead', input: { request: { operation: 'sourceStart' } }, value: { ok: true, value: answers.start } },
+      { method: 'contentRemoteRead', input: { request: { operation: 'sourcePlan' } }, value: { ok: true, value: answers.plan } },
+      {
+        method: 'contentRemoteRead',
+        input: { request: { operation: 'sheetRead', request: { kind: 'preview' } } },
+        value: { ok: true, value: answers.preview },
+      },
+      { method: 'contentRemoteRead', input: { request: { operation: 'sheetRead' } }, value: { ok: true, value: answers.status } },
+      { method: 'contentRemoteRead', value: { ok: false, message: 'Not in this test.' } },
+      { method: 'contentRemoteEdit', value: { ok: false, message: 'Not in this test.' } },
+      { method: 'openExternal', value: { ok: true } },
+    ],
   });
-  const links = [...STYLES.map((file) => `file://${path.resolve(file)}`), 'entry.css'].map((href) => `<link rel="stylesheet" href="${href}">`).join('');
-  fs.writeFileSync(
-    path.join(directory, 'index.html'),
-    `<!doctype html><meta charset=utf-8>${links}<style>body{margin:0;background:#191919}*,*::before,*::after{transition:none!important;animation:none!important}#root{margin:20px}</style><div id="root"></div><script defer src="entry.js"></script>`,
+  const { page } = mounted;
+  const shotFolder = process.env['STACKI_SHEET_SOURCE_SHOTS'];
+  const shots: string[] = [];
+  const shot = async (name: string): Promise<void> => {
+    if (shotFolder !== undefined && shotFolder !== '') {
+      // Two frames, so the picture holds what was just drawn and not the frame before it.
+      await page.evaluate(FRAMES_DRAWN_EXPRESSION);
+      const file = path.join(shotFolder, `${name}.png`);
+      await mounted.screenshot(file);
+      shots.push(file);
+    }
+  };
+  const result: Record<string, unknown> = {};
+  await mounted.load('step');
+  await drawn(page, 'the empty step', "document.querySelector('.sheet-link-field input') !== null");
+  await page.hover('.sheet-link-field .settings-info');
+  await drawn(page, 'the link tooltip', TIP_SHOWN);
+  result['linkTip'] = await page.evaluate("document.querySelector('.rail-tooltip').textContent");
+  await shot('sheet-step-link-tooltip');
+  await page.mouseMove(5, 700);
+  await page.evaluate(`(() => {
+    const input = document.querySelector('.sheet-link-field input');
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, ${JSON.stringify(SHARE_LINK)});
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  })()`);
+  await drawn(page, 'the Load button', "[...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Load' && !b.disabled)");
+  await page.evaluate("[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Load').click()");
+  await drawn(page, 'the preview', "document.querySelectorAll('.csv-preview tbody tr').length === 4");
+  await page.evaluate(`(() => {
+    const input = document.querySelector('.sheet-step label.csv-field input');
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, 'locations');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  })()`);
+  await drawn(page, 'the review button', "[...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Review changes' && !b.disabled)");
+  result['step'] = await page.evaluate(`(() => {
+    const kind = getComputedStyle(document.querySelector('.sheet-link-kind'));
+    const body = getComputedStyle(document.querySelector('.add-source-body'));
+    const primary = [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Review changes');
+    return {
+      kindText: document.querySelector('.sheet-link-kind').textContent,
+      kindBorder: kind.borderTopWidth + ' ' + kind.borderTopStyle, kindBackground: kind.backgroundColor,
+      gutter: body.scrollbarGutter,
+      paragraphs: document.querySelectorAll('.add-source-dialog p').length,
+      snapshotOn: document.querySelector('.sheet-step .source-switch-row [role="switch"]').getAttribute('aria-checked'),
+      // The saved-copy row stays a flex row in the dialog: its label never sits against the switch.
+      snapshotGap: (() => {
+        const row = document.querySelector('.sheet-step .source-switch-row');
+        const label = row.querySelector('.ui-switch-row-label').getBoundingClientRect();
+        const knob = row.querySelector('[role="switch"]').getBoundingClientRect();
+        return { gap: Math.round(knob.left - label.right), display: getComputedStyle(row).display, rowWidth: Math.round(row.getBoundingClientRect().width) };
+      })(),
+      primaryBackground: getComputedStyle(primary).backgroundColor,
+      native: document.querySelectorAll('.add-source-dialog select').length,
+    };
+  })()`);
+  await shot('sheet-step-preview');
+  await page.evaluate("[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Review changes').click()");
+  await drawn(page, 'the review', "document.querySelectorAll('.add-source-file').length === 4");
+  result['review'] = await page.evaluate("[...document.querySelectorAll('.add-source-file')].map((s) => s.getAttribute('aria-label'))");
+  await shot('sheet-review');
+
+  await mounted.load('table');
+  await drawn(
+    page,
+    'the stale table',
+    "document.querySelector('.cms-web-stale-tag') !== null && document.querySelector('.cms-source-refresh.is-stale') !== null",
   );
-  fs.writeFileSync(path.join(directory, 'probe.js'), PROBE);
-  const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-sheet-chromium-'));
-  context.onTestFinished(() => fs.rmSync(userData, { recursive: true, force: true }));
-  // The variable must be absent, not empty: an empty value still makes Electron run as plain Node on Windows.
-  const environment = { ...process.env };
-  delete environment['ELECTRON_RUN_AS_NODE'];
-  const run = spawnSync(electron, [path.join(directory, 'probe.js'), '--use-mock-keychain', `--user-data-dir=${userData}`], {
-    encoding: 'utf8',
-    timeout: 120_000,
-    env: environment,
-  });
-  const line = run.stdout.split('\n').find((text) => text.trim().startsWith('{'));
-  assert.ok(line !== undefined, `the browser probe ran:\n${run.stderr.slice(0, 1600)}${run.stdout.slice(0, 800)}`);
-  const result: unknown = JSON.parse(line);
+  await page.hover('.cms-web-stale-tag');
+  await drawn(page, 'the stale tooltip', TIP_SHOWN);
+  result['table'] = await page.evaluate(`(() => {
+    const tag = getComputedStyle(document.querySelector('.cms-web-stale-tag'));
+    const refresh = document.querySelector('.cms-source-refresh.is-stale');
+    return {
+      tagText: document.querySelector('.cms-web-stale-tag').firstChild.textContent,
+      tagBorder: tag.borderTopWidth + ' ' + tag.borderTopStyle, tagBackground: tag.backgroundColor,
+      tip: document.querySelector('.rail-tooltip').textContent,
+      refreshTitle: (refresh.dataset.tooltip || ''), refreshWidth: refresh.getBoundingClientRect().width,
+      paragraphs: document.querySelectorAll('.cms-table-view p').length,
+    };
+  })()`);
+  await shot('sheet-table-stale');
+  await page.mouseMove(5, 700);
+  await page.evaluate(`document.querySelector('button[aria-label="Source options"]').click()`);
+  await drawn(page, 'the sheet menu', `document.querySelectorAll('[role="menuitem"]').length === 3`);
+  result['menu'] = await page.evaluate(`[...document.querySelectorAll('[role="menuitem"] .menu-label')].map((l) => l.textContent)`);
+  await shot('sheet-table-menu');
+  result['shots'] = shots;
+  await mounted.close();
   const look = (name: string): Record<string, unknown> => {
     const value: unknown = Reflect.get(Object(result), name);
     return typeof value === 'object' && value !== null ? Object.fromEntries(Object.entries(value)) : {};

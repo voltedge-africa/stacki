@@ -140,6 +140,9 @@ function cleanEnvironment(): NodeJS.ProcessEnv {
   for (const key of GIT_HOOK_VARIABLES) {
     delete environment[key];
   }
+  // The gate that guards a push runs its browser suites or fails: a computer without a Chromium-family browser must not
+  // pass them by skipping (test/helpers/browserPage.ts). STACKI_BROWSER names one where none is found.
+  environment['STACKI_REQUIRE_BROWSER'] = '1';
   return environment;
 }
 

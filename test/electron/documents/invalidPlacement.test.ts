@@ -4,14 +4,14 @@
 // crash, and the file's bytes on disk are exactly what they were. The same edits in a valid place
 // still apply, so the guard is not a blanket refusal.
 // Method: a generated page in a temporary project, read and edited through the real `page:read`
-// and `page:edit` handlers in the windowless harness (as the renderer sends them); the bytes on
+// and `page:edit` handlers in the server harness (as the renderer sends them); the bytes on
 // disk are read back after each refused edit and compared with the bytes before.
 import assert from 'node:assert/strict';
 import { afterAll, test } from 'vite-plus/test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { mainHarness } from '../../helpers/mainHarness.ts';
+import { serverHarness } from '../../helpers/serverHarness.ts';
 import type { NodeRef } from '#dist/shared/engine/editRequest.js';
 import { parsePageDiskRead, parsePageEditResult, type PageDiskRead } from '#dist/shared/ipc/pageSave.js';
 import type { PageNode } from '#dist/shared/page/pageNode.js';
@@ -21,7 +21,7 @@ const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-invalid-placement-'))
 fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
 fs.mkdirSync(path.join(root, 'user'));
 fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');
-const harness = mainHarness(path.join(root, 'user'));
+const harness = serverHarness(path.join(root, 'user'));
 afterAll(() => {
   harness.dispose();
   fs.rmSync(root, { recursive: true, force: true });

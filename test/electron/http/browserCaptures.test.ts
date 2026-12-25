@@ -1,7 +1,7 @@
 // Goal: in a browser's tab, where nothing can photograph the window, an AI screenshot, a short recording and an app's
 // canvas snapshot show what is on screen: the editor's own panels and the previewed site inside them, which is another
 // origin. The drawing is held to the browser's own photograph of the same moment.
-// Method: the built server and this computer's Chromium. The site has what a drawing gets wrong first: a design
+// Method: launchStacki, which is the server in this process and this computer's Chromium. The site has what a drawing gets wrong first: a design
 // system's variables in shorthands, `rem` on a resized root, a web font, pictures in markup and in styles, a fixed
 // header, a running animation, form state, and attributes no XML document may hold. The page asks for its pictures
 // through `window.avb`, as the composer and the app host do; DevTools photographs the same page; the two are compared
@@ -11,11 +11,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'vite-plus/test';
-import { CANVAS, hasBrowser, inBrowser, makeSite, SELECTED_ROWS, serveEditor } from '../../helpers/editorInBrowser.ts';
+import { editorPage, EDITOR_VIEWPORT, HEADLINE_SELECTED, makeSite, selectOnCanvas } from '../../helpers/editorInBrowser.ts';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
+import { launchStacki } from '../../helpers/stacki.ts';
 import { waitForSteady } from '../../helpers/waitFor.mts';
-
-const browserTest = test.runIf(hasBrowser);
 
 const PAGE = `---
 ---
@@ -72,7 +71,7 @@ const DIFFERENCE = `async (one, other, region) => {
   return different / (left.length / 4);
 }`;
 
-browserTest('a screenshot, a snapshot and a recording of the editor and the site in it look like the window', async (context) => {
+test('a screenshot, a snapshot and a recording of the editor and the site in it look like the window', async (context) => {
   const root = longTemporaryFolder('stacki-captures-');
   const site = makeSite(root, { page: PAGE });
   fs.mkdirSync(path.join(site, 'public'));
@@ -84,70 +83,67 @@ browserTest('a screenshot, a snapshot and a recording of the editor and the site
     path.join(site, 'public', 'block.svg'),
     '<svg xmlns="http://www.w3.org/2000/svg" width="60" height="40"><rect width="60" height="40" fill="#1982c4"/></svg>',
   );
-  const server = await serveEditor(context, { root, project: site });
-  await inBrowser(server.url.href, async ({ page, until }) => {
-    await until(
-      'the heading is selected on the canvas',
-      `(${CANVAS}?.contentWindow.postMessage({ suiteAsk: { kind: 'click', selector: '.headline' } }, '*'), ${SELECTED_ROWS}.includes('.headline'))`,
-    );
-    // Both held still: the site's animation has reached its end, and no tooltip or spinner is on its way.
-    await waitForSteady({
-      what: 'the window stands still',
-      read: async () => (await page.picture({ width: 1500 })).toString('base64'),
-      until: () => true,
-      pollCountMax: 600,
-    });
-    const project = JSON.stringify(site);
-    const whole = '{ x: 0, y: 0, width: innerWidth, height: innerHeight }';
-    const photograph = `data:image/png;base64,${(await page.picture({ width: 1500 })).toString('base64')}`;
-    await page.evaluate(`(window.suitePhotograph = ${JSON.stringify(photograph)}, true)`);
-
-    const shot = (rect: string): string => `(async () => {
-      const answer = await window.avb.aiScreenshot({ projectPath: ${project}, rect: ${rect} });
-      if (!answer.ok) { throw new Error(JSON.stringify(answer)); }
-      return { address: 'data:' + answer.value.mimeType + ';base64,' + answer.value.data, width: answer.value.width, height: answer.value.height };
-    })()`;
-    const windowDifference = Number(
-      await page.evaluate(`(async () => { const { address } = await ${shot(whole)}; return (${DIFFERENCE})(address, window.suitePhotograph, ${whole}); })()`),
-    );
-    assert.ok(windowDifference < 0.02, `the window: ${(windowDifference * 100).toFixed(2)}% of the pixels differ`);
-
-    const canvasRegion = `(() => { const box = document.querySelector('.frame-clip').getBoundingClientRect(); return { x: Math.ceil(box.left), y: Math.ceil(box.top), width: Math.floor(box.width) - 1, height: 500 }; })()`;
-    const canvasDifference = Number(
-      await page.evaluate(
-        `(async () => { const region = ${canvasRegion}; const { address } = await ${shot('region')}; return (${DIFFERENCE})(address, window.suitePhotograph, region); })()`,
-      ),
-    );
-    assert.ok(canvasDifference < 0.02, `the canvas: ${(canvasDifference * 100).toFixed(2)}% of the pixels differ`);
-
-    // The app host's channel: a PNG no wider than asked.
-    const snapshot: unknown = await page.evaluate(`(async () => {
-      const answer = await window.avb.appCanvasSnapshot({ rect: ${canvasRegion}, widthMax: 320 });
-      if (!answer.ok) { throw new Error(JSON.stringify(answer)); }
-      const image = new Image();
-      image.src = answer.value.url;
-      await image.decode();
-      return { png: answer.value.url.startsWith('data:image/png;base64,'), width: image.naturalWidth, said: answer.value.width, bytes: answer.value.url.length };
-    })()`);
-    assert.deepEqual({ ...Object(snapshot), bytes: undefined }, { png: true, width: 320, said: 320, bytes: undefined });
-
-    // A recording: frames arrive while it runs, thumbnails when it stops, a full frame when it is asked for.
-    await page.evaluate(`(async () => {
-      window.suiteAct = async (action) => { const answer = await window.avb.aiRecord({ projectPath: ${project}, action }); if (!answer.ok) { throw new Error(JSON.stringify(answer)); } return answer.value; };
-      window.suiteRecording = (await window.suiteAct({ kind: 'start', rect: ${canvasRegion} })).id;
-      return true;
-    })()`);
-    await until('three frames are recorded', `window.suiteAct({ kind: 'status', id: window.suiteRecording }).then((status) => status.frames >= 3)`);
-    const recorded: unknown = await page.evaluate(`(async () => {
-      const act = window.suiteAct;
-      const id = window.suiteRecording;
-      const stopped = await act({ kind: 'stop', id });
-      const full = await act({ kind: 'frame', id, index: 0 });
-      await act({ kind: 'discard', id });
-      return { frames: stopped.frames.length, reason: stopped.stopReason, thumb: stopped.frames[0].thumb.length > 0, type: full.image.mimeType };
-    })()`);
-    assert.ok(typeof recorded === 'object' && recorded !== null);
-    assert.ok(Number(Reflect.get(recorded, 'frames')) >= 3, JSON.stringify(recorded));
-    assert.deepEqual({ ...recorded, frames: 0 }, { frames: 0, reason: 'person', thumb: true, type: 'image/jpeg' });
+  const stacki = await launchStacki(context, { project: site, userData: path.join(root, 'data'), viewport: EDITOR_VIEWPORT });
+  const { page, until } = editorPage(stacki.page);
+  await selectOnCanvas(stacki, '.headline', HEADLINE_SELECTED);
+  // Both held still: the site's animation has reached its end, and no tooltip or spinner is on its way.
+  await waitForSteady({
+    what: 'the window stands still',
+    read: async () => (await page.screenshot()).toString('base64'),
+    until: () => true,
+    pollCountMax: 600,
   });
+  const project = JSON.stringify(site);
+  const whole = '{ x: 0, y: 0, width: innerWidth, height: innerHeight }';
+  const photograph = `data:image/png;base64,${(await page.screenshot()).toString('base64')}`;
+  await page.evaluate(`(window.suitePhotograph = ${JSON.stringify(photograph)}, true)`);
+
+  const shot = (rect: string): string => `(async () => {
+    const answer = await window.avb.aiScreenshot({ projectPath: ${project}, rect: ${rect} });
+    if (!answer.ok) { throw new Error(JSON.stringify(answer)); }
+    return { address: 'data:' + answer.value.mimeType + ';base64,' + answer.value.data, width: answer.value.width, height: answer.value.height };
+  })()`;
+  const windowDifference = Number(
+    await page.evaluate(`(async () => { const { address } = await ${shot(whole)}; return (${DIFFERENCE})(address, window.suitePhotograph, ${whole}); })()`),
+  );
+  assert.ok(windowDifference < 0.02, `the window: ${(windowDifference * 100).toFixed(2)}% of the pixels differ`);
+
+  const canvasRegion = `(() => { const box = document.querySelector('.frame-clip').getBoundingClientRect(); return { x: Math.ceil(box.left), y: Math.ceil(box.top), width: Math.floor(box.width) - 1, height: 500 }; })()`;
+  const canvasDifference = Number(
+    await page.evaluate(
+      `(async () => { const region = ${canvasRegion}; const { address } = await ${shot('region')}; return (${DIFFERENCE})(address, window.suitePhotograph, region); })()`,
+    ),
+  );
+  assert.ok(canvasDifference < 0.02, `the canvas: ${(canvasDifference * 100).toFixed(2)}% of the pixels differ`);
+
+  // The app host's channel: a PNG no wider than asked.
+  const snapshot: unknown = await page.evaluate(`(async () => {
+    const answer = await window.avb.appCanvasSnapshot({ rect: ${canvasRegion}, widthMax: 320 });
+    if (!answer.ok) { throw new Error(JSON.stringify(answer)); }
+    const image = new Image();
+    image.src = answer.value.url;
+    await image.decode();
+    return { png: answer.value.url.startsWith('data:image/png;base64,'), width: image.naturalWidth, said: answer.value.width, bytes: answer.value.url.length };
+  })()`);
+  assert.deepEqual({ ...Object(snapshot), bytes: undefined }, { png: true, width: 320, said: 320, bytes: undefined });
+
+  // A recording: frames arrive while it runs, thumbnails when it stops, a full frame when it is asked for.
+  await page.evaluate(`(async () => {
+    window.suiteAct = async (action) => { const answer = await window.avb.aiRecord({ projectPath: ${project}, action }); if (!answer.ok) { throw new Error(JSON.stringify(answer)); } return answer.value; };
+    window.suiteRecording = (await window.suiteAct({ kind: 'start', rect: ${canvasRegion} })).id;
+    return true;
+  })()`);
+  await until('three frames are recorded', `window.suiteAct({ kind: 'status', id: window.suiteRecording }).then((status) => status.frames >= 3)`);
+  const recorded: unknown = await page.evaluate(`(async () => {
+    const act = window.suiteAct;
+    const id = window.suiteRecording;
+    const stopped = await act({ kind: 'stop', id });
+    const full = await act({ kind: 'frame', id, index: 0 });
+    await act({ kind: 'discard', id });
+    return { frames: stopped.frames.length, reason: stopped.stopReason, thumb: stopped.frames[0].thumb.length > 0, type: full.image.mimeType };
+  })()`);
+  assert.ok(typeof recorded === 'object' && recorded !== null);
+  assert.ok(Number(Reflect.get(recorded, 'frames')) >= 3, JSON.stringify(recorded));
+  assert.deepEqual({ ...recorded, frames: 0 }, { frames: 0, reason: 'person', thumb: true, type: 'image/jpeg' });
+  await stacki.close();
 });

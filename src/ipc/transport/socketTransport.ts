@@ -12,7 +12,7 @@
 // it hands the bridge is the promise per call that Electron's `ipcRenderer.invoke` handed it.
 import type { BridgeTransport } from '../../../shared/ipc/bridgeTable';
 import { decodeWire, encodeWire, type WireFrame } from '../../../shared/ipc/wireCodec';
-import { parseServerMessage, type BOOT_SEND_CHANNELS, type ClientMessage } from '../../../shared/ipc/wireProtocol';
+import { parseServerMessage, type BOOT_SEND_CHANNELS, type ClientMessage, type SiteAddresses } from '../../../shared/ipc/wireProtocol';
 
 /** The page's end of its socket, as little of `WebSocket` as the transport needs, so a test can stand in for it. */
 export interface PageSocket {
@@ -45,6 +45,10 @@ export interface SocketTransportOptions {
   readonly onRefused: () => void;
   /** The server asked every page to start over (a project was closed). */
   readonly onReload: () => void;
+  /** The previewed sites' own addresses (src/lib/siteAddresses.ts). */
+  readonly onSites: (sites: SiteAddresses) => void;
+  /** The server is reached, or was lost: what the "connection lost" notice shows. */
+  readonly onLink: (link: 'open' | 'lost') => void;
 }
 
 export interface SocketTransport extends BridgeTransport {
@@ -52,6 +56,8 @@ export interface SocketTransport extends BridgeTransport {
   readonly report: (channel: (typeof BOOT_SEND_CHANNELS)[number], payload: unknown) => void;
   /** Hands `payload` to this page's listeners of `channel`, as a push from the server would, and says whether any listened. */
   readonly deliver: (channel: string, payload: unknown) => 'heard' | 'unheard';
+  /** Asks for a lost server now, and starts the pauses between tries over: the person pressed "Try again". */
+  readonly retry: () => void;
 }
 
 /** What a call fails with once the server is gone: the sentence a toast shows. */
@@ -76,6 +82,9 @@ export function createSocketTransport(options: SocketTransportOptions): SocketTr
   // What was asked before the first socket opened, in order. Ends: sent on open, dropped on close.
   let waiting: ClientMessage[] = [];
   const listeners = new Map<string, Set<(payload: unknown) => void>>();
+
+  // Ends the pause before the next question; does nothing while none is waited for.
+  let askNow: () => void = () => undefined;
 
   const post = (message: ClientMessage): void => {
     if (link === 'open') {
@@ -104,6 +113,8 @@ export function createSocketTransport(options: SocketTransportOptions): SocketTr
       deliver(message.channel, message.payload);
     } else if (message.kind === 'reload') {
       options.onReload();
+    } else if (message.kind === 'sites') {
+      options.onSites(message.sites);
     } else {
       const call = pending.get(message.id);
       // An answer nobody waits for (its call failed when an earlier socket closed) is handed to nobody.
@@ -124,7 +135,10 @@ export function createSocketTransport(options: SocketTransportOptions): SocketTr
   const dialAgain = async (): Promise<void> => {
     let answer: ServerAnswer = 'gone';
     while (answer === 'gone') {
-      await options.wait(retryDelayMs);
+      const asked = new Promise<void>((resolve) => {
+        askNow = resolve;
+      });
+      await Promise.race([options.wait(retryDelayMs), asked]);
       retryDelayMs = Math.min(retryDelayMs * 2, RETRY_LONGEST_MS);
       answer = await options.server();
     }
@@ -146,6 +160,7 @@ export function createSocketTransport(options: SocketTransportOptions): SocketTr
         }
         link = 'open';
         retryDelayMs = RETRY_FIRST_MS;
+        options.onLink('open');
         const queued = waiting;
         waiting = [];
         for (const message of queued) {
@@ -168,6 +183,7 @@ export function createSocketTransport(options: SocketTransportOptions): SocketTr
         for (const call of unanswered) {
           call.reject(new Error(CONNECTION_LOST));
         }
+        options.onLink('lost');
         void dialAgain();
       },
     });
@@ -201,6 +217,10 @@ export function createSocketTransport(options: SocketTransportOptions): SocketTr
       };
     },
     deliver,
+    retry: () => {
+      retryDelayMs = RETRY_FIRST_MS;
+      askNow();
+    },
   };
 }
 

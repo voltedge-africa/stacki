@@ -26,8 +26,8 @@ test('launchStacki: the page is signed in, and events, calls and errors cross be
   assert.ok(stacki.events().some((event) => event.channel === 'update:state'));
 
   // From the page to the host, and from the suite to the services.
-  await page.evaluate(`window.avb.openExternal('https://example.com/from-the-page')`);
-  assert.deepEqual(stacki.calls().opened, ['https://example.com/from-the-page']);
+  await page.evaluate(`window.avb.openSiteDialog()`);
+  assert.equal(stacki.calls().pickers.length, 1, 'the picker is the host’s to show, and the suite answers it');
   assert.deepEqual(await stacki.invoke('update:read'), { kind: 'idle' });
 
   // An error the page did not catch fails the close; one the suite expected does not.

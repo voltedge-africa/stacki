@@ -4,7 +4,7 @@
 // Electron's window, to this page's own listeners. The page's handlers decide what the key meant, as they always
 // did; when they answer "the focused field's own command" (./nativeEdits.ts) the key is let through to the browser,
 // and otherwise it is stopped so the browser does not also act on it (open a file, reload the tab).
-import { menuCommandOfKey, parseFrameMenuKey, type MenuKeyPress, type TabMenuCommand } from '../../../shared/ipc/menuKeys';
+import { menuCommandOfKey, parseFrameMenuKey, stopSaveKey, type MenuKeyPress, type TabMenuCommand } from '../../../shared/ipc/menuKeys';
 import type { NativeEdits } from './nativeEdits';
 
 export interface MenuKeyOptions {
@@ -42,6 +42,7 @@ export function bindMenuKeys(page: Window, options: MenuKeyOptions): void {
     },
     true,
   );
+  stopSaveKey(page, { platform: options.platform, turn: 'last' });
   page.addEventListener('message', (event) => {
     const command = parseFrameMenuKey(event.data);
     // Only a frame of this page forwards keys. The site in the canvas can post this too; it gains what a key press

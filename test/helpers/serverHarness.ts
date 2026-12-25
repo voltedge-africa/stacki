@@ -147,6 +147,11 @@ export function recordingRegistry(pages: ChannelRegistry | undefined): Recording
       sent.push({ channel, payload: crossWire(payload) });
       pages?.send(channel, payload);
     },
+    // To every page but the one whose call is being answered: a suite that calls a channel itself is no page.
+    sendToOthers: (channel, payload) => {
+      sent.push({ channel, payload: crossWire(payload) });
+      pages?.sendToOthers(channel, payload);
+    },
     invoke: async (channel, input) => {
       const handler = handlers.get(channel);
       if (handler === undefined) {

@@ -28,7 +28,7 @@ import {
 } from '#dist/shared/properties/voice/whisperModels.js';
 import { classifyWorkerError, parseFromWorker, parseToWorker, tidyWhisperText } from '#dist/shared/properties/voice/whisperWorkerProtocol.js';
 import { parseFromVad, parseToVad } from '#dist/shared/properties/voice/vadWorkerProtocol.js';
-import { modelRootOf, VAD_FILE } from '#dist/shared/properties/voice/whisperModels.js';
+import { localModelFolder, modelRootOf, VAD_FILE } from '#dist/shared/properties/voice/whisperModels.js';
 
 const base = WHISPER_MODELS.base;
 const BASE_TOTAL = 100_038_511;
@@ -129,6 +129,9 @@ test('the worker accepts a pinned load and bounded audio, nothing else', () => {
   assert.deepEqual(parseToWorker(served), served);
   assert.equal(modelRootOf(served.modelBase), 'http://127.0.0.1:47610/model/whisper/');
   assert.equal(modelRootOf(load.modelBase), 'stacki-model://whisper/');
+  // Transformers.js looks for a model's processor only in a folder it takes for a local one.
+  assert.equal(localModelFolder('http://127.0.0.1:47610/model/whisper/', 'http://127.0.0.1:47610'), '/model/whisper/');
+  assert.equal(localModelFolder('stacki-model://whisper/', 'stacki://app'), 'stacki-model://whisper/');
   assert.equal(modelRootOf('http://127.0.0.1:47610/asset/whisper/base/'), undefined);
   const audio = new Float32Array(16_000);
   assert.equal(parseToWorker({ kind: 'transcribe', requestId: 1, audio, language: 'auto' }).kind, 'transcribe');

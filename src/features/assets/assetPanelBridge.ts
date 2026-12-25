@@ -6,7 +6,7 @@ import { boolean, count, list, pathText, record, text } from '../../../shared/co
 import { parseIpcPayload } from '../../../shared/ipc/ipcPayloads';
 import { toProjectPath } from '../../../shared/core/brand';
 import { parseAssetEntry } from '../../ipc/assetBridge';
-import { droppedFilePaths } from '../../ipc/droppedFiles';
+import { droppedFilePaths, releaseCopies } from '../../ipc/droppedFiles';
 import { parseMediaResult } from '../../../shared/properties/mediaHosting';
 import type { MessageRef } from '../../../shared/core/i18n/messageReference';
 import { failureOf } from '../../lib/cleanError';
@@ -62,7 +62,8 @@ export function uploadAssets(projectPath: string, destinationRel: string, files:
       destRel: parseAssetDestination(destinationRel),
       filePaths: filePaths.filter((file) => file !== ''),
     });
-    return window.avb.uploadAssets(payload);
+    // Copied into the project when this answers, whatever it answers: the server's copy has no reader left.
+    return window.avb.uploadAssets(payload).finally(() => releaseCopies(filePaths));
   });
 }
 

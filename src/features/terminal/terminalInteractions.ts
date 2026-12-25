@@ -2,6 +2,9 @@ import type { Terminal } from '@xterm/xterm';
 import type { PathStyle } from './terminalPaste';
 import { decideTerminalPaste, escapePosixPath, quoteWindowsPath } from './terminalPaste';
 import { requestNativePaste, saveTerminalClipboardImage, sendTerminalInput, terminalFilePath } from './terminalBridge';
+import { droppedFilePaths, filesOfDrop, fileSender } from '../../ipc/droppedFiles';
+import { failureText } from '../../lib/failureText';
+import { reportErrorToast } from '../../ui/errorNotices';
 import { clientPlatform } from '../../lib/clientPlatform';
 
 interface InteractionOptions {
@@ -19,14 +22,19 @@ export function installTerminalInteractions(options: InteractionOptions): () => 
       return;
     }
     const action = decideTerminalPaste(Array.from(data.items), data.getData('text/plain'), terminalFilePath, terminalPathStyle());
-    if (action.kind === 'text') {
+    const files = sentFiles(data);
+    // Files that are not all pictures: a browser gives them no path, so the terminal is given the server's copies.
+    const copies = files.some((file) => !file.type.startsWith('image/'));
+    if (action.kind === 'text' && !copies) {
       return;
     }
     event.preventDefault();
     event.stopImmediatePropagation();
-    if (action.kind === 'paths') {
+    if (copies) {
+      void pasteCopies(options, files);
+    } else if (action.kind === 'paths') {
       options.terminal()?.paste(action.text);
-    } else {
+    } else if (action.kind === 'image') {
       pasteImage(action.file);
     }
   };
@@ -49,6 +57,24 @@ export function installTerminalInteractions(options: InteractionOptions): () => 
     options.host.removeEventListener('dragover', onDragOver, true);
     options.host.removeEventListener('drop', onDrop, true);
   };
+}
+
+/** The files of a drop or a paste when only their bytes can be had: a browser's page. Empty where files have paths. */
+function sentFiles(data: DataTransfer): readonly File[] {
+  return fileSender() === undefined ? [] : filesOfDrop(data);
+}
+
+/** Sends the files to the server, which the terminal runs on, and types the paths of its copies. They stay until it stops. */
+async function pasteCopies(options: InteractionOptions, files: readonly File[]): Promise<void> {
+  try {
+    const paths = await droppedFilePaths(files);
+    if (!options.disposed() && paths.length > 0) {
+      const written = terminalPathStyle() === 'windows' ? quoteWindowsPath : escapePosixPath;
+      options.terminal()?.paste(paths.map(written).join(' '));
+    }
+  } catch (error: unknown) {
+    reportErrorToast(failureText(error));
+  }
 }
 
 async function persistImage(options: InteractionOptions, file: File | undefined): Promise<void> {
@@ -88,6 +114,11 @@ function dropIntoTerminal(options: InteractionOptions, event: DragEvent, pasteIm
   }
   event.preventDefault();
   event.stopImmediatePropagation();
+  const files = sentFiles(data);
+  if (files.length > 0) {
+    void pasteCopies(options, files);
+    return;
+  }
   const plainText = data.getData('text/plain');
   const action = decideTerminalPaste(Array.from(data.items), plainText, terminalFilePath, terminalPathStyle());
   if (action.kind === 'paths') {

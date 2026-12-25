@@ -123,6 +123,7 @@ const config = {
     // documents (bundled with the preload by scripts/build/bundleClients.ts).
     'electron/serve.ts',
     'electron/preload/frameScript.ts',
+    'electron/preload/appFrameScript.ts',
     'electron/previewClient/morphClient.ts',
     'electron/handlers/stackiCli.ts',
     // The renderer, loaded by index.html.

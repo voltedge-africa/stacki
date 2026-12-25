@@ -1,5 +1,6 @@
 // `ai:record`: a short screen recording of one region of the sender's window, for the composer's
-// "Pick frames" sheet (docs/contracts.md, "Screenshots"). Frames are `capturePage` photographs taken at a
+// "Pick frames" sheet (docs/contracts.md, "Screenshots"). Main records Electron's window; a page in a browser records
+// itself (src/ipc/transport/pageCaptures.ts), so "this process" below is whichever took it. Frames are pictures taken at a
 // rate chosen from what a capture of this region measurably costs (fpsForCost), scaled to the screenshot edge, JPEG-encoded, and kept in this process's memory only:
 // never on disk, never in a temporary file, never logged, never persisted. The renderer receives small
 // thumbnails when the recording stops and asks for a full frame only when it shows or sends one, so the
@@ -14,9 +15,8 @@
 // Timing: the first frame is taken at once on start, and Stop waits for a capture under way and then takes one
 // last frame (unless the previous one is under half an interval old), so the end of what the person saw is in
 // the recording. Frames are never deduplicated: an unchanged frame is still a frame, and the sheet chooses.
-import { randomBytes } from 'node:crypto';
-import { assert } from '../../../shared/core/assert';
-import { err, ok, type Result } from '../../../shared/core/result';
+import { assert } from '../core/assert';
+import { err, ok, type Result } from '../core/result';
 import {
   RECORDING_DURATION_MS_MAX,
   RECORDING_FRAMES_MAX,
@@ -25,9 +25,9 @@ import {
   type RecordReply,
   type RecordStopReason,
   type ScreenshotRect,
-} from '../../../shared/ipc/aiChat';
-import { described } from './aiMessages';
-import { scaledToEdge, type ScreenshotImage } from './screenshotCapture';
+} from './aiChat';
+import { described } from '../properties/i18n/messageRef';
+import { scaledToEdge, type EncodedBytes, type ScreenshotImage } from './screenshotCapture';
 
 export const RECORDING_LIMITS = {
   /** Capture time (paused time does not count) after which a recording stops by itself. */
@@ -59,8 +59,8 @@ export interface EncodedFrame {
   readonly atMs: number;
   readonly width: number;
   readonly height: number;
-  readonly frame: Buffer;
-  readonly thumb: Buffer;
+  readonly frame: EncodedBytes;
+  readonly thumb: EncodedBytes;
 }
 
 /** Why a frame was not kept: the buffer is at one of its bounds. */
@@ -152,7 +152,7 @@ type RecorderState =
 
 /** One recording: its capture loop while it runs, its frames once it stopped. */
 export class Recording {
-  readonly id = `r${randomBytes(8).toString('hex')}`;
+  readonly id = `r${[...crypto.getRandomValues(new Uint8Array(8))].map((byte) => byte.toString(16).padStart(2, '0')).join('')}`;
   private readonly buffer = new FrameBuffer();
   private state: RecorderState = { kind: 'recording', paused: false };
   private fps: number = RECORDING_LIMITS.fpsStart;

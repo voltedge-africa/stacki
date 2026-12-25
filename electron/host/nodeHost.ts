@@ -2,28 +2,31 @@
 // (electron/serve.ts), built from the replacements for Electron's own facilities in host/node/
 // (docs/plans/thin-client-natives.md) and, where there is none yet, from the simplest honest answer.
 //
-// What is real here: the data folders (the ones Electron used, so nothing is migrated), sealed secrets, the bin,
-// helper processes, a project's picture and an audit's measurements (in a browser already on the computer).
+// What is done here: the data folders (the ones Electron used, so nothing is migrated), sealed secrets, the bin, helper
+// processes, small previews of pictures, a project's picture and an audit's measurements (in a browser already on the
+// computer).
 //
-// What is a stand-in, each said where it is made:
-//   - the system's file picker answers "cancelled": the page has no picker of its own yet (host/node/nativeDialogs.ts
-//     lists folders for one);
-//   - a notice that needs an answer is refused: there is no window to show it on;
-//   - "show in folder" and "open in the browser" start the system's opener, which a computer without a desktop lacks;
-//   - the editing commands and the microphone are the browser's own in a page, so they do nothing here, and a copy
-//     the server is asked to make is refused: the clipboard is the browser's too;
-//   - an attached image keeps its name without a small preview: decoding is asynchronous in host/node/imageOps.ts
-//     and the transcript's preview is made synchronously;
-//   - the product does not update itself.
-import { spawn } from 'node:child_process';
+// What needs the person goes to them. A picker, a notice and the clipboard belong to the window they are looking at: with
+// the desktop shell attached (host/desktopShell.ts) its native dialogs are used for a page in its window, and any other
+// page is asked itself (host/pageAsks.ts): the in-app folder browser, a dialog, the browser's own clipboard.
+//
+// What stays the browser's: the editing commands and the microphone, which the page has itself. The product does not
+// update itself from here.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import type { PlatformHost, PlatformPage, SecretSealer } from './platformHost';
+import type { HostAnswer, HostCommand } from '../../shared/ipc/hostAsks';
+import { assert } from '../../shared/core/assert';
+import { definedFields } from '../../shared/core/boundary';
+import type { DesktopShell } from './desktopShell';
+import type { PageAsks } from './pageAsks';
+import type { OpenDialogOptions, OpenDialogResult, PlatformHost, PlatformPage, PlatformUpdates, SecretSealer } from './platformHost';
 import type { RunCommand } from './node/command';
 import { createHeadlessCapture } from './node/headlessCapture';
 import { appFolders, appVersion } from './node/hostPaths';
+import { readImage } from './node/imageOps';
 import { openSecretSealer } from './node/secretSeal';
+import { openWithSystem, showInFolder } from './node/systemOpener';
 import { createTrash } from './node/trash';
 import { nodeUtility } from './node/utilityFork';
 
@@ -36,6 +39,19 @@ export interface NodeHostOptions {
   readonly appPath: string;
   /** The pages connected to the server, which is what a window is here (electron/http/pageChannels.ts). */
   readonly page: PlatformPage;
+  /** The questions a page answers for the services (host/pageAsks.ts), and what the page being answered now runs in. */
+  readonly asks: PageAsks;
+  readonly askedClient: () => 'tab' | 'shell' | undefined;
+  /** Where the files a page sends are kept (electron/http/editorServer.ts). */
+  readonly uploadsRoot: string;
+  /** The desktop shell's window, once there is one; it says itself whether it is attached. Asked at each use. */
+  readonly shell?: () => DesktopShell | undefined;
+  /** Stops the server in order, with everything it started. */
+  readonly quit: () => void;
+  /** The product's updates as this server knows them. */
+  readonly updates: PlatformUpdates;
+  /** Opens a new page of this server in the person's browser, with a link of its own. */
+  readonly openInBrowser: () => void;
 }
 
 /** Stops being awaited only once the secret key is found or made: a store must never be asked before that. */
@@ -44,6 +60,15 @@ export async function nodePlatformHost(options: NodeHostOptions): Promise<Platfo
   const secrets = await sealer(userData, options.secretKey);
   const trash = createTrash();
   const capture = createHeadlessCapture();
+  const attached = (): DesktopShell | undefined => {
+    const shell = options.shell?.();
+    return shell?.isAttached() === true ? shell : undefined;
+  };
+  /** Only for the shell's own page: a browser's copy belongs on the clipboard of the browser it was asked in. */
+  const copyInShell = async (text: string): Promise<boolean> => {
+    const shell = options.askedClient() === 'shell' ? attached() : undefined;
+    return shell !== undefined && (await shell.writeClipboardText(text)).ok;
+  };
   const quitListeners: (() => void)[] = [];
   process.once('exit', () => {
     for (const listener of quitListeners) {
@@ -60,18 +85,51 @@ export async function nodePlatformHost(options: NodeHostOptions): Promise<Platfo
     secrets,
     shell: {
       trashItem: (target) => trash.trashItem(target),
-      showItemInFolder: (target) => openWithSystem(path.dirname(target)),
-      openExternal: async (url) => openWithSystem(url),
+      showItemInFolder: (target) => {
+        const shown = attached()?.showInFileManager(target) ?? showInFolder(target);
+        void Promise.resolve(shown).catch((error: unknown) => console.warn('[server] the file manager could not be asked:', error));
+      },
+      openExternal: async (url) => {
+        const opened = await attached()?.openExternal(url);
+        if (opened?.ok !== true) {
+          openWithSystem(url);
+        }
+      },
       // The Dock's and the taskbar's recent lists belong to a desktop app's icon; a server has none.
       noteRecentProject: () => undefined,
     },
-    // The clipboard is the browser's, on the person's computer; a server has none to write. Refused, so the one
-    // caller (the selection's file and line trail) says the copy failed instead of that it happened.
-    clipboard: { writeText: () => Promise.reject(new Error('This server has no clipboard to copy to.')) }, // i18n-ignore: an error's own text, shown as every channel failure's is.
+    clipboard: {
+      writeText: async (text) => {
+        if (await copyInShell(text)) {
+          return;
+        }
+        const answer = await options.asks.copy(text);
+        if (answer.kind !== 'copied') {
+          throw new Error(answer.kind === 'failed' ? answer.message : 'The page that asked for the copy has gone.'); // i18n-ignore: an error's own text, shown as every channel failure's is.
+        }
+      },
+    },
     dialogs: {
-      // As a person who closed the picker would: the caller offers the choice again.
-      showOpenDialog: async () => ({ canceled: true, filePaths: [] }),
-      showMessageBox: () => Promise.reject(new Error('This server has no window to show a notice on.')), // i18n-ignore: logged by the one caller, which then goes on without the notice.
+      showOpenDialog: async (asked) => {
+        const shell = attached();
+        const native = shell === undefined || options.askedClient() !== 'shell' ? undefined : await pickInShell(shell, asked);
+        return native ?? pathsOf(await options.asks.pick(pickQuestion(asked)));
+      },
+      showMessageBox: async (asked) => {
+        const notice = definedFields({
+          tone: asked.type === 'warning' || asked.type === 'error' ? asked.type : ('info' as const),
+          title: asked.title ?? '',
+          message: asked.message,
+          detail: asked.detail,
+          buttons: asked.buttons ?? [],
+          checkbox: asked.checkboxLabel === undefined ? undefined : { label: asked.checkboxLabel, checked: asked.checkboxChecked ?? false },
+        });
+        const answer = await options.asks.notice(notice);
+        if (answer.kind !== 'notice') {
+          throw new Error('The notice was closed without an answer.'); // i18n-ignore: logged by the one caller, which then goes on without the notice.
+        }
+        return { response: answer.button, checkboxChecked: answer.checked };
+      },
     },
     utility: nodeUtility,
     capture: {
@@ -82,6 +140,13 @@ export async function nodePlatformHost(options: NodeHostOptions): Promise<Platfo
       measurePage: async ({ url, atStart, report }) => {
         const measured = await capture.measure({ url, atStart, report });
         return measured.ok ? { ok: true, measurement: measured.value.report } : { ok: false, message: captureFailure(measured.error) };
+      },
+      shrinkImage: async (bytes, { width, quality }) => {
+        const image = await readImage(bytes);
+        if (!image.ok) {
+          return undefined;
+        }
+        return (image.value.getSize().width > width ? image.value.resize({ width }) : image.value).toJPEG(quality);
       },
     },
     page: options.page,
@@ -94,8 +159,75 @@ export async function nodePlatformHost(options: NodeHostOptions): Promise<Platfo
       askForAccess: async () => false,
       openExternal: async (url) => openWithSystem(url),
     }),
-    updates: { current: () => ({ kind: 'idle' }), act: () => undefined },
+    updates: options.updates,
+    remote: {
+      asks: options.asks,
+      uploadsRoot: options.uploadsRoot,
+      run: async (command) => {
+        const shell = attached();
+        if (command === 'quit') {
+          options.quit();
+          return true;
+        }
+        if (command === 'openInBrowser') {
+          options.openInBrowser();
+          return true;
+        }
+        return shell !== undefined && (await runInShell(shell, command));
+      },
+      copy: copyInShell,
+    },
   };
+}
+
+/** What a page is asked for `asked`: the same picker, drawn in the page. */
+function pickQuestion(asked: OpenDialogOptions): Parameters<PageAsks['pick']>[0] {
+  const properties = asked.properties ?? [];
+  const files = properties.includes('multiSelections') ? ('files' as const) : ('file' as const);
+  return definedFields({
+    title: asked.title ?? '',
+    buttonLabel: asked.buttonLabel,
+    startAt: asked.defaultPath,
+    choose: properties.includes('openDirectory') ? ('folder' as const) : files,
+    filters: (asked.filters ?? []).map((filter) => ({ name: filter.name, extensions: [...filter.extensions] })),
+  });
+}
+
+function pathsOf(answer: HostAnswer): OpenDialogResult {
+  return answer.kind === 'paths' ? { canceled: false, filePaths: [...answer.paths] } : { canceled: true, filePaths: [] };
+}
+
+/** The shell's own dialog; undefined when it could not be shown, so the page is asked instead. */
+async function pickInShell(shell: DesktopShell, asked: OpenDialogOptions): Promise<OpenDialogResult | undefined> {
+  const { choose, title, startAt, filters } = pickQuestion(asked);
+  const place = { title, ...(startAt === undefined ? {} : { startAt }) };
+  if (choose === 'folder') {
+    const folder = await shell.pickFolder(place);
+    return folder.ok ? { canceled: folder.value === undefined, filePaths: folder.value === undefined ? [] : [folder.value] } : undefined;
+  }
+  const files = await shell.pickFiles({ ...place, filters, choose: choose === 'files' ? 'many' : 'one' });
+  return files.ok ? { canceled: files.value.length === 0, filePaths: [...files.value] } : undefined;
+}
+
+async function runInShell(shell: DesktopShell, command: Exclude<HostCommand, 'openInBrowser' | 'quit'>): Promise<boolean> {
+  switch (command) {
+    case 'minimize':
+      return (await shell.window.minimize()).ok;
+    case 'maximize': {
+      const now = await shell.window.isMaximized();
+      return (await (now.ok && now.value ? shell.window.unmaximize() : shell.window.maximize())).ok;
+    }
+    case 'fullScreen': {
+      const now = await shell.window.isFullScreen();
+      return (await shell.window.setFullScreen(now.ok && now.value ? 'off' : 'on')).ok;
+    }
+    case 'closeWindow':
+      return shell.window.close().ok;
+    default: {
+      const exhaustive: never = command;
+      assert(false, `nodeHost: every window command is carried out, ${String(exhaustive)} too`);
+    }
+  }
 }
 
 /**
@@ -150,18 +282,4 @@ function documentsFolder(): string {
   }
   const folder = named.startsWith('$HOME/') ? path.join(home, named.slice('$HOME/'.length)) : named;
   return path.isAbsolute(folder) ? folder : fallback;
-}
-
-/** Hands a folder or an address to the system's opener. Nothing is waited for: the opener is the person's own program. */
-function openWithSystem(target: string): void {
-  const [command, args] =
-    process.platform === 'darwin'
-      ? (['open', [target]] as const)
-      : process.platform === 'win32'
-        ? (['explorer.exe', [target]] as const)
-        : (['xdg-open', [target]] as const);
-  const child = spawn(command, [...args], { stdio: 'ignore', detached: true });
-  // A computer with no desktop has no opener: said in the log, since nothing on a screen can say it.
-  child.on('error', (error) => console.warn(`[server] could not open ${target}:`, error.message));
-  child.unref();
 }

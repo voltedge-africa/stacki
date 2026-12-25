@@ -30,4 +30,6 @@ export interface ChannelRegistry {
   readonly on: (channel: string, listener: (caller: ChannelCaller, input: unknown) => void) => void;
   /** Pushes to every page that is listening (shared/ipc/ipcEvents.ts). */
   readonly send: IpcEventSend;
+  /** Pushes to every page but the one whose call is being answered: news of what that page itself just did. */
+  readonly sendToOthers: IpcEventSend;
 }

@@ -47,6 +47,13 @@ const BUILDS: Readonly<Record<Client, readonly ClientBuild[]>> = {
       external: [],
       problems: frameScriptProblems,
     },
+    {
+      entry: 'electron/preload/appFrameScript.ts',
+      outfile: 'dist/electron/preload/appFrameScript.js',
+      format: 'iife',
+      external: [],
+      problems: frameScriptProblems,
+    },
   ],
   morph: [
     {

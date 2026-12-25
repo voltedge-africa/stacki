@@ -22,6 +22,7 @@ import {
   type WhisperDevice,
 } from '../../../../shared/properties/voice/whisperWorkerProtocol';
 import {
+  localModelFolder,
   modelRootOf,
   parseWhisperLanguage,
   parseWhisperModelId,
@@ -74,7 +75,7 @@ async function load(request: Extract<ToWorker, { kind: 'load' }>): Promise<void>
   let lastError = 'no device tried';
   const transformers = await import('@huggingface/transformers');
   configure(transformers, request);
-  for (const device of request.devices) {
+  for (const device of await usableDevices(request.devices)) {
     try {
       recognizer = await loadRecognizer(transformers, request.modelBase, device);
       reply({ kind: 'loaded', device, loadMs: Math.round(performance.now() - startedMs) });
@@ -84,6 +85,22 @@ async function load(request: Extract<ToWorker, { kind: 'load' }>): Promise<void>
     }
   }
   reply({ kind: 'loadFailed', failure: classifyWorkerError(lastError), detail: lastError.slice(0, DICTATION_LIMITS.detailCharsMax) });
+}
+
+/**
+ * The asked devices this computer has. A browser may offer WebGPU and have no graphics adapter for it (no GPU, or one
+ * it does not trust); trying it then breaks the runtime for WebAssembly too, which would have worked.
+ */
+async function usableDevices(asked: readonly WhisperDevice[]): Promise<readonly WhisperDevice[]> {
+  const graphics: unknown = Reflect.get(self.navigator, 'gpu');
+  const request: unknown = typeof graphics === 'object' && graphics !== null ? Reflect.get(graphics, 'requestAdapter') : undefined;
+  let adapter: unknown = undefined;
+  try {
+    adapter = typeof request === 'function' ? await Reflect.apply(request, graphics, []) : undefined;
+  } catch {
+    // A browser that throws for it has none.
+  }
+  return adapter === undefined || adapter === null ? asked.filter((device) => device !== 'webgpu') : asked;
 }
 
 function configure(transformers: Transformers, request: Extract<ToWorker, { kind: 'load' }>): void {
@@ -96,7 +113,7 @@ function configure(transformers: Transformers, request: Extract<ToWorker, { kind
   // scheme, or the server's route in a browser tab.
   const root = modelRootOf(request.modelBase);
   assert(root !== undefined, 'configure: the parser admitted only a model address');
-  env.localModelPath = root;
+  env.localModelPath = localModelFolder(root, self.location.origin);
   const wasm = env.backends.onnx.wasm;
   assert(wasm !== undefined, 'configure: the ONNX backend has WebAssembly settings');
   wasm.wasmPaths = { mjs: new URL(ortModuleURL, self.location.href).href, wasm: new URL(ortBinaryURL, self.location.href).href };

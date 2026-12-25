@@ -22,11 +22,14 @@ import { buildSync } from 'esbuild';
 import type { TestContext } from 'vite-plus/test';
 import { whisperRoot } from '#dist/electron/app/dictationStore.js';
 import { createAppServices, type AppServices } from '#dist/electron/core/appServices.js';
-import type { PlatformPage } from '#dist/electron/host/platformHost.js';
+import { nodePlatformHost } from '#dist/electron/host/nodeHost.js';
+import { createPageAsks } from '#dist/electron/host/pageAsks.js';
+import type { PlatformHost, PlatformPage } from '#dist/electron/host/platformHost.js';
 import type { Viewport } from '#dist/electron/host/node/headlessBrowser.js';
 import { startEditorServer, type EditorServer } from '#dist/electron/http/editorServer.js';
 import { createPageChannels } from '#dist/electron/http/pageChannels.js';
 import { createPreviewProxy, type PreviewProxy } from '#dist/electron/http/previewProxy.js';
+import { readRemotePicture } from '#dist/electron/http/remotePicture.js';
 import { RUNTIME_PATHS } from '#dist/electron/lib/runtimePaths.js';
 import { isAstroProject } from '#dist/electron/project/projectFiles.js';
 import { encodeWireText } from '#dist/shared/ipc/wireCodec.js';
@@ -47,8 +50,15 @@ export interface LaunchOptions {
   /** The app's data folder; a temporary one, removed with the test, when absent. */
   readonly userData?: string;
   readonly viewport?: Viewport;
+  /** A script every document runs before any of its own: a stand-in for something of the browser's. */
+  readonly runAtStart?: string;
   /** The host's scripted answers: the file picker's, the notices'; whether secrets can be sealed. */
   readonly host?: ServerHarnessOptions;
+  /**
+   * Who answers a picker and takes a copy: the suite's script (`host`), or the page itself, as in a browser's tab
+   * (electron/host/pageAsks.ts), for a suite about that.
+   */
+  readonly questions?: 'scripted' | 'page';
 }
 
 export interface Stacki {
@@ -61,6 +71,8 @@ export interface Stacki {
     readonly previewPort: () => number | undefined;
     /** The launch token the page signed in with; it works once. */
     readonly token: string;
+    /** Where the files the page sent are kept, one folder each. */
+    readonly uploadsRoot: string;
   };
   readonly services: AppServices;
   /** The canvas's document, once the site is in it. */
@@ -115,7 +127,25 @@ export async function launchStacki(context: TestContext, options: LaunchOptions 
   };
   const registry = recordingRegistry(channels);
   const host = suiteHost(userData, options.host ?? {}, page);
-  const started = createAppServices(host.platform, registry);
+  // The server's own host, for the parts that are about the page in the browser: its questions, its files.
+  const served = await nodePlatformHost({
+    userData,
+    secretKey: 'file',
+    appPath: path.resolve('.'),
+    page,
+    asks: createPageAsks(() => channels.askedPage()),
+    askedClient: () => channels.askedPage()?.client,
+    uploadsRoot,
+    quit: () => undefined,
+    updates: host.platform.updates,
+    openInBrowser: () => undefined,
+  });
+  const platform: PlatformHost = {
+    ...host.platform,
+    ...(served.remote === undefined ? {} : { remote: served.remote }),
+    ...(options.questions === 'page' ? { dialogs: served.dialogs, clipboard: served.clipboard } : {}),
+  };
+  const started = createAppServices(platform, registry);
   services = started;
   started.loadSettings();
   if (options.project !== undefined) {
@@ -146,10 +176,12 @@ export async function launchStacki(context: TestContext, options: LaunchOptions 
   context.onTestFinished(stop);
   server = await startEditorServer({
     rendererRoot: path.dirname(RUNTIME_PATHS.rendererIndex),
+    appFrameScript: fs.readFileSync(RUNTIME_PATHS.appFrameScript, 'utf8'),
     // The system's choice, unlike the server's fixed port: suites run side by side.
     preferredPort: 0,
     channels,
     bootSeed: () => started.bootSeed(),
+    preferences: () => started.preferences(),
     platform: process.platform,
     openProject: () => started.openProject(),
     inOpenProject: (file) => started.inOpenProject(file),
@@ -171,6 +203,8 @@ export async function launchStacki(context: TestContext, options: LaunchOptions 
     // Port 0 is the system's choice for each proxy, as the editor's own is.
     firstPort: 0,
     onFrameFailure: (address) => registry.send('dev:preview-failed', address),
+    readPicture: readRemotePicture,
+    onSites: (sites) => channels.tellSites(sites),
   });
   const previewOrigin = (): string | undefined => {
     const upstream = started.previewUpstreams()[0];
@@ -179,6 +213,9 @@ export async function launchStacki(context: TestContext, options: LaunchOptions 
   };
 
   const token = listening.access.linkToken();
+  if (options.runAtStart !== undefined) {
+    await opened.page.raw.runAtStart(options.runAtStart);
+  }
   await opened.page.load(`${listening.origin}/?token=${token}`);
   // The interface is up once its bridge is: the page built `window.avb` over the socket.
   await opened.page.waitUntil('the interface has its bridge', `typeof window.avb === 'object' && window.avb !== null && document.readyState === 'complete'`);
@@ -192,6 +229,7 @@ export async function launchStacki(context: TestContext, options: LaunchOptions 
         return origin === undefined ? undefined : Number(new URL(origin).port);
       },
       token,
+      uploadsRoot,
     },
     services: started,
     frame: async () => {

@@ -10,7 +10,8 @@ import { DESKTOP_CATALOGS } from './lib/i18n/desktopCatalogs';
 import { LocaleProvider } from './lib/i18n/LocaleProvider';
 import { runAfterFirstPaint } from './app/startupMarks';
 import { bootSeed } from './lib/bootSeed';
-import { windowButtonsPlatform } from './lib/clientPlatform';
+import { clientKind, windowButtonsPlatform } from './lib/clientPlatform';
+import { ServedPage } from './app/shell/ServedPage';
 import { loadShell } from './app/shell/lazyShell';
 import GlobalTooltip from './ui/GlobalTooltip';
 import { watchStrayErrors } from './ui/strayErrors';
@@ -44,17 +45,23 @@ void shellReady.then(() => {
           <App />
         </React.Suspense>
         <GlobalTooltip />
+        {clientKind() === 'electron' ? undefined : <ServedPage />}
       </AppBoundary>
     </LocaleProvider>,
   );
   runAfterFirstPaint();
 });
 
-// The page zoom (⌘+ / ⌘−), as `--window-zoom`. The window's own buttons are drawn
-// by the system and never zoom, so space kept clear for them is divided by it
-// (styles.css .titlebar). The window's outer width is in screen points and its
-// inner width in CSS pixels, so their ratio is the zoom.
+// The page zoom (⌘+ / ⌘−), as `--window-zoom`. Electron's window has no frame, its own buttons are drawn by the system
+// over the page and never zoom, so space kept clear for them is divided by it (styles.css .titlebar). There the
+// window's outer width is in screen points and its inner width in CSS pixels, so their ratio is the zoom. In a browser's
+// tab the outer width counts the browser's own panels, and neither there nor in the desktop shell is anything drawn
+// over the page: the zoom is 1 and stays so.
 function trackWindowZoom(): void {
+  if (clientKind() !== 'electron') {
+    return;
+  }
+  document.documentElement.dataset['window'] = 'frameless';
   const update = () => {
     const zoom = window.outerWidth / window.innerWidth;
     const bounded = Number.isFinite(zoom) && zoom > 0 ? Math.min(Math.max(zoom, 0.25), 5) : 1;

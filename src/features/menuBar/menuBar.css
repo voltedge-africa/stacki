@@ -1,0 +1,23 @@
+/* The application menu in the title bar (MenuBar.tsx): quiet names that fill when pointed at or open. */
+.menu-bar {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 1px;
+}
+.menu-bar .menu-bar-item {
+  height: var(--titlebar-control-height);
+  padding: 0 7px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.menu-bar .menu-bar-item:hover,
+.menu-bar .menu-bar-item[aria-expanded='true'],
+.menu-bar .menu-bar-compact[aria-expanded='true'] {
+  background: var(--bg-hover);
+  color: var(--text);
+}

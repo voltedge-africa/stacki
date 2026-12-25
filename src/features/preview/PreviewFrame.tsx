@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { siteFrameSandbox } from '../../lib/siteFrame';
 import { pageLoadEnd, pageLoadStart } from './pageLoadState';
 import { registerPreviewFrame } from './previewFrames';
 import { parsePreviewMessage } from './previewMessages';
@@ -49,6 +50,8 @@ export function PreviewFrame({ url, refreshKey, title, frameRef, onLoad }: Previ
           <iframe
             key={source.key}
             ref={current ? attach : undefined}
+            // Before the address: a sandbox counts from the load that follows it.
+            sandbox={siteFrameSandbox()}
             src={`${source.url}#avb-design`}
             title={current ? title : translate('preview.frame.previous', { title })}
             aria-hidden={!current}

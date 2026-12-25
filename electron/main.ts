@@ -175,7 +175,8 @@ const services = createAppServices(
       },
     },
   ),
-  { ...appIpc, send },
+  // One window: news of what its own page did has nobody else to go to.
+  { ...appIpc, send, sendToOthers: () => undefined },
 );
 const { devServers } = services;
 

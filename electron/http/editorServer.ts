@@ -11,6 +11,8 @@
 //   GET  /signed-app/<s>/<id>/…  the app's files: `stacki-app://<id>/…`, for a frame that carries no cookie
 //   GET  /model/whisper/…      a downloaded speech model's file: `stacki-model://whisper/…`
 //   POST /upload?name=…        a file the person dropped or picked in the page, kept so the services can read it by path
+//        &tree=<id>            the same for one file of a dropped folder: `name` is its path in the folder, and every file
+//        &kind=folder          that names the same tree is kept together; an empty folder is sent by itself
 //   POST /shell/open           a later launch hands over a folder or a link (desktop/README.md)
 //
 // Every route but the last two kinds of caller is asked who is calling first (localAccess.ts): this computer's
@@ -29,6 +31,7 @@ import { pipeline } from 'node:stream/promises';
 import { encodeWireText } from '../../shared/ipc/wireCodec';
 import { BOOT_ELEMENT_ID, PAGE_ROUTES, type BootBlock } from '../../shared/ipc/wireProtocol';
 import { serveModelRequest } from '../app/dictationProtocol';
+import { sendMicrophone, type RecordMicrophone } from './microphoneRoute';
 import { APP_SCHEME, serveAppRequest } from '../handlers/appsHandlers';
 import { sendFile, sendStatus, sendWebResponse } from './fileResponse';
 import { createLaunchAccess, isOwnHost, type LaunchAccess } from './localAccess';
@@ -46,11 +49,15 @@ export type HandOff = { readonly kind: 'folder'; readonly folder: string } | { r
 export interface EditorServerOptions {
   /** The built interface: dist/renderer. */
   readonly rendererRoot: string;
+  /** What a Stacki app's document runs besides its own scripts (dist/electron/preload/appFrameScript.js). */
+  readonly appFrameScript: string;
   /** The port to listen on when it is free: the same at every launch, so the page's own storage survives one. */
   readonly preferredPort: number;
   readonly channels: PageChannels;
   /** The seed of a page that is about to load (AppServices.bootSeed). */
   readonly bootSeed: () => unknown;
+  /** The preferences the page starts with (AppServices.preferences). */
+  readonly preferences: () => Readonly<Record<string, string>>;
   /** The server's operating system: paths in the project are its paths, whatever computer the browser runs on. */
   readonly platform: NodeJS.Platform;
   readonly openProject: () => string | undefined;
@@ -59,6 +66,8 @@ export interface EditorServerOptions {
   readonly modelRoot: () => string;
   /** Where files the page sends are kept until the server stops. */
   readonly uploadsRoot: string;
+  /** Records the microphone for the desktop shell's page; absent where that page can record itself (microphoneRoute.ts). */
+  readonly recordMicrophone?: RecordMicrophone;
   readonly onHandOff: (request: HandOff) => void;
   /** A launch link was used: it works no more, and `access.linkToken()` is the next one's. */
   readonly onLinkUsed: () => void;
@@ -92,7 +101,7 @@ export async function startEditorServer(options: EditorServerOptions): Promise<E
   // An upgraded socket is no longer node:http's to close, and a server does not stop while one is open.
   const sockets = new Set<Duplex>();
   server.on('upgrade', (request: IncomingMessage, socket: Duplex, head: Buffer) => {
-    const pathname = new URL(request.url ?? '/', origin).pathname;
+    const { pathname, searchParams } = new URL(request.url ?? '/', origin);
     const allowed =
       pathname === PAGE_ROUTES.socket &&
       isWebSocketUpgrade(request) &&
@@ -104,7 +113,12 @@ export async function startEditorServer(options: EditorServerOptions): Promise<E
     }
     sockets.add(socket);
     socket.once('close', () => sockets.delete(socket));
-    options.channels.connect(acceptWebSocket(request, socket, head));
+    const name = searchParams.get('page') ?? '';
+    options.channels.connect(acceptWebSocket(request, socket, head), {
+      client: access.clientOf(request.headers),
+      ...(name === '' ? {} : { name }),
+      visit: searchParams.has('again') ? 'again' : 'first',
+    });
   });
   return {
     port,
@@ -185,7 +199,9 @@ class Routes {
       sendStatus(response, 405);
       return;
     }
-    if (url.pathname.startsWith('/asset/')) {
+    if (url.pathname === PAGE_ROUTES.microphone) {
+      await sendMicrophone(response, { client: this.access.clientOf(request.headers), record: this.options.recordMicrophone });
+    } else if (url.pathname.startsWith('/asset/')) {
       await this.asset(request, response, url);
     } else if (url.pathname.startsWith('/app/')) {
       this.appEntry(response, url);
@@ -200,7 +216,8 @@ class Routes {
   private signIn(response: ServerResponse, url: URL): void {
     if (this.access.claimLink(url.searchParams.get('token') ?? '')) {
       this.options.onLinkUsed();
-      response.writeHead(303, { Location: '/', 'Set-Cookie': this.access.sessionCookie(), 'Cache-Control': 'no-store', 'Content-Length': '0' }).end();
+      const cookies = this.access.sessionCookies(url.searchParams.get('client') === 'shell' ? 'shell' : 'tab');
+      response.writeHead(303, { Location: '/', 'Set-Cookie': [...cookies], 'Cache-Control': 'no-store', 'Content-Length': '0' }).end();
       return;
     }
     // A used link, opened again in the browser that used it, lands on the page it is signed in to; anywhere else it says why not.
@@ -215,7 +232,15 @@ class Routes {
     }
     if (relative === '' || relative === INDEX_FILE) {
       const html = await fs.promises.readFile(path.join(this.options.rendererRoot, INDEX_FILE), 'utf8');
-      const page = Buffer.from(withBootBlock(html, { seed: this.options.bootSeed(), platform: this.options.platform }), 'utf8');
+      const page = Buffer.from(
+        withBootBlock(html, {
+          seed: this.options.bootSeed(),
+          platform: this.options.platform,
+          client: this.access.clientOf(request.headers),
+          preferences: this.options.preferences(),
+        }),
+        'utf8',
+      );
       // Never stored: the seed in it is this moment's, and the next load may open another project.
       response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': String(page.length), 'Cache-Control': 'no-store' });
       response.end(request.method === 'HEAD' ? undefined : page);
@@ -274,22 +299,37 @@ class Routes {
       return;
     }
     const servedFrom = `${this.own.origin}/signed-app/${signature}/${id}/`;
-    await sendWebResponse(response, serveAppRequest(`${APP_SCHEME}://${id}/${rest.join('/')}`, this.options.openProject(), servedFrom));
+    await sendWebResponse(
+      response,
+      serveAppRequest(`${APP_SCHEME}://${id}/${rest.join('/')}`, this.options.openProject(), { servedFrom, frameScript: this.options.appFrameScript }),
+    );
   }
 
-  /** Keeps a file the page sent, under a folder of its own so two files of one name never meet, and answers its path. */
+  /**
+   * Keeps a file the page sent and answers its path. Each has a folder of its own, so two files of one name never meet;
+   * the files of one dropped folder share theirs (`tree`) and answer the path of that folder.
+   */
   private async upload(request: IncomingMessage, response: ServerResponse, url: URL): Promise<void> {
-    const name = path.basename(url.searchParams.get('name') ?? '');
-    if (name === '' || name === '.' || name === '..') {
+    const name = url.searchParams.get('name') ?? '';
+    const tree = url.searchParams.get('tree') ?? undefined;
+    // A single file is its own name and nothing of the folders it claims; a folder's file keeps its place in the folder.
+    const parts = tree === undefined ? [path.basename(name)] : name.split('/');
+    const named = parts.every((part) => part !== '' && part !== '.' && part !== '..' && path.basename(part) === part && !part.includes('\0'));
+    if (!named || (tree !== undefined && !/^[0-9a-f]{16,64}$/.test(tree))) {
       sendStatus(response, 400);
       return;
     }
-    const folder = path.join(this.options.uploadsRoot, randomBytes(8).toString('hex'));
-    await fs.promises.mkdir(folder, { recursive: true });
-    const file = path.join(folder, name);
-    // Streamed to disk: a dropped video is as large as it is.
-    await pipeline(request, fs.createWriteStream(file));
-    const body = JSON.stringify({ path: file });
+    const own = path.join(this.options.uploadsRoot, tree ?? randomBytes(8).toString('hex'));
+    const target = path.join(own, ...parts);
+    if (url.searchParams.get('kind') === 'folder') {
+      await fs.promises.mkdir(target, { recursive: true });
+      request.resume();
+    } else {
+      await fs.promises.mkdir(path.dirname(target), { recursive: true });
+      // Streamed to disk: a dropped video is as large as it is.
+      await pipeline(request, fs.createWriteStream(target));
+    }
+    const body = JSON.stringify({ path: tree === undefined ? target : path.join(own, parts[0] ?? '') });
     response
       .writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': String(Buffer.byteLength(body)), 'Cache-Control': 'no-store' })
       .end(body);

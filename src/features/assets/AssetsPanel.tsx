@@ -47,6 +47,7 @@ import { useAssetScopeChoice, type AssetScope, type AssetScopeChoice } from './a
 import { AssetKindFilterButton, AssetExpandButton, AssetScopeToggle } from './AssetScopeControls';
 import { useVisibleAssets } from './useVisibleAssets';
 import { FolderOpenIcon } from '../../ui/Icons';
+import { filesOfDrop } from '../../ipc/droppedFiles';
 import { failureText } from '../../lib/failureText';
 
 type Toast = (message: string, kind: 'error' | 'success') => void;
@@ -468,7 +469,7 @@ function dropPayload(transfer: DataTransfer): Result<DropPayload | undefined, st
       return { ok: false, error: String(error) };
     }
   }
-  const paths = [...transfer.files];
+  const paths = [...filesOfDrop(transfer)];
   return paths.length === 0 ? { ok: true, value: undefined } : { ok: true, value: { kind: 'os', paths } };
 }
 

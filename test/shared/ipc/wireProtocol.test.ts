@@ -73,9 +73,17 @@ test("a message that is not the server's is refused", () => {
 
 test('the boot block names the seed and the server\u2019s system, and an upload answers a path', () => {
   const seed = { pendingProject: '/site', snapshots: [] };
-  assert.deepStrictEqual(parseBootBlock(decodeWire(encodeWire({ seed, platform: 'win32' }))), { seed, platform: 'win32' });
+  const preferences = { 'stacki.settings.tab': 'apps' };
+  assert.deepStrictEqual(parseBootBlock(decodeWire(encodeWire({ seed, platform: 'win32', client: 'shell', preferences }))), {
+    seed,
+    platform: 'win32',
+    client: 'shell',
+    preferences,
+  });
+  // Only what the app keeps is written into the page's storage, whatever the file held.
+  assert.deepStrictEqual(parseBootBlock({ platform: 'linux', preferences: { ...preferences, other: 'x' } }).preferences, preferences);
   // A seed is whatever the server had, absent included: src/lib/bootSeed.ts parses it.
-  assert.deepStrictEqual(parseBootBlock({ platform: 'linux' }), { seed: undefined, platform: 'linux' });
+  assert.deepStrictEqual(parseBootBlock({ platform: 'linux', preferences: {} }), { seed: undefined, platform: 'linux', client: 'tab', preferences: {} });
   assert.throws(() => parseBootBlock({ seed }), /names no platform/);
   assert.throws(() => parseBootBlock({ seed, platform: 'toString' }), /names no platform/);
   assert.throws(() => parseBootBlock('linux'));

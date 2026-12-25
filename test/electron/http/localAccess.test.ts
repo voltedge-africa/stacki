@@ -75,7 +75,7 @@ test('a launch link works once, and gives a session only its own cookie proves',
   assert.equal(access.claimLink(first), false, 'a used link');
   assert.notEqual(access.linkToken(), first, 'the next link is a new one');
 
-  const cookie = access.sessionCookie();
+  const [cookie = ''] = access.sessionCookies('tab');
   assert.match(cookie, /^stacki-session-47610=[0-9a-f]{64}; HttpOnly; SameSite=Strict; Path=\/$/);
   const pair = cookie.split(';')[0] ?? '';
   assert.equal(access.hasSession({ cookie: pair }), true);

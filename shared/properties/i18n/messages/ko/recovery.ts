@@ -3,6 +3,8 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/recovery';
 
 export const messages = {
+  'recovery.connection.body': '지금 바꾸는 내용은 저장되지 않습니다. Stacki가 응답하면 저절로 이어집니다.',
+  'recovery.connection.title': 'Stacki가 응답하지 않습니다',
   'recovery.pane.canvas': '캔버스',
   'recovery.pane.codeView': '코드 보기',
   'recovery.pane.leftPanel': '이 패널',

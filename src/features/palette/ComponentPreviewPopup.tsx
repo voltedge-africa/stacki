@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { assert } from '../../../shared/core/assert';
 import type { ScanComponent } from '../../../shared/properties/projectScan';
 import type { MessageKey } from '../../lib/i18n/localeContext';
+import { siteFrameSandbox } from '../../lib/siteFrame';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { TrailingSlash } from '../../editor/pageState';
 import { componentPreviewURL, prettyComponentName, type ComponentPreviewGesture, type ComponentPreviewMessage } from './paletteModel';
@@ -191,7 +192,7 @@ export function ComponentPreviewFrame({
       title={`${name} preview`}
       tabIndex={surface === 'card' ? -1 : undefined}
       // Scripts run and the dev server's modules load (same origin); forms, popups and top navigation do not.
-      sandbox={surface === 'card' ? 'allow-scripts allow-same-origin' : undefined}
+      sandbox={surface === 'card' ? 'allow-scripts allow-same-origin' : siteFrameSandbox()}
       {...STILL_PAGE_FRAME}
       style={{ opacity: visible ? 1 : 0 }}
       aria-hidden={surface === 'card' ? true : !visible}

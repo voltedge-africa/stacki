@@ -5,12 +5,14 @@
 //                     send     a one-way message: a keystroke, an acknowledgement, the boot path's two reports
 //   server -> page    result   the answer to the `invoke` with the same id: its value, or the error it threw
 //                     event    a push on a channel of the event registry (shared/ipc/ipcEvents.ts)
+//                     sites    the real addresses of the sites the page frames through the preview proxy
 //                     reload   start the page over: a project was closed, and nothing of it may stay in the page
 //
 // A decoded frame is untrusted until one of the two parsers here has read it: each side parses what it receives.
 // Payloads and values stay `unknown`; the channel's own parser reads them next (the server before a handler runs,
 // the renderer's bridge modules before use).
-import { record } from '../core/boundary';
+import { dictionary, list, object, record, text } from '../core/boundary';
+import { isKeptPreference } from './keptPreferences';
 import { SEND_CHANNELS, type SendChannel } from './bridgeTable';
 
 /**
@@ -29,11 +31,21 @@ export type ServerMessage =
   | { readonly kind: 'result'; readonly id: number; readonly ok: true; readonly value: unknown }
   | { readonly kind: 'result'; readonly id: number; readonly ok: false; readonly error: Error }
   | { readonly kind: 'event'; readonly channel: string; readonly payload: unknown }
+  /** Said without swapping addresses, which every other message has done to it (electron/http/previewProxy.ts). */
+  | { readonly kind: 'sites'; readonly sites: SiteAddresses }
   /** What Electron did by reloading its window (PlatformPage.reload): every page of this server starts over. */
   | { readonly kind: 'reload' };
 
+/**
+ * The previewed sites a page can frame: each by the origin the page knows it by (the preview proxy's) and the origin
+ * its own server answers on, which is what a person is shown and what another browser is sent to.
+ */
+export type SiteAddresses = readonly { readonly framed: string; readonly own: string }[];
+
+const parseSites = list(object({ framed: text, own: text }));
+
 /** Where the page finds its socket and sends a dropped file, under the origin it was served from. */
-export const PAGE_ROUTES = { socket: '/socket', upload: '/upload' } as const;
+export const PAGE_ROUTES = { socket: '/socket', upload: '/upload', microphone: '/microphone' } as const;
 
 /**
  * The id of the data block the server writes into the page before any script: what the page must know before its
@@ -47,6 +59,10 @@ export interface BootBlock {
   readonly seed: unknown;
   /** The server's operating system, which `window.avb.platform` answers: paths are the server's. */
   readonly platform: NodeJS.Platform;
+  /** What the page runs in: the desktop shell's own window, or a browser's tab. */
+  readonly client: 'tab' | 'shell';
+  /** The preferences the server keeps, put into the page's `localStorage` before anything reads it. */
+  readonly preferences: Readonly<Record<string, string>>;
 }
 
 // Node's own list (`NodeJS.Platform`): a server runs on one of these.
@@ -71,7 +87,13 @@ export function parseBootBlock(input: unknown): BootBlock {
   if (platform === undefined) {
     throw new Error('wire: the boot block names no platform');
   }
-  return { seed: fields['seed'], platform };
+  const preferences = Object.entries(dictionary(text)(fields['preferences'])).filter(([key]) => isKeptPreference(key));
+  return {
+    seed: fields['seed'],
+    platform,
+    client: fields['client'] === 'shell' ? 'shell' : 'tab',
+    preferences: Object.fromEntries(preferences),
+  };
 }
 
 /** The path of the server's copy of a file the page sent (`PAGE_ROUTES.upload`). Throws on anything else. */
@@ -113,6 +135,9 @@ export function parseServerMessage(input: unknown): ServerMessage {
   }
   if (fields['kind'] === 'event') {
     return { kind: 'event', channel: channelName(fields['channel']), payload: fields['payload'] };
+  }
+  if (fields['kind'] === 'sites') {
+    return { kind: 'sites', sites: parseSites(fields['sites']) };
   }
   if (fields['kind'] === 'reload') {
     return { kind: 'reload' };

@@ -2,6 +2,7 @@
 // (src/ipc/configOptionsBridge.ts). The screen knows nothing else about its host. What the person may do arrives
 // here too, from their role; the host's own checks are what hold. Look always, change (and the `{}` view) only with
 // Code permission, because every change is to astro.config.
+import type { StoredStep } from '../../shared/ipc/storedStep';
 import type {
   ConfigChanged,
   ConfigChangeRequest,
@@ -37,6 +38,8 @@ export interface ConfigOptionsHost {
   readonly readSource: () => Promise<ConfigResult<ConfigSource>>;
   readonly saveSource: (request: ConfigSaveRequest) => Promise<ConfigResult<ConfigChanged>>;
   /** Hands the app an undo step for a change that was written. */
+  /** The undo step `token` names, as data (shared/ipc/storedStep.ts). */
+  readonly storedStep: (token: string) => StoredStep;
   readonly record: (step: SettingsUndo) => void;
   /** Calls back when the project's files may have changed elsewhere; returns the way to stop. */
   readonly watch: (changed: () => void) => () => void;

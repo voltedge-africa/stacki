@@ -5,6 +5,7 @@
 // undo step, through the same edit path as the audit's fixes. Code (expressions,
 // scripts, style blocks, frontmatter) is found only when asked and never rewritten,
 // and nothing outside the project's own pages, components and CMS data is read.
+import { storedCall, storedCalls } from '../../../shared/ipc/storedStep';
 import { useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { readPage } from '../../ipc/bridge';
@@ -96,13 +97,20 @@ export function FindReplace(props: Pick<AuditsPanelProps, 'project' | 'fixDeps' 
       return;
     }
     const writes = entries.map((entry) => ({ rel: entry.rel, before: entry.data, after: replacedInData(entry.data, pattern, replacement) }));
+    const payloads = (side: 'before' | 'after') => writes.map((entry) => ({ projectPath: props.project.path, rel: entry.rel, data: entry[side] }));
     const write = async (side: 'before' | 'after'): Promise<void> => {
-      for (const entry of writes) {
-        await cmsTransport.writeCms(parseIpcPayload('cms:write', { projectPath: props.project.path, rel: entry.rel, data: entry[side] }));
+      for (const payload of payloads(side)) {
+        await cmsTransport.writeCms(parseIpcPayload('cms:write', payload));
       }
     };
     await write('after');
-    props.fixDeps().pushCommand({ label: translate('auditsUi.find.replaceCmsLabel'), undo: () => write('before'), redo: () => write('after') });
+    const calls = (side: 'before' | 'after') => payloads(side).map((payload) => storedCall('cms:write', payload));
+    props.fixDeps().pushCommand({
+      label: translate('auditsUi.find.replaceCmsLabel'),
+      undo: () => write('before'),
+      redo: () => write('after'),
+      stored: () => storedCalls(calls('before'), calls('after')),
+    });
     props.showToast(translate('auditsUi.find.replacedCmsFiles', { count: writes.length }), 'success');
     await search();
   };

@@ -19,6 +19,7 @@ import { dataEditsOf, type DataEdit } from './dynamicBindings';
 
 /** What the writer needs from the window: the data files, the confirm dialog, the history and the canvas. */
 export interface DynamicWritePort {
+  readonly projectPath: () => string;
   readonly read: (rel: string) => Promise<Result<Data, string>>;
   readonly write: (rel: string, data: Data) => Promise<Result<void, string>>;
   /** Stacki's own confirm dialog: true when the person chose the confirm button. */
@@ -85,6 +86,12 @@ export function createDynamicPropWriter(port: DynamicWritePort, translate: Trans
 }
 
 /** A write worked out against the file as it is: what it does, and the keys it adds that the item did not have. */
+/** The file a step writes, and the place in it the step's edits are relative to. */
+export interface RewritePlace {
+  readonly rel: string;
+  readonly origin: { readonly pointer: DataOrigin['pointer'] };
+}
+
 interface PlannedWrite {
   readonly origin: DataOrigin;
   readonly rel: string;
@@ -165,11 +172,25 @@ async function commitWrite(port: DynamicWritePort, request: DynamicWrite, planne
     // Undo puts back what each edit replaced, last edit first; redo writes the edits again in order.
     undo: replay([...planned.previous].reverse()),
     redo: replay(planned.edits),
+    stored: () => ({
+      kind: 'dynamicData',
+      projectPath: port.projectPath(),
+      rel: planned.rel,
+      name,
+      file: planned.origin.file,
+      pointer: planned.origin.pointer,
+      undo: [...planned.previous].reverse(),
+      redo: planned.edits,
+    }),
   });
 }
 
 // One direction of a step, written at the step's places in the file as it is now.
-async function rewrite(port: DynamicWritePort, planned: PlannedWrite, edits: readonly DataEdit[]): Promise<Result<void, string>> {
+export async function rewrite(
+  port: Pick<DynamicWritePort, 'read' | 'write'>,
+  planned: RewritePlace,
+  edits: readonly DataEdit[],
+): Promise<Result<void, string>> {
   assert(edits.length > 0, 'rewrite: a step changes something');
   const read = await port.read(planned.rel);
   if (!read.ok) {

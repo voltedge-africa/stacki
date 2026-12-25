@@ -16,6 +16,7 @@ import { isShortcutRecorderTarget } from '../../ui/ShortcutRecorder';
 import { cmsTransport, onPropertyFilesChanged, onVariablesChanged } from '../../ipc/editorEnvironment';
 import { onAssetEntriesChanged } from '../../ipc/assetBridge';
 import { AppWindows } from './AppWindows';
+import { useKeptApps } from './keptApps';
 import { bumpAppsRefresh, useAppsRefresh } from './appsRefresh';
 import {
   appOverrideSlot,
@@ -93,6 +94,7 @@ export function AppsHost({
   useAuthEvents(host);
   useThemeEvents();
   useUpdateChecks(projectPath, role, notify);
+  useKeptApps(projectPath);
   // `.stacki/apps/` changed: the lists read again, running apps reload or stop (appFolderChanges.ts).
   useAppFolderChanges(projectPath);
   useAppCommandKeys(projectPath, roleRef);

@@ -1,4 +1,5 @@
 import { useTranslate, useTranslateDescribed, useTranslateRich } from '../../lib/i18n/useTranslate';
+import { storedCall, storedCalls, type StoredStep } from '../../../shared/ipc/storedStep';
 import type { Translator } from '../../lib/i18n/localeContext';
 import { messageRef, type TypedMessageRef } from '../../../shared/properties/i18n/messageRef';
 import { createPanelCache, usePanelData, type PanelData } from '../../lib/usePanelData';
@@ -57,6 +58,7 @@ export interface AssetUndo {
   readonly labelRef?: TypedMessageRef | undefined;
   readonly undo: () => Promise<void>;
   readonly redo: () => Promise<void>;
+  readonly stored: () => StoredStep;
 }
 
 interface AssetsPanelProps {
@@ -331,10 +333,25 @@ function useAssetMove(props: AssetsPanelProps) {
         redo: async () => {
           movedRel = (await execute(fromRel, toDirectoryRel)) ?? movedRel;
         },
+        stored: () => storedAssetMove(project.path, { fromRel, toDirectoryRel, movedRel }),
       });
     },
-    [execute, onRecordUndo, rename, translate],
+    [execute, onRecordUndo, project.path, rename, translate],
   );
+}
+
+// A move's undo and redo as data: back to its folder, then to its own name where the move had changed it.
+function storedAssetMove(projectPath: string, moved: { readonly fromRel: string; readonly toDirectoryRel: string; readonly movedRel: string }): StoredStep {
+  const fromDirectory = parentOf(moved.fromRel);
+  const name = basename(moved.fromRel);
+  const landed = basename(moved.movedRel);
+  const move = (fromRel: string, directory: string) => storedCall('assets:move', { projectPath, fromRel, toDirRel: directory });
+  const back = [move(moved.movedRel, fromDirectory)];
+  if (landed !== name) {
+    const rel = fromDirectory === '' ? landed : `${fromDirectory}/${landed}`;
+    back.push(storedCall('assets:rename', { projectPath, rel, newName: name }));
+  }
+  return storedCalls(back, [move(moved.fromRel, moved.toDirectoryRel)]);
 }
 
 function useAssetRename(props: AssetsPanelProps) {
@@ -360,9 +377,14 @@ function useAssetRename(props: AssetsPanelProps) {
         labelRef: messageRef('assets.undo.rename', { name: clean }),
         undo: async () => void (await execute(renamedRel, entry.name)),
         redo: async () => void (await execute(entry.rel, clean)),
+        stored: () =>
+          storedCalls(
+            [storedCall('assets:rename', { projectPath: project.path, rel: renamedRel, newName: entry.name })],
+            [storedCall('assets:rename', { projectPath: project.path, rel: entry.rel, newName: clean })],
+          ),
       });
     },
-    [execute, onRecordUndo, translate],
+    [execute, onRecordUndo, project.path, translate],
   );
 }
 

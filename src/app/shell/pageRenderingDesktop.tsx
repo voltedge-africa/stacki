@@ -2,6 +2,7 @@
 // planned step with one undo token (page:setRendering, page:addAdapter), recorded on the same history Cmd+Z reads,
 // then the scan read again so the Pages panel's mark and the dialog follow. The adapter review draws each file with
 // the AI panel's diff, as every other change Stacki shows before writing.
+import { storedRevert } from '../../../shared/ipc/storedStep';
 import { useMemo } from 'react';
 import { ok, type Result } from '../../../shared/core/result';
 import { ADAPTER_PACKAGES, type RenderingAdapter, type RenderingMode } from '../../../shared/properties/pageRendering';
@@ -45,7 +46,12 @@ export function useDesktopRenderingHost(app: ShellView, page: ScanPage): PageRen
         }
         await app.rescan(projectPath);
       };
-      app.pushCommand({ labelRef: said.label, undo: () => step('undo'), redo: () => step('redo') });
+      app.pushCommand({
+        labelRef: said.label,
+        undo: () => step('undo'),
+        redo: () => step('redo'),
+        stored: () => storedRevert('page:revertSettings', { token }),
+      });
       return ok(undefined);
     };
     const host: PageRenderingHost = {

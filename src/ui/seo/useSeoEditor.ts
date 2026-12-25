@@ -124,6 +124,7 @@ export function useSeoEditor<T extends SeoTarget>(host: SeoHost, target: T): Seo
         label: translate(target === 'robots' ? 'seo.undo.robots' : 'seo.undo.sitemap'),
         undo: () => step('undo'),
         redo: () => step('redo'),
+        stored: () => hostRef.current.storedStep(token),
       });
     },
     [accept, reload, target, translate],

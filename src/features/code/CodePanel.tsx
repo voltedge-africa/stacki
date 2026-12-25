@@ -81,6 +81,7 @@ export default function CodePanel(props: CodePanelProps) {
       />
       <div className="code-panel-editor" onContextMenu={chat.onContextMenu}>
         <CodeEditor
+          keptAs="code.editor"
           language="astro"
           value={source}
           activeRange={activeRange}

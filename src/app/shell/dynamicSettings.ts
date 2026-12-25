@@ -156,6 +156,7 @@ function instanceNodeOf(
 function desktopWritePort(appRef: { readonly current: ShellView }): DynamicWritePort {
   const projectPath = (): string => appRef.current.project.path;
   return {
+    projectPath,
     read: async (rel) => {
       const read = await readCms(projectPath(), rel);
       return read.ok ? { ok: true, value: read.value.data } : read;

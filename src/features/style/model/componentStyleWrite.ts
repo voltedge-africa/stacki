@@ -6,6 +6,7 @@
 // one undo step that writes the old text back. The component source cache holds the new text at once,
 // so the next edit builds on it before the watcher reports the change.
 
+import { storedCall, storedCalls } from '../../../../shared/ipc/storedStep';
 import { assert } from '../../../../shared/core/assert';
 import { LIMITS } from '../../../../shared/core/limits';
 import { englishText, messageRef } from '../../../../shared/properties/i18n/messageRef';
@@ -48,5 +49,10 @@ export async function writeComponentStyle(path: string, label: string, texts: { 
       rememberComponentSource(path, after);
       await styleTransport.writeStyleFile({ filePath: path, css: after, base: before });
     },
+    stored: () =>
+      storedCalls(
+        [storedCall('style:writeFile', { filePath: path, css: before, base: after })],
+        [storedCall('style:writeFile', { filePath: path, css: after, base: before })],
+      ),
   });
 }

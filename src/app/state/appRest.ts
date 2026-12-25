@@ -6,8 +6,12 @@
 // (electron/http/restRoute.ts). The first sign it is wanted brings it back, and the new page restores the record.
 //
 // The rule for what may rest is an allow list: a state this module does not know how to restore keeps the editor awake.
-// In particular an undo step that is a function (a rename, a CMS or settings write, a style rule moved between files)
-// cannot cross to a new page, so a history that holds one does not rest.
+// The undo history crosses as data (shared/ipc/storedStep.ts): every recorded step says what it is.
+import { filesView } from '../../features/files/filesState';
+import { readKept } from '../../lib/keptState';
+import { useTranslate } from '../../lib/i18n/useTranslate';
+import { setStepContext } from '../model/storedSteps';
+import { followPages } from '../model/followPages';
 import { useEffect, useRef, useState } from 'react';
 import type { RestRecord, RestSelection, RestStep, RestStill } from '../../../shared/ipc/restRecord';
 import { PAGE_ROUTES } from '../../../shared/ipc/wireProtocol';
@@ -26,7 +30,6 @@ import { askForStill, nextReleaseAsk } from '../../features/preview/canvasReleas
 import { CANVAS_RELEASE_MESSAGE } from '../../../shared/properties/canvasRelease';
 import { aiState } from '../../features/ai/aiStore';
 import type { ShellView } from '../App';
-import type { LeftTab } from '../appTypes';
 
 const REST_LIMITS = {
   /** How often a resting page that something kept awake looks again: a save or a reply ends without any input. */
@@ -34,19 +37,6 @@ const REST_LIMITS = {
   /** Between looks while the restored page is not there yet. */
   restoreStepMs: 50,
 } as const satisfies Record<string, number>;
-
-/** The left panels whose state a new page brings back; a closed panel too. */
-const RESTING_TABS: ReadonlySet<LeftTab> = new Set<LeftTab>([
-  undefined,
-  'navigator',
-  'elements',
-  'pages',
-  'components',
-  'assets',
-  'variables',
-  'selectors',
-  'ai',
-]);
 
 /**
  * A call that only asks: a new page asks again, so an unanswered one is no work a rest could lose (git's status and the
@@ -76,11 +66,12 @@ function appBlocker(app: ShellView): RestBlocker | undefined {
   if (app.inPreview || app.previewRef !== undefined) {
     return 'preview';
   }
-  if (app.termOpen || app.codeWin !== undefined || app.insertOpen || app.assetPick !== undefined) {
+  if (app.codeWin !== undefined || app.insertOpen || app.assetPick !== undefined) {
     return 'window';
   }
-  if (!RESTING_TABS.has(app.leftTab) || app.varsGroup !== undefined) {
-    return 'panel';
+  // Text typed in the Files editor and not saved is nowhere but in this page.
+  if (filesView(app.project.path).editor?.dirty === true) {
+    return 'saving';
   }
   const chats = aiState();
   if ([...chats.views.values()].some((view) => view.running !== undefined) || [...chats.queue.values()].some((queued) => queued.length > 0)) {
@@ -92,15 +83,14 @@ function appBlocker(app: ShellView): RestBlocker | undefined {
   return restSteps(app) === undefined ? 'undo-step' : undefined;
 }
 
-/** The undo history as data, or undefined when a step of it is not data (or is still waiting for its write). */
+/** The undo history as data, or undefined while a step of it is still waiting for its write. */
 function restSteps(app: ShellView): RestRecord['history'] | undefined {
   const { past, future } = app.historyRef.current;
   let whole = true;
   const steps = (entries: typeof past): RestStep[] =>
-    entries.flatMap((entry) => {
-      if (entry.kind !== 'edits' || entry.files !== undefined) {
-        whole = false;
-        return [];
+    entries.flatMap((entry): RestStep[] => {
+      if (entry.kind === 'cmd') {
+        return [{ kind: 'command', step: entry.stored(), label: entry.label, labelRef: entry.labelRef }];
       }
       const { outcome } = entry.record;
       if (outcome.tag === 'pending') {
@@ -108,7 +98,7 @@ function restSteps(app: ShellView): RestRecord['history'] | undefined {
         return [];
       }
       // A step with nothing of its own (folded, dropped) is passed over by undo, and need not cross.
-      return outcome.tag === 'applied' ? [{ applied: outcome.applied, label: entry.label }] : [];
+      return outcome.tag === 'applied' ? [{ kind: 'edits', applied: outcome.applied, label: entry.label, files: entry.files?.stored() }] : [];
     });
   const history = { past: steps(past), future: steps(future) };
   return whole ? history : undefined;
@@ -156,6 +146,7 @@ function recordOf(app: ShellView, still: RestStill): RestRecord | undefined {
       customWidth,
       customHeight,
       navigator: readNavigatorRows(),
+      kept: readKept(),
       scrolls: readScrolls(document),
     },
     still,
@@ -264,11 +255,28 @@ async function goToRest(app: { readonly current: ShellView }, fields: FieldWatch
   window.location.replace(`${PAGE_ROUTES.rest}?id=${id}${clientKind() === 'shell' ? '&isolate=1' : ''}`);
 }
 
+// What a step brought back from data needs of this window (model/storedSteps.ts).
+function useStepContext(app: ShellView): void {
+  const translate = useTranslate();
+  const latest = useRef(app);
+  latest.current = app;
+  setStepContext({
+    translate,
+    rescan: async () => {
+      window.dispatchEvent(new Event('stacki:pages-renamed'));
+      await latest.current.rescan(latest.current.project.path);
+    },
+    completePropertySave: () => latest.current.completePropertySave(),
+    follow: (follow, direction) => followPages(latest.current, follow, direction),
+  });
+}
+
 /**
  * Restores what the first render could not (restoredView.ts did the rest): the page, the selection, the Navigator's
  * rows and the scrolled panels. Returns the still to show over the editor until that is done.
  */
 export function useRestRestore(app: ShellView): RestStill | undefined {
+  useStepContext(app);
   const [record] = useState(restReturn);
   const [done, setDone] = useState(record === undefined);
   const step = useRef<'page' | 'opening' | 'selection' | 'canvas'>('page');

@@ -13,6 +13,7 @@
 // is among them (one ⌘Z takes back both), and are one undo command otherwise.
 // Before an edit is planned, the node at its path must still be the element the
 // finding saw; a file that moved since the audit is refused, never guessed at.
+import type { StoredStep } from '../../../shared/ipc/storedStep';
 import { assert } from '../../../shared/core/assert';
 import { toFilePath } from '../../../shared/core/brand';
 import { encodeText } from '../../../shared/page/htmlText';
@@ -38,13 +39,15 @@ export interface FixDeps {
   readonly send: (request: EditRequest) => Promise<Result<PageEdited, PageEditError>>;
   readonly sendBatch: (request: EditBatchRequest) => Promise<Result<PageEdited, PageEditError>>;
   /** Records a step for files other than the open page. */
-  readonly pushCommand: (command: { readonly label: string; readonly undo: () => Promise<void>; redo: () => Promise<void> }) => void;
+  readonly pushCommand: (command: { readonly label: string } & StepWork) => void;
 }
 
 /** The work a step does on files beside the open page (src/app/appTypes.ts StepFiles). */
 export interface StepWork {
   readonly undo: () => Promise<void>;
   readonly redo: () => Promise<void>;
+  /** The same work as data, as it stands now (shared/ipc/storedStep.ts). */
+  readonly stored: () => StoredStep;
 }
 
 export interface FixOutcome {
@@ -210,7 +213,7 @@ export async function applyFixes(findings: readonly Pick<AuditFinding, 'fix'>[],
     failures.push({ file: deps.open.path, ...described('auditsUi.fix.busy') });
   }
   if (work !== undefined) {
-    deps.pushCommand({ label, undo: work.undo, redo: work.redo });
+    deps.pushCommand({ label, undo: work.undo, redo: work.redo, stored: work.stored });
   }
   return { files: written.length, fixed, failures };
 }
@@ -251,7 +254,7 @@ async function fixFile(path: string, edits: readonly AuditEdit[], deps: FixDeps,
 
 // Undo reverts each file's writes, newest first; redo reverts those reverts. Each
 // run keeps the inverses its own replies returned, so the step can go back and forth.
-function stepWork(written: readonly { readonly path: string; readonly applied: readonly AppliedEdit[] }[], deps: FixDeps): StepWork {
+export function stepWork(written: readonly { readonly path: string; readonly applied: readonly AppliedEdit[] }[], deps: Pick<FixDeps, 'send'>): StepWork {
   let state = written.map((entry) => ({ path: entry.path, applied: entry.applied }));
   const flip = async (): Promise<void> => {
     const next: { path: string; applied: readonly AppliedEdit[] }[] = [];
@@ -271,7 +274,7 @@ function stepWork(written: readonly { readonly path: string; readonly applied: r
     }
     state = next;
   };
-  return { undo: flip, redo: flip };
+  return { undo: flip, redo: flip, stored: () => ({ kind: 'hunks', files: state }) };
 }
 
 export function absolutePath(projectPath: string, file: string): string {

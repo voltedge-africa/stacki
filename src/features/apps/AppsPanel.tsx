@@ -21,6 +21,7 @@
 // details popup (AppDetails.tsx): about, App settings, commands, updates and
 // Uninstall. Shared by Desktop and Studio: the host supplies its role, how to
 // draw a GitHub picture and its GitHub sign-in.
+import { keptText, useKeptState } from '../../lib/keptState';
 import { Button } from '../../ui/Button';
 import { ErrorToast } from '../../ui/ErrorToast';
 import type { MessageRef } from '../../../shared/core/i18n/messageReference';
@@ -95,7 +96,7 @@ export default function AppsPanel(props: AppsPanelProps) {
   const [unreadable, setUnreadable] = useState<readonly AppFolderBroken[]>(() => kept?.list.broken ?? []);
   const broken = useMemo(() => joinBrokenRows(brokenFolders, unreadable), [brokenFolders, unreadable]);
   const [query, setQuery] = useState('');
-  const [details, setDetails] = useState<string | undefined>(undefined);
+  const [details, setDetails] = useKeptState<string | undefined>('apps.open', undefined, keptText);
   const [staged, setStaged] = useState<AppStaged | undefined>(undefined);
   const [connecting, setConnecting] = useState(false);
   // Share app (an uploaded app) and Publish to marketplace (a repository to start on, or an installed app's own).
@@ -188,7 +189,7 @@ export default function AppsPanel(props: AppsPanelProps) {
     setView('installed');
     setDetails(request.appId);
     setDetailsSection(request.section);
-  }, [detailsRequest, detailsHandled]);
+  }, [detailsRequest, detailsHandled, setDetails]);
 
   const visible = useMemo(
     () => (load.kind === 'ready' ? load.apps.filter((app) => can(props.role, appAccessFeature(app.manifest.id))) : []),

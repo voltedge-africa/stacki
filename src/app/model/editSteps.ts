@@ -1,6 +1,7 @@
 // Whether an edit of the open page continues the last undo step or starts its
 // own (useHistoryPush in appHistory.ts records through here). Pure, so the rule
 // that decides "one undo step or two" can be checked without the app around it.
+import { foldStored } from '../../../shared/ipc/storedStep';
 import { assert } from '../../../shared/core/assert';
 import { LIMITS } from '../../../shared/core/limits';
 import type { AppHistory, StepFiles, UndoCommand } from '../appTypes';
@@ -56,6 +57,7 @@ export function recordCommand(historyRef: { readonly current: AppHistory }, comm
   if (previous !== undefined) {
     if (command.fold === undefined) {
       previous.redo = command.redo;
+      previous.stored = foldedStored(previous.stored, command.stored);
       if (command.label !== undefined) {
         previous.label = command.label;
         previous.labelRef = command.labelRef;
@@ -72,6 +74,11 @@ export function recordCommand(historyRef: { readonly current: AppHistory }, comm
   if (history.past.length > LIMITS.undoEntriesMax) {
     history.past.shift();
   }
+}
+
+// The burst as data: undone as its first command was, redone as its newest is, each read as it stands when asked.
+function foldedStored(earlier: UndoCommand['stored'], later: UndoCommand['stored']): UndoCommand['stored'] {
+  return () => foldStored(earlier(), later());
 }
 
 // The last step, when a command with `coalesceKey` at `nowMs` continues its burst: the same key,

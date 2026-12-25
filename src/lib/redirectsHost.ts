@@ -1,6 +1,7 @@
 // The narrow door between the Redirects screen and whoever holds the project: Electron on Desktop
 // (src/ipc/redirectsBridge.ts). What the person may do arrives here too, from their role; the host's own checks
 // are what hold.
+import type { StoredStep } from '../../shared/ipc/storedStep';
 import type {
   RedirectsChanged,
   RedirectsChangeRequest,
@@ -28,6 +29,8 @@ export interface RedirectsHost {
   readonly revert: (request: RedirectsRevertRequest) => Promise<RedirectsResult<RedirectsChanged>>;
   readonly readSource: () => Promise<RedirectsResult<RedirectsSource>>;
   readonly saveSource: (request: RedirectsSaveRequest) => Promise<RedirectsResult<RedirectsChanged>>;
+  /** The undo step `token` names, as data (shared/ipc/storedStep.ts). */
+  readonly storedStep: (token: string) => StoredStep;
   readonly record: (step: SettingsUndo) => void;
   readonly watch: (changed: () => void) => () => void;
   /** Opens a project file as code in the app; undefined where the host has no editor or the role no code. */

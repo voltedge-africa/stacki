@@ -3,6 +3,9 @@
 // this folder build on it in order; useAppScope (appComposers.ts) composes
 // them (App.tsx).
 
+import { keptVariableSelection } from '../../ipc/variablesBridge';
+import { keptRemoteSelection } from '../../features/cms/keptSelection';
+import { keptFlag, keptText, useKeptState } from '../../lib/keptState';
 import { restReturn } from '../../lib/restState';
 import { restoredLeftTab, restoredRightTab } from './restoredView';
 import { usePropertySaveGuard } from '../usePropertySaveGuard';
@@ -332,16 +335,16 @@ export function usePanelState(
       setLeftTab((tab) => (tab === 'properties' ? 'navigator' : tab));
     }
   }, [componentPropertiesOpen]);
-  const [cmsRel, setCmsRel] = useState<string | undefined>(undefined);
+  const [cmsRel, setCmsRel] = useKeptState<string | undefined>('cms.file', undefined, keptText);
   // Content collection open in the schema-driven editor. Only one of the two
   // is ever open: they edit the same kind of thing in two different ways.
-  const [contentName, setContentName] = useState<string | undefined>(undefined);
+  const [contentName, setContentName] = useKeptState<string | undefined>('cms.collection', undefined, keptText);
   // A connected CMS's document open in the main view; never open beside the two above.
-  const [cmsRemote, setCmsRemote] = useState<RemoteCmsSelection | undefined>(undefined);
+  const [cmsRemote, setCmsRemote] = useKeptState<RemoteCmsSelection | undefined>('cms.remote', undefined, keptRemoteSelection);
   // A data file's settings (its variables) open in the main view; never open beside the three above.
   const [cmsFileSettings, setCmsFileSettings] = useState<CmsFileSettingsTarget | undefined>(undefined);
   // Which stylesheet group the variables sheet is showing: { file, index }.
-  const [varsGroup, setVarsGroup] = useState<VariableSelection | undefined>(undefined);
+  const [varsGroup, setVarsGroup] = useKeptState<VariableSelection | undefined>('variables.group', undefined, keptVariableSelection);
   const [cmsTick, setCmsTick] = useState(0); // bumped on save, refreshes counts
   const [cmsSettings, setCmsSettings] = useState(false); // editing that collection's fields
   const [inPreview, setInPreview] = useState(false); // interactive full-site preview
@@ -387,7 +390,7 @@ export function useWindowState() {
   // before the source rebuilds. Set where the page tree is (appCanvasModel.ts),
   // which is built after the edit callbacks that read it.
   const canvasPathForRef = useRef<(id: string) => string | undefined>(() => undefined);
-  const [termOpen, setTermOpen] = useState(false); // bottom terminal dock
+  const [termOpen, setTermOpen] = useKeptState('terminal.open', false, keptFlag); // bottom terminal dock
   const [codeWin, setCodeWin] = useState<CodeWindowState | undefined>(undefined);
   const openCodeWindowRef = useRef<(() => boolean) | undefined>(undefined);
   const selectionKeysRef = useRef<readonly string[]>([]);

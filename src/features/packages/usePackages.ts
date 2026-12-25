@@ -202,7 +202,7 @@ export function usePackages(host: PackagesHost): PackagesScreen {
           undo = () => revert('undo');
           const label =
             current.count === 1 ? translate('packages.undo.label', { name: current.name }) : translate('packages.job.updateMany', { count: current.count });
-          hostRef.current.record({ label, undo: () => revert('undo'), redo: () => revert('redo') });
+          hostRef.current.record({ label, undo: () => revert('undo'), redo: () => revert('redo'), stored: () => hostRef.current.storedStep(token) });
         }
         announce(translate, current, outcome, { undo, output: () => setOutputOpen(true) });
         reload();

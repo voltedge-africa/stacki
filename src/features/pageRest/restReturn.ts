@@ -1,5 +1,6 @@
 // A page that came back from rest: before anything is drawn it takes its record from the server and takes the record's
 // name out of its address, so a reload after this is an ordinary one.
+import { setKeptReturn } from '../../lib/keptState';
 import { parseRestId } from '../../../shared/ipc/restRecord';
 import { REST_QUERY } from '../../../shared/ipc/wireProtocol';
 import { takeRestRecord } from '../../ipc/pageRestBridge';
@@ -17,7 +18,9 @@ export async function takeRestReturn(): Promise<void> {
   address.searchParams.delete(REST_QUERY);
   window.history.replaceState(window.history.state, '', address);
   try {
-    setRestReturn(await takeRestRecord(parseRestId(named)));
+    const record = await takeRestRecord(parseRestId(named));
+    setKeptReturn(record?.view.kept ?? []);
+    setRestReturn(record);
   } catch (error: unknown) {
     // The editor opens as it would on a reload; what the record held (the undo history) is gone with it.
     console.warn('[rest] the record of the resting page could not be taken:', error);

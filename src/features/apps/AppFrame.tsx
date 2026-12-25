@@ -73,6 +73,8 @@ export function AppFrame({
   return (
     <iframe
       ref={frameRef}
+      // The editor's rest may let this frame go (domBlockers.ts); it is loaded again on return.
+      data-rest-reload={app.manifest.reloadable === false ? undefined : ''}
       className={className}
       title={title}
       src={appFrameURL(app.manifest.id, path ?? app.manifest.entry)}

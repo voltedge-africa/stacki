@@ -2,6 +2,7 @@
 // settings, Redirects): the description, read at once and again when files may have changed elsewhere, and the
 // changes made from it. What was last read is kept per project, so the screen draws instantly on the next visit
 // and corrects itself. Each written change hands the app one undo step. Failures are toasts.
+import type { StoredStep } from '../../../shared/ipc/storedStep';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Result } from '../../../shared/core/result';
 import { reportErrorToast } from '../errorNotices';
@@ -12,6 +13,8 @@ export interface ScreenUndo {
   readonly label: string;
   readonly undo: () => Promise<void>;
   readonly redo: () => Promise<void>;
+  /** The same step as data (shared/ipc/storedStep.ts). */
+  readonly stored: () => StoredStep;
 }
 
 export interface ScreenHost<S, E> {
@@ -22,6 +25,8 @@ export interface ScreenHost<S, E> {
     readonly token: string;
     readonly direction: 'undo' | 'redo';
   }) => Promise<Result<{ readonly state: S; readonly undo: string | undefined }, E>>;
+  /** The undo step `token` names, as data (shared/ipc/storedStep.ts). */
+  readonly storedStep: (token: string) => StoredStep;
   readonly record: (step: ScreenUndo) => void;
   /** Calls back when the project's files may have changed elsewhere; returns the way to stop. */
   readonly watch: (changed: () => void) => () => void;
@@ -148,7 +153,12 @@ export function useHostScreen<S, E>(host: ScreenHost<S, E>, words: HostScreenWor
         const step = async (direction: 'undo' | 'redo'): Promise<void> => {
           accept(await hostRef.current.revert({ token, direction }));
         };
-        hostRef.current.record({ label: wordsRef.current.undoLabel, undo: () => step('undo'), redo: () => step('redo') });
+        hostRef.current.record({
+          label: wordsRef.current.undoLabel,
+          undo: () => step('undo'),
+          redo: () => step('redo'),
+          stored: () => hostRef.current.storedStep(token),
+        });
         return true;
       } catch (failure: unknown) {
         console.warn('A change could not be sent.', failure);

@@ -135,7 +135,12 @@ function boundTextHost(app: ShellView): BoundTextHost {
     readFile: (file) => readText(root, file).catch(() => undefined),
     writeModule: async ({ file, before, after }) => {
       await write(file, before, after);
-      app.pushCommand({ label: file, undo: () => write(file, after, before), redo: () => write(file, before, after) });
+      app.pushCommand({
+        label: file,
+        undo: () => write(file, after, before),
+        redo: () => write(file, before, after),
+        stored: () => ({ kind: 'sourceText', projectPath: root, rel: file, before, after }),
+      });
     },
     collections: contentCollectionHost(root, app.pushCommand),
     undo: async () => {

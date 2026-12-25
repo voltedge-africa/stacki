@@ -8,6 +8,8 @@
 // not a width, is out of the canvas's range, or does not fit between its neighbours is never written: the card says why under its
 // field and keeps what was typed. Removing a breakpoint never edits the project's CSS; one with remembered synced queries asks first.
 // Reading the file never writes it: the file is created by the first edit.
+import { serializeBreakpoints } from '../../../shared/properties/projectBreakpoints';
+import { type StoredStep } from '../../../shared/ipc/storedStep';
 import { useEffect, useRef, useState } from 'react';
 import {
   BREAKPOINT_LIMITS,
@@ -79,6 +81,7 @@ export interface BreakpointSyncUndo {
   readonly labelRef: ReturnType<typeof messageRef>;
   readonly undo: () => Promise<unknown>;
   readonly redo: () => Promise<unknown>;
+  readonly stored: () => StoredStep;
 }
 
 interface SyncRun {
@@ -133,12 +136,16 @@ export function BreakpointsSettings({
     setSaveProblem({ id, message });
     reportErrorToast(message);
   };
+  const storedBreakpoints = (before: BreakpointConfig, after: BreakpointConfig, journalId: string | undefined): StoredStep => {
+    return { kind: 'breakpoints', projectPath, before: serializeBreakpoints(before), after: serializeBreakpoints(after), journalId };
+  };
   const record = (before: BreakpointConfig, after: BreakpointConfig, name: string): void => {
     onRecordUndo?.({
       label: name,
       labelRef: messageRef('settings.breakpoints.undoLabel'),
       undo: async () => void (await save(before)),
       redo: async () => void (await save(after)),
+      stored: () => storedBreakpoints(before, after, undefined),
     });
   };
 
@@ -337,6 +344,7 @@ export function BreakpointsSettings({
           await restoreBreakpointSyncRequest(projectPath, journalId, 'redo');
           await save(current.after);
         },
+        stored: () => storedBreakpoints(current.before, current.after, journalId),
       });
     }
   };

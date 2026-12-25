@@ -1,5 +1,6 @@
 // Desktop's door for tracing a setting to its source: each request is checked before it leaves and each reply
 // parsed before use.
+import { storedCall, storedCalls } from '../../shared/ipc/storedStep';
 import { parseIpcPayload } from '../../shared/ipc/ipcPayloads';
 import { parseLiteralChanged, parseLiteralPlan, parseSettingTrace, parseTraceResult } from '../../shared/properties/settingTrace/settingTraceReplies';
 import type { CodeReveal } from '../lib/codeReveal';
@@ -14,6 +15,11 @@ export function desktopSettingTraceHost(options: {
 }): SettingTraceHost {
   const { projectPath } = options;
   return {
+    storedStep: (token) =>
+      storedCalls(
+        [storedCall('trace:revert', { projectPath, request: { token, direction: 'undo' } })],
+        [storedCall('trace:revert', { projectPath, request: { token, direction: 'redo' } })],
+      ),
     trace: async (path) =>
       parseTraceResult(await window.avb.traceSetting(parseIpcPayload('trace:read', { projectPath, request: { path } })), parseSettingTrace),
     preview: async (request) =>

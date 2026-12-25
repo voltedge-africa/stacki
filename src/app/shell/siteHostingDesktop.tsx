@@ -3,6 +3,7 @@
 // like the Page settings dialog's rendering steps), and the Page settings dialog's own "Add a server adapter" window
 // for choosing "Build on each visit" in a site with no adapter. Composed here because the Config and Pages
 // features may not import each other.
+import { storedRevert } from '../../../shared/ipc/storedStep';
 import { assert } from '../../../shared/core/assert';
 import { err, ok, type Result } from '../../../shared/core/result';
 import type { AdapterPlan, AdapterPlanFile } from '../../../shared/properties/adapterPlan';
@@ -42,7 +43,12 @@ export function desktopSiteHostingHost(options: SiteHostingOptions): SiteHosting
       }
       options.changed();
     };
-    options.record({ label: undoLabel(options.translate, request.change), undo: () => step('undo'), redo: () => step('redo') });
+    options.record({
+      label: undoLabel(options.translate, request.change),
+      undo: () => step('undo'),
+      redo: () => step('redo'),
+      stored: () => storedRevert('page:revertSettings', { token }),
+    });
     options.notify(doneText(options.translate, request.change));
     options.changed();
     return applied;

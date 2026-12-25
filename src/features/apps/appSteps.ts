@@ -37,6 +37,14 @@ export interface AppHostStep {
   readonly snapshotChars: number;
   readonly undo: () => Promise<void>;
   readonly redo: () => Promise<void>;
+  /** What it changed, as data: each path's state and each storage key's value on both sides. */
+  readonly changes: AppStepData;
+}
+
+interface AppStepData {
+  readonly appId: string;
+  readonly files: readonly Span<AppFileState>[];
+  readonly storage: readonly (Span<string | undefined> & { readonly key: string })[];
 }
 
 /** What a change inside a step answers when it ran: the step records it. */
@@ -262,6 +270,7 @@ function recordedStep(appId: string, host: AppHostCommands, begin: AppStepBegin,
     snapshotChars: snapshotChars(changes),
     undo,
     redo,
+    changes: { appId, files: [...changes.files.values()], storage: [...changes.storage].map(([key, span]) => ({ key, ...span })) },
   };
 }
 

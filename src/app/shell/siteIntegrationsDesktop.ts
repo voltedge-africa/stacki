@@ -1,6 +1,7 @@
 // Desktop's side of Settings > Config's Add-ons row (src/lib/siteIntegrationsHost.ts): the add-ons read and edited
 // through main (src/ipc/siteIntegrationsBridge.ts), each write recorded on the app's undo as one entry (undone by
 // `page:revertSettings`, like the Hosting rows'), and an option's lines opened and banded in the code window.
+import { storedRevert } from '../../../shared/ipc/storedStep';
 import { revertPageSettings } from '../../ipc/pageSettingsBridge';
 import { applySiteIntegration, planSiteIntegration, readSiteIntegrations } from '../../ipc/siteIntegrationsBridge';
 import type { CodeReveal } from '../../lib/codeReveal';
@@ -40,6 +41,7 @@ export function desktopSiteIntegrationsHost(options: {
         label: translate(removal ? 'siteIntegrations.undo.remove' : 'siteIntegrations.undo.option'),
         undo: () => step('undo'),
         redo: () => step('redo'),
+        stored: () => storedRevert('page:revertSettings', { token }),
       });
       options.notify(translate(removal ? 'siteIntegrations.done.remove' : 'siteIntegrations.done.option'));
       options.changed();

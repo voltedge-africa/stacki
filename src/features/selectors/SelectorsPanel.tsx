@@ -8,6 +8,9 @@
 //
 // The list stays quiet on purpose: one line per selector, with only the class
 // names that make a rule removable tinted.
+import type { StoredStep } from '../../../shared/ipc/storedStep';
+import { keepListCall, storedSelectors } from './selectorsBridge';
+import { storedCalls } from '../../../shared/ipc/storedStep';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { assert } from '../../../shared/core/assert';
 import { Input } from '../../ui/Input';
@@ -72,6 +75,7 @@ export interface SelectorsPanelProps {
     readonly labelRef?: TypedMessageRef | undefined;
     readonly undo: () => Promise<void>;
     redo: () => Promise<void>;
+    readonly stored: () => StoredStep;
   }) => void;
 }
 
@@ -161,6 +165,7 @@ function ProjectSelectors({ project, showToast, onRecordUndo }: SelectorsPanelPr
       labelRef: messageRef('selectors.cleanup.title'),
       undo: () => restoreSelectors(project.path, changes, 'before', translate).finally(() => void refresh()),
       redo: () => restoreSelectors(project.path, changes, 'after', translate).finally(() => void refresh()),
+      stored: () => storedSelectors(project.path, changes),
     });
     showToast(translate('selectors.cleanup.removed', { count: removed }), 'success');
     await refresh();
@@ -543,6 +548,8 @@ function useKeepList(
           setStored(await replaceKeepList(projectPath, before, after));
           await refresh();
         },
+        // The write names the bytes it replaces, so a keep list changed since refuses the step.
+        stored: () => storedCalls([keepListCall(projectPath, before, after)], [keepListCall(projectPath, after, before)]),
       });
     } catch (error: unknown) {
       showToast(failureText(error), 'error');

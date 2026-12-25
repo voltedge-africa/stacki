@@ -6,14 +6,23 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BRIDGE_EVENTS, BRIDGE_INVOKE, BRIDGE_INVOKE_SHAPED, BRIDGE_SEND } from '../../shared/ipc/bridgeTable.ts';
-import { HOST_NEEDS, MENU_PARITY, METHOD_PARITY, NATIVE_ONLY, type MenuParity, type MethodParity } from '../../shared/ipc/browserParity.ts';
+import {
+  APP_FEATURES,
+  APP_METHOD_PARITY,
+  HOST_NEEDS,
+  MENU_PARITY,
+  METHOD_PARITY,
+  NATIVE_ONLY,
+  type MenuParity,
+  type MethodParity,
+} from '../../shared/ipc/browserParity.ts';
 import { menuAvailability, type MenuAvailability } from '../../src/features/menuBar/menuAvailability.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const PARITY_DOCUMENT = path.join(ROOT, 'docs', 'browser-parity.md');
 
 export function renderParityDocument(): string {
-  return [INTRODUCTION, nativeOnly(), hostNeeds(), menuSection(), methodSection()].join('\n');
+  return [INTRODUCTION, nativeOnly(), hostNeeds(), menuSection(), methodSection(), appSection()].join('\n');
 }
 
 const INTRODUCTION = `# What a browser's tab gets of the desktop app
@@ -85,6 +94,30 @@ function methodSection(): string {
     table(
       ['Method', 'Channel', 'A tab gets it from', 'Needs', 'Browser suite'],
       rows.map(([method, row]) => [method, channels.get(method) ?? '—', row.tab, row.needs ?? '—', row.suite ?? '—']),
+    ),
+  ].join('\n');
+}
+
+function appSection(): string {
+  const methods = Object.entries<{ readonly note?: string }>(APP_METHOD_PARITY);
+  const partial = methods.filter(([, row]) => row.note !== undefined).length;
+  return [
+    '## Stacki apps',
+    '',
+    'The shell’s page is run here in the same headless Chromium as the tab, with no window behind it: nothing below',
+    'was run in the system webview.',
+    '',
+    table(
+      ['What', 'Proof'],
+      APP_FEATURES.map((feature) => [feature.what, feature.proof]),
+    ),
+    '### The Apps API',
+    '',
+    `${methods.length} methods, each called by a running app in a tab and in the shell’s page (\`browserApps\`); ${partial} are reached only in part.`,
+    '',
+    table(
+      ['Method', 'Tab', 'Shell', 'Reached in part'],
+      methods.map(([method, row]) => [method, 'works', 'works', row.note ?? '—']),
     ),
   ].join('\n');
 }

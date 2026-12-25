@@ -9,8 +9,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'vite-plus/test';
 import { BRIDGE_EVENTS, BRIDGE_INVOKE, BRIDGE_INVOKE_SHAPED, BRIDGE_SEND } from '#dist/shared/ipc/bridgeTable.js';
-import { BROWSER_SUITES, MENU_PARITY, METHOD_PARITY } from '#dist/shared/ipc/browserParity.js';
+import { APP_METHOD_PARITY, BROWSER_SUITES, MENU_PARITY, METHOD_PARITY } from '#dist/shared/ipc/browserParity.js';
 import { applicationMenus } from '#dist/shared/ipc/menuCommands.js';
+import { APP_METHOD_NAMES } from '#dist/shared/properties/appsRpc.js';
 import { PARITY_DOCUMENT, renderParityDocument } from '../../../scripts/reports/browserParity.mts';
 import { serverHarness } from '../../helpers/serverHarness.ts';
 
@@ -48,6 +49,10 @@ test('the server answers every call a tab is said to get from it', (context) => 
   for (const [method, row] of Object.entries(BRIDGE_SEND)) {
     assert.doesNotThrow(() => harness.post(row.channel, undefined), method);
   }
+});
+
+test('every method of the Apps API has a parity row', () => {
+  assert.deepEqual(new Set(Object.keys(APP_METHOD_PARITY)), new Set(APP_METHOD_NAMES));
 });
 
 test('every suite a row names is a file', () => {

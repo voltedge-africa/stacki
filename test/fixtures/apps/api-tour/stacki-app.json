@@ -9,5 +9,6 @@
   "window": { "mode": "panel" },
   "settings": [{ "id": "greeting", "label": "Greeting", "kind": "text" }],
   "network": [{ "host": "service.invalid", "purpose": "Shows that a service that cannot be reached answers with an error" }],
-  "commands": [{ "id": "tour", "title": "Tour", "shortcut": "Mod+Alt+Shift+7" }]
+  "commands": [{ "id": "tour", "title": "Tour", "shortcut": "Mod+Alt+Shift+7" }],
+  "permissions": [{ "id": "tour", "label": "Take the tour", "default": true }]
 }

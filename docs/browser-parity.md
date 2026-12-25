@@ -573,3 +573,106 @@ no browser suite makes it (the server's registration of its channel is checked b
 | onInstructionsChanged | instructions:changed | server | — | browserParity |
 | onFilesChanged | files:changed | server | — | browserApps |
 | onFilesCloseRequested | files:closeRequested | page | — | — |
+
+## Stacki apps
+
+The shell’s page is run here in the same headless Chromium as the tab, with no window behind it: nothing below
+was run in the system webview.
+
+| What | Proof |
+| --- | --- |
+| Install from a zip file (bridge only: no control of the interface calls it) | `browserAppsLifecycle`, tab and shell |
+| Update by installing a newer version over it | `browserAppsLifecycle`, tab and shell |
+| Remove, with the values the app stored for this person | `browserAppsLifecycle`, tab and shell |
+| Install and update from GitHub and the marketplace | below the browser only: `appService.test.ts`, `appMarketplace.test.ts` |
+| The install review, with the hosts the app asks to reach | none: drawn only after a GitHub or marketplace download |
+| Docked panel, extra frames, overlays, canvas calls, screenshots | `browserApps`, tab and shell |
+| The app’s own storage | `browserApps` and `browserAppsLifecycle`, tab and shell |
+| Command-line apps (`--permission`) | `cliApps.test.ts`, `cliAppsInstall.test.ts`, `cliAppModule.test.ts`; no window involved |
+| Apps installed in the Electron app | they live in the project (`.stacki/apps`), and per-person values in the same data folder (`hostPaths.test.ts`) |
+
+### The Apps API
+
+79 methods, each called by a running app in a tab and in the shell’s page (`browserApps`); 6 are reached only in part.
+
+| Method | Tab | Shell | Reached in part |
+| --- | --- | --- | --- |
+| app.info | works | works | — |
+| role.get | works | works | — |
+| role.can | works | works | — |
+| settings.get | works | works | — |
+| events.subscribe | works | works | — |
+| events.unsubscribe | works | works | — |
+| canvas.getViewport | works | works | — |
+| canvas.setDevice | works | works | — |
+| canvas.setWidth | works | works | — |
+| canvas.scrollTo | works | works | — |
+| canvas.snapshot | works | works | — |
+| canvas.capture | works | works | — |
+| canvas.startInsertDrag | works | works | — |
+| canvas.insertDrag | works | works | a cancelled drag; the drop is not made |
+| canvas.highlight | works | works | — |
+| canvas.setOutlineMode | works | works | — |
+| panels.open | works | works | — |
+| panels.close | works | works | — |
+| panels.openRight | works | works | — |
+| panels.get | works | works | — |
+| selection.get | works | works | — |
+| selection.set | works | works | — |
+| page.get | works | works | — |
+| page.open | works | works | — |
+| component.open | works | works | — |
+| page.list | works | works | — |
+| page.getTree | works | works | — |
+| page.findByAttribute | works | works | — |
+| node.get | works | works | — |
+| node.measure | works | works | — |
+| node.key | works | works | — |
+| node.find | works | works | — |
+| node.setAttribute | works | works | — |
+| node.removeAttribute | works | works | — |
+| node.addClass | works | works | — |
+| node.removeClass | works | works | — |
+| node.setStyle | works | works | — |
+| node.insert | works | works | — |
+| node.remove | works | works | — |
+| node.duplicate | works | works | — |
+| history.undo | works | works | — |
+| history.redo | works | works | — |
+| history.begin | works | works | — |
+| history.end | works | works | — |
+| shortcuts.run | works | works | — |
+| shortcuts.focus | works | works | — |
+| shortcuts.claim | works | works | — |
+| commands.register | works | works | — |
+| commands.trigger | works | works | — |
+| overrides.register | works | works | — |
+| overrides.unregister | works | works | — |
+| overrides.resolve | works | works | answered with no call waiting; the pick that raises one is not driven |
+| overlay.set | works | works | — |
+| overlay.clear | works | works | — |
+| overlay.post | works | works | — |
+| app.openSettings | works | works | — |
+| people.list | works | works | — |
+| clipboard.write | works | works | — |
+| ui.notify | works | works | — |
+| ui.openFrame | works | works | — |
+| ui.theme | works | works | — |
+| ui.closeFrame | works | works | — |
+| person.get | works | works | — |
+| app.badge | works | works | — |
+| storage.get | works | works | — |
+| storage.set | works | works | — |
+| storage.remove | works | works | — |
+| storage.keys | works | works | — |
+| files.list | works | works | — |
+| files.read | works | works | — |
+| files.write | works | works | — |
+| files.delete | works | works | — |
+| files.move | works | works | — |
+| files.mkdir | works | works | — |
+| auth.connect | works | works | only the refusal for an undeclared provider: a real sign-in needs the provider |
+| auth.token | works | works | only the refusal for an undeclared provider |
+| auth.disconnect | works | works | called for a provider that is not connected |
+| auth.status | works | works | — |
+| net.fetch | works | works | a host that does not answer and an undeclared host: the suite makes no outside request |

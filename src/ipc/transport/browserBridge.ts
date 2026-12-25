@@ -14,9 +14,9 @@
 //   - shortcuts follow the browser's computer, paths the server's (src/lib/clientPlatform.ts).
 //
 // src/main.tsx imports ./installBridge first, so all of it is in place before any other module of the page runs.
-import { definedFields } from '../../../shared/core/boundary';
+import { definedFields, list, object, pathText } from '../../../shared/core/boundary';
 import { buildBridge } from '../../../shared/ipc/bridgeTable';
-import { parseIpcEvent } from '../../../shared/ipc/ipcEvents';
+import { parsePreferenceChange } from '../../../shared/ipc/keptPreferences';
 import type { PreloadBridge } from '../../../shared/ipc/preloadApi';
 import { decodeWire } from '../../../shared/ipc/wireCodec';
 import { BOOT_ELEMENT_ID, PAGE_ROUTES, parseBootBlock } from '../../../shared/ipc/wireProtocol';
@@ -26,7 +26,6 @@ import { serveAddressesFrom } from '../../lib/hostAddresses';
 import { raiseMenuCommandsWith } from '../../lib/menuRaise';
 import { noteServerRestart, retryServerLinkWith, setServerLink } from '../../lib/serverLink';
 import { ownSiteAddress, setSiteAddresses } from '../../lib/siteAddresses';
-import { parseIpcPayload } from '../../../shared/ipc/ipcPayloads';
 import { sendDroppedFilesWith } from '../droppedFiles';
 import { createKeptStorage } from './keptStorage';
 import { bindMenuKeys } from './menuKeyBindings';
@@ -40,6 +39,9 @@ const captures: Readonly<Record<string, (payload: unknown) => unknown>> = {
   'ai:record': (payload) => import('./pageCaptures').then((module) => module.record(payload)),
   'apps:canvasSnapshot': (payload) => import('./pageCaptures').then((module) => module.canvasSnapshot(payload)),
 };
+
+/** What goes to the server, and comes back, when preferences change. */
+const preferenceChanges = object({ changes: list(parsePreferenceChange) });
 
 /** What a browser's page gets in place of the preload's two globals. */
 export interface BrowserBridge {
@@ -117,12 +119,13 @@ function keepStorage(page: Window, preferences: Readonly<Record<string, string>>
   const kept = createKeptStorage({
     real,
     kept: preferences,
-    send: (changes) => transport.invoke('preferences:keep', parseIpcPayload('preferences:keep', { changes: [...changes] })),
+    // Checked here rather than through the contract's table: a page that is going has no time to fetch it.
+    send: (changes) => transport.invoke('preferences:keep', preferenceChanges({ changes: [...changes] })),
     schedule: (task, delayMs) => page.setTimeout(task, delayMs),
   });
   Object.defineProperty(page, 'localStorage', { configurable: true, enumerable: true, value: kept.storage });
   transport.on('preferences:changed', (payload) => {
-    for (const { key, oldValue, newValue } of kept.receive(parseIpcEvent('preferences:changed', payload).changes)) {
+    for (const { key, oldValue, newValue } of kept.receive(preferenceChanges(payload).changes)) {
       page.dispatchEvent(new StorageEvent('storage', { ...definedFields({ oldValue, newValue }), key, storageArea: real, url: page.location.href }));
     }
   });
@@ -138,7 +141,7 @@ function keepStorage(page: Window, preferences: Readonly<Record<string, string>>
  */
 function openInBrowser(page: Window, address: unknown): { readonly ok: true } {
   // `noopener`: the page that opens has no hold on the editor.
-  page.open(ownSiteAddress(parseIpcPayload('shell:openExternal', address)), '_blank', 'noopener');
+  page.open(ownSiteAddress(pathText(address)), '_blank', 'noopener');
   return { ok: true };
 }
 

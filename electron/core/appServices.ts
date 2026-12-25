@@ -113,6 +113,7 @@ import { registerAuditHandlers } from '../handlers/auditHandlers';
 import { registerAiHandlers, registerAiSendChannels } from '../handlers/ai/aiHandlers';
 import { createAttachmentThumbnails } from '../handlers/ai/attachmentThumbnail';
 import { registerPageHostHandlers } from '../handlers/pageHostHandlers';
+import { setHostTranslator } from '../host/hostWords';
 import { createPreferenceStore } from '../app/preferenceStore';
 import { DeployLinkStore } from '../project/deployLinkStore';
 import { ClaudeBillingStore } from '../handlers/ai/claudeBillingStore';
@@ -322,7 +323,7 @@ export function createAppServices(platform: PlatformHost, channels: ChannelRegis
   function assertInProject(filePath: string): string {
     const abs = path.resolve(String(filePath || ''));
     if (!inOpenProject(abs)) {
-      throw new Error('Refusing to touch a file outside the open project.');
+      throw new Error(translateMain('error.server.outsideProject'));
     }
     return abs;
   }
@@ -919,6 +920,8 @@ export function createAppServices(platform: PlatformHost, channels: ChannelRegis
   // made, before any page can invoke anything.
   // ---------------------------------------------------------------------------
 
+  // The host's failures are told in the person's language too.
+  setHostTranslator(translateMain);
   const preferences = createPreferenceStore({ now: Date.now, setTimer: setTimeout, clearTimer: (timer) => clearTimeout(timer) }, userData);
   const host: MainHost = {
     ipcMain,
@@ -1028,7 +1031,7 @@ export function createAppServices(platform: PlatformHost, channels: ChannelRegis
     vault: {
       directory: () => path.join(userData(), 'app-secrets'),
       seal: {
-        refusal: () => (platform.secrets.available() ? undefined : 'This computer cannot encrypt secrets, so Stacki will not keep them.'),
+        refusal: () => (platform.secrets.available() ? undefined : translateMain('error.server.secretsUnavailable')),
         seal: (value) => platform.secrets.encrypt(value).toString('base64'),
         open: (sealed) => platform.secrets.decrypt(Buffer.from(sealed, 'base64')),
       },

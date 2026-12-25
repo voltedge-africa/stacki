@@ -8,7 +8,7 @@ import { DeepLinkHost } from '../../features/deepLink/DeepLinkHost';
 import { ConfirmHost } from '../../ui/ConfirmDialog';
 import { UpdatePopupHost } from '../../features/update/UpdatePopup';
 import { BackgroundPublish } from '../../features/publishing/BackgroundPublish';
-import { onAppProgress } from '../../ipc/appBridge';
+import { onAppProgress } from '../../ipc/startScreenBridge';
 import Settings from '../settings/LazySettings';
 import type { Toasts } from '../state/useToasts';
 import { BusyOverlay } from './BusyOverlay';

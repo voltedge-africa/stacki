@@ -3,11 +3,11 @@
 // and the next launch or change tries again, so a failure is logged, not shown.
 import type { LocalePreference } from '../../shared/core/i18n/locales';
 import { parseLocaleSetResult } from '../../shared/ipc/localeChannel';
-import { parseIpcPayload } from '../../shared/ipc/ipcPayloads';
 
 export function mirrorLocalePreference(preference: LocalePreference): void {
+  // Said on every start: the preference is already typed, so no parser is fetched for it.
   window.avb
-    .setLocale(parseIpcPayload('locale:set', { preference }))
+    .setLocale({ preference })
     .then((reply) => {
       if (!parseLocaleSetResult(reply).saved) {
         console.warn('[i18n] the main process could not save the language; it applies until the app quits');

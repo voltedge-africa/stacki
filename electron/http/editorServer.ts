@@ -42,6 +42,8 @@ import { createLaunchAccess, isOwnHost, type LaunchAccess } from './localAccess'
 import type { PageChannels } from './pageChannels';
 import type { SessionSecret } from './sessionSecret';
 import { acceptWebSocket, isWebSocketUpgrade } from './webSocket';
+import { activeMainLocale, translateMain } from '../lib/mainLocale';
+import { localeDirection } from '../../shared/core/i18n/locales';
 
 const HAND_OFF_PATH = '/shell/open';
 /** A hand-off names one folder or one link: another program's input, so it is bounded. */
@@ -456,8 +458,10 @@ export function withBootBlock(html: string, boot: BootBlock): string {
 }
 
 function sendNoSession(response: ServerResponse): void {
-  // i18n-ignore: shown before the interface, and its languages, have loaded; the link's own words are English too.
-  const page = `<!doctype html><meta charset="utf-8"><title>Stacki</title><style>html{background:#111;color:#ddd;font:15px system-ui;padding:40px}</style><p>This page needs the link Stacki printed when it started. Open that link, or start Stacki again for a new one.</p>`;
+  // The server's language: the interface, which knows the page's own, has not loaded and will not.
+  const words = translateMain('error.server.noSession').replaceAll('&', '&amp;').replaceAll('<', '&lt;');
+  const locale = activeMainLocale();
+  const page = `<!doctype html><html lang="${locale}" dir="${localeDirection(locale)}"><meta charset="utf-8"><title>Stacki</title><style>html{background:#111;color:#ddd;font:15px system-ui;padding:40px}</style><p>${words}</p>`;
   response
     .writeHead(403, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': String(Buffer.byteLength(page)), 'Cache-Control': 'no-store' })
     .end(page);

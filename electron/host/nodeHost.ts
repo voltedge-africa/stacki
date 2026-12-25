@@ -29,6 +29,7 @@ import { openSecretSealer } from './node/secretSeal';
 import { openWithSystem, showInFolder } from './node/systemOpener';
 import { createTrash } from './node/trash';
 import { nodeUtility } from './node/utilityFork';
+import { hostWords } from './hostWords';
 
 export interface NodeHostOptions {
   /** The app's data folder; the one Electron used unless a caller keeps its own (a suite, a second copy). */
@@ -245,8 +246,8 @@ async function sealer(userData: string, secretKey: NodeHostOptions['secretKey'])
 const noKeyring: RunCommand = async () => ({ ok: false, error: { kind: 'not-started', code: 'ENOENT' } });
 
 function captureFailure(failure: { readonly kind: string; readonly detail?: string }): string {
-  // i18n-ignore: a log detail for the picture, and the Audits panel shows a measurement's message as it is.
-  return failure.kind === 'no-browser' ? 'No Chrome, Chromium or Edge was found on this computer.' : `${failure.kind}: ${failure.detail ?? ''}`.trim();
+  // i18n-ignore: the kind and the browser's own detail are diagnostics; the Audits panel shows a measurement's message as it is.
+  return failure.kind === 'no-browser' ? hostWords('error.server.noBrowser') : `${failure.kind}: ${failure.detail ?? ''}`.trim();
 }
 
 /** The languages the person's session names, most preferred first: `LANGUAGE` is a list, the others one each. */

@@ -32,6 +32,9 @@ const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 /** The page's one entry (index.html names it). */
 const ENTRY = 'index.html';
 
+/** The script the entry loads. The bundler records no static import from the page itself, so a chain or a walk starts here. */
+const ENTRY_SCRIPT = 'src/main.tsx';
+
 /** Chunks the start screen fetches by itself, with nobody asking. */
 const START_SCREEN_IMPORTS: readonly string[] = [];
 
@@ -177,7 +180,7 @@ function importedModules(staticImports: StaticImports, roots: readonly string[])
  */
 function wordsNotLoaded(staticImports: StaticImports): readonly string[] {
   const elsewhere = new Set(messageNamespaces().filter((namespace) => !START_NAMESPACES.includes(namespace)));
-  const modules = importedModules(staticImports, [ENTRY, ...START_SCREEN_IMPORTS, ...START_SCREEN_DIALOGS]).filter((id) => /^src\/.*\.tsx?$/.test(id));
+  const modules = importedModules(staticImports, [ENTRY_SCRIPT, ...START_SCREEN_IMPORTS, ...START_SCREEN_DIALOGS]).filter((id) => /^src\/.*\.tsx?$/.test(id));
   return modules.flatMap((module) => {
     // Without its comments: an example in one is not a use.
     const text = fs.readFileSync(path.join(ROOT, module), 'utf8').replaceAll(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '');
@@ -245,7 +248,7 @@ async function main(): Promise<void> {
   report('(b) project open', evaluatedChunks(chunks, [ENTRY, ...START_SCREEN_IMPORTS, ...PROJECT_OPEN_IMPORTS, ...values.also]), top);
   for (const target of values.why) {
     for (const [screen, roots] of [
-      ['start screen', [ENTRY, ...START_SCREEN_IMPORTS]],
+      ['start screen', [ENTRY_SCRIPT, ...START_SCREEN_IMPORTS]],
       ['project open', PROJECT_OPEN_IMPORTS],
     ] as const) {
       const chain = importChain(staticImports, roots, target);

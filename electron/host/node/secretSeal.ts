@@ -18,6 +18,7 @@ import { assert } from '../../../shared/core/assert';
 import { runCommand, type RunCommand } from './command';
 import { readKeyRecord, setKeyRecordAside, writeKeyRecord, type KeyRecord } from './secretKeyFile';
 import { KEY_BYTES, systemKeyring, windowsProtection, type Keyring } from './secretKeeper';
+import { hostWords } from '../hostWords';
 
 type SecretProtection =
   /** The system's keyring, or on Windows the account's own encryption, holds the key. */
@@ -193,7 +194,7 @@ function sealer(found: HeldKey): SecretSealer {
       decrypt,
     }),
     textSeal: {
-      refusal: () => (protection.kind === 'unavailable' ? 'This computer cannot encrypt secrets, so Stacki will not keep them.' : undefined),
+      refusal: () => (protection.kind === 'unavailable' ? hostWords('error.server.secretsUnavailable') : undefined),
       seal: (value) => encrypt(value).toString('base64'),
       open: (sealed) => decrypt(Buffer.from(sealed, 'base64')),
     },
@@ -211,11 +212,11 @@ function sealBytes(key: Buffer, text: string): Buffer {
 // A value that does not open throws, as `safeStorage.decryptString` does: every store catches it.
 function openBytes(key: Buffer, data: Buffer): string {
   if (sealedFormat(data) !== 'stacki') {
-    throw new Error('This value was not sealed by this version of Stacki.');
+    throw new Error(hostWords('error.server.secretVersion'));
   }
   const header = data.subarray(0, HEADER_BYTES);
   if (header.subarray(MAGIC.length).toString('hex') !== keyId(key)) {
-    throw new Error('This value was sealed with another key.');
+    throw new Error(hostWords('error.server.secretKeyOther'));
   }
   const nonce = data.subarray(HEADER_BYTES, HEADER_BYTES + NONCE_BYTES);
   const tag = data.subarray(HEADER_BYTES + NONCE_BYTES, OVERHEAD_BYTES);

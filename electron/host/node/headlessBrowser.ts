@@ -24,6 +24,7 @@ import { err, ok, type Result } from '../../../shared/core/result';
 import { toRecord } from '../../../shared/core/record';
 import type { FoundBrowser } from './browserFinder';
 import { DevtoolsPipe, type DevtoolsEvent, type DevtoolsParameters } from './devtoolsPipe';
+import { hostWords } from '../hostWords';
 
 export interface HeadlessPage {
   /** A script run in every document from now on, before any of the page's own. */
@@ -99,12 +100,15 @@ export function withHeadlessPage<Value>(work: BrowserWork, visit: (page: Headles
           throw error;
         }),
       catch: (error: unknown) => launchFailure(browser, error),
-    }).pipe(Effect.timeoutOrElse({ duration: LIMITS.answerMs, orElse: () => Effect.fail(launchFailure(browser, 'It did not answer.')) }));
+    }).pipe(Effect.timeoutOrElse({ duration: LIMITS.answerMs, orElse: () => Effect.fail(launchFailure(browser, hostWords('error.server.browserNoAnswer'))) }));
     return yield* Effect.tryPromise({ try: () => visit(page), catch: (error: unknown) => stopped('page', wordsOf(error)) });
   });
   return Effect.runPromise(
     done.pipe(
-      Effect.timeoutOrElse({ duration: work.timeoutMs, orElse: () => Effect.fail(stopped('timeout', `It took longer than ${work.timeoutMs} ms.`)) }),
+      Effect.timeoutOrElse({
+        duration: work.timeoutMs,
+        orElse: () => Effect.fail(stopped('timeout', hostWords('error.server.browserTooSlow', { ms: work.timeoutMs }))),
+      }),
       Effect.scoped,
       Effect.match({ onSuccess: (value): Result<Value, BrowserFailure> => ok(value), onFailure: (failure) => err(failure.failure) }),
     ),
@@ -162,7 +166,7 @@ function start(found: FoundBrowser): RunningBrowser {
   const pipe = new DevtoolsPipe(commands, answers);
   // A program that could not be started says so in an event, after this returns.
   child.on('error', (error) => pipe.close(error.message));
-  child.once('exit', () => pipe.close('The browser ended.'));
+  child.once('exit', () => pipe.close(hostWords('error.server.browserEnded')));
   const printedEnded = new Promise<void>((resolve) => {
     if (child.stderr === null) {
       resolve();
@@ -215,7 +219,7 @@ async function end(browser: RunningBrowser): Promise<void> {
   const { pipe, profile } = browser;
   pipe.send('Browser.close').catch(() => undefined);
   await goneWithin(browser, LIMITS.closeMs);
-  pipe.close('The browser was closed.');
+  pipe.close(hostWords('error.server.browserClosed'));
   killAll(browser);
   await goneWithin(browser, LIMITS.killedMs);
   await fs.promises.rm(profile, REMOVAL).catch(() => undefined);
@@ -365,7 +369,7 @@ async function openPage(pipe: DevtoolsPipe, viewport: Viewport): Promise<Headles
       return;
     }
     if (event.method === 'Inspector.targetCrashed') {
-      pipe.loseSession(sessionId, 'The page crashed.');
+      pipe.loseSession(sessionId, hostWords('error.server.pageCrashed'));
     }
     // `alert` stops the page until someone answers, and nobody is there.
     if (event.method === 'Page.javascriptDialogOpening') {
@@ -393,7 +397,7 @@ async function openPage(pipe: DevtoolsPipe, viewport: Viewport): Promise<Headles
         // ends the wait then.
         const navigated = send('Page.navigate', { url }).then(({ errorText }) => {
           if (typeof errorText === 'string' && errorText !== '') {
-            throw new Error(`The page could not be opened: ${errorText}`);
+            throw new Error(hostWords('error.server.pageNotOpened', { reason: errorText }));
           }
         });
         // Both, never the first of them: a page that could not be opened is replaced by the browser's own error page,
@@ -436,7 +440,7 @@ function nextLoad(pipe: DevtoolsPipe, session: string, frame: unknown, timeoutMs
   });
   // Its reader may already have failed for another reason.
   done.catch(() => undefined);
-  const timer = setTimeout(() => settle(new Error('The page did not finish loading.')), timeoutMs);
+  const timer = setTimeout(() => settle(new Error(hostWords('error.server.pageNotFinished'))), timeoutMs);
   const unlisten = pipe.onEvent(({ method, session: from, parameters }) => {
     if (from !== session) {
       return;
@@ -445,7 +449,7 @@ function nextLoad(pipe: DevtoolsPipe, session: string, frame: unknown, timeoutMs
       settle();
     }
     if (method === 'Inspector.targetCrashed') {
-      settle(new Error('The page crashed.'));
+      settle(new Error(hostWords('error.server.pageCrashed')));
     }
   });
   const stop = (): void => {

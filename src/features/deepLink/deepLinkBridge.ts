@@ -1,6 +1,8 @@
 // The renderer's calls about `stacki://` links (shared/ipc/deepLinkChannel.ts). Every reply is parsed before it
 // reaches a component; a reply that is not the contract's shape is a failure, never trusted.
-import { parseIpcPayload } from '../../../shared/ipc/ipcPayloads';
+// What the start screen asks on its own passes its payload as it is (typed by the contract, checked by the server):
+// reading the parsers for it would cost every start (src/ipc/payloads.ts).
+import { parsedPayload } from '../../ipc/payloads';
 import type { Parser } from '../../../shared/core/boundary';
 import type { Result } from '../../../shared/core/result';
 import {
@@ -23,8 +25,7 @@ async function deepLinkRequest<Value>(parse: Parser<Value>, invoke: () => Promis
 
 /** What waited while no page listened: the offer still up, and the newest notice. */
 export function takeDeepLinks() {
-  const payload = parseIpcPayload('deepLink:take', undefined);
-  return deepLinkRequest(parseDeepLinkMessages, () => window.avb.takeDeepLinks(payload));
+  return deepLinkRequest(parseDeepLinkMessages, () => window.avb.takeDeepLinks(undefined));
 }
 
 /** A message main sends while the page listens. */
@@ -34,12 +35,12 @@ export function subscribeDeepLinks(receive: (message: DeepLinkMessage) => void):
 
 /** Open or Cancel for the offer main made; what happened. */
 export function answerDeepLink(id: string, answer: DeepLinkAnswer) {
-  const payload = parseIpcPayload('deepLink:answer', { id, answer });
-  return deepLinkRequest(parseDeepLinkOutcome, () => window.avb.answerDeepLink(payload));
+  return deepLinkRequest(parseDeepLinkOutcome, async () => window.avb.answerDeepLink(await parsedPayload('deepLink:answer', { id, answer })));
 }
 
 /** The open project's own link, landing on `page` when it is a page a link may name. */
 export function readProjectOpenLink(page: string | undefined) {
-  const payload = parseIpcPayload('deepLink:projectLink', page === undefined ? {} : { page });
-  return deepLinkRequest(parseProjectOpenLink, () => window.avb.projectOpenLink(payload));
+  return deepLinkRequest(parseProjectOpenLink, async () =>
+    window.avb.projectOpenLink(await parsedPayload('deepLink:projectLink', page === undefined ? {} : { page })),
+  );
 }

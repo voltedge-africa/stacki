@@ -7,6 +7,7 @@
 import type { Readable, Writable } from 'node:stream';
 import { assert } from '../../../shared/core/assert';
 import { toRecord } from '../../../shared/core/record';
+import { hostWords } from '../hostWords';
 
 export type DevtoolsParameters = Readonly<Record<string, unknown>>;
 
@@ -37,9 +38,9 @@ export class DevtoolsPipe {
     input: Readable,
   ) {
     input.on('data', (chunk: Buffer) => this.receive(chunk));
-    input.on('error', () => this.close('The browser ended.'));
-    input.on('close', () => this.close('The browser ended.'));
-    output.on('error', () => this.close('The browser ended.'));
+    input.on('error', () => this.close(hostWords('error.server.browserEnded')));
+    input.on('close', () => this.close(hostWords('error.server.browserEnded')));
+    output.on('error', () => this.close(hostWords('error.server.browserEnded')));
   }
 
   /** Sends a command; rejects with the browser's own words, or when the browser or the page goes before it answers. */

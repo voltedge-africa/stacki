@@ -11,8 +11,9 @@
 // Both collect the page's errors, and `close` fails when there were any (browserPage.ts). Where no browser of the
 // Chromium family is installed the test is skipped with the reason, or fails under STACKI_REQUIRE_BROWSER=1.
 //
-// The server is wired as electron/serve.ts wires it, from the same modules; what differs is said where it is: the
-// host is the suite's, ports are the system's, and nothing is printed.
+// The server is the command's own (`startServe`, electron/serve.ts); what differs is said where it is asked for: the
+// host is the suite's, ports are the system's, the computer's microphone and browser are out of reach, and nothing is
+// printed.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -20,18 +21,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { buildSync } from 'esbuild';
 import type { TestContext } from 'vite-plus/test';
-import { whisperRoot } from '#dist/electron/app/dictationStore.js';
-import { createAppServices, type AppServices } from '#dist/electron/core/appServices.js';
-import { nodePlatformHost } from '#dist/electron/host/nodeHost.js';
-import { createPageAsks } from '#dist/electron/host/pageAsks.js';
-import type { PlatformHost, PlatformPage } from '#dist/electron/host/platformHost.js';
+import type { AppServices } from '#dist/electron/core/appServices.js';
 import type { Viewport } from '#dist/electron/host/node/headlessBrowser.js';
-import { startEditorServer, type EditorServer } from '#dist/electron/http/editorServer.js';
-import { createPageChannels } from '#dist/electron/http/pageChannels.js';
-import { createPreviewProxy, type PreviewProxy } from '#dist/electron/http/previewProxy.js';
-import { readRemotePicture } from '#dist/electron/http/remotePicture.js';
 import { RUNTIME_PATHS } from '#dist/electron/lib/runtimePaths.js';
-import { isAstroProject } from '#dist/electron/project/projectFiles.js';
+import { startServe } from '#dist/electron/serve.js';
 import { encodeWireText } from '#dist/shared/ipc/wireCodec.js';
 import type { IpcEventChannel, IpcEventPayloads } from '#dist/shared/ipc/ipcEvents.js';
 import { openBrowserPage, type BrowserDocument, type BrowserPage } from './browserPage.ts';
@@ -94,123 +87,49 @@ export interface Stacki {
 /** Starts the server and a browser signed in to it. Ended when `close` is called or the test finishes. */
 export async function launchStacki(context: TestContext, options: LaunchOptions = {}): Promise<Stacki> {
   assert.ok(fs.existsSync(RUNTIME_PATHS.rendererIndex), 'the interface is built (dist/renderer): `bun run build` or a gate run that names this suite');
+  // Any free port for the project's dev server, so suites on copies of one site never meet (electron/preview/devServerPort.ts).
+  process.env['STACKI_DEV_SERVER_PORT'] = '0';
   const viewport = options.viewport ?? DEFAULT_VIEWPORT;
   const opened = await openBrowserPage(context, { viewport });
   const ownedData = options.userData === undefined ? fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-launch-')) : undefined;
   const userData = options.userData ?? ownedData ?? '';
-  const uploadsRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-uploads-'));
-  // Made as this function goes on; what is made first reaches the rest through these, never before they are set.
-  let services: AppServices | undefined = undefined;
-  let proxy: PreviewProxy | undefined = undefined;
-  const channels = createPageChannels({
-    toPage: (text) => proxy?.toPage(text) ?? text,
-    toServer: (text) => proxy?.toServer(text) ?? text,
-    beforeSend: () => (proxy === undefined || services === undefined ? undefined : proxy.sync(services.previewUpstreams())),
-    onBootSave: (text) => services?.boot().save(text),
-    onFirstFrame: () => undefined,
-    onPagesChanged: (pages) => {
-      if (pages === 0) {
-        services?.holdArrivals();
-      }
-    },
-  });
-  const page: PlatformPage = {
-    isForeground: () => false,
-    reload: () => channels.reloadPages(),
-    reloadKeepsProject: () => true,
-    bringForward: () => undefined,
-    ensureShown: () => undefined,
-    edit: () => undefined,
-    refreshChrome: () => undefined,
-    closeAfterSettle: () => undefined,
-    keepOpen: () => undefined,
-  };
-  const registry = recordingRegistry(channels);
-  const host = suiteHost(userData, options.host ?? {}, page);
-  // The server's own host, for the parts that are about the page in the browser: its questions, its files.
-  const served = await nodePlatformHost({
+  const scripted: { host?: ReturnType<typeof suiteHost>; registry?: ReturnType<typeof recordingRegistry> } = {};
+  const served = await startServe({
+    folder: options.project,
+    // The system's choice, unlike the server's fixed port: suites run side by side.
+    port: 0,
+    previewFirstPort: 0,
     userData,
     secretKey: 'file',
-    appPath: path.resolve('.'),
-    page,
-    asks: createPageAsks(() => channels.askedPage()),
-    askedClient: () => channels.askedPage()?.client,
-    uploadsRoot,
+    reach: 'none',
     quit: () => undefined,
-    updates: host.platform.updates,
-    openInBrowser: () => undefined,
+    registryOf: (channels) => (scripted.registry = recordingRegistry(channels)),
+    platformOf: (computer, page) => {
+      const host = suiteHost(userData, options.host ?? {}, page);
+      scripted.host = host;
+      // The server's own host, for the parts that are about the page in the browser: its questions, its files.
+      return {
+        ...host.platform,
+        ...(computer.remote === undefined ? {} : { remote: computer.remote }),
+        ...(options.questions === 'page' ? { dialogs: computer.dialogs, clipboard: computer.clipboard } : {}),
+      };
+    },
   });
-  const platform: PlatformHost = {
-    ...host.platform,
-    ...(served.remote === undefined ? {} : { remote: served.remote }),
-    ...(options.questions === 'page' ? { dialogs: served.dialogs, clipboard: served.clipboard } : {}),
-  };
-  const started = createAppServices(platform, registry);
-  services = started;
-  started.loadSettings();
-  if (options.project !== undefined) {
-    if (fs.existsSync(options.project) && isAstroProject(options.project)) {
-      started.setPendingProject(options.project);
-    } else {
-      started.receiveFolder(options.project);
-    }
-  }
-  started.startEarlyProject();
-  await started.refreshLocale();
-  started.registerSendChannels();
-  let server: EditorServer | undefined = undefined;
+  const { host, registry } = scripted;
+  assert.ok(host !== undefined && registry !== undefined, 'the server asked for the suite’s host and registry');
+  const started = served.services;
   let stopped: Promise<void> | undefined = undefined;
   const stop = (): Promise<void> => {
-    stopped ??= (async () => {
-      started.boot().flush();
-      started.stopForQuit();
-      proxy?.close();
-      await Promise.all([server?.close(), started.stopChildren()]);
-      fs.rmSync(uploadsRoot, { recursive: true, force: true });
+    stopped ??= served.close().then(() => {
       if (ownedData !== undefined) {
         fs.rmSync(ownedData, { recursive: true, force: true });
       }
-    })();
+    });
     return stopped;
   };
   context.onTestFinished(stop);
-  server = await startEditorServer({
-    rendererRoot: path.dirname(RUNTIME_PATHS.rendererIndex),
-    appFrameScript: fs.readFileSync(RUNTIME_PATHS.appFrameScript, 'utf8'),
-    // The system's choice, unlike the server's fixed port: suites run side by side.
-    preferredPort: 0,
-    channels,
-    bootSeed: () => started.bootSeed(),
-    preferences: () => started.preferences(),
-    platform: process.platform,
-    openProject: () => started.openProject(),
-    inOpenProject: (file) => started.inOpenProject(file),
-    modelRoot: () => whisperRoot(host.platform.paths.userData()),
-    uploadsRoot,
-    onHandOff: (request) => {
-      if (request.kind === 'folder') {
-        started.receiveFolder(request.folder);
-      } else if (request.kind === 'link') {
-        started.receiveDeepLink(request.link);
-      }
-    },
-    onLinkUsed: () => undefined,
-  });
-  const listening = server;
-  proxy = createPreviewProxy({
-    frameScript: fs.readFileSync(RUNTIME_PATHS.frameScript, 'utf8'),
-    sessionCookieName: listening.access.cookieName,
-    // Port 0 is the system's choice for each proxy, as the editor's own is.
-    firstPort: 0,
-    onFrameFailure: (address) => registry.send('dev:preview-failed', address),
-    readPicture: readRemotePicture,
-    onSites: (sites) => channels.tellSites(sites),
-  });
-  const previewOrigin = (): string | undefined => {
-    const upstream = started.previewUpstreams()[0];
-    const proxied = upstream === undefined ? undefined : proxy?.toPage(upstream);
-    return proxied === undefined || proxied === upstream ? undefined : new URL(proxied).origin;
-  };
+  const listening = served.server;
+  const previewOrigin = served.previewOrigin;
 
   const token = listening.access.linkToken();
   if (options.runAtStart !== undefined) {
@@ -229,7 +148,7 @@ export async function launchStacki(context: TestContext, options: LaunchOptions 
         return origin === undefined ? undefined : Number(new URL(origin).port);
       },
       token,
-      uploadsRoot,
+      uploadsRoot: served.uploadsRoot,
     },
     services: started,
     frame: async () => {

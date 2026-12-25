@@ -5,7 +5,7 @@
 //
 // It stands in for `navigator.clipboard.writeText` itself, so every copy in the editor has it.
 import { boolean, record } from '../../../shared/core/boundary';
-import { parseIpcPayload } from '../../../shared/ipc/ipcPayloads';
+import { parsedPayload } from '../../ipc/payloads';
 import { clientKind } from '../../lib/clientPlatform';
 import { askPerson } from '../../ui/hostQuestions';
 
@@ -48,7 +48,7 @@ const ROUTES: CopyRoutes = {
     if (clientKind() !== 'shell') {
       return false;
     }
-    return boolean(record(await window.avb.copyOnHost(parseIpcPayload('host:copy', { text })))['done']);
+    return boolean(record(await window.avb.copyOnHost(await parsedPayload('host:copy', { text })))['done']);
   },
   onPress: (text, copy) =>
     new Promise((resolve) => {

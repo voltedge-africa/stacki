@@ -62,6 +62,7 @@ import { readProjectFolders } from '../lib/projectFolders';
 import { configOf } from '../../shared/properties/projectFolders';
 import type { Thumbnails } from './thumbnails';
 import { devServerArgs, devServerURL, networkAllowedHosts } from '../preview/devServerArgs';
+import { devServerPortStart } from '../preview/devServerPort';
 import { selectLanAddresses, type InterfaceTable } from '../preview/lanAddresses';
 import {
   DEV_NETWORK_OFF,
@@ -775,7 +776,7 @@ export class DevServers {
     assertActive: () => void,
   ) {
     // A restart asks for the port it left; if that is taken now, the search goes on from it.
-    const port = await findFreePort(this.restart?.port ?? previewPort(fs.realpathSync(projectPath)));
+    const port = await findFreePort(this.restart?.port ?? (await devServerPortStart(process.env, () => previewPort(fs.realpathSync(projectPath)))));
     assertActive();
     // Every attempt (the first, the --force retry and the bare fallback) starts in the project's mode:
     // on the local network only when it was turned on for this project (setNetwork).

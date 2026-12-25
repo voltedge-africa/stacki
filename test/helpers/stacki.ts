@@ -94,6 +94,8 @@ export interface Stacki {
 /** Starts the server and a browser signed in to it. Ended when `close` is called or the test finishes. */
 export async function launchStacki(context: TestContext, options: LaunchOptions = {}): Promise<Stacki> {
   assert.ok(fs.existsSync(RUNTIME_PATHS.rendererIndex), 'the interface is built (dist/renderer): `bun run build` or a gate run that names this suite');
+  // Any free port for the project's dev server, so suites on copies of one site never meet (electron/preview/devServerPort.ts).
+  process.env['STACKI_DEV_SERVER_PORT'] = '0';
   const viewport = options.viewport ?? DEFAULT_VIEWPORT;
   const opened = await openBrowserPage(context, { viewport });
   const ownedData = options.userData === undefined ? fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-launch-')) : undefined;

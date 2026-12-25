@@ -13,6 +13,7 @@ import { createSerialQueue } from '../lib/serialQueue';
 import { findFreePort, spawnAstroServer, stopProcessTree } from '../lib/nodeTools';
 import { hasDependencies, localAstroBin, resolveAstroBin } from '../project/projectFiles';
 import { serverAlive } from '../preview/devServerChecks';
+import { devServerPortStart } from '../preview/devServerPort';
 import { imageCacheConfigArgs } from '../preview/imageCacheConfig';
 import type { DevServers } from './devServers';
 import type { MainHost } from './mainHost';
@@ -137,7 +138,7 @@ export function registerThumbnailHandlers({
 async function withTemporaryServer(projectPath: string, signal: AbortSignal, capture: (url: string) => ReturnType<typeof thumbs.capture>) {
   // With nothing found the spawn fails and says so, as it did when only the project's own folder was asked.
   const localBin = resolveAstroBin(projectPath) ?? localAstroBin(projectPath);
-  const port = await findFreePort(4400 + Math.floor(Math.random() * 200));
+  const port = await findFreePort(await devServerPortStart(process.env, () => 4400 + Math.floor(Math.random() * 200)));
   if (signal.aborted) {
     return { ok: false as const, error: 'skipped' };
   }

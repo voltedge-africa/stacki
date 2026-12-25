@@ -4448,6 +4448,13 @@ body > .embed-editor_provenance {
   width: auto;
   min-width: 0;
 }
+/* A row far from the view draws its words only (features/structure/nearRows.ts). This holds the handle's and the
+   icon's room, so the label stands where it will and the row keeps its width. */
+.structure-node.is-far::before {
+  content: '';
+  flex-shrink: 0;
+  width: 29px;
+}
 .structure-node:hover {
   background: var(--bg-hover);
   color: var(--text);

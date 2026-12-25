@@ -673,7 +673,7 @@ export function tidyInline(content: readonly PasteInline[]): readonly PasteInlin
       continue;
     }
     // A non-breaking space beside a space is only how the source kept two spaces; on its own it is the writer's.
-    let text = inline.text.replace(/ (?= )|(?<= ) /g, ' ').replace(/ {2,}/g, ' ');
+    let text = inline.text.replace(/\u00a0(?= )|(?<= )\u00a0/g, ' ').replace(/ {2,}/g, ' ');
     if (spaced) {
       text = text.replace(/^ /, '');
     }

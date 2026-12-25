@@ -27,6 +27,12 @@ interface ClientBuild {
   readonly outfile: string;
   readonly format: 'cjs' | 'esm' | 'iife';
   readonly external: readonly string[];
+  /**
+   * Whether every page the script runs in keeps its source for as long as it lives. A browser holds it in one byte per
+   * character while every character is ASCII and in two once one is not, comments included: such a script is written
+   * in ASCII, without comments or indentation.
+   */
+  readonly heldInPages?: true;
   /** What is wrong with the bundle's text; empty when it can ship. */
   readonly problems: (text: string) => readonly string[];
 }
@@ -45,6 +51,7 @@ const BUILDS: Readonly<Record<Client, readonly ClientBuild[]>> = {
       outfile: 'dist/electron/preload/frameScript.js',
       format: 'iife',
       external: [],
+      heldInPages: true,
       problems: frameScriptProblems,
     },
     {
@@ -52,6 +59,7 @@ const BUILDS: Readonly<Record<Client, readonly ClientBuild[]>> = {
       outfile: 'dist/electron/preload/appFrameScript.js',
       format: 'iife',
       external: [],
+      heldInPages: true,
       problems: frameScriptProblems,
     },
   ],
@@ -75,6 +83,9 @@ function frameScriptProblems(text: string): readonly string[] {
   }
   if (/<\/script/i.test(text)) {
     problems.push('the frame script holds the text that ends a script element');
+  }
+  if (/[^\0-~]/.test(text)) {
+    problems.push('the frame script is not ASCII, so a page would keep it at two bytes a character');
   }
   return problems;
 }
@@ -136,7 +147,7 @@ function bundleOne(build: ClientBuild): void {
     sourcemap: false,
     legalComments: 'none',
     treeShaking: true,
-    charset: 'utf8',
+    ...(build.heldInPages === true ? { charset: 'ascii' as const, minifyWhitespace: true } : { charset: 'utf8' as const }),
     write: true,
     logLevel: 'warning',
   });

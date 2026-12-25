@@ -1,4 +1,5 @@
 // Letting a canvas frame's page go while nobody uses the editor, and bringing it back (openspec resource-budget 4.6).
+// Only where the engine gives the memory back (src/lib/engineMemory.ts).
 //
 // A page in the canvas is a whole document of the person's site, with its scripts, styles, pictures and layers: on a
 // long page, hundreds of megabytes the editor holds only so that the page can be pointed at. When the page rests

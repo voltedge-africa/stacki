@@ -21,6 +21,7 @@ import type { Translator } from '../../../shared/properties/i18n/messageRef';
 import { highlightSegments } from '../../lib/searchText';
 import { templateCodeOf, templateCodeOwnerKind, templateCodeRowId } from '../../editor/templateCodeRow';
 import { TemplateCodeRow } from './TemplateCodeRow';
+import { useRowNear } from './nearRows';
 
 export interface StructureTreeContext {
   readonly clientMode?: boolean;
@@ -479,13 +480,16 @@ function TreeRow(props: TreeRowProps) {
   // A pure `{a.b}` is a data binding: its row reads as its plain path, no braces and no chip (text never wears a chip here).
   const bindingPath = node.kind === 'expr' ? pureBindingPath(node.value) : undefined;
   const handlers = treeRowHandlers(props);
+  // A row far from the view draws its words only: its element, its handlers and its width stay, so nothing that looks
+  // for a row has to know (nearRows.ts).
+  const near = useRowNear(props.rowRef);
   return (
     <TreeDragRow
       ref={props.rowRef}
       data-node-id={node.id}
       aria-disabled={!props.canEdit(node.id)}
       data-tooltip={props.fragment ? fragmentTitle : undefined}
-      className={rowClassName(props)}
+      className={near ? rowClassName(props) : `${rowClassName(props)} is-far`}
       data-depth={props.depth}
       style={{ paddingInlineStart: navigatorIndent(props.depth) }}
       dropBehavior={treeRowDropBehavior(props)}
@@ -499,8 +503,8 @@ function TreeRow(props: TreeRowProps) {
       }
       {...handlers}
     >
-      <TreeDragHandle {...(props.showChildren ? { expansion: { collapsed: props.collapsed, toggle: () => props.toggleCollapse(node) } } : {})} />
-      <span className="icon">{bindingPath === undefined ? description.icon : <VariableTextSizeIcon size={12} />}</span>
+      {near && <TreeDragHandle {...(props.showChildren ? { expansion: { collapsed: props.collapsed, toggle: () => props.toggleCollapse(node) } } : {})} />}
+      {near && <span className="icon">{bindingPath === undefined ? description.icon : <VariableTextSizeIcon size={12} />}</span>}
       <RowLabel
         node={node}
         label={description.label}
@@ -510,17 +514,19 @@ function TreeRow(props: TreeRowProps) {
         {...(description.title === undefined ? {} : { title: description.title })}
         {...(bindingPath === undefined ? {} : { bindingPath })}
       />
-      {props.hint && (
+      {near && props.hint && (
         <span className="prop-preview" data-tooltip={translate('structure.row.imported', { file: `${props.hint}.astro` })}>
           {props.hint}
         </span>
       )}
-      <NodeStatus
-        node={node}
-        rendersNothing={props.emptyNodeIds?.has(node.id) ?? false}
-        hidden={props.hiddenNodeIds?.has(node.id) ?? false}
-        inert={props.inertNodeIds?.has(node.id) ?? false}
-      />
+      {near && (
+        <NodeStatus
+          node={node}
+          rendersNothing={props.emptyNodeIds?.has(node.id) ?? false}
+          hidden={props.hiddenNodeIds?.has(node.id) ?? false}
+          inert={props.inertNodeIds?.has(node.id) ?? false}
+        />
+      )}
     </TreeDragRow>
   );
 }

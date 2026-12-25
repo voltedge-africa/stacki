@@ -344,6 +344,21 @@ Expected, not measured: the resident server near its start-screen size (91 to 95
 against 147 MB with a project open now; the worker 150 to 200 MB while it lives, and a first call
 after an idle minute that waits for it to start.
 
+### Estimate (2026-12-25, after the fourth round)
+
+- **Moves:** every channel that reads or writes project text, with the document actors, parsers, scans, audits, style model
+  and catalog. Of 112 handler files, 39 files use the actors; 19 touch undo tokens or journals; the shared state is in the
+  closure of `appServices.ts` (1,190 lines).
+- **Resident figure:** 90 to 100 MB with a project open and untouched, against 122 to 123 now. Evidence: the server on the
+  start screen is 84.5 MB, about 54 of it the Node binary's own pages; a probe without TypeScript alone read 15 MB lower.
+  The app with a project open would go from about 340 MB to about 310 to 320: **the worker alone does not reach 300.**
+- **While the worker lives:** a second runtime, so 60 to 100 MB more than now while editing, and about that on the full-load peak.
+  The first action after an idle minute waits for it (a worker thread started cold in 0.6 to 1.1 s; a process is no faster).
+- **Work:** 8 to 14 hours of agent working time: the state out of the closure 3 to 5, undo to disk 1 to 2, the host and
+  channel forwarding 2 to 3, the suite that ends the worker between steps 2 to 3, measuring and fixing the rest.
+- **Risk:** high. A mistake shows as a lost write, an undo that does nothing, or events out of order, and all 444 channels
+  cross the new boundary or must be proved not to.
+
 ### What was done in its place (measured: "Second round", above)
 
 The server gives memory back without a second process: a full collection once it has been quiet

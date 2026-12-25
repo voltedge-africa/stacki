@@ -11,7 +11,8 @@
 //   terminal:keep  {id, linesAboveCursor}   said after `hold` by a view that was scrolled up, so it comes back there.
 //   terminal:show  {id, from?}  the view is wanted: its screen as text to write into an empty terminal (or, with
 //                               `from`, only what was printed since, for a view that was kept), and `at`, the number
-//                               the text reaches. Output is sent again from here.
+//                               the text reaches. Output is sent again from here. A view further behind than the server
+//                               keeps in memory is given the screen whatever it asked: it must take `screen` if present.
 //   terminal:data  {id, data, at}           `at` is the number `data` reaches.
 //
 // To follow a terminal without missing or repeating anything: listen to `terminal:data` first, then ask `terminal:show`
@@ -55,7 +56,7 @@ interface TerminalScreen {
 }
 
 export interface TerminalShown {
-  /** Absent when `from` was given: the page still has its own screen. */
+  /** Absent when `from` was given and near enough: the page still has its own screen. */
   readonly screen: TerminalScreen | undefined;
   /** Printed after `screen` (or after `from`). */
   readonly after: string;

@@ -1,14 +1,11 @@
 // What the server keeps of a terminal beside its shell (openspec client-weight 5.2; shared/ipc/terminalView.ts is the
-// contract). Two things: the output itself, every character of it, as text in blocks; and a terminal with no screen
+// contract). Two things: the output itself, every character of it (outputLog.ts); and a terminal with no screen
 // (@xterm/headless) that is fed the same output, so the server knows what a view would show and can write it out for a
 // page to build one from. That terminal holds the lines a view holds; the text holds them all.
 import type { SerializeAddon } from '@xterm/addon-serialize';
 import type { IMarker, Terminal } from '@xterm/headless';
-import { assert } from '../../shared/core/assert';
+import { OUTPUT_BLOCK_CHARS, OUTPUT_MEMORY_CHARS, OutputLog } from './outputLog';
 import { TERMINAL_VIEW_LINES, type TerminalPage, type TerminalScreenState, type TerminalShown } from '../../shared/ipc/terminalView';
-
-/** The size of one stored block and of one page read: how the output is cut, not how much of it is kept. */
-const TERMINAL_PAGE_CHARS = 64 * 1024;
 
 export interface ScreenModules {
   readonly Terminal: typeof Terminal;
@@ -32,46 +29,8 @@ export interface RecordVoice {
   readonly titled: (title: string) => void;
 }
 
-/** Output in the order it came, cut into blocks so that a read from anywhere copies only what it returns. */
-class OutputLog {
-  private readonly blocks: string[] = [];
-  private stored = 0;
-
-  public get length(): number {
-    return this.stored;
-  }
-
-  public append(data: string): void {
-    let taken = 0;
-    while (taken < data.length) {
-      const room = TERMINAL_PAGE_CHARS - (this.stored % TERMINAL_PAGE_CHARS);
-      const part = data.slice(taken, taken + room);
-      if (room === TERMINAL_PAGE_CHARS) {
-        this.blocks.push(part);
-      } else {
-        this.blocks[this.blocks.length - 1] += part;
-      }
-      taken += part.length;
-      this.stored += part.length;
-    }
-  }
-
-  // Every block but the last is full, so a number says which block it is in.
-  public slice(from: number, to: number): string {
-    const parts: string[] = [];
-    for (let at = from; at < to;) {
-      const start = at % TERMINAL_PAGE_CHARS;
-      const part = this.blocks[Math.floor(at / TERMINAL_PAGE_CHARS)]?.slice(start, start + (to - at)) ?? '';
-      assert(part !== '', 'OutputLog.slice: within what was printed');
-      parts.push(part);
-      at += part.length;
-    }
-    return parts.join('');
-  }
-}
-
 export class TerminalRecord {
-  private readonly log = new OutputLog();
+  private readonly log: OutputLog;
   private readonly screen: Terminal;
   private readonly serializer: SerializeAddon;
   /** Whether a page has this terminal's view: it gets the output, and answers the program. */
@@ -87,7 +46,12 @@ export class TerminalRecord {
   /** Questions of the screen that wait for it to have parsed; answered with nothing when the record goes first. */
   private readonly waiting = new Set<() => void>();
 
-  public constructor(modules: ScreenModules, size: { readonly cols: number; readonly rows: number }, voice: RecordVoice) {
+  public constructor(
+    modules: ScreenModules,
+    size: { readonly cols: number; readonly rows: number },
+    { voice, file }: { readonly voice: RecordVoice; readonly file: string },
+  ) {
+    this.log = new OutputLog(file);
     this.screen = new modules.Terminal({ cols: size.cols, rows: size.rows, scrollback: TERMINAL_VIEW_LINES, allowProposedApi: true });
     this.serializer = new modules.SerializeAddon();
     this.screen.loadAddon(this.serializer);
@@ -158,9 +122,9 @@ export class TerminalRecord {
 
   /** The view is wanted again. With `from`, the page kept its screen and wants only what it has not had. */
   public async show(from?: number): Promise<TerminalShown | undefined> {
-    if (from !== undefined) {
-      const start = Math.min(from, this.log.length);
-      return this.viewedFrom(start, undefined);
+    // A view that fell further behind than the output in memory gets the screen anew: its own would be long past it.
+    if (from !== undefined && this.log.length - from <= OUTPUT_MEMORY_CHARS) {
+      return this.viewedFrom(Math.min(from, this.log.length), undefined);
     }
     const end = this.log.length;
     // Captured inside the screen's own callback: by the next turn it may have parsed more.
@@ -169,7 +133,7 @@ export class TerminalRecord {
 
   public read(from: number): TerminalPage {
     const start = Math.min(from, this.log.length);
-    const next = Math.min(this.log.length, start + TERMINAL_PAGE_CHARS);
+    const next = Math.min(this.log.length, start + OUTPUT_BLOCK_CHARS);
     return { data: this.log.slice(start, next), next, end: this.log.length };
   }
 
@@ -189,6 +153,7 @@ export class TerminalRecord {
 
   public dispose(): void {
     this.screen.dispose();
+    this.log.remove();
     for (const give of this.waiting) {
       give();
     }

@@ -10912,8 +10912,18 @@ viewBox='0 0 16 16' fill='none' stroke='%23999999' stroke-width='1.5'%3E\
   background-color: transparent !important;
 }
 
+.term-history {
+  position: absolute;
+  inset: 0;
+  direction: ltr;
+  padding-block: 6px;
+  padding-inline: 10px 4px;
+  background: #111111;
+  z-index: 1;
+}
 .term-scroll-btn {
   position: absolute;
+  z-index: 2;
   inset-inline-end: 18px;
   bottom: 12px;
   width: 26px;

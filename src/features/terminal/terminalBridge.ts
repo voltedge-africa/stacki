@@ -46,6 +46,12 @@ export function showTerminal(id: string, from?: number) {
   return terminalRequest(parseShowResult, () => window.avb.showTerminal(payload));
 }
 
+/** One page of what the shell printed, from `from` (shared/ipc/terminalView.ts). */
+export function readTerminal(id: string, from: number) {
+  const payload = parseIpcPayload('terminal:read', { id, from });
+  return terminalRequest(parseReadResult, () => window.avb.readTerminal(payload));
+}
+
 export function saveTerminalClipboardImage(bytes: Uint8Array, mime: string) {
   return terminalRequest(parseClipboardResult, () => window.avb.terminalClipboardImage(bytes, text(mime)));
 }
@@ -113,6 +119,14 @@ function parseShowResult(input: unknown): IpcResults['terminal:show'] {
     at: count(value['at']),
     ...(value['title'] === undefined ? {} : { title: output(value['title']) }),
   };
+}
+
+function parseReadResult(input: unknown): IpcResults['terminal:read'] {
+  const value = record(input);
+  if (!boolean(value['ok'])) {
+    return { ok: false };
+  }
+  return { ok: true, data: output(value['data']), next: count(value['next']), end: count(value['end']) };
 }
 
 function parseScreen(input: unknown) {

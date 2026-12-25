@@ -32,6 +32,8 @@ export interface HeadlessPage {
   readonly evaluate: (expression: string) => Promise<unknown>;
   /** What the page shows, as a PNG `width` pixels wide. */
   readonly picture: (options: { readonly width: number }) => Promise<Buffer>;
+  /** Any other command of the DevTools protocol, on this page: a press or a drop as the browser itself delivers one. */
+  readonly command: (method: string, parameters: Readonly<Record<string, unknown>>) => Promise<Readonly<Record<string, unknown>>>;
 }
 
 export interface Viewport {
@@ -375,6 +377,7 @@ async function openPage(pipe: DevtoolsPipe, viewport: Viewport): Promise<Headles
       }
       return toRecord(result)?.['value'];
     },
+    command: send,
     picture: async ({ width }) => {
       assert(width > 0, 'headlessBrowser: a picture is at least one pixel wide');
       const { data } = await send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, ...viewport, scale: width / viewport.width } });

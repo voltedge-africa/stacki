@@ -4,106 +4,26 @@
 // edited site without a reload of the editor, and undoes and redoes the edit with the menu's keys, pressed in the
 // canvas and in the page, which a browser tab has no menu for.
 // Method: the server as a child process on a small site with a real Astro (Studio's install), and this computer's
-// Chromium driven over its DevTools pipe (electron/host/node/headlessBrowser.ts). The page is driven by script. The
-// canvas is another origin, which the page cannot reach into, so a small actor is put in every document before its
-// own scripts; inside the canvas it clicks, presses keys and reads a computed style when the page asks it to. What
-// reached disk is read from disk. Every wait polls the state it is about. The suite is skipped where no browser of
-// the Chromium family is installed. When STACKI_SERVE_MEASURES names a file it also writes the server's memory and
+// Chromium (test/helpers/editorInBrowser.ts), whose actor inside the canvas clicks, presses keys and reads a computed
+// style when the page asks it to. What reached disk is read from disk. Every wait polls the state it is about. The
+// suite is skipped where no browser of the Chromium family is installed. When STACKI_SERVE_MEASURES names a file it also writes the server's memory and
 // the time from process start to a usable editor there, for docs/plans/thin-client.md's budget.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { test } from 'vite-plus/test';
-import { findBrowser, type BrowserHost } from '#dist/electron/host/node/browserFinder.js';
-import { withHeadlessPage, type HeadlessPage } from '#dist/electron/host/node/headlessBrowser.js';
-import { linkStudioModules } from '../../helpers/linkedStudioModules.ts';
+import type { HeadlessPage } from '#dist/electron/host/node/headlessBrowser.js';
+import { CANVAS, hasBrowser, inBrowser, makeSite, SELECTED_ROWS } from '../../helpers/editorInBrowser.ts';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
 import { startServeProcess } from '../../helpers/serveProcess.ts';
 import { waitFor } from '../../helpers/waitFor.mts';
 
-const here: BrowserHost = { platform: process.platform, environment: process.env, homeDirectory: os.homedir(), temporaryDirectory: os.tmpdir() };
-const installed = findBrowser(here);
-// The built interface is what a browser is served; a tree that was never built has none to serve.
-const built = fs.existsSync(path.resolve('dist/renderer/index.html')) && fs.existsSync(path.resolve('dist/electron/preload/frameScript.js'));
-const browserTest = test.runIf(installed.ok && built);
-
-const PAGE = `---
-const title = 'Fixture';
----
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <title>{title}</title>
-    <style>
-      .hero { padding: 40px; }
-      .lede { color: rgb(10, 20, 30); }
-    </style>
-  </head>
-  <body>
-    <section class="hero">
-      <h1 class="headline">Walking skeleton</h1>
-      <p class="lede">The first paragraph of the fixture.</p>
-    </section>
-  </body>
-</html>
-`;
-
-/** A small Astro site that its dev server can run: the packages are Studio's installs, the caches its own. */
-function makeSite(root: string): string {
-  const site = path.join(root, 'site');
-  fs.mkdirSync(path.join(site, 'src', 'pages'), { recursive: true });
-  fs.writeFileSync(path.join(site, 'package.json'), JSON.stringify({ name: 'fixture-site', type: 'module', private: true, dependencies: { astro: '*' } }));
-  fs.writeFileSync(path.join(site, 'astro.config.mjs'), "import { defineConfig } from 'astro/config';\nexport default defineConfig({});\n");
-  fs.writeFileSync(path.join(site, 'src', 'pages', 'index.astro'), PAGE);
-  linkStudioModules(path.join(site, 'node_modules'));
-  return site;
-}
-
-// Put in every document before its own scripts. In a frame it does what the page asks of it by message, since the
-// page cannot reach into another origin's document; in the page it only gathers the frame's answers.
-const ACTOR = `(() => {
-  if (window.parent === window) {
-    window.suiteAnswers = [];
-    window.addEventListener('message', (event) => {
-      if (event.data !== null && typeof event.data === 'object' && event.data.suiteAnswer !== undefined) {
-        window.suiteAnswers.push(event.data.suiteAnswer);
-      }
-    });
-    return;
-  }
-  window.addEventListener('message', (event) => {
-    const ask = event.data !== null && typeof event.data === 'object' ? event.data.suiteAsk : undefined;
-    if (ask === undefined) {
-      return;
-    }
-    if (ask.kind === 'click') {
-      const element = document.querySelector(ask.selector);
-      const box = element.getBoundingClientRect();
-      const at = { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2, bubbles: true, cancelable: true, composed: true, button: 0, view: window };
-      element.dispatchEvent(new PointerEvent('pointerdown', { ...at, pointerId: 1, isPrimary: true, buttons: 1 }));
-      element.dispatchEvent(new MouseEvent('mousedown', { ...at, buttons: 1 }));
-      element.dispatchEvent(new PointerEvent('pointerup', { ...at, pointerId: 1, isPrimary: true }));
-      element.dispatchEvent(new MouseEvent('mouseup', at));
-      element.dispatchEvent(new MouseEvent('click', at));
-    } else if (ask.kind === 'key') {
-      document.body.dispatchEvent(new KeyboardEvent('keydown', { ...ask.press, bubbles: true, cancelable: true, composed: true }));
-    } else if (ask.kind === 'width') {
-      const element = document.querySelector(ask.selector);
-      window.parent.postMessage({ suiteAnswer: { id: ask.id, value: element === null ? 'missing' : getComputedStyle(element).width } }, '*');
-    }
-  });
-})();`;
-
-const CANVAS = `document.querySelector('iframe[title="Site preview"]')`;
+const browserTest = test.runIf(hasBrowser);
 
 /** Asks the canvas's document to do something (the actor above). */
 function askCanvas(page: HeadlessPage, ask: Readonly<Record<string, unknown>>): Promise<unknown> {
   return page.evaluate(`(${CANVAS}.contentWindow.postMessage({ suiteAsk: ${JSON.stringify(ask)} }, '*'), true)`);
 }
-
-/** The rows of the Navigator that are selected, by their text. */
-const SELECTED_ROWS = `[...document.querySelectorAll('.structure-node.selected .label')].map((label) => label.textContent.trim())`;
 
 /** The menu's undo key on this computer's keyboard. */
 const undoPress = { key: 'z', ctrlKey: process.platform !== 'darwin', metaKey: process.platform === 'darwin' };
@@ -149,7 +69,6 @@ function descendants(pid: number): readonly number[] {
 }
 
 browserTest('in a browser the editor opens the project, selects on the canvas, saves an edit and undoes it with the menu keys', async (context) => {
-  assert.ok(installed.ok);
   const root = longTemporaryFolder('stacki-browser-editor-');
   const site = makeSite(root);
   const file = path.join(site, 'src', 'pages', 'index.astro');
@@ -157,7 +76,7 @@ browserTest('in a browser the editor opens the project, selects on the canvas, s
   const onDisk = (what: string, until: (source: string) => boolean): Promise<string> =>
     waitFor({ what, read: () => fs.readFileSync(file, 'utf8'), until, pollCountMax: 400 });
 
-  const visit = await withHeadlessPage({ browser: installed.value, viewport: { width: 1500, height: 900 }, timeoutMs: 150_000 }, async (page) => {
+  const visit = await inBrowser(server.url.href, async ({ page }) => {
     const inPage = <Value>(what: string, expression: string, until: (value: unknown) => value is Value): Promise<Value> =>
       // A real Astro starts its dev server on the first open: a minute covers a cold one on a loaded runner.
       waitFor({ what, read: () => page.evaluate(expression), until, pollCountMax: 1200 }).then((value) => {
@@ -167,9 +86,7 @@ browserTest('in a browser the editor opens the project, selects on the canvas, s
     const isTrue = (value: unknown): value is true => value === true;
     const isText = (value: unknown): value is string => typeof value === 'string' && value !== '';
 
-    await page.runAtStart(ACTOR);
-    // The launch link: the token is exchanged for the session and the page lands on the interface.
-    await page.load(server.url.href, { timeoutMs: 30_000 });
+    // The launch link: the token was exchanged for the session and the page landed on the interface.
     assert.equal(await page.evaluate('location.href'), `${server.url.origin}/`);
     // The bridge is the page's own, built over the socket; paths are the server's, keys this browser's.
     assert.equal(await page.evaluate('typeof window.avb.readPage'), 'function');
@@ -245,7 +162,6 @@ browserTest('in a browser the editor opens the project, selects on the canvas, s
       childCount: children.length,
     };
   });
-  assert.ok(visit.ok, visit.ok ? '' : `${visit.error.kind}: ${visit.error.detail}`);
 
   // For the plan's budget (docs/plans/thin-client.md): written for a person when STACKI_SERVE_MEASURES names a file,
   // asserted nowhere, since every figure depends on the computer.
@@ -253,10 +169,10 @@ browserTest('in a browser the editor opens the project, selects on the canvas, s
   if (measures !== undefined && measures !== '') {
     const line = {
       readyMs: Math.round(server.readyAtMs - server.startedAtMs),
-      interactiveMs: Math.round(visit.value.interactiveAtMs - server.startedAtMs),
-      serverPssKilobytes: visit.value.serverKilobytes,
-      childrenPssKilobytes: visit.value.childrenKilobytes,
-      childCount: visit.value.childCount,
+      interactiveMs: Math.round(visit.interactiveAtMs - server.startedAtMs),
+      serverPssKilobytes: visit.serverKilobytes,
+      childrenPssKilobytes: visit.childrenKilobytes,
+      childCount: visit.childCount,
     };
     fs.appendFileSync(measures, `${JSON.stringify(line)}\n`);
   }

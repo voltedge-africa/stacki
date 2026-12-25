@@ -53,7 +53,7 @@ test('every invoke channel is reached by exactly one method, and no method names
   const reached = [...Object.values(BRIDGE_INVOKE), ...Object.values(BRIDGE_INVOKE_SHAPED).map((row) => row.channel)];
   assert.equal(new Set(reached).size, reached.length, 'no channel has two methods');
   assert.deepEqual([...reached].sort(), Object.keys(IPC_PAYLOADS).sort());
-  assert.equal(reached.length, 444);
+  assert.equal(reached.length, 454);
 });
 
 test('every pushed channel has a subscriber, and the menu family goes through onMenu', () => {
@@ -61,7 +61,7 @@ test('every pushed channel has a subscriber, and the menu family goes through on
   assert.equal(new Set(subscribed).size, subscribed.length, 'no channel has two subscribers');
   const pushed = Object.keys(IPC_EVENTS);
   assert.deepEqual([...subscribed, ...MENU_EVENT_NAMES.map((name) => `menu:${name}`)].sort(), [...pushed].sort());
-  assert.equal(subscribed.length, 34);
+  assert.equal(subscribed.length, 36);
 });
 
 test('no method name is used by two tables, and the one-way channels are the ones a server accepts', () => {

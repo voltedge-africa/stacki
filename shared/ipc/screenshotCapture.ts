@@ -1,7 +1,9 @@
-// `ai:screenshot`: a photograph of part of the sender's own window for the AI composer
-// (docs/contracts.md, "Screenshots"). Privacy is the design constraint: the capture is a
-// NativeImage in this process's memory, encoded to base64 and returned in the invoke reply;
-// nothing is written to disk, nothing is logged, and no temporary file is ever made.
+// `ai:screenshot`: a picture of part of the sender's own window for the AI composer
+// (docs/contracts.md, "Screenshots"). Two programs take it: main photographs Electron's window
+// (electron/handlers/ai/aiHandlers.ts), and a page in a browser draws itself (src/ipc/transport/pageCaptures.ts),
+// each with its own kind of image. Privacy is the design constraint: the capture is in that program's memory,
+// encoded to base64 and returned in the reply; nothing is written to disk, nothing is logged, and no temporary file
+// is ever made.
 //
 // Why no file: both agents take images inline. The ACP prompt carries an `image` block with
 // base64 `data` over the adapter's stdin, and the Claude adapter hands it to the CLI as a base64
@@ -10,27 +12,33 @@
 // The image is downscaled to SCREENSHOT_EDGE_PX_MAX on its longer side (a Retina window captures
 // at twice its CSS size) and encoded as PNG, which keeps interface text crisp, or as JPEG at falling
 // quality when the PNG is past the size target.
-import { assert } from '../../../shared/core/assert';
-import { err, ok, type Result } from '../../../shared/core/result';
-import { SCREENSHOT_EDGE_PX_MAX, type AiFailure, type ScreenshotRect, type ScreenshotReply } from '../../../shared/ipc/aiChat';
-import { AI_LIMITS } from '../../../shared/properties/ai/aiLimits';
-import { described } from './aiMessages';
+import { assert } from '../core/assert';
+import { err, ok, type Result } from '../core/result';
+import { SCREENSHOT_EDGE_PX_MAX, type AiFailure, type ScreenshotRect, type ScreenshotReply } from './aiChat';
+import { AI_LIMITS } from '../properties/ai/aiLimits';
+import { described } from '../properties/i18n/messageRef';
 
 /** The base64 size an encoded screenshot aims under: the composer's own image target, well inside AI_LIMITS.imageBase64CharsMax. */
 export const SCREENSHOT_BASE64_CHARS_TARGET = 1_500_000;
 /** JPEG qualities tried, best first, once the PNG is too large. */
 const JPEG_QUALITIES = [90, 75, 60, 45] as const;
 
-/** What the encoder needs of Electron's NativeImage, so a test can hand it a stand-in. */
+/** An encoded picture's bytes: a Node Buffer as it is, and in a page, which has none, the same two answers. */
+export interface EncodedBytes {
+  readonly length: number;
+  toString(encoding: 'base64'): string;
+}
+
+/** What the encoder needs of an image: Electron's NativeImage as it is, a page's canvas, or a test's stand-in. */
 export interface ScreenshotImage {
   readonly isEmpty: () => boolean;
   readonly getSize: () => { readonly width: number; readonly height: number };
   readonly resize: (options: { readonly width: number; readonly height: number; readonly quality: 'good' }) => ScreenshotImage;
-  readonly toPNG: () => Buffer;
-  readonly toJPEG: (quality: number) => Buffer;
+  readonly toPNG: () => EncodedBytes;
+  readonly toJPEG: (quality: number) => EncodedBytes;
 }
 
-/** The sender's side of the capture: Electron's `webContents.capturePage`. */
+/** The sender's side of the capture: Electron's `webContents.capturePage`, or a page's own drawing. */
 export interface ScreenshotSender {
   readonly capturePage: (rect: ScreenshotRect, options: { readonly stayHidden: boolean; readonly stayAwake: boolean }) => Promise<ScreenshotImage>;
 }

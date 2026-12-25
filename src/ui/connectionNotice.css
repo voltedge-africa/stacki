@@ -1,0 +1,32 @@
+/* The "connection lost" notice (ConnectionNotice.tsx): above the app's own layers, since nothing under it is saved. */
+.connection-notice {
+  position: fixed;
+  inset-block-end: 20px;
+  inset-inline: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  width: fit-content;
+  max-width: min(560px, calc(100vw - 32px));
+  margin-inline: auto;
+  padding: 12px 14px 12px 16px;
+  border-radius: 10px;
+  background: #3a2020;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.connection-notice-words {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.connection-notice-words span {
+  color: var(--text-dim);
+}
+.connection-notice button {
+  flex-shrink: 0;
+}

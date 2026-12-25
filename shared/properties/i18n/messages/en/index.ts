@@ -39,6 +39,7 @@ import { messages as formatting } from './formatting';
 import { messages as frontmatter } from './frontmatter';
 import { messages as git } from './git';
 import { messages as history } from './history';
+import { messages as host } from './host';
 import { messages as instructionsPanel } from './instructionsPanel';
 import { messages as lintBuild } from './lintBuild';
 import { messages as menu } from './menu';
@@ -110,6 +111,7 @@ export const messages = {
   ...frontmatter,
   ...git,
   ...history,
+  ...host,
   ...instructionsPanel,
   ...lintBuild,
   ...menu,

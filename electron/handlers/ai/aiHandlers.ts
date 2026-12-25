@@ -18,7 +18,8 @@ import { LoginShellSettings } from '../../lib/loginShellSettings';
 import { buildShellEnv } from '../../lib/shellEnvironment';
 import type { MainHost } from '../mainHost';
 import type { ChannelRegistry } from '../../host/channelRegistry';
-import { AgentHost, NEW_CHAT_TITLE, type AgentHostDeps } from './agentHost';
+import { AgentHost, NEW_CHAT_TITLE } from './agentHost';
+import type { AttachmentThumbnails } from './attachmentThumbnail';
 import { AgentSetup } from './agentSetup';
 import type { ClaudeBillingStore } from './claudeBillingStore';
 import type { ClaudeBilling } from '../../lib/claudeSubscriptionOnly';
@@ -49,8 +50,8 @@ import {
 } from './chatStore';
 import { MentionIndex, listProjectFiles } from './mentionIndex';
 import { PinBoardStore } from './pinBoardStore';
-import { captureScreenshot, cssRectToWindow } from './screenshotCapture';
-import { ScreenRecorder } from './screenRecorder';
+import { captureScreenshot, cssRectToWindow } from '../../../shared/ipc/screenshotCapture';
+import { ScreenRecorder } from '../../../shared/ipc/screenRecorder';
 import type { ChatSummary } from '../../../shared/properties/ai/chatModel';
 import { GIT_SNAPSHOTS } from './treeSnapshot';
 import { currentBranch } from '../../git/gitParking';
@@ -68,8 +69,8 @@ export interface AiHandlerOptions {
   readonly claudeBilling: ClaudeBillingStore;
   /** Whether a window is visible and not minimized: an agent is only started early for a person who is looking at the app. Absent means yes. */
   readonly isForeground?: () => boolean;
-  /** The small preview of a sent image kept in its chat (attachmentThumbnail.ts); absent: sent images keep their name only. */
-  readonly thumbnail?: AgentHostDeps['thumbnail'];
+  /** The small previews of sent images kept in their chat (attachmentThumbnail.ts); absent: sent images keep their name only. */
+  readonly thumbnails?: AttachmentThumbnails;
 }
 
 /** Registers the invoke channels; the host itself starts nothing until a prompt asks for it. */
@@ -118,7 +119,7 @@ export function registerAiHandlers(host: Pick<MainHost, 'ipcMain' | 'openProject
       trackChanges: options.trackChanges,
       autoCompactPercent: options.autoCompact.get,
       currentBranch,
-      ...(options.thumbnail === undefined ? {} : { thumbnail: options.thumbnail }),
+      ...(options.thumbnails === undefined ? {} : { thumbnail: options.thumbnails.of }),
       ...(options.isForeground === undefined ? {} : { isForeground: options.isForeground }),
     });
     return agents;
@@ -277,8 +278,9 @@ export function registerAiHandlers(host: Pick<MainHost, 'ipcMain' | 'openProject
     // The panel falls back to the message's small preview and says so in its own words.
     return image === undefined ? err({ code: 'invalid' as const, ...described('ai.images.smallOnly') }) : ok(image);
   });
-  host.ipcMain.handle('ai:prompt', (_event, input) => {
+  host.ipcMain.handle('ai:prompt', async (_event, input) => {
     const root = open(input.projectPath);
+    await options.thumbnails?.prepare(input.attachments);
     // A steer injects into the running turn (and starts one when none runs); a send is refused while a turn runs.
     if (input.mode === 'steer') {
       if (input.pins !== undefined) {
@@ -289,7 +291,11 @@ export function registerAiHandlers(host: Pick<MainHost, 'ipcMain' | 'openProject
     }
     return agentHost().prompt(root, input.chat, input.text, input.attachments, { parts: input.parts, pins: input.pins });
   });
-  host.ipcMain.handle('ai:steer', (_event, input) => agentHost().steer(open(input.projectPath), input.chat, input.text, input.attachments, input.parts));
+  host.ipcMain.handle('ai:steer', async (_event, input) => {
+    const root = open(input.projectPath);
+    await options.thumbnails?.prepare(input.attachments);
+    return agentHost().steer(root, input.chat, input.text, input.attachments, input.parts);
+  });
   host.ipcMain.handle('ai:autoCompactGet', () => ({ percent: options.autoCompact.get() }));
   host.ipcMain.handle('ai:autoCompactSet', (_event, input) => {
     options.autoCompact.set(input.percent);

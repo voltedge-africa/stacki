@@ -21,14 +21,20 @@ export interface ServeProcess {
   readonly readyAtMs: number;
 }
 
-/** Starts the server on `project`, with its own data under `root` (removed with the test), and waits for its ready line. */
-export async function startServeProcess(context: TestContext, place: { readonly root: string; readonly project: string }): Promise<ServeProcess> {
+/** Starts the server on `project` (on the start screen without one), with its own data under `root` (removed with the test), and waits for its ready line. */
+export async function startServeProcess(context: TestContext, place: { readonly root: string; readonly project?: string }): Promise<ServeProcess> {
   const environment = { ...process.env };
   delete environment['ELECTRON_RUN_AS_NODE'];
   const startedAtMs = performance.now();
   const child = spawn(
     process.execPath,
-    [path.resolve('dist/electron/serve.js'), place.project, `--user-data=${path.join(place.root, 'data')}`, '--secret-key=file', '--port=0'],
+    [
+      path.resolve('dist/electron/serve.js'),
+      ...(place.project === undefined ? [] : [place.project]),
+      `--user-data=${path.join(place.root, 'data')}`,
+      '--secret-key=file',
+      '--port=0',
+    ],
     {
       env: environment,
       stdio: ['ignore', 'pipe', 'pipe'],

@@ -132,9 +132,19 @@ body {
   padding: 0 12px;
   background: var(--bg-panel);
   border-bottom: 1px solid var(--border);
-  -webkit-app-region: drag;
   /* The back button gives up its name when the bar runs short (below). */
   container: titlebar / inline-size;
+}
+/* The title bar moves the window only where the window has no frame of its own (`data-window`, src/main.tsx): Electron's.
+   A browser's tab and the desktop shell sit in a frame the system draws, with its own title to drag by. */
+html[data-window='frameless'] .titlebar,
+html[data-window='frameless'] .titlebar .app-title,
+html[data-window='frameless'] .titlebar .spacer {
+  -webkit-app-region: drag;
+}
+html[data-window='frameless'] .titlebar > *:not(.app-title, .spacer),
+html[data-window='frameless'] .titlebar .project-back {
+  -webkit-app-region: no-drag;
 }
 /* Clear of the traffic lights at any zoom: they are system-drawn and never scale.
    92px, not 80: the back button's hover fill reaches 6px left of its icon
@@ -145,14 +155,10 @@ html[data-platform='darwin'] .titlebar {
 html[data-platform='win32'] .titlebar {
   padding-right: 148px; /* physical: Windows caption buttons stay top-right */
 }
-.titlebar > * {
-  -webkit-app-region: no-drag;
-}
 .titlebar .app-title {
   font-weight: 600;
   font-size: 12px;
   color: var(--text-dim);
-  -webkit-app-region: drag;
 }
 /* This title is navigation, so Electron must deliver clicks instead of window dragging.
    The project name stays on one line, shortened with an ellipsis. */
@@ -166,7 +172,6 @@ html[data-platform='win32'] .titlebar {
   padding: 4px 6px;
   margin-inline-start: -6px;
   background: transparent;
-  -webkit-app-region: no-drag;
 }
 .titlebar .project-back span {
   min-width: 0;
@@ -188,7 +193,6 @@ html[data-platform='win32'] .titlebar {
 }
 .titlebar .spacer {
   flex: 1;
-  -webkit-app-region: drag;
 }
 
 .titlebar .url-group {

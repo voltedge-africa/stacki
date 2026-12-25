@@ -5,11 +5,23 @@
 // subsystem, the browser on Windows), so the tab's transport says which system the browser runs on
 // (src/ipc/transport/browserBridge.ts) and everything about keys reads it here.
 
-let declared: NodeJS.Platform | undefined;
+/**
+ * What the page runs in: Electron's own window, a browser's tab, or the desktop shell's window, which is the system's
+ * webview in a window the system decorates (desktop/README.md).
+ */
+export type ClientKind = 'electron' | 'tab' | 'shell';
 
-/** Says the page runs in a browser on `platform`. Called once, before the first render, by the browser's transport. */
-export function declareBrowserClient(platform: NodeJS.Platform): void {
+let declared: NodeJS.Platform | undefined;
+let kind: ClientKind = 'electron';
+
+/** Says the page was served by the server, to a browser on `platform`. Called once, before the first render, by its transport. */
+export function declareBrowserClient(platform: NodeJS.Platform, runsIn: Exclude<ClientKind, 'electron'>): void {
   declared = platform;
+  kind = runsIn;
+}
+
+export function clientKind(): ClientKind {
+  return kind;
 }
 
 /** The system the person's keyboard belongs to. */
@@ -32,8 +44,9 @@ export function platformOfBrowser(navigatorPlatform: string): NodeJS.Platform {
 }
 
 /**
- * Whose window buttons the title bar keeps clear of (`data-platform`, src/app/styles.css): the system's in the
- * product's own frameless window, nobody's in a browser tab, whose buttons are outside the page.
+ * Whose window buttons the title bar keeps clear of (`data-platform`, src/app/styles.css): the system's in Electron's
+ * window, which has no frame of its own, so the title bar is also what the window is dragged by. Nobody's in a browser
+ * tab or the desktop shell: their window has a frame outside the page, with its own buttons and its own title.
  */
 export function windowButtonsPlatform(): string {
   return declared === undefined ? clientPlatform() : 'browser';

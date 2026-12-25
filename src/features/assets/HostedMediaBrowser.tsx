@@ -8,6 +8,7 @@
 // replacing or reordering.
 // Every call goes through the main process, which holds the keys
 // (src/ipc/mediaHostingBridge.ts).
+import { filesOfDrop } from '../../ipc/droppedFiles';
 import { Input } from '../../ui/Input';
 import { Button } from '../../ui/Button';
 import { useGrowingSlice } from '../../ui/growingSlice';
@@ -115,7 +116,7 @@ export function HostedMediaBrowser(props: BrowserProps) {
           browser.setDropping(false);
           if (event.dataTransfer.files.length > 0) {
             event.preventDefault();
-            browser.uploadDropped([...event.dataTransfer.files]);
+            browser.uploadDropped(filesOfDrop(event.dataTransfer));
           }
         }}
       >

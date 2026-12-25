@@ -64,6 +64,7 @@ async function world(context: TestContext): Promise<World> {
     preferredPort: 0,
     channels,
     bootSeed: () => ({ pendingProject: project, snapshots: [], note: '</script><script>alert(1)</script>' }),
+    preferences: () => ({ 'stacki.panel.width.left': '300' }),
     platform: 'linux',
     openProject: () => project,
     inOpenProject: (file) => file.startsWith(project + path.sep),
@@ -75,7 +76,7 @@ async function world(context: TestContext): Promise<World> {
   context.onTestFinished(() => server.close());
   const signedIn = await ask(server, `/?token=${server.access.linkToken()}`, {});
   assert.equal(signedIn.status, 303);
-  const cookie = String(signedIn.headers['set-cookie']).split(';')[0] ?? '';
+  const cookie = (signedIn.headers['set-cookie'] ?? []).map((one) => one.split(';')[0]).join('; ');
   return { server, project, uploads, handOffs, cookie, linksUsed: () => used, settings };
 }
 
@@ -109,7 +110,7 @@ function ask(
 test('the launch link gives the session once, and the page is sent on without the token', async (context) => {
   const fresh = await world(context);
   assert.equal(fresh.linksUsed(), 1);
-  assert.match(fresh.cookie, /^stacki-session-\d+=[0-9a-f]{64}$/);
+  assert.match(fresh.cookie, /^stacki-session-\d+=[0-9a-f]{64}; stacki-client-\d+=tab$/);
   // The link that was used: no cookie a second time, in this browser or any other.
   const again = await ask(fresh.server, `/?token=${'0'.repeat(64)}`, {});
   assert.equal(again.status, 303);
@@ -150,6 +151,8 @@ test('the interface is served to the session, with what the page must know befor
   assert.deepStrictEqual(parseBootBlock(decodeWire(block)), {
     seed: { pendingProject: project, snapshots: [], note: '</script><script>alert(1)</script>' },
     platform: 'linux',
+    client: 'tab',
+    preferences: { 'stacki.panel.width.left': '300' },
   });
   const script = await ask(server, '/assets/index-abc.js', { cookie, 'sec-fetch-site': 'same-origin' });
   assert.equal(script.body.toString('utf8'), 'console.log("interface");');
@@ -214,6 +217,25 @@ test("an app's frame is sent on to an address signed for that app, which needs n
   assert.equal((await ask(server, signed.replace('/heat-map/', '/other-app/'), {})).status, 403, "one app's signature is not another's");
   assert.equal((await ask(server, '/signed-app/wrong/heat-map/index.html', {})).status, 403);
   assert.equal((await ask(server, '/app/heat-map/index.html', {})).status, 403, 'the entry needs the session');
+});
+
+test('the files of one dropped folder are kept together, each in its place, and answer the folder', async (context) => {
+  const { server, uploads, cookie } = await world(context);
+  const tree = 'ab'.repeat(8);
+  const headers = { cookie, origin: `http://127.0.0.1:${String(server.port)}` };
+  const send = (name: string, rest = ''): ReturnType<typeof ask> =>
+    ask(server, `/upload?tree=${tree}&name=${encodeURIComponent(name)}${rest}`, headers, { method: 'POST', body: Buffer.from(name) });
+  const first = await send('site/src/pages/index.astro');
+  await send('site/public/a b.txt');
+  await send('site/empty', '&kind=folder');
+  assert.equal(uploadedPath(first.body), path.join(uploads, tree, 'site'));
+  assert.equal(fs.readFileSync(path.join(uploads, tree, 'site', 'src', 'pages', 'index.astro'), 'utf8'), 'site/src/pages/index.astro');
+  assert.equal(fs.readFileSync(path.join(uploads, tree, 'site', 'public', 'a b.txt'), 'utf8'), 'site/public/a b.txt');
+  assert.ok(fs.statSync(path.join(uploads, tree, 'site', 'empty')).isDirectory());
+  for (const name of ['../out.txt', 'site/../../out.txt', '/etc/out.txt', 'site//a']) {
+    assert.equal((await send(name)).status, 400, name);
+  }
+  assert.equal((await ask(server, '/upload?tree=../../x&name=a', headers, { method: 'POST', body: Buffer.from('a') })).status, 400);
 });
 
 test('a file the page sends is kept whole and answered with its path', async (context) => {
@@ -309,5 +331,5 @@ test('a call over the socket reaches the services and is answered', async (conte
 });
 
 test('the boot block refuses a page with no script to come before', () => {
-  assert.throws(() => withBootBlock('<html><body>nothing</body></html>', { seed: {}, platform: 'linux' }), /no script/);
+  assert.throws(() => withBootBlock('<html><body>nothing</body></html>', { seed: {}, platform: 'linux', client: 'tab', preferences: {} }), /no script/);
 });

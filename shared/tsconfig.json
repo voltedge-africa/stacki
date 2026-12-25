@@ -27,5 +27,6 @@
     "forceConsistentCasingInFileNames": true
   },
   "include": ["**/*.ts"],
-  "exclude": ["dist"]
+  // drawing/ is the browser's: it runs in a page and in the canvas frame, whose projects check it with the DOM's types.
+  "exclude": ["dist", "drawing"]
 }

@@ -7,21 +7,39 @@
 //   - the boot seed, which the preload read synchronously, is a data block the server wrote into the page;
 //   - the three schemes the window served become routes of the server's origin (src/lib/hostAddresses.ts);
 //   - a dropped file has no path in a browser, so its bytes go to the server (../droppedFiles.ts);
-//   - the application menu's keys are bound on the page (./menuKeyBindings.ts);
+//   - the application menu's keys are bound on the page (./menuKeyBindings.ts), and its rows are drawn in it
+//     (src/features/menuBar/);
+//   - `localStorage` holds the preferences the server keeps (./keptStorage.ts);
+//   - a link opened in the browser opens beside this tab, at the site's own address (src/lib/siteAddresses.ts);
 //   - shortcuts follow the browser's computer, paths the server's (src/lib/clientPlatform.ts).
 //
 // src/main.tsx imports ./installBridge first, so all of it is in place before any other module of the page runs.
+import { definedFields } from '../../../shared/core/boundary';
 import { buildBridge } from '../../../shared/ipc/bridgeTable';
+import { parseIpcEvent } from '../../../shared/ipc/ipcEvents';
 import type { PreloadBridge } from '../../../shared/ipc/preloadApi';
 import { decodeWire } from '../../../shared/ipc/wireCodec';
-import { BOOT_ELEMENT_ID, PAGE_ROUTES, parseBootBlock, parseUploadReply } from '../../../shared/ipc/wireProtocol';
+import { BOOT_ELEMENT_ID, PAGE_ROUTES, parseBootBlock } from '../../../shared/ipc/wireProtocol';
 import type { BootBridge } from '../../lib/bootSeed';
 import { declareBrowserClient, platformOfBrowser } from '../../lib/clientPlatform';
 import { serveAddressesFrom } from '../../lib/hostAddresses';
+import { raiseMenuCommandsWith } from '../../lib/menuRaise';
+import { retryServerLinkWith, setServerLink } from '../../lib/serverLink';
+import { ownSiteAddress, setSiteAddresses } from '../../lib/siteAddresses';
+import { parseIpcPayload } from '../../../shared/ipc/ipcPayloads';
 import { sendDroppedFilesWith } from '../droppedFiles';
+import { createKeptStorage } from './keptStorage';
 import { bindMenuKeys } from './menuKeyBindings';
 import { createNativeEdits, documentEditTarget } from './nativeEdits';
-import { createSocketTransport, type PageSocket } from './socketTransport';
+import { createSocketTransport, type PageSocket, type SocketTransport } from './socketTransport';
+import { uploadsTo } from './uploads';
+
+// The page draws itself, which Electron's main photographs (./pageCaptures.ts): fetched with the first picture asked for.
+const captures: Readonly<Record<string, (payload: unknown) => unknown>> = {
+  'ai:screenshot': (payload) => import('./pageCaptures').then((module) => module.screenshot(payload)),
+  'ai:record': (payload) => import('./pageCaptures').then((module) => module.record(payload)),
+  'apps:canvasSnapshot': (payload) => import('./pageCaptures').then((module) => module.canvasSnapshot(payload)),
+};
 
 /** What a browser's page gets in place of the preload's two globals. */
 export interface BrowserBridge {
@@ -47,7 +65,7 @@ export function browserBridge(page: Window): BrowserBridge | undefined {
   const edits = createNativeEdits(documentEditTarget(page.document, page.navigator.clipboard));
   const transport = createSocketTransport({
     dial: () => openSocket(page),
-    local: edits.local,
+    local: { ...edits.local, ...captures, ...(boot.client === 'tab' ? { 'shell:openExternal': (address: unknown) => openInBrowser(page, address) } : {}) },
     // Asked before each dial after a loss. A server that answers and does not know this browser's session is
     // another launch: the answer is its page that says to open the new link.
     server: () =>
@@ -58,19 +76,21 @@ export function browserBridge(page: Window): BrowserBridge | undefined {
     wait: (delayMs) => new Promise((resolve) => page.setTimeout(resolve, delayMs)),
     onRefused: () => page.location.reload(),
     onReload: () => page.location.reload(),
+    onSites: setSiteAddresses,
+    onLink: (link) => {
+      setServerLink(link);
+      if (link === 'open') {
+        kept?.flush();
+      }
+    },
   });
+  retryServerLinkWith(transport.retry);
+  const kept = keepStorage(page, boot.preferences, transport);
   const client = platformOfBrowser(page.navigator.platform);
-  declareBrowserClient(client);
+  declareBrowserClient(client, boot.client);
   serveAddressesFrom(origin);
-  sendDroppedFilesWith(async (file) => {
-    // The body is the file itself, streamed by the browser: a dropped video is as large as it is.
-    const answer = await fetch(`${origin}${PAGE_ROUTES.upload}?name=${encodeURIComponent(file.name)}`, { method: 'POST', body: file });
-    if (!answer.ok) {
-      throw new Error(`Stacki could not take the file ${file.name} (${String(answer.status)}).`); // i18n-ignore: an error's own text, shown as every channel failure's is.
-    }
-    const reply: unknown = await answer.json();
-    return parseUploadReply(reply);
-  });
+  sendDroppedFilesWith(uploadsTo(origin, (address, init) => fetch(address, init)));
+  raiseMenuCommandsWith((command) => void transport.deliver(`menu:${command}`, undefined));
   bindMenuKeys(page, { platform: client, edits, raise: (command) => transport.deliver(`menu:${command}`, undefined) });
   return {
     avb: buildBridge(transport, { platform: boot.platform, getFilePath: () => undefined }),
@@ -80,6 +100,45 @@ export function browserBridge(page: Window): BrowserBridge | undefined {
       firstFrame: () => transport.report('boot:first-frame', undefined),
     },
   };
+}
+
+/**
+ * Puts the server's preferences in the page's storage and keeps the two the same (./keptStorage.ts). A browser that
+ * gives a page no storage at all has nothing to keep them in: the interface runs on its defaults, as it always did.
+ */
+function keepStorage(page: Window, preferences: Readonly<Record<string, string>>, transport: SocketTransport): { readonly flush: () => void } | undefined {
+  let real: Storage;
+  try {
+    real = page.localStorage;
+  } catch {
+    return undefined;
+  }
+  const kept = createKeptStorage({
+    real,
+    kept: preferences,
+    send: (changes) => transport.invoke('preferences:keep', parseIpcPayload('preferences:keep', { changes: [...changes] })),
+    schedule: (task, delayMs) => page.setTimeout(task, delayMs),
+  });
+  Object.defineProperty(page, 'localStorage', { configurable: true, enumerable: true, value: kept.storage });
+  transport.on('preferences:changed', (payload) => {
+    for (const { key, oldValue, newValue } of kept.receive(parseIpcEvent('preferences:changed', payload).changes)) {
+      page.dispatchEvent(new StorageEvent('storage', { ...definedFields({ oldValue, newValue }), key, storageArea: real, url: page.location.href }));
+    }
+  });
+  // The last moment a page that is closed, or put in the background for good, can still send.
+  page.addEventListener('pagehide', kept.flush);
+  return kept;
+}
+
+/**
+ * Opens a web page beside this tab, in the browser the person is in. The previewed site opens at its own address: the
+ * one the canvas frames it at is the server's proxy. Asked for in the press itself, before any wait, or the browser
+ * would take the new tab for a pop-up.
+ */
+function openInBrowser(page: Window, address: unknown): { readonly ok: true } {
+  // `noopener`: the page that opens has no hold on the editor.
+  page.open(ownSiteAddress(parseIpcPayload('shell:openExternal', address)), '_blank', 'noopener');
+  return { ok: true };
 }
 
 function openSocket(page: Window): PageSocket {

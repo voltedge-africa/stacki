@@ -9,8 +9,9 @@
 //
 //   - it answers on a port of its own, so the site and the editor are never one origin, and a site's script can
 //     reach nothing of the editor's;
-//   - a document asked for by a frame has the frame script put in it, first, and the site's policy is made to
-//     allow exactly that script and to allow being framed;
+//   - a document asked for by a frame has a reference to the frame script put in it, first, and the site's policy is
+//     made to allow exactly that script and to allow being framed. The script itself is served here once, under a name
+//     that carries its hash, so a browser reads its several hundred kilobytes once and not with every document;
 //   - Vite's live-reload socket and every other upgrade is passed through;
 //   - a frame's document that could not be had, or that the site's server failed to render, is reported.
 //
@@ -25,13 +26,16 @@ import http, { type IncomingHttpHeaders, type IncomingMessage, type ServerRespon
 import net from 'node:net';
 import type { Duplex } from 'node:stream';
 import { isLoopbackHost } from '../previewServer/loopbackGuard';
-import { framablePolicy, injectionOffset, inlineScript, swapOrigin } from './previewRewrite';
+import type { SiteAddresses } from '../../shared/ipc/wireProtocol';
+import { framablePolicy, injectionOffset, policyNonce, servedScript, swapOrigin, type ServedScript } from './previewRewrite';
 
 /** Headers that describe one connection, not the message: each side of the proxy has its own (RFC 9110 §7.6.1). */
 const CONNECTION_HEADERS = new Set(['connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization', 'te', 'trailer', 'transfer-encoding', 'upgrade']);
 /** A document's opening this long with no doctype in sight has none: the script goes where the scan stopped. */
 const HEAD_SCAN_BYTES_MAX = 64 * 1024;
 const SERVER_ERROR_STATUS_MIN = 500;
+/** Where the frame script asks for another origin's picture; never the site's own path. */
+const FILE_PATH = '/.stacki/file?';
 
 export interface PreviewProxyOptions {
   /** The canvas's in-frame script, as one self-contained program (dist/electron/preload/frameScript.js). */
@@ -42,6 +46,13 @@ export interface PreviewProxyOptions {
   readonly firstPort: number;
   /** A frame's document at `address` (the site's own) could not be loaded, or its server failed to render it. */
   readonly onFrameFailure: (address: string) => void;
+  /**
+   * Reads a public picture for the frame script's drawing of the page (electron/preload/frameDrawing.ts): a site may
+   * show another origin's picture and may not read it. Undefined when it is no picture, or not on the public web.
+   */
+  readonly readPicture: (address: string) => Promise<{ readonly mediaType: string; readonly body: Uint8Array } | undefined>;
+  /** A proxy opened or closed: the sites as a page frames them, with their own addresses. */
+  readonly onSites: (sites: SiteAddresses) => void;
 }
 
 export interface PreviewProxy {
@@ -67,12 +78,13 @@ interface Route {
 }
 
 export function createPreviewProxy(options: PreviewProxyOptions): PreviewProxy {
-  const script = inlineScript(options.frameScript);
+  const script = servedScript(options.frameScript);
   const routes = new Map<string, Route>();
   const opening = new Map<string, Promise<void>>();
   const toProxy = new Map<string, string>();
   const toUpstream = new Map<string, string>();
   let nextPort = options.firstPort;
+  const tellSites = (): void => options.onSites([...toProxy].map(([own, framed]) => ({ framed, own })));
 
   const open = (origin: string): Promise<void> => {
     const upstream = new URL(origin);
@@ -88,6 +100,7 @@ export function createPreviewProxy(options: PreviewProxyOptions): PreviewProxy {
       if (routes.get(origin) === route) {
         toProxy.set(origin, route.origin);
         toUpstream.set(route.origin, origin);
+        tellSites();
       } else {
         route.server.close();
       }
@@ -99,6 +112,7 @@ export function createPreviewProxy(options: PreviewProxyOptions): PreviewProxy {
     toProxy.delete(origin);
     if (route.origin !== undefined) {
       toUpstream.delete(route.origin);
+      tellSites();
     }
     route.server.close();
     route.server.closeAllConnections();
@@ -111,6 +125,20 @@ export function createPreviewProxy(options: PreviewProxyOptions): PreviewProxy {
     if (route.origin === undefined || request.headers.host !== new URL(route.origin).host) {
       // Not this proxy by its own name: a page elsewhere reaching it through a DNS name of its own.
       response.writeHead(403).end();
+      return;
+    }
+    if (request.url === script.path) {
+      // Never the site's: a path of ours on the proxy's own origin, which the site's server is not asked for.
+      response.writeHead(200, {
+        'Content-Type': 'text/javascript; charset=utf-8',
+        'Content-Length': String(script.body.length),
+        'Cache-Control': 'public, max-age=31536000, immutable',
+      });
+      response.end(request.method === 'HEAD' ? undefined : script.body);
+      return;
+    }
+    if (request.url?.startsWith(FILE_PATH) === true) {
+      picture(request, response, options.readPicture);
       return;
     }
     const frame = request.headers['sec-fetch-dest'] === 'iframe' || request.headers['sec-fetch-dest'] === 'frame';
@@ -128,9 +156,9 @@ export function createPreviewProxy(options: PreviewProxyOptions): PreviewProxy {
         options.onFrameFailure(address);
       }
       const html = frame && /^text\/html\b/i.test(answer.headers['content-type'] ?? '');
-      response.writeHead(answer.statusCode ?? 502, answer.statusMessage, pageHeaders(answer, route, html ? script.hash : undefined));
+      response.writeHead(answer.statusCode ?? 502, answer.statusMessage, pageHeaders(answer, route, html ? script : undefined));
       if (html) {
-        injectScript(answer, response, script.element);
+        injectScript(answer, response, script.element(policyNonce(policiesOf(answer.headers['content-security-policy']))));
       } else {
         answer.pipe(response);
       }
@@ -205,6 +233,31 @@ export function createPreviewProxy(options: PreviewProxyOptions): PreviewProxy {
       }
     },
   };
+}
+
+/** Answers the frame script with a public picture, and nobody but a script of this very page. */
+function picture(request: IncomingMessage, response: ServerResponse, read: PreviewProxyOptions['readPicture']): void {
+  const address = new URLSearchParams((request.url ?? '').slice(FILE_PATH.length)).get('address');
+  if (request.method !== 'GET' || request.headers['sec-fetch-site'] !== 'same-origin' || address === null) {
+    response.writeHead(403).end();
+    return;
+  }
+  read(address).then(
+    (found) => {
+      if (found === undefined) {
+        response.writeHead(404).end();
+      } else {
+        // Never a document: whatever the bytes are, the browser may only take them for the picture they say they are.
+        response
+          .writeHead(200, { 'Content-Type': found.mediaType, 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; sandbox" })
+          .end(found.body);
+      }
+    },
+    (error: unknown) => {
+      console.warn('[server] a picture for the canvas could not be read:', error instanceof Error ? error.message : String(error));
+      response.writeHead(502).end();
+    },
+  );
 }
 
 /** The origin of a local server's address, or undefined for anything that is not plain http on this computer. */
@@ -282,21 +335,25 @@ function withoutCookie(header: string | undefined, name: string): string | undef
   return kept.length === 0 ? undefined : kept.join('; ');
 }
 
-/** The site's answer's headers as the page should see them; `scriptHash` is set when the frame script goes into the body. */
-function pageHeaders(answer: IncomingMessage, route: Route, scriptHash: string | undefined): Record<string, string | string[]> {
+/** Node joins repeated policies with a comma, which is also how one header carries several: each is its own policy. */
+function policiesOf(value: string | readonly string[] | undefined): readonly string[] {
+  return value === undefined ? [] : typeof value === 'string' ? value.split(',') : value;
+}
+
+/** The site's answer's headers as the page should see them; `script` is given when the frame script goes into the body. */
+function pageHeaders(answer: IncomingMessage, route: Route, script: ServedScript | undefined): Record<string, string | string[]> {
   const sent: Record<string, string | string[]> = {};
   for (const [name, value] of Object.entries(answer.headers)) {
     if (value === undefined || CONNECTION_HEADERS.has(name) || name === 'x-frame-options') {
       continue;
     }
-    if (name === 'content-length' && scriptHash !== undefined) {
+    if (name === 'content-length' && script !== undefined) {
       continue;
     }
-    if (name === 'content-security-policy' && scriptHash !== undefined) {
-      // Node joins repeated policies with a comma, which is also how one header carries several: each is its own policy.
+    if (name === 'content-security-policy' && script !== undefined) {
       // One that only forbade framing has nothing left to say, and is not sent.
-      const policies = (Array.isArray(value) ? value : value.split(','))
-        .map((policy) => framablePolicy(policy, scriptHash))
+      const policies = policiesOf(value)
+        .map((policy) => framablePolicy(policy, { address: `${route.origin ?? ''}${script.path}`, hash: script.hash }))
         .filter((policy) => policy.length > 0);
       if (policies.length > 0) {
         sent[name] = policies;

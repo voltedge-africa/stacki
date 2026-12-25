@@ -20,7 +20,10 @@ import type { AstroCopySource } from './AstroCopyDialog';
 import { askNestedSites } from './nestedSites';
 import type { NestedSitesChoice, SiteSearchReach } from '../../../shared/ipc/astroCopy';
 import type { Translator } from '../../lib/i18n/localeContext';
+import { filesOfDrop, folderEntryOf } from '../../ipc/droppedFiles';
+import { failureOf } from '../../lib/cleanError';
 import { failureText } from '../../lib/failureText';
+import { importWithMessages } from '../../lib/i18n/desktopCatalogs';
 
 /** How long the overlay outlives the last `dragover`: the browser repeats it while the pointer rests, so a gap means the drag left. */
 const DRAG_IDLE_MS = 200;
@@ -145,7 +148,10 @@ export function FolderDropHost({ onChoice, showToast }: { readonly onChoice: (ch
         return;
       }
       event.preventDefault();
-      const dropped = droppedFolders([...transfer.items].slice(0, FOLDER_OPEN_LIMITS.dropItemsMax).map(readDropItem));
+      // Also where a browser's page remembers each folder's entry, which it can only be given now (ipc/droppedFiles.ts).
+      const files = filesOfDrop(transfer);
+      const items = [...transfer.items].slice(0, FOLDER_OPEN_LIMITS.dropItemsMax);
+      const dropped = droppedFolders(items.map((item, index) => readDropItem(item, files[index])));
       void openDropped(dropped, latest.current);
     };
     window.addEventListener('dragover', onDragOver);
@@ -196,12 +202,10 @@ async function openDropped(
     }
     return;
   }
-  const folderPath = window.avb.getFilePath(first);
-  if (folderPath === undefined || folderPath.length === 0) {
-    handlers.showToast(handlers.translate('welcome.drop.unreadable'), 'error');
-    return;
+  const result = await folderAnswer(first, handlers);
+  if (result === undefined) {
+    return; // The person closed the question of where it is.
   }
-  const result = await inspectFolder(folderPath);
   if (!result.ok) {
     handlers.showToast(failureText(result), 'error');
     return;
@@ -212,11 +216,30 @@ async function openDropped(
   handlers.onChoice(result.value);
 }
 
-function readDropItem(item: DataTransferItem): { readonly file: File | undefined; readonly isDirectory: boolean } {
+// In a browser the folder has no path, only what is in it: the server finds it, or the person says where it is.
+async function folderAnswer(
+  folder: File,
+  handlers: { readonly showToast: ShowToast; readonly translate: ReturnType<typeof useTranslate> },
+): Promise<Awaited<ReturnType<typeof inspectFolder>> | undefined> {
+  const { showToast, translate } = handlers;
+  const entry = folderEntryOf(folder);
+  if (entry !== undefined) {
+    try {
+      const { openDroppedFolder } = await importWithMessages(() => import('./droppedFolder'));
+      return await openDroppedFolder(entry, { translate, progress: (message) => showToast(message, 'info') });
+    } catch (error: unknown) {
+      return failureOf(error);
+    }
+  }
+  const folderPath = window.avb.getFilePath(folder);
+  return folderPath === undefined || folderPath.length === 0 ? { ok: false, error: translate('welcome.drop.unreadable') } : inspectFolder(folderPath);
+}
+
+function readDropItem(item: DataTransferItem, file: File | undefined): { readonly file: File | undefined; readonly isDirectory: boolean } {
   if (item.kind !== 'file') {
     return { file: undefined, isDirectory: false };
   }
-  return { file: item.getAsFile() ?? undefined, isDirectory: item.webkitGetAsEntry()?.isDirectory === true };
+  return { file: file ?? item.getAsFile() ?? undefined, isDirectory: item.webkitGetAsEntry()?.isDirectory === true };
 }
 
 // ---------------------------------------------------------------------------

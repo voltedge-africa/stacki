@@ -1,0 +1,223 @@
+/* The app's own file and folder picker (FolderBrowser.tsx). Filled surfaces, as the rest of the app's dialogs; the
+   chosen rows wear the accent, the row the keyboard is on the hover fill. */
+.modal.folder-browser {
+  display: flex;
+  flex-direction: column;
+  width: min(760px, calc(100vw - 48px));
+  height: min(520px, calc(100dvh - 48px));
+}
+.folder-browser-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.folder-browser-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.folder-browser-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 16px 10px;
+}
+.folder-browser-bar .folder-browser-up {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-dim);
+}
+.folder-browser-bar .folder-browser-up:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.folder-browser-steps {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  height: 26px;
+  padding: 0 4px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--bg-input);
+}
+.folder-browser-step {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--text-faint);
+}
+.folder-browser-step button {
+  padding: 2px 5px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.folder-browser-step button:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.folder-browser-step:last-child button {
+  color: var(--text);
+}
+.folder-browser-path {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+}
+.folder-browser-main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  border-top: 1px solid var(--border);
+}
+.folder-browser-places {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 1px;
+  width: 168px;
+  padding: 8px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  border-inline-end: 1px solid var(--border);
+}
+.folder-browser-places .folder-browser-place {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-shrink: 0;
+  gap: 8px;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-dim);
+  text-align: start;
+}
+.folder-browser-place span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.folder-browser-places .folder-browser-place:hover,
+.folder-browser-places .folder-browser-place[aria-current='true'] {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.folder-browser-files {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.folder-browser-name {
+  margin: 8px 8px 0;
+}
+.folder-browser-list {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 8px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  outline: none;
+}
+.folder-browser-rows {
+  position: relative;
+}
+.folder-browser-row {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--text);
+}
+.folder-browser-row:hover,
+.folder-browser-list:focus-visible .folder-browser-row[data-current] {
+  background: var(--bg-hover);
+}
+.folder-browser-row[aria-selected='true'],
+.folder-browser-row[aria-selected='true']:hover,
+.folder-browser-list:focus-visible .folder-browser-row[data-current][aria-selected='true'] {
+  background: var(--accent);
+  color: #fff;
+}
+.folder-browser-row[aria-disabled='true'] {
+  opacity: 0.4;
+}
+.folder-browser-row > svg {
+  flex-shrink: 0;
+}
+.folder-browser-row-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.folder-browser-row-size,
+.folder-browser-row-date {
+  flex-shrink: 0;
+  color: var(--text-faint);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.folder-browser-row-date {
+  width: 92px;
+  text-align: end;
+}
+.folder-browser-row[aria-selected='true'] .folder-browser-row-size,
+.folder-browser-row[aria-selected='true'] .folder-browser-row-date {
+  color: inherit;
+}
+.folder-browser-note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 48px 16px;
+  color: var(--text-faint);
+  text-align: center;
+}
+.folder-browser-footer {
+  align-items: center;
+}
+.folder-browser-chosen {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-faint);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.folder-browser-footer button {
+  flex-shrink: 0;
+}
+@media (max-width: 560px) {
+  .folder-browser-places,
+  .folder-browser-row-date {
+    display: none;
+  }
+}

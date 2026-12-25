@@ -22,6 +22,8 @@ import { parseDevProjectChange } from './devServerControl';
 import { parseDevRestartNotice } from './devRestart';
 import { parseFilesChanged } from './fileExplorer';
 import { parseFolderOpenChoice } from './folderOpen';
+import { parseHostAsk } from './hostAsks';
+import { parsePreferenceChange } from './keptPreferences';
 import { parsePreviewFailure } from './previewFailure';
 import { parseStudioInstallProgress } from './studioProgress';
 import { parseUpdateEvent } from './updateState';
@@ -112,8 +114,10 @@ export const IPC_EVENTS = {
   'files:changed': parseFilesChanged,
   'files:closeRequested': signal,
   'fs:changed': parseFsChanged,
+  'host:ask': parseHostAsk,
   'instructions:changed': object({ files: list(pathText) }),
   'page:maybe-changed': object({ external: boolean }),
+  'preferences:changed': object({ changes: list(parsePreferenceChange) }),
   progress: parseProgress,
   'project:folderOpened': parseFolderOpenChoice,
   'studio:progress': parseStudioInstallProgress,

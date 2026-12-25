@@ -111,7 +111,9 @@ import { registerAppPageFilesHandlers } from '../handlers/appPageFilesHandlers';
 import { registerSelectorHandlers } from '../handlers/selectorHandlers';
 import { registerAuditHandlers } from '../handlers/auditHandlers';
 import { registerAiHandlers, registerAiSendChannels } from '../handlers/ai/aiHandlers';
-import { attachmentThumbnail } from '../handlers/ai/attachmentThumbnail';
+import { createAttachmentThumbnails } from '../handlers/ai/attachmentThumbnail';
+import { registerPageHostHandlers } from '../handlers/pageHostHandlers';
+import { createPreferenceStore } from '../app/preferenceStore';
 import { DeployLinkStore } from '../project/deployLinkStore';
 import { ClaudeBillingStore } from '../handlers/ai/claudeBillingStore';
 import { createGitHubIdentity, registerRoleHandlers } from '../handlers/roleAccess';
@@ -146,6 +148,8 @@ export interface AppServices {
   readonly boot: () => BootStore;
   /** The seed for a page that is about to load: the project it opens, if one is owed, and the snapshots. */
   readonly bootSeed: () => unknown;
+  /** The preferences a page that is about to load starts with (app/preferenceStore.ts). */
+  readonly preferences: () => Readonly<Record<string, string>>;
   /** The project the next page will open, without consuming it. */
   readonly peekPendingProject: () => string | undefined;
   /** Asks the next page that loads to open `projectPath`. */
@@ -915,6 +919,7 @@ export function createAppServices(platform: PlatformHost, channels: ChannelRegis
   // made, before any page can invoke anything.
   // ---------------------------------------------------------------------------
 
+  const preferences = createPreferenceStore({ now: Date.now, setTimer: setTimeout, clearTimer: (timer) => clearTimeout(timer) }, userData);
   const host: MainHost = {
     ipcMain,
     assertInProject,
@@ -925,12 +930,20 @@ export function createAppServices(platform: PlatformHost, channels: ChannelRegis
     openProject: () => openProjectRoot,
     readTrailingSlash: (projectPath) => devServers.readTrailingSlash(projectPath),
     send,
+    sendToOthers: channels.sendToOthers,
     shell: platform.shell,
     showOpenDialog: (options) => platform.dialogs.showOpenDialog(options),
   };
   registerAssetHandlers(host);
+  // What a browser's page asks in place of a window, and the preferences kept for every client.
+  registerPageHostHandlers(host, {
+    remote: platform.remote,
+    paths: platform.paths,
+    recentProjects: () => readRecents().map((recent) => recent.path),
+    preferences,
+  });
   // The AI chat panel: its agents start on a prompt, never at load.
-  const decodeImage = platform.capture.decodeImage;
+  const shrinkImage = platform.capture.shrinkImage;
   const aiServices = registerAiHandlers(host, {
     userData,
     version: () => platform.version(),
@@ -946,7 +959,7 @@ export function createAppServices(platform: PlatformHost, channels: ChannelRegis
     },
     isForeground: () => platform.page.isForeground(),
     // Without a decoder a sent image gets no small preview, and the transcript shows its plain label.
-    ...(decodeImage === undefined ? {} : { thumbnail: (attachment) => attachmentThumbnail(attachment, decodeImage) }),
+    ...(shrinkImage === undefined ? {} : { thumbnails: createAttachmentThumbnails(shrinkImage) }),
   });
   registerAuditHandlers(host, { measurePage: platform.capture.measurePage });
   registerCmsHandlers(host);
@@ -1107,6 +1120,7 @@ export function createAppServices(platform: PlatformHost, channels: ChannelRegis
     },
     boot,
     bootSeed: () => boot().payload(peekPendingProject()),
+    preferences: () => Object.fromEntries(preferences.all()),
     peekPendingProject,
     setPendingProject: (projectPath) => {
       pendingProject = projectPath;
@@ -1153,6 +1167,7 @@ export function createAppServices(platform: PlatformHost, channels: ChannelRegis
       cleanupTerminals();
     },
     stopForQuit: () => {
+      preferences.flush();
       stopWatchingProject();
       devServers.stop();
       stopAllServices();

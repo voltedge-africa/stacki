@@ -35,8 +35,14 @@ export interface LaunchAccess {
   readonly linkToken: () => string;
   /** Takes a link token: true once per token, after which the next link has a new one. */
   readonly claimLink: (token: string) => boolean;
-  /** The `Set-Cookie` value that gives a page the session. */
-  readonly sessionCookie: () => string;
+  /** The `Set-Cookie` values that give a page the session, and say what it runs in. */
+  readonly sessionCookies: (client: 'tab' | 'shell') => readonly string[];
+  /**
+   * What the page that made the request runs in: the desktop shell's window, which opened a link that said so, or a
+   * browser's tab. Only looks and pickers follow it (the window's drag region, the native file dialog); nobody gains
+   * anything by claiming to be the other.
+   */
+  readonly clientOf: (headers: IncomingHttpHeaders) => 'tab' | 'shell';
   /** The session cookie's name: the preview proxy keeps it from the site's own server (previewProxy.ts). */
   readonly cookieName: string;
   /** Whether the request names this server, comes from a page allowed to ask, and (for anything but a GET) says where it came from. */
@@ -59,6 +65,7 @@ export function createLaunchAccess(port: number, random: (bytes: number) => Buff
   const handOffToken = secret();
   const appKey = random(SECRET_BYTES);
   const cookieName = `stacki-session-${String(port)}`;
+  const clientCookieName = `stacki-client-${String(port)}`;
   let link = secret();
   const signApp = (appId: string): string => createHmac('sha256', appKey).update(appId).digest('base64url').slice(0, SIGNATURE_CHARS);
   return {
@@ -72,7 +79,11 @@ export function createLaunchAccess(port: number, random: (bytes: number) => Buff
     },
     // HttpOnly: no script reads it, the previewed site's least of all. SameSite=Strict: a link on another site
     // never arrives signed in. No Secure: loopback is plain http, and nothing leaves the computer.
-    sessionCookie: () => `${cookieName}=${session}; HttpOnly; SameSite=Strict; Path=/`,
+    sessionCookies: (client) => [
+      `${cookieName}=${session}; HttpOnly; SameSite=Strict; Path=/`,
+      `${clientCookieName}=${client}; HttpOnly; SameSite=Strict; Path=/`,
+    ],
+    clientOf: (headers) => (cookieValue(headers.cookie, clientCookieName) === 'shell' ? 'shell' : 'tab'),
     cookieName,
     fromOwnPage: (method, headers, reach) => fromOwnPage(method, headers, { port, reach }),
     hasSession: (headers) => sameText(cookieValue(headers.cookie, cookieName) ?? '', session),

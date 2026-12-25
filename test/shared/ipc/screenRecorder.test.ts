@@ -10,16 +10,8 @@
 // NativeImage whose encoded sizes the test chooses.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
-import {
-  FrameBuffer,
-  RECORDING_LIMITS,
-  Recording,
-  ScreenRecorder,
-  fpsForCost,
-  encodeFrame,
-  type RecorderDeps,
-} from '#dist/electron/handlers/ai/screenRecorder.js';
-import type { ScreenshotImage } from '#dist/electron/handlers/ai/screenshotCapture.js';
+import { FrameBuffer, RECORDING_LIMITS, Recording, ScreenRecorder, fpsForCost, encodeFrame, type RecorderDeps } from '#dist/shared/ipc/screenRecorder.js';
+import type { ScreenshotImage } from '#dist/shared/ipc/screenshotCapture.js';
 
 const RECT = { x: 0, y: 0, width: 400, height: 300 };
 

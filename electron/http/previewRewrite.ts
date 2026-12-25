@@ -71,20 +71,58 @@ export function injectionOffset(head: string, more: 'more-to-come' | 'complete')
   return at;
 }
 
-/** The inline script element for `source`, and the CSP source expression that allows exactly it. */
-export function inlineScript(source: string): { readonly element: string; readonly hash: string } {
-  return { element: `<script>${source}</script>`, hash: `'sha256-${createHash('sha256').update(source, 'utf8').digest('base64')}'` };
+/** The frame script as the proxy serves it: its address on the proxy, its bytes, and how a document and a policy name it. */
+export interface ServedScript {
+  /** The path it is served under, its content's hash in the name: another build is another address. */
+  readonly path: string;
+  readonly body: Buffer;
+  /** The CSP source expression that allows exactly it, where the element carries the same hash (CSP 3, "external hash"). */
+  readonly hash: string;
+  /** The element that loads it, before anything after it runs. `nonce` is the site's own, where its policy goes by one. */
+  readonly element: (nonce: string | undefined) => string;
+}
+
+export function servedScript(source: string): ServedScript {
+  const body = Buffer.from(source, 'utf8');
+  const digest = createHash('sha256').update(body);
+  const base64 = digest.copy().digest('base64');
+  const path = `/.stacki/frame-${digest.digest('hex').slice(0, 32)}.js`;
+  return {
+    path,
+    body,
+    hash: `'sha256-${base64}'`,
+    // A classic script without `async` or `defer`: the parser waits for it, so it runs before any of the site's.
+    element: (nonce) => `<script src="${path}" integrity="sha256-${base64}"${nonce === undefined ? '' : ` nonce="${nonce}"`}></script>`,
+  };
+}
+
+/** The nonce a site's policies let scripts in by, when they do: one of the characters base64 and base64url have. */
+export function policyNonce(policies: readonly string[]): string | undefined {
+  for (const policy of policies) {
+    const scripts = /(?:^|;)\s*(?:script-src(?:-elem)?|default-src)\s[^;]*'nonce-([A-Za-z0-9+/_=-]+)'/i.exec(policy);
+    if (scripts?.[1] !== undefined) {
+      return scripts[1];
+    }
+  }
+  return undefined;
 }
 
 const SCRIPT_DIRECTIVES = ['script-src', 'script-src-elem'] as const;
 
+/** How a policy names the frame script: by its address, and by its hash for a policy that lists no addresses it obeys. */
+interface AllowedScript {
+  readonly address: string;
+  readonly hash: string;
+}
+
 /**
  * A site's Content-Security-Policy as the canvas needs it: without `frame-ancestors` (the editor's page frames the
- * site, which is the point of a preview), and with the frame script allowed by its hash wherever the policy would
- * refuse an inline script. A policy that already allows every inline script is left to: adding a hash to it would
- * turn that permission off for the site's own scripts (CSP ignores 'unsafe-inline' beside a hash).
+ * site, which is the point of a preview), and with the frame script allowed wherever the policy would refuse it. Its
+ * address is enough for most policies; its hash as well covers `'strict-dynamic'`, under which addresses are ignored.
+ * A policy that allows every inline script gets the address alone: a hash beside 'unsafe-inline' would turn that
+ * permission off for the site's own scripts.
  */
-export function framablePolicy(policy: string, scriptHash: string): string {
+export function framablePolicy(policy: string, script: AllowedScript): string {
   const directives = policy
     .split(';')
     .map((directive) => directive.trim())
@@ -94,14 +132,14 @@ export function framablePolicy(policy: string, scriptHash: string): string {
   const named = (name: string): string[] | undefined => directives.find((words) => words[0]?.toLowerCase() === name);
   const scripts = SCRIPT_DIRECTIVES.map(named).filter((words) => words !== undefined);
   for (const words of scripts) {
-    allowScript(words, scriptHash);
+    allowScript(words, script);
   }
   const fallback = named('default-src');
-  if (scripts.length === 0 && fallback !== undefined && !allowsEveryInline(fallback)) {
-    // No script directive: scripts fall back to default-src, which says nothing of a hash. A script directive of
-    // its own, with the fallback's sources and the hash, changes nothing else.
+  if (scripts.length === 0 && fallback !== undefined) {
+    // No script directive: scripts fall back to default-src. A script directive of its own, with the fallback's
+    // sources and ours, changes nothing else.
     const added = ['script-src', ...fallback.slice(1)];
-    allowScript(added, scriptHash);
+    allowScript(added, script);
     directives.push(added);
   }
   return directives.map((words) => words.join(' ')).join('; ');
@@ -115,13 +153,14 @@ function allowsEveryInline(words: readonly string[]): boolean {
   return sources.includes("'unsafe-inline'") && !pinned;
 }
 
-function allowScript(words: string[], scriptHash: string): void {
-  if (allowsEveryInline(words)) {
-    return;
-  }
+function allowScript(words: string[], script: AllowedScript): void {
+  const inline = allowsEveryInline(words);
   const none = words.findIndex((source, index) => index > 0 && source.toLowerCase() === "'none'");
   if (none > 0) {
     words.splice(none, 1);
   }
-  words.push(scriptHash);
+  words.push(script.address);
+  if (!inline) {
+    words.push(script.hash);
+  }
 }

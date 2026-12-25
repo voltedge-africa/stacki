@@ -417,6 +417,16 @@ export const BRIDGE_INVOKE = {
   aiSetup: 'ai:setup',
   aiMcpAuth: 'ai:mcpAuth',
   aiBilling: 'ai:billing',
+  answerHostAsk: 'host:answer',
+  runHostCommand: 'host:command',
+  listFolder: 'folders:list',
+  folderPlaces: 'folders:places',
+  createFolder: 'folders:create',
+  findDroppedFolder: 'folders:find',
+  keepUploadedFolder: 'folders:keep',
+  projectFileOf: 'folders:projectFile',
+  releaseUploads: 'folders:release',
+  keepPreferences: 'preferences:keep',
   startTerminal: 'terminal:start',
   resizeTerminal: 'terminal:resize',
   closeTerminal: 'terminal:close',
@@ -517,6 +527,10 @@ export const BRIDGE_EVENTS = {
   onDevRestart: { channel: 'dev:restart', delivers: 'payload' },
   /** A project change a running dev server never loads, or a package install (shared/ipc/devServerControl.ts, parseDevProjectChange). */
   onDevProjectChange: { channel: 'dev:projectChange', delivers: 'payload' },
+  /** The server asks the person something: a file or folder, a notice, a copy (shared/ipc/hostAsks.ts HostAsk). */
+  onHostAsk: { channel: 'host:ask', delivers: 'payload' },
+  /** Preferences another page of this server changed (shared/ipc/keptPreferences.ts). */
+  onPreferencesChanged: { channel: 'preferences:changed', delivers: 'payload' },
   onProgress: { channel: 'progress', delivers: 'payload' },
   onStudioProgress: { channel: 'studio:progress', delivers: 'payload' },
   /** Bytes of the dictation model received so far (shared/properties/voice/dictationModel.ts, parseDownloadProgress). */

@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'vite-plus/test';
-import { framablePolicy, injectionOffset, inlineScript, swapOrigin } from '#dist/electron/http/previewRewrite.js';
+import { framablePolicy, injectionOffset, policyNonce, servedScript, swapOrigin } from '#dist/electron/http/previewRewrite.js';
 
 const SITE = 'http://127.0.0.1:4321';
 const PROXY = 'http://127.0.0.1:47611';
@@ -70,36 +70,56 @@ test('while the opening could still be a doctype or a comment, more of the docum
   }
 });
 
-test('the inline script is allowed by the hash of exactly its text', () => {
-  const script = inlineScript('console.log("frame");');
-  assert.equal(script.element, '<script>console.log("frame");</script>');
-  assert.equal(script.hash, `'sha256-${createHash('sha256').update('console.log("frame");').digest('base64')}'`);
+test('the served script is named by its content, and its element carries the hash and the site’s nonce', () => {
+  const source = 'console.log("frame");';
+  const script = servedScript(source);
+  const base64 = createHash('sha256').update(source).digest('base64');
+  assert.match(script.path, /^\/\.stacki\/frame-[0-9a-f]{32}\.js$/);
+  assert.notEqual(servedScript(`${source}//`).path, script.path, 'another build is another address');
+  assert.equal(script.body.toString('utf8'), source);
+  assert.equal(script.hash, `'sha256-${base64}'`);
+  assert.equal(script.element(undefined), `<script src="${script.path}" integrity="sha256-${base64}"></script>`);
+  assert.equal(script.element('r4nd0m=='), `<script src="${script.path}" integrity="sha256-${base64}" nonce="r4nd0m=="></script>`);
+});
+
+test('a site’s nonce is read from the directive that governs scripts, and nothing that could end the attribute is one', () => {
+  assert.equal(policyNonce(["img-src *; script-src 'self' 'nonce-r4nd0m=='"]), 'r4nd0m==');
+  assert.equal(policyNonce(['img-src *', "default-src 'nonce-abc_-'"]), 'abc_-');
+  assert.equal(policyNonce(["style-src 'nonce-forstyles'"]), undefined);
+  assert.equal(policyNonce(['script-src \'nonce-a" onload="x\'']), undefined);
+  assert.equal(policyNonce([]), undefined);
 });
 
 const HASH = "'sha256-abc='";
+const ADDRESS = 'http://127.0.0.1:4000/.stacki/frame-abc.js';
+const SCRIPT = { address: ADDRESS, hash: HASH };
+const OURS = `${ADDRESS} ${HASH}`;
 
 test('a policy that forbids framing loses only that', () => {
-  assert.equal(framablePolicy("frame-ancestors 'none'", HASH), '');
-  assert.equal(framablePolicy("img-src *; Frame-Ancestors 'self' https://a.example; object-src 'none'", HASH), "img-src *; object-src 'none'");
+  assert.equal(framablePolicy("frame-ancestors 'none'", SCRIPT), '');
+  assert.equal(framablePolicy("img-src *; Frame-Ancestors 'self' https://a.example; object-src 'none'", SCRIPT), "img-src *; object-src 'none'");
 });
 
-test('a strict script policy gains the hash, wherever scripts are governed', () => {
-  assert.equal(framablePolicy("script-src 'self'", HASH), `script-src 'self' ${HASH}`);
-  assert.equal(framablePolicy("script-src 'none'", HASH), `script-src ${HASH}`);
+test('a strict script policy gains the script’s address and hash, wherever scripts are governed', () => {
+  assert.equal(framablePolicy("script-src 'self'", SCRIPT), `script-src 'self' ${OURS}`);
+  assert.equal(framablePolicy("script-src 'none'", SCRIPT), `script-src ${OURS}`);
   assert.equal(
-    framablePolicy("script-src 'self' 'nonce-r4nd0m'; script-src-elem 'self'", HASH),
-    `script-src 'self' 'nonce-r4nd0m' ${HASH}; script-src-elem 'self' ${HASH}`,
+    framablePolicy("script-src 'self' 'nonce-r4nd0m'; script-src-elem 'self'", SCRIPT),
+    `script-src 'self' 'nonce-r4nd0m' ${OURS}; script-src-elem 'self' ${OURS}`,
   );
   // No script directive: scripts fall back to default-src, so one is added with the fallback's sources.
-  assert.equal(framablePolicy("default-src 'self'; img-src data:", HASH), `default-src 'self'; img-src data:; script-src 'self' ${HASH}`);
-  assert.equal(framablePolicy("default-src 'none'", HASH), `default-src 'none'; script-src ${HASH}`);
+  assert.equal(framablePolicy("default-src 'self'; img-src data:", SCRIPT), `default-src 'self'; img-src data:; script-src 'self' ${OURS}`);
+  assert.equal(framablePolicy("default-src 'none'", SCRIPT), `default-src 'none'; script-src ${OURS}`);
 });
 
-test('a policy that allows every inline script is left as it is, since a hash would turn that off', () => {
-  assert.equal(framablePolicy("script-src 'self' 'unsafe-inline'", HASH), "script-src 'self' 'unsafe-inline'");
-  assert.equal(framablePolicy("default-src 'self' 'unsafe-inline'", HASH), "default-src 'self' 'unsafe-inline'");
+test('a policy that allows every inline script gains the address alone, since a hash would turn that off', () => {
+  assert.equal(framablePolicy("script-src 'self' 'unsafe-inline'", SCRIPT), `script-src 'self' 'unsafe-inline' ${ADDRESS}`);
+  assert.equal(
+    framablePolicy("default-src 'self' 'unsafe-inline'", SCRIPT),
+    `default-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' ${ADDRESS}`,
+  );
   // Beside a nonce, 'unsafe-inline' is already ignored by the browser: the hash is needed.
-  assert.equal(framablePolicy("script-src 'unsafe-inline' 'nonce-x'", HASH), `script-src 'unsafe-inline' 'nonce-x' ${HASH}`);
+  assert.equal(framablePolicy("script-src 'unsafe-inline' 'nonce-x'", SCRIPT), `script-src 'unsafe-inline' 'nonce-x' ${OURS}`);
   // A policy that says nothing of scripts governs none.
-  assert.equal(framablePolicy('img-src *', HASH), 'img-src *');
+  assert.equal(framablePolicy('img-src *', SCRIPT), 'img-src *');
 });

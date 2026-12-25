@@ -56,6 +56,9 @@ import { MicButton } from './MicButton';
 import { useComposerVoice } from './useComposerVoice';
 import { QueuedPrompts } from './QueuedPrompts';
 import './composer.css';
+import { parseFolderFoundReply } from '../../../../shared/ipc/hostAsks';
+import { parseIpcPayload } from '../../../../shared/ipc/ipcPayloads';
+import { droppedFilePaths, fileSender, releaseCopies } from '../../../ipc/droppedFiles';
 import { failureText } from '../../../lib/failureText';
 
 /** The key that queues, as the placeholder names it. */
@@ -376,7 +379,28 @@ export function ChatComposer({
   );
 }
 
+// In a browser a dropped file has no path, so the server says which project file it is a copy of, when it is one.
+async function projectFileDropped(file: File, projectPath: string): Promise<string | undefined> {
+  const copies = await droppedFilePaths([file]);
+  const [uploaded] = copies;
+  if (uploaded === undefined) {
+    return undefined;
+  }
+  try {
+    const reply = parseFolderFoundReply(await window.avb.projectFileOf(parseIpcPayload('folders:projectFile', { projectPath, uploaded })));
+    return reply.ok ? reply.value : undefined;
+  } finally {
+    releaseCopies(copies);
+  }
+}
+
 async function attachmentFor(file: File, projectPath: string, translate: Translator): Promise<DraftAttachment> {
+  if (fileSender() !== undefined && !file.type.startsWith('image/')) {
+    const own = await projectFileDropped(file, projectPath);
+    if (own !== undefined) {
+      return { id: crypto.randomUUID(), preview: undefined, attachment: { kind: 'file', path: own } };
+    }
+  }
   const filePath = window.avb.getFilePath(file);
   const root = projectPath.endsWith('/') ? projectPath : `${projectPath}/`;
   if (filePath !== undefined && filePath.startsWith(root) && !file.type.startsWith('image/')) {

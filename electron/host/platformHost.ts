@@ -3,14 +3,16 @@
 // `electron`; whoever starts them builds it:
 //
 //   electron/host/electronHost.ts   Electron's `app`, `safeStorage`, `shell`, `dialog`, `utilityProcess` and windows.
-//   electron/host/standInHost.ts    plain Node, for the headless server, until electron/host/node/ replaces each part.
+//   electron/host/nodeHost.ts       plain Node, for the headless server, on the replacements in electron/host/node/.
 //
 // A member is here because a service needs it, not because Electron has it. Where a platform cannot do something
 // (photograph a page, show a native dialog) the member says so in its type: it is optional, or its answer is a
 // refusal, and the service that asked reports that as the expected failure it is. Nothing here pretends.
 //
 // The types are this file's own, shaped so Electron's values fit them as they are.
+import type { HostCommand } from '../../shared/ipc/hostAsks';
 import type { UpdateAction, UpdateState } from '../../shared/ipc/updateState';
+import type { PageAsks } from './pageAsks';
 
 export interface PlatformHost {
   /** Whether this is an installed build or the sources being run, and where the sources are. */
@@ -31,6 +33,20 @@ export interface PlatformHost {
   /** The microphone as the operating system sees it (electron/app/microphoneAccess.ts). */
   readonly microphone: () => MicrophoneSystem;
   readonly updates: PlatformUpdates;
+  /** What a program whose interface runs in a browser does besides. Electron, which is its own window, leaves it out. */
+  readonly remote?: PlatformRemote;
+}
+
+/**
+ * The server's side of a page in a browser: the questions put to it, the folders it may look through to choose one,
+ * the files it sent, and the commands of its in-app menu that a page cannot carry out itself.
+ */
+export interface PlatformRemote {
+  readonly asks: Pick<PageAsks, 'answer'>;
+  /** Where files the page sent are kept: nothing outside it is ever moved or removed as an upload. */
+  readonly uploadsRoot: string;
+  /** Carries out a window or program command; false when nothing here can (no window is attached). */
+  readonly run: (command: HostCommand) => Promise<boolean>;
 }
 
 type PlatformBuild = { readonly kind: 'packaged' } | { readonly kind: 'development'; readonly appPath: string };
@@ -188,8 +204,8 @@ interface PlatformCapture {
   readonly photographPage?: (request: PhotographRequest) => Promise<PagePhotograph>;
   /** Loads a page in a hidden browser page with nothing cached, and reports what its own performance observers saw. */
   readonly measurePage?: (request: MeasureRequest) => Promise<PageMeasure>;
-  /** Decodes an image a person attached, for its small preview in the transcript. */
-  readonly decodeImage?: (bytes: Buffer) => CapturedImage;
+  /** Makes the small preview kept beside an attached image: a JPEG at most `width` pixels wide, or undefined when the bytes are not a picture. */
+  readonly shrinkImage?: (bytes: Buffer, options: { readonly width: number; readonly quality: number }) => Promise<Buffer | undefined>;
 }
 
 /**

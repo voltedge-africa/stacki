@@ -19,6 +19,12 @@ const READY_POLL_MS = 10;
 /** How much of the end of the log goes into the message about a server that did not start. */
 const LOG_TAIL_LINES = 6;
 
+// The runtime's own settings for the server, and for no process it starts: they are arguments, which nothing inherits.
+// The middle optimising compiler is off: the server mostly waits on the disk and the network, and without it about
+// 2 MB of the runtime's own code is never read in, for no measured processor time (docs/plans/thin-client.md, "Fourth
+// round", which lists what else was tried: `--optimize-for-size` left a very long page unable to answer a selection).
+export const SERVER_RUNTIME_FLAGS = ['--no-maglev'] as const;
+
 export interface StartedServer {
   readonly process: ProcessReference;
   /** Takes the shell's address, one line. */
@@ -48,7 +54,7 @@ export async function startServer(
   const log = fs.openSync(logFile, 'a', 0o600);
   const [program, ...args] = command;
   // Entry 3 is the guard's pipe: the server holds it for as long as it lives, and has no other use for it (guard.mts).
-  const child = spawn(program, args, {
+  const child = spawn(program, [...SERVER_RUNTIME_FLAGS, ...args], {
     cwd: os.homedir(),
     detached: true,
     // The allocator's settings are read when the process starts, so they are given here (bridge/serverAllocator.ts).

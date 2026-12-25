@@ -4,8 +4,9 @@
 // the compiler's working memory). The C library keeps what is freed for the next burst: after the first large blocks
 // it stops asking the system for them one by one and carves them from its own pools, which then never shrink. Measured
 // with the reference project open and untouched, the server held 179 to 197 MB as it comes, and 150 to 156 MB with the
-// two settings below (docs/plans/thin-client.md, "Measured results"): 64 KB and larger blocks stay the system's, given
-// back the moment they are freed, and the pools are two, not one per thread.
+// two pools and blocks of 64 KB and larger left to the system (docs/plans/thin-client.md, "Measured results"). At
+// 32 KB and larger it holds about 7 MB less again (122 to 126 MB against 129 to 133), for no measured processor time: such a
+// block is given back the moment it is freed, and the pools are two, not one per thread.
 //
 // The settings are read by the C library once, when the process starts, so they are variables in the server's
 // environment and the launcher sets them. A variable the person has set themselves is left as it is. The server then
@@ -17,7 +18,7 @@
 // Code intelligence, the largest of them, held 399 MB as it comes and 366 MB with the settings.
 
 /** glibc's names. The trailing underscore is theirs. */
-const ALLOCATOR_SETTINGS = { MALLOC_ARENA_MAX: '2', MALLOC_MMAP_THRESHOLD_: '65536' } as const;
+const ALLOCATOR_SETTINGS = { MALLOC_ARENA_MAX: '2', MALLOC_MMAP_THRESHOLD_: '32768' } as const;
 /** Names the variables the launcher added, so the server knows which to forget and which were the person's. */
 export const ALLOCATOR_NOTE_VARIABLE = 'STACKI_SERVER_ALLOCATOR';
 

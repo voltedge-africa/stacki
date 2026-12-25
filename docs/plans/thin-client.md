@@ -344,6 +344,21 @@ Expected, not measured: the resident server near its start-screen size (91 to 95
 against 147 MB with a project open now; the worker 150 to 200 MB while it lives, and a first call
 after an idle minute that waits for it to start.
 
+### Estimate (2026-12-25, after the fourth round)
+
+- **Moves:** every channel that reads or writes project text, with the document actors, parsers, scans, audits, style model
+  and catalog. Of 112 handler files, 39 files use the actors; 19 touch undo tokens or journals; the shared state is in the
+  closure of `appServices.ts` (1,190 lines).
+- **Resident figure:** 90 to 100 MB with a project open and untouched, against 122 to 123 now. Evidence: the server on the
+  start screen is 84.5 MB, about 54 of it the Node binary's own pages; a probe without TypeScript alone read 15 MB lower.
+  The app with a project open would go from about 340 MB to about 310 to 320: **the worker alone does not reach 300.**
+- **While the worker lives:** a second runtime, so 60 to 100 MB more than now while editing, and about that on the full-load peak.
+  The first action after an idle minute waits for it (a worker thread started cold in 0.6 to 1.1 s; a process is no faster).
+- **Work:** 8 to 14 hours of agent working time: the state out of the closure 3 to 5, undo to disk 1 to 2, the host and
+  channel forwarding 2 to 3, the suite that ends the worker between steps 2 to 3, measuring and fixing the rest.
+- **Risk:** high. A mistake shows as a lost write, an undo that does nothing, or events out of order, and all 444 channels
+  cross the new boundary or must be proved not to.
+
 ### What was done in its place (measured: "Second round", above)
 
 The server gives memory back without a second process: a full collection once it has been quiet
@@ -372,3 +387,34 @@ Not taken: skipping JSDoc parsing in code intelligence (about 20 MB, but hovers 
 project scan alone. Thirty modules load TypeScript when a project opens (page parsing, the scan, settings tracing, fonts,
 publishing) and every write parses, so a helper for one of them frees nothing. Keeping the compiler out of the resident server
 is the project worker above, with its four prerequisites.
+
+## Fourth round (2026-12-25): the resident server's runtime settings
+
+Server PSS in the packaged app on Linux, reference project, each flag alone against none (139 to 146 MB with a project open and
+untouched 60 s, 91 to 93 MB on the start screen).
+
+| Setting | Start screen | Project open | Verdict |
+|---|---|---|---|
+| `--jitless`, `--lite-mode` | | | the window cannot be reached: no WebAssembly |
+| `--no-turbofan`; `--no-maglev` | 87; 89 | 139; 143 | alone, little |
+| Both of those together | 84 | 133 | processor time 9 s to 29 s |
+| `--optimize-for-size` | 91 | 139 | alone, nothing |
+| `--no-flush-bytecode` | 92 | 149 | the default flushing is worth 8 MB |
+| `--flush-baseline-code --bytecode-old-age=1` | 90 | 135 | |
+| `--single-threaded-gc`, `--v8-pool-size=0` or `1`, `--max-lazy`, `UV_THREADPOOL_SIZE=2` | 92 to 93 | 141 to 146 | nothing |
+| `--optimize-for-size --flush-baseline-code --no-maglev` | 90 | 127 to 129 | **breaks a very long page**: it never answers a selection |
+| `--flush-baseline-code --no-maglev` | 85 | 118 to 129 | with a project open, no different from none |
+| **`--no-maglev`** | **about 2 MB under none** | no measured difference | **kept** (`desktop/launcher/serverProcess.mts`) |
+
+The full-load session passes with the kept set and failed every time with `--optimize-for-size`, on the step that selects in the long
+page. Why is not known (the recursion depth is the same with and without it). The idle figures alone did not show it: a server
+setting is checked against the full-load session before it is kept.
+
+Two other cuts are kept: modules staged without comments or indentation (`desktop/scripts/stripSource.mts`; 88.7 to 84.0 MB on
+the start screen, 129 to 121 MB with a project open), and `MALLOC_MMAP_THRESHOLD_` at 32 KB instead of 64 (129 to 133 MB against
+122 to 126 with a project open; 16 and 8 KB give the same, `MALLOC_ARENA_MAX=1` and `MALLOC_TOP_PAD_=1` nothing).
+
+What the server holds at idle (heap snapshot and `/proc/<pid>/smaps` of the packaged server). On the start screen about 54 of
+89 MB are pages of the Node binary itself, its code and its read-only data, and 33 MB are memory of its own: no cut in Stacki's
+modules reaches under 80 MB there. With a project open the heap holds 44 MB, of it 17 strings (module sources) and 11 compiled
+code; no cache of the project's data is large, so there was none to drop. The TypeScript compiler is the largest module by far.

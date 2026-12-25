@@ -62,8 +62,8 @@ export interface SocketTransport extends BridgeTransport {
   readonly deliver: (channel: string, payload: unknown) => 'heard' | 'unheard';
   /** Asks for a lost server now, and starts the pauses between tries over: the person pressed "Try again". */
   readonly retry: () => void;
-  /** Calls sent and not yet answered. */
-  readonly inFlight: () => number;
+  /** The channels of the calls sent and not yet answered. */
+  readonly inFlight: () => readonly string[];
 }
 
 /** What a call fails with once the server is gone: the sentence a toast shows. */
@@ -72,6 +72,7 @@ const CONNECTION_LOST = 'Stacki lost its connection to this page. Try again in a
 type Link = 'opening' | 'open' | 'lost';
 
 interface PendingCall {
+  readonly channel: string;
   readonly resolve: (value: unknown) => void;
   readonly reject: (error: Error) => void;
 }
@@ -210,7 +211,7 @@ export function createSocketTransport(options: SocketTransportOptions): SocketTr
       const id = nextId;
       nextId += 1;
       return new Promise<unknown>((resolve, reject) => {
-        pending.set(id, { resolve, reject });
+        pending.set(id, { channel, resolve, reject });
         post({ kind: 'invoke', id, channel, payload });
       });
     },
@@ -225,7 +226,7 @@ export function createSocketTransport(options: SocketTransportOptions): SocketTr
       };
     },
     deliver,
-    inFlight: () => pending.size,
+    inFlight: () => [...pending.values()].map((call) => call.channel),
     retry: () => {
       retryDelayMs = RETRY_FIRST_MS;
       askNow();

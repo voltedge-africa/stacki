@@ -65,8 +65,9 @@ export function domBlocker(page: Document, fields: FieldWatch): DomBlocker | und
   if ([...page.querySelectorAll('iframe')].some((frame) => !frame.src.endsWith('#avb-design'))) {
     return 'frame';
   }
-  // A code editor's cursor and buffer, and a terminal's scrollback, live only in this page.
-  if (page.querySelector('.cm-editor') !== null) {
+  // The cursor in a code editor, and a terminal's scrollback, live only in this page. A field's code editor without the
+  // cursor shows what the page holds; the Files and code windows are held by the editor's own state (appRest.ts).
+  if (page.querySelector('.cm-editor.cm-focused') !== null) {
     return 'code-editor';
   }
   return page.querySelector('.xterm') === null ? undefined : 'terminal';

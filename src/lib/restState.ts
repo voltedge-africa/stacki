@@ -14,13 +14,14 @@ export function restReturn(): RestRecord | undefined {
   return returned;
 }
 
-let callsInFlight: () => number = () => 0;
+let callsInFlight: () => readonly string[] = () => [];
 
-export function reportCallsInFlight(read: () => number): void {
+export function reportCallsInFlight(read: () => readonly string[]): void {
   callsInFlight = read;
 }
 
-export function bridgeCallsInFlight(): number {
+/** The channels of the calls the server has not answered yet. */
+export function bridgeCallsInFlight(): readonly string[] {
   return callsInFlight();
 }
 

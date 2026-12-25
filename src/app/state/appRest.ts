@@ -29,7 +29,7 @@ import type { LeftTab } from '../appTypes';
 
 export const REST_LIMITS = {
   /** How often a resting page that something kept awake looks again: a save or a reply ends without any input. */
-  retryMs: 5_000,
+  retryMs: 1_000,
   /** Between looks while the restored page is not there yet. */
   restoreStepMs: 50,
 } as const satisfies Record<string, number>;
@@ -47,6 +47,9 @@ const RESTING_TABS: ReadonlySet<LeftTab> = new Set<LeftTab>([
   'ai',
 ]);
 
+/** Reads the editor repeats or runs long on its own: a new page asks them again, so none is work a rest could lose. */
+const BACKGROUND_READS: ReadonlySet<string> = new Set(['dev:probe', 'style:selectorUsage']);
+
 export type RestBlocker = string;
 
 /** What in the editor's own state keeps it awake; undefined when nothing does. */
@@ -58,7 +61,7 @@ export function appBlocker(app: ShellView): RestBlocker | undefined {
   if (app.devStatus !== 'on' || app.busy !== undefined) {
     return 'busy';
   }
-  if (page.save.tag !== 'clean' || app.propertySave.saving.current || bridgeCallsInFlight() > 0) {
+  if (page.save.tag !== 'clean' || app.propertySave.saving.current || bridgeCallsInFlight().some((channel) => !BACKGROUND_READS.has(channel))) {
     return 'saving';
   }
   if (app.inPreview || app.previewRef !== undefined) {
@@ -210,13 +213,22 @@ export function useGoToRest(app: ShellView): void {
 }
 
 async function goToRest(app: { readonly current: ShellView }, fields: FieldWatch, id: string): Promise<void> {
-  const blocked = (): boolean => !mayRestHere() || appBlocker(app.current) !== undefined || domBlocker(document, fields) !== undefined;
+  // What holds the editor awake is written on the document: the first thing anyone asking "why is it still awake" needs.
+  const blocked = (): boolean => {
+    const reason = mayRestHere() ? (appBlocker(app.current) ?? domBlocker(document, fields)) : 'visible-tab';
+    document.documentElement.dataset['restHeld'] = reason ?? '';
+    return reason !== undefined;
+  };
   if (blocked()) {
     return;
   }
   const canvas = await canvasStill();
   // Asked again: a person, or the server, may have done something while the picture was drawn.
-  if (canvas === 'held' || pageRest() !== 'resting' || blocked()) {
+  if (pageRest() !== 'resting' || blocked()) {
+    return;
+  }
+  if (canvas === 'held') {
+    document.documentElement.dataset['restHeld'] = 'canvas';
     return;
   }
   const record = recordOf(app.current, editorStill(document, canvas));

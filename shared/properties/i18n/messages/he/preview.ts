@@ -178,6 +178,7 @@ export const messages = {
   'preview.text.source.saved': '{path} עודכן ב-{file}',
   'preview.text.source.undo': 'ביטול',
   'preview.text.source.uses': { one: 'מקום אחד', two: 'בשימוש בשני מקומות', other: 'בשימוש ב-{count} מקומות' },
+  'preview.text.holdsValue': 'הטקסט הזה מכיל ערך ממקום אחר, ולכן אי אפשר לשנות אותו כאן. שום דבר לא נשמר.',
   'preview.text.sourceChanged': 'הנתונים השתנו בדיסק בזמן העריכה. הטקסט לא נשמר; יש לבחור אותו שוב.',
   'preview.text.unsafe': 'אי אפשר לערוך את הטקסט הזה בבטחה.',
   'preview.text.waitingRender': 'עריכת הטקסט ממתינה לרינדור המקור הנוכחי.',

@@ -187,6 +187,7 @@ export const messages = {
     many: 'Użyte w {count} miejscach',
     other: 'Użyte w {count} miejscach',
   },
+  'preview.text.holdsValue': 'Ten tekst zawiera wartość z innego miejsca, więc nie można go tu zmienić. Nic nie zapisano.',
   'preview.text.sourceChanged': 'Dane zmieniły się na dysku podczas edycji. Tekst nie został zapisany; zaznacz go ponownie.',
   'preview.text.unsafe': 'Tego tekstu nie można bezpiecznie edytować.',
   'preview.text.waitingRender': 'Edycja tekstu czeka na bieżący render źródła.',

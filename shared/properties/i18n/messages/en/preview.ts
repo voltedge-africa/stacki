@@ -179,6 +179,7 @@ export const messages = {
   'preview.text.source.saved': 'Updated {path} in {file}',
   'preview.text.source.undo': 'Undo',
   'preview.text.source.uses': { one: '1 place', other: 'Used in {count} places' },
+  'preview.text.holdsValue': 'This text holds a value from elsewhere, so it cannot be changed here. Nothing was saved.',
   'preview.text.sourceChanged': 'The data changed on disk while editing. The text was not saved; select it again.',
   'preview.text.unsafe': 'This text cannot be edited safely.',
   'preview.text.waitingRender': 'Text editing is waiting for the current source render.',

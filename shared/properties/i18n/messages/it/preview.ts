@@ -184,6 +184,7 @@ export const messages = {
   'preview.text.source.saved': 'Aggiornato {path} in {file}',
   'preview.text.source.undo': 'Annulla',
   'preview.text.source.uses': { one: '1 punto', other: 'Usato in {count} punti' },
+  'preview.text.holdsValue': 'Questo testo contiene un valore proveniente da altrove, quindi non si può modificare qui. Nulla è stato salvato.',
   'preview.text.sourceChanged': 'I dati sono cambiati su disco durante la modifica. Il testo non è stato salvato; selezionalo di nuovo.',
   'preview.text.unsafe': 'Questo testo non si può modificare in sicurezza.',
   'preview.text.waitingRender': 'La modifica del testo è in attesa del rendering corrente del sorgente.',

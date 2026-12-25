@@ -183,6 +183,7 @@ export const messages = {
   'preview.text.source.saved': '{path} actualizado en {file}',
   'preview.text.source.undo': 'Deshacer',
   'preview.text.source.uses': { one: 'Usado en 1 lugar', other: 'Usado en {count} lugares' },
+  'preview.text.holdsValue': 'Este texto contiene un valor de otro lugar, así que no se puede cambiar aquí. No se guardó nada.',
   'preview.text.sourceChanged': 'Los datos cambiaron en el disco durante la edición. El texto no se guardó; selecciónalo de nuevo.',
   'preview.text.unsafe': 'Este texto no se puede editar de forma segura.',
   'preview.text.waitingRender': 'La edición de texto espera a que se dibuje el código actual.',

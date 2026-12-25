@@ -6,8 +6,6 @@
 // page asks the server, which asks the desktop shell), so an item only names the command, and each menu says how.
 import type { MessageKey as MenuMessageKey } from '../properties/i18n/messages/en/menu';
 
-export type { MenuMessageKey };
-
 /** A key as the menu writes it. `primary` is ⌘ on a Mac and Ctrl elsewhere. */
 export interface MenuKey {
   readonly key: string;
@@ -16,7 +14,7 @@ export interface MenuKey {
 }
 
 /** Commands the page carries out itself, on the `menu:<name>` channels (shared/ipc/ipcEvents.ts). */
-export type PageCommand = 'settings' | 'openProject' | 'closeProject' | 'undo' | 'redo' | 'copy' | 'paste' | 'copySelection' | 'insert' | 'restartPreview';
+type PageCommand = 'settings' | 'openProject' | 'closeProject' | 'undo' | 'redo' | 'copy' | 'paste' | 'copySelection' | 'insert' | 'restartPreview';
 
 export type MenuCommand =
   | PageCommand

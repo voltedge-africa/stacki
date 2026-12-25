@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 import { CANVAS, hasBrowser, inBrowser, makeSite, PROJECT_OPEN, SELECTED_ROWS, serveEditor } from '../../helpers/editorInBrowser.ts';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
+import { waitFor } from '../../helpers/waitFor.mts';
 
 const browserTest = test.runIf(hasBrowser);
 
@@ -114,13 +115,20 @@ browserTest('a dropped connection comes back, a refused copy is made on a press,
     );
     assert.ok(typeof link === 'object' && link !== null);
     await page.evaluate(`(window.suiteStillHere = true)`);
-    // The frame's document may still be loading, so it is clicked a few times.
-    for (let press = 0; press < 5; press += 1) {
-      for (const type of ['mousePressed', 'mouseReleased']) {
-        await page.command('Input.dispatchMouseEvent', { type, ...link, button: 'left', clickCount: 1 });
-      }
-      await page.evaluate('new Promise((resolve) => setTimeout(resolve, 200))');
-    }
+    // The frame's document may still be loading, so it is clicked until it says a click arrived.
+    await waitFor({
+      what: 'the link is clicked',
+      read: async () => {
+        for (const type of ['mousePressed', 'mouseReleased']) {
+          await page.command('Input.dispatchMouseEvent', { type, ...link, button: 'left', clickCount: 1 });
+        }
+        return page.evaluate(`window.suiteAnswers.some((answer) => answer.id === 'clicked')`);
+      },
+      until: (clicked) => clicked === true,
+    });
+    // As long as going there would take: the same address, asked of the same server.
+    const elsewhere = `new URL('/elsewhere', document.querySelector('[data-preview-mode-frame="current"]').src)`;
+    await page.evaluate(`fetch(${elsewhere}, { mode: 'no-cors' }).then(() => fetch(${elsewhere}, { mode: 'no-cors' })).then(() => true)`);
     assert.equal(await page.evaluate('window.suiteStillHere'), true, 'the editor is still in the tab');
   });
 });

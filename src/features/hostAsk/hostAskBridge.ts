@@ -1,6 +1,5 @@
 // The renderer's side of the server's questions and the folder browser's calls (shared/ipc/hostAsks.ts).
 import {
-  parseFolderFoundReply,
   parseFolderPageReply,
   parseFolderPathReply,
   parseFolderPlacesReply,
@@ -35,13 +34,4 @@ export async function folderPlaces(): Promise<FolderResult<readonly FolderPlace[
 
 export async function createFolder(parent: string, name: string): Promise<FolderResult<string>> {
   return parseFolderPathReply(await window.avb.createFolder(parseIpcPayload('folders:create', { parent, name })));
-}
-
-export async function findDroppedFolder(dropped: IpcPayloads['folders:find']): Promise<string | undefined> {
-  const found = parseFolderFoundReply(await window.avb.findDroppedFolder(parseIpcPayload('folders:find', dropped)));
-  return found.ok ? found.value : undefined;
-}
-
-export async function keepUploadedFolder(uploaded: string, parent: string): Promise<FolderResult<string>> {
-  return parseFolderPathReply(await window.avb.keepUploadedFolder(parseIpcPayload('folders:keep', { uploaded, parent })));
 }

@@ -68,6 +68,12 @@ const ACTOR = `(() => {
     });
     return;
   }
+  // A click a person made (the browser's own event), which a suite sends through DevTools.
+  window.addEventListener('click', (event) => {
+    if (event.isTrusted) {
+      window.parent.postMessage({ suiteAnswer: { id: 'clicked' } }, '*');
+    }
+  }, true);
   window.addEventListener('message', (event) => {
     const ask = event.data !== null && typeof event.data === 'object' ? event.data.suiteAsk : undefined;
     if (ask === undefined) {
@@ -124,15 +130,21 @@ export async function inBrowser<Value>(address: string, visit: (editor: EditorPa
 }
 
 function driverOf(page: HeadlessPage): EditorPage {
+  // A page that starts over while it is being asked has no answer yet: the next look asks the new one.
+  const look = (expression: string): Promise<unknown> =>
+    page.evaluate(expression).catch((error: unknown) => {
+      if (error instanceof Error && /navigated or closed|context was destroyed|Cannot find context/.test(error.message)) {
+        return undefined;
+      }
+      throw error;
+    });
   return {
     page,
     until: async (what, expression) => {
-      await waitFor({ what, read: () => page.evaluate(expression), until: (value) => value === true, pollCountMax: POLLS_MAX });
+      await waitFor({ what, read: () => look(expression), until: (value) => value === true, pollCountMax: POLLS_MAX });
     },
     text: async (what, expression) =>
-      String(
-        await waitFor({ what, read: () => page.evaluate(expression), until: (value) => typeof value === 'string' && value !== '', pollCountMax: POLLS_MAX }),
-      ),
+      String(await waitFor({ what, read: () => look(expression), until: (value) => typeof value === 'string' && value !== '', pollCountMax: POLLS_MAX })),
     askCanvas: async (ask) => {
       await page.evaluate(`(${CANVAS}.contentWindow.postMessage({ suiteAsk: ${JSON.stringify(ask)} }, '*'), true)`);
     },

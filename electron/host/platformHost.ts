@@ -41,7 +41,7 @@ export interface PlatformHost {
  * The server's side of a page in a browser: the questions put to it, the folders it may look through to choose one,
  * the files it sent, and the commands of its in-app menu that a page cannot carry out itself.
  */
-export interface PlatformRemote {
+interface PlatformRemote {
   readonly asks: Pick<PageAsks, 'answer'>;
   /** Where files the page sent are kept: nothing outside it is ever moved or removed as an upload. */
   readonly uploadsRoot: string;

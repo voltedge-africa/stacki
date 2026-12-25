@@ -12,7 +12,6 @@ import { boolean, count, list, object, optional, pathText, record, text, type Pa
 import { parsePreferenceChange } from './keptPreferences';
 
 const PICK_CHOICES = ['folder', 'file', 'files'] as const;
-export type PickChoice = (typeof PICK_CHOICES)[number];
 
 const NOTICE_TONES = ['info', 'warning', 'error'] as const;
 
@@ -174,7 +173,7 @@ function finite(input: unknown): number {
 }
 
 /** What a command of the window or the program does; which ones a page can ask for depends on what is around it. */
-export const HOST_COMMANDS = ['minimize', 'maximize', 'fullScreen', 'closeWindow', 'openInBrowser', 'quit'] as const;
+const HOST_COMMANDS = ['minimize', 'maximize', 'fullScreen', 'closeWindow', 'openInBrowser', 'quit'] as const;
 export type HostCommand = (typeof HOST_COMMANDS)[number];
 
 /** One name directly inside a dropped folder, by which the server recognises the folder on its own disk. */

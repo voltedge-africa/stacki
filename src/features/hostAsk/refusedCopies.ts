@@ -37,7 +37,7 @@ export function catchRefusedCopies(clipboard: Pick<Clipboard, 'writeText'>, rout
       }
     }
   };
-  Object.defineProperty(clipboard, 'writeText', { configurable: true, value: writeText });
+  Object.defineProperty(clipboard, 'writeText', { configurable: true, writable: true, value: writeText });
   return () => {
     Reflect.deleteProperty(clipboard, 'writeText');
   };

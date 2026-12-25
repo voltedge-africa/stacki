@@ -11,7 +11,7 @@ export interface FolderScope {
   readonly hidden: 'left-out' | 'included';
 }
 
-export type FolderListing =
+type FolderListing =
   /** Nothing of this folder has arrived; `previous` stays on screen so the list does not blink between two folders. */
   | { readonly kind: 'opening' }
   | {

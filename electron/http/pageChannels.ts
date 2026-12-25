@@ -29,7 +29,7 @@ const BROWSER_PAGE: ChannelCaller = {};
 const AWAY_MS_MAX = 60_000;
 
 /** Who connects: what the page runs in, and the name it gives itself for as long as it is loaded. */
-export interface ConnectingPage {
+interface ConnectingPage {
   readonly client: PageClient;
   readonly name?: string;
   /** `again`: the page had a connection and lost it. */
@@ -55,10 +55,10 @@ export interface PageChannelOptions {
 }
 
 /** What a page runs in: a browser's tab, or the desktop shell's own window (localAccess.ts tells them apart). */
-export type PageClient = 'tab' | 'shell';
+type PageClient = 'tab' | 'shell';
 
 /** The page a question of the server's goes to (host/pageAsks.ts), and what it runs in. */
-export interface AskedPage extends AskablePage {
+interface AskedPage extends AskablePage {
   readonly client: PageClient;
 }
 

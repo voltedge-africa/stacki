@@ -14,7 +14,7 @@ import { reportErrorToast } from '../../ui/errorNotices';
 import { askPerson } from '../../ui/hostQuestions';
 
 /** Asks the server for a window or program command; false when nothing around it can. */
-export async function runHostCommand(command: HostCommand): Promise<boolean> {
+async function runHostCommand(command: HostCommand): Promise<boolean> {
   const reply = record(await window.avb.runHostCommand(parseIpcPayload('host:command', { command })));
   return boolean(reply['done']);
 }

@@ -58,7 +58,7 @@ async function readHere(address: string): Promise<Blob | undefined> {
   }
 }
 
-export function dataAddress(blob: Blob): Promise<string | undefined> {
+function dataAddress(blob: Blob): Promise<string | undefined> {
   return new Promise((resolve) => {
     const reader = new globalThis.FileReader();
     reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : undefined);

@@ -157,14 +157,14 @@ browserTest('files and folders dropped on the page land in the project, and a dr
     });
 
     // The terminal is given a path it can read: the shell copies the file from it.
+    await page.evaluate(`(window.suiteTyped = '', window.avb.onTerminalData((given) => { window.suiteTyped += given.data; }), true)`);
     await page.evaluate(`(document.querySelector('.titlebar button[aria-label*="erminal"]').click(), true)`);
     await until('the terminal is open', `document.querySelector('.term-host .xterm') !== null`);
     await page.evaluate(`(document.querySelector('.term-host .xterm-helper-textarea').focus(), true)`);
     await page.command('Input.insertText', { text: 'cp ' });
     await dropOn(editor, '.term-host', [path.join(outside, 'notes.txt')]);
     await waitFor({ what: 'the terminal’s copy is on the server', read: () => copies(uploads).length, until: (count) => count === 1 });
-    // The path is typed once the server has answered with it, which nothing on the page says.
-    await page.evaluate('new Promise((resolve) => setTimeout(resolve, 500))');
+    await until('the path is typed at the prompt', `window.suiteTyped.replaceAll(/[\\r\\n]/g, '').includes('notes.txt')`);
     await page.command('Input.insertText', { text: ' from-terminal.txt' });
     for (const type of ['rawKeyDown', 'char', 'keyUp']) {
       await page.command('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });

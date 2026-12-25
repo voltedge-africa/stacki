@@ -13,6 +13,7 @@ import path from 'node:path';
 import { test } from 'vite-plus/test';
 import { CANVAS, hasBrowser, inBrowser, makeSite, SELECTED_ROWS, serveEditor } from '../../helpers/editorInBrowser.ts';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
+import { waitForSteady } from '../../helpers/waitFor.mts';
 
 const browserTest = test.runIf(hasBrowser);
 
@@ -90,7 +91,12 @@ browserTest('a screenshot, a snapshot and a recording of the editor and the site
       `(${CANVAS}?.contentWindow.postMessage({ suiteAsk: { kind: 'click', selector: '.headline' } }, '*'), ${SELECTED_ROWS}.includes('.headline'))`,
     );
     // Both held still: the site's animation has reached its end, and no tooltip or spinner is on its way.
-    await page.evaluate('new Promise((done) => setTimeout(done, 1500))');
+    await waitForSteady({
+      what: 'the window stands still',
+      read: async () => (await page.picture({ width: 1500 })).toString('base64'),
+      until: () => true,
+      pollCountMax: 600,
+    });
     const project = JSON.stringify(site);
     const whole = '{ x: 0, y: 0, width: innerWidth, height: innerHeight }';
     const photograph = `data:image/png;base64,${(await page.picture({ width: 1500 })).toString('base64')}`;
@@ -126,10 +132,15 @@ browserTest('a screenshot, a snapshot and a recording of the editor and the site
     assert.deepEqual({ ...Object(snapshot), bytes: undefined }, { png: true, width: 320, said: 320, bytes: undefined });
 
     // A recording: frames arrive while it runs, thumbnails when it stops, a full frame when it is asked for.
+    await page.evaluate(`(async () => {
+      window.suiteAct = async (action) => { const answer = await window.avb.aiRecord({ projectPath: ${project}, action }); if (!answer.ok) { throw new Error(JSON.stringify(answer)); } return answer.value; };
+      window.suiteRecording = (await window.suiteAct({ kind: 'start', rect: ${canvasRegion} })).id;
+      return true;
+    })()`);
+    await until('three frames are recorded', `window.suiteAct({ kind: 'status', id: window.suiteRecording }).then((status) => status.frames >= 3)`);
     const recorded: unknown = await page.evaluate(`(async () => {
-      const act = async (action) => { const answer = await window.avb.aiRecord({ projectPath: ${project}, action }); if (!answer.ok) { throw new Error(JSON.stringify(answer)); } return answer.value; };
-      const { id } = await act({ kind: 'start', rect: ${canvasRegion} });
-      for (let looks = 0; looks < 200 && (await act({ kind: 'status', id })).frames < 3; looks += 1) { await new Promise((done) => setTimeout(done, 50)); }
+      const act = window.suiteAct;
+      const id = window.suiteRecording;
       const stopped = await act({ kind: 'stop', id });
       const full = await act({ kind: 'frame', id, index: 0 });
       await act({ kind: 'discard', id });

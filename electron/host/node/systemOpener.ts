@@ -18,7 +18,7 @@ interface OpenerCall {
 const FILE_MANAGER_MS = 5_000;
 
 /** The program that opens a web address or a folder on `platform`. */
-export function openerOf(target: string, platform: NodeJS.Platform): OpenerCall {
+function openerOf(target: string, platform: NodeJS.Platform): OpenerCall {
   if (platform === 'darwin') {
     return { command: 'open', args: [target] };
   }

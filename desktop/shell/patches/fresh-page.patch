@@ -1,0 +1,122 @@
+Stacki's two changes to Neutralino's Linux window (desktop/README.md, "Our build of the Linux shell").
+
+Why: a web page's process never gives its memory back to the system, so the editor can only come to rest in a new one.
+`window.freshPage` ends the page's process and loads an address in another; the window stays as it was. And the page is
+drawn without the graphics card (hardware acceleration "never"), so its process loads no graphics driver.
+
+Applies to the source tag pinned in desktop/neutralino.lock.json, which also pins this file's checksum.
+
+diff --git a/api/window/window.cpp b/api/window/window.cpp
+index 3946f04..1e985a8 100644
+--- a/api/window/window.cpp
++++ b/api/window/window.cpp
+@@ -1604,6 +1604,27 @@ json focus(const json &input) {
+     return output;
+ }
+ 
++// Stacki: `window.freshPage` with `{ url }` ends the page's process and loads the address in a new one.
++// Without `url` it only says whether it can.
++json freshPage(const json &input) {
++    json output;
++    #if defined(__linux__) || defined(__FreeBSD__)
++    if(nativeWindow->can_fresh_page()) {
++        if(helpers::hasRequiredFields(input, {"url"})) {
++            string url = input["url"].get<string>();
++            // This runs on the socket's thread; GTK and WebKit are the main thread's.
++            nativeWindow->dispatch([url]() {
++                nativeWindow->fresh_page(url);
++            });
++        }
++        output["success"] = true;
++        return output;
++    }
++    #endif
++    output["error"] = {{"code", "unsupported"}, {"message", "This window cannot start its page again"}};
++    return output;
++}
++
+ json setIcon(const json &input) {
+     json output;
+     if(!helpers::hasRequiredFields(input, {"icon"})) {
+diff --git a/api/window/window.h b/api/window/window.h
+index 98303d8..b0a0533 100644
+--- a/api/window/window.h
++++ b/api/window/window.h
+@@ -160,6 +160,7 @@ json setFullScreen(const json &input);
+ json exitFullScreen(const json &input);
+ json isFullScreen(const json &input);
+ json focus(const json &input);
++json freshPage(const json &input);
+ json setIcon(const json &input);
+ json setBadge(const json &input);
+ json move(const json &input);
+diff --git a/lib/webview/webview.h b/lib/webview/webview.h
+index 0d95254..ac50aa5 100755
+--- a/lib/webview/webview.h
++++ b/lib/webview/webview.h
+@@ -181,6 +181,9 @@ static webkit_navigation_action_get_request_func webkit_navigation_action_get_re
+ static webkit_uri_request_get_uri_func webkit_uri_request_get_uri = nullptr;
+ static webkit_navigation_action_get_navigation_type_func webkit_navigation_action_get_navigation_type = nullptr;
+ static webkit_policy_decision_ignore_func webkit_policy_decision_ignore = nullptr;
++// Stacki: both absent from an older libwebkit2gtk, so each is checked before use.
++static void (*webkit_web_view_terminate_web_process)(WebKitWebView*) = nullptr;
++static void (*webkit_settings_set_hardware_acceleration_policy)(WebKitSettings*, int) = nullptr;
+ 
+ static void *dlib = nullptr;
+ 
+@@ -295,6 +298,9 @@ public:
+     webkit_navigation_action_get_navigation_type = (webkit_navigation_action_get_navigation_type_func)(dlsym(dlib, "webkit_navigation_action_get_navigation_type"));
+     webkit_policy_decision_ignore = (webkit_policy_decision_ignore_func)(dlsym(dlib, "webkit_policy_decision_ignore"));
+ 
++    webkit_web_view_terminate_web_process = (void (*)(WebKitWebView*))(dlsym(dlib, "webkit_web_view_terminate_web_process"));
++    webkit_settings_set_hardware_acceleration_policy = (void (*)(WebKitSettings*, int))(dlsym(dlib, "webkit_settings_set_hardware_acceleration_policy"));
++
+     // Initialize webview widget
+     m_webview = webkit_web_view_new();
+ 
+@@ -307,6 +313,11 @@ public:
+     WebKitSettings *settings =
+         webkit_web_view_get_settings((WebKitWebView*)(m_webview));
+     webkit_settings_set_javascript_can_access_clipboard(settings, true);
++    // Stacki: the page draws without the graphics card, so its process loads no graphics driver.
++    // 2 is WEBKIT_HARDWARE_ACCELERATION_POLICY_NEVER.
++    if (webkit_settings_set_hardware_acceleration_policy) {
++      webkit_settings_set_hardware_acceleration_policy(settings, 2);
++    }
+     if (debug) {
+       webkit_settings_set_enable_write_console_messages_to_stdout(settings,
+                                                                   true);
+@@ -471,6 +482,21 @@ public:
+     webkit_web_view_load_uri((WebKitWebView*)(m_webview), url.c_str());
+   }
+ 
++  // Stacki: ends the page's process and loads `url` in a new one. Main thread only.
++  // False where the library cannot end the process, and then nothing is loaded.
++  bool fresh_page(const std::string url) {
++    if (!webkit_web_view_terminate_web_process) {
++      return false;
++    }
++    webkit_web_view_terminate_web_process((WebKitWebView*)(m_webview));
++    navigate(url);
++    return true;
++  }
++
++  bool can_fresh_page() {
++    return webkit_web_view_terminate_web_process != nullptr;
++  }
++
+ protected:
+   int initCode = 0;
+ 
+diff --git a/server/router.cpp b/server/router.cpp
+index 3a1fda5..8c4d42c 100644
+--- a/server/router.cpp
++++ b/server/router.cpp
+@@ -66,6 +66,7 @@ map<string, router::NativeMethod> methodMap = {
+     {"window.setFullScreen", window::controllers::setFullScreen},
+     {"window.exitFullScreen", window::controllers::exitFullScreen},
+     {"window.focus", window::controllers::focus},
++    {"window.freshPage", window::controllers::freshPage},
+     {"window.setIcon", window::controllers::setIcon},
+     {"window.setBadge", window::controllers::setBadge},
+     {"window.move", window::controllers::move},

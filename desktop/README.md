@@ -11,7 +11,8 @@ desktop/
   update/       what the server uses to find and download a new version
   scripts/      fetching Neutralino, packaging, the smoke test, a stub server
   neutralino.config.json   the fixed part of the window's configuration
-  neutralino.lock.json     the pinned Neutralino release and its checksums
+  shell/patches/           what our own Linux shell changes in Neutralino
+  neutralino.lock.json     the pinned Neutralino release, the source our Linux shell is built from, and their checksums
 ```
 
 This is plain TypeScript, not Effect (AGENTS.md §18), on purpose. The bridge has to work with nothing else of the
@@ -24,6 +25,7 @@ Run from the repository's root. The smoke test needs Linux, a display that is aw
 
 ```sh
 node desktop/scripts/fetchNeutralino.mts                      # the checked Neutralino program for this computer
+node desktop/scripts/buildShell.mts [--unpatched]             # our own Linux x64 shell; prints the program's path
 node desktop/scripts/smokeTest.mts                            # the real window around a stub server
 node desktop/scripts/smokeTest.mts --measure-only             # only launch time and memory
 node desktop/scripts/packageApp.mts --archive                 # release/desktop/: the app folder and its .tar.gz
@@ -34,6 +36,32 @@ bun run app:package                                           # builds, then rel
 node scripts/reports/resourceReport.mts                       # the owner's five limits, measured on that app folder (below)
 env -u ELECTRON_RUN_AS_NODE bun run test desktop/             # the suites; they open no window
 ```
+
+## Our own Linux shell
+
+Linux x64 ships Neutralino built from its source tag with one patch (`shell/patches/fresh-page.patch`):
+
+- A native method, `window.freshPage {url}`, ends the page's WebKit process and loads `url` in a new one. A long-lived
+  page process keeps memory it no longer uses, and nothing short of ending it gives that back. The server calls it as
+  `host.shell.freshPage`. Without a `url` it only says whether it can, which the bridge asks once when it connects.
+- The page's view never uses hardware acceleration, which keeps the graphics driver out of the page process. WebGL and
+  GPU compositing are off for everything in the window, the site in the canvas included.
+
+The released program has no such method, so the bridge answers `unsupported` with it, as it does on macOS, Windows and
+Linux arm64, which all ship the released program.
+
+`packageApp.mts` builds the program when it is not in `~/.cache/stacki-shell-build/` yet (about two minutes, and it
+needs the network). Where it cannot be built, packaging says why and ships the released program, so **read the
+packaging log of a release**. A release machine needs:
+
+- Linux x64 with apt, and `git`, `cmake`, `g++`, `pkg-config`, `dpkg`, `strip` (`ninja` makes it faster). No root: the
+  development packages it lacks are downloaded and unpacked into the cache, so apt's package lists must be current.
+- The oldest distribution the release should run on. The program asks for the glibc of the machine that built it, or a
+  newer one; built on Ubuntu 24.04 it asks for 2.38, where the released Neutralino asks for 2.25.
+
+`neutralino.lock.json` (`shellBuild`) pins the source commit, the patch's checksum and the packages; a source or patch
+that differs stops packaging. To change the patch, edit it against that tag and write its new `sha256` there. To move
+to another Neutralino, change `version`, the archive's checksums, and `shellBuild`'s `tag` and `commit` together.
 
 ## A launch
 

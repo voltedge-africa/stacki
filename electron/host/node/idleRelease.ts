@@ -126,7 +126,11 @@ export function startIdleRelease(): IdleRelease | undefined {
     return undefined;
   }
   return createIdleRelease({
-    collect,
+    // Said in the server's log, so a memory figure read from outside can be told from one read before any release.
+    collect: () => {
+      collect();
+      console.log(`Memory released: ${Math.round(process.memoryUsage().heapUsed / 1024 / 1024)} MB of heap in use`);
+    },
     now: () => performance.now(),
     heapBytes: () => {
       const { heapUsed, external } = process.memoryUsage();

@@ -89,7 +89,7 @@ export function stageServer(target: string): StagedServer {
     `${JSON.stringify({ name: manifest['name'], productName: manifest['productName'], version: manifest['version'], private: true }, undefined, 2)}\n`,
   );
   // The entry is not the server itself, so that the server's own files keep the paths they have in a checkout.
-  fs.writeFileSync(path.join(target, 'main.js'), "'use strict';\nrequire('./dist/electron/serve.js');\n");
+  fs.writeFileSync(path.join(target, 'main.js'), "'use strict';\nrequire('./dist/electron/serve.js').runServe(process.argv.slice(2));\n");
 
   const packages = copyPackages([...dependencyNames(manifest, 'dependencies'), ...SERVER_PACKAGES], path.join(target, 'node_modules'));
   return { folder: target, packages, modules: deferImports(path.join(target, 'dist')) };

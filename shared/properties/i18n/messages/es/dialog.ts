@@ -44,6 +44,15 @@ export const messages = {
   'dialog.update.ready.later': 'Más tarde',
   'dialog.update.ready.restartNow': 'Reiniciar ahora',
   'dialog.update.upToDate.title': 'Estás al día',
+  'dialog.secretsImport.title': 'Claves guardadas que debes volver a introducir',
+  'dialog.secretsImport.message':
+    'No se pudieron abrir algunas claves guardadas por la versión anterior de Stacki. Vuelve a introducirlas. Los valores antiguos no se han eliminado.',
+  'dialog.secretsImport.cms': 'Clave del CMS ({name})',
+  'dialog.secretsImport.media': 'Claves del alojamiento multimedia ({name})',
+  'dialog.secretsImport.deploy': 'Enlace de despliegue',
+  'dialog.secretsImport.claude': 'Clave de la API de Claude',
+  'dialog.secretsImport.settings': 'Ajustes de la aplicación ({name})',
+  'dialog.secretsImport.signIn': 'Inicio de sesión de la aplicación ({name})',
   'dialog.usage.continue': 'Continuar',
   'dialog.usage.detail':
     'Stacki envía un solo recuento los días en que abres un proyecto. No envía nombres de proyectos, contenido de archivos, identificadores del dispositivo ni historial de actividad. Los totales diarios se guardan en Cloudflare hasta 366 días; su red ve la IP de la conexión, pero la base de datos de uso no la almacena. Puedes desactivarlo cuando quieras en Archivo → Ajustes.',

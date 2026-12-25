@@ -44,6 +44,15 @@ export const messages = {
   'dialog.update.ready.later': 'Później',
   'dialog.update.ready.restartNow': 'Uruchom ponownie teraz',
   'dialog.update.upToDate.title': 'Masz najnowszą wersję',
+  'dialog.secretsImport.title': 'Zapisane klucze do ponownego wpisania',
+  'dialog.secretsImport.message':
+    'Nie udało się otworzyć niektórych kluczy zapisanych przez poprzednią wersję Stacki. Wpisz je ponownie. Stare wartości nie zostały usunięte.',
+  'dialog.secretsImport.cms': 'Klucz CMS ({name})',
+  'dialog.secretsImport.media': 'Klucze hostingu multimediów ({name})',
+  'dialog.secretsImport.deploy': 'Link wdrożenia',
+  'dialog.secretsImport.claude': 'Klucz API Claude',
+  'dialog.secretsImport.settings': 'Ustawienia aplikacji ({name})',
+  'dialog.secretsImport.signIn': 'Logowanie aplikacji ({name})',
   'dialog.usage.continue': 'Kontynuuj',
   'dialog.usage.detail':
     'Stacki wysyła jedno zliczenie w dniach, w których otwierasz projekt. Nie wysyła nazw projektów, zawartości plików, identyfikatora urządzenia ani historii aktywności. Dzienne sumy są przechowywane w Cloudflare do 366 dni; jego sieć widzi adres IP połączenia, ale baza danych użycia go nie zapisuje. Możesz to wyłączyć w dowolnym momencie w Plik → Ustawienia.',

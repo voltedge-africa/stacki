@@ -29,7 +29,7 @@ import { createAppServices, type AppServices } from './core/appServices';
 import type { ChannelRegistry } from './host/channelRegistry';
 import { createPageAsks } from './host/pageAsks';
 import type { PlatformHost, PlatformPage } from './host/platformHost';
-import { nodePlatformHost } from './host/nodeHost';
+import { keyringRunner, nodePlatformHost } from './host/nodeHost';
 import { appVersion } from './host/node/hostPaths';
 import { startIdleRelease } from './host/node/idleRelease';
 import { openWithSystem } from './host/node/systemOpener';
@@ -40,6 +40,8 @@ import { startEditorServer, type EditorServer, type HandOff } from './http/edito
 import { createPageChannels, type PageChannels } from './http/pageChannels';
 import { createPreviewProxy, type PreviewProxy } from './http/previewProxy';
 import { openSessionSecret } from './http/sessionSecret';
+import { importElectronSecrets, type ImportedSecret } from './app/secretImport';
+import { translateMain } from './lib/mainLocale';
 import { readRemotePicture } from './http/remotePicture';
 import { RUNTIME_PATHS } from './lib/runtimePaths';
 import { isAstroProject } from './project/projectFiles';
@@ -134,6 +136,19 @@ export interface Served {
   readonly close: () => Promise<void>;
 }
 
+async function tellUnopened(platform: PlatformHost, secrets: readonly ImportedSecret[]): Promise<void> {
+  const names = secrets.map((secret) =>
+    'name' in secret ? translateMain(`dialog.secretsImport.${secret.kind}`, { name: secret.name }) : translateMain(`dialog.secretsImport.${secret.kind}`),
+  );
+  await platform.dialogs.showMessageBox({
+    type: 'warning',
+    title: translateMain('dialog.secretsImport.title'),
+    message: translateMain('dialog.secretsImport.message'),
+    detail: [...new Set(names)].map((name) => `• ${name}`).join('\n'),
+    buttons: [translateMain('dialog.usage.continue')],
+  });
+}
+
 export async function startServe(given: ServeOptions): Promise<Served> {
   const { shell, idleRelease } = given;
   // Made as this function goes on; what is made first reaches the rest through these, never before they are set.
@@ -155,6 +170,12 @@ export async function startServe(given: ServeOptions): Promise<Served> {
     onFirstFrame: () => {
       shell?.firstFrame();
       given.onFirstFrame?.();
+      // Once, to the first page on screen: which settings have to be entered again.
+      const told = unopened;
+      unopened = [];
+      if (told.length > 0) {
+        void tellUnopened(platform, told).then(imported.told, (error: unknown) => console.warn('[secrets] the notice was not shown:', error));
+      }
     },
     onPagesChanged: (pages) => {
       if (pages === 0) {
@@ -212,6 +233,13 @@ export async function startServe(given: ServeOptions): Promise<Served> {
   });
   const platform = given.platformOf?.(computer, page) ?? computer;
   const registry = given.registryOf?.(channels) ?? channels;
+  // Before any store reads a file: what the Electron app sealed in this data folder is sealed again with our own key.
+  const imported = await importElectronSecrets({
+    userData: platform.paths.userData(),
+    secrets: platform.secrets,
+    host: { platform: process.platform, run: keyringRunner(given.secretKey) },
+  });
+  let unopened = imported.untold;
   const started = createAppServices(platform, registry);
   services = started;
 

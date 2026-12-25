@@ -51,6 +51,11 @@ export const messages = {
   'host.menu.quitBody': 'Alle tabbladen ervan stoppen met werken tot je Stacki weer start.',
   'host.menu.quitConfirm': 'Stacki stoppen',
   'host.menu.quitTitle': 'Stacki stoppen?',
+  'host.menu.signOut': 'Afmelden bij alle browsers…',
+  'host.menu.signOutBody':
+    'Alle open tabbladen van Stacki stoppen met werken, in deze browser en in elke andere. Open Stacki opnieuw in een browser om terug te komen.',
+  'host.menu.signOutConfirm': 'Afmelden',
+  'host.menu.signOutTitle': 'Afmelden bij alle browsers?',
   'host.menu.systemDoes': 'Dit doet je systeem',
   'host.menu.systemKey': 'Op je systeem: {key}',
 } as const satisfies CatalogOf<MessageKey>;

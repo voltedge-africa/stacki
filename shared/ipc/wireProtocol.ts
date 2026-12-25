@@ -7,6 +7,8 @@
 //                     event    a push on a channel of the event registry (shared/ipc/ipcEvents.ts)
 //                     sites    the real addresses of the sites the page frames through the preview proxy
 //                     reload   start the page over: a project was closed, and nothing of it may stay in the page
+//                     restarted  this server is another launch than the one the page last spoke to: what the page
+//                                has open has to be opened on it again (src/lib/serverLink.ts)
 //
 // A decoded frame is untrusted until one of the two parsers here has read it: each side parses what it receives.
 // Payloads and values stay `unknown`; the channel's own parser reads them next (the server before a handler runs,
@@ -34,7 +36,9 @@ export type ServerMessage =
   /** Said without swapping addresses, which every other message has done to it (electron/http/previewProxy.ts). */
   | { readonly kind: 'sites'; readonly sites: SiteAddresses }
   /** What Electron did by reloading its window (PlatformPage.reload): every page of this server starts over. */
-  | { readonly kind: 'reload' };
+  | { readonly kind: 'reload' }
+  /** The page kept its session across a restart of the server, which holds nothing of what the page has open. */
+  | { readonly kind: 'restarted' };
 
 /**
  * The previewed sites a page can frame: each by the origin the page knows it by (the preview proxy's) and the origin
@@ -45,7 +49,7 @@ export type SiteAddresses = readonly { readonly framed: string; readonly own: st
 const parseSites = list(object({ framed: text, own: text }));
 
 /** Where the page finds its socket and sends a dropped file, under the origin it was served from. */
-export const PAGE_ROUTES = { socket: '/socket', upload: '/upload', microphone: '/microphone' } as const;
+export const PAGE_ROUTES = { socket: '/socket', upload: '/upload', microphone: '/microphone', signOut: '/session/end' } as const;
 
 /**
  * The id of the data block the server writes into the page before any script: what the page must know before its
@@ -141,6 +145,9 @@ export function parseServerMessage(input: unknown): ServerMessage {
   }
   if (fields['kind'] === 'reload') {
     return { kind: 'reload' };
+  }
+  if (fields['kind'] === 'restarted') {
+    return { kind: 'restarted' };
   }
   throw new Error('wire: unknown message from the server');
 }

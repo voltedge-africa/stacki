@@ -1,7 +1,7 @@
-// Goal: the editor's server gives its interface, its socket and its files to the page that holds this launch's
-// session and to nobody else, and each route serves exactly what the scheme it replaces served: a project's own
-// files, an app's files by a signed address, an uploaded file by its path, an installed speech model's files, a later
-// launch's folder.
+// Goal: the editor's server gives its interface, its socket and its files to the page that holds a session a
+// launch link gave and to nobody else, and each route serves exactly what the scheme it replaces served: a project's
+// own files, an app's files by a signed address, an uploaded file by its path, an installed speech model's files, a
+// later launch's folder. Signing out ends every session at once.
 // Method: the server from the build on a free port, over a stand-in interface folder and project folder, with
 // requests written header for header as a browser, another site's page and another program would send them.
 import assert from 'node:assert/strict';
@@ -335,6 +335,34 @@ test('a call over the socket reaches the services and is answered', async (conte
   context.onTestFinished(() => tab.close());
   assert.deepStrictEqual(await tab.invoke('settings:get'), { kind: 'result', id: 1, ok: true, value: { sound: false } });
   assert.deepStrictEqual(settings, [undefined]);
+});
+
+test('signing out takes the cookie back, ends the open sockets and every session, and the next link signs in again', async (context) => {
+  const { server, cookie } = await world(context);
+  const own = `http://127.0.0.1:${String(server.port)}`;
+  const tab = await openWirePage({ port: server.port, path: PAGE_ROUTES.socket, cookie });
+  context.onTestFinished(() => tab.close());
+
+  // Only the signed-in page, from its own origin, by a request that changes something.
+  assert.equal((await ask(server, PAGE_ROUTES.signOut, { origin: own }, { method: 'POST' })).status, 403, 'no session');
+  assert.equal((await ask(server, PAGE_ROUTES.signOut, { cookie, origin: 'https://evil.example' }, { method: 'POST' })).status, 403, "another site's page");
+  assert.equal((await ask(server, PAGE_ROUTES.signOut, { cookie }, { method: 'POST' })).status, 403, 'a request that does not say where it comes from');
+  assert.equal((await ask(server, '/', { cookie })).status, 200, 'none of them signed anybody out');
+
+  const out = await ask(server, PAGE_ROUTES.signOut, { cookie, origin: own }, { method: 'POST' });
+  assert.equal(out.status, 204);
+  assert.deepEqual(out.headers['set-cookie'], [
+    `stacki-session-${String(server.port)}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0`,
+    `stacki-client-${String(server.port)}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0`,
+  ]);
+  await tab.closed;
+  assert.equal((await ask(server, '/', { cookie })).status, 403, 'the old cookie is worth nothing');
+  assert.match(await handshake(server, PAGE_ROUTES.socket, { cookie, origin: own }), / 403 /);
+
+  const again = await ask(server, `/?token=${server.access.linkToken()}`, {});
+  const next = (again.headers['set-cookie'] ?? []).map((one) => one.split(';')[0]).join('; ');
+  assert.notEqual(next, cookie);
+  assert.equal((await ask(server, '/', { cookie: next })).status, 200);
 });
 
 test('the model route serves an installed model’s manifest files to the session, as the model scheme did, and nothing else', async (context) => {

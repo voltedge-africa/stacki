@@ -52,6 +52,10 @@ export const messages = {
   'host.menu.quitBody': 'Every tab of it stops working until you start Stacki again.',
   'host.menu.quitConfirm': 'Quit Stacki',
   'host.menu.quitTitle': 'Quit Stacki?',
+  'host.menu.signOut': 'Sign Out of Every Browser…',
+  'host.menu.signOutBody': 'Every open tab of Stacki stops working, in this browser and in any other. To come back, open Stacki in a browser again.',
+  'host.menu.signOutConfirm': 'Sign Out',
+  'host.menu.signOutTitle': 'Sign out of every browser?',
   'host.menu.systemDoes': 'Your system does this',
   'host.menu.systemKey': 'On your system: {key}',
 } as const satisfies CatalogOf<`host.${string}`>;

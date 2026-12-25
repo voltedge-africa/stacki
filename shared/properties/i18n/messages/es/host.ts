@@ -51,6 +51,11 @@ export const messages = {
   'host.menu.quitBody': 'Todas sus pestañas dejan de funcionar hasta que vuelvas a iniciar Stacki.',
   'host.menu.quitConfirm': 'Salir de Stacki',
   'host.menu.quitTitle': '¿Salir de Stacki?',
+  'host.menu.signOut': 'Cerrar sesión en todos los navegadores…',
+  'host.menu.signOutBody':
+    'Todas las pestañas abiertas de Stacki dejan de funcionar, en este navegador y en cualquier otro. Para volver, abre Stacki de nuevo en un navegador.',
+  'host.menu.signOutConfirm': 'Cerrar sesión',
+  'host.menu.signOutTitle': '¿Cerrar sesión en todos los navegadores?',
   'host.menu.systemDoes': 'Esto lo hace tu sistema',
   'host.menu.systemKey': 'En tu sistema: {key}',
 } as const satisfies CatalogOf<MessageKey>;

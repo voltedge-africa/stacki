@@ -51,6 +51,10 @@ export const messages = {
   'host.menu.quitBody': 'Stacki를 다시 시작할 때까지 모든 탭이 작동하지 않습니다.',
   'host.menu.quitConfirm': 'Stacki 종료',
   'host.menu.quitTitle': 'Stacki를 종료할까요?',
+  'host.menu.signOut': '모든 브라우저에서 로그아웃…',
+  'host.menu.signOutBody': '이 브라우저와 다른 모든 브라우저에서 열려 있는 Stacki 탭이 모두 작동하지 않습니다. 돌아오려면 Stacki를 브라우저에서 다시 여세요.',
+  'host.menu.signOutConfirm': '로그아웃',
+  'host.menu.signOutTitle': '모든 브라우저에서 로그아웃할까요?',
   'host.menu.systemDoes': '시스템에서 합니다',
   'host.menu.systemKey': '시스템에서: {key}',
 } as const satisfies CatalogOf<MessageKey>;

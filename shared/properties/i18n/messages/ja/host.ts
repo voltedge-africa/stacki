@@ -51,6 +51,11 @@ export const messages = {
   'host.menu.quitBody': 'Stacki をもう一度起動するまで、すべてのタブが使えなくなります。',
   'host.menu.quitConfirm': 'Stacki を終了',
   'host.menu.quitTitle': 'Stacki を終了しますか？',
+  'host.menu.signOut': 'すべてのブラウザからサインアウト…',
+  'host.menu.signOutBody':
+    'このブラウザでもほかのブラウザでも、開いている Stacki のタブはすべて使えなくなります。戻るには、もう一度 Stacki をブラウザで開いてください。',
+  'host.menu.signOutConfirm': 'サインアウト',
+  'host.menu.signOutTitle': 'すべてのブラウザからサインアウトしますか？',
   'host.menu.systemDoes': 'システムの機能を使います',
   'host.menu.systemKey': 'システムでは: {key}',
 } as const satisfies CatalogOf<MessageKey>;

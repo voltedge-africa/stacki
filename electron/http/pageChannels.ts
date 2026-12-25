@@ -89,6 +89,8 @@ export function createPageChannels(options: PageChannelOptions): PageChannels {
   // The events of pages whose connection dropped, by the page's name. Ends: a page's leave when it is back, and AWAY_MS_MAX
   // after it went.
   const away = new Map<string, { readonly missed: ServerMessage[]; readonly timer: NodeJS.Timeout }>();
+  // The names of the pages this launch has held. Ends with the launch: one short name per page a person loaded.
+  const known = new Set<string>();
   let heardLast: WebSocketConnection | undefined = undefined;
   let sites: SiteAddresses = [];
   let stopping: 'no' | 'yes' = 'no';
@@ -226,8 +228,13 @@ export function createPageChannels(options: PageChannelOptions): PageChannels {
           answer(connection, message);
         }
       } else if (page.visit === 'again') {
-        // What it missed is gone, so what it shows may no longer be so.
-        answer(connection, { kind: 'reload' });
+        // A page this launch held and then lost for too long: what it missed is gone, so what it shows may no longer
+        // be so, and it starts over. A page this launch never held had its connection with an earlier launch: nothing
+        // was sent that it could have missed, and this server holds nothing of what it has open, which it is told.
+        answer(connection, page.name !== undefined && !known.has(page.name) ? { kind: 'restarted' } : { kind: 'reload' });
+      }
+      if (page.name !== undefined) {
+        known.add(page.name);
       }
       connection.listen({
         onMessage: (data) => receive(connection, data),

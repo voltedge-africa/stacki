@@ -51,6 +51,10 @@ export const messages = {
   'host.menu.quitBody': 'Semua tabnya berhenti berfungsi sampai Anda menjalankan Stacki lagi.',
   'host.menu.quitConfirm': 'Keluar dari Stacki',
   'host.menu.quitTitle': 'Keluar dari Stacki?',
+  'host.menu.signOut': 'Keluar dari Semua Browser…',
+  'host.menu.signOutBody': 'Semua tab Stacki yang terbuka berhenti berfungsi, di browser ini dan di browser lain. Untuk kembali, buka lagi Stacki di browser.',
+  'host.menu.signOutConfirm': 'Keluar',
+  'host.menu.signOutTitle': 'Keluar dari semua browser?',
   'host.menu.systemDoes': 'Sistem Anda yang melakukannya',
   'host.menu.systemKey': 'Di sistem Anda: {key}',
 } as const satisfies CatalogOf<MessageKey>;

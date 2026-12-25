@@ -4,6 +4,7 @@
 import type { HostCommand } from '../../../shared/ipc/hostAsks';
 import { parseIpcPayload } from '../../../shared/ipc/ipcPayloads';
 import type { MenuCommand } from '../../../shared/ipc/menuCommands';
+import { PAGE_ROUTES } from '../../../shared/ipc/wireProtocol';
 import { boolean, record, text } from '../../../shared/core/boundary';
 import { clientKind } from '../../lib/clientPlatform';
 import { failureText } from '../../lib/failureText';
@@ -19,14 +20,17 @@ async function runHostCommand(command: HostCommand): Promise<boolean> {
   return boolean(reply['done']);
 }
 
+/** What the menu bar adds to the application menu's own commands: each is for one kind of page only (MenuBar.tsx). */
+export type PageMenuCommand = MenuCommand | 'openInBrowser' | 'signOut';
+
 /** Runs `command` with `field`, where the person was before they opened the menu, focused again. */
-export function runMenuCommand(command: MenuCommand | 'openInBrowser', field: HTMLElement | undefined, translate: Translator): void {
+export function runMenuCommand(command: PageMenuCommand, field: HTMLElement | undefined, translate: Translator): void {
   // The editing commands act on the focused field, which the menu took the focus from.
   field?.focus({ preventScroll: true });
   carryOut(command, translate).catch((error: unknown) => reportErrorToast(failureText(error)));
 }
 
-async function carryOut(command: MenuCommand | 'openInBrowser', translate: Translator): Promise<void> {
+async function carryOut(command: PageMenuCommand, translate: Translator): Promise<void> {
   switch (command) {
     case 'settings':
     case 'openProject':
@@ -77,6 +81,9 @@ async function carryOut(command: MenuCommand | 'openInBrowser', translate: Trans
       return;
     case 'openInBrowser':
       await runHostCommand('openInBrowser');
+      return;
+    case 'signOut':
+      await signOut(translate);
       return;
     // The page's surroundings keep these (menuAvailability.ts): their rows are disabled.
     case 'bringAllToFront':
@@ -134,4 +141,24 @@ async function quit(translate: Translator): Promise<void> {
   if (sure !== false) {
     await runHostCommand('quit');
   }
+}
+
+/**
+ * Ends every browser's session with this server (electron/http/sessionSecret.ts): a session outlives the server's
+ * restarts, so this is how a person takes it back from a browser they no longer use. The server ends this page's
+ * connection too, and the page then shows what a browser without a session is shown.
+ */
+async function signOut(translate: Translator): Promise<void> {
+  const sure = await confirmDialog({
+    title: translate('host.menu.signOutTitle'),
+    body: translate('host.menu.signOutBody'),
+    confirmLabel: translate('host.menu.signOutConfirm'),
+  });
+  if (sure === false) {
+    return;
+  }
+  // Whatever the answer, the page starts over: signed out, it shows what a browser without a session is shown; refused
+  // (the session was already gone), the same. A server that does not answer at all rejects, and that is said.
+  await fetch(PAGE_ROUTES.signOut, { method: 'POST', cache: 'no-store' });
+  window.location.reload();
 }

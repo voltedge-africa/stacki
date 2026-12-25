@@ -1,6 +1,7 @@
 // Goal: every command of the application menu is in the page's menu bar for every client, either working or saying who
 // does it instead and with which key; and the native menu and the page's are the same list, so a command added to one
-// is in both.
+// is in both. Each kind of page adds one row of its own to File: the desktop window its way to a browser, a browser's
+// tab the way to sign every browser out.
 // Methodology: the shared list for both shapes (macOS and elsewhere) through the native template and through the page's
 // rows, compared by their translated labels in order; the availability table for each client and system.
 import assert from 'node:assert/strict';
@@ -47,7 +48,15 @@ for (const surroundings of CLIENTS) {
       assert.ok(Array.isArray(items));
       const wanted = items.map((item: { readonly label?: string }) => item.label ?? '-');
       const rows = menuEntries(menu, { surroundings, translate: ENGLISH_TRANSLATE, run: (command) => ran.push(command) });
-      const shown = rows.map((row) => (row.kind === 'item' ? row.label : '-')).filter((label) => label !== 'Open in Browser');
+      // The one row a page adds for itself, each kind of page its own: the window's way to a browser, a browser's way out.
+      const own = surroundings.client === 'shell' ? 'Open in Browser' : 'Sign Out of Every Browser…';
+      const labels = rows.map((row) => (row.kind === 'item' ? row.label : '-'));
+      assert.equal(labels.filter((label) => label === own).length, menu.id === 'file' ? 1 : 0, `${own} is in the File menu, once`);
+      assert.ok(
+        !labels.includes(surroundings.client === 'shell' ? 'Sign Out of Every Browser…' : 'Open in Browser'),
+        "the other kind of page's row is not shown",
+      );
+      const shown = labels.filter((label) => label !== own);
       assert.deepEqual(shown, wanted);
       for (const row of rows) {
         if (row.kind !== 'item') {

@@ -13,6 +13,7 @@
 //   POST /upload?name=…        a file the person dropped or picked in the page, kept so the services can read it by path
 //        &tree=<id>            the same for one file of a dropped folder: `name` is its path in the folder, and every file
 //        &kind=folder          that names the same tree is kept together; an empty folder is sent by itself
+//   POST /session/end          signs every page out, in every browser: the kept session secret is replaced (sessionSecret.ts)
 //   POST /shell/open           a later launch hands over a folder or a link (desktop/README.md)
 //
 // Every route but the last two kinds of caller is asked who is calling first (localAccess.ts): this computer's
@@ -36,6 +37,7 @@ import { APP_SCHEME, serveAppRequest } from '../handlers/appsHandlers';
 import { sendFile, sendStatus, sendWebResponse } from './fileResponse';
 import { createLaunchAccess, isOwnHost, type LaunchAccess } from './localAccess';
 import type { PageChannels } from './pageChannels';
+import type { SessionSecret } from './sessionSecret';
 import { acceptWebSocket, isWebSocketUpgrade } from './webSocket';
 
 const HAND_OFF_PATH = '/shell/open';
@@ -71,6 +73,13 @@ export interface EditorServerOptions {
   readonly onHandOff: (request: HandOff) => void;
   /** A launch link was used: it works no more, and `access.linkToken()` is the next one's. */
   readonly onLinkUsed: () => void;
+  /**
+   * The secret sessions are made from, kept across launches so that an open page outlives a restart. Absent, a
+   * session ends with the launch that gave it.
+   */
+  readonly sessionSecret?: SessionSecret;
+  /** A person signed out: no page is signed in any more, and the next needs `access.linkToken()`. */
+  readonly onSignedOut?: () => void;
 }
 
 export interface EditorServer {
@@ -85,9 +94,20 @@ export interface EditorServer {
 export async function startEditorServer(options: EditorServerOptions): Promise<EditorServer> {
   const server = http.createServer();
   const port = await listen(server, options.preferredPort);
-  const access = createLaunchAccess(port);
+  const access = createLaunchAccess(port, options.sessionSecret === undefined ? {} : { kept: options.sessionSecret });
   const origin = `http://127.0.0.1:${String(port)}`;
-  const routes = new Routes(options, access, { origin, port });
+  // An upgraded socket is no longer node:http's to close, and a server does not stop while one is open.
+  const sockets = new Set<Duplex>();
+  const routes = new Routes(options, access, {
+    origin,
+    port,
+    // Signed out, a page's open socket is still a way in: each is ended, and the page finds it has no session.
+    endPages: () => {
+      for (const socket of sockets) {
+        socket.destroy();
+      }
+    },
+  });
   server.on('request', (request, response) => {
     routes.answer(request, response).catch((error: unknown) => {
       console.error('[server] a request failed:', request.method, request.url, error);
@@ -98,8 +118,6 @@ export async function startEditorServer(options: EditorServerOptions): Promise<E
       }
     });
   });
-  // An upgraded socket is no longer node:http's to close, and a server does not stop while one is open.
-  const sockets = new Set<Duplex>();
   server.on('upgrade', (request: IncomingMessage, socket: Duplex, head: Buffer) => {
     const { pathname, searchParams } = new URL(request.url ?? '/', origin);
     const allowed =
@@ -159,7 +177,7 @@ class Routes {
   constructor(
     private readonly options: EditorServerOptions,
     private readonly access: LaunchAccess,
-    private readonly own: { readonly origin: string; readonly port: number },
+    private readonly own: { readonly origin: string; readonly port: number; readonly endPages: () => void },
   ) {}
 
   async answer(request: IncomingMessage, response: ServerResponse): Promise<void> {
@@ -195,6 +213,10 @@ class Routes {
       await this.upload(request, response, url);
       return;
     }
+    if (method === 'POST' && url.pathname === PAGE_ROUTES.signOut) {
+      this.signOut(request, response);
+      return;
+    }
     if (method !== 'GET' && method !== 'HEAD') {
       sendStatus(response, 405);
       return;
@@ -222,6 +244,15 @@ class Routes {
     }
     // A used link, opened again in the browser that used it, lands on the page it is signed in to; anywhere else it says why not.
     response.writeHead(303, { Location: '/', 'Cache-Control': 'no-store', 'Content-Length': '0' }).end();
+  }
+
+  /** Ends every session: the cookie is taken back from this browser, and worth nothing in any other. */
+  private signOut(request: IncomingMessage, response: ServerResponse): void {
+    request.resume();
+    const cookies = this.access.endSessions();
+    response.writeHead(204, { 'Set-Cookie': [...cookies], 'Cache-Control': 'no-store' }).end();
+    this.own.endPages();
+    this.options.onSignedOut?.();
   }
 
   private async interfaceFile(request: IncomingMessage, response: ServerResponse, url: URL): Promise<void> {

@@ -4,9 +4,11 @@
 // When the socket closes, every call still waiting fails with a sentence that says so, and a call made before the
 // socket is back fails at once: nothing is queued for a server that may never return. The transport then dials
 // again, less and less often, and when a socket opens the page simply goes on: the server sends every event to
-// every page it holds, so nothing has to be subscribed again. A server that was started again is another launch
-// and does not know this page's session (electron/http/localAccess.ts); the page is told so (`onRefused`) and
-// starts over, which shows the person what to do.
+// every page it holds, so nothing has to be subscribed again. A server that was started again still knows this
+// page's session (electron/http/sessionSecret.ts) and takes its socket, but holds nothing of what the page has
+// open: it says so (`onRestarted`), and the page opens its project on it again without starting over. A server
+// that does not know the session (the person signed out, or the secret is gone) is said too (`onRefused`): the
+// page starts over, which shows the person what to do.
 //
 // Plain TypeScript, not an Effect (AGENTS.md §18): this is the socket's own callbacks at the page's edge, and what
 // it hands the bridge is the promise per call that Electron's `ipcRenderer.invoke` handed it.
@@ -41,8 +43,10 @@ export interface SocketTransportOptions {
   readonly server: () => Promise<ServerAnswer>;
   /** Resolves after `delayMs`: the pause before the server is asked again. */
   readonly wait: (delayMs: number) => Promise<void>;
-  /** The server answers and does not know this page: another launch. Nothing is dialled after this. */
+  /** The server answers and does not know this page's session. Nothing is dialled after this. */
   readonly onRefused: () => void;
+  /** The server that took the socket is another launch than the one this page spoke to before. */
+  readonly onRestarted: () => void;
   /** The server asked every page to start over (a project was closed). */
   readonly onReload: () => void;
   /** The previewed sites' own addresses (src/lib/siteAddresses.ts). */
@@ -113,6 +117,8 @@ export function createSocketTransport(options: SocketTransportOptions): SocketTr
       deliver(message.channel, message.payload);
     } else if (message.kind === 'reload') {
       options.onReload();
+    } else if (message.kind === 'restarted') {
+      options.onRestarted();
     } else if (message.kind === 'sites') {
       options.onSites(message.sites);
     } else {

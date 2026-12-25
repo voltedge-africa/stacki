@@ -5,7 +5,7 @@
 // It behaves as a menu bar does: with one menu open, pointing at another opens that one, and Left and Right step
 // between them. Where the title bar is short of room it is one button that holds the four.
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { applicationMenus, type MenuCommand, type MenuEntryModel, type MenuKey, type MenuModel } from '../../../shared/ipc/menuCommands';
+import { applicationMenus, type MenuEntryModel, type MenuKey, type MenuModel } from '../../../shared/ipc/menuCommands';
 import { tabKey } from '../../../shared/ipc/menuKeys';
 import { clientKind, clientPlatform } from '../../lib/clientPlatform';
 import type { Translator } from '../../lib/i18n/localeContext';
@@ -13,7 +13,7 @@ import { useTranslate } from '../../lib/i18n/useTranslate';
 import { NavigatorIcon } from '../../ui/Icons';
 import Menu, { type MenuEntry } from '../../ui/Menu';
 import { menuAvailability, type MenuSurroundings } from './menuAvailability';
-import { runMenuCommand } from './runMenuCommand';
+import { runMenuCommand, type PageMenuCommand } from './runMenuCommand';
 import './menuBar.css';
 
 /** Below this the title bar has no room for the four names beside the address bar. */
@@ -28,7 +28,7 @@ export function MenuBar() {
   const field = useRef<HTMLElement | undefined>(undefined);
   const surroundings = useMemo<MenuSurroundings>(() => ({ client: clientKind() === 'shell' ? 'shell' : 'tab', platform: clientPlatform() }), []);
   const menus = useMemo(() => applicationMenus({ isMac: surroundings.platform === 'darwin', isDev: false }), [surroundings]);
-  const run = useCallback((command: MenuCommand | 'openInBrowser') => runMenuCommand(command, field.current, translate), [translate]);
+  const run = useCallback((command: PageMenuCommand) => runMenuCommand(command, field.current, translate), [translate]);
 
   const nameOf = (menu: MenuModel): string => (menu.label === undefined ? 'Stacki' : translate(menu.label)); // i18n-ignore: the product's name.
   const entriesOf = (menu: MenuModel): readonly MenuEntry[] => menuEntries(menu, { surroundings, translate, run });
@@ -101,20 +101,21 @@ export function MenuBar() {
 /** One menu's rows. A command the page's surroundings keep is shown with the key that does it there, and cannot be chosen. */
 export function menuEntries(
   menu: MenuModel,
-  context: { readonly surroundings: MenuSurroundings; readonly translate: Translator; readonly run: (command: MenuCommand | 'openInBrowser') => void },
+  context: { readonly surroundings: MenuSurroundings; readonly translate: Translator; readonly run: (command: PageMenuCommand) => void },
 ): readonly MenuEntry[] {
   const { surroundings, translate, run } = context;
   const rows = menu.entries.map((entry, index) => menuRow(entry, index, context));
-  if (menu.id !== 'file' || surroundings.client !== 'shell') {
+  if (menu.id !== 'file') {
     return rows;
   }
-  // Only in the desktop window: the same Stacki in a browser, for what the system's webview cannot do.
+  // In the desktop window: the same Stacki in a browser, for what the system's webview cannot do. In a browser's tab:
+  // the way to take the session back from every browser, since it outlives the server's restarts.
+  const own: MenuEntry =
+    surroundings.client === 'shell'
+      ? { kind: 'item', id: 'openInBrowser', label: translate('host.menu.openInBrowser'), onSelect: () => run('openInBrowser') }
+      : { kind: 'item', id: 'signOut', label: translate('host.menu.signOut'), onSelect: () => run('signOut') };
   const beforeEnd = rows.length - 2;
-  return [
-    ...rows.slice(0, beforeEnd),
-    { kind: 'item', id: 'openInBrowser', label: translate('host.menu.openInBrowser'), onSelect: () => run('openInBrowser') },
-    ...rows.slice(beforeEnd),
-  ];
+  return [...rows.slice(0, beforeEnd), own, ...rows.slice(beforeEnd)];
 }
 
 function menuRow(entry: MenuEntryModel, index: number, context: Parameters<typeof menuEntries>[1]): MenuEntry {

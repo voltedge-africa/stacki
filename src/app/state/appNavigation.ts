@@ -15,6 +15,7 @@ import { assert } from '../../../shared/core/assert';
 import { openFileExists } from '../../editor/pagePersistence';
 import { saveStateBase } from '../../editor/saveState';
 import { createCoalescedRun } from '../../lib/coalescedRun';
+import { onServerRestart } from '../../lib/serverLink';
 import { onWindowReturn } from '../../lib/windowReturn';
 import { toEditorPageState, carriedParse, type OpenFile } from '../../editor/pageState';
 import { checkProjectDependencies } from '../../features/dependencies/dependencyBridge';
@@ -77,7 +78,7 @@ export function useLifecycle(coreState: ReturnType<typeof useCoreState>, toasts:
 export function useSelectPage(lifecycle: ReturnType<typeof useLifecycle>, coreState: ReturnType<typeof useCoreState>) {
   const translate = useTranslate();
   const { openFile, rescan, showToast, startPreview } = lifecycle;
-  const { opening, setDevStatus, setLinkedEntry, setProject } = coreState;
+  const { opening, projectRef, setDevStatus, setLinkedEntry, setProject } = coreState;
 
   // What's typed in the URL bar while it's being edited; undefined means "show the
   // real one". Kept separate so the bar keeps tracking the canvas until you
@@ -161,6 +162,24 @@ export function useSelectPage(lifecycle: ReturnType<typeof useLifecycle>, coreSt
       })
       .catch(() => {});
   }, [loadProject, opening, setDevStatus]);
+  // The server was started again under this page: it kept the page's session and holds nothing of the project
+  // (src/lib/serverLink.ts). What an open asks of it is asked again, the watch first because it is what allows reads
+  // of the folder; the page keeps what it shows, and a scan brings in what changed on disk meanwhile.
+  useEffect(
+    () =>
+      onServerRestart(() => {
+        const projectPath = projectRef.current?.path;
+        if (projectPath === undefined) {
+          return;
+        }
+        void watchProject(projectPath).catch((error: unknown) => {
+          showToast(translate('shell.navigation.watchFailed', { message: failureText(error) }), 'error');
+        });
+        void startPreview(projectPath);
+        void rescan(projectPath).catch(() => {});
+      }),
+    [projectRef, rescan, showToast, startPreview, translate],
+  );
   return { loadProject, selectPage, setUrlDraft, urlDraft };
 }
 

@@ -286,3 +286,26 @@ test('a page that stayed away too long starts over, and a new page never does', 
   assert.deepStrictEqual(back.received, [{ kind: 'reload' }]);
   assert.deepStrictEqual(fresh.received, []);
 });
+
+test('a page that had its connection with an earlier launch is told the server was started again, once, and does not start over', async () => {
+  const channels = createPageChannels(QUIET);
+  const back = page();
+  // `again`: the page had a socket before. This launch never held it, so an earlier one did.
+  channels.connect(back.connection, { client: 'tab', name: 'kept-open', visit: 'again' });
+  await settled();
+  assert.deepStrictEqual(back.received, [{ kind: 'restarted' }]);
+
+  // From here on it is a page of this launch: a short loss gives it what it missed, and nothing else.
+  back.leave();
+  channels.send('dev:log', 'missed');
+  const second = page();
+  channels.connect(second.connection, { client: 'tab', name: 'kept-open', visit: 'again' });
+  await settled();
+  assert.deepStrictEqual(second.received, [{ kind: 'event', channel: 'dev:log', payload: 'missed' }]);
+
+  // A page that does not say which it is cannot be told from one that stayed away: it starts over, as before.
+  const unnamed = page();
+  channels.connect(unnamed.connection, { client: 'tab', visit: 'again' });
+  await settled();
+  assert.deepStrictEqual(unnamed.received, [{ kind: 'reload' }]);
+});

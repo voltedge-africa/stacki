@@ -51,6 +51,10 @@ export const messages = {
   'host.menu.quitBody': 'Stacki’yi yeniden başlatana kadar tüm sekmeleri çalışmaz.',
   'host.menu.quitConfirm': 'Stacki’den çık',
   'host.menu.quitTitle': 'Stacki’den çıkılsın mı?',
+  'host.menu.signOut': 'Tüm tarayıcılarda oturumu kapat…',
+  'host.menu.signOutBody': 'Stacki’nin açık tüm sekmeleri, bu tarayıcıda ve diğerlerinde çalışmaz. Geri dönmek için Stacki’yi yeniden bir tarayıcıda açın.',
+  'host.menu.signOutConfirm': 'Oturumu kapat',
+  'host.menu.signOutTitle': 'Tüm tarayıcılarda oturum kapatılsın mı?',
   'host.menu.systemDoes': 'Bunu sistemin yapar',
   'host.menu.systemKey': 'Sisteminde: {key}',
 } as const satisfies CatalogOf<MessageKey>;

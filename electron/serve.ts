@@ -34,6 +34,7 @@ import { createShellWindow, type ShellWindow } from './host/shellWindow';
 import { startEditorServer, type HandOff } from './http/editorServer';
 import { createPageChannels } from './http/pageChannels';
 import { createPreviewProxy, type PreviewProxy } from './http/previewProxy';
+import { openSessionSecret } from './http/sessionSecret';
 import { readRemotePicture } from './http/remotePicture';
 import { RUNTIME_PATHS } from './lib/runtimePaths';
 import { isAstroProject } from './project/projectFiles';
@@ -196,6 +197,13 @@ async function serve(argv: readonly string[]): Promise<void> {
       // A second browser needs a link of its own. Only a person at a terminal is told: a log file must not hold a link that works.
       if (process.stdout.isTTY) {
         console.log(`  That link is used. For another browser on this computer:\n\n    ${link()}\n`);
+      }
+    },
+    // Kept in the data folder, so a page left open is still signed in after a restart (http/sessionSecret.ts).
+    sessionSecret: openSessionSecret({ userData: platform.paths.userData(), seal: platform.secrets }),
+    onSignedOut: () => {
+      if (process.stdout.isTTY) {
+        console.log(`  Every browser is signed out. To come back:\n\n    ${link()}\n`);
       }
     },
   });

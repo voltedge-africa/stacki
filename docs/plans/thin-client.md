@@ -51,7 +51,11 @@ Stacki apps (extensions) keep working in full. Libraries stay: Effect, TanStack,
 6. **Security.** The server binds to loopback, checks Host and Origin (Studio's `localAccess.ts`
    rules, including the Tailscale allowance behind an explicit setting), and requires a per-launch
    token: in the URL once, then a cookie. The previewed site is served through a proxy on a
-   *different port*, so the site and the editor never share an origin.
+   *different port*, so the site and the editor never share an origin. The cookie's session is made
+   from a secret kept in the user data folder (`session-secret.json`, mode 0600, sealed with the
+   person's secret key where there is one), so a page left open is still signed in after the server
+   is started again; first contact is always the launch's own token, and File › Sign Out of Every
+   Browser replaces the secret.
 
 ## Shape
 

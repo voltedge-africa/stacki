@@ -3,6 +3,9 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/host';
 
 export const messages = {
+  'host.copy.action': '复制',
+  'host.copy.body': '你的浏览器只在点击后立即允许复制。',
+  'host.copy.title': '复制到剪贴板',
   'host.drop.body': '浏览器不会告知拖入文件夹的位置，Stacki 也没有在常用位置找到它。',
   'host.drop.copy': '复制它',
   'host.drop.copyHint': 'Stacki 会把文件夹复制到你选择的位置，不含 node_modules。',

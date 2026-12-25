@@ -3,6 +3,9 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/host';
 
 export const messages = {
+  'host.copy.action': 'העתקה',
+  'host.copy.body': 'הדפדפן שלך מעתיק רק מיד אחרי לחיצה.',
+  'host.copy.title': 'העתקה ללוח',
   'host.drop.body': 'דפדפן לא מגלה היכן נמצאת תיקייה שנגררה, ו־Stacki לא מצא אותה במקומות הרגילים.',
   'host.drop.copy': 'להעתיק אותה',
   'host.drop.copyHint': 'Stacki מעתיק את התיקייה למקום שתבחרו, בלי node_modules.',

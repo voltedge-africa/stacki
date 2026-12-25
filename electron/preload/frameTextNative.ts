@@ -7,6 +7,7 @@ import { placeTextCaret, textEditorRoot, textSelection, type TextSpace } from '.
 import { installNativeTextEvents } from './frameTextNativeEvents';
 import { installInterceptedPointer, pointOnWords } from './frameTextPointer';
 import { holdTextEditing, isCanvasTextEditing, styleTextEditor } from './frameTextEditing';
+import { caretRangeAt } from '../../shared/drawing/caretAt';
 
 export interface NativeTextResult {
   /** What to save: empty when nothing changed or the edit was cancelled. */
@@ -116,7 +117,7 @@ export function openNativeText(match: TextMatch, space: TextSpace, event: MouseE
       if (pressed() && holdsSelection(root)) {
         return true;
       }
-      const range = document.caretRangeFromPoint(click.clientX, click.clientY);
+      const range = caretRangeAt(document, click.clientX, click.clientY);
       // A press on the words themselves is the editor's even when something lies over them (a stretched link): it moved the caret.
       return pointOnWords(match.nodes, click.clientX, click.clientY) || (isCanvasTextEditing(click.target) && !!range && !!textSelection(match.nodes, range));
     },

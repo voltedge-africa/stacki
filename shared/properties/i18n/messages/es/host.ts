@@ -3,6 +3,9 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/host';
 
 export const messages = {
+  'host.copy.action': 'Copiar',
+  'host.copy.body': 'Tu navegador solo copia justo después de un clic.',
+  'host.copy.title': 'Copiar al portapapeles',
   'host.drop.body': 'Un navegador no dice dónde está una carpeta soltada, y Stacki no la encontró en los sitios habituales.',
   'host.drop.copy': 'Copiarla',
   'host.drop.copyHint': 'Stacki copia la carpeta en el lugar que elijas, sin node_modules.',

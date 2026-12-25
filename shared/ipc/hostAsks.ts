@@ -187,6 +187,8 @@ export const HOST_ASK_PAYLOADS = {
   },
   /** A window or program command from the in-app menu, for what a page cannot do itself. */
   'host:command': object({ command: oneOf(HOST_COMMANDS, 'a window command') }),
+  /** Text for the system's clipboard, when the page's browser refused to put it there. */
+  'host:copy': object({ text }),
   'folders:list': object({
     folder: pathText,
     cursor: optional(text),
@@ -216,6 +218,7 @@ export interface HostAskResults {
   /** Whether the question was still open; false when another page answered it first. */
   readonly 'host:answer': { readonly taken: boolean };
   readonly 'host:command': { readonly done: boolean };
+  readonly 'host:copy': { readonly done: boolean };
   readonly 'folders:list': FolderResult<FolderPage>;
   readonly 'folders:places': FolderResult<readonly FolderPlace[]>;
   readonly 'folders:create': FolderResult<string>;

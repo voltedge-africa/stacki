@@ -45,7 +45,7 @@ export type SiteAddresses = readonly { readonly framed: string; readonly own: st
 const parseSites = list(object({ framed: text, own: text }));
 
 /** Where the page finds its socket and sends a dropped file, under the origin it was served from. */
-export const PAGE_ROUTES = { socket: '/socket', upload: '/upload' } as const;
+export const PAGE_ROUTES = { socket: '/socket', upload: '/upload', microphone: '/microphone' } as const;
 
 /**
  * The id of the data block the server writes into the page before any script: what the page must know before its

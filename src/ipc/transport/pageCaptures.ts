@@ -4,8 +4,8 @@
 // (shared/drawing/framePicture.ts), and answers the three channels here, without the server.
 //
 // The encoding, the sizes and the recorder are the ones main uses, over a canvas in place of Electron's image, so the
-// answers are the same shapes within the same bounds. What a drawing cannot show is listed in documentPicture.ts; an
-// app's own panel, which is another origin without the frame script, is the one people may notice.
+// answers are the same shapes within the same bounds. An app's panel draws itself the same way
+// (electron/preload/appFrameScript.ts). What a drawing cannot show is listed in documentPicture.ts.
 import type { Result } from '../../../shared/core/result';
 import { drawDocument, type PictureRegion } from '../../../shared/drawing/documentPicture';
 import { askFrameForPicture } from '../../../shared/drawing/framePicture';

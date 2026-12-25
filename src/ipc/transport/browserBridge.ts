@@ -64,7 +64,7 @@ export function browserBridge(page: Window): BrowserBridge | undefined {
   const origin = page.location.origin;
   const edits = createNativeEdits(documentEditTarget(page.document, page.navigator.clipboard));
   const transport = createSocketTransport({
-    dial: () => openSocket(page),
+    dial: socketDialler(page),
     local: { ...edits.local, ...captures, ...(boot.client === 'tab' ? { 'shell:openExternal': (address: unknown) => openInBrowser(page, address) } : {}) },
     // Asked before each dial after a loss. A server that answers and does not know this browser's session is
     // another launch: the answer is its page that says to open the new link.
@@ -141,9 +141,19 @@ function openInBrowser(page: Window, address: unknown): { readonly ok: true } {
   return { ok: true };
 }
 
-function openSocket(page: Window): PageSocket {
+/** Opens this page's sockets. Each says which page it is, so one that lost its line is given what it missed (pageChannels.ts). */
+function socketDialler(page: Window): () => PageSocket {
   const address = new URL(PAGE_ROUTES.socket, page.location.href);
   address.protocol = address.protocol === 'https:' ? 'wss:' : 'ws:';
+  address.searchParams.set('page', page.crypto.randomUUID());
+  return () => {
+    const socket = openSocket(address);
+    address.searchParams.set('again', '');
+    return socket;
+  };
+}
+
+function openSocket(address: URL): PageSocket {
   const socket = new WebSocket(address);
   // Binary frames carry the bytes of a call's payload or answer (shared/ipc/wireCodec.ts).
   socket.binaryType = 'arraybuffer';

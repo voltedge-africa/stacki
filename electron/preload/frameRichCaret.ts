@@ -4,6 +4,7 @@
 // caret goes instead to the nearest line: the one closest in height, then the character closest across it, so a press
 // past a line's end is that line's end. A drag from such a point selects from there, and Shift extends.
 import { caretByGeometry, selectTextOffsets } from './frameTextSelection';
+import { caretRangeAt } from '../../shared/drawing/caretAt';
 
 /** Text nodes and empty lines read for one press are bounded. */
 const CARET_LIMITS = { nodesMax: 5_000, depthMax: 64 } as const;
@@ -103,7 +104,7 @@ function select(point: CaretPoint, anchor: CaretPoint | undefined): void {
 
 /** The caret an edit opens with: where the double click was, or the nearest line to a click that was on no words. */
 export function openingCaret(container: Element, owned: Owned, at: Pick<MouseEvent, 'clientX' | 'clientY' | 'target'>): void {
-  const native = document.caretRangeFromPoint(at.clientX, at.clientY) ?? undefined;
+  const native = caretRangeAt(document, at.clientX, at.clientY);
   const onWords = !structural(container, at.target) && native !== undefined && native.startContainer !== container && container.contains(native.startContainer);
   if (onWords) {
     select({ node: native.startContainer, offset: native.startOffset }, undefined);

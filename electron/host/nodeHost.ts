@@ -61,6 +61,11 @@ export async function nodePlatformHost(options: NodeHostOptions): Promise<Platfo
   const trash = createTrash();
   const capture = createHeadlessCapture();
   const attached = (): DesktopShell | undefined => (options.shell?.isAttached() === true ? options.shell : undefined);
+  /** Only for the shell's own page: a browser's copy belongs on the clipboard of the browser it was asked in. */
+  const copyInShell = async (text: string): Promise<boolean> => {
+    const shell = options.askedClient() === 'shell' ? attached() : undefined;
+    return shell !== undefined && (await shell.writeClipboardText(text)).ok;
+  };
   const quitListeners: (() => void)[] = [];
   process.once('exit', () => {
     for (const listener of quitListeners) {
@@ -92,8 +97,7 @@ export async function nodePlatformHost(options: NodeHostOptions): Promise<Platfo
     },
     clipboard: {
       writeText: async (text) => {
-        const shell = attached();
-        if (shell !== undefined && options.askedClient() === 'shell' && (await shell.writeClipboardText(text)).ok) {
+        if (await copyInShell(text)) {
           return;
         }
         const answer = await options.asks.copy(text);
@@ -168,6 +172,7 @@ export async function nodePlatformHost(options: NodeHostOptions): Promise<Platfo
         }
         return shell !== undefined && (await runInShell(shell, command));
       },
+      copy: copyInShell,
     },
   };
 }

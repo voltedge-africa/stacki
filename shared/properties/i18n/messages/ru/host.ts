@@ -3,6 +3,9 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/host';
 
 export const messages = {
+  'host.copy.action': 'Копировать',
+  'host.copy.body': 'Ваш браузер копирует только сразу после нажатия.',
+  'host.copy.title': 'Копировать в буфер обмена',
   'host.drop.body': 'Браузер не сообщает, где лежит перетащенная папка, а в обычных местах Stacki её не нашёл.',
   'host.drop.copy': 'Скопировать',
   'host.drop.copyHint': 'Stacki скопирует папку в выбранное место без node_modules.',

@@ -144,6 +144,9 @@ sandbox's policy allows it as it is:
 | `__stacki/ui.css` | The CSS those components use: the same files the editor loads, scoped to the kit |
 | `__stacki/tokens.css` | The design tokens alone, as `--stacki-*` custom properties |
 
+The kit's CSS is held to the kit with `@scope`, so when Stacki runs in a browser its controls need Chromium 118, Safari 17.4
+or Firefox 146, or later.
+
 Link `ui.css`, and load `ui.js` after `stacki-sdk.js`. Use the relative path, `__stacki/ui.css`, as
 for the SDK; it works in Desktop and Studio alike. A bundle may not ship its own `__stacki/` folder.
 `ui.js` works as a plain script in `<head>`, with or without `defer`: each element reads what you

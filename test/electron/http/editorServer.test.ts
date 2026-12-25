@@ -61,6 +61,7 @@ async function world(context: TestContext): Promise<World> {
   });
   const server = await startEditorServer({
     rendererRoot,
+    appFrameScript: '/* the app frame script */',
     preferredPort: 0,
     channels,
     bootSeed: () => ({ pendingProject: project, snapshots: [], note: '</script><script>alert(1)</script>' }),

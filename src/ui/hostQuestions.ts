@@ -8,6 +8,8 @@ import { createStore, type ReadonlyStore } from './createStore';
 export type OpenQuestion = { readonly answer: (answer: HostAnswer) => void } & (
   | ({ readonly kind: 'pick' } & PickQuestion)
   | ({ readonly kind: 'notice' } & NoticeQuestion)
+  /** A copy the browser wants a press for: `copy` is called by one, and says whether the text is on the clipboard now. */
+  | { readonly kind: 'copy'; readonly id: string; readonly text: string; readonly copy: () => Promise<boolean> }
 );
 
 const questions = createStore<readonly OpenQuestion[]>([]);

@@ -221,3 +221,17 @@
     display: none;
   }
 }
+
+/* What a copy the browser refused would have copied (CopyDialog.tsx): all of it, scrolled past a few lines. */
+.copy-dialog-text {
+  max-height: 140px;
+  margin-bottom: 8px;
+  padding: 8px;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  border-radius: 6px;
+  background: var(--bg-input);
+  font-family: var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

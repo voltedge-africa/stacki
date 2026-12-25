@@ -4,6 +4,7 @@
 // in PreviewFrame.tsx; this one has no design preload to say it is ready, so its load event says so.
 import { useState, type Ref } from 'react';
 import { assert } from '../../../shared/core/assert';
+import { siteFrameSandbox } from '../../lib/siteFrame';
 
 /** At most two documents at once: the one on show and its replacement. */
 const PREVIEW_MODE_FRAMES_MAX = 2;
@@ -40,6 +41,7 @@ export function PreviewModeFrame({
           <iframe
             key={document.reloads}
             ref={current ? frameRef : undefined}
+            sandbox={siteFrameSandbox()}
             src={document.source}
             title={title}
             aria-hidden={current ? undefined : true}

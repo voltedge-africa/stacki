@@ -22,5 +22,5 @@
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true
   },
-  "files": ["preload/preload.ts", "preload/frameScript.ts", "preload/preloadProcess.d.ts"]
+  "files": ["preload/preload.ts", "preload/frameScript.ts", "preload/appFrameScript.ts", "preload/preloadProcess.d.ts"]
 }

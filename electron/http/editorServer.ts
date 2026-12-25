@@ -31,6 +31,7 @@ import { pipeline } from 'node:stream/promises';
 import { encodeWireText } from '../../shared/ipc/wireCodec';
 import { BOOT_ELEMENT_ID, PAGE_ROUTES, type BootBlock } from '../../shared/ipc/wireProtocol';
 import { serveModelRequest } from '../app/dictationProtocol';
+import { sendMicrophone, type RecordMicrophone } from './microphoneRoute';
 import { APP_SCHEME, serveAppRequest } from '../handlers/appsHandlers';
 import { sendFile, sendStatus, sendWebResponse } from './fileResponse';
 import { createLaunchAccess, isOwnHost, type LaunchAccess } from './localAccess';
@@ -48,6 +49,8 @@ export type HandOff = { readonly kind: 'folder'; readonly folder: string } | { r
 export interface EditorServerOptions {
   /** The built interface: dist/renderer. */
   readonly rendererRoot: string;
+  /** What a Stacki app's document runs besides its own scripts (dist/electron/preload/appFrameScript.js). */
+  readonly appFrameScript: string;
   /** The port to listen on when it is free: the same at every launch, so the page's own storage survives one. */
   readonly preferredPort: number;
   readonly channels: PageChannels;
@@ -63,6 +66,8 @@ export interface EditorServerOptions {
   readonly modelRoot: () => string;
   /** Where files the page sends are kept until the server stops. */
   readonly uploadsRoot: string;
+  /** Records the microphone for the desktop shell's page; absent where that page can record itself (microphoneRoute.ts). */
+  readonly recordMicrophone?: RecordMicrophone;
   readonly onHandOff: (request: HandOff) => void;
   /** A launch link was used: it works no more, and `access.linkToken()` is the next one's. */
   readonly onLinkUsed: () => void;
@@ -96,7 +101,7 @@ export async function startEditorServer(options: EditorServerOptions): Promise<E
   // An upgraded socket is no longer node:http's to close, and a server does not stop while one is open.
   const sockets = new Set<Duplex>();
   server.on('upgrade', (request: IncomingMessage, socket: Duplex, head: Buffer) => {
-    const pathname = new URL(request.url ?? '/', origin).pathname;
+    const { pathname, searchParams } = new URL(request.url ?? '/', origin);
     const allowed =
       pathname === PAGE_ROUTES.socket &&
       isWebSocketUpgrade(request) &&
@@ -108,7 +113,12 @@ export async function startEditorServer(options: EditorServerOptions): Promise<E
     }
     sockets.add(socket);
     socket.once('close', () => sockets.delete(socket));
-    options.channels.connect(acceptWebSocket(request, socket, head), access.clientOf(request.headers));
+    const name = searchParams.get('page') ?? '';
+    options.channels.connect(acceptWebSocket(request, socket, head), {
+      client: access.clientOf(request.headers),
+      ...(name === '' ? {} : { name }),
+      visit: searchParams.has('again') ? 'again' : 'first',
+    });
   });
   return {
     port,
@@ -189,7 +199,9 @@ class Routes {
       sendStatus(response, 405);
       return;
     }
-    if (url.pathname.startsWith('/asset/')) {
+    if (url.pathname === PAGE_ROUTES.microphone) {
+      await sendMicrophone(response, { client: this.access.clientOf(request.headers), record: this.options.recordMicrophone });
+    } else if (url.pathname.startsWith('/asset/')) {
       await this.asset(request, response, url);
     } else if (url.pathname.startsWith('/app/')) {
       this.appEntry(response, url);
@@ -287,7 +299,10 @@ class Routes {
       return;
     }
     const servedFrom = `${this.own.origin}/signed-app/${signature}/${id}/`;
-    await sendWebResponse(response, serveAppRequest(`${APP_SCHEME}://${id}/${rest.join('/')}`, this.options.openProject(), servedFrom));
+    await sendWebResponse(
+      response,
+      serveAppRequest(`${APP_SCHEME}://${id}/${rest.join('/')}`, this.options.openProject(), { servedFrom, frameScript: this.options.appFrameScript }),
+    );
   }
 
   /**

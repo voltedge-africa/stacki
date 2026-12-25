@@ -3,6 +3,9 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/host';
 
 export const messages = {
+  'host.copy.action': 'Kopyala',
+  'host.copy.body': 'Tarayıcın yalnızca bir tıklamanın hemen ardından kopyalar.',
+  'host.copy.title': 'Panoya kopyala',
   'host.drop.body': 'Tarayıcı, bırakılan klasörün nerede olduğunu söylemez; Stacki de onu alışıldık yerlerde bulamadı.',
   'host.drop.copy': 'Kopyala',
   'host.drop.copyHint': 'Stacki klasörü node_modules olmadan seçtiğin yere kopyalar.',

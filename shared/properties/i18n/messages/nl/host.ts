@@ -3,6 +3,9 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/host';
 
 export const messages = {
+  'host.copy.action': 'Kopiëren',
+  'host.copy.body': 'Je browser kopieert alleen direct na een klik.',
+  'host.copy.title': 'Naar het klembord kopiëren',
   'host.drop.body': 'Een browser vertelt niet waar een neergezette map staat, en Stacki vond hem niet op de gebruikelijke plekken.',
   'host.drop.copy': 'Kopiëren',
   'host.drop.copyHint': 'Stacki kopieert de map naar een plek die je kiest, zonder node_modules.',

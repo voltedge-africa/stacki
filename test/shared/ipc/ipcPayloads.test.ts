@@ -163,6 +163,7 @@ const metadataSamples: Readonly<Record<string, unknown>> = {
   'folders:release': { uploaded: ['/cache/uploads/run-1/ab/a.png'] },
   'host:answer': { id: 'q1', answer: { kind: 'paths', paths: ['/sites/one'] } },
   'host:command': { command: 'minimize' },
+  'host:copy': { text: 'copied' },
   'preferences:keep': { changes: [{ key: 'stacki.settings.tab', value: 'apps' }] },
   // Start from GitHub (shared/ipc/githubStart.ts).
   'github:startInspect': { source: { owner: 'agency', name: 'template', branch: undefined } },

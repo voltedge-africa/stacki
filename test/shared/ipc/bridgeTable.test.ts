@@ -53,7 +53,7 @@ test('every invoke channel is reached by exactly one method, and no method names
   const reached = [...Object.values(BRIDGE_INVOKE), ...Object.values(BRIDGE_INVOKE_SHAPED).map((row) => row.channel)];
   assert.equal(new Set(reached).size, reached.length, 'no channel has two methods');
   assert.deepEqual([...reached].sort(), Object.keys(IPC_PAYLOADS).sort());
-  assert.equal(reached.length, 454);
+  assert.equal(reached.length, 455);
 });
 
 test('every pushed channel has a subscriber, and the menu family goes through onMenu', () => {

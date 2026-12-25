@@ -419,6 +419,7 @@ export const BRIDGE_INVOKE = {
   aiBilling: 'ai:billing',
   answerHostAsk: 'host:answer',
   runHostCommand: 'host:command',
+  copyOnHost: 'host:copy',
   listFolder: 'folders:list',
   folderPlaces: 'folders:places',
   createFolder: 'folders:create',

@@ -4,6 +4,9 @@
 import type { CatalogOf } from '../../../../core/i18n/catalog';
 
 export const messages = {
+  'host.copy.action': 'Copy',
+  'host.copy.body': 'Your browser copies only right after a click.',
+  'host.copy.title': 'Copy to the clipboard',
   'host.drop.body': 'A browser doesn’t say where a dropped folder is, and Stacki didn’t find it in the usual places.',
   'host.drop.copy': 'Copy it',
   'host.drop.copyHint': 'Stacki copies the folder to a place you choose, without node_modules.',

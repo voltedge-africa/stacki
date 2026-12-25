@@ -47,6 +47,8 @@ export interface PlatformRemote {
   readonly uploadsRoot: string;
   /** Carries out a window or program command; false when nothing here can (no window is attached). */
   readonly run: (command: HostCommand) => Promise<boolean>;
+  /** Puts text on the system's clipboard without the page; false where only the page's browser can. */
+  readonly copy: (text: string) => Promise<boolean>;
 }
 
 type PlatformBuild = { readonly kind: 'packaged' } | { readonly kind: 'development'; readonly appPath: string };

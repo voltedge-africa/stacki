@@ -80,6 +80,7 @@ function world(context: TestContext, remote: 'server' | 'window' = 'server'): Wo
                 commands.push(command);
                 return command === 'quit';
               },
+              copy: async (text) => text === 'for the system',
             },
       paths: { userData: () => path.join(root, 'data'), home: () => home, documents: () => path.join(home, 'Documents') },
       recentProjects: () => [project],
@@ -277,6 +278,8 @@ test('a window command is carried out by what is around the server, or said not 
   const tab = page();
   assert.deepEqual(await tab.call('host:command', { command: 'quit' }), { done: true });
   assert.deepEqual(await tab.call('host:command', { command: 'minimize' }), { done: false });
+  assert.deepEqual(await tab.call('host:copy', { text: 'for the system' }), { done: true });
+  assert.deepEqual(await tab.call('host:copy', { text: 'other' }), { done: false });
   assert.deepEqual(commands, ['quit', 'minimize']);
 });
 
@@ -310,5 +313,6 @@ test('under Electron, whose window does all of this itself, the page is told the
   const tab = page();
   assert.deepEqual(await tab.call('folders:list', { folder: home, show: 'folders', hidden: 'left-out' }), { ok: false, reason: 'unavailable' });
   assert.deepEqual(await tab.call('folders:create', { parent: home, name: 'x' }), { ok: false, reason: 'unavailable' });
+  assert.deepEqual(await tab.call('host:copy', { text: 'for the system' }), { done: false });
   assert.deepEqual(await tab.call('host:command', { command: 'quit' }), { done: false });
 });

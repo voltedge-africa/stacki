@@ -1,0 +1,13 @@
+{
+  "manifestVersion": 1,
+  "id": "api-tour",
+  "name": "API tour",
+  "version": "1.0.0",
+  "description": "Calls one or more methods of every API group and says what each answered.",
+  "icon": "icon.svg",
+  "entry": "index.html",
+  "window": { "mode": "panel" },
+  "settings": [{ "id": "greeting", "label": "Greeting", "kind": "text" }],
+  "network": [{ "host": "service.invalid", "purpose": "Shows that a service that cannot be reached answers with an error" }],
+  "commands": [{ "id": "tour", "title": "Tour", "shortcut": "Mod+Alt+Shift+7" }]
+}

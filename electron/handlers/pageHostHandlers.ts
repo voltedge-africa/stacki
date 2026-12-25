@@ -35,6 +35,7 @@ export function registerPageHostHandlers(host: Pick<MainHost, 'ipcMain' | 'asser
   const { remote } = options;
   ipcMain.handle('host:answer', (_event, { id, answer }) => ({ taken: remote?.asks.answer(id, answer) ?? false }));
   ipcMain.handle('host:command', async (_event, { command }) => ({ done: (await remote?.run(command)) ?? false }));
+  ipcMain.handle('host:copy', async (_event, { text }) => ({ done: (await remote?.copy(text)) ?? false }));
   ipcMain.handle('preferences:keep', (_event, { changes }) => {
     options.preferences.keep(changes);
     host.sendToOthers('preferences:changed', { changes });

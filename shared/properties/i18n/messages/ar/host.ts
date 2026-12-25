@@ -3,6 +3,9 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/host';
 
 export const messages = {
+  'host.copy.action': 'نسخ',
+  'host.copy.body': 'لا ينسخ متصفحك إلا بعد نقرة مباشرة.',
+  'host.copy.title': 'نسخ إلى الحافظة',
   'host.drop.body': 'لا يخبر المتصفح بمكان المجلد الذي أُفلت، ولم يجده Stacki في الأماكن المعتادة.',
   'host.drop.copy': 'نسخه',
   'host.drop.copyHint': 'ينسخ Stacki المجلد إلى مكان تختاره، دون node_modules.',

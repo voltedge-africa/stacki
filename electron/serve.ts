@@ -25,6 +25,7 @@ import { nodePlatformHost } from './host/nodeHost';
 import { appVersion } from './host/node/hostPaths';
 import { openWithSystem } from './host/node/systemOpener';
 import { makeUploadsFolder } from './host/node/uploadsFolder';
+import { recordMicrophone } from './host/node/microphoneRecorder';
 import { startEditorServer, type HandOff } from './http/editorServer';
 import { createPageChannels } from './http/pageChannels';
 import { createPreviewProxy, type PreviewProxy } from './http/previewProxy';
@@ -140,6 +141,7 @@ async function serve(argv: readonly string[]): Promise<void> {
   const link = (): string => `${server.origin}/?token=${server.access.linkToken()}`;
   const server = await startEditorServer({
     rendererRoot: path.dirname(RUNTIME_PATHS.rendererIndex),
+    appFrameScript: fs.readFileSync(RUNTIME_PATHS.appFrameScript, 'utf8'),
     preferredPort: given.port,
     channels,
     bootSeed: () => started.bootSeed(),
@@ -149,6 +151,8 @@ async function serve(argv: readonly string[]): Promise<void> {
     inOpenProject: (file) => started.inOpenProject(file),
     modelRoot: () => whisperRoot(platform.paths.userData()),
     uploadsRoot,
+    // The shell's webview on macOS and Windows has a microphone, and the system asks the person for it.
+    ...(process.platform === 'linux' ? { recordMicrophone } : {}),
     onHandOff: (request) => takeHandOff(started, request),
     onLinkUsed: () => {
       // A second browser needs a link of its own. Only a person at a terminal is told: a log file must not hold a link that works.

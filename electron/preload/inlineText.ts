@@ -18,6 +18,7 @@
 import { assert } from '../../shared/core/assert';
 import { isElement, isText } from './frameBasics';
 import { elementsWithPath, pathsOf, runsOf } from './frameRegions';
+import { caretRangeAt } from '../../shared/drawing/caretAt';
 
 // Bounds on the walk: siblings scanned per container, and containers per path.
 const INLINE_LIMITS = { childrenMax: 4096, containersMax: 256, descendantsMax: 4096 } as const;
@@ -155,11 +156,7 @@ function textInContainer(container: Element, place: InlinePlace): Text[] {
  * the element is what is being pointed at, as it always was.
  */
 export function inlineTextPathAt(parent: string, x: number, y: number): string | undefined {
-  // Not every engine has it (jsdom does not); without it nothing is reported.
-  if (typeof document.caretRangeFromPoint !== 'function') {
-    return undefined;
-  }
-  const range = document.caretRangeFromPoint(x, y);
+  const range = caretRangeAt(document, x, y);
   const text = range?.startContainer;
   if (!text || !isText(text) || !text.data.trim() || !text.parentElement) {
     return undefined;

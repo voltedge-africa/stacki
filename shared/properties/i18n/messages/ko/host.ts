@@ -3,6 +3,9 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/host';
 
 export const messages = {
+  'host.copy.action': '복사',
+  'host.copy.body': '브라우저는 클릭한 직후에만 복사할 수 있습니다.',
+  'host.copy.title': '클립보드에 복사',
   'host.drop.body': '브라우저는 끌어다 놓은 폴더의 위치를 알려 주지 않으며, 자주 쓰는 위치에서도 찾지 못했습니다.',
   'host.drop.copy': '복사하기',
   'host.drop.copyHint': '선택한 위치에 node_modules를 빼고 폴더를 복사합니다.',

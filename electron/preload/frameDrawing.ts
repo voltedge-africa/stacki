@@ -3,18 +3,21 @@
 // instead, so only the browser's frame script installs this (frameScript.ts).
 import { drawDocument } from '../../shared/drawing/documentPicture';
 import { answerPictureRequests } from '../../shared/drawing/framePicture';
-import { createPictureAssets, type PictureAssets } from '../../shared/drawing/pictureAssets';
+import { createPictureAssets, type FileReader, type PictureAssets } from '../../shared/drawing/pictureAssets';
 
 /** The proxy's own path that reads a public picture or font for this page (electron/http/previewProxy.ts). */
 const FILE_PATH = '/.stacki/file';
 
-export function installFrameDrawing(): void {
+/** A public file the site shows from another server, which the page itself may not read. */
+export const readThroughTheProxy: FileReader = async (address) => {
+  const answer = await fetch(`${FILE_PATH}?address=${encodeURIComponent(address)}`);
+  return answer.ok ? answer.blob() : undefined;
+};
+
+export function installFrameDrawing(readElsewhere: FileReader): void {
   let assets: PictureAssets | undefined;
   answerPictureRequests(async ({ region, scale }) => {
-    assets ??= createPictureAssets(async (address) => {
-      const answer = await fetch(`${FILE_PATH}?address=${encodeURIComponent(address)}`);
-      return answer.ok ? answer.blob() : undefined;
-    });
+    assets ??= createPictureAssets(readElsewhere);
     // A frame inside the site is another site's: its box stays empty.
     const canvas = await drawDocument(document, { region, scale, assets, frame: async () => undefined });
     return canvas.toDataURL('image/png');

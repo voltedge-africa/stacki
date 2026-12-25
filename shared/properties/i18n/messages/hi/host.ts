@@ -3,6 +3,9 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/host';
 
 export const messages = {
+  'host.copy.action': 'कॉपी करें',
+  'host.copy.body': 'आपका ब्राउज़र सिर्फ़ क्लिक के तुरंत बाद कॉपी करता है।',
+  'host.copy.title': 'क्लिपबोर्ड पर कॉपी करें',
   'host.drop.body': 'ब्राउज़र यह नहीं बताता कि छोड़ा गया फ़ोल्डर कहाँ है, और Stacki को वह आम जगहों पर नहीं मिला।',
   'host.drop.copy': 'इसे कॉपी करें',
   'host.drop.copyHint': 'Stacki फ़ोल्डर को आपकी चुनी जगह पर कॉपी करता है, node_modules के बिना।',

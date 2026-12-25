@@ -3,6 +3,9 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/host';
 
 export const messages = {
+  'host.copy.action': 'コピー',
+  'host.copy.body': 'お使いのブラウザは、クリック直後にだけコピーできます。',
+  'host.copy.title': 'クリップボードにコピー',
   'host.drop.body': 'ブラウザではドロップしたフォルダの場所がわかりません。よく使う場所にも見つかりませんでした。',
   'host.drop.copy': 'コピーする',
   'host.drop.copyHint': '選んだ場所に node_modules を除いてコピーします。',

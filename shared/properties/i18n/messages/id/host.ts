@@ -3,6 +3,9 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/host';
 
 export const messages = {
+  'host.copy.action': 'Salin',
+  'host.copy.body': 'Browser Anda hanya menyalin tepat setelah klik.',
+  'host.copy.title': 'Salin ke papan klip',
   'host.drop.body': 'Browser tidak memberi tahu letak folder yang dijatuhkan, dan Stacki tidak menemukannya di tempat yang biasa.',
   'host.drop.copy': 'Salin',
   'host.drop.copyHint': 'Stacki menyalin folder ke tempat pilihan Anda, tanpa node_modules.',

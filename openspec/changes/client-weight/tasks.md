@@ -22,4 +22,4 @@ Partly done above: 2.1 was checked over 6 s of real fetches, not a minute, and a
 - [ ] 7.1 Start the scan and the shell together when a project is owed at launch (needs the boot lines in `src/main.tsx`, free once `server-core` is merged); verify 2.1's scenario over a full minute, then tick 2.1
 - [ ] 7.2 Run dictation with a real microphone and model and confirm the worker and model are released; verify by web-process memory before, during and 60 s after, then tick 5.2
 - [ ] 7.3 Move the bridge parsers out of the start chunk now that `src/ipc` is free; verify the entry size in `clientWeight.mts`
-- [ ] 7.4 Lower the dead-code export baseline from 3618 to 3608; verify `bun run check:dead-code`
+- [x] 7.4 Lower the dead-code export baseline from 3618 to 3608; verify `bun run check:dead-code`

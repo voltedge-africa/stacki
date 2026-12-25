@@ -35,3 +35,23 @@ The canvas frame script runs today because the preload loads in every subframe.
   CSP can refuse it. Mitigation: the proxy rewrites the CSP for the script's hash and the script
   installs its listeners before any site script.
 - `safeFetcher.ts` allows loopback only under Electron: fix or lose loopback reads silently.
+
+## Measured (2026-12-25, Linux, 12 cores, Node)
+
+Server ready 0.8 s (start screen) and 1.30 to 1.37 s (fixture project); usable editor in
+Chromium 1.56 s and 2.46 to 2.58 s. Server PSS: 171 MB at ready on the start screen, 134 MB after
+about 30 s; 212 to 218 MB with the fixture open. The Astro dev server (about 400 MB) is excluded
+from every limit. With the shell's window that puts start-screen idle near 279 to 318 MB, so the
+server must load its services by need (`resource-budget`).
+
+## Found while building
+
+- D7 and the transport spec conflict: a per-launch token means a restarted server does not know
+  an open page. Task 6.1 resolves it with a session secret kept across restarts.
+- Cookies are not isolated by port, so the previewed site is same-site to the editor: mitigated
+  by Origin and `Sec-Fetch-Site` checks, the port in the cookie name, and stripping it in the proxy.
+- The renderer compares frame origins with the dev URL in about 20 places; addresses are
+  translated at the socket boundary.
+- The suite drives Chromium through `host/node/headlessBrowser.ts`, with no Playwright dependency.
+- Under Bun 1.5 the server starts, answers calls and starts the dev server; terminal, AI helpers
+  and capture are untested there.

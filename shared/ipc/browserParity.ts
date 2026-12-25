@@ -12,6 +12,7 @@ import type { BridgeExtras, BridgeRows } from './bridgeTable';
 export const BROWSER_SUITES = [
   'browserApps',
   'browserAppsLifecycle',
+  'browserAppsServices',
   'browserAway',
   'browserCaptures',
   'browserEditor',
@@ -663,7 +664,8 @@ export const METHOD_PARITY = {
 /**
  * The API an app calls (shared/properties/appsRpc.ts). test/electron/http/browserApps.test.ts makes every one of
  * these calls from a running app, once in a tab and once in the desktop shell's page, and fails when one is left out.
- * A `note` says where that suite reaches only part of what the method does.
+ * Those that need an outside party (a sign-in, a host, a drop, a pick) are made all the way by browserAppsServices,
+ * against stand-ins on this computer. A `note` says where the two suites reach only part of what a method does.
  */
 export const APP_METHOD_PARITY = {
   'app.info': {},
@@ -679,7 +681,7 @@ export const APP_METHOD_PARITY = {
   'canvas.snapshot': {},
   'canvas.capture': {},
   'canvas.startInsertDrag': {},
-  'canvas.insertDrag': { note: 'a cancelled drag; the drop is not made' },
+  'canvas.insertDrag': {},
   'canvas.highlight': {},
   'canvas.setOutlineMode': {},
   'panels.open': {},
@@ -717,7 +719,7 @@ export const APP_METHOD_PARITY = {
   'commands.trigger': {},
   'overrides.register': {},
   'overrides.unregister': {},
-  'overrides.resolve': { note: 'answered with no call waiting; the pick that raises one is not driven' },
+  'overrides.resolve': {},
   'overlay.set': {},
   'overlay.clear': {},
   'overlay.post': {},
@@ -740,11 +742,11 @@ export const APP_METHOD_PARITY = {
   'files.delete': {},
   'files.move': {},
   'files.mkdir': {},
-  'auth.connect': { note: 'only the refusal for an undeclared provider: a real sign-in needs the provider' },
-  'auth.token': { note: 'only the refusal for an undeclared provider' },
-  'auth.disconnect': { note: 'called for a provider that is not connected' },
+  'auth.connect': {},
+  'auth.token': {},
+  'auth.disconnect': {},
   'auth.status': {},
-  'net.fetch': { note: 'a host that does not answer and an undeclared host: the suite makes no outside request' },
+  'net.fetch': {},
 } as const satisfies Readonly<Record<AppMethod, { readonly note?: string }>>;
 
 /** What a person does with apps around the API, and what proves it in a tab and in the shell's page. */

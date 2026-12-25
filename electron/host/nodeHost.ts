@@ -91,6 +91,10 @@ export async function nodePlatformHost(options: NodeHostOptions): Promise<Platfo
         void Promise.resolve(shown).catch((error: unknown) => console.warn('[server] the file manager could not be asked:', error));
       },
       openExternal: async (url) => {
+        // A person in a browser's tab gets the page in that browser, not in whichever one this computer opens links with.
+        if (options.askedClient() === 'tab' && (await options.asks.open(url)).kind === 'opened') {
+          return;
+        }
         const opened = await attached()?.openExternal(url);
         if (opened?.ok !== true) {
           openWithSystem(url);

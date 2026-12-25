@@ -114,6 +114,8 @@ function appSection(): string {
     '### The Apps API',
     '',
     `${methods.length} methods, each called by a running app in a tab and in the shell’s page (\`browserApps\`); ${partial} are reached only in part.`,
+    'Sign-in, `net.fetch`, the insert drag and overrides are made to the end against stand-ins on this computer',
+    '(`browserAppsServices`). In the shell the sign-in is followed up to the address handed to the system’s browser.',
     '',
     table(
       ['Method', 'Tab', 'Shell', 'Reached in part'],

@@ -32,7 +32,10 @@ window.addEventListener('message', async (event) => {
           ? kit()
           : ask.method === 'suite.file'
             ? await (await fetch(ask.params.path)).text()
-            : await stacki.request(ask.method, ask.params);
+            : ask.method === 'suite.answerPick'
+              ? // The SDK's own helper: it registers, hears Stacki's request and resolves it with what the handler gives.
+                await stacki.overrides.register('assets.pick', () => ({ kind: 'picked', url: ask.params.url }))
+              : await stacki.request(ask.method, ask.params);
     say({ id: ask.id, ok: true, value });
   } catch (error) {
     say({ id: ask.id, ok: false, code: error.code, message: error.message });

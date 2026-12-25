@@ -137,7 +137,7 @@ async function connect(
       }
       const field = (name: string): string | undefined => url.searchParams.get(name) ?? undefined;
       void signIns.complete({ state: field('state'), code: field('code'), error: field('error'), handoff: field('handoff') }).then((outcome) => {
-        response.writeHead(outcome.ok ? 200 : 400, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+        response.writeHead(outcome.ok ? 200 : 400, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', Connection: 'close' });
         response.end(callbackPage(outcome));
       });
     });
@@ -149,8 +149,10 @@ async function connect(
     return outcome.value;
   } finally {
     signIns.cancel(project, manifest.id);
-    server.closeAllConnections();
+    // The flow is done before its page has been written: the listener stops and lets that answer finish. Closing
+    // every connection here left the person's browser on a connection error instead of "Signed in".
     server.close();
+    server.closeIdleConnections();
   }
 }
 

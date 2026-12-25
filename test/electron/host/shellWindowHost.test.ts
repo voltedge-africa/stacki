@@ -84,6 +84,7 @@ async function world(context: TestContext): Promise<World> {
         return Promise.resolve({ kind: 'paths', paths: ['/chosen/in/the/page'] });
       },
       notice: () => Promise.resolve({ kind: 'dismissed' }),
+      open: () => Promise.resolve({ kind: 'opened' }),
       copy: (text) => {
         asked.push(`page: copy ${text}`);
         return Promise.resolve({ kind: 'copied' });

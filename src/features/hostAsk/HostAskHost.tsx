@@ -18,6 +18,20 @@ const firstOf = (questions: readonly OpenQuestion[]): OpenQuestion | undefined =
 
 type Dialog = ComponentType<{ readonly question: OpenQuestion }>;
 
+/** A new tab with `url`, or `failed` where the browser took it for a pop-up: the server then opens it itself. */
+function openBeside(url: string): HostAnswer {
+  // Opened empty first: with `noopener` the browser would not say whether it opened at all.
+  const opened = window.open('', '_blank');
+  if (opened === null) {
+    // i18n-ignore: read by the server only, which then opens the page another way.
+    return { kind: 'failed', message: 'The browser did not open a new tab.' };
+  }
+  // oxlint-disable-next-line stacki/no-null -- the browser disowns an opener for null and nothing else.
+  opened.opener = null;
+  opened.location.href = url;
+  return { kind: 'opened' };
+}
+
 export function HostAskHost() {
   const [Dialog, setDialog] = useState<Dialog | undefined>(undefined);
   const first = useStoreSelector(hostQuestions, firstOf);
@@ -31,6 +45,8 @@ export function HostAskHost() {
             // i18n-ignore: an error's own text, shown inside the caller's translated sentence as every channel failure's is.
             answerHostAsk(ask.id, result === 'copied' ? { kind: 'copied' } : { kind: 'failed', message: 'The browser did not allow the copy.' }),
           );
+        } else if (ask.kind === 'open') {
+          answerHostAsk(ask.id, openBeside(ask.url));
         } else {
           askPerson({ ...ask, answer: (answer: HostAnswer) => answerHostAsk(ask.id, answer) });
         }

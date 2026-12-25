@@ -81,6 +81,26 @@ export function menuCommandOfKey(press: MenuKeyPress, platform: string): TabMenu
   return KEYS.find(({ key }) => key.key.toLowerCase() === letter && (key.shift === true) === press.shiftKey && (key.alt === true) === press.altKey)?.command;
 }
 
+/**
+ * Stops ⌘/Ctrl+S on `page`. Every edit is saved as it is made, so in Electron's window the key does nothing where no
+ * editor listens for it; a browser would offer to save the editor's own page as a file. `last`: after everything in the
+ * page that has a use for the key, since what sees a stopped key takes it for handled. `first`: where nothing has.
+ */
+export function stopSaveKey(page: Pick<Window, 'addEventListener'>, { platform, turn }: { readonly platform: string; readonly turn: 'first' | 'last' }): void {
+  const stop = (event: KeyboardEvent): void => {
+    const primary = platform === 'darwin' ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
+    if (primary && !event.altKey && event.key.toLowerCase() === 's') {
+      event.preventDefault();
+    }
+  };
+  if (turn === 'first') {
+    page.addEventListener('keydown', stop, true);
+    return;
+  }
+  // Added anew as each press begins its way down, so it runs after every listener the page has on its window.
+  page.addEventListener('keydown', () => page.addEventListener('keydown', stop, { once: true }), true);
+}
+
 /** The message a canvas frame posts to the page for a menu key pressed inside it. */
 export const FRAME_MENU_KEY_MESSAGE = 'stacki:menu-key';
 

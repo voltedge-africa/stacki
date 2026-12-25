@@ -5,7 +5,15 @@
 // browser's or the page's own, and well-formed and malformed frame messages through `parseFrameMenuKey`.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
-import { FRAME_MENU_KEY_MESSAGE, menuCommandOfKey, parseFrameMenuKey, tabKey, TAB_MENU_COMMANDS, type MenuKeyPress } from '#dist/shared/ipc/menuKeys.js';
+import {
+  FRAME_MENU_KEY_MESSAGE,
+  menuCommandOfKey,
+  parseFrameMenuKey,
+  stopSaveKey,
+  tabKey,
+  TAB_MENU_COMMANDS,
+  type MenuKeyPress,
+} from '#dist/shared/ipc/menuKeys.js';
 import { MENU_EVENT_NAMES } from '#dist/shared/ipc/ipcEvents.js';
 
 /** A press of `key` with the named modifiers held and no others. */
@@ -85,4 +93,30 @@ test("a frame's forwarded key is one of the bound commands or nothing", () => {
   ]) {
     assert.equal(parseFrameMenuKey(bad), undefined, JSON.stringify(bad));
   }
+});
+
+/** A window that hands a key down and then up, as a browser does, with the page's own listeners in between. */
+class PageStandIn extends EventTarget {
+  press(held: 'ctrlKey' | 'metaKey', key = 's'): Event {
+    const event = Object.assign(new Event('keydown', { cancelable: true }), { key, ctrlKey: false, metaKey: false, altKey: false, [held]: true });
+    this.dispatchEvent(event);
+    return event;
+  }
+}
+
+test('the save key never reaches the browser, and an editor that wants it hears it unstopped', () => {
+  const page = new PageStandIn();
+  Reflect.apply(stopSaveKey, undefined, [page, { platform: 'linux', turn: 'last' }]);
+  // Listening after the key's own listener, as an app's SDK does in its frame.
+  const seen: boolean[] = [];
+  page.addEventListener('keydown', (event) => seen.push(event.defaultPrevented));
+  assert.ok(page.press('ctrlKey').defaultPrevented);
+  assert.ok(page.press('ctrlKey').defaultPrevented, 'and the next time');
+  assert.deepEqual(seen, [false, false]);
+  assert.ok(!page.press('ctrlKey', 'k').defaultPrevented);
+  assert.ok(!page.press('metaKey').defaultPrevented, "⌘ is a Mac's");
+
+  const canvas = new PageStandIn();
+  Reflect.apply(stopSaveKey, undefined, [canvas, { platform: 'darwin', turn: 'first' }]);
+  assert.ok(canvas.press('metaKey').defaultPrevented);
 });

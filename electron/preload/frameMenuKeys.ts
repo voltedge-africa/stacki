@@ -4,7 +4,7 @@
 // the page binds the keys itself (src/ipc/transport/menuKeyBindings.ts), but a key pressed in this frame never
 // reaches the page, which is another document. So the frame forwards them. Only the browser's frame script installs
 // this (frameScript.ts); under Electron the menu still does the work.
-import { FRAME_MENU_KEY_MESSAGE, menuCommandOfKey } from '../../shared/ipc/menuKeys';
+import { FRAME_MENU_KEY_MESSAGE, menuCommandOfKey, stopSaveKey } from '../../shared/ipc/menuKeys';
 
 /**
  * `before-the-page` takes a menu key before the document's own scripts see it: the canvas is a page being edited.
@@ -13,6 +13,7 @@ import { FRAME_MENU_KEY_MESSAGE, menuCommandOfKey } from '../../shared/ipc/menuK
 export function forwardMenuKeys(turn: 'before-the-page' | 'after-the-page'): void {
   // The person's keyboard is the browser's: ⌘ on a Mac, Ctrl elsewhere.
   const platform = /Mac|iPhone|iPad/.test(navigator.platform) ? 'darwin' : 'other';
+  stopSaveKey(window, { platform, turn: turn === 'before-the-page' ? 'first' : 'last' });
   const forward = (event: KeyboardEvent): void => {
     const command = menuCommandOfKey(event, platform);
     if (command === undefined || event.defaultPrevented || keptByThePage(event, command)) {

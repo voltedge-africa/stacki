@@ -153,7 +153,10 @@ test('the utility process is started with a heap limit V8 takes', () => {
   child.kill();
   assert.match(started[0]?.module ?? '', /serviceProcess\.js$/);
   // Bare, a utility process ignores the flag; only `--js-flags` reaches V8 (measured: 4 GB against 1 GB).
-  assert.match(JSON.stringify(started[0]?.options), new RegExp(`"--js-flags=--max-old-space-size=${CODE_INTEL_LIMITS.heapMegabytesMax}"`));
+  assert.match(
+    JSON.stringify(started[0]?.options),
+    new RegExp(`"--js-flags=--max-old-space-size=${CODE_INTEL_LIMITS.heapMegabytesMax} --max-semi-space-size=2"`),
+  );
 });
 
 test('stop, project change and idleness end the process', async () => {

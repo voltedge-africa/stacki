@@ -5,6 +5,7 @@
 //
 // What was fetched for a preview is kept here for a few minutes, keyed by the address fetched, so the review and the
 // add write exactly the rows the person saw instead of fetching again; the panel never sends rows.
+import type { ProjectCache } from '../../../lib/projectCache';
 import path from 'node:path';
 
 import { assert } from '../../../../shared/core/assert';
@@ -310,3 +311,8 @@ export function sheetFetchProblemText(problem: SheetFetchProblem): Described {
     }
   }
 }
+
+export const sheetReadCache: ProjectCache = {
+  size: () => kept.size,
+  release: () => kept.clear(),
+};

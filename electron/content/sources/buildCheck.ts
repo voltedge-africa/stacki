@@ -6,6 +6,7 @@
 // So the child runs the parser once over the file and answers with the ids and rows it made, or the error it threw.
 // A parser that throws leaves the build with no rows (file() logs and carries on), which Stacki shows as an error
 // instead of a table of rows that will never be published.
+import type { ProjectCache } from '../../lib/projectCache';
 import fs from 'node:fs';
 
 import { assert } from '../../../shared/core/assert';
@@ -110,3 +111,8 @@ export async function checkBuild(
   assert(cache.size <= BUILD_CHECK_LIMITS.cacheEntriesMax, 'The build check cache is bounded');
   return answer;
 }
+
+export const buildCheckCache: ProjectCache = {
+  size: () => cache.size,
+  release: () => cache.clear(),
+};

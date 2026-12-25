@@ -53,7 +53,7 @@ test('every invoke channel is reached by exactly one method, and no method names
   const reached = [...Object.values(BRIDGE_INVOKE), ...Object.values(BRIDGE_INVOKE_SHAPED).map((row) => row.channel)];
   assert.equal(new Set(reached).size, reached.length, 'no channel has two methods');
   assert.deepEqual([...reached].sort(), Object.keys(IPC_PAYLOADS).sort());
-  assert.equal(reached.length, 455);
+  assert.equal(reached.length, 462);
 });
 
 test('every pushed channel has a subscriber, and the menu family goes through onMenu', () => {
@@ -61,7 +61,7 @@ test('every pushed channel has a subscriber, and the menu family goes through on
   assert.equal(new Set(subscribed).size, subscribed.length, 'no channel has two subscribers');
   const pushed = Object.keys(IPC_EVENTS);
   assert.deepEqual([...subscribed, ...MENU_EVENT_NAMES.map((name) => `menu:${name}`)].sort(), [...pushed].sort());
-  assert.equal(subscribed.length, 36);
+  assert.equal(subscribed.length, 37);
 });
 
 test('no method name is used by two tables, and the one-way channels are the ones a server accepts', () => {
@@ -135,13 +135,13 @@ test('a subscriber hears its channel until it unsubscribes; a signal is delivere
       listener(payload);
     }
   };
-  push('terminal:data', { id: 't1', data: 'x' });
+  push('terminal:data', { id: 't1', data: 'x', at: 1 });
   push('assets:changed', {});
   push('css:changed', {});
-  assert.deepEqual(heard, [['data', { id: 't1', data: 'x' }], ['assets']]);
+  assert.deepEqual(heard, [['data', { id: 't1', data: 'x', at: 1 }], ['assets']]);
   offData();
   offAssets();
-  push('terminal:data', { id: 't1', data: 'y' });
+  push('terminal:data', { id: 't1', data: 'y', at: 2 });
   push('assets:changed', {});
   assert.equal(heard.length, 2, 'nothing is heard after unsubscribing');
 });

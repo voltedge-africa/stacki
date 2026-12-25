@@ -1,9 +1,10 @@
-// Goal: a hidden terminal tab that is put away as text comes back whole. All 10,000 lines of a full scrollback return
-// with their characters, colors, weights and wrapping, and so do the cursor, the modes a shell set and the place it was
-// scrolled to. A terminal a full-screen program has, or one that reports the mouse, is not put away.
+// Goal: a terminal view written out as text comes back whole. All 10,000 lines of a full scrollback return with their
+// characters, colors, weights and wrapping, and so do the cursor, the modes a shell set and the place it was scrolled
+// to. A terminal a full-screen program has, or one that reports the mouse, is not let go.
 // Method: the real xterm, which parses in Node without a page, filled past its limit with colored, wide and wrapped text;
-// the text `keptText` takes from it (src/features/terminal/terminalSleep.ts, bundled through the renderer's bundler) is
-// written into a new terminal of the same size and the two buffers are compared cell by cell.
+// its serialized text, which is what the server writes a screen out as, is written into a new terminal of the same size
+// and the two buffers are compared cell by cell. The place is what `linesAboveCursor` says
+// (src/features/terminal/terminalSleep.ts, bundled through the renderer's bundler).
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import type { SerializeAddon as SerializeAddonType } from '@xterm/addon-serialize';
@@ -26,10 +27,10 @@ const addon: unknown = require('@xterm/addon-serialize');
 const sleep = loadRenderer('src/features/terminal/terminalSleep.ts');
 assert.ok(has<{ readonly Terminal: typeof TerminalType }>('Terminal')(xterm));
 assert.ok(has<{ readonly SerializeAddon: typeof SerializeAddonType }>('SerializeAddon')(addon));
-assert.ok(has<typeof SleepModule>('keptText')(sleep));
+assert.ok(has<typeof SleepModule>('maySleep')(sleep));
 const { Terminal } = xterm;
 const { SerializeAddon } = addon;
-const { keptText, maySleep } = sleep;
+const { linesAboveCursor, maySleep } = sleep;
 
 function opened(size: { readonly cols: number; readonly rows: number }): { readonly terminal: TerminalType; readonly serializer: SerializeAddonType } {
   const terminal = new Terminal({ scrollback: LINES_MAX, allowProposedApi: true, ...size });
@@ -73,11 +74,12 @@ test('ten thousand lines come back as they were, with the cursor, the modes and 
   await written(terminal, `${lines.join('\r\n')}\r\n\x1b[?2004h\x1b[?1h$ half typed`);
   terminal.scrollToLine(1_234);
   assert.ok(maySleep(terminal));
-  const kept = keptText(terminal, serializer);
+  const above = linesAboveCursor(terminal);
+  assert.equal(above, terminal.buffer.active.baseY + terminal.buffer.active.cursorY - 1_234, 'a terminal scrolled up says where');
 
-  const { terminal: woken } = opened(kept);
-  await written(woken, kept.text);
-  woken.scrollToLine(kept.viewportLine);
+  const { terminal: woken } = opened({ cols: COLS, rows: ROWS });
+  await written(woken, serializer.serialize());
+  woken.scrollToLine(woken.buffer.active.baseY + woken.buffer.active.cursorY - (above ?? 0));
 
   const before = rowsOf(terminal);
   const after = rowsOf(woken);
@@ -94,10 +96,9 @@ test('ten thousand lines come back as they were, with the cursor, the modes and 
 });
 
 test('a terminal a program draws on, or reads the mouse of, stays awake', async () => {
-  const { terminal, serializer } = opened({ cols: COLS, rows: ROWS });
+  const { terminal } = opened({ cols: COLS, rows: ROWS });
   await written(terminal, '$ less notes\r\n\x1b[?1049h full screen');
   assert.equal(maySleep(terminal), false);
-  assert.throws(() => keptText(terminal, serializer), /full-screen program/);
   await written(terminal, '\x1b[?1049l');
   assert.equal(maySleep(terminal), true, 'left again');
   await written(terminal, '\x1b[?1000h');

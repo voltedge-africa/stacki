@@ -14,6 +14,7 @@ import { toRecord } from '../../shared/core/record';
 import { isPathWithin } from '../lib/platform';
 import { buildShellEnv } from '../lib/shellEnvironment';
 import { translateMain } from '../lib/mainLocale';
+import { loadScreens, TerminalRecord } from './terminalRecord';
 import type { IpcEventSend } from '../../shared/ipc/ipcEvents';
 
 // Embedded terminal — a real login shell in the open project, hosted by
@@ -36,6 +37,8 @@ type TerminalHandle = { readonly proc: PseudoTerminal; readonly cwd: string };
 
 // terminalId -> { proc, cwd }
 const terminals = new Map<string, TerminalHandle>();
+// Outlives its shell: what a terminal printed is wanted after the program in it has ended.
+const records = new Map<string, TerminalRecord>();
 
 // ---------------------------------------------------------------------------
 // Shell environment
@@ -283,7 +286,40 @@ function registerTerminalHandlers({
   });
   ipcMain.handle('terminal:resize', (_event: unknown, payload) => resizeTerminal(payload));
   ipcMain.handle('terminal:close', (_event: unknown, payload) => closeTerminal(payload.id));
+  registerViewHandlers(ipcMain.handle);
   ipcMain.handle('terminal:clipboardImage', (_event: unknown, payload) => saveClipboardImage(payload));
+}
+
+// A terminal's view, let go and built again (shared/ipc/terminalView.ts).
+function registerViewHandlers(handle: ReturnType<typeof createIpcRegistrar>): void {
+  handle('terminal:hold', (_event: unknown, { id }) => {
+    const record = records.get(id);
+    record?.hold();
+    // Nobody will acknowledge what was already sent to a view that is gone, and the shell must run on.
+    resetFlow(id);
+    return { ok: record !== undefined };
+  });
+  handle('terminal:keep', async (_event: unknown, { id, linesAboveCursor }) => ({
+    ok: (await records.get(id)?.keepPlace(linesAboveCursor)) === true,
+  }));
+  handle('terminal:show', async (_event: unknown, { id, from }) => {
+    const shown = await records.get(id)?.show(from);
+    if (shown === undefined) {
+      return { ok: false as const };
+    }
+    resetFlow(id);
+    // A page that is new here has not been told what runs in this shell.
+    lastProcessName.delete(id);
+    return { ok: true as const, ...shown };
+  });
+  handle('terminal:read', (_event: unknown, { id, from }) => {
+    const record = records.get(id);
+    return record === undefined ? { ok: false as const } : { ok: true as const, ...record.read(from) };
+  });
+  handle('terminal:state', async (_event: unknown, { id }) => {
+    const state = await records.get(id)?.state();
+    return state === undefined ? { ok: false as const } : { ok: true as const, ...state };
+  });
 }
 
 type StartResult = IpcResults['terminal:start'];
@@ -311,6 +347,8 @@ async function startTerminal(
   // Without it, half the user's tools are "command not found" on a GUI
   // launch even though they work in Terminal.app.
   const shellArgs = isWin ? [] : ['-l'];
+  // Before the spawn: a shell prints at once, and there must be somewhere to keep it.
+  const screens = await loadScreens();
   const { proc, error } = await spawnWithRetry(shell, shellArgs, {
     name: 'xterm-256color',
     cols: payload.cols,
@@ -323,6 +361,11 @@ async function startTerminal(
   }
 
   terminals.set(id, { proc, cwd: abs });
+  const record = new TerminalRecord(screens, payload, {
+    answer: (data) => writeTerminalInput(id, data),
+    titled: (title) => send('terminal:title', { id, title }),
+  });
+  records.set(id, record);
   flowState.set(id, { unacked: 0, paused: false });
   // Label the tab now rather than a poll interval later — the shell's name
   // is available the moment it spawns. A stale name under this id would
@@ -331,13 +374,14 @@ async function startTerminal(
   startPolling(send);
   pollProcessNames(send);
   const command = typeof payload?.autoLaunch === 'string' ? payload.autoLaunch.trim() : '';
-  wireTerminal(id, proc, { send, command });
+  wireTerminal(id, proc, { send, command, record });
   return { ok: true as const, id };
 }
 
 // Ids are reused (a renderer reload re-creates "…:term-1"), so retire any
 // pty still holding this one before spawning its replacement.
 function retireTerminal(id: string): void {
+  dropRecord(id);
   const existing = terminals.get(id);
   if (existing) {
     terminals.delete(id);
@@ -364,7 +408,11 @@ function spawnFailureMessage(shell: string, error: SpawnFields): string {
 // nothing is reading stdin yet, leaving the user at an empty prompt. Wait
 // for init to fall quiet instead, which is a reliable proxy for "the
 // prompt is up".
-function wireTerminal(id: string, proc: PseudoTerminal, { send, command }: { readonly send: Send; readonly command: string }): void {
+function wireTerminal(
+  id: string,
+  proc: PseudoTerminal,
+  { send, command, record }: { readonly send: Send; readonly command: string; readonly record: TerminalRecord },
+): void {
   let launched = !command;
   let quietTimer: ReturnType<typeof setTimeout> | undefined = undefined;
   let fallbackTimer: ReturnType<typeof setTimeout> | undefined = undefined;
@@ -389,9 +437,21 @@ function wireTerminal(id: string, proc: PseudoTerminal, { send, command }: { rea
     fallbackTimer = setTimeout(launch, FALLBACK_MS);
   }
 
+  const print = (data: string): void => {
+    // With no view to send it to, output counts as read once it is kept.
+    const at = record.output(data, () => acknowledgeTerminal(id, data.length));
+    if (at !== undefined) {
+      send('terminal:data', { id, data, at });
+    }
+  };
+
   proc.onData((data) => {
-    send('terminal:data', { id, data });
+    // A shell that was replaced or closed has nothing more to say.
+    if (records.get(id) !== record) {
+      return;
+    }
     noteTerminalOutput(id, proc, data.length);
+    print(data);
     if (launched) {
       return;
     }
@@ -412,6 +472,9 @@ function wireTerminal(id: string, proc: PseudoTerminal, { send, command }: { rea
     terminals.delete(id);
     flowState.delete(id);
     lastProcessName.delete(id);
+    record.exited(exitCode);
+    // Part of the output, so a view built later shows it too.
+    print(`\r\n\x1b[90m[process exited${exitCode === 0 ? '' : ` with code ${exitCode}`}]\x1b[0m\r\n`);
     send('terminal:exit', { id, exitCode });
   });
 }
@@ -431,6 +494,18 @@ function noteTerminalOutput(id: string, proc: PseudoTerminal, length: number): v
       /* already gone — nothing to pause */
     }
   }
+}
+
+function resetFlow(id: string): void {
+  const flow = flowState.get(id);
+  if (flow !== undefined) {
+    acknowledgeTerminal(id, flow.unacked);
+  }
+}
+
+function dropRecord(id: string): void {
+  records.get(id)?.dispose();
+  records.delete(id);
 }
 
 function writeTerminalInput(id: string, data: string): void {
@@ -482,11 +557,13 @@ function resizeTerminal(payload: IpcPayloads['terminal:resize']): IpcResults['te
   } catch {
     return { ok: false as const };
   }
+  records.get(payload.id)?.resize(cols, rows);
   return { ok: true as const };
 }
 
 function closeTerminal(id: string): IpcResults['terminal:close'] {
   const entry = terminals.get(id);
+  dropRecord(id);
   terminals.delete(id);
   flowState.delete(id);
   lastProcessName.delete(id);
@@ -535,10 +612,18 @@ function cleanupTerminals(): void {
       /* already gone */
     }
   }
+  for (const id of [...records.keys()]) {
+    dropRecord(id);
+  }
   terminals.clear();
   flowState.clear();
   lastProcessName.clear();
   stopPolling();
 }
 
-export { registerTerminalHandlers, cleanupTerminals };
+/** How many terminals are kept, their shells running or ended, for diagnostics. */
+function terminalsKept(): number {
+  return records.size;
+}
+
+export { registerTerminalHandlers, cleanupTerminals, terminalsKept };

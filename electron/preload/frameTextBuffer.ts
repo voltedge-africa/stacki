@@ -205,23 +205,27 @@ function captureStructure(root: HTMLElement, nodes: readonly Text[]) {
   if (pending.length) {
     return undefined;
   }
+  // Comments are the preview's own markers around a component's slot, not words: each patch of the page takes them out
+  // and puts new ones in (electron/previewClient/morphAnchors.ts), which is no change to what is being typed in. An
+  // editor that took it for one closed under the person's hands, and what they typed was thrown away.
+  const words = (nodes: ArrayLike<ChildNode>): readonly ChildNode[] => Array.from(nodes).filter((child) => !(child instanceof Comment));
+  const moved = (node: Node, children: readonly ChildNode[]): boolean => {
+    const before = words(children);
+    const now = words(node.childNodes);
+    return before.length !== now.length || before.some((child, position) => now[position] !== child);
+  };
   return {
     intact: () =>
       structure.every(
         ({ node, children, text }) =>
-          node.isConnected &&
-          children.length === node.childNodes.length &&
-          children.every((child, position) => node.childNodes[position] === child) &&
-          (text === undefined || (node instanceof Text && nodes.includes(node)) || node.textContent === text),
+          node instanceof Comment ||
+          (node.isConnected && !moved(node, children) && (text === undefined || (node instanceof Text && nodes.includes(node)) || node.textContent === text)),
       ),
     restore: () => {
       // Called only for a native composition input whose preceding beforeinput
       // validated this structure. Restore node identity instead of serializing HTML.
       for (const { node, children, text } of structure) {
-        if (
-          node instanceof Element &&
-          (node.childNodes.length !== children.length || children.some((child, position) => node.childNodes[position] !== child))
-        ) {
+        if (node instanceof Element && moved(node, children)) {
           node.replaceChildren(...children);
         }
         if (node instanceof Text && text !== undefined && !nodes.includes(node)) {

@@ -59,6 +59,7 @@ test('a rested editor comes back where it was, with its undo history', async (co
   const site = makeSite(root);
   // Its one heading tells it apart from the first project's page.
   const other = makeSite(root, { folder: 'other', page: '<html lang="en"><head><title>Other</title></head><body><h1>Other project</h1></body></html>\n' });
+  fs.writeFileSync(path.join(site, 'notes.txt'), 'A note.\n');
   const file = path.join(site, 'src', 'pages', 'index.astro');
   const written = (count: number) =>
     waitFor({
@@ -118,6 +119,34 @@ test('a rested editor comes back where it was, with its undo history', async (co
   await page.press({ key: 'Z', code: 'KeyZ', shift: true, ...COMMAND });
   await written(2);
   await headlinesOnCanvas(stacki, 2);
+
+  // A step recorded as a command, not as page writes: a file renamed in the Files panel crosses the rest as data.
+  const [notes, renamed] = [path.join(site, 'notes.txt'), path.join(site, 'renamed.txt')];
+  const there = (wanted: string, gone: string) =>
+    waitFor({
+      what: `${path.basename(wanted)} is the file's name`,
+      read: () => fs.existsSync(wanted) && !fs.existsSync(gone),
+      until: (held) => held,
+      pollCountMax: 400,
+    });
+  await page.evaluate(`(document.querySelector('[data-rail-id="files"]').click(), true)`);
+  await editor.until('the file is listed', `document.querySelector('.files-row[data-path="notes.txt"]') !== null`);
+  await page.evaluate(`(document.querySelector('.files-row[data-path="notes.txt"]').click(), true)`);
+  await page.press({ key: 'F2', code: 'F2' });
+  await editor.until('the name is being typed', `document.activeElement?.classList.contains('files-name-input') === true`);
+  // The stem is selected for the typing, so the extension stays.
+  await editor.send('Input.insertText', { text: 'renamed' });
+  await page.press({ key: 'Enter', code: 'Enter' });
+  await there(renamed, notes);
+  await page.evaluate(`(document.querySelector('[data-rail-id="navigator"]').click(), document.activeElement?.blur?.(), true)`);
+  await rest(editor);
+  const records = stacki.services.rest.peek(String(await page.evaluate(`new URLSearchParams(location.search).get('id')`)));
+  assert.equal(records?.history.past.at(-1)?.kind, 'command', 'the rename is in the record as data');
+  await wake(editor);
+  await page.press({ key: 'z', ...COMMAND });
+  await there(notes, renamed);
+  await page.press({ key: 'Z', code: 'KeyZ', shift: true, ...COMMAND });
+  await there(renamed, notes);
 
   // Each thing a new page could not bring back holds it awake, and it rests once that is gone.
   // The breakpoint and tab stay as picked: nothing below depends on them.

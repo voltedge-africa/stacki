@@ -23,6 +23,7 @@ import { domBlocker, watchFields, type FieldWatch } from '../../features/pageRes
 import { readScrolls, writeScrolls, type KeptScroll } from '../../features/pageRest/scrolls';
 import { editorStill } from '../../features/pageRest/still';
 import { takeRestPress } from '../../features/pageRest/restReturn';
+import { bringTerminalsBack, putTerminalsAway } from '../../features/terminal/terminalRuntime';
 import { askForStill, nextReleaseAsk } from '../../features/preview/canvasRelease';
 import { CANVAS_RELEASE_MESSAGE } from '../../../shared/properties/canvasRelease';
 import { aiState } from '../../features/ai/aiStore';
@@ -244,11 +245,19 @@ async function goToRest(app: { readonly current: ShellView }, fields: FieldWatch
   if (record === undefined) {
     return;
   }
+  // A shell runs on while the page is away once the server knows no view is left to wait for (terminalView.ts).
+  if (!(await putTerminalsAway())) {
+    document.documentElement.dataset['restHeld'] = 'terminal';
+    bringTerminalsBack();
+    return;
+  }
   const by = await keepRestRecord(id, record);
   if (by === 'fresh') {
+    bringTerminalsBack();
     return;
   }
   if (pageRest() !== 'resting') {
+    bringTerminalsBack();
     await takeRestRecord(id);
     return;
   }

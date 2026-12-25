@@ -46,6 +46,7 @@ import type { RecentProject } from '../lib/mainTypes';
 import * as path from 'path';
 import * as fs from 'fs';
 import { stopAllServices, stopService } from '../content/contentConfig';
+import { PROJECT_CACHES } from './projectCaches';
 import * as thumbs from '../project/thumbs';
 import { createBootStore, type BootStore } from '../boot/bootStore';
 import { isBrowserLink } from '../app/windowSecurity';
@@ -53,7 +54,7 @@ import { loadMainLocale, setMainLocale, translateMain } from '../lib/mainLocale'
 import { openMicrophoneSettings, microphoneStatus, requestMicrophone } from '../app/microphoneAccess';
 import { LOCALE_PREFERENCE_DEFAULT } from '../../shared/core/i18n/locales';
 import { resolveLocale } from '../../shared/core/i18n/parseLocale';
-import { registerTerminalHandlers, cleanupTerminals } from '../terminal/terminal';
+import { registerTerminalHandlers, cleanupTerminals, terminalsKept } from '../terminal/terminal';
 import { watchProject } from '../project/projectWatcher';
 import { watchInstructions } from '../project/instructionsWatcher';
 import { watchRestartTriggers } from '../preview/restartWatcher';
@@ -131,6 +132,8 @@ import type { PlatformHost, SecretSealer } from '../host/platformHost';
 
 /** What the program around the services uses of them: the open project, the start's steps, and a clean stop. */
 export interface AppServices {
+  /** What is kept for the open project, by what keeps it: diagnostics, all zero once a project is closed. */
+  readonly heldForProject: () => Readonly<Record<string, number>>;
   /** The project's dev server and its home-page pictures: state of this process, kept by the objects that own it. */
   readonly devServers: DevServers;
   /** The root of the project that is open, or undefined when none is. */
@@ -500,6 +503,11 @@ export function createAppServices(platform: PlatformHost, channels: ChannelRegis
     stopAllPreviews();
     cleanupTerminals();
     aiServices.stopAll();
+    aiServices.invalidateMentions();
+    fileExplorer.stopWatching();
+    for (const cache of Object.values(PROJECT_CACHES)) {
+      cache.release();
+    }
     // Every install, command and agent setup still running ends with the project (processRunner.ts).
     cancelAllEmDashInstalls();
     cancelPendingSignIns();
@@ -1158,6 +1166,12 @@ export function createAppServices(platform: PlatformHost, channels: ChannelRegis
     },
     holdClose: () => fileExplorer.holdClose(),
     stopWatchingProject,
+    heldForProject: () => ({
+      ...Object.fromEntries(Object.entries(PROJECT_CACHES).map(([name, cache]) => [name, cache.size()])),
+      mentions: aiServices.mentionsHeld(),
+      terminals: terminalsKept(),
+      watchers: [watcher, instructionsWatcher, restartWatcher].filter((each) => each !== undefined).length,
+    }),
     pageClosed: () => {
       forgetProjectRoot();
       folderQueue.hold();

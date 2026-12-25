@@ -27,6 +27,7 @@ import { startGuard } from './guard.mts';
 import { handOff } from './handOff.mts';
 import { removeStaleLock, tryTakeLock, updateLock } from './instanceLock.mts';
 import { readScreens } from './screens.mts';
+import { scriptEngineVariables } from './scriptEngine.mts';
 import { hasStarted, READY_MS_MAX, startServer } from './serverProcess.mts';
 import { inspectorPort, writeShellBundle } from './shellBundle.mts';
 
@@ -213,6 +214,8 @@ async function startShell(
       ...process.env,
       // Only the driver that draws is loaded, where that can be known (graphicsDriver.mts).
       ...graphicsDriverVariables(readGraphicsFacts(), process.env),
+      // The page's scripts run by the interpreter alone, which holds far less (scriptEngine.mts).
+      ...scriptEngineVariables(process.platform, process.env),
       // WebKitGTK serves its inspector on this address when the page allows inspection. Loopback only, like the page.
       ...(inspectPort === undefined ? {} : { WEBKIT_INSPECTOR_HTTP_SERVER: `127.0.0.1:${String(inspectPort)}` }),
     },

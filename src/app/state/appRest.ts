@@ -11,7 +11,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { RestRecord, RestSelection, RestStep, RestStill } from '../../../shared/ipc/restRecord';
 import { PAGE_ROUTES } from '../../../shared/ipc/wireProtocol';
-import { keepRestRecord, takeRestRecord } from '../../ipc/restBridge';
+import { keepRestRecord, takeRestRecord } from '../../ipc/pageRestBridge';
 import { clientKind } from '../../lib/clientPlatform';
 import { projectRelativePath } from '../../lib/projectPath';
 import { nodeIdAt, nodePaths } from '../../lib/nodePaths';
@@ -27,7 +27,7 @@ import { aiState } from '../../features/ai/aiStore';
 import type { ShellView } from '../App';
 import type { LeftTab } from '../appTypes';
 
-export const REST_LIMITS = {
+const REST_LIMITS = {
   /** How often a resting page that something kept awake looks again: a save or a reply ends without any input. */
   retryMs: 1_000,
   /** Between looks while the restored page is not there yet. */
@@ -54,10 +54,10 @@ const RESTING_TABS: ReadonlySet<LeftTab> = new Set<LeftTab>([
  */
 const ASKS = /:(read|list|probe|scan|inspect|diagnose|check|classes|metadata)|(Status|Usage|List|Info)$/;
 
-export type RestBlocker = string;
+type RestBlocker = string;
 
 /** What in the editor's own state keeps it awake; undefined when nothing does. */
-export function appBlocker(app: ShellView): RestBlocker | undefined {
+function appBlocker(app: ShellView): RestBlocker | undefined {
   const page = app.pageState;
   if (app.currentPage?.kind !== 'page' || app.editStack.length > 1 || page === undefined || !page.editable) {
     return 'not-a-page';

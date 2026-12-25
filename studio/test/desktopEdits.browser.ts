@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Page } from 'playwright';
+import { waitFor } from '../../test/helpers/waitFor.mts';
 import { startDesktopFixture } from './desktopFixture';
 import { measureTextInput } from './editLatencyProbe';
 
@@ -71,12 +72,13 @@ async function checkStructure(page: Page) {
   const target = await gap.boundingBox();
   assert.ok(source);
   assert.ok(target);
+  const frame = page.frameLocator('iframe');
+  const savedRender = await watchSavedRender(page);
   const started = performance.now();
   await page.mouse.move(source.x + 5, source.y + 5);
   await page.mouse.down();
   await page.mouse.move(target.x + 5, target.y + target.height / 2, { steps: 12 });
   await page.mouse.up();
-  const frame = page.frameLocator('iframe');
   await frame.locator('main > p:first-child').waitFor();
   console.log(
     JSON.stringify({
@@ -84,6 +86,7 @@ async function checkStructure(page: Page) {
       actionToObservedMs: performance.now() - started,
     }),
   );
+  await savedRender('the reorder');
   await page.keyboard.press('ControlOrMeta+z');
   await frame.locator('main > h1:first-child').waitFor();
   await select(page, 'p');
@@ -91,6 +94,26 @@ async function checkStructure(page: Page) {
   await frame.locator('main > p').nth(1).waitFor();
   await page.keyboard.press('Delete');
   await frame.locator('main > p').nth(1).waitFor({ state: 'detached' });
+}
+
+// The canvas shows a move or a picked variant before anything is written, so what it shows is not
+// the edit's record. An undo pressed while the save is still on its way can leave the canvas or the
+// inspector on the edited state, so each step that undoes waits first for a rendering of the saved
+// source: every write gives the rendered page a new source stamp.
+async function watchSavedRender(page: Page) {
+  const stamped = page.frameLocator('iframe').locator('[data-avb-d]').first();
+  const before = await stamped.getAttribute('data-avb-d');
+  assert.ok(before, 'The rendered component names the source it was rendered from');
+  return async (edit: string) => {
+    await waitFor({
+      what: `${edit} to be rendered from its saved source`,
+      read: () => stamped.getAttribute('data-avb-d'),
+      until: (stamp) => stamp !== null && stamp !== before,
+      // As long as the page's own waits here: a render takes seconds on a busy computer.
+      pollCountMax: 400,
+      pollIntervalMs: 50,
+    });
+  };
 }
 
 async function select(page: Page, name: string) {
@@ -108,9 +131,11 @@ async function checkInsertion(page: Page) {
   const palette = page.locator('.insert-palette');
   await palette.getByRole('tab', { name: 'Elements', exact: true }).click();
   await palette.getByPlaceholder(/^Search components, elements/).fill('mark');
+  const savedRender = await watchSavedRender(page);
   await palette.getByPlaceholder(/^Search components, elements/).press('Enter');
   await palette.waitFor({ state: 'detached' });
   await page.frameLocator('iframe').locator('main mark').waitFor({ state: 'attached' });
+  await savedRender('the insertion');
   await page.keyboard.press('ControlOrMeta+z');
   await page.frameLocator('iframe').locator('main mark').waitFor({ state: 'detached' });
 }
@@ -122,6 +147,7 @@ async function checkVariants(page: Page) {
   const frame = page.frameLocator('iframe');
   for (const variant of ['accent', 'list']) {
     await page.getByRole('button', { name: 'plain', exact: true }).click();
+    const savedRender = await watchSavedRender(page);
     await page
       .locator('.dd-option')
       .filter({ hasText: new RegExp(`^${variant}$`) })
@@ -130,8 +156,11 @@ async function checkVariants(page: Page) {
     assert.equal(await frame.locator('section strong').innerText(), 'Keep the slot');
     assert.equal(await frame.locator('section ul').count(), variant === 'list' ? 1 : 0);
     assert.equal(await frame.locator('section > div').count(), variant === 'list' ? 0 : 1);
+    await savedRender(`the ${variant} variant`);
+    const restoredRender = await watchSavedRender(page);
     await page.keyboard.press('ControlOrMeta+z');
     await frame.locator('section.plain > div').waitFor();
+    await restoredRender(`the undo of the ${variant} variant`);
     assert.equal(await frame.locator('section ul').count(), 0);
   }
 }

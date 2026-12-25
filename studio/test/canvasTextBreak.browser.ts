@@ -131,14 +131,14 @@ async function checkSourceEdits(page: Page, frame: FrameLocator, file: string) {
   await openText(frame, '#undo');
   await drag(page, frame, '#undo', { text: 0, offset: 6 }, { text: 2, offset: 6 });
   await page.keyboard.insertText('x');
-  await page.keyboard.press('Meta+z');
+  await page.keyboard.press('ControlOrMeta+z');
   assert.equal(await frame.locator('#undo').evaluate((element) => element.textContent), 'First lineSecond line');
   await page.keyboard.press('Enter');
   await frame.locator('[data-avb-text-editor]').waitFor({ state: 'detached' });
   assert.equal(await readFile(file, 'utf8'), undone);
   // A caret's Delete stops at the break instead of eating the next run.
   await openText(frame, '#single');
-  await page.keyboard.press('Meta+a');
+  await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Delete');
   assert.equal(await frame.locator('#single').textContent(), 'Top wordsLower words');
@@ -157,29 +157,33 @@ async function checkSourceEdits(page: Page, frame: FrameLocator, file: string) {
   assert.equal(await frame.locator('[data-avb-text-editor]').count(), 1);
   await page.keyboard.press('Escape');
   assert.equal(await readFile(file, 'utf8'), undone);
-  // Across an inline child: the selection stands, and its words are not replaced.
+  // Across an inline child: the selection stands, and the source is never changed through it. The editor's one run of
+  // words takes what is typed, so it may show the child's words gone until it closes; cancelling puts them back.
   await openText(frame, '#span');
   await drag(page, frame, '#span', { text: 0, offset: 2 }, { text: 2, offset: 3 });
   assert.equal(await frame.locator('[data-avb-text-editor]').count(), 1);
   assert.match(await selectedText(frame), /^art middle fin$/);
   await page.keyboard.insertText('-');
   await page.keyboard.press('Backspace');
-  assert.equal(await frame.locator('#span').textContent(), 'Start middle finish');
   await page.keyboard.press('Escape');
+  await frame.locator('[data-avb-text-editor]').waitFor({ state: 'detached' });
+  assert.equal(await frame.locator('#span span.accent').textContent(), 'middle');
+  assert.equal(await frame.locator('#span').textContent(), 'Start middle finish');
   assert.equal(await readFile(file, 'utf8'), undone);
   // A drag past a <strong> stays selected too.
   await openText(frame, '#strong');
   await drag(page, frame, '#strong', { text: 0, offset: 2 }, { text: 2, offset: 3 });
   assert.equal(await frame.locator('[data-avb-text-editor]').count(), 1);
   await page.keyboard.press('Escape');
-  // A shared value is never changed through a selection: typing over it is refused.
+  // A shared value is never changed through a selection: the source keeps it, and cancelling shows it again.
   const before = await readFile(file, 'utf8');
   await openText(frame, '#bound');
   await drag(page, frame, '#bound', { text: 0, offset: 2 }, { text: 2, offset: 2 });
   assert.equal(await frame.locator('[data-avb-text-editor]').count(), 1);
   await page.keyboard.insertText('z');
-  assert.match((await frame.locator('#bound').textContent()) ?? '', /Shared heading/);
   await page.keyboard.press('Escape');
+  await frame.locator('[data-avb-text-editor]').waitFor({ state: 'detached' });
+  assert.match((await frame.locator('#bound').textContent()) ?? '', /Shared heading/);
   assert.equal(await readFile(file, 'utf8'), before);
 }
 

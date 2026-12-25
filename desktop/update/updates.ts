@@ -4,7 +4,12 @@
 //
 // The feed is one static JSON file, so any web host will do:
 //
-//   { "version": "1.5.0", "files": { "linux-x64": { "url": "stacki-1.5.0-linux-x64.tar.gz", "sha512": "<hex>" } } }
+//   { "version": "1.5.0", "files": { "linux-x64": { "url": "stacki-1.5.0-linux-x64.tar.gz", "sha512": "<hex>",
+//                                                  "signature": "<base64>" } } }
+//
+// Each entry is signed (signature.ts): the app carries the public key, so whoever can change the feed or the server it
+// comes from still cannot make the app take an archive of their own. A version that was put in place and did not start
+// is not offered again (desktop/launcher/applyUpdate.mts).
 //
 // The archive is a whole app folder. It is downloaded beside the one that runs, checked against the feed's hash, and
 // unpacked; `desktop/launcher/applyUpdate.mts` puts it in place at the next launch.
@@ -16,6 +21,8 @@ import * as path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { READY_FOLDER, readAppFolder, updateFolderOf } from '../bridge/appFolder.ts';
 import { isRecord } from '../bridge/shellResult.ts';
+import { rejectedVersion } from '../launcher/applyUpdate.mts';
+import { isSignedUpdate } from './signature.ts';
 
 export const UPDATE_TIMING = {
   firstCheckDelayMs: 5_000,
@@ -52,11 +59,20 @@ export interface UpdateFeed {
   readonly sha512: string;
 }
 
+/** What the feed of this build's system must be, and who must have signed it. */
+export interface FeedExpectation {
+  /** `linux-x64`, as the feed's `files` names it. */
+  readonly platform: string;
+  /** `app.json`'s `updateKey`; a build without one takes no update. */
+  readonly publicKey: string | undefined;
+}
+
 export interface UpdatesHost {
   /** The installed app; undefined in a development run, which has nothing to replace. */
   readonly appFolder: string | undefined;
   readonly version: string;
   readonly feedUrl: string;
+  readonly publicKey: string | undefined;
   readonly send: (event: UpdateEvent) => void;
   /** "Restart to update": `ShellSession.restart()`, then an orderly stop of the server. */
   readonly restart: () => void;
@@ -105,8 +121,8 @@ export function createUpdates(host: UpdatesHost): Updates {
   const check = async (appFolder: string): Promise<'latest' | 'downloaded' | { readonly error: unknown }> => {
     checking = 'yes';
     try {
-      const feed = await readFeed(host.feedUrl, `${process.platform}-${process.arch}`);
-      if (!isNewer(feed.version, host.version)) {
+      const feed = await readFeed(host.feedUrl, { platform: `${process.platform}-${process.arch}`, publicKey: host.publicKey });
+      if (!isNewer(feed.version, host.version) || feed.version === rejectedVersion(appFolder)) {
         return 'latest';
       }
       await download(appFolder, feed);
@@ -173,26 +189,32 @@ export function createUpdates(host: UpdatesHost): Updates {
   };
 }
 
-export async function readFeed(feedUrl: string, platform: string): Promise<UpdateFeed> {
+export async function readFeed(feedUrl: string, expected: FeedExpectation): Promise<UpdateFeed> {
   const response = await fetch(feedUrl, { signal: AbortSignal.timeout(UPDATE_TIMING.feedMsMax) });
   if (!response.ok) {
     throw new Error(`the update feed answered ${response.status}`);
   }
-  return parseFeed(await response.json(), feedUrl, platform);
+  return parseFeed(await response.json(), feedUrl, expected);
 }
 
-export function parseFeed(input: unknown, feedUrl: string, platform: string): UpdateFeed {
+export function parseFeed(input: unknown, feedUrl: string, { platform, publicKey }: FeedExpectation): UpdateFeed {
   const files = isRecord(input) ? input['files'] : undefined;
   const file = isRecord(files) ? files[platform] : undefined;
   if (!isRecord(input) || typeof input['version'] !== 'string' || !isRecord(file)) {
     throw new Error(`the update feed has no version for ${platform}`);
   }
-  const { url, sha512 } = file;
+  const { url, sha512, signature } = file;
   if (!/^\d+\.\d+\.\d+$/.test(input['version']) || typeof url !== 'string' || typeof sha512 !== 'string' || !/^[0-9a-f]{128}$/.test(sha512)) {
     throw new Error('the update feed is damaged');
   }
+  if (publicKey === undefined) {
+    throw new Error('this build carries no key to check an update with');
+  }
+  if (typeof signature !== 'string' || !isSignedUpdate(publicKey, { version: input['version'], platform, sha512 }, signature)) {
+    throw new Error('the update is not signed by the key of this app');
+  }
   const address = new URL(url, feedUrl);
-  // The hash comes from the feed, so it proves nothing if the feed itself could be changed on the way.
+  // The signature covers the hash, not the address: nothing is fetched over a connection somebody could read.
   if (address.protocol !== 'https:' && address.hostname !== '127.0.0.1') {
     throw new Error('the update is not on a secure address');
   }

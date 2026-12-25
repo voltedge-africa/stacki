@@ -4,13 +4,17 @@
 // own engine.
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { SpeechRecogniser } from '../app/dictationRecogniser';
+import { isDetectAudio } from '../app/dictationRecogniserProtocol';
 import {
   BYTES_PER_SAMPLE,
+  DETECT_WINDOWS_MAX,
   DICTATION_ROUTES,
   parseRequestLanguage,
+  VAD_STATE_SIZE,
   WINDOW_BYTES_MAX,
   type RecogniserReply,
 } from '../../shared/properties/voice/serverRecogniser';
+import { VAD_WINDOW_SAMPLES } from '../../shared/properties/voice/vadWorkerProtocol';
 import { WHISPER_MODEL_IDS, type WhisperModelId } from '../../shared/properties/voice/whisperModels';
 
 /** Whether `pathname` is one of the recogniser's routes. */
@@ -41,13 +45,17 @@ export async function answerDictation(request: IncomingMessage, response: Server
     sendReply(response, await recogniser.load(model));
     return;
   }
+  if (url.pathname === DICTATION_ROUTES.detect) {
+    await answerDetect({ request, response, model, recogniser });
+    return;
+  }
   const language = parseRequestLanguage(url.searchParams.get('language') ?? undefined);
   if (language === undefined) {
     request.resume();
     sendEmpty(response, 400);
     return;
   }
-  const audio = await readWindow(request);
+  const audio = await readSamples(request, WINDOW_BYTES_MAX);
   if (audio.kind !== 'read') {
     sendEmpty(response, audio.kind === 'too-long' ? 413 : 400);
     return;
@@ -55,16 +63,37 @@ export async function answerDictation(request: IncomingMessage, response: Server
   sendReply(response, await recogniser.transcribe({ model, audio: audio.samples, language }));
 }
 
+/** The body of a `detect`: the detector's state, then whole windows. */
+async function answerDetect(call: {
+  readonly request: IncomingMessage;
+  readonly response: ServerResponse;
+  readonly model: WhisperModelId;
+  readonly recogniser: SpeechRecogniser;
+}): Promise<void> {
+  const body = await readSamples(call.request, (VAD_STATE_SIZE + DETECT_WINDOWS_MAX * VAD_WINDOW_SAMPLES) * BYTES_PER_SAMPLE);
+  if (body.kind !== 'read') {
+    sendEmpty(call.response, body.kind === 'too-long' ? 413 : 400);
+    return;
+  }
+  const state = body.samples.slice(0, VAD_STATE_SIZE);
+  const audio = body.samples.slice(VAD_STATE_SIZE);
+  if (state.length !== VAD_STATE_SIZE || !isDetectAudio(audio)) {
+    sendEmpty(call.response, 400);
+    return;
+  }
+  sendReply(call.response, await call.recogniser.detect({ model: call.model, audio, state }));
+}
+
 type WindowRead = { readonly kind: 'read'; readonly samples: Float32Array } | { readonly kind: 'too-long' } | { readonly kind: 'not-samples' };
 
-/** The request's body as samples. A body longer than one window is not read to its end: the model takes 30 seconds at a time. */
-async function readWindow(request: IncomingMessage): Promise<WindowRead> {
+/** The request's body as samples. A body longer than the call takes is not read to its end. */
+async function readSamples(request: IncomingMessage, bytesMax: number): Promise<WindowRead> {
   const chunks: Buffer[] = [];
   let bytes = 0;
   for await (const chunk of request) {
     const part: Buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk));
     bytes += part.length;
-    if (bytes > WINDOW_BYTES_MAX) {
+    if (bytes > bytesMax) {
       request.resume();
       return { kind: 'too-long' };
     }

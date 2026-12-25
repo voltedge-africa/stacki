@@ -3,8 +3,8 @@
 // as it is used and keeps the measures, so the next session is chosen by them; a way that fails for its own reasons
 // is left for the other in the same session, while a model that is not on the disk fails once, either way. The
 // server's recogniser, seen as a worker, sends a window's samples as they are and turns every way a request can end
-// into the failure the engine has a sentence for. The voice detector, which runs on the page's WebAssembly runtime,
-// is loaded only for a session the page itself recognises.
+// into the failure the engine has a sentence for. The voice detector is the one of the session's way: the page's own,
+// or the server's, which is sent whole windows one call at a time with the state the call before left.
 // Method: the real hosts from the page's source over stand-ins the suite holds: two recording hosts for the choice,
 // and a stand-in `fetch` for the server's routes. The clock is the suite's.
 /* eslint-disable stacki/no-null -- the browser answers null for no graphics adapter and for an absent storage entry, and its stand-ins here must too. */
@@ -16,11 +16,12 @@ import type { RecogniserFacts } from '#dist/shared/properties/voice/serverRecogn
 import type * as ServerRecogniserModule from '../../../src/features/ai/voice/serverRecogniser.ts';
 import type { Transcript, VadHost, WhisperHost } from '../../../src/features/ai/voice/whisperEngine.ts';
 import loadRendererModule from '../../helpers/rendererModule.ts';
+import { waitFor } from '../../helpers/waitFor.mts';
 
 const loaded = loadRendererModule('src/features/ai/voice/serverRecogniser.ts');
 const isModule = (value: unknown): value is typeof ServerRecogniserModule => typeof value === 'object' && value !== null && 'createChosenHost' in value;
 assert.ok(isModule(loaded));
-const { createChosenHost, createServerHost, detectorFor, recogniserFacts, storedMeasures } = loaded;
+const { createChosenHost, createServerDetector, createServerHost, detectorFor, recogniserFacts, storedMeasures } = loaded;
 
 /** A host that records what it is asked and answers what the test set. */
 function standInHost(name: string, log: string[]) {
@@ -313,10 +314,10 @@ test('measures are kept in the browser’s own storage, and a browser that keeps
 });
 
 /** A detector that records whether it was loaded. */
-function standInDetector(log: string[]): VadHost {
+function standInDetector(log: string[], name: string): VadHost {
   return {
     load: async (model) => {
-      log.push(`detector:load:${model}`);
+      log.push(`${name}:load:${model}`);
       return 'ready';
     },
     reset: () => undefined,
@@ -327,30 +328,70 @@ function standInDetector(log: string[]): VadHost {
   };
 }
 
-test('the detector is loaded for a session the page recognises, and not for one the server does', async () => {
+const detectorsOf = (log: string[]): { readonly page: VadHost; readonly server: VadHost } => ({
+  page: standInDetector(log, 'page detector'),
+  server: standInDetector(log, 'server detector'),
+});
+
+test('the detector loaded is the one of the way the session is recognised', async () => {
   const onServer = world({ server: 'offered', graphics: 'absent' });
-  const serverDetector = detectorFor(onServer.host, standInDetector(onServer.log));
+  const serverDetector = detectorFor(onServer.host, detectorsOf(onServer.log));
   // The engine starts both loads in the same turn (whisperEngine.ts): the detector waits for the choice, not the load.
   const [loadedOnServer, heardOnServer] = await Promise.all([onServer.host.load('base'), serverDetector.load('base')]);
   assert.equal(loadedOnServer.ok, true);
-  assert.equal(heardOnServer, 'unavailable');
-  assert.deepEqual(onServer.log, ['server:load:base']);
+  assert.equal(heardOnServer, 'ready');
+  assert.deepEqual([...onServer.log].sort(), ['server detector:load:base', 'server:load:base']);
 
   const onPage = world({ server: 'offered', graphics: 'present' });
-  const pageDetector = detectorFor(onPage.host, standInDetector(onPage.log));
+  const pageDetector = detectorFor(onPage.host, detectorsOf(onPage.log));
   const [loadedOnPage, heardOnPage] = await Promise.all([onPage.host.load('base'), pageDetector.load('base')]);
   assert.equal(loadedOnPage.ok, true);
   assert.equal(heardOnPage, 'ready');
-  assert.deepEqual([...onPage.log].sort(), ['detector:load:base', 'page:load:base']);
+  assert.deepEqual([...onPage.log].sort(), ['page detector:load:base', 'page:load:base']);
 });
 
 test('the next session’s detector follows that session’s way, also while the model is still held', async () => {
   const { host, log, page } = world({ server: 'offered', graphics: 'absent' }, { server: { loadMs: 1_000, realTimeFactor: 2 } });
-  const detector = detectorFor(host, standInDetector(log));
+  const detector = detectorFor(host, detectorsOf(log));
   // The server was measured too slow, so the page recognises and its detector is loaded.
   assert.deepEqual(await Promise.all([host.load('base'), detector.load('base')]), [{ ok: true, value: undefined }, 'ready']);
   assert.equal(page.state.warm, 'base');
   log.length = 0;
   assert.equal((await Promise.all([host.load('base'), detector.load('base')]))[1], 'ready');
   assert.equal(await host.way(), 'page');
+});
+
+test('the server’s detector is sent whole windows with the state before them, and stops for good when a call fails', async () => {
+  const sent: { readonly state: number; readonly samples: number }[] = [];
+  let answers = true;
+  const send: ServerRecogniserModule.RecogniserFetch = async (_address, init) => {
+    assert.ok(init.body !== undefined);
+    const floats = new Float32Array(init.body.buffer);
+    const windows = (floats.length - 256) / 512;
+    sent.push({ state: floats[0] ?? Number.NaN, samples: floats.length - 256 });
+    const state = Array.from({ length: 256 }, () => sent.length);
+    return answers ? Response.json({ kind: 'detected', values: Array.from({ length: windows }, () => 0.75), state }) : new Response('', { status: 500 });
+  };
+  const detector = createServerDetector(send);
+  assert.equal(await detector.load('base'), 'ready');
+  sent.length = 0;
+  detector.reset();
+
+  detector.push(new Float32Array(700));
+  // Heard while that call is out: it goes with the next one.
+  detector.push(new Float32Array(400));
+  await waitFor({ what: 'two windows heard', read: () => detector.windows().values.length, until: (length) => length === 2 });
+  assert.deepEqual(sent, [
+    { state: 0, samples: 512 },
+    // The state is the one the first call answered; a stand-in numbers it by its calls, after the load's one.
+    { state: 2 - 1, samples: 512 },
+  ]);
+  detector.forget(1);
+  assert.deepEqual(detector.windows(), { values: [0.75], windowBase: 1 });
+
+  answers = false;
+  detector.push(new Float32Array(512));
+  await waitFor({ what: 'the failed call', read: () => sent.length, until: (length) => length === 3 });
+  detector.push(new Float32Array(4_096));
+  assert.equal(sent.length, 3, 'a detector that failed is not asked again in this session');
 });

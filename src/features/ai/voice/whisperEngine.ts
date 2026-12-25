@@ -16,6 +16,7 @@
 // Memory and CPU: the worker loads the model on the first session and is ended `workerIdleMs` after the
 // last one, which frees the model (about 300 MB with the runtime). Threads are bounded by workerThreads.
 import { assert } from '../../../../shared/core/assert';
+import { probabilityWindows } from './probabilityWindows';
 import { err, ok, type Result } from '../../../../shared/core/result';
 import { isTooSlow, workerThreads, type EngineFailure } from '../../../../shared/properties/voice/dictationEngine';
 import { DICTATION_LIMITS, msOf, samplesOf } from '../../../../shared/properties/voice/dictationLimits';
@@ -217,16 +218,12 @@ export interface VadHost {
   readonly release: () => void;
 }
 
-/** Windows kept at most: the 30 s decode window and a second of margin. */
-const VAD_WINDOWS_MAX = Math.ceil((DICTATION_LIMITS.windowMsMax + 1_000) / ((VAD_WINDOW_SAMPLES * 1000) / DICTATION_LIMITS.sampleRateHz));
-
 /** The real detector host: one worker for the app, loaded with the first session. */
 export function createVadHost(createWorker: () => Worker): VadHost {
   let worker: Worker | undefined;
   let state: 'idle' | 'ready' | 'unavailable' = 'idle';
   let loading: Promise<'ready' | 'unavailable'> | undefined;
-  let values: number[] = [];
-  let windowBase = 0;
+  const heard = probabilityWindows();
   let nextId = 0;
   let generation = 0;
   let idleTimer: ReturnType<typeof setTimeout> | undefined;
@@ -259,15 +256,7 @@ export function createVadHost(createWorker: () => Worker): VadHost {
             settle('unavailable');
           } else if (message.id >>> 16 === generation) {
             // Probabilities arrive in order; one from a previous session is dropped by its generation.
-            const at = message.windowIndex - windowBase;
-            for (let index = 0; index < message.values.length; index += 1) {
-              values[at + index] = message.values[index] ?? 0;
-            }
-            if (values.length > VAD_WINDOWS_MAX) {
-              const extra = values.length - VAD_WINDOWS_MAX;
-              values = values.slice(extra);
-              windowBase += extra;
-            }
+            heard.add(message.windowIndex, message.values);
           }
         });
         send({ kind: 'load', modelURL: modelAddress(`${entry.id}/${entry.revision}/${VAD_FILE_PATH}`) });
@@ -276,8 +265,7 @@ export function createVadHost(createWorker: () => Worker): VadHost {
     },
     reset: () => {
       generation = (generation + 1) & 0xff;
-      values = [];
-      windowBase = 0;
+      heard.clear();
       send({ kind: 'reset' });
     },
     push: (samples) => {
@@ -292,14 +280,8 @@ export function createVadHost(createWorker: () => Worker): VadHost {
         send({ kind: 'frames', id: generation * 0x10000 + nextId, audio: copy }, [copy.buffer]);
       }
     },
-    windows: () => ({ values, windowBase }),
-    forget: (windowIndex) => {
-      const drop = windowIndex - windowBase;
-      if (drop > 0) {
-        values = values.slice(drop);
-        windowBase = windowIndex;
-      }
-    },
+    windows: heard.read,
+    forget: heard.forget,
     release: () => {
       clearTimeout(idleTimer);
       idleTimer = setTimeout(() => {
@@ -308,7 +290,7 @@ export function createVadHost(createWorker: () => Worker): VadHost {
           worker?.terminate();
           worker = undefined;
           state = state === 'ready' ? 'idle' : state;
-          values = [];
+          heard.clear();
         }
       }, DICTATION_LIMITS.workerIdleMs);
     },

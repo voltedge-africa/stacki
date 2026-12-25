@@ -7,7 +7,14 @@
 import path from 'node:path';
 import { count, record, text } from '../../shared/core/boundary';
 import { DICTATION_LIMITS, samplesOf } from '../../shared/properties/voice/dictationLimits';
-import { parseRecogniserReply, parseRequestLanguage, type RecogniserReply } from '../../shared/properties/voice/serverRecogniser';
+import {
+  DETECT_WINDOWS_MAX,
+  parseRecogniserReply,
+  parseRequestLanguage,
+  VAD_STATE_SIZE,
+  type RecogniserReply,
+} from '../../shared/properties/voice/serverRecogniser';
+import { VAD_WINDOW_SAMPLES } from '../../shared/properties/voice/vadWorkerProtocol';
 import { parseWhisperModelId, type DictationLanguage, type WhisperModelId } from '../../shared/properties/voice/whisperModels';
 
 export type ToRecogniser =
@@ -19,7 +26,21 @@ export type ToRecogniser =
       readonly model: WhisperModelId;
       readonly threads: number;
     }
-  | { readonly kind: 'transcribe'; readonly requestId: number; readonly audio: Float32Array; readonly language: DictationLanguage };
+  | { readonly kind: 'transcribe'; readonly requestId: number; readonly audio: Float32Array; readonly language: DictationLanguage }
+  /** The voice detector over whole windows, from the state the windows before them left (serverRecogniser.ts). */
+  | {
+      readonly kind: 'detect';
+      readonly requestId: number;
+      readonly modelRoot: string;
+      readonly model: WhisperModelId;
+      readonly audio: Float32Array;
+      readonly state: Float32Array;
+    };
+
+/** Whole detector windows, at least one and no more than a call carries. */
+export function isDetectAudio(audio: Float32Array): boolean {
+  return audio.length > 0 && audio.length % VAD_WINDOW_SAMPLES === 0 && audio.length <= DETECT_WINDOWS_MAX * VAD_WINDOW_SAMPLES;
+}
 
 export interface FromRecogniser {
   readonly requestId: number;
@@ -46,6 +67,17 @@ export function parseToRecogniser(input: unknown): ToRecogniser {
       throw new Error('Expected one window of audio and its language');
     }
     return { kind: 'transcribe', requestId, audio, language };
+  }
+  if (source['kind'] === 'detect') {
+    const { audio, state } = source;
+    const modelRoot = text(source['modelRoot']);
+    if (!(audio instanceof Float32Array) || !isDetectAudio(audio) || !(state instanceof Float32Array) || state.length !== VAD_STATE_SIZE) {
+      throw new Error('Expected whole windows of audio and the detector’s state');
+    }
+    if (!path.isAbsolute(modelRoot)) {
+      throw new Error('Expected a model folder');
+    }
+    return { kind: 'detect', requestId, modelRoot, model: parseWhisperModelId(source['model']), audio, state };
   }
   throw new Error('Expected a recogniser request');
 }

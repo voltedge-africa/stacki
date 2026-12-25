@@ -381,6 +381,7 @@ test('a page sends one window of speech and is answered its words; a server with
       asked.push(request);
       return { kind: 'transcribed', text: 'Hello there.', language: 'en', decodeMs: 40 };
     },
+    detect: async (request) => ({ kind: 'detected', values: [request.audio[0] ?? 0], state: Array.from(request.state) }),
     running: () => true,
     end: () => {
       ended += 1;
@@ -462,6 +463,15 @@ test('a page sends one window of speech and is answered its words; a server with
     'the previewed site',
   );
   assert.equal(asked.length, 2);
+
+  // The voice detector: its state, then whole windows.
+  const sentToDetector = new Float32Array(256 + 512).fill(0.5);
+  const detected = await ask(server, `${DICTATION_ROUTES.detect}?model=base`, page, { method: 'POST', body: Buffer.from(sentToDetector.buffer) });
+  assert.deepEqual(replyOf(detected), { kind: 'detected', values: [0.5], state: Array.from({ length: 256 }, () => 0.5) });
+  for (const samples of [256, 256 + 100, 256 + 512 * 32]) {
+    const refused = await ask(server, `${DICTATION_ROUTES.detect}?model=base`, page, { method: 'POST', body: Buffer.alloc(samples * 4) });
+    assert.ok(refused.status === 400 || refused.status === 413, `${String(samples)} samples: ${String(refused.status)}`);
+  }
 
   // The server stops: so does the recogniser's process.
   await server.close();

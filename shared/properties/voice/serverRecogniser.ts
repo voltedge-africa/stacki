@@ -15,17 +15,32 @@
 //   POST /dictation/transcribe?model=<id>        the body is one window of 16 kHz mono samples, 32-bit floats in the
 //        &language=<code|auto>                   computer's own byte order as a typed array holds them; answers
 //                                                `transcribed` or `transcribeFailed`
+//   POST /dictation/detect?model=<id>            the voice detector (Silero), for a session recognised here: the body
+//                                                is its recurrent state, then whole windows of samples; answers
+//                                                `detected`, one speech probability per window and the state after
+//                                                them, or `detectFailed`. The server keeps nothing between two calls.
 //
 // The answers are the worker's own messages, less what only a worker has (its device, its request numbers), as JSON:
 // one call, one typed answer. They are answers and not events on the page's socket because an event goes to every
 // connected page, and one person's dictated words are for the page they spoke to.
 import { count, record, text } from '../../core/boundary';
 import { DICTATION_LIMITS, samplesOf } from './dictationLimits';
+import { VAD_WINDOW_SAMPLES } from './vadWorkerProtocol';
 import { parseWhisperLanguage, type DictationLanguage, type WhisperLanguage } from './whisperModels';
 import { WORKER_FAILURES, type WorkerFailure } from './whisperWorkerProtocol';
 
 /** Where the page reaches the server's recogniser, under the origin it was served from. */
-export const DICTATION_ROUTES = { offer: '/dictation', load: '/dictation/load', transcribe: '/dictation/transcribe' } as const;
+export const DICTATION_ROUTES = {
+  offer: '/dictation',
+  load: '/dictation/load',
+  transcribe: '/dictation/transcribe',
+  detect: '/dictation/detect',
+} as const;
+
+/** Silero v5's recurrent state: two layers of one batch of 128 values. */
+export const VAD_STATE_SIZE = 2 * 128;
+/** Windows one `detect` call carries at most: just under a second of audio. */
+export const DETECT_WINDOWS_MAX = Math.floor(DICTATION_LIMITS.sampleRateHz / VAD_WINDOW_SAMPLES);
 
 export const BYTES_PER_SAMPLE = Float32Array.BYTES_PER_ELEMENT;
 /** The most one window weighs: Whisper reads 30 seconds at a time, whoever runs it (dictationLimits.ts). */
@@ -39,7 +54,23 @@ export type TranscribeReply =
   | { readonly kind: 'transcribed'; readonly text: string; readonly language: WhisperLanguage; readonly decodeMs: number }
   | { readonly kind: 'transcribeFailed'; readonly failure: WorkerFailure; readonly detail: string };
 
-export type RecogniserReply = LoadReply | TranscribeReply;
+export type DetectReply =
+  | { readonly kind: 'detected'; readonly values: readonly number[]; readonly state: readonly number[] }
+  | { readonly kind: 'detectFailed'; readonly failure: WorkerFailure; readonly detail: string };
+
+export type RecogniserReply = LoadReply | TranscribeReply | DetectReply;
+
+function numbers(input: unknown, lengthMax: number): readonly number[] {
+  if (!Array.isArray(input) || input.length > lengthMax) {
+    throw new Error('Expected numbers within the bound');
+  }
+  return input.map((value: unknown) => {
+    if (typeof value !== 'number' || !Number.isFinite(value)) {
+      throw new Error('Expected a finite number');
+    }
+    return value;
+  });
+}
 
 function failure(input: unknown): WorkerFailure {
   const found = WORKER_FAILURES.find((candidate) => candidate === input);
@@ -71,9 +102,27 @@ export function parseRecogniserReply(input: unknown): RecogniserReply {
     }
     case 'transcribeFailed':
       return { kind: 'transcribeFailed', failure: failure(source['failure']), detail: detail(source['detail']) };
+    case 'detected': {
+      const values = numbers(source['values'], DETECT_WINDOWS_MAX);
+      const state = numbers(source['state'], VAD_STATE_SIZE);
+      if (state.length !== VAD_STATE_SIZE || values.some((value) => value < 0 || value > 1)) {
+        throw new Error('Expected probabilities and the detector’s state');
+      }
+      return { kind: 'detected', values, state };
+    }
+    case 'detectFailed':
+      return { kind: 'detectFailed', failure: failure(source['failure']), detail: detail(source['detail']) };
     default:
       throw new Error('Expected a recogniser reply');
   }
+}
+
+export function parseDetectReply(input: unknown): DetectReply {
+  const reply = parseRecogniserReply(input);
+  if (reply.kind !== 'detected' && reply.kind !== 'detectFailed') {
+    throw new Error('Expected the answer to a detect');
+  }
+  return reply;
 }
 
 export function parseLoadReply(input: unknown): LoadReply {

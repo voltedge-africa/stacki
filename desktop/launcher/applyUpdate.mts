@@ -6,7 +6,8 @@
 //
 //   <app>            the version that runs
 //   <app>.update/    `ready/` is the next one; it has that name only once it is complete and checked
-//   <app>.previous   the last one, kept until the new one has started.
+//   <app>.previous   the last one, kept until the new one has started
+//   <app>.rejected   the version that was put in place and did not start, so that it is not downloaded again.
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -39,6 +40,38 @@ export function applyStagedUpdate(appFolder: string): 'none' | 'applied' {
   fs.rmSync(updateFolderOf(appFolder), { recursive: true, force: true });
   return 'applied';
 }
+
+/**
+ * Puts the previous version back where the one that did not start is, and remembers that one's number. `none` when
+ * there is no previous version to go back to, as after a start that did succeed.
+ */
+export function rollBackUpdate(appFolder: string): 'none' | 'rolledBack' {
+  const previous = previousFolderOf(appFolder);
+  if (!fs.existsSync(previous)) {
+    return 'none';
+  }
+  const failed = readAppFolder(appFolder);
+  if (failed.ok) {
+    fs.writeFileSync(rejectedFileOf(appFolder), `${failed.value.version}\n`);
+  }
+  const aside = `${appFolder}.failed`;
+  fs.rmSync(aside, { recursive: true, force: true });
+  fs.renameSync(appFolder, aside);
+  fs.renameSync(previous, appFolder);
+  fs.rmSync(aside, { recursive: true, force: true });
+  return 'rolledBack';
+}
+
+/** The last version that was rolled back here, if any was. */
+export function rejectedVersion(appFolder: string): string | undefined {
+  try {
+    return fs.readFileSync(rejectedFileOf(appFolder), 'utf8').trim();
+  } catch {
+    return undefined;
+  }
+}
+
+const rejectedFileOf = (appFolder: string): string => `${appFolder}.rejected`;
 
 /** Removes the version before this one, now that this one has started. */
 export function discardPreviousVersion(appFolder: string): void {

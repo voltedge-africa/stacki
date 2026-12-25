@@ -23,6 +23,8 @@ export interface AppFolder {
   readonly shellProgram: string;
   readonly shellConfigFile: string;
   readonly iconFile: string;
+  /** The public key updates must be signed with (PEM); a build without one takes no update. */
+  readonly updateKey: string | undefined;
 }
 
 export function readAppFolder(folder: string): Result<AppFolder, string> {
@@ -53,6 +55,7 @@ export function readAppFolder(folder: string): Result<AppFolder, string> {
     shellProgram: inside(folder, shell),
     shellConfigFile: inside(folder, shellConfig),
     iconFile: inside(folder, icon),
+    updateKey: typeof manifest['updateKey'] === 'string' ? manifest['updateKey'] : undefined,
   });
 }
 

@@ -16,6 +16,7 @@ import { pathToFileURL } from 'node:url';
 import * as esbuild from 'esbuild';
 import sharp from 'sharp';
 import { APP_MANIFEST_FILE } from '../bridge/appFolder.ts';
+import { publicKeyOf, SIGNING_KEY_VARIABLE } from '../update/signature.ts';
 import { isRecord } from '../bridge/shellResult.ts';
 import { fetchNeutralino } from './fetchNeutralino.mts';
 import { makeLauncherBundle, makeWindowBundle } from './macBundle.mts';
@@ -51,6 +52,13 @@ export interface PackagedApp {
   readonly root: string;
   /** The folder that holds `app.json`. */
   readonly appFolder: string;
+}
+
+// The public half of the release's signing key, which updates are checked against. A build made without the key (every
+// build but a release) carries none, and takes no update.
+function updateKeyEntry(environment: NodeJS.ProcessEnv): { readonly updateKey?: string } {
+  const privateKey = environment[SIGNING_KEY_VARIABLE];
+  return privateKey === undefined || privateKey === '' ? {} : { updateKey: publicKeyOf(privateKey) };
 }
 
 /** Builds for the platform it runs on: the server's native modules and the runtime are this platform's too. */
@@ -99,6 +107,7 @@ export async function packageApp(options: PackageOptions): Promise<PackagedApp> 
   const manifest = {
     version,
     platform: `${process.platform}-${process.arch}`,
+    ...updateKeyEntry(process.env),
     // Entries that start with `./` are paths in this folder (desktop/bridge/appFolder.ts reads this file).
     server: options.serverCommand ?? [`./${runtime}`, './server/main.js', '--shell'],
     launcher: [`./${runtime}`, `./${launcher}`],

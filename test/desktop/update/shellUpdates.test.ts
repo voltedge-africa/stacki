@@ -3,13 +3,14 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { createHash, generateKeyPairSync } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as http from 'node:http';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { onTestFinished, test } from 'vite-plus/test';
-import { applyStagedUpdate, discardPreviousVersion } from '../../../desktop/launcher/applyUpdate.mts';
+import { applyStagedUpdate, discardPreviousVersion, rollBackUpdate } from '../../../desktop/launcher/applyUpdate.mts';
+import { publicKeyOf, signUpdate } from '../../../desktop/update/signature.ts';
 import { createUpdates, isNewer, parseFeed, type UpdateEvent, type Updates } from '../../../desktop/update/updates.ts';
 import type { UpdateEvent as InterfaceUpdateEvent } from '../../../shared/ipc/updateState.ts';
 
@@ -31,8 +32,17 @@ function writeApp(folder: string, version: string): void {
 
 const versionIn = (app: string): string => String(Reflect.get(Object(JSON.parse(fs.readFileSync(path.join(app, 'app.json'), 'utf8'))), 'version'));
 
+const privateKeyPem = (): string => generateKeyPairSync('ed25519').privateKey.export({ type: 'pkcs8', format: 'pem' }).toString();
+/** The release's key, and somebody else's. */
+const RELEASE_KEY = privateKeyPem();
+const OTHER_KEY = privateKeyPem();
+const PUBLIC_KEY = publicKeyOf(RELEASE_KEY);
+
+/** Where each world's feed is, for a second updater over the same app folder. */
+const feedUrlOf = new Map<string, string>();
+
 /** An installed 1.0.0, and a feed that offers `offered` with an archive that holds `archived`. */
-async function world(offered: string, options: { readonly archived?: string; readonly sha512?: string } = {}): Promise<World> {
+async function world(offered: string, options: { readonly archived?: string; readonly sha512?: string; readonly key?: string } = {}): Promise<World> {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-update-'));
   const app = path.join(folder, 'stacki');
   writeApp(app, '1.0.0');
@@ -41,8 +51,9 @@ async function world(offered: string, options: { readonly archived?: string; rea
   execFileSync('tar', ['-czf', path.join(folder, 'next.tar.gz'), '-C', path.dirname(next), path.basename(next)]);
   const archive = fs.readFileSync(path.join(folder, 'next.tar.gz'));
   const sha512 = options.sha512 ?? createHash('sha512').update(archive).digest('hex');
+  const signature = signUpdate(options.key ?? RELEASE_KEY, { version: offered, platform: PLATFORM, sha512 });
   const server = http.createServer((request, response) => {
-    const feed = JSON.stringify({ version: offered, files: { [PLATFORM]: { url: 'next.tar.gz', sha512 } } });
+    const feed = JSON.stringify({ version: offered, files: { [PLATFORM]: { url: 'next.tar.gz', sha512, signature } } });
     response.end(request.url === '/latest.json' ? feed : archive);
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -53,12 +64,14 @@ async function world(offered: string, options: { readonly archived?: string; rea
   });
   const address = server.address();
   const port = typeof address === 'object' && address !== null ? address.port : 0;
+  feedUrlOf.set(app, `http://127.0.0.1:${port}/latest.json`);
   const events: UpdateEvent[] = [];
   let restartCount = 0;
   const updates = createUpdates({
     appFolder: app,
     version: '1.0.0',
     feedUrl: `http://127.0.0.1:${port}/latest.json`,
+    publicKey: PUBLIC_KEY,
     send: (event) => events.push(event),
     restart: () => (restartCount += 1),
   });
@@ -90,7 +103,8 @@ test('the menu’s check always answers', async () => {
   await updates.checkFromMenu();
   assert.deepEqual(events, [{ state: { kind: 'notice', notice: 'latest', version: '1.0.0' }, reveal: true }]);
   const seen: UpdateEvent[] = [];
-  await createUpdates({ appFolder: undefined, version: '1.0.0', feedUrl: '', send: (event) => seen.push(event), restart: () => undefined }).checkFromMenu();
+  const development = { appFolder: undefined, version: '1.0.0', feedUrl: '', publicKey: undefined, restart: () => undefined };
+  await createUpdates({ ...development, send: (event) => seen.push(event) }).checkFromMenu();
   assert.deepEqual(seen[0]?.state, { kind: 'notice', notice: 'development', version: '1.0.0' });
 });
 
@@ -115,14 +129,57 @@ test('a damaged update does not stop the version that is here', async () => {
   assert.equal(fs.existsSync(`${app}.update`), false, 'or every launch would try it again');
 });
 
+test('a feed signed by another key is refused before anything is downloaded', async () => {
+  const { app, updates, events } = await world('1.0.1', { key: OTHER_KEY });
+  await updates.checkFromMenu();
+  const last = events.at(-1)?.state;
+  assert.ok(last?.kind === 'error' && last.stage === 'check' && /not signed/.test(last.detail), JSON.stringify(last));
+  assert.equal(events.length, 1, 'no download was started');
+  assert.equal(fs.existsSync(`${app}.update`), false);
+});
+
+test('a version that was rolled back is not downloaded again', async () => {
+  const { app, updates, events } = await world('1.0.1');
+  await updates.checkFromMenu();
+  assert.equal(applyStagedUpdate(app), 'applied');
+  assert.equal(rollBackUpdate(app), 'rolledBack');
+  assert.equal(versionIn(app), '1.0.0');
+  assert.equal(rollBackUpdate(app), 'none', 'there is nothing further to go back to');
+
+  const seen: UpdateEvent[] = [];
+  const next = createUpdates({
+    appFolder: app,
+    version: '1.0.0',
+    feedUrl: feedUrlOf.get(app) ?? '',
+    publicKey: PUBLIC_KEY,
+    send: (event) => seen.push(event),
+    restart: () => undefined,
+  });
+  await next.checkFromMenu();
+  assert.deepEqual(
+    seen.map((event) => event.state.kind),
+    ['notice'],
+  );
+  assert.equal(events.at(-1)?.state.kind, 'ready');
+});
+
 test('a feed is read strictly', () => {
-  const file = { url: 'a.tar.gz', sha512: 'a'.repeat(128) };
+  const sha512 = 'a'.repeat(128);
+  const signed = (version: string): string => signUpdate(RELEASE_KEY, { version, platform: 'linux-x64', sha512 });
+  const file = { url: 'a.tar.gz', sha512, signature: signed('1.2.3') };
   const feed = (version: unknown, entry: unknown): unknown => ({ version, files: { 'linux-x64': entry } });
-  assert.equal(parseFeed(feed('1.2.3', file), 'https://example.com/latest.json', 'linux-x64').url, 'https://example.com/a.tar.gz');
-  assert.throws(() => parseFeed(feed('1.2.3', file), 'https://example.com/latest.json', 'win32-x64'), /no version for win32-x64/);
-  assert.throws(() => parseFeed(feed('1.2.3', file), 'http://example.com/latest.json', 'linux-x64'), /secure/);
-  assert.throws(() => parseFeed(feed('../../x', file), 'https://example.com/latest.json', 'linux-x64'), /damaged/);
-  assert.throws(() => parseFeed(feed('1.2.3', { ...file, sha512: 'abc' }), 'https://example.com/latest.json', 'linux-x64'), /damaged/);
+  const expected = { platform: 'linux-x64', publicKey: PUBLIC_KEY };
+  const address = 'https://example.com/latest.json';
+  assert.equal(parseFeed(feed('1.2.3', file), address, expected).url, 'https://example.com/a.tar.gz');
+  assert.throws(() => parseFeed(feed('1.2.3', file), address, { ...expected, platform: 'win32-x64' }), /no version for win32-x64/);
+  assert.throws(() => parseFeed(feed('1.2.3', file), 'http://example.com/latest.json', expected), /secure/);
+  assert.throws(() => parseFeed(feed('../../x', file), address, expected), /damaged/);
+  assert.throws(() => parseFeed(feed('1.2.3', { ...file, sha512: 'abc' }), address, expected), /damaged/);
+  // A signature covers one version, one system and one archive.
+  assert.throws(() => parseFeed(feed('1.2.4', file), address, expected), /not signed/);
+  assert.throws(() => parseFeed(feed('1.2.3', { ...file, sha512: 'b'.repeat(128) }), address, expected), /not signed/);
+  assert.throws(() => parseFeed(feed('1.2.3', { ...file, signature: undefined }), address, expected), /not signed/);
+  assert.throws(() => parseFeed(feed('1.2.3', file), address, { ...expected, publicKey: undefined }), /no key/);
 });
 
 test('versions are compared as numbers', () => {

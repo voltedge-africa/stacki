@@ -302,7 +302,8 @@ The launcher registers its own app folder: `<app>/runtime/node <app>/launcher/la
 The server makes `createUpdates` (`update/updates.ts`) with the address of a static file:
 
 ```json
-{ "version": "1.5.0", "files": { "linux-x64": { "url": "stacki-1.5.0-linux-x64.tar.gz", "sha512": "<128 hex digits>" } } }
+{ "version": "1.5.0", "files": { "linux-x64": { "url": "stacki-1.5.0-linux-x64.tar.gz", "sha512": "<128 hex digits>",
+                                             "signature": "<base64 Ed25519>" } } }
 ```
 
 It checks 5 seconds after launch and every 6 hours, and when the menu asks, and speaks the states of
@@ -311,9 +312,20 @@ unpacked. The next launch renames the folders, so the shell and the server are a
 is kept as `<app>.previous` until the new one has started. "Restart to update" is `session.restart()` followed by an
 orderly stop.
 
-Limits: the folder that holds the app folder has to be writable. The hash is only as good as the HTTPS address of the
-feed; signing the feed is the next step. An update that is put in place and then does not start is not rolled back: the
-version before is still there as `<app>.previous`. Not done yet:
+Each entry is signed with Ed25519 over its version, system and SHA-512. The app carries the public key (`updateKey` in
+`app.json`, written by `packageApp.mts` from the private key in `STACKI_UPDATE_SIGNING_KEY`) and refuses anything else;
+a build made without the key takes no update. The private key is never committed. A release makes the feed with:
+
+```bash
+STACKI_UPDATE_SIGNING_KEY="$(cat update-key.pem)" node desktop/scripts/signFeed.mts 1.5.0 latest.json linux-x64=stacki-1.5.0-linux-x64.tar.gz
+```
+
+A version that is put in place and does not start is rolled back: the launcher that put it there waits for the new
+one, and on failure restores `<app>.previous`, writes the number to `<app>.rejected` (not downloaded again) and starts
+the old version.
+
+Limits: the folder that holds the app folder has to be writable. A version that starts and fails later is not rolled
+back. Not done yet:
 
 - **macOS**: the whole signed bundle has to be replaced, not the folder in it.
 - **Windows**: a folder cannot be renamed while its `node.exe` runs, so the update is dropped with a line in the log. An

@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createAppServices, type AppServices } from '#dist/electron/core/appServices.js';
 import type { ChannelCaller, ChannelRegistry } from '#dist/electron/host/channelRegistry.js';
-import type { OpenDialogOptions, OpenDialogResult, PlatformHost } from '#dist/electron/host/platformHost.js';
+import type { OpenDialogOptions, OpenDialogResult, PlatformHost, PlatformPage } from '#dist/electron/host/platformHost.js';
 import { nodeUtility } from '#dist/electron/host/node/utilityFork.js';
 import { decodeWire, encodeWire } from '#dist/shared/ipc/wireCodec.js';
 
@@ -88,27 +88,65 @@ type ServiceName = {
 /** Builds the services over `userData`, which the suite owns and removes. */
 export function serverHarness(userData: string, options: ServerHarnessOptions = {}): ServerHarness {
   fs.mkdirSync(userData, { recursive: true });
+  const registry = recordingRegistry(undefined);
+  const host = suiteHost(userData, options, undefined);
+  const services = createAppServices(host.platform, registry);
+  let children: Promise<void> | undefined = undefined;
+  return {
+    handlers: registry.handlers,
+    invoke: registry.invoke,
+    post: registry.post,
+    call: (name, ...args) => {
+      const member: unknown = services[name];
+      if (typeof member !== 'function') {
+        throw new Error(`Not a service step: ${name}`);
+      }
+      const result: unknown = Reflect.apply(member, services, args);
+      return result;
+    },
+    services,
+    events: registry.events,
+    calls: host.calls,
+    dispose: () => {
+      services.stopForQuit();
+      children ??= services.stopChildren();
+    },
+    stopped: () => children ?? Promise.resolve(),
+  };
+}
+
+/** A channel registry that keeps what is registered on it and what is sent, and calls its handlers as a page would. */
+export interface RecordingRegistry extends ChannelRegistry {
+  readonly handlers: ReadonlyMap<string, Listener>;
+  readonly invoke: (channel: string, input?: unknown) => Promise<unknown>;
+  readonly post: (channel: string, input?: unknown) => void;
+  readonly events: () => readonly SentEvent[];
+}
+
+/**
+ * The registry the services register on. With `pages` (the server's WebSocket channels) every registration and event
+ * goes on to them too, so a browser and the suite call the same handlers and hear the same events.
+ */
+export function recordingRegistry(pages: ChannelRegistry | undefined): RecordingRegistry {
   const handlers = new Map<string, Listener>();
   const receivers = new Map<string, Listener>();
   const sent: SentEvent[] = [];
-  const recorded = recorder();
-  const registry: ChannelRegistry = {
+  return {
+    handlers,
     handle: (channel, listener) => {
       handlers.set(channel, listener);
+      pages?.handle(channel, listener);
     },
     on: (channel, listener) => {
       receivers.set(channel, listener);
+      pages?.on(channel, listener);
     },
     // Encoded as the server encodes an event for a page that is connected: a payload that cannot cross throws here, in
     // the service that sent it.
     send: (channel, payload) => {
       sent.push({ channel, payload: crossWire(payload) });
+      pages?.send(channel, payload);
     },
-  };
-  const services = createAppServices(suiteHost(userData, options, recorded), registry);
-  let children: Promise<void> | undefined = undefined;
-  return {
-    handlers,
     invoke: async (channel, input) => {
       const handler = handlers.get(channel);
       if (handler === undefined) {
@@ -130,30 +168,7 @@ export function serverHarness(userData: string, options: ServerHarnessOptions = 
       }
       receiver(BROWSER_PAGE, crossWire(input));
     },
-    call: (name, ...args) => {
-      const member: unknown = services[name];
-      if (typeof member !== 'function') {
-        throw new Error(`Not a service step: ${name}`);
-      }
-      const result: unknown = Reflect.apply(member, services, args);
-      return result;
-    },
-    services,
     events: () => [...sent],
-    calls: () => ({
-      reloads: recorded.reloads.length,
-      trashed: [...recorded.trashed],
-      opened: [...recorded.opened],
-      shown: [...recorded.shown],
-      copied: [...recorded.copied],
-      pickers: [...recorded.pickers],
-      notices: [...recorded.notices],
-    }),
-    dispose: () => {
-      services.stopForQuit();
-      children ??= services.stopChildren();
-    },
-    stopped: () => children ?? Promise.resolve(),
   };
 }
 
@@ -189,10 +204,42 @@ function recorder(): Recorded {
   return { trashed: [], opened: [], shown: [], copied: [], pickers: [], notices: [], reloads: [] };
 }
 
+/** No page at all: what a handler suite's services tell a page goes nowhere. */
+const NO_PAGE: PlatformPage = {
+  isForeground: () => true,
+  reload: () => undefined,
+  reloadKeepsProject: () => true,
+  bringForward: () => undefined,
+  ensureShown: () => undefined,
+  edit: () => undefined,
+  refreshChrome: () => undefined,
+  closeAfterSettle: () => undefined,
+  keepOpen: () => undefined,
+};
+
 // Marks the in-memory seal's bytes, so a value that was never sealed is refused as a real seal would refuse it.
 const SEAL_PREFIX = 'suite-sealed:';
 
-function suiteHost(userData: string, options: ServerHarnessOptions, recorded: Recorded): PlatformHost {
+/** The suite's PlatformHost, and what it was asked to do. `page` is the platform's page: none, or the server's tabs. */
+export function suiteHost(
+  userData: string,
+  options: ServerHarnessOptions,
+  page: PlatformPage | undefined,
+): { readonly platform: PlatformHost; readonly calls: () => HostCalls } {
+  const recorded = recorder();
+  const calls = (): HostCalls => ({
+    reloads: recorded.reloads.length,
+    trashed: [...recorded.trashed],
+    opened: [...recorded.opened],
+    shown: [...recorded.shown],
+    copied: [...recorded.copied],
+    pickers: [...recorded.pickers],
+    notices: [...recorded.notices],
+  });
+  return { platform: suitePlatform(userData, options, recorded, page), calls };
+}
+
+function suitePlatform(userData: string, options: ServerHarnessOptions, recorded: Recorded, page: PlatformPage | undefined): PlatformHost {
   const pickerAnswers = [...(options.pickerAnswers ?? [])];
   const noticeAnswers = [...(options.noticeAnswers ?? [])];
   const sealing = (options.secrets ?? 'sealed') === 'sealed';
@@ -248,17 +295,11 @@ function suiteHost(userData: string, options: ServerHarnessOptions, recorded: Re
     // No browser engine: a project's picture and an audit's measurements are what a platform without one answers.
     capture: {},
     page: {
-      isForeground: () => true,
+      ...(page ?? NO_PAGE),
       reload: () => {
         recorded.reloads.push(performance.now());
+        page?.reload();
       },
-      reloadKeepsProject: () => true,
-      bringForward: () => undefined,
-      ensureShown: () => undefined,
-      edit: () => undefined,
-      refreshChrome: () => undefined,
-      closeAfterSettle: () => undefined,
-      keepOpen: () => undefined,
     },
     lifecycle: { onWillQuit: (listener) => quitListeners.push(listener) },
     microphone: () => ({

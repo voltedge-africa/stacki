@@ -1,32 +1,25 @@
-// Goal: the real editor works in a real browser with no Electron anywhere: the built interface, served by the built
-// headless server, opens the project it was started on, shows the page's tree, shows the site in the canvas through
-// the preview proxy, selects what is clicked on the canvas, writes a style edit to the file on disk, shows the
-// edited site without a reload of the editor, and undoes and redoes the edit with the menu's keys, pressed in the
-// canvas and in the page, which a browser tab has no menu for.
-// Method: the server as a child process on a small site with a real Astro (Studio's install), and this computer's
-// Chromium driven over its DevTools pipe (electron/host/node/headlessBrowser.ts). The page is driven by script. The
-// canvas is another origin, which the page cannot reach into, so a small actor is put in every document before its
-// own scripts; inside the canvas it clicks, presses keys and reads a computed style when the page asks it to. What
-// reached disk is read from disk. Every wait polls the state it is about. The suite is skipped where no browser of
-// the Chromium family is installed. When STACKI_SERVE_MEASURES names a file it also writes the server's memory and
-// the time from process start to a usable editor there, for docs/plans/thin-client.md's budget.
+// Goal: the real editor works in a real browser with no Electron anywhere: the built interface, served by the
+// server, opens the project it was started on, shows the page's tree, shows the site in the canvas through the
+// preview proxy, selects what is clicked on the canvas, writes a style edit to the file on disk, shows the edited
+// site without a reload of the editor, and undoes and redoes the edit with the menu's keys, pressed in the canvas
+// and in the page, which a browser tab has no menu for.
+// Method: launchStacki (test/helpers/stacki.ts) on a small site with a real Astro (Studio's install): the server in
+// this process on ports the system gives, and this computer's Chromium driven over its DevTools pipe with real mouse
+// and key events. The canvas is another origin; its document is read through its own execution context. What reached
+// disk is read from disk. Every wait polls the state it is about, and the page must end without an error. Skipped
+// where no browser of the Chromium family is installed (failed instead under STACKI_REQUIRE_BROWSER=1).
+// When STACKI_SERVE_MEASURES names a file, a second test runs the built server as a process of its own and writes its
+// memory and the time from process start to a usable editor there, for docs/plans/thin-client.md's budget.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { test } from 'vite-plus/test';
-import { findBrowser, type BrowserHost } from '#dist/electron/host/node/browserFinder.js';
-import { withHeadlessPage, type HeadlessPage } from '#dist/electron/host/node/headlessBrowser.js';
+import { withHeadlessPage } from '#dist/electron/host/node/headlessBrowser.js';
 import { linkStudioModules } from '../../helpers/linkedStudioModules.ts';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
 import { startServeProcess } from '../../helpers/serveProcess.ts';
+import { launchStacki, requireBrowser, type BrowserDocument, type BrowserPage } from '../../helpers/stacki.ts';
 import { waitFor } from '../../helpers/waitFor.mts';
-
-const here: BrowserHost = { platform: process.platform, environment: process.env, homeDirectory: os.homedir(), temporaryDirectory: os.tmpdir() };
-const installed = findBrowser(here);
-// The built interface is what a browser is served; a tree that was never built has none to serve.
-const built = fs.existsSync(path.resolve('dist/renderer/index.html')) && fs.existsSync(path.resolve('dist/electron/preload/frameScript.js'));
-const browserTest = test.runIf(installed.ok && built);
 
 const PAGE = `---
 const title = 'Fixture';
@@ -60,53 +53,94 @@ function makeSite(root: string): string {
   return site;
 }
 
-// Put in every document before its own scripts. In a frame it does what the page asks of it by message, since the
-// page cannot reach into another origin's document; in the page it only gathers the frame's answers.
-const ACTOR = `(() => {
-  if (window.parent === window) {
-    window.suiteAnswers = [];
-    window.addEventListener('message', (event) => {
-      if (event.data !== null && typeof event.data === 'object' && event.data.suiteAnswer !== undefined) {
-        window.suiteAnswers.push(event.data.suiteAnswer);
-      }
-    });
-    return;
-  }
-  window.addEventListener('message', (event) => {
-    const ask = event.data !== null && typeof event.data === 'object' ? event.data.suiteAsk : undefined;
-    if (ask === undefined) {
-      return;
-    }
-    if (ask.kind === 'click') {
-      const element = document.querySelector(ask.selector);
-      const box = element.getBoundingClientRect();
-      const at = { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2, bubbles: true, cancelable: true, composed: true, button: 0, view: window };
-      element.dispatchEvent(new PointerEvent('pointerdown', { ...at, pointerId: 1, isPrimary: true, buttons: 1 }));
-      element.dispatchEvent(new MouseEvent('mousedown', { ...at, buttons: 1 }));
-      element.dispatchEvent(new PointerEvent('pointerup', { ...at, pointerId: 1, isPrimary: true }));
-      element.dispatchEvent(new MouseEvent('mouseup', at));
-      element.dispatchEvent(new MouseEvent('click', at));
-    } else if (ask.kind === 'key') {
-      document.body.dispatchEvent(new KeyboardEvent('keydown', { ...ask.press, bubbles: true, cancelable: true, composed: true }));
-    } else if (ask.kind === 'width') {
-      const element = document.querySelector(ask.selector);
-      window.parent.postMessage({ suiteAnswer: { id: ask.id, value: element === null ? 'missing' : getComputedStyle(element).width } }, '*');
-    }
-  });
-})();`;
-
 const CANVAS = `document.querySelector('iframe[title="Site preview"]')`;
 
-/** Asks the canvas's document to do something (the actor above). */
-function askCanvas(page: HeadlessPage, ask: Readonly<Record<string, unknown>>): Promise<unknown> {
-  return page.evaluate(`(${CANVAS}.contentWindow.postMessage({ suiteAsk: ${JSON.stringify(ask)} }, '*'), true)`);
-}
+/** Every tag the Navigator shows the page's tree with. */
+const NAVIGATOR_LISTS_PAGE = `['html', 'head', 'body'].every((tag) => [...document.querySelectorAll('.structure-node .label')].some((label) => label.textContent.trim() === tag))`;
 
 /** The rows of the Navigator that are selected, by their text. */
 const SELECTED_ROWS = `[...document.querySelectorAll('.structure-node.selected .label')].map((label) => label.textContent.trim())`;
 
 /** The menu's undo key on this computer's keyboard. */
-const undoPress = { key: 'z', ctrlKey: process.platform !== 'darwin', metaKey: process.platform === 'darwin' };
+const commandKey = process.platform === 'darwin' ? ({ meta: true } as const) : ({ ctrl: true } as const);
+
+/** A real click on an element of the canvas: the frame's offset in the page plus the element's middle in the frame. */
+async function clickInCanvas(page: BrowserPage, canvas: BrowserDocument, selector: string): Promise<void> {
+  const inFrame = await canvas.evaluate(
+    `(() => { const box = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return [box.left + box.width / 2, box.top + box.height / 2]; })()`,
+  );
+  const frame = await page.evaluate(`(() => { const box = ${CANVAS}.getBoundingClientRect(); return [box.left, box.top]; })()`);
+  assert.ok(Array.isArray(inFrame) && Array.isArray(frame));
+  const [x, y] = [Number(frame[0]) + Number(inFrame[0]), Number(frame[1]) + Number(inFrame[1])];
+  await page.mouseMove(x, y);
+  await page.raw.protocol.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', buttons: 1, clickCount: 1 });
+  await page.raw.protocol.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', buttons: 0, clickCount: 1 });
+}
+
+test('in a browser the editor opens the project, selects on the canvas, saves an edit and undoes it with the menu keys', async (context) => {
+  const root = longTemporaryFolder('stacki-browser-editor-');
+  context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
+  const site = makeSite(root);
+  const file = path.join(site, 'src', 'pages', 'index.astro');
+  const stacki = await launchStacki(context, { project: site, userData: path.join(root, 'data'), viewport: { width: 1500, height: 900 } });
+  const { page } = stacki;
+  const onDisk = (what: string, until: (source: string) => boolean): Promise<string> =>
+    waitFor({ what, read: () => fs.readFileSync(file, 'utf8'), until, pollCountMax: 400 });
+
+  // The launch link: the token was exchanged for the session and the page landed on the interface.
+  assert.equal(await page.evaluate('location.href'), `${stacki.server.url.origin}/`);
+  // The bridge is the page's own, built over the socket; paths are the server's, keys this browser's.
+  assert.equal(await page.evaluate('typeof window.avb.readPage'), 'function');
+  assert.equal(await page.evaluate('window.avb.platform'), process.platform);
+  assert.equal(await page.evaluate('document.documentElement.dataset.platform'), 'browser');
+  assert.equal(await page.evaluate('window.stackiBoot.seed.pendingProject'), site);
+
+  // The project is open: the page's tree is in the Navigator.
+  await page.waitUntil('the Navigator lists the page', NAVIGATOR_LISTS_PAGE, { pollCountMax: 1200 });
+
+  // The canvas holds the site, from the proxy's own port, not the dev server's and not the editor's.
+  const canvas = await stacki.frame();
+  const canvasAddress = new URL(String(await page.evaluate(`${CANVAS}.src`)));
+  assert.equal(canvasAddress.hostname, '127.0.0.1');
+  assert.notEqual(canvasAddress.port, String(stacki.server.port));
+  assert.equal(stacki.server.previewPort(), Number(canvasAddress.port));
+  await canvas.waitUntil('the site answers in the canvas', `getComputedStyle(document.querySelector('.headline')).width.endsWith('px')`, {
+    pollCountMax: 1200,
+  });
+
+  // A click on the canvas selects that element in the Navigator: the frame script is in the site's document.
+  await clickInCanvas(page, canvas, '.headline');
+  await page.waitUntil('the clicked heading is selected', `${SELECTED_ROWS}.includes('.headline')`);
+
+  // A style edit, typed into the Style panel's Width field, reaches the file.
+  await page.waitUntil('the Width field is shown', `document.querySelector('input[aria-label="Width"]') !== null`);
+  await page.click('input[aria-label="Width"]');
+  await page.press({ key: 'a', ...commandKey });
+  await page.type('321px');
+  await page.press({ key: 'Enter' });
+  const edited = await onDisk('the edit is in the file', (source) => source.includes('width: 321px'));
+  assert.ok(edited.includes('.headline'), "the rule is the heading's");
+  assert.ok(edited.includes('<h1 class="headline">Walking skeleton</h1>'), 'the markup is as it was');
+
+  // The canvas shows the edited site: the dev server's live reload reached the frame through the proxy.
+  const reloaded = await stacki.frame();
+  await reloaded.waitUntil('the canvas shows the new width', `getComputedStyle(document.querySelector('.headline')).width === '321px'`, { pollCountMax: 400 });
+  assert.equal(await page.evaluate('typeof window.avb.readPage'), 'function', 'the editor itself was not reloaded');
+
+  // The menu's undo key, pressed while the canvas has the keyboard, is forwarded to the page and undoes the edit.
+  await clickInCanvas(page, reloaded, '.lede');
+  await page.press({ key: 'z', ...commandKey });
+  await onDisk('undo took the edit out of the file', (source) => !source.includes('321px'));
+  // The redo key pressed in the page itself, outside any field, puts it back.
+  await page.evaluate('(document.activeElement?.blur?.(), true)');
+  await page.click('.structure-node .label');
+  await page.press({ key: 'Z', code: 'KeyZ', shift: true, ...commandKey });
+  await onDisk('redo put the edit back', (source) => source.includes('width: 321px'));
+
+  await stacki.close();
+});
+
+const measures = process.env['STACKI_SERVE_MEASURES'];
 
 /** What a process holds, in kilobytes, with shared pages divided among their sharers (Linux's Pss). Undefined elsewhere. */
 function proportionalKilobytes(pid: number): number | undefined {
@@ -148,93 +182,22 @@ function descendants(pid: number): readonly number[] {
   return found;
 }
 
-browserTest('in a browser the editor opens the project, selects on the canvas, saves an edit and undoes it with the menu keys', async (context) => {
-  assert.ok(installed.ok);
-  const root = longTemporaryFolder('stacki-browser-editor-');
+// For the plan's budget (docs/plans/thin-client.md): the built server as its own process, so its memory is its own.
+// Written for a person, asserted nowhere, since every figure depends on the computer.
+test.runIf(measures !== undefined && measures !== '')('the served editor’s memory and time to interactive, measured for the budget', async (context) => {
+  const browser = requireBrowser(context);
+  const root = longTemporaryFolder('stacki-browser-measure-');
   const site = makeSite(root);
-  const file = path.join(site, 'src', 'pages', 'index.astro');
   const server = await startServeProcess(context, { root, project: site });
-  const onDisk = (what: string, until: (source: string) => boolean): Promise<string> =>
-    waitFor({ what, read: () => fs.readFileSync(file, 'utf8'), until, pollCountMax: 400 });
-
-  const visit = await withHeadlessPage({ browser: installed.value, viewport: { width: 1500, height: 900 }, timeoutMs: 150_000 }, async (page) => {
-    const inPage = <Value>(what: string, expression: string, until: (value: unknown) => value is Value): Promise<Value> =>
-      // A real Astro starts its dev server on the first open: a minute covers a cold one on a loaded runner.
-      waitFor({ what, read: () => page.evaluate(expression), until, pollCountMax: 1200 }).then((value) => {
-        assert.ok(until(value));
-        return value;
-      });
-    const isTrue = (value: unknown): value is true => value === true;
-    const isText = (value: unknown): value is string => typeof value === 'string' && value !== '';
-
-    await page.runAtStart(ACTOR);
-    // The launch link: the token is exchanged for the session and the page lands on the interface.
+  const visit = await withHeadlessPage({ browser, viewport: { width: 1500, height: 900 }, timeoutMs: 150_000 }, async (page) => {
     await page.load(server.url.href, { timeoutMs: 30_000 });
-    assert.equal(await page.evaluate('location.href'), `${server.url.origin}/`);
-    // The bridge is the page's own, built over the socket; paths are the server's, keys this browser's.
-    assert.equal(await page.evaluate('typeof window.avb.readPage'), 'function');
-    assert.equal(await page.evaluate('window.avb.platform'), process.platform);
-    assert.equal(await page.evaluate('document.documentElement.dataset.platform'), 'browser');
-    assert.equal(await page.evaluate('window.stackiBoot.seed.pendingProject'), site);
-
-    // The project is open: the page's tree is in the Navigator.
-    await inPage(
-      'the Navigator lists the page',
-      `['html', 'head', 'body'].every((tag) => [...document.querySelectorAll('.structure-node .label')].some((label) => label.textContent.trim() === tag))`,
-      isTrue,
-    );
+    await waitFor({
+      what: 'the Navigator lists the page',
+      read: () => page.evaluate(NAVIGATOR_LISTS_PAGE),
+      until: (value) => value === true,
+      pollCountMax: 1200,
+    });
     const interactiveAtMs = performance.now();
-
-    // The canvas holds the site, from the proxy's own port, not the dev server's and not the editor's.
-    const canvasAddress = await inPage('the canvas frame has an address', `${CANVAS}?.src ?? ''`, isText);
-    const canvas = new URL(canvasAddress);
-    assert.equal(canvas.hostname, '127.0.0.1');
-    assert.notEqual(canvas.port, server.url.port);
-    await inPage(
-      'the site answers in the canvas',
-      `(${CANVAS}.contentWindow.postMessage({ suiteAsk: { kind: 'width', id: 'first', selector: '.headline' } }, '*'), window.suiteAnswers.some((answer) => answer.id === 'first' && answer.value.endsWith('px')))`,
-      isTrue,
-    );
-
-    // A click on the canvas selects that element in the Navigator: the frame script is in the site's document.
-    await inPage(
-      'the clicked heading is selected',
-      `(${CANVAS}.contentWindow.postMessage({ suiteAsk: { kind: 'click', selector: '.headline' } }, '*'), ${SELECTED_ROWS}.includes('.headline'))`,
-      isTrue,
-    );
-
-    // A style edit, typed into the Style panel's Width field, reaches the file.
-    await inPage('the Width field is shown', `document.querySelector('input[aria-label="Width"]') !== null`, isTrue);
-    await page.evaluate(`(() => {
-      const field = document.querySelector('input[aria-label="Width"]');
-      field.focus();
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(field, '321px');
-      field.dispatchEvent(new Event('input', { bubbles: true }));
-      field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true }));
-      field.blur();
-      return true;
-    })()`);
-    const edited = await onDisk('the edit is in the file', (source) => source.includes('width: 321px'));
-    assert.ok(edited.includes('.headline'), "the rule is the heading's");
-    assert.ok(edited.includes('<h1 class="headline">Walking skeleton</h1>'), 'the markup is as it was');
-
-    // The canvas shows the edited site: the dev server's live reload reached the frame through the proxy.
-    await inPage(
-      'the canvas shows the new width',
-      `(${CANVAS}.contentWindow.postMessage({ suiteAsk: { kind: 'width', id: 'edited', selector: '.headline' } }, '*'), window.suiteAnswers.some((answer) => answer.id === 'edited' && answer.value === '321px'))`,
-      isTrue,
-    );
-    assert.equal(await page.evaluate('typeof window.avb.readPage'), 'function', 'the editor itself was not reloaded');
-
-    // The menu's undo key, pressed while the canvas has the keyboard, is forwarded to the page and undoes the edit.
-    await askCanvas(page, { kind: 'key', press: undoPress });
-    await onDisk('undo took the edit out of the file', (source) => !source.includes('321px'));
-    // The redo key pressed in the page itself, outside any field, puts it back.
-    await page.evaluate(
-      `(document.activeElement?.blur?.(), document.body.dispatchEvent(new KeyboardEvent('keydown', ${JSON.stringify({ ...undoPress, key: 'Z', shiftKey: true, bubbles: true, cancelable: true })})), true)`,
-    );
-    await onDisk('redo put the edit back', (source) => source.includes('width: 321px'));
-
     const serverPid = server.child.pid;
     assert.ok(serverPid !== undefined);
     const children = descendants(serverPid).map(proportionalKilobytes);
@@ -246,18 +209,12 @@ browserTest('in a browser the editor opens the project, selects on the canvas, s
     };
   });
   assert.ok(visit.ok, visit.ok ? '' : `${visit.error.kind}: ${visit.error.detail}`);
-
-  // For the plan's budget (docs/plans/thin-client.md): written for a person when STACKI_SERVE_MEASURES names a file,
-  // asserted nowhere, since every figure depends on the computer.
-  const measures = process.env['STACKI_SERVE_MEASURES'];
-  if (measures !== undefined && measures !== '') {
-    const line = {
-      readyMs: Math.round(server.readyAtMs - server.startedAtMs),
-      interactiveMs: Math.round(visit.value.interactiveAtMs - server.startedAtMs),
-      serverPssKilobytes: visit.value.serverKilobytes,
-      childrenPssKilobytes: visit.value.childrenKilobytes,
-      childCount: visit.value.childCount,
-    };
-    fs.appendFileSync(measures, `${JSON.stringify(line)}\n`);
-  }
+  const line = {
+    readyMs: Math.round(server.readyAtMs - server.startedAtMs),
+    interactiveMs: Math.round(visit.value.interactiveAtMs - server.startedAtMs),
+    serverPssKilobytes: visit.value.serverKilobytes,
+    childrenPssKilobytes: visit.value.childrenKilobytes,
+    childCount: visit.value.childCount,
+  };
+  fs.appendFileSync(measures ?? '', `${JSON.stringify(line)}\n`);
 });

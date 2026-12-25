@@ -25,6 +25,8 @@ export interface AppFolder {
   readonly iconFile: string;
   /** The public key updates must be signed with (PEM); a build without one takes no update. */
   readonly updateKey: string | undefined;
+  /** Where the update feed is; a build without one takes no update. */
+  readonly updateFeed: string | undefined;
 }
 
 export function readAppFolder(folder: string): Result<AppFolder, string> {
@@ -56,6 +58,7 @@ export function readAppFolder(folder: string): Result<AppFolder, string> {
     shellConfigFile: inside(folder, shellConfig),
     iconFile: inside(folder, icon),
     updateKey: typeof manifest['updateKey'] === 'string' ? manifest['updateKey'] : undefined,
+    updateFeed: typeof manifest['updateFeed'] === 'string' ? manifest['updateFeed'] : undefined,
   });
 }
 
@@ -97,3 +100,17 @@ export function previousFolderOf(appFolder: string): string {
 
 /** The name a downloaded version gets inside the update folder once it is complete and checked. */
 export const READY_FOLDER = 'ready';
+
+/** Where the launcher writes the number of a version that was put in place and did not start (launcher/applyUpdate.mts). */
+export function rejectedFileOf(appFolder: string): string {
+  return `${appFolder}.rejected`;
+}
+
+/** The version that did not start, which is not downloaded again. */
+export function rejectedVersion(appFolder: string): string | undefined {
+  try {
+    return fs.readFileSync(rejectedFileOf(appFolder), 'utf8').trim();
+  } catch {
+    return undefined;
+  }
+}

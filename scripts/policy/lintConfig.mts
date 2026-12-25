@@ -348,7 +348,8 @@ const ELECTRON_AREAS = {
   // of the repository behind them, which the server's entry and its window compile in. Named file by file, so the
   // services themselves never come to depend on the shell.
   outsideEdges: {
-    serve: ['desktop/bridge/launchProtocol', 'desktop/bridge/serverAllocator'],
+    serve: ['desktop/bridge/launchProtocol', 'desktop/bridge/serverAllocator', 'desktop/update/updates'],
+    'app/shellUpdates': ['desktop/bridge/appFolder', 'desktop/update/updates'],
     'host/node/utilityFork': ['desktop/bridge/serverAllocator'],
     'host/shellWindow': ['desktop/bridge/shellSession'],
   },

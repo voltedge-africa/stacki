@@ -223,6 +223,10 @@ export function useTypedParse(coreState: ReturnType<typeof useCoreState>, lifecy
   return { historyTick, parseTypedCode, scheduleSaveRef, setHistoryTick };
 }
 
+function showsModelOf(current: EditorPageState | undefined, started: EditorPageState): boolean {
+  return current?.editable === true && started.editable && current.model === started.model;
+}
+
 // Undoing or redoing one step of page edits.
 export function useStepEdits(lifecycle: ReturnType<typeof useLifecycle>, coreState: ReturnType<typeof useCoreState>) {
   const { autosave, editDrafts, historyRef, showToast } = lifecycle;
@@ -267,6 +271,9 @@ export function useStepEdits(lifecycle: ReturnType<typeof useLifecycle>, coreSta
         files === undefined
           ? { kind: 'edits', record: { outcome: { tag: 'applied', applied } } }
           : { kind: 'edits', record: { outcome: { tag: 'applied', applied } }, files };
+      // A reorder the canvas showed ahead of its rendering is this step's to end: the file is about to be what the canvas
+      // was last rendered from, so no rendering could tell the frame that the move is over (preload/frameMove.ts).
+      tellCanvas({ type: 'avb:move-withdraw' });
       const revert = async (): Promise<PageStep> => {
         const startOrigin = state.editable ? state.origin : undefined;
         const reverted = await revertedSteps(path, outcome.applied, startOrigin, translate);
@@ -290,7 +297,9 @@ export function useStepEdits(lifecycle: ReturnType<typeof useLifecycle>, coreSta
           origin === undefined ? toEditorPageState(carriedParse(state, reply)) : toEditorPageState({ ...reply, editable: true, model: origin.model });
         // Installed only over the state the undo started from: a newer edit
         // made meanwhile keeps its model, and main rebases it past the revert.
-        setPageState((current) => (current === state ? shown : current));
+        // The same page is the same model: the state React holds and the one the saver read can be two objects with one
+        // model, between a save's answer and the render after it.
+        setPageState((current) => (current === state || showsModelOf(current, state) ? shown : current));
         if (shown.editable && state.editable) {
           // The step's result is on the canvas in this frame, not after the render.
           showModelChangeOnCanvas(state.model, shown.model, { structure: 'show' }, (id) => canvasPathForRef.current(id));

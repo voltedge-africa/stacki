@@ -181,6 +181,7 @@ export const messages = {
   'preview.text.source.saved': 'Memperbarui {path} di {file}',
   'preview.text.source.undo': 'Urungkan',
   'preview.text.source.uses': { other: 'Dipakai di {count} tempat' },
+  'preview.text.holdsValue': 'Teks ini memuat nilai dari tempat lain sehingga tidak dapat diubah di sini. Tidak ada yang disimpan.',
   'preview.text.sourceChanged': 'Data berubah di disk saat menyunting. Teks tidak tersimpan; pilih lagi.',
   'preview.text.unsafe': 'Teks ini tidak dapat disunting dengan aman.',
   'preview.text.waitingRender': 'Penyuntingan teks menunggu render sumber saat ini.',

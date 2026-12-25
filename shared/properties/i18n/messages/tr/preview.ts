@@ -182,6 +182,7 @@ export const messages = {
   'preview.text.source.saved': '{file} içindeki {path} güncellendi',
   'preview.text.source.undo': 'Geri al',
   'preview.text.source.uses': { one: '1 yer', other: '{count} yerde kullanılıyor' },
+  'preview.text.holdsValue': 'Bu metin başka bir yerden gelen bir değer içerdiği için burada değiştirilemez. Hiçbir şey kaydedilmedi.',
   'preview.text.sourceChanged': 'Düzenleme sırasında veri diskte değişti. Metin kaydedilmedi; yeniden seçin.',
   'preview.text.unsafe': 'Bu metin güvenli biçimde düzenlenemez.',
   'preview.text.waitingRender': 'Metin düzenleme, geçerli kaynak oluşturmasını bekliyor.',

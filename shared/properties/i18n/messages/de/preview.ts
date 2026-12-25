@@ -187,6 +187,7 @@ export const messages = {
   'preview.text.source.saved': '{path} in {file} aktualisiert',
   'preview.text.source.undo': 'Rückgängig',
   'preview.text.source.uses': { one: 'An 1 Stelle verwendet', other: 'An {count} Stellen verwendet' },
+  'preview.text.holdsValue': 'Dieser Text enthält einen Wert von anderer Stelle und kann hier nicht geändert werden. Nichts wurde gespeichert.',
   'preview.text.sourceChanged':
     'Die Daten haben sich während der Bearbeitung auf dem Datenträger geändert. Der Text wurde nicht gespeichert; wähle ihn erneut aus.',
   'preview.text.unsafe': 'Dieser Text kann nicht sicher bearbeitet werden.',

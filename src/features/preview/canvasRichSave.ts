@@ -4,7 +4,8 @@
 // components or the settings change. While the editor is between two readings of the page it is tried again, a bounded
 // number of times. Content that changed under the editor is never written over. Every save ends in one of three ways:
 // written, found to change nothing (the frame is told, so it shows the page's own nodes again), or refused with a
-// toast (the frame is told, and keeps the typed words on screen in an open editor).
+// toast (the frame is told, and keeps the typed words on screen in an open editor, or, where no edit of this content
+// could ever be written, shows the page's own words again).
 import { assert } from '../../../shared/core/assert';
 import { LIMITS } from '../../../shared/core/limits';
 import type { CanvasTextBreaks } from '../../../shared/properties/canvasText';
@@ -51,6 +52,9 @@ export interface CanvasRichDocument {
 export interface CanvasRichSaveHost {
   /** The page open now; undefined while it is being read again. */
   readonly document: () => CanvasRichDocument | undefined;
+  /** The content holds a value from elsewhere, so no edit of it can ever be written: the person is told, and the frame
+   *  goes back to the page's own words. */
+  readonly unwritable: (save: CanvasRichSave) => void;
   /** The save could not be made: the person is told why, and the frame keeps what they typed. */
   readonly refused: (why: 'conflict' | 'refused', save: CanvasRichSave) => void;
   /** The page already reads this way: nothing will render, so the frame is told. */
@@ -74,6 +78,9 @@ export function createCanvasRichSaver(): {
           return;
         case 'unchanged':
           host.unchanged(save);
+          return;
+        case 'unwritable':
+          host.unwritable(save);
           return;
         case 'conflict':
         case 'refused':
@@ -109,7 +116,7 @@ export function createCanvasRichSaver(): {
   };
 }
 
-function writeRichText(save: CanvasRichSave, document: CanvasRichDocument | undefined, opened: string | undefined): RichWritten {
+function writeRichText(save: CanvasRichSave, document: CanvasRichDocument | undefined, opened: string | undefined): RichWritten | 'unwritable' {
   if (document === undefined) {
     return 'busy';
   }
@@ -119,6 +126,10 @@ function writeRichText(save: CanvasRichSave, document: CanvasRichDocument | unde
   const owner = richOwnerOf(save, document);
   if (owner === undefined) {
     return 'busy';
+  }
+  // Not rich text when the editor opened and not rich text now: keeping the typed words open would only refuse again.
+  if (opened === undefined && document.format.content !== undefined && document.format.content(owner) === undefined) {
+    return 'unwritable';
   }
   return document.format.richText(owner, save.html, opened === undefined ? [save.base] : [save.base, opened]);
 }

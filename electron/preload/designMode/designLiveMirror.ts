@@ -23,7 +23,7 @@ export function liveId(element: Element): number {
 }
 
 /** The editor's messages that restyle the page without a rendering. */
-const PREVIEW_MESSAGE = /^avb:(live-|hover-style|class-patch|optimistic-|hide-pending|move-revert|insert-revert)/;
+const PREVIEW_MESSAGE = /^avb:(live-|hover-style|class-patch|optimistic-|hide-pending|move-revert|move-withdraw|insert-revert)/;
 /** How long after such a message the page may still be restyling because of it. */
 const FOLLOW_MS = 400;
 /** The editor's own live variable overrides (frameLiveVariables.ts). */

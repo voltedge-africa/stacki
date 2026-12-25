@@ -19,6 +19,7 @@
 // lacks for it is said in the plan's findings.
 import fs from 'node:fs';
 import path from 'node:path';
+import { createShellUpdates } from './app/shellUpdates';
 import { createSpeechRecogniser, forkRecogniser, systemRecogniserClock } from './app/dictationRecogniser';
 import { whisperRoot } from './app/dictationStore';
 import { formatFirstFrameLine, formatReadyLine } from '../desktop/bridge/launchProtocol';
@@ -57,6 +58,8 @@ interface Arguments {
   readonly secretKey: 'keyring' | 'file';
   /** `shell`: the desktop app's window is this server's one page, and the two end together. `none`: any browser's tab. */
   readonly window: 'shell' | 'none';
+  /** The installed app's folder, which the desktop launcher names: where updates are configured and put. */
+  readonly appFolder: string | undefined;
 }
 
 function parseArguments(argv: readonly string[]): Arguments {
@@ -67,6 +70,7 @@ function parseArguments(argv: readonly string[]): Arguments {
   // in its manifest, and a measurement or a suite must not write to the person's keyring.
   let secretKey: Arguments['secretKey'] = process.env['STACKI_SECRET_KEY'] === 'file' ? 'file' : 'keyring';
   let window: Arguments['window'] = 'none';
+  let appFolder: string | undefined = undefined;
   for (const argument of argv) {
     if (argument.startsWith('--port=')) {
       port = Number(argument.slice('--port='.length));
@@ -77,17 +81,21 @@ function parseArguments(argv: readonly string[]): Arguments {
       userData = path.resolve(argument.slice('--user-data='.length));
     } else if (argument === '--secret-key=file') {
       secretKey = 'file';
+    } else if (argument.startsWith('--app-folder=')) {
+      appFolder = path.resolve(argument.slice('--app-folder='.length));
     } else if (argument === '--shell') {
       window = 'shell';
     } else if (argument.startsWith('--')) {
-      throw new Error(`Unknown option ${argument}. Usage: serve [project-folder] [--port=<n>] [--user-data=<folder>] [--secret-key=file] [--shell]`);
+      throw new Error(
+        `Unknown option ${argument}. Usage: serve [project-folder] [--port=<n>] [--user-data=<folder>] [--secret-key=file] [--shell] [--app-folder=<folder>]`,
+      );
     } else if (folder === undefined) {
       folder = path.resolve(argument);
     } else {
       throw new Error('One project folder at a time: this server holds one open project.');
     }
   }
-  return { folder, port, userData, secretKey, window };
+  return { folder, port, userData, secretKey, window, appFolder };
 }
 
 /** A server to start: what the command line says, and the seams a suite starts the same server through (test/helpers/stacki.ts). */
@@ -98,6 +106,8 @@ export interface ServeOptions {
   readonly userData: string | undefined;
   readonly secretKey: 'keyring' | 'file';
   readonly shell?: ShellWindow;
+  /** The installed app the shell's server belongs to; absent for a server run any other way, which takes no update. */
+  readonly appFolder?: string;
   /** The services asked to quit, after they were stopped or before. */
   readonly quit: () => void;
   readonly onFirstFrame?: () => void;
@@ -171,6 +181,22 @@ export async function startServe(given: ServeOptions): Promise<Served> {
     ...shell?.page,
   };
   const uploadsRoot = makeUploadsFolder(given.userData);
+  // A server with no installed app behind it has nothing to compare with: asked, it says so in the update popup.
+  const updates = createShellUpdates({
+    appFolder: shell === undefined ? undefined : given.appFolder,
+    version: appVersion(),
+    send: (event) => channels.send('update:state', event),
+    restart: () => {
+      shell?.restart();
+      given.quit();
+    },
+    log: (line) => console.log(line),
+    schedule: (task, delayMs) => {
+      const timer = setTimeout(task, delayMs).unref();
+      return () => clearTimeout(timer);
+    },
+    load: () => import('../desktop/update/updates'),
+  });
   const computer = await nodePlatformHost({
     userData: given.userData,
     secretKey: given.secretKey,
@@ -182,11 +208,7 @@ export async function startServe(given: ServeOptions): Promise<Served> {
     uploadsRoot,
     quit: given.quit,
     openInBrowser: () => (given.reach === 'none' ? undefined : openWithSystem(link())),
-    // A server run from its sources has no installer and so nothing to compare with: asked, it says so in the update popup.
-    updates: {
-      current: () => ({ kind: 'idle' }),
-      act: () => channels.send('update:state', { state: { kind: 'notice', notice: 'development', version: appVersion() }, reveal: true }),
-    },
+    updates,
   });
   const platform = given.platformOf?.(computer, page) ?? computer;
   const registry = given.registryOf?.(channels) ?? channels;
@@ -246,11 +268,13 @@ export async function startServe(given: ServeOptions): Promise<Served> {
     readPicture: readRemotePicture,
     onSites: (sites) => channels.tellSites(sites),
   });
+  updates.start();
 
   let stopped: Promise<void> | undefined = undefined;
   const close = (): Promise<void> => {
     stopped ??= (async () => {
       idleRelease?.stop();
+      updates.stop();
       started.boot().flush();
       started.stopForQuit();
       proxy?.close();
@@ -298,6 +322,7 @@ async function serve(argv: readonly string[]): Promise<void> {
     secretKey: given.secretKey,
     ...(shell === undefined ? {} : { shell }),
     ...(idleRelease === undefined ? {} : { idleRelease }),
+    ...(given.appFolder === undefined ? {} : { appFolder: given.appFolder }),
     quit: () => stop(),
     // In the log: when a launch reached its first frame is what a measurement of it reads (desktop/bridge/launchProtocol.ts).
     onFirstFrame: () => process.stdout.write(formatFirstFrameLine()),

@@ -281,3 +281,25 @@ test('Copy Selection puts the selection’s place on the browser’s clipboard, 
   await until('and copied again by its key, pressed on the canvas', `window.suiteCopied.length === 2`);
   await stacki.close();
 });
+
+test('a tab asks before it closes while the Files editor holds text that is not saved', async (context) => {
+  const root = longTemporaryFolder('stacki-parity-close-');
+  const site = makeSite(root);
+  fs.writeFileSync(path.join(site, 'notes.txt'), 'kept');
+  const stacki = await launchStacki(context, { project: site, userData: path.join(root, 'data'), viewport: EDITOR_VIEWPORT });
+  const { page, until, send } = editorPage(stacki.page);
+  // The browser shows its question exactly when the event it offers the page is cancelled.
+  const asks = `(() => { const leaving = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(leaving); return leaving.defaultPrevented; })()`;
+  await until('the project is open', PROJECT_OPEN);
+  await page.evaluate(`(${railButton('Files')}.click(), true)`);
+  const row = `document.querySelector('.files-row[data-path="notes.txt"]')`;
+  await until('the file is listed', `${row} !== null`);
+  await page.evaluate(`(${row}.click(), true)`);
+  await until('its text is shown', `document.querySelector('.cm-content')?.textContent === 'kept'`);
+  assert.equal(await page.evaluate(asks), false, 'nothing is unsaved yet');
+  await page.evaluate(`(document.querySelector('.cm-content').focus(), true)`);
+  await send('Input.insertText', { text: 'typed ' });
+  await until('the tab holds the close', asks);
+  assert.equal(fs.readFileSync(path.join(site, 'notes.txt'), 'utf8'), 'kept', 'the text is still only in the editor');
+  await stacki.close();
+});

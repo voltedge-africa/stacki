@@ -52,6 +52,8 @@ export interface LaunchOptions {
    * (electron/host/pageAsks.ts), for a suite about that.
    */
   readonly questions?: 'scripted' | 'page';
+  /** Which client the page signs in as: a browser's tab when absent, or the desktop shell's window (with no window behind it). */
+  readonly client?: 'shell';
 }
 
 export interface Stacki {
@@ -135,7 +137,7 @@ export async function launchStacki(context: TestContext, options: LaunchOptions 
   if (options.runAtStart !== undefined) {
     await opened.page.raw.runAtStart(options.runAtStart);
   }
-  await opened.page.load(`${listening.origin}/?token=${token}`);
+  await opened.page.load(`${listening.origin}/?token=${token}${options.client === undefined ? '' : `&client=${options.client}`}`);
   // The interface is up once its bridge is: the page built `window.avb` over the socket.
   await opened.page.waitUntil('the interface has its bridge', `typeof window.avb === 'object' && window.avb !== null && document.readyState === 'complete'`);
   return {

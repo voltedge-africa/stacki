@@ -305,6 +305,11 @@ function richEditOf(name: CanvasRichEditName) {
   return { edit: name.id, file: name.file, root: name.root, breaks: name.breaks };
 }
 
+// A refusal whose typed words are no longer in an editor the person can copy them from.
+function offerTypedWords(message: string, saved: CanvasRichSave, translate: typeof ENGLISH_TRANSLATE) {
+  reportErrorToast(message, [{ label: translate('structure.menu.copy'), run: () => navigator.clipboard.writeText(wordsOf(saved.html)) }]);
+}
+
 // Rich text typed in a component instance on the canvas: written as the instance's content, the way the rich text
 // dialog writes it, after the host has checked it is plain rich text. One edit, so one undo step.
 function saveRichText(save: CanvasRichSave, options: CanvasTextReceiverOptions) {
@@ -312,13 +317,18 @@ function saveRichText(save: CanvasRichSave, options: CanvasTextReceiverOptions) 
   const host: CanvasRichSaveHost = {
     document: () => options.current.current?.document,
     unchanged: (saved) => answer('avb:rich-settled', saved.edit),
+    unwritable: (saved) => {
+      const translate = options.current.current?.translate ?? ENGLISH_TRANSLATE;
+      offerTypedWords(translate('preview.text.holdsValue'), saved, translate);
+      answer('avb:rich-settled', saved.edit);
+    },
     refused: (why, saved) => {
       const translate = options.current.current?.translate ?? ENGLISH_TRANSLATE;
       const message = translate(why === 'conflict' ? 'preview.text.sourceChanged' : 'preview.text.cannotFormat');
       const report = (options.current.current?.document ?? options.initial).report;
       if (why === 'conflict') {
         // The page's newer content is what the canvas shows now, so the typed words are offered here.
-        reportErrorToast(message, [{ label: translate('structure.menu.copy'), run: () => navigator.clipboard.writeText(wordsOf(saved.html)) }]);
+        offerTypedWords(message, saved, translate);
       } else {
         report(message);
       }

@@ -22,12 +22,14 @@ import path from 'node:path';
 import { createSpeechRecogniser, forkRecogniser, systemRecogniserClock } from './app/dictationRecogniser';
 import { whisperRoot } from './app/dictationStore';
 import { formatFirstFrameLine, formatReadyLine } from '../desktop/bridge/launchProtocol';
+import { forgetAllocatorVariables } from '../desktop/bridge/serverAllocator';
 import { isBrowserLink } from './app/windowSecurity';
 import { createAppServices, type AppServices } from './core/appServices';
 import { createPageAsks } from './host/pageAsks';
 import type { PlatformPage } from './host/platformHost';
 import { nodePlatformHost } from './host/nodeHost';
 import { appVersion } from './host/node/hostPaths';
+import { startIdleRelease } from './host/node/idleRelease';
 import { openWithSystem } from './host/node/systemOpener';
 import { makeUploadsFolder } from './host/node/uploadsFolder';
 import { recordMicrophone } from './host/node/microphoneRecorder';
@@ -88,6 +90,8 @@ function parseArguments(argv: readonly string[]): Arguments {
 }
 
 async function serve(argv: readonly string[]): Promise<void> {
+  // Before anything is started: the allocator's settings were this process's alone (desktop/bridge/serverAllocator.ts).
+  forgetAllocatorVariables(process.env);
   const given = parseArguments(argv);
   // Made as this function goes on; what is made first reaches the rest through these, never before they are set.
   let services: AppServices | undefined = undefined;
@@ -111,11 +115,16 @@ async function serve(argv: readonly string[]): Promise<void> {
         })
       : undefined;
 
+  const idleRelease = startIdleRelease();
   const channels = createPageChannels({
     toPage: (text) => proxy?.toPage(text) ?? text,
     toServer: (text) => proxy?.toServer(text) ?? text,
     // A site started since the last message gets its proxy before the message that names it leaves.
-    beforeSend: () => (proxy === undefined || services === undefined ? undefined : proxy.sync(services.previewUpstreams())),
+    beforeSend: () => {
+      // Every message to a page is the server at work: memory is given back once that has stopped for a while.
+      idleRelease?.touch();
+      return proxy === undefined || services === undefined ? undefined : proxy.sync(services.previewUpstreams());
+    },
     onBootSave: (text) => services?.boot().save(text),
     // Electron shows its window at the first frame, and so does the shell where its window starts hidden; a
     // browser's tab is on screen already.
@@ -229,6 +238,7 @@ async function serve(argv: readonly string[]): Promise<void> {
       return;
     }
     stopping = true;
+    idleRelease?.stop();
     started.boot().flush();
     started.stopForQuit();
     proxy?.close();
@@ -244,6 +254,8 @@ async function serve(argv: readonly string[]): Promise<void> {
 
   // The desktop shell's launcher reads this line; anything before it is log (desktop/bridge/launchProtocol.ts).
   process.stdout.write(formatReadyLine({ url: shell === undefined ? link() : `${link()}&client=shell`, handOffToken: server.access.handOffToken }));
+  // Starting is work too: what it left is collected once the start screen has been quiet.
+  idleRelease?.touch();
   // Right after the line: the launcher answers it with the window's address on standard input (desktop/README.md).
   shell?.start();
   if (process.stdout.isTTY) {

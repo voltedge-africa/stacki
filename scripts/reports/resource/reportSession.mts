@@ -7,7 +7,8 @@
 //   4. Open a project: a second launch hands the reference site to the running app (what a double click on a folder
 //      does), and a click on the canvas selects the clicked element in the Navigator.
 //   5. Idle with the project open: nothing is touched for the idle wait, and memory is read once at its end.
-//   6. Full load: the large site is opened, every rail panel and the settings are opened, the long page is opened,
+//   6. Full load: the large site is opened, every rail panel and the settings are opened (the Code panel with a
+//      question to code intelligence, as its editor asks for an open file), the long page is opened,
 //      the component palette is browsed (each hover makes a live preview), a terminal prints ten thousand lines, the
 //      installed app is run and the AI panel is opened. Memory is read twice a second throughout; the peak counts.
 //
@@ -53,6 +54,8 @@ const SESSION = {
   paletteHovers: 120,
   paletteDwellMs: 250,
   terminalLines: 10_000,
+  /** How long the terminal prints nothing before its shell is taken to be ready for a command. */
+  terminalQuietMs: 1_000,
   /** Twice a second: a peak shorter than that is a spike no person's computer would notice. */
   sampleMs: 500,
   /** After the last step, for what it started to finish allocating. */
@@ -83,6 +86,14 @@ export interface SessionResult {
   readonly windowShownSeconds: number;
   readonly firstFrameSeconds: number;
   readonly fullLoadSamples: number;
+  /**
+   * Each time an agent's program was found running when none may be: while idle, and anywhere in the full-load
+   * session, which sends no message. Agent programs are counted apart from the app only because the app starts none
+   * before the person's first message (docs/plans/thin-client.md, "Agent programs"), so one found here fails the run.
+   */
+  readonly agentProgramsTooEarly: readonly string[];
+  /** The most the agent programs held together at any reading, for the record: they are outside the limits. */
+  readonly agentProgramsPeakMegabytes: number;
   /** What the app held as each step of the full-load session ended, in the session's order: where the peak comes from. */
   readonly fullLoadSteps: readonly SessionStep[];
   readonly notes: readonly string[];
@@ -193,13 +204,14 @@ async function untilCanvasSelects(page: PageDriver, what: string, log: (line: st
 
 export async function runSession(options: SessionOptions): Promise<SessionResult> {
   const notes: string[] = [];
-  const quiet = await quietLaunch(options);
+  const agentPrograms = new AgentProgramWatch();
+  const quiet = await quietLaunch(options, agentPrograms);
   if (quiet.otherWebKitProcesses > 0) {
     notes.push(
       `${String(quiet.otherWebKitProcesses)} WebKit processes of other programs were running. Proportional memory divides WebKit's libraries among every process that has them loaded, so the webview's figures here are lower than on a computer where the app is the only one (by up to 45 MB, measured).`,
     );
   }
-  const driven = await drivenLaunch(options, notes);
+  const driven = await drivenLaunch(options, notes, agentPrograms);
   if (options.idleSeconds !== 60) {
     notes.push(
       `Idle was read after ${String(options.idleSeconds)} seconds, not the 60 the limits name: the idle figures of this run are not the official ones.`,
@@ -221,8 +233,34 @@ export async function runSession(options: SessionOptions): Promise<SessionResult
     firstFrameSeconds: quiet.firstFrameSeconds,
     fullLoadSamples: driven.fullLoad?.samples ?? 0,
     fullLoadSteps: driven.fullLoad?.steps ?? [],
+    agentProgramsTooEarly: agentPrograms.tooEarly,
+    agentProgramsPeakMegabytes: megabytesOf(agentPrograms.peakKilobytes),
     notes,
   };
+}
+
+/** Notes every reading in which an agent's program was alive, and the most they held. */
+class AgentProgramWatch {
+  readonly tooEarly: string[] = [];
+  peakKilobytes = 0;
+  private readonly told = new Set<string>();
+
+  /** `when` says where in the run the reading was taken; each place is told once. */
+  note(sample: MemorySample, when: string): void {
+    const programs = sample.processes.filter((process) => process.verdict.kind === 'excluded' && process.verdict.reason === 'agent-program');
+    if (programs.length === 0) {
+      return;
+    }
+    this.peakKilobytes = Math.max(
+      this.peakKilobytes,
+      programs.reduce((sum, process) => sum + process.pssKilobytes, 0),
+    );
+    if (!this.told.has(when)) {
+      this.told.add(when);
+      const names = programs.map((process) => `${process.row.name} (${megabytesOf(process.pssKilobytes).toFixed(0)} MB)`).join(', ');
+      this.tooEarly.push(`${when}: ${names}`);
+    }
+  }
 }
 
 interface QuietLaunch {
@@ -238,13 +276,14 @@ interface QuietLaunch {
 const WEBKIT_PAGE_PROCESS_NAME = 'WebKitWebProces';
 
 /** The launch a person makes: started, left alone, given a project as a second launch gives one, left alone again. */
-async function quietLaunch(options: SessionOptions): Promise<QuietLaunch> {
+async function quietLaunch(options: SessionOptions, agentPrograms: AgentProgramWatch): Promise<QuietLaunch> {
   const app = await launchApp({ ...options, workFolder: path.join(options.workFolder, 'quiet'), inspectPort: undefined });
   try {
     const windowShownSeconds = seconds(app.startedAtMs, app.windowShownAtMs);
     const firstFrameSeconds = seconds(app.startedAtMs, app.firstFrameAtMs);
     options.log(`launch: window ${windowShownSeconds.toFixed(2)} s, first frame ${firstFrameSeconds.toFixed(2)} s`);
     const idleStartScreen = await idle(app, options, 'the start screen');
+    agentPrograms.note(idleStartScreen, 'idle on the start screen');
     const own = new Set(idleStartScreen.processes.map((process) => process.row.pid));
     const otherWebKitProcesses = readProcessTable().filter((row) => row.name === WEBKIT_PAGE_PROCESS_NAME && !own.has(row.pid)).length;
 
@@ -259,6 +298,7 @@ async function quietLaunch(options: SessionOptions): Promise<QuietLaunch> {
       await pause(SESSION.pollMs);
     }
     const idleProject = await idle(app, options, 'the project open');
+    agentPrograms.note(idleProject, 'idle with the project open');
     const crash = app.shownMessage();
     if (crash !== '') {
       throw new Error(`The app showed a notice during the run: ${crash}`);
@@ -275,7 +315,7 @@ interface DrivenLaunch {
   readonly fullLoad: FullLoad | undefined;
 }
 
-async function drivenLaunch(options: SessionOptions, notes: string[]): Promise<DrivenLaunch> {
+async function drivenLaunch(options: SessionOptions, notes: string[], agentPrograms: AgentProgramWatch): Promise<DrivenLaunch> {
   const app = await launchApp({ ...options, workFolder: path.join(options.workFolder, 'driven') });
   const page = new PageDriver(options.inspectPort);
   try {
@@ -293,7 +333,7 @@ async function drivenLaunch(options: SessionOptions, notes: string[]): Promise<D
     const openedAtMs = await untilCanvasSelects(page, 'the canvas answering a selection', options.log);
     options.log(`open a project: ${seconds(openAskedAtMs, openedAtMs).toFixed(2)} s`);
 
-    const fullLoad = options.fullLoad === 'run' ? await fullLoadSession(app, page, options, notes) : undefined;
+    const fullLoad = options.fullLoad === 'run' ? await fullLoadSession(app, page, options, notes, agentPrograms) : undefined;
     if (fullLoad === undefined) {
       notes.push('The full-load session was skipped (--skip-full-load): its limit is not measured.');
     }
@@ -323,7 +363,13 @@ interface FullLoad {
   readonly steps: readonly SessionStep[];
 }
 
-async function fullLoadSession(app: RunningApp, page: PageDriver, options: SessionOptions, notes: string[]): Promise<FullLoad> {
+async function fullLoadSession(
+  app: RunningApp,
+  page: PageDriver,
+  options: SessionOptions,
+  notes: string[],
+  agentPrograms: AgentProgramWatch,
+): Promise<FullLoad> {
   let peak = measureApp(app.identity);
   let samples = 1;
   const steps: SessionStep[] = [];
@@ -331,6 +377,8 @@ async function fullLoadSession(app: RunningApp, page: PageDriver, options: Sessi
   const sampler = setInterval(() => {
     const now = measureApp(app.identity);
     samples += 1;
+    // The session sends no message to any agent, so no agent's program may be alive anywhere in it.
+    agentPrograms.note(now, `full load, during "${running ?? 'its start'}"`);
     if (now.countedKilobytes > peak.countedKilobytes) {
       peak = now;
     }
@@ -364,8 +412,17 @@ async function fullLoadSession(app: RunningApp, page: PageDriver, options: Sessi
       if ((await page.evaluate(clickButton(panel))) !== true) {
         throw new Error(`The rail has no "${panel}" panel: the session's list no longer matches the app`);
       }
+      if (panel === 'Code') {
+        // The code editor asks code intelligence about the file it has open, which starts that process: the largest
+        // one the app has. The session asks the same question over the same bridge, so that every run counts it and
+        // none depends on whether the panel happened to have a file open.
+        await page.until('code intelligence to answer', askCodeIntelligence(options.largeSite, CODE_QUESTION_FILE));
+      }
       await pause(SESSION.panelDwellMs);
     }
+    notes.push(
+      `Code intelligence was asked one question about ${CODE_QUESTION_FILE} when the Code panel opened. It ends a minute after its last question, so it is in the steps of that minute and not in later ones.`,
+    );
 
     step('settings');
     await page.evaluate(clickButton('Settings'));
@@ -397,11 +454,20 @@ async function fullLoadSession(app: RunningApp, page: PageDriver, options: Sessi
     );
     await page.evaluate(clickButton('Show terminal'));
     await page.until('the terminal', `document.querySelector('.xterm-helper-textarea') !== null`);
-    // A prompt has to be there before the command is typed: a shell that is still starting would lose it.
+    // A prompt has to be there before the command is typed, and the shell done with starting: a person's shell prints
+    // its prompt, runs the rest of its own start, and drops what was typed meanwhile. So the command is typed once the
+    // terminal has printed something and then nothing more for a second.
     await page.until('the terminal to print its prompt', `window.reportTerminal.chars > 0`);
-    await page.evaluate(pasteIntoTerminal(`seq 1 ${String(SESSION.terminalLines)}\n`));
+    await untilTerminalQuiet(page);
+    // Pasted, then Enter pressed: a shell that takes a paste as a paste (zsh does, once it has started) keeps a pasted
+    // line end as text and runs nothing until Enter is pressed.
+    await page.evaluate(pasteIntoTerminal(`seq 1 ${String(SESSION.terminalLines)}`));
+    await page.evaluate(PRESS_ENTER_IN_TERMINAL);
     // `seq` prints each number and a line end: 48,894 characters for ten thousand lines, more with the line ends a terminal adds.
-    await page.until('ten thousand lines in the terminal', `window.reportTerminal.chars >= 48894`);
+    await page.until(
+      'ten thousand lines in the terminal',
+      `window.reportTerminal.chars >= 48894 ? true : \`\${window.reportTerminal.chars} characters so far\``,
+    );
 
     step('the installed app');
     await page.evaluate(clickButton('Apps'));
@@ -421,7 +487,7 @@ async function fullLoadSession(app: RunningApp, page: PageDriver, options: Sessi
     notes.push(
       "Dictation was not run: the shell's webview cannot be given the microphone on Linux (desktop/README.md), so the app has no dictation to load there.",
     );
-    notes.push("The AI panel was open with no provider signed in. Whatever agent program the app started for it is in the peak's list of processes.");
+    notes.push('The AI panel was opened and no message was sent: an agent program found running in the session fails the run.');
 
     await pause(SESSION.settleMs);
     step('done');
@@ -429,6 +495,22 @@ async function fullLoadSession(app: RunningApp, page: PageDriver, options: Sessi
     clearInterval(sampler);
   }
   return { peak, samples, steps };
+}
+
+/** Waits until the terminal has printed nothing new for a second, or for the time a step may take. */
+async function untilTerminalQuiet(page: PageDriver): Promise<void> {
+  const deadlineMs = performance.now() + SESSION.stepMsMax;
+  let seen = Number(await page.evaluate('window.reportTerminal.chars'));
+  let quietSinceMs = performance.now();
+  // Ends when a second passes with no new output, or at the deadline.
+  while (performance.now() < deadlineMs && performance.now() - quietSinceMs < SESSION.terminalQuietMs) {
+    await pause(SESSION.pollMs);
+    const now = Number(await page.evaluate('window.reportTerminal.chars'));
+    if (now !== seen) {
+      seen = now;
+      quietSinceMs = performance.now();
+    }
+  }
 }
 
 /** Moves the pointer onto a palette row, as a person browsing the list does; the row then shows its live preview. */
@@ -449,6 +531,27 @@ function hoverPaletteItem(index: number): string {
   })()`;
 }
 
+/** The file of a fixture site the session asks code intelligence about: every page of the site is laid out by it. */
+const CODE_QUESTION_FILE = 'src/layouts/Base.astro';
+
+/**
+ * Asks code intelligence for the problems of one file of the open project, once, and is true when it has answered
+ * with them. Any other answer is given as words, which the wait then reports when it gives up.
+ */
+function askCodeIntelligence(projectPath: string, file: string): string {
+  const request = { projectPath, path: file, text: fs.readFileSync(path.join(projectPath, file), 'utf8'), query: { kind: 'diagnostics' } };
+  return `(() => {
+    if (window.reportCodeAnswer === undefined) {
+      window.reportCodeAnswer = 'no answer yet';
+      window.avb.codeIntel(${JSON.stringify(request)}).then(
+        (reply) => { window.reportCodeAnswer = reply.kind; },
+        (error) => { window.reportCodeAnswer = 'failed: ' + String(error); },
+      );
+    }
+    return window.reportCodeAnswer === 'diagnostics' ? true : window.reportCodeAnswer;
+  })()`;
+}
+
 /** Pastes text into the terminal that has the panel, which is how typed text reaches its shell. */
 function pasteIntoTerminal(typed: string): string {
   return `(() => {
@@ -460,6 +563,16 @@ function pasteIntoTerminal(typed: string): string {
     return true;
   })()`;
 }
+
+/** The Enter key, pressed in the terminal as a keyboard presses it. */
+const PRESS_ENTER_IN_TERMINAL = `(() => {
+  const field = document.querySelector('.xterm-helper-textarea');
+  field.focus();
+  for (const type of ['keydown', 'keypress', 'keyup']) {
+    field.dispatchEvent(new KeyboardEvent(type, { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, charCode: type === 'keypress' ? 13 : 0, bubbles: true, cancelable: true }));
+  }
+  return true;
+})()`;
 
 /** Whether the tools the session reads the screen with are installed; the names of the missing ones. */
 export function missingTools(): readonly string[] {

@@ -42,7 +42,23 @@ export interface ProcessRow {
 }
 
 /** Who the app is: what the launcher wrote in the lock file, and the data folder of the launch. */
+/**
+ * The line the server's log gets when it starts an agent's program (shared/properties/ai/agentProgramLine.ts, which a
+ * suite holds equal to this): the agent's name and the program's process id.
+ */
+export const AGENT_PROGRAM_LINE = /^\[ai\] agent program started: agent=([a-z]+) pid=(\d+)$/;
+
+/** The process ids of the agent programs a server's log tells of, in the order they were started. */
+export function agentProgramPids(log: string): readonly number[] {
+  return log.split('\n').flatMap((line) => {
+    const pid = AGENT_PROGRAM_LINE.exec(line.trim())?.[2];
+    return pid === undefined ? [] : [Number(pid)];
+  });
+}
+
 export interface AppIdentity {
+  /** The agent programs the server said it started: they and what they start are named and left out. Absent: none. */
+  readonly agentProgramPids?: readonly number[];
   readonly serverPid: number;
   readonly shellPid: number;
   readonly mark: string | undefined;
@@ -53,7 +69,7 @@ export type ProcessRole = 'shell' | 'webview' | 'server' | 'guard' | 'terminal' 
 
 export type ProcessVerdict =
   | { readonly kind: 'counted'; readonly role: ProcessRole }
-  | { readonly kind: 'excluded'; readonly reason: 'site-program' | 'terminal-program' };
+  | { readonly kind: 'excluded'; readonly reason: 'site-program' | 'terminal-program' | 'agent-program' };
 
 export interface AppProcess {
   readonly row: ProcessRow;
@@ -212,6 +228,9 @@ function verdictOf(row: ProcessRow, app: AppIdentity, byPid: ReadonlyMap<number,
   const seen = new Set<number>();
   for (let current: ProcessRow | undefined = row; current !== undefined && !seen.has(current.pid); current = byPid.get(current.parentPid)) {
     seen.add(current.pid);
+    if (app.agentProgramPids?.includes(current.pid) === true) {
+      return { kind: 'excluded', reason: 'agent-program' };
+    }
     if (isSiteProgram(current)) {
       return { kind: 'excluded', reason: 'site-program' };
     }

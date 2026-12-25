@@ -3122,7 +3122,11 @@ closes) and bounds pending requests (`pendingRequestsMax`, each with a timeout).
 `sessionPool.ts`, `shared/properties/ai/prewarmGate.ts`). The panel sends `warm` when it opens for an agent that
 is installed, signed in and allowed here, and when the composer takes focus; `release` when the panel closes or
 the agent changes. The renderer sends at most one `warm` per agent per `prewarmRepeatMs`; main debounces
-(`prewarmDebounceMs`, last request wins) and is single-flight. A start spawns the agent's process if needed and asks it
+(`prewarmDebounceMs`, last request wins) and is single-flight. A start never spawns the agent's process: it goes on only in a
+process that already runs (after the project's first message), as the panel's settings probe and a shown chat's catch-up
+do, because an agent's program is started by the person's first message or their asking for its earlier sessions, and
+by nothing else (docs/plans/thin-client.md, decision 7; one started for that list and then unused ends after
+`idleMsUnused`). In a running process it asks
 for one empty session with the parameters a new chat uses (`cwd`, `mcpServers: []`): no chat record, no
 transcript event, no ledger snapshot, no model call. One session is parked app-wide (`WarmSlot`); a start for another
 agent or project replaces it (the old one is deleted), `release`, a sign-in change and the process leaving (idle

@@ -7,6 +7,7 @@ import * as path from 'node:path';
 import { test } from 'vite-plus/test';
 import { defaultDataFolder } from '../../../desktop/bridge/appFolder.ts';
 import { formatReadyLine, parseLaunchRequest, parseReadyLine } from '../../../desktop/bridge/launchProtocol.ts';
+import { ALLOCATOR_NOTE_VARIABLE, allocatorSettings, allocatorVariables, forgetAllocatorVariables } from '../../../desktop/bridge/serverAllocator.ts';
 import { isRecord } from '../../../desktop/bridge/shellResult.ts';
 import { desktopEntry, windowsRegistryCalls, withoutHandler } from '../../../desktop/launcher/integration.mts';
 import { graphicsDriverVariables, namesNvidiaLibrary, type GraphicsFacts } from '../../../desktop/launcher/graphicsDriver.mts';
@@ -196,4 +197,32 @@ test("the page's scripts run by the interpreter on Linux, unless the person said
   assert.deepEqual(scriptEngineVariables('linux', { JSC_useJIT: 'false' }), {}, 'already as wanted: nothing to add');
   assert.deepEqual(scriptEngineVariables('darwin', {}), {}, "the system's WebKit does not read it");
   assert.deepEqual(scriptEngineVariables('win32', {}), {}, 'another engine');
+});
+
+test("the server's allocator settings are given on Linux, never over the person's own, and forgotten by the server", () => {
+  const given = allocatorVariables('linux', { HOME: '/home/person' });
+  assert.deepEqual(given, { MALLOC_ARENA_MAX: '2', MALLOC_MMAP_THRESHOLD_: '65536', [ALLOCATOR_NOTE_VARIABLE]: 'MALLOC_ARENA_MAX,MALLOC_MMAP_THRESHOLD_' });
+  assert.deepEqual(allocatorVariables('darwin', {}), {});
+  // A helper process of the server's gets the settings alone: it starts nothing that would have to forget them.
+  assert.deepEqual(allocatorSettings('linux', { MALLOC_ARENA_MAX: '8' }), { MALLOC_MMAP_THRESHOLD_: '65536' });
+  assert.deepEqual(allocatorSettings('win32', {}), {});
+  assert.deepEqual(allocatorVariables('win32', {}), {});
+
+  // The person set one of them: theirs stays, and the note names only what was added.
+  const theirs = { MALLOC_ARENA_MAX: '8' };
+  const beside = allocatorVariables('linux', theirs);
+  assert.deepEqual(beside, { MALLOC_MMAP_THRESHOLD_: '65536', [ALLOCATOR_NOTE_VARIABLE]: 'MALLOC_MMAP_THRESHOLD_' });
+  assert.deepEqual(allocatorVariables('linux', { MALLOC_ARENA_MAX: '8', MALLOC_MMAP_THRESHOLD_: '1' }), {});
+
+  // The server's side: what was added is gone before it starts anything, and the person's own is still there.
+  const environment: NodeJS.ProcessEnv = { ...theirs, ...beside, PATH: '/usr/bin' };
+  forgetAllocatorVariables(environment);
+  assert.deepEqual(environment, { MALLOC_ARENA_MAX: '8', PATH: '/usr/bin' });
+  // A note that names anything else removes nothing else.
+  const odd: NodeJS.ProcessEnv = { [ALLOCATOR_NOTE_VARIABLE]: 'PATH,MALLOC_ARENA_MAX', PATH: '/usr/bin', MALLOC_ARENA_MAX: '2' };
+  forgetAllocatorVariables(odd);
+  assert.deepEqual(odd, { PATH: '/usr/bin' });
+  const untouched: NodeJS.ProcessEnv = { MALLOC_ARENA_MAX: '2' };
+  forgetAllocatorVariables(untouched);
+  assert.deepEqual(untouched, { MALLOC_ARENA_MAX: '2' }, "with no note nothing was the launcher's");
 });

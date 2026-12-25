@@ -12,11 +12,14 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { onTestFinished, test } from 'vite-plus/test';
 import { SITE_PROGRAM_VARIABLE as SERVER_SITE_VARIABLE } from '#dist/electron/lib/nodeTools.js';
+import { formatAgentProgramLine, parseAgentProgramLine } from '#dist/shared/properties/ai/agentProgramLine.js';
 import { formatFirstFrameLine, formatReadyLine, isFirstFrameLine } from '../../../desktop/bridge/launchProtocol.ts';
 import { SERVER_MARK_VARIABLE as BRIDGE_MARK_VARIABLE } from '../../../desktop/bridge/processes.ts';
 import { LARGE_SITE, REFERENCE_SITE, writeSite } from '../../../scripts/reports/resource/fixtureSite.mts';
 import { allKept, formatVerdicts, judge, megabytesOf, OWNER_LIMITS, type Measurements } from '../../../scripts/reports/resource/resourceLimits.mts';
 import {
+  AGENT_PROGRAM_LINE,
+  agentProgramPids,
   appProcesses,
   measureApp,
   parsePss,
@@ -160,6 +163,34 @@ test('proportional memory is summed over the counted processes, and over the lef
   assert.equal(sample.countedKilobytes, 60_000 + 90_000 + 16_000 + 50_000 + 30_000 + 40_000 + 5_000 + 4_000 + 200);
   assert.equal(sample.excludedKilobytes, 300_000 + 20_000 + 150_000);
   assert.equal(megabytesOf(sample.countedKilobytes), 295_200 / 1024);
+});
+
+test("an agent's program and what it starts are named and left out, by the line the server logs", () => {
+  const started = formatAgentProgramLine({ agent: 'opencode', pid: 800 });
+  assert.match(started, AGENT_PROGRAM_LINE, "the report reads the server's own line");
+  assert.deepEqual(parseAgentProgramLine(started), { agent: 'opencode', pid: 800 });
+  assert.equal(parseAgentProgramLine('[ai] prewarm skipped: not-started'), undefined);
+  const log = ['Server listening', started, '', `${formatAgentProgramLine({ agent: 'codex', pid: 900 })}\r`, '{"type":"stacki-first-frame"}'].join('\n');
+  assert.deepEqual(agentProgramPids(log), [800, 900]);
+  assert.deepEqual(agentProgramPids(''), []);
+
+  // An agent's environment holds no variable of Stacki's, so only the log says whose these are.
+  const root = fakeProc([
+    ...PROCESSES,
+    { pid: 800, parent: 200, group: 800, name: 'opencode', args: ['acp'], pssKilobytes: 90_000 },
+    { pid: 801, parent: 800, group: 800, name: 'opencode', args: ['serve'], pssKilobytes: 250_000 },
+  ]);
+  const verdicts = (identity: AppIdentity): Record<string, string> =>
+    Object.fromEntries(
+      appProcesses(readProcessTable(root), identity)
+        .filter(({ row }) => row.pid === 800 || row.pid === 801)
+        .map(({ row, verdict }) => [row.pid, verdict.kind === 'counted' ? verdict.role : `left out: ${verdict.reason}`]),
+    );
+  assert.deepEqual(verdicts({ ...APP, agentProgramPids: [800] }), { 800: 'left out: agent-program', 801: 'left out: agent-program' });
+  assert.deepEqual(verdicts(APP), { 800: 'helper', 801: 'helper' }, "a program the log does not name is the app's own helper");
+  const apart = measureApp({ ...APP, agentProgramPids: [800] }, root);
+  assert.equal(apart.countedKilobytes, measureApp(APP, fakeProc(PROCESSES)).countedKilobytes, 'the app is counted as it was');
+  assert.equal(apart.excludedKilobytes, 300_000 + 20_000 + 150_000 + 90_000 + 250_000);
 });
 
 test('a server with no mark is still found by its group, and a program that ended while it was read counts for nothing', () => {

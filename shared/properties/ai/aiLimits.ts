@@ -43,6 +43,13 @@ export const AI_LIMITS = {
    * they leave a project for good.
    */
   idleMsMax: 30 * 60 * 1000,
+  /**
+   * An adapter that no chat has a session in is stopped after this long: one started to list the agent's earlier
+   * sessions and then not used. Twenty seconds is long enough to pick a session from the list, which reuses the
+   * process, and short enough that an agent's program (240 to 350 MB, measured: docs/plans/thin-client.md) is not kept
+   * for a list somebody only looked at.
+   */
+  idleMsUnused: 20 * 1000,
   /** The shorter idle time while the machine is short on memory or more than `processesComfortableMax` adapters are alive. */
   idleMsCrowded: 5 * 60 * 1000,
   /** Adapters that may idle at the long timeout; the ones beyond it use `idleMsCrowded` and are the first evicted. */

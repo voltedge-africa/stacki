@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'vite-plus/test';
-import { bunBinary, checkoutProblem } from '../../../scripts/release/releasePreflight.mts';
+import { bunBinary, checkoutProblem, resourceBudgetOutcome, RESOURCE_BUDGET_MODE } from '../../../scripts/release/releasePreflight.mts';
 
 const MAIN = 'a'.repeat(40);
 
@@ -30,4 +30,21 @@ test('the package script runs the preflight under type stripping', () => {
   const scripts: unknown = new Map(Object.entries(manifest)).get('scripts');
   assert.ok(typeof scripts === 'object' && scripts !== null);
   assert.equal(new Map(Object.entries(scripts)).get('release:preflight'), 'node --experimental-strip-types scripts/release/releasePreflight.mts');
+});
+
+test('a missed resource limit is always said, and stops the release only once the limits are required', () => {
+  const kept = resourceBudgetOutcome({ kind: 'ran', status: 0 }, 'required');
+  assert.equal(kept.stops, false);
+  assert.match(kept.line, /are kept/);
+
+  for (const end of [{ kind: 'ran', status: 1 }, { kind: 'ran', status: 2 }, { kind: 'not-packaged' }, { kind: 'not-linux', platform: 'darwin' }] as const) {
+    assert.equal(resourceBudgetOutcome(end, 'required').stops, true, 'required: anything but kept limits stops the release');
+    assert.equal(resourceBudgetOutcome(end, 'reported').stops, false, 'reported: the release goes on');
+    assert.equal(resourceBudgetOutcome(end, 'reported').line, resourceBudgetOutcome(end, 'required').line, 'the same words either way');
+  }
+  assert.match(resourceBudgetOutcome({ kind: 'ran', status: 1 }, 'reported').line, /MISSED/);
+  assert.match(resourceBudgetOutcome({ kind: 'ran', status: 2 }, 'reported').line, /could not run/);
+  assert.match(resourceBudgetOutcome({ kind: 'not-linux', platform: 'darwin' }, 'reported').line, /not measured.*darwin/);
+  // While 1.4.x ships the Electron app, the limits of the app in its shell are reported (the constant's comment says why).
+  assert.equal(RESOURCE_BUDGET_MODE, 'reported');
 });

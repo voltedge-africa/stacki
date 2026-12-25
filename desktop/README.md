@@ -31,6 +31,7 @@ node desktop/scripts/packageApp.mts --runtime="$(node -p process.execPath)" --se
 bun run app:start                                             # builds, then the real window on the real server, from this checkout
 bun run app:dev                                               # the same on what is built, with the server's log; Ctrl-C closes it
 bun run app:package                                           # builds, then release/desktop/ with the real server and a runtime
+node scripts/reports/resourceReport.mts                       # the owner's five limits, measured on that app folder (below)
 env -u ELECTRON_RUN_AS_NODE bun run test desktop/             # the suites; they open no window
 ```
 
@@ -62,6 +63,12 @@ From then on the server and the window look after each other:
 guard then starts the launcher with `--after-server` to clean up. It costs 0.2 MB. The clean-up ends once the person has
 closed the message: a message program that starts and cannot show anything is noticed, and the next one is tried.
 
+The shell is started with the launcher's environment and, on Linux, at most one variable more: on a computer whose
+only graphics card is NVIDIA's, run by NVIDIA's own driver, `__EGL_VENDOR_LIBRARY_FILENAMES` names that driver's file
+(`launcher/graphicsDriver.mts`). The system's loader otherwise reads Mesa's driver as well, which nothing then uses:
+39 MB over the shell and the page's process, measured. A person who sets that variable or
+`__EGL_VENDOR_LIBRARY_DIRS` themselves has chosen, and a computer with a second card of another maker is left as it is.
+
 ### Why the launcher does not stay
 
 Measured on 2026-12-24 (Linux, Node 26.15.1), it would be a second JavaScript runtime with nothing to do:
@@ -89,6 +96,44 @@ cache; about 300 ms of that is the stub server starting. PSS divides shared page
 the same build reads higher where nothing else has GTK or WebKit loaded (159 MB on a bare X server).
 
 `WEBKIT_DISABLE_DMABUF_RENDERER=1` saved 7 MB more in one run, by giving up drawing on the graphics card. It is not set.
+`WEBKIT_DISABLE_COMPOSITING_MODE=1`, `WEBKIT_SKIA_ENABLE_CPU_RENDERING=1`, `GDK_GL=disable` and `MALLOC_ARENA_MAX=2`
+changed nothing that could be measured on the real page (WebKitGTK 2.52.6), and are not set either.
+
+## The resource report
+
+`scripts/reports/resourceReport.mts` measures the real app (the app folder `bun run app:package` makes: the shell,
+the real server on the packaged runtime, the real page) against the owner's limits, and exits 1 when one is missed or
+was not measured, 2 when it could not run. The figures and what holds the memory are in
+`docs/plans/thin-client.md`, "Measured results". `bun run release:preflight` runs it on Linux.
+
+```sh
+node scripts/reports/resourceReport.mts                       # one run on $DISPLAY: about 7 minutes
+node scripts/reports/resourceReport.mts --runs=3              # what "three runs in a row" means
+node scripts/reports/resourceReport.mts --display=private     # on an X server of its own (not an official result)
+node scripts/reports/resourceReport.mts --idle-seconds=10 --skip-full-load   # trying a change out (not official)
+```
+
+Each run is two launches, in folders of their own, never the person's:
+
+1. **A person's launch**: no inspector, nothing driven. Launch time (the later of the window shown and the page's
+   first frame), then 60 seconds untouched on the start screen, then the reference site opened as a second launch
+   opens it and 60 seconds untouched again. The inspector costs the page's process about 25 MB, so the idle figures
+   come from a launch without it.
+2. **A driven launch**, through WebKit's own inspector (`STACKI_INSPECT_PORT=<port>` turns it on for that launch;
+   nothing sets it otherwise): the first input answered, a project opened until the canvas answers a selection, and
+   the full-load session (a large site, every panel, a page of 600 sections, 120 palette previews, ten thousand
+   terminal lines, an installed app, the AI panel). Memory is read twice a second; the peak is the highest sum.
+
+Memory is proportional memory (`Pss` of `/proc/<pid>/smaps_rollup`) summed over every process the app started: the
+shell, WebKit's processes, the guard, the server and everything the server started. Two kinds are named and left out:
+the site's own dev server and tools (the server starts them with `STACKI_SITE_PROGRAM` in their environment), and the
+programs a person runs in a terminal (the terminal's own shell is counted). The record
+(`release/reports/resource-report.json`) lists every process with its command line and what the app held as each
+step of the session ended.
+
+What makes a result unofficial is said in its output: other limits, a shorter idle, a skipped session, a private
+display. It also says when other programs had WebKit loaded: proportional memory divides WebKit's libraries among
+all of them, which lowers the app's figures by up to 45 MB. The screen should be unlocked and awake.
 
 ## What the server must do
 
@@ -133,6 +178,12 @@ the same build reads higher where nothing else has GTK or WebKit loaded (159 MB 
    disk (checked), but for one address including the port: with a new port every setting in `localStorage` is gone.
 7. **Paint the page's background dark at once**, in the first bytes of the HTML. On Linux the window is transparent until
    then.
+8. **Say when the page has drawn**: one line on standard output, `{"type":"stacki-first-frame"}`
+   (`bridge/launchProtocol.ts`), when the page reports its first frame. The launcher has exited by then; the line is
+   for the server's log, where the resource report reads the end of a launch.
+9. **Mark the site's own programs**: the project's dev server is started with `STACKI_SITE_PROGRAM` in its
+   environment (`electron/lib/nodeTools.ts`), so a measurement can tell it, and what it starts, from the server's
+   own helpers.
 
 The bridge's files import each other with their `.ts` names, so that Node can run them as they are. A bundler takes
 that as it is; `tsc` needs `"rewriteRelativeImportExtensions": true` (checked with `electron/tsconfig.json`'s settings).
@@ -153,6 +204,13 @@ stacki-<version>-<platform>-<architecture>/     on macOS: Stacki.app/Contents/Re
   server/node_modules/        with `--server=built`: the packages the services load, for this system only
   AppRun, stacki.desktop, stacki.png      Linux only: what `appimagetool` needs
 ```
+
+The server's own modules in `server/dist/` are not the build as compiled: each is rewritten to load what it imports
+on first use (`scripts/loadOnFirstUse.mts`, applied by `stageServer.mts`). As compiled, starting the server loads
+all 1,345 of its files; rewritten, the start screen loads 221 and an open project 687, and what a person never uses
+is never read. Imports for their effect, Node's own modules and any import whose name the file declares again are
+left as they were. `bun run app:start` and Electron run the build as compiled, so a fault that only shows in the
+order modules load is found by running the packaged app, which is what the resource report does.
 
 ```json
 {

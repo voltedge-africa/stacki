@@ -14,9 +14,12 @@
 //      patterns that failed 1.4.24 on GitHub after a green local gate;
 //   3. runs the full gate (`bun run test`), unless this tree already has a marker from an earlier pass
 //      (the pre-push gate writes one), and checks the marker is there afterwards;
-//   4. ends with one line: `PREFLIGHT GREEN` and the next command, or `PREFLIGHT RED` and why.
+//   4. on Linux, packages the app in its shell and runs the resource report on it
+//      (scripts/reports/resourceReport.mts): the owner's five limits, measured on the real app. A missed limit is
+//      printed; whether it stops the release is RESOURCE_BUDGET_MODE below;
+//   5. ends with one line: `PREFLIGHT GREEN` and the next command, or `PREFLIGHT RED` and why.
 //
-// It writes nothing outside .git/stacki-gate (the gate's markers), dist/ and the gate's own output.
+// It writes nothing outside .git/stacki-gate (the gate's markers), dist/, release/ and the gate's own output.
 
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
@@ -31,7 +34,57 @@ export const PREFLIGHT_LIMITS = {
   buildTimeoutMs: 300_000,
   // The full gate measured 6.4 minutes at p50 on a developer Mac; Studio's verify alone may take 25.
   gateTimeoutMs: 45 * 60_000,
+  // The build and the app folder took 4 minutes on the Linux computer the report was written on.
+  packageTimeoutMs: 20 * 60_000,
+  // One run of the report is two launches, two minutes of idle and the full-load session: 7 minutes there.
+  reportTimeoutMs: 30 * 60_000,
 } as const satisfies Record<string, number>;
+
+/**
+ * Whether a missed resource limit stops a release.
+ *
+ * `reported`: the report runs and its verdict is printed, and the release goes on. What 1.4.x ships is the Electron
+ * app, which the limits are not about; they are the limits of the app in its shell (docs/plans/thin-client.md), which
+ * misses two of them today ("Measured results" there). Stopping every release of one product for the state of the
+ * other would not make either better. The change that makes the shell's app the product sets this to `required`.
+ */
+export const RESOURCE_BUDGET_MODE: ResourceBudgetMode = 'reported';
+export type ResourceBudgetMode = 'reported' | 'required';
+
+/** How the report ended: its exit status, or why it was never started. */
+export type ResourceReportEnd =
+  | { readonly kind: 'ran'; readonly status: number }
+  | { readonly kind: 'not-linux'; readonly platform: string }
+  | { readonly kind: 'not-packaged' };
+
+/** What the preflight says about the resource limits, and whether that stops the release. */
+export function resourceBudgetOutcome(end: ResourceReportEnd, mode: ResourceBudgetMode): { readonly line: string; readonly stops: boolean } {
+  const stops = mode === 'required';
+  switch (end.kind) {
+    case 'not-linux':
+      return {
+        line: `the resource limits were not measured: the report reads Linux's /proc and this is ${end.platform}.`,
+        stops,
+      };
+    case 'not-packaged':
+      return { line: 'the resource limits were not measured: bun run app:package failed (above).', stops };
+    case 'ran':
+      if (end.status === 0) {
+        return { line: 'the resource limits are kept (the table is above).', stops: false };
+      }
+      return {
+        line:
+          end.status === 1
+            ? 'a resource limit is MISSED or was not measured (the table is above; docs/plans/thin-client.md says what holds the memory).'
+            : 'the resource report could not run (its reason is above), so the limits were not measured.',
+        stops,
+      };
+    default: {
+      const unreachable: never = end;
+      return unreachable;
+    }
+  }
+}
 
 export type PreflightFacts = {
   readonly headSha: string;
@@ -132,9 +185,32 @@ function main(): number {
   if (after.kind === 'missing') {
     return red(`the gate passed but left no marker for this tree (${after.reason}); was a file changed while it ran?`);
   }
+  const budget = resourceBudgetOutcome(resourceReport(bunRun), RESOURCE_BUDGET_MODE);
+  if (budget.stops) {
+    return red(budget.line);
+  }
+  console.log(`preflight: ${budget.line}`);
   console.log(`preflight: Check runs the Windows risk set on GitHub (${WINDOWS_RISK_SUITES.length} suites); the Candidate builds, signs, notarizes and starts the app on macOS, Windows and Linux.`);
   console.log(`PREFLIGHT GREEN: ${after.detail}. Next: bun run release:ship --confirm`);
   return 0;
+}
+
+/** Packages the app in its shell and measures it. A display that is there is used; with none the report makes its own. */
+function resourceReport(bunRun: (script: string, timeoutMs: number) => number): ResourceReportEnd {
+  if (process.platform !== 'linux') {
+    return { kind: 'not-linux', platform: process.platform };
+  }
+  console.log('preflight: packaging the app in its shell and measuring it against the resource limits; about 12 minutes.');
+  if (bunRun('app:package', PREFLIGHT_LIMITS.packageTimeoutMs) !== 0) {
+    return { kind: 'not-packaged' };
+  }
+  const display = process.env['DISPLAY'] ?? '';
+  const status = run(
+    process.execPath,
+    ['--experimental-strip-types', 'scripts/reports/resourceReport.mts', `--display=${display === '' ? 'private' : display}`],
+    PREFLIGHT_LIMITS.reportTimeoutMs,
+  );
+  return { kind: 'ran', status };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {

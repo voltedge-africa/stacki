@@ -13,7 +13,7 @@ import path from 'node:path';
 import { test } from 'vite-plus/test';
 import { CANVAS, hasBrowser, inBrowser, makeSite, PROJECT_OPEN, SELECTED_ROWS, serveEditor, type EditorPage } from '../../helpers/editorInBrowser.ts';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
-import { waitFor } from '../../helpers/waitFor.mts';
+import { waitFor, waitForSteady } from '../../helpers/waitFor.mts';
 
 const browserTest = test.runIf(hasBrowser);
 
@@ -161,11 +161,22 @@ browserTest('files and folders dropped on the page land in the project, and a dr
     await page.evaluate(`(document.querySelector('.titlebar button[aria-label*="erminal"]').click(), true)`);
     await until('the terminal is open', `document.querySelector('.term-host .xterm') !== null`);
     await page.evaluate(`(document.querySelector('.term-host .xterm-helper-textarea').focus(), true)`);
+    // What is typed before the shell has its prompt may be thrown away as it starts.
+    await waitForSteady({
+      what: 'the prompt is there',
+      read: () => page.evaluate('window.suiteTyped'),
+      until: (typed) => typed !== '',
+      steadyPollCount: 20,
+      pollCountMax: 1_200,
+    });
+    await page.evaluate(`(window.suiteTyped = '', true)`);
     await page.command('Input.insertText', { text: 'cp ' });
+    await until('the command is typed at the prompt', `window.suiteTyped.includes('cp')`);
     await dropOn(editor, '.term-host', [path.join(outside, 'notes.txt')]);
     await waitFor({ what: 'the terminal’s copy is on the server', read: () => copies(uploads).length, until: (count) => count === 1 });
     await until('the path is typed at the prompt', `window.suiteTyped.replaceAll(/[\\r\\n]/g, '').includes('notes.txt')`);
     await page.command('Input.insertText', { text: ' from-terminal.txt' });
+    await until('the whole command is typed', `window.suiteTyped.replaceAll(/[\\r\\n]/g, '').includes('from-terminal.txt')`);
     for (const type of ['rawKeyDown', 'char', 'keyUp']) {
       await page.command('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });
     }

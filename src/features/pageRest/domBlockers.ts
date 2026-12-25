@@ -55,7 +55,7 @@ export function domBlocker(page: Document, fields: FieldWatch): DomBlocker | und
   if (fields.unsaved()) {
     return 'unsaved-field';
   }
-  if ([...page.querySelectorAll<HTMLInputElement>('input[type="search"]')].some((input) => input.value !== '')) {
+  if ([...page.querySelectorAll<HTMLInputElement>('input[type="search"], .panel-search input')].some((input) => input.value !== '')) {
     return 'search';
   }
   if ([...page.querySelectorAll<HTMLMediaElement>('video, audio')].some((media) => !media.paused)) {

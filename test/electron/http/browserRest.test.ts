@@ -125,6 +125,7 @@ test('a rested editor comes back where it was, with its undo history', async (co
     ['<div role="dialog">.</div>', 'overlay'],
     ['<div role="menu">.</div>', 'overlay'],
     ['<input type="search" value="typed">', 'search'],
+    ['<div class="panel-search"><input value="typed"></div>', 'search'],
     ['<iframe src="about:blank"></iframe>', 'frame'],
     ['<div class="cm-editor cm-focused">.</div>', 'code-editor'],
     ['<div class="xterm">.</div>', 'terminal'],

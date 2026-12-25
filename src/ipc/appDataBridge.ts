@@ -4,6 +4,7 @@
 // sees it. A main process older than this renderer (no method, no handler)
 // answers with a reason to restart rather than a crash, so a renderer reloaded
 // mid-session keeps working.
+import { storedCall, type StoredCall } from '../../shared/ipc/storedStep';
 import { parseIpcPayload } from '../../shared/ipc/ipcPayloads';
 import { parseAppsResult } from '../../shared/properties/apps';
 import {
@@ -47,6 +48,11 @@ export async function readAppStorage(projectPath: string, appId: string, scope: 
     throw new Error(answer.message);
   }
   return answer.value.value;
+}
+
+/** The history's write of one project storage key, as data (shared/ipc/storedStep.ts). */
+export function storedHistoryWrite(projectPath: string, appId: string, key: string, value: string | undefined): StoredCall {
+  return storedCall('apps:storageSet', { projectPath, id: appId, scope: 'project', key, value, writer: DESKTOP_HISTORY_WRITER });
 }
 
 export async function writeAppStorage(

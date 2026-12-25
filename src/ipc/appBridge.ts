@@ -305,7 +305,12 @@ export function rebaseProjectImport(fromPagePath: string, toPagePath: string | u
 }
 
 export function createProjectComponent(input: CreateComponentInput): Promise<IpcResults['component:create']> {
-  const payload = parseIpcPayload('component:create', {
+  return createComponentFromPayload(componentCreatePayload(input));
+}
+
+/** The `component:create` payload of a creation: what an undo step keeps to make the component again. */
+export function componentCreatePayload(input: CreateComponentInput): unknown {
+  return parseIpcPayload('component:create', {
     projectPath: input.projectPath,
     pagePath: input.pagePath,
     name: input.name,
@@ -315,6 +320,10 @@ export function createProjectComponent(input: CreateComponentInput): Promise<Ipc
     frontmatter: input.frontmatter,
     folder: input.folder,
   });
+}
+
+export function createComponentFromPayload(input: unknown): Promise<IpcResults['component:create']> {
+  const payload = parseIpcPayload('component:create', input);
   return window.avb.createComponent(payload).then((raw) => {
     const value = record(raw);
     return {

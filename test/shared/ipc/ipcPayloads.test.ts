@@ -657,7 +657,7 @@ const metadataSamples: Readonly<Record<string, unknown>> = {
     record: {
       projectPath: '/site',
       history: { past: [], future: [] },
-      view: { rightTab: 'style', device: 'desktop', navigator: [], scrolls: [] },
+      view: { rightTab: 'style', device: 'desktop', navigator: [], kept: [], scrolls: [] },
       still: { background: '#111', blocks: [] },
     },
   },

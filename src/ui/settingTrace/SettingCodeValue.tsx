@@ -255,7 +255,12 @@ export function SettingCodeValue({ path, fallback, tone, openLabel, openCode, op
         }
         refresh();
       };
-      host.record({ label: translate('settingsSource.trace.undo', { file }), undo: () => run('undo'), redo: () => run('redo') });
+      host.record({
+        label: translate('settingsSource.trace.undo', { file }),
+        undo: () => run('undo'),
+        redo: () => run('redo'),
+        stored: () => host.storedStep(token),
+      });
       host.notify(translate('settingsSource.trace.saved', { file }));
     }
     setEdit({ kind: 'none' });

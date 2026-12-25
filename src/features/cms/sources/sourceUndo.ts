@@ -2,6 +2,7 @@
 // (electron/content/sources/sourceSteps.ts): undo and redo ask the host to write the step backwards or forwards, which
 // it refuses, in words, when a file changed since. A host without an app history (Studio's CMS for now) passes no
 // recorder, and the step is still written, only not undoable from here.
+import { storedCall, storedCalls, type StoredStep } from '../../../../shared/ipc/storedStep';
 import { createContext, useContext } from 'react';
 import type { MessageKey } from '../../../../shared/properties/i18n/messageRef';
 import type { DescribedTranslator, Translator } from '../../../lib/i18n/localeContext';
@@ -12,6 +13,7 @@ export interface SourceUndoCommand {
   readonly label: string;
   readonly undo: () => Promise<void>;
   readonly redo: () => Promise<void>;
+  readonly stored: () => StoredStep;
 }
 
 export type RecordSourceUndo = (command: SourceUndoCommand) => void;
@@ -46,5 +48,12 @@ export function recordSourceStep(
       throw new Error(step.translateDescribed(result));
     }
   };
-  record({ label: step.translate(step.label), undo: replay('undo'), redo: replay('redo') });
+  const call = (direction: 'undo' | 'redo') =>
+    storedCall('content:remoteEdit', { projectPath: step.projectPath, request: { operation: 'sourceRevert', token: step.token, direction } });
+  record({
+    label: step.translate(step.label),
+    undo: replay('undo'),
+    redo: replay('redo'),
+    stored: () => storedCalls([call('undo')], [call('redo')]),
+  });
 }

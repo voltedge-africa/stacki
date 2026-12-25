@@ -11,6 +11,7 @@
 
 import { assert } from '../../../shared/core/assert';
 import type { Digest } from '../../../shared/core/brand';
+import type { StoredStep } from '../../../shared/ipc/storedStep';
 import type { StepFiles } from '../appTypes';
 import { failureText } from '../../lib/failureText';
 
@@ -26,13 +27,20 @@ export interface ComponentFileCalls {
   readonly rescan: () => Promise<void>;
 }
 
-/** The file half of a component just created, whose file holds `checksum`. */
-export function createdComponentFiles(calls: ComponentFileCalls, checksum: Digest): StepFiles {
+/** Whether a created component's file is on disk, and the bytes it was written with. */
+export interface CreatedFile {
+  readonly onDisk: boolean;
+  readonly checksum: Digest;
+}
+
+/** The file half of a component just created, whose file is as `made` says. `describe` is the step as data. */
+export function createdComponentFiles(calls: ComponentFileCalls, made: CreatedFile, describe: (file: CreatedFile) => StoredStep): StepFiles {
   // The one piece of state the step keeps: whether the file is on disk, and
   // the bytes it was written with. Only these two closures change it, and
   // each change follows what main answered, so it can't drift from the disk.
-  const file: { onDisk: boolean; checksum: Digest } = { onDisk: true, checksum };
+  const file: { onDisk: boolean; checksum: Digest } = { onDisk: made.onDisk, checksum: made.checksum };
   return {
+    stored: () => describe({ onDisk: file.onDisk, checksum: file.checksum }),
     // The file itself asks the person when it was edited since (confirmDelete), so it never refuses a step up front.
     check: async () => undefined,
     undoBeforePage: async () => undefined,
@@ -65,8 +73,15 @@ export function createdComponentFiles(calls: ComponentFileCalls, checksum: Diges
 }
 
 /** Files work that only undoes and redoes around the page (an audit fix): it never refuses a step, and has nothing to do before or after the page. */
-export function plainStepFiles(work: Pick<StepFiles, 'undo' | 'redo'>): StepFiles {
-  return { check: async () => undefined, undoBeforePage: async () => undefined, undo: work.undo, redo: work.redo, redoAfterPage: async () => undefined };
+export function plainStepFiles(work: Pick<StepFiles, 'undo' | 'redo' | 'stored'>): StepFiles {
+  return {
+    check: async () => undefined,
+    undoBeforePage: async () => undefined,
+    undo: work.undo,
+    redo: work.redo,
+    redoAfterPage: async () => undefined,
+    stored: work.stored,
+  };
 }
 
 /** What the stylesheet half of a move needs: a sheet's text as it is now, a write, and the words for sheets changed since. */
@@ -119,6 +134,7 @@ export function movedStyleFiles(sheets: readonly MovedSheet[], calls: StyleSheet
     }
   };
   return {
+    stored: () => ({ kind: 'movedSheets', sheets }),
     check: async () => {
       const changed = await changedSheets();
       assert(changed.length <= sheets.length, 'movedStyleFiles: only listed sheets can have changed');
@@ -137,6 +153,7 @@ export function movedStyleFiles(sheets: readonly MovedSheet[], calls: StyleSheet
  */
 export function sequencedFiles(first: StepFiles, second: StepFiles): StepFiles {
   return {
+    stored: () => ({ kind: 'sequence', first: first.stored(), second: second.stored() }),
     check: async (direction) => (await first.check(direction)) ?? (await second.check(direction)),
     undoBeforePage: async () => {
       await second.undoBeforePage();

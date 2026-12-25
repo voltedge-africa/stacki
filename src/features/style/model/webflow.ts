@@ -19,6 +19,7 @@ import { styleTransport } from '../../../ipc/editorEnvironment';
 // just text with CSS regions in it, and a stylesheet is that with one region
 // covering the whole file.
 
+import { storedCall, storedCalls } from '../../../../shared/ipc/storedStep';
 import { LayerRegistry } from './cascadeLayers';
 import { orderByImports } from './cssImportOrder';
 import { collectRules, parseRegion, regionText, renderEmbed, splitEmbed } from './css';
@@ -522,6 +523,11 @@ async function writeFileNow(embedDocument: EmbedDocument, path: string, options:
         coalesceKey: `css:${path}`,
         undo: () => writeStyleFileAndReload(embedDocument, path, undoTarget),
         redo: () => writeStyleFileAndReload(embedDocument, path, code),
+        stored: () =>
+          storedCalls(
+            [storedCall('style:writeFile', { filePath: path, css: undoTarget, base: code })],
+            [storedCall('style:writeFile', { filePath: path, css: code, base: undoTarget })],
+          ),
       });
     }
     if (options.live) {

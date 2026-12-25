@@ -1,4 +1,5 @@
 import type { Result } from '../../../shared/core/result';
+import { storedCall, storedCalls, type StoredStep } from '../../../shared/ipc/storedStep';
 import { assert } from '../../../shared/core/assert';
 import { LIMITS } from '../../../shared/core/limits';
 import { ENGLISH_TRANSLATE } from '../../../shared/properties/i18n/englishTranslator';
@@ -13,6 +14,8 @@ export interface VariableUndo {
   readonly coalesceKey?: string | undefined;
   readonly undo: () => Promise<void>;
   readonly redo: () => Promise<void>;
+  /** The same step as data (shared/ipc/storedStep.ts). */
+  readonly stored: () => StoredStep;
 }
 
 type FileTexts = Readonly<Record<string, string>>;
@@ -64,6 +67,7 @@ export function createVariableHistory(options: HistoryOptions) {
       coalesceKey,
       undo: () => restoreTexts(options, previous),
       redo: () => restoreTexts(options, next),
+      stored: () => storedCalls(restoreCalls(options.projectPath, previous), restoreCalls(options.projectPath, next)),
     });
     return true;
   };
@@ -93,6 +97,11 @@ function selectTexts(texts: FileTexts, paths: readonly string[]): FileTexts {
     }),
   );
 }
+// The writes `restoreTexts` makes, as data.
+function restoreCalls(projectPath: string, texts: FileTexts) {
+  return Object.entries(texts).map(([file, css]) => storedCall('style:writeFile', { filePath: `${projectPath}/${file}`, css, announce: true }));
+}
+
 async function restoreTexts(options: HistoryOptions, texts: FileTexts): Promise<void> {
   const entries = Object.entries(texts);
   assert(entries.length <= LIMITS.scanEntriesMax, 'Variable undo: restore limit exceeded');

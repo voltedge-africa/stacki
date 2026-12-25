@@ -7,6 +7,7 @@
 // header actions and a search box; the frame owns that search text, which sections the person folded
 // (remembered per project), and the bulk fold and refresh requests. What a view draws is the caller's, because
 // Desktop's views read files through the main process and Studio's cannot.
+import { useKeptState } from '../../lib/keptState';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { assert } from '../../../shared/core/assert';
 import { isSearching } from '../../lib/searchText';
@@ -24,6 +25,7 @@ import {
   type SettingsSectionId,
   type SettingsSectionsContext,
   type SettingsViewId,
+  currentSettingsViewId,
 } from '../../lib/settingsSections';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { Button } from '../../ui/Button';
@@ -63,7 +65,7 @@ export default function ProjectSettingsShell({ projectKey, views, renderView, re
   // A host that draws its own root may have moved every view out onto the rail; one with the plain list has one at least.
   assert(renderRoot !== undefined || views.length > 0, 'The Settings panel lists at least one view');
   const translate = useTranslate();
-  const [view, setView] = useState<SettingsViewId | undefined>(undefined);
+  const [view, setView] = useKeptState<SettingsViewId | undefined>('settings.view', undefined, currentSettingsViewId);
   const [query, setQuery] = useState('');
   const [folded, setFolded] = useState<ReadonlySet<SettingsSectionId>>(() => loadFoldedSections(projectKey));
   const [bulk, setBulk] = useState<SettingsBulkRequest>({ serial: 0, mode: undefined });
@@ -72,11 +74,14 @@ export default function ProjectSettingsShell({ projectKey, views, renderView, re
   const [scrollTarget, setScrollTarget] = useState<SettingsSectionId | undefined>(undefined);
   const searching = isSearching(query);
 
-  const show = useCallback((next: SettingsViewId | undefined): void => {
-    setQuery('');
-    setReports(NO_REPORTS);
-    setView(next);
-  }, []);
+  const show = useCallback(
+    (next: SettingsViewId | undefined): void => {
+      setQuery('');
+      setReports(NO_REPORTS);
+      setView(next);
+    },
+    [setView],
+  );
   // Back and Escape return to the root and tell the host which view was left; opening a view does not.
   const leave = (): void => {
     if (view !== undefined) {

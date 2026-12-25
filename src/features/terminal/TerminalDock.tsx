@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { offerDockTabs, takeDockTabs } from './dockMemory';
 import type { Dispatch, MutableRefObject, PointerEvent as ReactPointerEvent, SetStateAction } from 'react';
 import { assert } from '../../../shared/core/assert';
 import { useTranslate } from '../../lib/i18n/useTranslate';
@@ -140,12 +141,17 @@ interface TerminalTabs {
 }
 
 function useTerminalTabs(projectPath: string, dock: { readonly open: boolean }): TerminalTabs {
-  const [tabs, setTabs] = useState<readonly TerminalTab[]>([]);
-  const [activeId, setActiveId] = useState<string | undefined>(undefined);
+  // The tabs as the page before a rest had them: each picks up its own shell on the server again.
+  const [kept] = useState(() => takeDockTabs(projectPath));
+  const [tabs, setTabs] = useState<readonly TerminalTab[]>(kept?.tabs ?? []);
+  const [activeId, setActiveId] = useState<string | undefined>(kept?.activeId);
   const tabsRef = useRef(tabs);
   const paneRefs = useRef(new Map<string, TerminalPaneHandle>());
-  const nextNumber = useRef(1);
-  const seeded = useRef(false);
+  const nextNumber = useRef(kept?.nextNumber ?? 1);
+  const seeded = useRef(kept !== undefined);
+  const activeRef = useRef(activeId);
+  activeRef.current = activeId;
+  useEffect(() => offerDockTabs(() => ({ projectPath, tabs: tabsRef.current, activeId: activeRef.current, nextNumber: nextNumber.current })), [projectPath]);
   tabsRef.current = tabs;
   const createTab = useCallback(
     (launch?: string) => {

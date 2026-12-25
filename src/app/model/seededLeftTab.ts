@@ -34,3 +34,9 @@ export function seededLeftTabOf(remembered: string | undefined): SeededLeftTab {
   const tab = Object.hasOwn(RESTORED, remembered) ? RESTORED[remembered] : undefined;
   return { tab: tab ?? 'navigator', showInstructions: remembered === 'instructions' };
 }
+
+/** The panel a page that came back from rest opens: any it left, for nothing about the project has changed since. */
+export function returnedLeftTabOf(left: string): NonNullable<LeftTab> {
+  const onDemand: Readonly<Record<string, NonNullable<LeftTab>>> = { files: 'files', apps: 'apps', audits: 'audits', ai: 'ai', properties: 'properties' };
+  return Object.hasOwn(onDemand, left) ? (onDemand[left] ?? 'navigator') : seededLeftTabOf(left).tab;
+}

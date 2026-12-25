@@ -14,7 +14,7 @@ import { onFoldersChanged, watchFolders } from './filesBridge';
 import { refreshGitMarks } from './filesGitReader';
 import { isReadingFolder, refreshFolders } from './filesReader';
 import { wantedFolders } from './fileTreeModel';
-import { filesView, useFilesView } from './filesState';
+import { filesView, keepFilesView, useFilesView } from './filesState';
 
 export function FilesKeeper({
   projectPath,
@@ -24,6 +24,7 @@ export function FilesKeeper({
   /** Whatever the app's last git read answered: a new value means git was just read, and the marks are read with it. */
   readonly gitSignal: unknown;
 }) {
+  useEffect(() => keepFilesView(projectPath), [projectPath]);
   useEffect(() => refreshGitMarks(projectPath), [projectPath, gitSignal]);
   const view = useFilesView(projectPath);
   const wanted = useMemo(() => wantedFolders(view.open), [view.open]);

@@ -129,6 +129,11 @@ export interface AppManifest {
   readonly authorGitHub: string | undefined;
   /** Global commands, each optionally on a key in the reserved range (appShortcuts.ts). */
   readonly commands: readonly AppCommand[];
+  /**
+   * False when the app cannot be loaded again where it was: the editor then stays awake while it runs. Absent: the
+   * editor may let the app's frame go while nobody uses it and load it again, and the app restores itself from storage.
+   */
+  readonly reloadable?: false | undefined;
   /** Shortcuts the app keeps while it has focus, as canonical text (appShortcuts.ts). */
   readonly shortcutClaims: readonly string[];
   /** What each installer fills in, such as their own API key (appSettings.ts). */
@@ -536,9 +541,18 @@ export function parseAppManifest(input: unknown): AppManifest {
     auth: parseAppAuthProviders(value['auth'], settings),
     permissions: parseAppPermissionDeclarations(value['permissions']),
     stackiVersionMin: parseManifestStackiVersionMin(value),
+    ...parseReloadable(value['reloadable']),
   };
   assert(manifest.entry !== APP_SDK_FILE, 'The entry is never the host SDK');
   return manifest;
+}
+
+// Only the refusal is carried: most apps say nothing, and load again like any page.
+function parseReloadable(input: unknown): { readonly reloadable?: false } {
+  if (input !== undefined && typeof input !== 'boolean') {
+    throw new Error('reloadable must be true or false');
+  }
+  return input === false ? { reloadable: false } : {};
 }
 
 // A parsed manifest on the wire carries the login as `authorGitHub`; it is checked as the file's is.

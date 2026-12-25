@@ -1,6 +1,7 @@
 // The Files panel's operations as the person meets them: each runs main's operation, asks when a name is taken,
 // reports a failure as a toast, records Undo for a rename or a move, and refreshes the folders it touched. The tree
 // component only decides what was asked; everything said and asked about it is here.
+import { storedCall, storedCalls } from '../../../shared/ipc/storedStep';
 import { assert } from '../../../shared/core/assert';
 import {
   EXPLORER_ROOT,
@@ -128,6 +129,11 @@ export async function renameTo(context: FilesActionContext, path: ExplorerPath, 
     label,
     undo: async () => undoRename(context, renamed.value.path, baseName(path)),
     redo: async () => undoRename(context, path, name),
+    stored: () => {
+      const { projectPath } = context.host;
+      const rename = (from: ExplorerPath, to: string) => storedCall('files:rename', { projectPath, path: from, name: to });
+      return storedCalls([rename(renamed.value.path, baseName(path))], [rename(path, name)]);
+    },
   });
 }
 
@@ -252,6 +258,14 @@ function recordMoveUndo(context: FilesActionContext, placed: readonly TransferPl
     label,
     undo: () => run(moves.map((each) => ({ from: each.to, to: each.from }))),
     redo: () => run(moves),
+    stored: () => {
+      const move = (from: ExplorerPath, to: ExplorerPath) =>
+        storedCall('files:transfer', { projectPath, paths: [from], target: parentPath(to) ?? EXPLORER_ROOT, mode: 'move', collision: 'refuse' });
+      return storedCalls(
+        moves.map((each) => move(each.to, each.from)),
+        moves.map((each) => move(each.from, each.to)),
+      );
+    },
   });
 }
 

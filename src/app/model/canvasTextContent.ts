@@ -1,4 +1,5 @@
 import type { CanvasTextDocument } from '../../features/preview/useCanvasText';
+import type { StoredStep } from '../../../shared/ipc/storedStep';
 import { canvasContentBinding } from '../../features/preview/canvasContentBinding';
 import { canvasTextNodes, canvasTextTarget } from '../../features/preview/canvasTextSource';
 import { readContentEntries, validateContentEntry, writeContentEntry, type ContentEntry } from '../../features/content/contentViewBridge';
@@ -106,6 +107,8 @@ export interface ContentHistoryCommand {
   readonly label: string;
   readonly undo: () => Promise<void>;
   readonly redo: () => Promise<void>;
+  /** The same step as data (shared/ipc/storedStep.ts). */
+  readonly stored: () => StoredStep;
 }
 
 /**
@@ -114,23 +117,26 @@ export interface ContentHistoryCommand {
  * the entry again first and refuses unless its field still holds the words the canvas traced; Undo and Redo are the same
  * guarded write the other way round, so they refuse too when the entry changed since.
  */
+/** Writes one string field of one entry from `from` to `to`, and refuses when the entry no longer holds `from`. */
+export async function changeContentField(projectPath: string, write: ContentFieldWrite, from: string, to: string): Promise<void> {
+  const loaded = await readContentEntries(projectPath, write.collection);
+  const matches = loaded.ok ? loaded.value.entries.filter((entry) => entry.id === write.id && !entry.error) : [];
+  const entry = matches.length === 1 ? matches[0] : undefined;
+  if (entry === undefined || fieldAt(entry.data, write.fields) !== from) {
+    throw new Error(`${write.file} changed on disk`);
+  }
+  await saveContentField(projectPath, entry, write, to);
+}
+
+export interface ContentFieldWrite {
+  readonly collection: string;
+  readonly id: string;
+  readonly file: string;
+  readonly fields: readonly string[];
+}
+
 export function contentCollectionHost(projectPath: string, record: (command: ContentHistoryCommand) => void): BoundCollectionHost {
-  const fresh = async (collection: string, id: string) => {
-    const loaded = await readContentEntries(projectPath, collection);
-    const matches = loaded.ok ? loaded.value.entries.filter((entry) => entry.id === id && !entry.error) : [];
-    return matches.length === 1 ? matches[0] : undefined;
-  };
-  const change = async (
-    write: { readonly collection: string; readonly id: string; readonly file: string; readonly fields: readonly string[] },
-    from: string,
-    to: string,
-  ) => {
-    const entry = await fresh(write.collection, write.id);
-    if (entry === undefined || fieldAt(entry.data, write.fields) !== from) {
-      throw new Error(`${write.file} changed on disk`);
-    }
-    await saveContentField(projectPath, entry, write, to);
-  };
+  const change = (write: ContentFieldWrite, from: string, to: string) => changeContentField(projectPath, write, from, to);
   return {
     entries: async (collection) => {
       const loaded = await readContentEntries(projectPath, collection);
@@ -141,7 +147,13 @@ export function contentCollectionHost(projectPath: string, record: (command: Con
     },
     writeField: async (write) => {
       await change(write, write.before, write.after);
-      record({ label: write.file, undo: () => change(write, write.after, write.before), redo: () => change(write, write.before, write.after) });
+      const { collection, id, file, fields, before, after } = write;
+      record({
+        label: write.file,
+        undo: () => change(write, after, before),
+        redo: () => change(write, before, after),
+        stored: () => ({ kind: 'contentField', projectPath, collection, id, file, fields, before, after }),
+      });
     },
   };
 }

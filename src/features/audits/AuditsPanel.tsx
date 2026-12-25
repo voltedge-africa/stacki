@@ -17,8 +17,9 @@
 // once under reduced motion), a toast offers Undo, and the check waits in the collapsed "Turned off (N)" group at the bottom
 // (TurnedOffGroup.tsx) with its switch. A project that still holds the retired custom audits is told once that they no
 // longer run (retiredCustomAudits.ts).
+import { keptFlag, keptTexts, useKeptState } from '../../lib/keptState';
 import { assert } from '../../../shared/core/assert';
-import { createContext, useContext, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { createContext, useContext, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { PageNode } from '../../../shared/page/pageNode';
 import { nodeAt } from '../../../shared/page/auditTrace';
 import { Button } from '../../ui/Button';
@@ -154,9 +155,10 @@ export default function AuditsPanel(props: AuditsPanelProps) {
   useFirstLighthouseRun(props.project.path);
   const [filter, setFilter] = useState<AuditFilter>(() => storedFilter(props.project.path));
   const [search, setSearch] = useState('');
-  const [showIgnored, setShowIgnored] = useState(false);
+  const [showIgnored, setShowIgnored] = useKeptState('audits.ignored', false, keptFlag);
   const [searching, setSearching] = useState(false);
-  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
+  const [expandedRows, setExpanded] = useKeptState<readonly string[]>('audits.rows', [], keptTexts);
+  const expanded: ReadonlySet<string> = useMemo(() => new Set(expandedRows), [expandedRows]);
   const [busy, setBusy] = useState(false);
   const [activeRow, setActiveRow] = useState<string | undefined>(undefined);
   const reasons = ignoreReasons(allFindings(state), state.ignores.value);
@@ -186,16 +188,9 @@ export default function AuditsPanel(props: AuditsPanelProps) {
   const lintActions = useLintRowActions(props, lintChange.change, (target) => setSilencing({ kind: 'lint', target }));
   const lintSilences = allLintSilences(lint);
   const recommendable = lintTools.some((tool) => tool.recommended.some((entry) => entry.state === 'available'));
-  const [findOpen, setFindOpen] = useState(false);
+  const [findOpen, setFindOpen] = useKeptState('audits.find', false, keptFlag);
   const rules: readonly ShownRule[] = view.groups.flatMap((group) => group.rules.map((rule) => ({ ...rule, priority: group.priority })));
-  const toggle = (check: string): void =>
-    setExpanded((current) => {
-      const next = new Set(current);
-      if (!next.delete(check)) {
-        next.add(check);
-      }
-      return next;
-    });
+  const toggle = (check: string): void => setExpanded((current) => (current.includes(check) ? current.filter((id) => id !== check) : [...current, check]));
   const actions: Actions = {
     busy,
     fix: async (targets, label) => {

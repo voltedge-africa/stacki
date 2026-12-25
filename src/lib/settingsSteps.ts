@@ -1,3 +1,4 @@
+import type { StoredStep } from '../../shared/ipc/storedStep';
 // What the astro.config settings screens (Config, Redirects, and Config's Hosting and Add-ons rows) share with the
 // app: an undo step they hand the app's undo once a change is written, and what the person's role lets them do.
 // Kept apart from each screen's host so none of them imports another's.
@@ -7,6 +8,8 @@ export interface SettingsUndo {
   readonly label: string;
   readonly undo: () => Promise<void>;
   readonly redo: () => Promise<void>;
+  /** The same step as data (shared/ipc/storedStep.ts). */
+  readonly stored: () => StoredStep;
 }
 
 /** Look always; change (and the `{}` view) only with Code permission, because every change is to project code. */

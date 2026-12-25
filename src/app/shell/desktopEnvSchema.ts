@@ -58,7 +58,12 @@ export function desktopEnvSchemaHost(options: {
       const token = changed.value.undo;
       if (token !== undefined) {
         assert(token.length > 0, 'An undo step is named');
-        options.record({ label: translate('config.undo.label'), undo: () => revert(token, 'undo'), redo: () => revert(token, 'redo') });
+        options.record({
+          label: translate('config.undo.label'),
+          undo: () => revert(token, 'undo'),
+          redo: () => revert(token, 'redo'),
+          stored: () => config.storedStep(token),
+        });
       }
       return true;
     },

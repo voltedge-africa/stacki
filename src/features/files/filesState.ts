@@ -7,6 +7,8 @@
 // go first; an open folder's listing is never dropped, however many are open), and state for `PROJECTS_MAX` projects.
 import { useSyncExternalStore } from 'react';
 import { assert } from '../../../shared/core/assert';
+import { toRecord } from '../../../shared/core/record';
+import { offerKept, takeKept } from '../../lib/keptState';
 import { isWithinPath, parseExplorerPath, rebasePath, type ExplorerListing, type ExplorerPath, type FileGitStatus } from '../../../shared/ipc/fileExplorer';
 import type { FileGitMarks } from './fileGitMarks';
 
@@ -225,4 +227,27 @@ function writeOpen(projectPath: string, open: ReadonlySet<ExplorerPath>): void {
   } catch {
     // Storage full or blocked: the folders are simply closed next time.
   }
+}
+
+// The editor's rest (src/lib/keptState.ts): the file open in the editor and the row picked come back. Unsaved text keeps
+// the editor awake instead (appRest.ts), and the open folders are kept in the browser's storage already.
+const KEPT = 'files.view';
+
+export function keepFilesView(projectPath: string): () => void {
+  const kept = toRecord(takeKept(KEPT));
+  if (kept?.['projectPath'] === projectPath) {
+    const path = (input: unknown) => (typeof input === 'string' ? parseExplorerPath(input) : undefined);
+    const editor = path(kept['editor']);
+    const focused = path(kept['focused']);
+    updateFilesView(projectPath, (view) => ({
+      ...view,
+      focused,
+      selected: new Set(focused === undefined ? [] : [focused]),
+      editor: editor === undefined ? view.editor : { path: editor, dirty: false, opening: 1 },
+    }));
+  }
+  return offerKept(KEPT, () => {
+    const view = filesView(projectPath);
+    return view.editor === undefined && view.focused === undefined ? undefined : { projectPath, editor: view.editor?.path, focused: view.focused };
+  });
 }

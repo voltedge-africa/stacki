@@ -1,6 +1,7 @@
 import type { Result } from '../../../shared/core/result';
 import { ENGLISH_TRANSLATE } from '../../../shared/properties/i18n/englishTranslator';
 import { messageRef, type MessageKey, type Translator, type TypedMessageRef } from '../../../shared/properties/i18n/messageRef';
+import { storedCall, storedCalls, type StoredStep } from '../../../shared/ipc/storedStep';
 import { assert } from '../../../shared/core/assert';
 import { LIMITS } from '../../../shared/core/limits';
 import { variableEdit } from '../../ipc/variableEditBridge';
@@ -14,6 +15,8 @@ export interface VariableUndo {
   readonly coalesceKey?: string | undefined;
   readonly undo: () => Promise<void>;
   readonly redo: () => Promise<void>;
+  /** The shared shape's data form; Studio's history holds the functions and never reads it. */
+  readonly stored: () => StoredStep;
 }
 
 type FileTexts = Readonly<Record<string, string>>;
@@ -65,9 +68,14 @@ export function createVariableHistory(options: HistoryOptions) {
       coalesceKey,
       undo: () => restoreTexts(options, previous, next),
       redo: () => restoreTexts(options, next, previous),
+      stored: () => storedCalls(writes(previous), writes(next)),
     });
     return true;
   };
+}
+
+function writes(texts: FileTexts) {
+  return Object.entries(texts).map(([file, css]) => storedCall('style:writeFile', { filePath: file, css }));
 }
 
 async function readTexts(projectPath: string, files: readonly string[]): Promise<Result<FileTexts, string>> {

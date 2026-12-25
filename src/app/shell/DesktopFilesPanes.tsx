@@ -86,7 +86,7 @@ function useFilesHost(app: ShellView): FilesHost {
       projectPath: project.path,
       platform: window.avb.platform,
       showToast,
-      recordUndo: (command) => pushCommand({ label: command.label, undo: command.undo, redo: command.redo }),
+      recordUndo: (command) => pushCommand({ label: command.label, undo: command.undo, redo: command.redo, stored: command.stored }),
       referenceMove: (from, to) => referenceMoveFor(latest.current, management.rename, { from, to }),
       canvasOpener,
     }),

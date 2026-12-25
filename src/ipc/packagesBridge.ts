@@ -1,4 +1,5 @@
 // Desktop's door for the Packages screen: each request is checked before it leaves and each reply parsed before use.
+import { storedCall, storedCalls } from '../../shared/ipc/storedStep';
 import { parseIpcPayload } from '../../shared/ipc/ipcPayloads';
 import {
   parseJobStarted,
@@ -22,6 +23,11 @@ export function desktopPackagesHost(options: {
 }): PackagesHost {
   const { projectPath } = options;
   return {
+    storedStep: (token) =>
+      storedCalls(
+        [storedCall('packages:start', { projectPath, request: { kind: 'revert', token, direction: 'undo' } })],
+        [storedCall('packages:start', { projectPath, request: { kind: 'revert', token, direction: 'redo' } })],
+      ),
     project: projectPath,
     access: options.access,
     record: options.record,

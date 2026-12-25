@@ -1,4 +1,6 @@
 import { useCodeAccess, ManagedValue } from './CodeAccess';
+import { historyField } from '@codemirror/commands';
+import { keepEditor, takeKeptEditor, type KeptEditor } from './codeEditorKept';
 import React, { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef } from 'react';
 import { basicSetup, EditorView, minimalSetup } from 'codemirror';
 import type { MutableRefObject } from 'react';
@@ -160,6 +162,11 @@ export interface CodeEditorProps {
    * cursor; without it, the keys type what they type.
    */
   readonly onFormat?: (() => void) | undefined;
+  /**
+   * A name under which the cursor, the scroll and the undo history come back after the editor rests
+   * (codeEditorKept.ts). Each editor on screen at once needs its own.
+   */
+  readonly keptAs?: string | undefined;
 }
 
 /** What a caller may ask of a mounted editor. */
@@ -226,9 +233,13 @@ function EditableCodeEditor(props: CodeEditorProps) {
     const parent = hostRef.current;
     assert(parent !== null, 'CodeEditor: mounted host exists');
     assert(viewRef.current === undefined, 'CodeEditor: only one editor owns the host');
-    const view = codeEditorCreate(parent, language, { latest, codeViewRef });
+    const keptAs = latest.current.keptAs;
+    const kept = keptAs === undefined ? undefined : takeKeptEditor(keptAs, codeViewRef.current?.text);
+    const view = codeEditorCreate(parent, language, { latest, codeViewRef, kept });
     viewRef.current = view;
+    const stopOffering = keptAs === undefined ? undefined : keepEditor(keptAs, view, kept);
     return () => {
+      stopOffering?.();
       view.destroy();
       viewRef.current = undefined;
     };
@@ -277,7 +288,7 @@ function EditableCodeEditor(props: CodeEditorProps) {
       column: place?.column,
     });
   }, [revealLine, revealLineLast, revealColumn, revealSerial, language]);
-  return <div ref={hostRef} className="cm-host" />;
+  return <div ref={hostRef} className="cm-host" data-rest-kept={props.keptAs} />;
 }
 
 /**
@@ -425,6 +436,8 @@ function shownRange(range: CodeEditorRange, codeView: CodeView): CodeEditorRange
 }
 
 interface CodeEditorRefs {
+  /** What a page that came back from rest has to restore. */
+  readonly kept?: KeptEditor | undefined;
   readonly latest: MutableRefObject<CodeEditorProps>;
   readonly codeViewRef: MutableRefObject<CodeView | undefined>;
 }
@@ -451,6 +464,7 @@ function codeEditorCreate(parent: HTMLDivElement, language: string | undefined, 
         codeEditorInteractions(refs),
         formatKeymap(latest),
         latest.current.extensions ?? [],
+        refs.kept?.history === undefined ? [] : historyField.init(() => refs.kept?.history),
         EditorView.updateListener.of((update) => {
           if (update.docChanged) {
             if (!update.transactions.some((transaction) => transaction.annotation(externalValue))) {

@@ -1,4 +1,6 @@
 import type { Collection } from './cmsSchema';
+import { storedCall, storedCalls } from '../../../shared/ipc/storedStep';
+import type { StoredStep } from '../../../shared/ipc/storedStep';
 import { reassemble } from './cmsSchema';
 import { writeCms } from './cmsBridge';
 import { assert } from '../../../shared/core/assert';
@@ -13,6 +15,8 @@ export interface CmsUndo {
   readonly coalesceKey: string;
   readonly undo: () => Promise<void>;
   readonly redo: () => Promise<void>;
+  /** The same step as data (shared/ipc/storedStep.ts). */
+  readonly stored: () => StoredStep;
 }
 interface WriterOptions {
   readonly projectPath: string;
@@ -128,7 +132,11 @@ class CmsWriter {
       coalesceKey: `cms:${this.options.rel}`,
       undo: () => this.restore(before, after),
       redo: () => this.restore(after, before),
+      stored: () => storedCalls([this.writeCall(before, after)], [this.writeCall(after, before)]),
     });
+  }
+  private writeCall(data: unknown, expected: unknown) {
+    return storedCall('cms:write', { projectPath: this.options.projectPath, rel: this.options.rel, data, expected });
   }
   // Undo shares the write slot with edits. The edits made before it reach disk
   // first; the restored value then replaces anything queued since, which it

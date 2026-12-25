@@ -132,7 +132,12 @@ export function useFontsScreen(host: FontsHost): FontsScreen {
         const step = async (direction: 'undo' | 'redo'): Promise<void> => {
           accept(await hostRef.current.revert({ token, direction }));
         };
-        hostRef.current.record({ label: translate('fonts.undo.label'), undo: () => step('undo'), redo: () => step('redo') });
+        hostRef.current.record({
+          label: translate('fonts.undo.label'),
+          undo: () => step('undo'),
+          redo: () => step('redo'),
+          stored: () => hostRef.current.storedStep(token),
+        });
         return true;
       } catch (failure: unknown) {
         console.warn('A font change could not be sent.', failure);

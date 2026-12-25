@@ -1,6 +1,7 @@
 // The narrow door between the robots.txt and sitemap editors and whoever holds the project: Electron on
 // Desktop (src/ipc/seoBridge.ts), the Studio server when hosted. The editors know nothing else about their
 // host. What a person may do arrives here too, from their role; the host's own checks are what hold.
+import type { StoredStep } from '../../shared/ipc/storedStep';
 import type {
   SeoChanged,
   SeoChangeRequest,
@@ -25,6 +26,8 @@ export interface SeoUndo {
   readonly label: string;
   readonly undo: () => Promise<void>;
   readonly redo: () => Promise<void>;
+  /** The same step as data (shared/ipc/storedStep.ts). */
+  readonly stored: () => StoredStep;
 }
 
 export interface SeoHost {
@@ -58,6 +61,8 @@ export interface SeoHost {
   /** Opens Settings at the robots.txt screen (the sitemap's "robots.txt" link); undefined where there is none. */
   readonly openRobotsSettings: (() => void) | undefined;
   /** Hands the app an undo step for a change that was written. */
+  /** The undo step `token` names, as data (shared/ipc/storedStep.ts). */
+  readonly storedStep: (token: string) => StoredStep;
   readonly record: (step: SeoUndo) => void;
   /** Calls back when the project's files may have changed elsewhere; returns the way to stop. */
   readonly watch: (changed: () => void) => () => void;

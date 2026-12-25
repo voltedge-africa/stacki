@@ -1,6 +1,7 @@
 // Desktop's side of the Pages panel's Select mode: the deletion goes through main as one planned, atomic write with one
 // undo token (page:removeMany), recorded on the same history Cmd+Z reads as ONE step whatever number of pages it took.
 // After the step, or its undo, the scan is read again and the canvas shows a page that still exists.
+import { storedRevert } from '../../../shared/ipc/storedStep';
 import { useMemo } from 'react';
 import { ok, type Result } from '../../../shared/core/result';
 import { messageRef } from '../../../shared/properties/i18n/messageRef';
@@ -44,6 +45,7 @@ function recordUndo(app: ShellView, applied: PageBulkRemoveApplied, what: string
   let token = applied.undo;
   app.pushCommand({
     labelRef: messageRef('pages.select.undo', { what }),
+    stored: () => storedRevert('page:revertSettings', { token }, { moves: [], back: openName, forward: undefined }),
     undo: async () => {
       const back = await revertPageSettings(token, 'undo');
       if (!back.ok) {

@@ -4,12 +4,14 @@
 // Nothing here is capped (AGENTS.md rule 11): an undo history and a picture of a long page are as large as they are,
 // which is why these parsers are their own and not the bounded ones of shared/core/boundary.ts.
 //
-// The record holds only what a new page can restore exactly. Whatever it cannot (an undo step that is a function, a
-// terminal's scrollback) keeps the editor from resting instead, so there is no field for it.
+// The record holds only what a new page can restore exactly. Whatever it cannot (a terminal's screen, text typed and not
+// saved) keeps the editor from resting instead, so there is no field for it.
 import { toArray, toRecord } from '../core/record';
 import { toDigest, type Digest } from '../core/brand';
+import { parseMessageRef, type MessageRef } from '../core/i18n/messageReference';
 import type { SourceEdit } from '../engine/intent';
 import { parseInverse } from './pageSave';
+import { parseStoredStep, type StoredStep } from './storedStep';
 
 /** One applied write of an undo step: the bytes it left and the edits that take it back. */
 interface RestWrite {
@@ -17,10 +19,10 @@ interface RestWrite {
   readonly inverse: readonly SourceEdit[];
 }
 
-export interface RestStep {
-  readonly applied: readonly RestWrite[];
-  readonly label: string | undefined;
-}
+/** One undo step: the open page's writes (and the files made with them), or a change recorded as data. */
+export type RestStep =
+  | { readonly kind: 'edits'; readonly applied: readonly RestWrite[]; readonly label: string | undefined; readonly files: StoredStep | undefined }
+  | { readonly kind: 'command'; readonly step: StoredStep; readonly label: string | undefined; readonly labelRef: MessageRef | undefined };
 
 interface RestHistory {
   readonly past: readonly RestStep[];
@@ -45,6 +47,8 @@ export interface RestView {
   readonly customHeight: number | undefined;
   /** Navigator rows a person opened or closed, by node path. */
   readonly navigator: readonly { readonly indexes: readonly number[]; readonly collapsed: boolean }[];
+  /** What panels keep under their own names (src/lib/keptState.ts), each read back by the panel that kept it. */
+  readonly kept: readonly { readonly name: string; readonly value: unknown }[];
   /** Where each scrolled region stood, named by its place in the document. */
   readonly scrolls: readonly { readonly path: string; readonly top: number; readonly left: number }[];
 }
@@ -108,13 +112,32 @@ function maybe<T>(input: unknown, parse: (item: unknown) => T): T | undefined {
   return input === undefined ? undefined : parse(input);
 }
 
+function messageReference(input: unknown): MessageRef {
+  const parsed = parseMessageRef(input);
+  if (!parsed.ok) {
+    throw new Error(parsed.error.message);
+  }
+  return parsed.value;
+}
+
 function parseStep(input: unknown): RestStep {
   const step = fields(input);
+  if (step['kind'] === 'command') {
+    return {
+      kind: 'command',
+      step: parseStoredStep(step['step']),
+      label: maybe(step['label'], words),
+      labelRef: maybe(step['labelRef'], messageReference),
+    };
+  }
+  if (step['kind'] !== 'edits') {
+    throw new Error('RestRecord: unknown step');
+  }
   const applied = items(step['applied'], (item) => {
     const write = fields(item);
     return { checksum: toDigest(words(write['checksum'])), inverse: parseInverse(write['inverse']) };
   });
-  return { applied, label: maybe(step['label'], words) };
+  return { kind: 'edits', applied, label: maybe(step['label'], words), files: maybe(step['files'], parseStoredStep) };
 }
 
 function parseSelection(input: unknown): RestSelection {
@@ -148,6 +171,10 @@ function parseView(input: unknown): RestView {
     navigator: items(view['navigator'], (item) => {
       const row = fields(item);
       return { indexes: items(row['indexes'], amount), collapsed: row['collapsed'] === true };
+    }),
+    kept: items(view['kept'], (item) => {
+      const value = fields(item);
+      return { name: words(value['name']), value: value['value'] };
     }),
     scrolls: items(view['scrolls'], (item) => {
       const scroll = fields(item);

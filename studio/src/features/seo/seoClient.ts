@@ -1,5 +1,6 @@
 // Hosted Studio's door for the robots.txt and sitemap editors (src/lib/seoHost.ts in Desktop's tree): each
 // reply is parsed before use, and the person's role decides what the screens offer. The server enforces it.
+import { storedRevert } from '../../../vendor/stacki/shared/ipc/storedStep';
 import { parseGeneratedReply } from '../../../vendor/stacki/shared/properties/seo/seoGenerated';
 import {
   parseSeoChanged,
@@ -36,6 +37,8 @@ export function studioSeoHost(options: { readonly write: boolean; readonly code:
     write: options.write,
     code: options.code,
     record: options.record,
+    // Studio keeps its own history (the shared document's), which holds the step's functions.
+    storedStep: (token) => storedRevert('seo:revert', { token }),
     read: async ({ target, file }) => {
       const query = new URLSearchParams({ target, ...(file === undefined ? {} : { file }) });
       try {

@@ -216,7 +216,7 @@ function fixDeps(app: ShellView): FixDeps {
     readPage,
     send: editProjectPage,
     sendBatch: editProjectPageBatch,
-    pushCommand: (command) => app.pushCommand({ label: command.label, undo: command.undo, redo: command.redo }),
+    pushCommand: (command) => app.pushCommand(command),
   };
 }
 

@@ -29,6 +29,6 @@ Page side (agent J):
 Both:
 - [ ] 4.10 Three report runs in a row with all five limits kept; verify and record the table in docs/plans/thin-client.md, then tick 1.2, 2.1 and 3.1
 - [x] 4.11 A resting page wakes for everything that is not rest: a project opened by a second launch, a link or a server event, navigation and scripted input; rest never delays opening a project (measured 23.6 s on merged main, limit 10 s); verify with a browser suite and a completed report run
-- [ ] 4.12 Code intelligence ends when the last code editor closes and is not kept alive by other panels; its program is under 200 MB; verify in the packaged app
-- [ ] 4.13 The server collects after a burst, and what is needed only to open a project runs in a helper that exits; verify the server's figure at project-open idle and across the full-load steps
+- [x] 4.12 Code intelligence ends when the last code editor closes and is not kept alive by other panels; its program is under 200 MB; verify in the packaged app
+- [x] 4.13 The server collects after a burst, and what is needed only to open a project runs in a helper that exits; verify the server's figure at project-open idle and across the full-load steps
 - [x] 4.14 The report can run the full-load session alone (`--only-full-load`) so that no measuring run takes over 10 minutes

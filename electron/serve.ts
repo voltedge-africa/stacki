@@ -19,6 +19,7 @@
 // lacks for it is said in the plan's findings.
 import fs from 'node:fs';
 import path from 'node:path';
+import { createSpeechRecogniser, forkRecogniser, systemRecogniserClock } from './app/dictationRecogniser';
 import { whisperRoot } from './app/dictationStore';
 import { formatFirstFrameLine, formatReadyLine } from '../desktop/bridge/launchProtocol';
 import { isBrowserLink } from './app/windowSecurity';
@@ -199,6 +200,12 @@ async function serve(argv: readonly string[]): Promise<void> {
         console.log(`  That link is used. For another browser on this computer:\n\n    ${link()}\n`);
       }
     },
+    // Whisper in a process of its own, there only while somebody dictates (app/dictationRecogniser.ts).
+    recogniser: createSpeechRecogniser({
+      start: () => forkRecogniser(path.join(__dirname, 'app', 'dictationRecogniserChild.js')),
+      modelRoot: () => whisperRoot(platform.paths.userData()),
+      clock: systemRecogniserClock,
+    }),
     // Kept in the data folder, so a page left open is still signed in after a restart (http/sessionSecret.ts).
     sessionSecret: openSessionSecret({ userData: platform.paths.userData(), seal: platform.secrets }),
     onSignedOut: () => {

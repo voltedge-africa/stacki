@@ -40,10 +40,24 @@ const DIST_SKIPPED = ['scripts', '.tsbuildinfo'] as const;
 const PACKAGE_FOLDERS_SKIPPED: Readonly<Record<string, readonly string[]>> = {
   effect: ['src', 'ai-docs'],
   'node-pty': ['src', 'deps', 'third_party', 'scripts', 'typings'],
+  '@huggingface/transformers': ['src', 'types'],
+  'onnxruntime-node': ['script'],
   typescript: ['bin'],
 };
-/** Only Electron's main process loads these: its updater. The server's updates are the shell's (desktop/update). */
-const PACKAGES_SKIPPED: ReadonlySet<string> = new Set(['electron-updater']);
+/**
+ * Not loaded by the server: Electron's updater (the server's updates are the shell's, desktop/update), and the
+ * WebAssembly build of ONNX Runtime, which the speech library's Node build carries inside its own file and which the
+ * page gets from the interface's bundle.
+ */
+const PACKAGES_SKIPPED: ReadonlySet<string> = new Set(['electron-updater', 'onnxruntime-web']);
+/**
+ * Packages the server loads that package.json lists for the build: the interface bundles them, so they are
+ * `devDependencies` there, and Electron's package must not grow by them. The speech library is loaded by the
+ * recogniser process (electron/app/dictationRecogniserChild.ts), with ONNX Runtime's native library for this system.
+ */
+const SERVER_PACKAGES = ['@huggingface/transformers'] as const;
+/** The one file of a package that the server loads, where the package ships several builds of itself. */
+const PACKAGE_BUILD_KEPT: Readonly<Record<string, string>> = { '@huggingface/transformers': path.join('dist', 'transformers.node.cjs') };
 const FILE_ENDINGS_SKIPPED = ['.d.ts', '.d.mts', '.d.cts', '.map', '.md', '.tsbuildinfo'] as const;
 
 export interface StagedServer {
@@ -77,7 +91,7 @@ export function stageServer(target: string): StagedServer {
   // The entry is not the server itself, so that the server's own files keep the paths they have in a checkout.
   fs.writeFileSync(path.join(target, 'main.js'), "'use strict';\nrequire('./dist/electron/serve.js');\n");
 
-  const packages = copyPackages(dependencyNames(manifest, 'dependencies'), path.join(target, 'node_modules'));
+  const packages = copyPackages([...dependencyNames(manifest, 'dependencies'), ...SERVER_PACKAGES], path.join(target, 'node_modules'));
   return { folder: target, packages, modules: deferImports(path.join(target, 'dist')) };
 }
 
@@ -153,17 +167,35 @@ function keepsFile(file: string): boolean {
   return !FILE_ENDINGS_SKIPPED.some((ending) => file.endsWith(ending));
 }
 
-/** node-pty ships its compiled module for every system in one package; only this system's is loaded (its lib/utils.js). */
+/**
+ * Whether a file is a build for another system, or another build of the package than the one the server loads.
+ * node-pty and ONNX Runtime ship their compiled modules for every system in one package and load only this system's
+ * (node-pty's lib/utils.js; onnxruntime-node's dist/binding.js: `bin/napi-v6/<system>/<processor>`).
+ */
 function isForeignPrebuild(name: string, source: string, file: string): boolean {
-  if (name !== 'node-pty') {
-    return false;
+  const kept = PACKAGE_BUILD_KEPT[name];
+  if (kept !== undefined) {
+    const builds = path.dirname(path.join(source, kept));
+    return path.dirname(file) === builds && file !== path.join(source, kept);
   }
-  const prebuilds = path.join(source, 'prebuilds');
-  const inside = path.relative(prebuilds, file);
+  if (name === 'node-pty') {
+    return isOutsideOwn(path.join(source, 'prebuilds'), file, [`${process.platform}-${process.arch}`]);
+  }
+  if (name === 'onnxruntime-node') {
+    return isOutsideOwn(path.join(source, 'bin', 'napi-v6'), file, [process.platform, process.arch]);
+  }
+  return false;
+}
+
+/** Whether `file` is under `folder` and not under this system's own folder in it, named by `own`, one level each. */
+function isOutsideOwn(folder: string, file: string, own: readonly string[]): boolean {
+  const inside = path.relative(folder, file);
   if (inside === '' || inside.startsWith('..')) {
     return false;
   }
-  return inside.split(path.sep)[0] !== `${process.platform}-${process.arch}`;
+  const parts = inside.split(path.sep);
+  // A folder on the way to this system's own is kept: only what names another system is left out.
+  return own.some((name, index) => parts[index] !== undefined && parts[index] !== name);
 }
 
 /** Whether a package that names the systems it runs on (a compiled module's `os`, `cpu` and `libc`) names this one. */

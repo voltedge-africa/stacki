@@ -13,6 +13,7 @@
 //   POST /upload?name=…        a file the person dropped or picked in the page, kept so the services can read it by path
 //        &tree=<id>            the same for one file of a dropped folder: `name` is its path in the folder, and every file
 //        &kind=folder          that names the same tree is kept together; an empty folder is sent by itself
+//   GET  /dictation, POST /dictation/…  speech recognised by the server, for a page whose own engine is too slow (dictationRoute.ts)
 //   POST /session/end          signs every page out, in every browser: the kept session secret is replaced (sessionSecret.ts)
 //   POST /shell/open           a later launch hands over a folder or a link (desktop/README.md)
 //
@@ -32,6 +33,8 @@ import { pipeline } from 'node:stream/promises';
 import { encodeWireText } from '../../shared/ipc/wireCodec';
 import { BOOT_ELEMENT_ID, PAGE_ROUTES, type BootBlock } from '../../shared/ipc/wireProtocol';
 import { serveModelRequest } from '../app/dictationProtocol';
+import type { SpeechRecogniser } from '../app/dictationRecogniser';
+import { answerDictation, isDictationRoute } from './dictationRoute';
 import { sendMicrophone, type RecordMicrophone } from './microphoneRoute';
 import { APP_SCHEME, serveAppRequest } from '../handlers/appsHandlers';
 import { sendFile, sendStatus, sendWebResponse } from './fileResponse';
@@ -70,6 +73,8 @@ export interface EditorServerOptions {
   readonly uploadsRoot: string;
   /** Records the microphone for the desktop shell's page; absent where that page can record itself (microphoneRoute.ts). */
   readonly recordMicrophone?: RecordMicrophone;
+  /** Recognises speech for a page whose own engine is too slow; absent, the page keeps to its own (dictationRoute.ts). */
+  readonly recogniser?: SpeechRecogniser;
   readonly onHandOff: (request: HandOff) => void;
   /** A launch link was used: it works no more, and `access.linkToken()` is the next one's. */
   readonly onLinkUsed: () => void;
@@ -145,6 +150,7 @@ export async function startEditorServer(options: EditorServerOptions): Promise<E
     close: () =>
       new Promise((resolve) => {
         options.channels.close();
+        options.recogniser?.end();
         server.close(() => resolve());
         server.closeAllConnections();
         for (const socket of sockets) {
@@ -215,6 +221,10 @@ class Routes {
     }
     if (method === 'POST' && url.pathname === PAGE_ROUTES.signOut) {
       this.signOut(request, response);
+      return;
+    }
+    if (isDictationRoute(url.pathname)) {
+      await answerDictation(request, response, url, this.options.recogniser);
       return;
     }
     if (method !== 'GET' && method !== 'HEAD') {

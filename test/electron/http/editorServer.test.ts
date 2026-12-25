@@ -12,7 +12,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { test, type TestContext } from 'vite-plus/test';
 import { parseHandOff, startEditorServer, withBootBlock, type EditorServer, type HandOff } from '#dist/electron/http/editorServer.js';
+import type { SpeechRecogniser } from '#dist/electron/app/dictationRecogniser.js';
 import { createPageChannels } from '#dist/electron/http/pageChannels.js';
+import { DICTATION_ROUTES, parseRecogniserReply, WINDOW_BYTES_MAX } from '#dist/shared/properties/voice/serverRecogniser.js';
 import { decodeWire } from '#dist/shared/ipc/wireCodec.js';
 import { VERIFIED_FILE } from '#dist/electron/app/dictationDownload.js';
 import { modelDirectory } from '#dist/electron/app/dictationStore.js';
@@ -37,7 +39,7 @@ interface World {
   readonly modelRoot: string;
 }
 
-async function world(context: TestContext): Promise<World> {
+async function world(context: TestContext, extra: Pick<Parameters<typeof startEditorServer>[0], 'recogniser'> = {}): Promise<World> {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-editor-server-'));
   context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const rendererRoot = path.join(root, 'renderer');
@@ -79,6 +81,7 @@ async function world(context: TestContext): Promise<World> {
     uploadsRoot: uploads,
     onHandOff: (request) => handOffs.push(request),
     onLinkUsed: () => (used += 1),
+    ...extra,
   });
   context.onTestFinished(() => server.close());
   const signedIn = await ask(server, `/?token=${server.access.linkToken()}`, {});
@@ -363,6 +366,117 @@ test('signing out takes the cookie back, ends the open sockets and every session
   const next = (again.headers['set-cookie'] ?? []).map((one) => one.split(';')[0]).join('; ');
   assert.notEqual(next, cookie);
   assert.equal((await ask(server, '/', { cookie: next })).status, 200);
+});
+
+test('a page sends one window of speech and is answered its words; a server with no recogniser says so', async (context) => {
+  const asked: { readonly model: string; readonly language: string; readonly audio: Float32Array }[] = [];
+  const loads: string[] = [];
+  let ended = 0;
+  const recogniser: SpeechRecogniser = {
+    load: async (model) => {
+      loads.push(model);
+      return model === 'small' ? { kind: 'loadFailed', failure: 'modelMissing', detail: 'not on this disk' } : { kind: 'loaded', loadMs: 12 };
+    },
+    transcribe: async (request) => {
+      asked.push(request);
+      return { kind: 'transcribed', text: 'Hello there.', language: 'en', decodeMs: 40 };
+    },
+    running: () => true,
+    end: () => {
+      ended += 1;
+    },
+  };
+  const { server, cookie } = await world(context, { recogniser });
+  const own = `http://127.0.0.1:${String(server.port)}`;
+  const page = { cookie, origin: own };
+  const replyOf = (answer: Answer): unknown => parseRecogniserReply(JSON.parse(answer.body.toString('utf8')));
+
+  // Whether this server recognises speech at all: the one question a page asks before it chooses.
+  assert.equal((await ask(server, DICTATION_ROUTES.offer, { cookie })).status, 204);
+
+  const loaded = await ask(server, `${DICTATION_ROUTES.load}?model=base`, page, { method: 'POST' });
+  assert.equal(loaded.status, 200);
+  assert.equal(loaded.headers['cache-control'], 'no-store');
+  assert.deepEqual(replyOf(loaded), { kind: 'loaded', loadMs: 12 });
+  // A failure is an answer too, with the reason the page has a sentence for.
+  assert.deepEqual(replyOf(await ask(server, `${DICTATION_ROUTES.load}?model=small`, page, { method: 'POST' })), {
+    kind: 'loadFailed',
+    failure: 'modelMissing',
+    detail: 'not on this disk',
+  });
+  assert.deepEqual(loads, ['base', 'small']);
+
+  // The samples as a typed array holds them, sent from the middle of a larger buffer, arrive as the same floats.
+  const larger = new Float32Array([9, 0.5, -0.25, 0.125, 1, -1, 9]);
+  const spoken = larger.subarray(1, 6);
+  const body = Buffer.from(spoken.buffer, spoken.byteOffset, spoken.byteLength);
+  const heard = await ask(server, `${DICTATION_ROUTES.transcribe}?model=base&language=auto`, page, { method: 'POST', body });
+  assert.deepEqual(replyOf(heard), { kind: 'transcribed', text: 'Hello there.', language: 'en', decodeMs: 40 });
+  assert.equal(asked.length, 1);
+  assert.deepEqual([asked[0]?.model, asked[0]?.language], ['base', 'auto']);
+  assert.deepEqual([...(asked[0]?.audio ?? [])], [0.5, -0.25, 0.125, 1, -1]);
+
+  // What is not one window of samples in a language of a known model never reaches the recogniser.
+  const refusals: readonly (readonly [string, string, Buffer, number])[] = [
+    ['no model', `${DICTATION_ROUTES.transcribe}?language=en`, body, 400],
+    ['a model that is not one', `${DICTATION_ROUTES.transcribe}?model=huge&language=en`, body, 400],
+    ['a language that is not one', `${DICTATION_ROUTES.transcribe}?model=base&language=klingon`, body, 400],
+    ['no language', `${DICTATION_ROUTES.transcribe}?model=base`, body, 400],
+    ['no samples', `${DICTATION_ROUTES.transcribe}?model=base&language=en`, Buffer.alloc(0), 400],
+    ['half a sample', `${DICTATION_ROUTES.transcribe}?model=base&language=en`, Buffer.alloc(6), 400],
+    ['more than the model reads at a time', `${DICTATION_ROUTES.transcribe}?model=base&language=en`, Buffer.alloc(WINDOW_BYTES_MAX + 4), 413],
+  ];
+  for (const [what, target, sent, status] of refusals) {
+    assert.equal((await ask(server, target, page, { method: 'POST', body: sent })).status, status, what);
+  }
+  // Exactly one window is taken: thirty seconds, the longest the model reads.
+  assert.equal(
+    (await ask(server, `${DICTATION_ROUTES.transcribe}?model=base&language=en`, page, { method: 'POST', body: Buffer.alloc(WINDOW_BYTES_MAX) })).status,
+    200,
+  );
+  assert.equal(
+    (await ask(server, `${DICTATION_ROUTES.load}?model=base`, { cookie })).status,
+    405,
+    'a load is asked for by a request that says where it comes from',
+  );
+  assert.equal(asked.length, 2);
+
+  // Nobody but this server's own signed-in page.
+  assert.equal((await ask(server, DICTATION_ROUTES.offer, {})).status, 403, 'no session');
+  assert.equal((await ask(server, `${DICTATION_ROUTES.load}?model=base`, { origin: own }, { method: 'POST' })).status, 403, 'no session');
+  assert.equal(
+    (await ask(server, `${DICTATION_ROUTES.transcribe}?model=base&language=en`, { cookie, origin: 'https://evil.example' }, { method: 'POST', body })).status,
+    403,
+    "another site's page",
+  );
+  assert.equal(
+    (
+      await ask(
+        server,
+        `${DICTATION_ROUTES.transcribe}?model=base&language=en`,
+        { cookie, origin: `http://127.0.0.1:${String(server.port + 1)}` },
+        { method: 'POST', body },
+      )
+    ).status,
+    403,
+    'the previewed site',
+  );
+  assert.equal(asked.length, 2);
+
+  // The server stops: so does the recogniser's process.
+  await server.close();
+  assert.equal(ended, 1);
+
+  // A server that recognises nothing answers 501 on every route, and the page keeps to its own engine.
+  const without = await world(context);
+  for (const [target, method] of [
+    [DICTATION_ROUTES.offer, 'GET'],
+    [`${DICTATION_ROUTES.load}?model=base`, 'POST'],
+    [`${DICTATION_ROUTES.transcribe}?model=base&language=en`, 'POST'],
+  ] as const) {
+    const sent = method === 'POST' ? { cookie: without.cookie, origin: `http://127.0.0.1:${String(without.server.port)}` } : { cookie: without.cookie };
+    assert.equal((await ask(without.server, target, sent, { method, ...(method === 'POST' ? { body } : {}) })).status, 501, target);
+  }
 });
 
 test('the model route serves an installed model’s manifest files to the session, as the model scheme did, and nothing else', async (context) => {

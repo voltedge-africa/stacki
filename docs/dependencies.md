@@ -121,8 +121,16 @@ inference through its `onnxruntime-web` dependency (MIT). Pinned exactly (4.3.2,
 Speech API needs Google's online service, which Electron lacks (docs/voice-engine.md). **Cost:** a
 599 kB lazy chunk plus the 26.9 MB ONNX Runtime WebAssembly (6.7 MB gzipped), both fetched only when
 a dictation session starts; a one-time model download to the app data folder (568.5 MB for the default Best tier, 338.4 MB Balanced, 100.0 MB Fast); about one core
-for 2.5 s per decode. `bun install` also fetches `onnxruntime-node` (about 300 MB unpacked), which
-Stacki never loads or packages.
+for 2.5 s per decode.
+
+The server runs the same package in Node for a page that cannot run it well itself, the desktop shell's webview first
+(`electron/app/dictationRecogniserChild.ts`, a process of its own that is started by the first dictation and ended a
+minute after the last; openspec `browser-parity` 7.1). There the package's Node build loads `onnxruntime-node` (MIT,
+its own dependency, pinned by it; Stacki declares and imports nothing of it). **Cost:** in the app folder 45 MB for
+`onnxruntime-node` (this system's library only: `desktop/scripts/stageServer.mts` leaves the other systems' out, and
+`onnxruntime-web`, which the server never loads) and 1.4 MB for the package's Node build; while dictating about
+520 MB to 610 MB in the recogniser's process with the Fast model, none a minute after. Electron builds package
+neither: the page recognises there.
 
 ### `onnxruntime-web`
 

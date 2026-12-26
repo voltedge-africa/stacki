@@ -19,7 +19,7 @@
 import { pathToFileURL } from 'node:url';
 import { assert } from '../policy/assert.mts';
 import {
-  flowtricksEnvironment,
+  voltedgeEnvironment,
   systemCommandRunner,
   type CommandRunner,
 } from './releaseCommands.mts';
@@ -36,7 +36,7 @@ export const STATUS_LIMITS = {
   pathsShownMax: 12,
 } as const satisfies Record<string, number>;
 
-export const SOURCE_REPOSITORY = 'flowtricks/stacki';
+export const SOURCE_REPOSITORY = 'voltedge-africa/webstudio';
 
 // The full suite's platforms, shards and job names. Since 1.4.25 the full suite runs on GitHub only
 // on demand and every night (suite.yml, "Full suite"); it never blocks a release, because the same
@@ -497,7 +497,7 @@ export function main(argumentsList: readonly string[]): number {
   }
   const reference = argumentsList[0] ?? 'HEAD';
   const bootstrap = systemCommandRunner(process.env);
-  const runner = systemCommandRunner(flowtricksEnvironment(process.env, bootstrap));
+  const runner = systemCommandRunner(voltedgeEnvironment(process.env, bootstrap));
   const facts = gatherFacts(reference, runner);
   if (!facts.ok) {
     console.log(`NOT READY: could not read the facts (${facts.error.code}): ${facts.error.message}`);

@@ -4,7 +4,7 @@
 // reader, and renews the idle timer while that count is above zero. When the browser is gone before the response
 // is returned (a closed tab, a reload, a navigation while the editor loads), nobody reads or cancels the body, the
 // pipe never settles, the count never falls, and the container never sleeps: it bills around the clock
-// (flowtricks/stacki#145, cloudflare/containers#241 and #242). Cancelling the unread body settles the pipe.
+// (voltedge-africa/webstudio#145, cloudflare/containers#241 and #242). Cancelling the unread body settles the pipe.
 //
 // The abort reaches the Durable Object only with the `enable_request_signal` compatibility flag (on by default from
 // compatibility date 2026-11-17): without it `signal` never aborts and this does nothing.

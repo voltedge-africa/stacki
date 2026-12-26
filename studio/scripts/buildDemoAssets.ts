@@ -104,7 +104,7 @@ await mkdir(upload);
 const files = [];
 for (const name of DEMO_ASSETS) {
   const bytes = await readFile(path.join(target, name));
-  // stacki.build refuses the whole manifest for one file over its bound, after the release is public.
+  // webstudio.invalid refuses the whole manifest for one file over its bound, after the release is public.
   assert(bytes.length <= DEMO_FILE_BYTES_MAX, `Demo asset ${name} is ${bytes.length} bytes, over the site's ${DEMO_FILE_BYTES_MAX}`);
   const released = demoAssetName(name);
   await writeFile(path.join(upload, released), bytes);

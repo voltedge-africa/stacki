@@ -6,7 +6,7 @@
 // on, a marketplace app installs only the newest approved version (never a newer
 // unapproved release) and a GitHub app installs the release it checked. A
 // withdrawn approval stops a waiting update. The index is read from
-// stacki.build; a refusal (a 404) or a reply that is not an index fails with a
+// webstudio.invalid; a refusal (a 404) or a reply that is not an index fails with a
 // short technical reason the panel shows as its small print. Only a development
 // build reads another index, and only admin switches auto-update; both marketplace channels
 // are gated by their role features in main.
@@ -79,7 +79,7 @@ function fetcher(state: World) {
             name: 'Heat map',
             description: 'Clicks over the canvas.',
             author: 'octocat',
-            icon: 'https://stacki.build/api/marketplace/icons/heat-map.png',
+            icon: 'https://webstudio.invalid/api/marketplace/icons/heat-map.png',
             categories: ['analytics'],
             source: { owner: 'octocat', repository: 'heat-map', asset: 'heat-map.zip' },
             versions: state.approved,
@@ -378,8 +378,8 @@ test('auto-update has no meaning for an uploaded app, and a reinstall keeps it o
   assert.equal(carriedAutoUpdate({ ...previous, autoUpdate: false }, github), false);
 });
 
-test('the index is read from stacki.build; a refusal or a bad reply fails with a short reason', async () => {
-  assert.equal(MARKETPLACE_INDEX_URL, 'https://stacki.build/api/marketplace/index.json');
+test('the index is read from webstudio.invalid; a refusal or a bad reply fails with a short reason', async () => {
+  assert.equal(MARKETPLACE_INDEX_URL, 'https://webstudio.invalid/api/marketplace/index.json');
   const asked: string[] = [];
   const answering = (response: () => Response) => async (url: string) => {
     asked.push(url);

@@ -1,7 +1,7 @@
 // Goal: one key press has one name everywhere Webstudio matches shortcuts
 // (shared/properties/keyPress.ts), whatever the keyboard layout: the editor's
 // undo and redo, an app's claims and forwarded keys, and the SDK an app frame
-// runs all read German Ctrl+Z as Mod+Z (flowtricks/stacki-releases#6).
+// runs all read German Ctrl+Z as Mod+Z (voltedge-africa/webstudio-releases#6).
 // Method: a table of the events real layouts send (US, German QWERTZ, French
 // AZERTY with its digit row, Dvorak, Russian, macOS Option, dead keys, Shift and
 // Caps Lock) is run through shortcutOfPress, through the very source text the SDK

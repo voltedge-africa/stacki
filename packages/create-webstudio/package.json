@@ -19,7 +19,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/flowtricks/stacki.git",
+    "url": "git+https://github.com/voltedge-africa/webstudio.git",
     "directory": "packages/create-webstudio"
   },
   "publishConfig": {

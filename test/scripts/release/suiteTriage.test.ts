@@ -99,7 +99,7 @@ test('the issue comment says which kind of red it is and carries the digest', ()
     attempt: 1,
   });
   assert.equal(tests.opensIssue, 'open-or-comment');
-  assert.match(tests.body, /^### Test failures \(https:\/\/github\.com\/flowtricks\/stacki\/actions\/runs\/42\/attempts\/1\)/);
+  assert.match(tests.body, /^### Test failures \(https:\/\/github\.com\/voltedge-africa\/webstudio\/actions\/runs\/42\/attempts\/1\)/);
   assert.ok(tests.body.includes('- test shard (windows-latest, 2/4): renderer/x — boom'));
   assert.ok(tests.body.includes('Also lost to infrastructure (these jobs ran no test):\n\n- test shard (macos-latest, 1/4): runner-not-acquired'));
   assert.ok(tests.body.includes('runDigest.mts --run=42 --attempt=1'));
@@ -121,14 +121,14 @@ test('the open issue is found by its exact title only', () => {
 });
 
 test('the issue writer allows exactly a comment on a numbered issue and the one issue title', () => {
-  assert.equal(issueWriteViolation(['issue', 'comment', '168', '--repo', 'flowtricks/stacki', '--body', 'x']), undefined);
-  assert.equal(issueWriteViolation(['issue', 'create', '--repo', 'flowtricks/stacki', '--title', ISSUE_TITLE, '--body', 'x']), undefined);
+  assert.equal(issueWriteViolation(['issue', 'comment', '168', '--repo', 'voltedge-africa/webstudio', '--body', 'x']), undefined);
+  assert.equal(issueWriteViolation(['issue', 'create', '--repo', 'voltedge-africa/webstudio', '--title', ISSUE_TITLE, '--body', 'x']), undefined);
   const refused = [
     ['issue', 'close', '168'],
     ['issue', 'comment', '168', '--repo', 'someone/else', '--body', 'x'],
-    ['issue', 'comment', 'abc', '--repo', 'flowtricks/stacki', '--body', 'x'],
-    ['issue', 'comment', '168', '--repo', 'flowtricks/stacki', '--body', 'x', '--edit-last'],
-    ['issue', 'create', '--repo', 'flowtricks/stacki', '--title', 'Another', '--body', 'x'],
+    ['issue', 'comment', 'abc', '--repo', 'voltedge-africa/webstudio', '--body', 'x'],
+    ['issue', 'comment', '168', '--repo', 'voltedge-africa/webstudio', '--body', 'x', '--edit-last'],
+    ['issue', 'create', '--repo', 'voltedge-africa/webstudio', '--title', 'Another', '--body', 'x'],
     ['run', 'rerun', '1', '--failed'],
   ];
   for (const argumentsList of refused) {
@@ -176,7 +176,7 @@ function scripted(script: Script): { readonly dependencies: TriageDependencies; 
         JSON.stringify({ databaseId: 7, workflowName: 'Full suite', event: 'schedule', headBranch: 'main', headSha: 'a'.repeat(40), status: run.status, conclusion: run.conclusion, attempt: run.attempt, createdAt: '2026-12-18T03:17:00Z', url: 'https://example.invalid/run/7' }),
       );
     }
-    if (first === 'api' && (second ?? '').startsWith('repos/flowtricks/stacki/check-runs/')) {
+    if (first === 'api' && (second ?? '').startsWith('repos/voltedge-africa/webstudio/check-runs/')) {
       const id = Number(/check-runs\/(\d+)\//.exec(second ?? '')?.[1]);
       const all = [...script.attempts.values()].flat();
       const annotation = all.find((entry) => entry.id === id)?.annotation ?? '';
@@ -194,7 +194,7 @@ function scripted(script: Script): { readonly dependencies: TriageDependencies; 
   const issueWriter = (request: IssueWriteRequest): Result<string> => {
     assert.equal(issueWriteViolation(request.argumentsList), undefined);
     writes.push([...request.argumentsList]);
-    return ok('https://github.com/flowtricks/stacki/issues/200\n');
+    return ok('https://github.com/voltedge-africa/webstudio/issues/200\n');
   };
   return { dependencies: { runner, writer, issueWriter, reporter: recording.reporter, sleeper: () => Promise.resolve() }, writes, report: recording.report };
 }
@@ -206,7 +206,7 @@ const macAggregate = { id: 13, name: 'test (macos-latest)', conclusion: 'failure
 test('decide stage: a lost runner is rerun once, and a green rerun reports nothing', async () => {
   const { dependencies, writes } = scripted({ attempts: new Map([[1, [notAcquired, macAggregate]]]), runAfterRerun: { attempt: 2, status: 'completed', conclusion: 'success' }, openIssue: 168 });
   assert.deepEqual(await decideStage(7, 1, dependencies), { ok: true, value: { decision: 'none', attempt: 2 } });
-  assert.deepEqual(writes, [['run', 'rerun', '7', '--failed', '--repo', 'flowtricks/stacki']]);
+  assert.deepEqual(writes, [['run', 'rerun', '7', '--failed', '--repo', 'voltedge-africa/webstudio']]);
 });
 
 test('decide stage: a rerun lost to infrastructure again is handed to the report, as attempt 2', async () => {
@@ -232,7 +232,7 @@ test('report stage: a test failure comments on the open issue with its digest, o
   const mixed = scripted({ attempts: new Map([[1, [notAcquired, windowsFailed, macAggregate]]]), runAfterRerun: { attempt: 1, status: 'completed', conclusion: 'failure' }, openIssue: 168 });
   assert.deepEqual(reportStage(7, 1, mixed.dependencies), { ok: true, value: 'commented on #168' });
   const [comment] = mixed.writes;
-  assert.deepEqual(comment?.slice(0, 5), ['issue', 'comment', '168', '--repo', 'flowtricks/stacki']);
+  assert.deepEqual(comment?.slice(0, 5), ['issue', 'comment', '168', '--repo', 'voltedge-africa/webstudio']);
   const body = comment?.[6] ?? '';
   assert.match(body, /^### Test failures/);
   assert.ok(body.includes('- test shard (windows-latest, 2/4): renderer/preview/componentCanvasHugChromium'));
@@ -240,8 +240,8 @@ test('report stage: a test failure comments on the open issue with its digest, o
   assert.ok(!body.includes('- test (macos-latest):'), 'aggregates stay out of the digest');
 
   const fresh = scripted({ attempts: new Map([[1, [windowsFailed]]]), runAfterRerun: { attempt: 1, status: 'completed', conclusion: 'failure' }, openIssue: undefined });
-  assert.deepEqual(reportStage(7, 1, fresh.dependencies), { ok: true, value: 'opened https://github.com/flowtricks/stacki/issues/200' });
-  assert.deepEqual(fresh.writes[0]?.slice(0, 6), ['issue', 'create', '--repo', 'flowtricks/stacki', '--title', ISSUE_TITLE]);
+  assert.deepEqual(reportStage(7, 1, fresh.dependencies), { ok: true, value: 'opened https://github.com/voltedge-africa/webstudio/issues/200' });
+  assert.deepEqual(fresh.writes[0]?.slice(0, 6), ['issue', 'create', '--repo', 'voltedge-africa/webstudio', '--title', ISSUE_TITLE]);
 
   const lostOnly = scripted({ attempts: new Map([[2, [notAcquired, macAggregate]]]), runAfterRerun: { attempt: 2, status: 'completed', conclusion: 'failure' }, openIssue: undefined });
   assert.deepEqual(reportStage(7, 2, lostOnly.dependencies), { ok: true, value: 'infrastructure only and no issue is open; nothing opened' });

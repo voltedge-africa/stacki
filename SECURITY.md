@@ -3,7 +3,7 @@
 Please report security problems privately, not in a public issue.
 
 Open this repository's **Security** tab and choose **Report a vulnerability**, or go to
-[the private report form](https://github.com/flowtricks/stacki/security/advisories/new).
+[the private report form](https://github.com/voltedge-africa/webstudio/security/advisories/new).
 
 It helps to include:
 

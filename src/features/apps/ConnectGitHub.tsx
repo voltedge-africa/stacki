@@ -60,7 +60,7 @@ interface Pick {
 }
 
 /** Where the docs say how to add the `webstudio-app` topic to a repository. */
-export const WEBSTUDIO_APP_TOPIC_HELP_URL = 'https://stacki.build/docs/apps#publishing-through-github-releases';
+export const WEBSTUDIO_APP_TOPIC_HELP_URL = 'https://webstudio.invalid/docs/apps#publishing-through-github-releases';
 
 /** "3 days ago", "yesterday": how long since an ISO time, for the lists, in the language on screen. */
 export function sinceLabel(iso: string, nowMs: number, formatRelativeTime: Formatters['formatRelativeTime']): string {

@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { canvasRoute } from '../src/features/preview/canvasRoute';
 
 const DEV = 'http://localhost:4321';
-const DEMO = 'https://stacki.build';
+const DEMO = 'https://webstudio.invalid';
 
 test('a dev server at the site root keeps the destination as it is', () => {
   assert.equal(canvasRoute('/about', `${DEV}/#avb-design`, '/'), '/about');

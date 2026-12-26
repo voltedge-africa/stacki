@@ -36,7 +36,7 @@ const SHARED_SOURCE_FORBIDDEN = ['electron/app/autoUpdate.ts', 'electron/app/usa
 const SHARED_SOURCE_PREFIX_FORBIDDEN = 'services/';
 
 const TRACKING_MARKERS = [
-  { label: "Webstudio's usage counter URL", pattern: /stacki-usage-counts/ },
+  { label: "Webstudio's usage counter URL", pattern: /webstudio-usage-counts/ },
   { label: "Webstudio's usage counter sender", pattern: /\b(?:sendUsageCount|USAGE_COUNTS_URL)\b/ },
   { label: 'a sendBeacon call', pattern: /\bsendBeacon\b/ },
   { label: 'electron-updater', pattern: /electron-updater/ },
@@ -90,7 +90,7 @@ const CLIENT_HOSTS_ALLOWED: Readonly<Record<string, string>> = {
   'schema.org':
     "The JSON-LD vocabulary written as the `@context` of the structured-data templates a prop offers (shapeTemplates.ts); text in the person's page, never fetched.",
   'search.yahoo.com': 'The Media RSS namespace identifier the feed reader matches (feedXml.ts); never fetched.',
-  'stacki.build':
+  'webstudio.invalid':
     "Webstudio's own first-party site: reviewed marketplace app icons, loaded only while someone browses the marketplace, and the Submit an app link opened in the browser; the index itself is fetched by Studio's server.",
   'vercel.com': "Validates the Vercel CLI's device sign-in link before it is opened in the browser (publishAccount.ts); Studio never fetches it.",
   'video.bunnycdn.com':

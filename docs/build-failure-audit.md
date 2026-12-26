@@ -2,7 +2,7 @@
 
 ## Scope and method
 
-Reviewed all 188 GitHub Actions runs returned for `flowtricks/stacki`, from April 6 through
+Reviewed all 188 GitHub Actions runs returned for `voltedge-africa/webstudio`, from April 6 through
 October 22, 2026. Of 66 failed runs, 52 still supplied nonempty failed-job logs. Thirteen logs
 were unavailable and one returned no failed-job output. Those runs are not assigned a cause.
 Counts below are failed **runs**, not failed matrix jobs, distinct bugs, or release attempts.
@@ -129,18 +129,18 @@ Five separate create-webstudio publication failures reached npm authentication a
 for example [0.1.65][npm-auth]. They are not Desktop compiler/installer failures and cannot be
 fixed by a local unit test. See [create-webstudio.md](create-webstudio.md) for the authentication path.
 
-[sandbox-first]: https://github.com/flowtricks/stacki/actions/runs/37197495625
-[sandbox-last]: https://github.com/flowtricks/stacki/actions/runs/38410755516
-[worker]: https://github.com/flowtricks/stacki/actions/runs/39771929447
-[studio-windows]: https://github.com/flowtricks/stacki/actions/runs/39252086627
-[cleanup]: https://github.com/flowtricks/stacki/actions/runs/39253227879
-[save]: https://github.com/flowtricks/stacki/actions/runs/39774595929
-[terminal]: https://github.com/flowtricks/stacki/actions/runs/39340179233
-[browser]: https://github.com/flowtricks/stacki/actions/runs/39490521172
-[wasm]: https://github.com/flowtricks/stacki/actions/runs/39262452196
-[wasm-again]: https://github.com/flowtricks/stacki/actions/runs/39339028870
-[windows-sign]: https://github.com/flowtricks/stacki/actions/runs/39432813944
-[mac-sign]: https://github.com/flowtricks/stacki/actions/runs/34596247857
-[win-sign]: https://github.com/flowtricks/stacki/actions/runs/35341234541
-[appimage]: https://github.com/flowtricks/stacki/actions/runs/38919782379
-[npm-auth]: https://github.com/flowtricks/stacki/actions/runs/39518762804
+[sandbox-first]: https://github.com/voltedge-africa/webstudio/actions/runs/37197495625
+[sandbox-last]: https://github.com/voltedge-africa/webstudio/actions/runs/38410755516
+[worker]: https://github.com/voltedge-africa/webstudio/actions/runs/39771929447
+[studio-windows]: https://github.com/voltedge-africa/webstudio/actions/runs/39252086627
+[cleanup]: https://github.com/voltedge-africa/webstudio/actions/runs/39253227879
+[save]: https://github.com/voltedge-africa/webstudio/actions/runs/39774595929
+[terminal]: https://github.com/voltedge-africa/webstudio/actions/runs/39340179233
+[browser]: https://github.com/voltedge-africa/webstudio/actions/runs/39490521172
+[wasm]: https://github.com/voltedge-africa/webstudio/actions/runs/39262452196
+[wasm-again]: https://github.com/voltedge-africa/webstudio/actions/runs/39339028870
+[windows-sign]: https://github.com/voltedge-africa/webstudio/actions/runs/39432813944
+[mac-sign]: https://github.com/voltedge-africa/webstudio/actions/runs/34596247857
+[win-sign]: https://github.com/voltedge-africa/webstudio/actions/runs/35341234541
+[appimage]: https://github.com/voltedge-africa/webstudio/actions/runs/38919782379
+[npm-auth]: https://github.com/voltedge-africa/webstudio/actions/runs/39518762804

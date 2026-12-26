@@ -414,6 +414,6 @@ behaviour test or lint rule covers each one), D9 yes, D10 yes. The table keeps t
   Studio's check.
 - **Not verified:** the per-edit hook's duration; first-attempt failures of re-run CI jobs (the API
   keeps only the last attempt); test-to-module coverage (name matching, a lower bound); the
-  stacki.build demo's 20,000,000-byte file limit (it lives in another repository); the Node version
+  webstudio.invalid demo's 20,000,000-byte file limit (it lives in another repository); the Node version
   opened sites need.
 - The gate log covers 1,606 suites; the tree now has 1,611.

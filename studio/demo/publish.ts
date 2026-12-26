@@ -12,7 +12,7 @@ import { DEFAULT_PUBLISH_CONFIG, parsePublishConfig, parsePublishTarget, type Pu
 export const PUBLISH_NOTE = 'This is a demo, so nothing is really published. Your edits stay in this browser.';
 
 /** The project Webstudio's own site is built from: the one this demo is a copy of. */
-export const DEMO_REPOSITORY = 'flowtricks/stacki';
+export const DEMO_REPOSITORY = 'voltedge-africa/webstudio';
 export const DEMO_GITHUB_ACCOUNT = 'webstudio-demo';
 /** Plainly not an account ID, so it can never be mistaken for a credential. */
 export const DEMO_CLOUDFLARE_ACCOUNT = 'demo-account';

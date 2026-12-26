@@ -66,7 +66,7 @@ test('the demo resolves uploads first, then built src assets, then public files'
   const uploads: Readonly<Record<string, string>> = { 'public/new.png': 'blob:x' };
   const publicURL = publicAssetResolver(BASE);
   const resolve = (file: string) => uploads[file] ?? built[file] ?? publicURL(file);
-  const origin = 'https://stacki.build';
+  const origin = 'https://webstudio.invalid';
   assert.equal(assetSiteURL('/studio/api/asset?file=src%2Fassets%2Ficons%2Fcheck.svg', origin, resolve), '/demo/site/_astro/check.Xg4MdlYL.svg');
   assert.equal(assetSiteURL('/studio/api/asset?file=public%2Fnew.png', origin, resolve), 'blob:x');
   assert.equal(assetSiteURL('/studio/api/asset?file=public%2Fog.png', origin, resolve), '/demo/site/og.png');

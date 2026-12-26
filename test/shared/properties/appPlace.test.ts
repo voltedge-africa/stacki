@@ -26,7 +26,7 @@ const INDEX = parseMarketplaceIndex({
       name: 'Heat map',
       description: 'Clicks over the canvas.',
       author: 'octocat',
-      icon: 'https://stacki.build/api/marketplace/icons/heat-map.png',
+      icon: 'https://webstudio.invalid/api/marketplace/icons/heat-map.png',
       categories: [],
       source: { owner: 'octocat', repository: 'heat-map', asset: 'heat-map.zip' },
       versions: [{ version: '1.0.0', tag: 'v1.0.0', sha256: 'a'.repeat(64) }],

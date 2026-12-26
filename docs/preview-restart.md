@@ -52,7 +52,7 @@ From the table (`electron/preview/restartTriggers.ts`):
   `import()`, `require()` or `new URL('./…', import.meta.url)`, resolved as Node and Vite do (`./fonts.js` naming
   `fonts.ts`, a folder's `index`, a JSON file), and followed through the files it finds. Why the imported files:
   Node keeps every module it has loaded, so a helper the config imports keeps its old content for as long as the
-  server runs (flowtricks/stacki-releases#5). Packages are not followed; an install restarts through its lockfile. The
+  server runs (voltedge-africa/webstudio-releases#5). Packages are not followed; an install restarts through its lockfile. The
   watcher watches each folder that holds such a file (not the file: a save that renames a new file over the old one
   ends a watch on the file), and reads the list again whenever the config or one of its files changes.
 - `typescript-config`: `tsconfig.json`, `jsconfig.json`.

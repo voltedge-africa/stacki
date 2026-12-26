@@ -334,7 +334,7 @@ test('session models and MCP capabilities: read when present, empty when absent,
   assert.deepEqual(bare.value.mcp, { http: false, sse: false }, 'an agent that names no MCP kinds is given stdio servers only');
 });
 
-// OpenCode reports every model of every connected provider as one `select` option (flowtricks/stacki#169: 852 of them).
+// OpenCode reports every model of every connected provider as one `select` option (voltedge-africa/webstudio#169: 852 of them).
 // A cap below the catalog refused the option, and the skip-invalid list dropped it, so the model picker came up empty.
 // Shape written from the issue's report of `opencode acp`, not recorded: values are `provider/model`, names
 // `Provider / Model`.

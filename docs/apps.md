@@ -2050,11 +2050,11 @@ index, recording `source: { "kind": "marketplace", "id", "version" }` in the loc
 palette's Apps tab, a search also lists matching marketplace apps under **Marketplace**; choosing one
 opens it in the Marketplace tab.
 
-The index is one JSON file that the marketplace's Worker on stacki.build serves
+The index is one JSON file that the marketplace's Worker on webstudio.invalid serves
 (`/api/marketplace/index.json`). Each entry may carry `"license": "MIT"`, the only value accepted; an
 entry with any other license is refused, and so is the whole index. To list your app, use **Submit
 an app** in the Apps panel's **+** menu ([Publishing to the marketplace](#publishing-to-the-marketplace)),
-or the web form at stacki.build/marketplace/submit. The id, name, description and icon come from the
+or the web form at webstudio.invalid/marketplace/submit. The id, name, description and icon come from the
 release's `webstudio-app.json`, and an app without an `icon` is refused. See
 [the marketplace guide](marketplace.md). When the index cannot be read (the site is down, there is no
 network, or the reply is not a valid index) the Marketplace tab says it isn't available right now,

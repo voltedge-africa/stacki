@@ -36,7 +36,7 @@ export default tseslint.config(
     },
   },
   {
-    // The editor and the stacki.build demo choose from lists with the custom
+    // The editor and the webstudio.invalid demo choose from lists with the custom
     // dropdown (vendor/webstudio/src/ui/Dropdown.tsx), never a native <select>.
     files: ['src/**/*.{ts,tsx}', 'demo/**/*.{ts,tsx}'],
     plugins: { webstudio },

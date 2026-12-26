@@ -51,7 +51,7 @@ function request(values: readonly (string | number | null)[], id = 'r1') {
 function harness() {
   const rendered: (string | undefined)[] = [];
   const posted: Record<string, unknown>[] = [];
-  const variants = new DemoVariants('https://stacki.build', async (path, change) => {
+  const variants = new DemoVariants('https://webstudio.invalid', async (path, change) => {
     assert.equal(path, '/');
     rendered.push(change?.text);
     return change === undefined ? '<html>baseline</html>' : `<html>${change.text.length}</html>`;

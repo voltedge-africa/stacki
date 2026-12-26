@@ -1334,7 +1334,7 @@ caps command time and output. Progress counts completed stages, not elapsed time
 `studio:upgradeCheck` (project path) answers what Settings > Webstudio Studio may offer; `studio:upgrade`
 (project path, `requestId`) runs it and reports through the same `studio:progress` event as an install.
 `shared/ipc/studioUpgrade.ts` holds the pure rules and both parsers. The latest version is the newest
-`flowtricks/stacki-releases` release that carries a Studio bundle (`latestRelease`); offline or
+`voltedge-africa/webstudio-releases` release that carries a Studio bundle (`latestRelease`); offline or
 unparsable versions answer `unavailable` and the box shows nothing. Only an exact stable version is compared.
 A behind version is `ready` only when nothing an upgrade would lose or break exists. The updater replaces
 the whole `studio/` folder and keeps just `retainedPath` entries (no merge), so a conflict is: an edited
@@ -4013,10 +4013,10 @@ sends `apps:foldersChanged` (`parseAppFoldersChange`); Studio's editor polls `/s
 in the file manager.
 
 The official marketplace's index is `shared/properties/appMarketplace.ts` (`parseMarketplaceIndex`:
-bounded entries, versions, categories and strings; icons only under `https://stacki.build/api/marketplace/icons/`;
+bounded entries, versions, categories and strings; icons only under `https://webstudio.invalid/api/marketplace/icons/`;
 a version's optional `webstudio` range, parsed as `webstudioVersionMin`). The parsed index parses again (`iconURL`,
 `webstudioVersionMin`), because the renderer re-checks the IPC reply with the same parser.
-`electron/project/appMarketplace.ts` fetches it (a constant address on stacki.build; a development build may override
+`electron/project/appMarketplace.ts` fetches it (a constant address on webstudio.invalid; a development build may override
 it with `WEBSTUDIO_MARKETPLACE_INDEX_URL`) and downloads approved versions as public, refusing any whose
 SHA-256 differs from the index. `apps:marketplace` needs `marketplace:view` and
 `apps:installMarketplace` needs `marketplace:install`, in main and on the Studio server; the lockfile

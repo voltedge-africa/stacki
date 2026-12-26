@@ -4,7 +4,7 @@
 // and the editor opens the one to change the other. They don't have to be. An
 // Astro integration can call injectRoute() for every page it ships, and then a
 // site consists of a config file and nothing else — the pages live inside a
-// dependency (github.com/flowtricks/stacki/issues/7).
+// dependency (github.com/voltedge-africa/webstudio/issues/7).
 //
 // Nothing on disk names those routes, so the dev server is asked instead: as
 // Astro resolves its routes it hands the list to integrations, and the preview

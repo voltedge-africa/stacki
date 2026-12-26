@@ -103,12 +103,12 @@ jobs:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
           TAG: ${{ steps.target.outputs.tag }}
         run: |
-          if ! gh release view "$TAG" --repo flowtricks/stacki-releases >/dev/null 2>&1; then
-            gh release create "$TAG" --repo flowtricks/stacki-releases --draft --title "${TAG#v}" --notes ""
+          if ! gh release view "$TAG" --repo voltedge-africa/webstudio-releases >/dev/null 2>&1; then
+            gh release create "$TAG" --repo voltedge-africa/webstudio-releases --draft --title "${TAG#v}" --notes ""
           fi
-          gh release upload "$TAG" candidate/* --repo flowtricks/stacki-releases --clobber
+          gh release upload "$TAG" candidate/* --repo voltedge-africa/webstudio-releases --clobber
           if [ -d optional-demo ] && [ -n "$(ls -A optional-demo)" ]; then
-            gh release upload "$TAG" optional-demo/* --repo flowtricks/stacki-releases --clobber || echo "::warning::the optional demo did not upload; the site keeps its last copy"
+            gh release upload "$TAG" optional-demo/* --repo voltedge-africa/webstudio-releases --clobber || echo "::warning::the optional demo did not upload; the site keeps its last copy"
           fi
       - name: Publish once every required file is on the draft
         if: steps.target.outputs.dry_run == 'false'
@@ -116,15 +116,15 @@ jobs:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
           TAG: ${{ steps.target.outputs.tag }}
         run: |
-          gh release download "$TAG" --repo flowtricks/stacki-releases --pattern 'latest*.yml' --dir uploaded --clobber
+          gh release download "$TAG" --repo voltedge-africa/webstudio-releases --pattern 'latest*.yml' --dir uploaded --clobber
           for name in $(ls candidate); do
-            gh release view "$TAG" --repo flowtricks/stacki-releases --json assets --jq '.assets[].name' | grep -qxF "$name" || { echo "missing $name on the draft; refusing to publish"; exit 1; }
+            gh release view "$TAG" --repo voltedge-africa/webstudio-releases --json assets --jq '.assets[].name' | grep -qxF "$name" || { echo "missing $name on the draft; refusing to publish"; exit 1; }
           done
           for feed in uploaded/*.yml; do
             cmp -s "$feed" "candidate/$(basename "$feed")" || { echo "$(basename "$feed") on the draft differs from the candidate's; refusing to publish"; exit 1; }
           done
-          gh release edit "$TAG" --repo flowtricks/stacki-releases --draft=false --latest
+          gh release edit "$TAG" --repo voltedge-africa/webstudio-releases --draft=false --latest
 
-      # No site deploy here: stacki.build bakes the create-webstudio package, which npm
+      # No site deploy here: webstudio.invalid bakes the create-webstudio package, which npm
       # does not have yet at this point (1.4.7 and 1.4.8 were built from the old one).
       # Release post deploys it after wait-npm and verifies it over HTTP.

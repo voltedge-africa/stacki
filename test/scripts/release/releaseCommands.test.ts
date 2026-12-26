@@ -6,18 +6,18 @@
 // attempts at, below and above its bound. Nothing here reaches GitHub, npm or the network.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
-import { flowtricksEnvironment, pollUntil, readOnlyViolation, systemCommandRunner, type CommandRequest } from '../../../scripts/release/releaseCommands.mts';
+import { voltedgeEnvironment, pollUntil, readOnlyViolation, systemCommandRunner, type CommandRequest } from '../../../scripts/release/releaseCommands.mts';
 import { fail, ok } from '../../../scripts/release/releaseResult.mts';
 
 const gh = (...argumentsList: string[]): CommandRequest => ({ command: 'gh', argumentsList });
 
 test('the commands the helpers use are read-only', () => {
   const accepted: readonly CommandRequest[] = [
-    gh('run', 'list', '--repo', 'flowtricks/stacki', '--json', 'headSha'),
+    gh('run', 'list', '--repo', 'voltedge-africa/webstudio', '--json', 'headSha'),
     gh('run', 'view', '1', '--json', 'jobs'),
     gh('release', 'view', 'v1.4.4', '--json', 'assets'),
-    gh('api', 'repos/flowtricks/stacki/commits/abc/check-runs'),
-    gh('auth', 'token', '--user', 'flowtricks'),
+    gh('api', 'repos/voltedge-africa/webstudio/commits/abc/check-runs'),
+    gh('auth', 'token', '--user', 'voltedge-africa'),
     { command: 'git', argumentsList: ['ls-remote', '--tags', 'origin'] },
     { command: 'npm', argumentsList: ['view', 'create-webstudio', 'version'] },
     { command: 'npm', argumentsList: ['pack', 'create-webstudio@1.4.4', '--dry-run', '--json'] },
@@ -66,23 +66,23 @@ test('the system runner reports a failing command as a value', () => {
   assert.equal(result.error.code, 'command-failed');
 });
 
-test('flowtricksEnvironment keeps an existing token and falls back quietly without the account', () => {
+test('voltedgeEnvironment keeps an existing token and falls back quietly without the account', () => {
   const base = { GH_TOKEN: 'already-set' };
   assert.equal(
-    flowtricksEnvironment(base, () => fail('command-failed', 'no')),
+    voltedgeEnvironment(base, () => fail('command-failed', 'no')),
     base,
   );
   const none = {};
   assert.equal(
-    flowtricksEnvironment(none, () => fail('command-failed', 'no account')),
+    voltedgeEnvironment(none, () => fail('command-failed', 'no account')),
     none,
   );
   assert.deepEqual(
-    flowtricksEnvironment(none, () => ok('tok\n')),
+    voltedgeEnvironment(none, () => ok('tok\n')),
     { GH_TOKEN: 'tok' },
   );
   assert.equal(
-    flowtricksEnvironment(none, () => ok('  \n')),
+    voltedgeEnvironment(none, () => ok('  \n')),
     none,
   );
 });

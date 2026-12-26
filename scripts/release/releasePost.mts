@@ -5,7 +5,7 @@
 //   --stage=resolve --run-id=<id>           what finished: a Release run for a vX.Y.Z tag push, and how
 //   --stage=publish-npm --version=X --sha=S  dispatch publish-create-webstudio.yml (or find the run already
 //                                            going, or see the version already on npm) and wait for it
-//   --stage=deploy-site --version=X          dispatch the stacki.build deploy and wait, when the
+//   --stage=deploy-site --version=X          dispatch the webstudio.invalid deploy and wait, when the
 //                                            RELEASE_DISPATCH_TOKEN secret exists; otherwise a warning
 //   --stage=rerun --run-id=<id> --attempt=N  the failure path: rerunPolicy.mts decides, by rule, whether
 //                                            one rerun of the failed jobs is due
@@ -18,7 +18,7 @@
 import { pathToFileURL } from 'node:url';
 import { assert } from '../policy/assert.mts';
 import { systemReporter, type Reporter } from './actionsReport.mts';
-import { flowtricksEnvironment, pollUntil, systemCommandRunner, systemSleeper, type CommandRunner, type Sleeper } from './releaseCommands.mts';
+import { voltedgeEnvironment, pollUntil, systemCommandRunner, systemSleeper, type CommandRunner, type Sleeper } from './releaseCommands.mts';
 import { fail, ok, type Result } from './releaseResult.mts';
 import { listRuns, newestSince, viewRun, waitForRunToAppear, waitForRunToComplete, type WorkflowRun } from './releaseRuns.mts';
 import { SOURCE_REPOSITORY } from './releaseStatus.mts';
@@ -26,7 +26,7 @@ import { parseVersion } from './releaseVersion.mts';
 import { systemWriteRunner, type WriteRunner } from './releaseWrite.mts';
 import { decideRerun, parseAnnotations, parseRunJobs, splitFailedLog, type FailedJob, type RerunDecision } from './rerunPolicy.mts';
 
-export const SITE_REPOSITORY = 'flowtricks/stacki-marketing-site';
+export const SITE_REPOSITORY = 'voltedge-africa/webstudio-marketing-site';
 
 export const POST_LIMITS = {
   appearMinutes: 5,
@@ -156,14 +156,14 @@ export async function publishNpm(version: string, sha: string, dependencies: Pos
     return fail(
       'publish-failed',
       `Publish create-webstudio ended ${finished.value.conclusion ?? 'without a conclusion'}: ${finished.value.url}. An E404 on PUT means npm's trusted publisher ` +
-        'for create-webstudio no longer names flowtricks/stacki and publish-create-webstudio.yml (docs/create-webstudio.md).',
+        'for create-webstudio no longer names voltedge-africa/webstudio and publish-create-webstudio.yml (docs/create-webstudio.md).',
     );
   }
   return ok(`Publish create-webstudio succeeded: ${finished.value.url}`);
 }
 
 // The final verify always checks the site, through public HTTP (verifyRelease.mts needs no token
-// for it). 1.4.7 and 1.4.8 passed their verify with the site rows left out while stacki.build still
+// for it). 1.4.7 and 1.4.8 passed their verify with the site rows left out while webstudio.invalid still
 // served the old version: a deploy that was skipped or built too early must fail the verify loudly.
 export const POST_VERIFY_GROUPS = 'release,npm,site';
 
@@ -175,7 +175,7 @@ export async function deploySite(tokenPresent: 'yes' | 'no', dependencies: PostD
     return {
       kind: 'skipped',
       reason:
-        'No token that can dispatch the stacki.build deploy (RELEASE_DISPATCH_TOKEN or GH_TOKEN) is set, so the deploy was not ' +
+        'No token that can dispatch the webstudio.invalid deploy (RELEASE_DISPATCH_TOKEN or GH_TOKEN) is set, so the deploy was not ' +
         'dispatched. The final verify still checks the site and fails until it serves this version (the site rebuilds daily at 06:17 UTC).',
     };
   }
@@ -274,9 +274,9 @@ export function renderFinalSummary(version: string, results: ReadonlyMap<string,
     '|---|---|',
     ...rows,
     '',
-    `- Release: https://github.com/flowtricks/stacki-releases/releases/tag/v${version}`,
+    `- Release: https://github.com/voltedge-africa/webstudio-releases/releases/tag/v${version}`,
     `- npm: https://www.npmjs.com/package/create-webstudio/v/${version}`,
-    '- Site: https://stacki.build (its /webstudio-release.txt names the version it was built from)',
+    '- Site: https://webstudio.invalid (its /webstudio-release.txt names the version it was built from)',
     '',
     allGreen ? 'Next: restart a running `bun run dev` only if you ran the full gate locally.' : 'Next: open the first red stage above; docs/release-runbook.md "If it fails" has its single next step.',
   ].join('\n');
@@ -357,17 +357,17 @@ async function runStage(parsed: PostArguments, dependencies: PostDependencies, e
         case 'skipped':
           reporter.warning(site.reason);
           reporter.output('verify_groups', POST_VERIFY_GROUPS);
-          reporter.summary(`## stacki.build: deploy not dispatched\n\n${site.reason}`);
+          reporter.summary(`## webstudio.invalid: deploy not dispatched\n\n${site.reason}`);
           return 0;
         case 'deployed':
           reporter.output('verify_groups', POST_VERIFY_GROUPS);
-          reporter.summary(`## stacki.build deployed\n\n${site.url}`);
+          reporter.summary(`## webstudio.invalid deployed\n\n${site.url}`);
           return 0;
         case 'failed':
           // The desktop release and npm are already public; the final verify reports the site.
           reporter.warning(site.reason);
           reporter.output('verify_groups', POST_VERIFY_GROUPS);
-          reporter.summary(`## stacki.build: deploy failed\n\n${site.reason}`);
+          reporter.summary(`## webstudio.invalid: deploy failed\n\n${site.reason}`);
           return 0;
         default: {
           const exhaustive: never = site;
@@ -435,7 +435,7 @@ async function main(argumentsList: readonly string[]): Promise<number> {
     console.error(parsed.error.message);
     return 2;
   }
-  const environment = flowtricksEnvironment(process.env, systemCommandRunner(process.env));
+  const environment = voltedgeEnvironment(process.env, systemCommandRunner(process.env));
   const dependencies: PostDependencies = {
     runner: systemCommandRunner(environment),
     writer: systemWriteRunner(environment),

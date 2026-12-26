@@ -275,7 +275,7 @@ test('inside a slot whose comments were stripped, the instance is found by its r
 });
 
 test('a variant switches on a slotted instance whose slot holds inline elements', () => {
-  // Like the overview Paragraph on stacki.build: placed in a named slot, which the
+  // Like the overview Paragraph on webstudio.invalid: placed in a named slot, which the
   // component spreads onto its root, with inline code inside its own slot.
   const attrs = { ...BASE, slot: str('column2') };
   const template = templateFor(attrs);
@@ -311,7 +311,7 @@ test('emptying a slot renders the component as if nothing were written in it', (
   );
 });
 
-// A button shaped like stacki.build's: `variant` picks the arm of a props union, and
+// A button shaped like webstudio.invalid's: `variant` picks the arm of a props union, and
 // each arm shows its own props. An arrow has a direction and a label that falls back
 // to Next or Previous; a download falls back to Download; a main button renders only
 // with content. The hero instance is a download with no content.
@@ -444,7 +444,7 @@ test('a default the component tells apart from absence is not collapsed', () => 
   assert.equal(heroRender(template, { variant: str('arrow'), emphasis: str('primary') }), undefined, 'Elsewhere it refuses rather than guess');
 });
 
-// A row of chips like stacki.build's: `items`, an array of strings written as a
+// A row of chips like webstudio.invalid's: `items`, an array of strings written as a
 // literal, rendered by a `.map()`, and a `marginTop` choice. The scan types the list
 // only as code; the instance's literal makes it a list.
 const CHIPS = 'src/components/site/Chips.astro';

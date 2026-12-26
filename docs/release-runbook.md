@@ -54,7 +54,7 @@ for any run: `node --experimental-strip-types scripts/release/runDigest.mts --ru
 | `STOPPED: Check: ...` with `policy` or `test static` | Format, lint, types or the policy or Windows risk scan; the digest names the file. |
 | `STOPPED: Candidate: ...` | The app did not build, sign, notarize or start. Real failure; same as above. |
 | `forecast: AT RISK, n job(s) still waiting for a GitHub runner` | Nothing; GitHub capacity. It keeps waiting; an unacquired job is rerun once. |
-| `promoting vX.Y.Z failed twice` | Open the run; nothing was rebuilt, so it is an upload or a token. Fix, then `gh run rerun <id> --failed --repo flowtricks/stacki`. Never move the tag. |
+| `promoting vX.Y.Z failed twice` | Open the run; nothing was rebuilt, so it is an upload or a token. Fix, then `gh run rerun <id> --failed --repo voltedge-africa/webstudio`. Never move the tag. |
 | `release.yml did not start within 3 minutes of the tag` | Check Actions for a Release run on the tag; run the command again. |
 | `main could not be fast-forwarded` | Someone pushed meanwhile; run again. |
 | `Release post ended failure` | Desktop is live. The post summary names the stage (npm, site, verify) and its one step (section 5). |
@@ -96,22 +96,22 @@ them was on `main`. Instead:
   `ELECTRON_RUN_AS_NODE`, never set it to `''`; bounded retries on `EBUSY`/`EPERM`/`ENOTEMPTY`; wait for
   observable state with `pollUntil`/`waitFor` (`test/helpers/waitFor.mts`), never a fixed sleep; no
   fonts, locale or timezone; pointer probes are macOS-only; no token-shaped literals.
-- Credentials: nobody pastes tokens into chat or code; `gh` must be signed in as `flowtricks`.
+- Credentials: nobody pastes tokens into chat or code; `gh` must be signed in as `voltedge-africa`.
 - Release post failures: npm E404 is the trusted publisher (npmjs.com > create-webstudio > Settings >
-  Trusted Publisher: `flowtricks` / `webstudio` / `publish-create-webstudio.yml`), then Actions > Release
+  Trusted Publisher: `voltedge-africa` / `webstudio` / `publish-create-webstudio.yml`), then Actions > Release
   post > Run workflow with the Release run id. npm lag after 30 minutes: run Release post again
   later, never republish. A failed site deploy leaves the old site up.
 - An agent running a release must not sit on a permission prompt: `release:ship -- --confirm` needs
-  only `gh` (as `flowtricks`) and `git`; start it where those are already allowed.
+  only `gh` (as `voltedge-africa`) and `git`; start it where those are already allowed.
 
 ## 7. Manual fallback (only if the scripts are broken)
 
-From a fresh clone, as `flowtricks`, with the full gate passed on the commit (preflight), and
+From a fresh clone, as `voltedge-africa`, with the full gate passed on the commit (preflight), and
 Check and Candidate green on it:
 
 ```sh
 node --experimental-strip-types scripts/release/promote.mts --sha=<sha> --tag=vX.Y.Z --dry-run=true   # the proof
-gh api --method POST repos/flowtricks/stacki/git/refs -f ref=refs/tags/vX.Y.Z -f sha=<sha>
+gh api --method POST repos/voltedge-africa/webstudio/git/refs -f ref=refs/tags/vX.Y.Z -f sha=<sha>
 node --experimental-strip-types scripts/release/verifyRelease.mts X.Y.Z --wait-minutes=15
 ```
 

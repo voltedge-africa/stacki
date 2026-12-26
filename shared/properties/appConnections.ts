@@ -6,7 +6,7 @@
 // Who holds what:
 // - This registry (public): each provider's endpoints, the scopes Webstudio's
 //   registered app may ask for, and whether the provider takes PKCE itself.
-// - The broker on stacki.build (the marketing site's Worker,
+// - The broker on webstudio.invalid (the marketing site's Worker,
 //   worker/oauth/providers.ts, which must match this file): the client ids and
 //   client secrets, and a fixed redirect, `/api/oauth/<provider>/callback`. It
 //   checks the requested scopes against the same allowlist, exchanges and
@@ -78,7 +78,7 @@ export const WEBSTUDIO_CONNECTION_PROVIDERS: { readonly [P in WebstudioConnectio
 };
 
 /** Where the broker runs in a release. A development build may point elsewhere (`WEBSTUDIO_OAUTH_BROKER`, e.g. `wrangler dev`). */
-export const WEBSTUDIO_BROKER_ORIGIN = 'https://stacki.build';
+export const WEBSTUDIO_BROKER_ORIGIN = 'https://webstudio.invalid';
 
 export function isWebstudioConnectionProvider(input: unknown): input is WebstudioConnectionProviderId {
   return WEBSTUDIO_CONNECTION_PROVIDER_IDS.some((id) => id === input);
@@ -110,7 +110,7 @@ export function parseBrokerOrigin(input: string): string {
 }
 
 /**
- * The broker a host uses: stacki.build in a release, always; a development build or a local Studio may
+ * The broker a host uses: webstudio.invalid in a release, always; a development build or a local Studio may
  * point at a local `wrangler dev` with `WEBSTUDIO_OAUTH_BROKER`, so the flow is testable without deploying.
  */
 export function webstudioBrokerOrigin(environment: Readonly<Record<string, string | undefined>>, build: 'release' | 'development'): string {

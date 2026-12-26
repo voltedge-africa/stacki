@@ -2,7 +2,7 @@
 // in the frame after the drop or the one after it, long before the page is rebuilt. A swipe
 // that does not hold still scrolls and starts no drag.
 // Method: the iPhone 13 profile against a running editor (STUDIO_URL, default the
-// stacki.build demo on :8787), in two engines, because Playwright cannot pan WebKit natively:
+// webstudio.invalid demo on :8787), in two engines, because Playwright cannot pan WebKit natively:
 //   • WebKit (Safari's engine): the touch is dispatched as iOS sends it (pointerdown and
 //     touchstart, a hold, then pointermove and touchmove, then pointerup). Once the drag has
 //     started, every touchmove must be cancelled, which is what stops iOS from turning it into

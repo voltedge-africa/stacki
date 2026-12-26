@@ -2,7 +2,7 @@ import { assert } from '../../../shared/core/assert';
 
 // When the editor docks its side panels beside the canvas, and when it collapses them into
 // overlays so the canvas takes the full width. Desktop owns the rule; Studio and the
-// stacki.build demo read it through Studio's vendored copy of this file.
+// webstudio.invalid demo read it through Studio's vendored copy of this file.
 //
 // The trigger is the width left for the canvas, not the window width. A window-width
 // breakpoint ignores how wide the user dragged the panels: a 700px query kept an 825px

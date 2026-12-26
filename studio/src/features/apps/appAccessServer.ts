@@ -241,7 +241,7 @@ function send(response: ServerResponse, value: unknown): void {
   response.end(JSON.stringify(value));
 }
 
-/** The connections broker: stacki.build, or a local `wrangler dev` for a Studio run in development. */
+/** The connections broker: webstudio.invalid, or a local `wrangler dev` for a Studio run in development. */
 export function studioBroker(): string {
   return webstudioBrokerOrigin(process.env, process.env['NODE_ENV'] === 'development' && !process.env['STUDIO_CONTAINER_TOKEN'] ? 'development' : 'release');
 }

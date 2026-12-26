@@ -1,8 +1,8 @@
 // The address a host page may keep in step with the page open on the canvas.
 //
 // Studio keeps its place in the `/studio` search parameters (studioRouter.ts). The static demo
-// on stacki.build stands at the site's own addresses
-// (stacki.build/studio/ opens the Studio page), so it installs a host on the global
+// on webstudio.invalid stands at the site's own addresses
+// (webstudio.invalid/studio/ opens the Studio page), so it installs a host on the global
 // object before it loads this client. The client asks the host which page to open
 // first, tells it every page it opens (with the entry a template page shows, which has
 // an address of its own), lets it open pages when the address changes

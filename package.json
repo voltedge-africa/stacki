@@ -3,7 +3,7 @@
   "productName": "Webstudio",
   "version": "1.4.34",
   "description": "Webstudio — a visual Astro builder with live preview and publishing.",
-  "homepage": "https://github.com/flowtricks/stacki",
+  "homepage": "https://github.com/voltedge-africa/webstudio",
   "main": "dist/electron/main.js",
   "bin": {
     "webstudio": "dist/cli/webstudio.cjs"
@@ -198,7 +198,7 @@
     },
     "publish": {
       "provider": "github",
-      "owner": "flowtricks",
+      "owner": "voltedge-africa",
       "repo": "webstudio-releases",
       "releaseType": "release"
     },

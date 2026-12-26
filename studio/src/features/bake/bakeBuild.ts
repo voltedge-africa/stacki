@@ -24,7 +24,7 @@ const PROBE_PAGES_MAX = 2_000;
 
 /** The child's heap, stated rather than left to Node's default. Node sizes its default
  * heap from the machine, about 2 GB on an 8 GB CI runner, and a probed build of a real
- * site needs more: stacki.build's home page alone asks for 40,000 renderings, and its
+ * site needs more: webstudio.invalid's home page alone asks for 40,000 renderings, and its
  * build peaks near 3 GB. A child that runs out is killed mid-build, the bake drops every
  * probe, and the demo then refuses every component prop edit. So the child gets a share
  * of the machine's memory, never less than Node's own floor and never more than the cap. */

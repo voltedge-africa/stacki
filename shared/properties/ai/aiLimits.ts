@@ -94,7 +94,7 @@ export const AI_LIMITS = {
    * Choices in one config option, modes and models in one session. The list is the person's own connected-model catalog
    * (OpenCode reports every model of every provider they connected, 850 and more in one select), so it is bounded only by
    * what an array holds (AGENTS.md rule 11). A smaller cap refused the whole option and the model picker came up empty
-   * (flowtricks/stacki#169).
+   * (voltedge-africa/webstudio#169).
    */
   configChoicesMax: PLATFORM_LIMITS.arrayLengthMax,
   /** Permission choices offered for one request. */

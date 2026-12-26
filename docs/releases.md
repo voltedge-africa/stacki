@@ -1044,7 +1044,7 @@ include later changes.
 
 - Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.13.
 - **Fixes**
-  - studio: keep every demo file within stacki.build's 20 MB bound
+  - studio: keep every demo file within webstudio.invalid's 20 MB bound
 
 ## 1.4.12
 
@@ -1172,7 +1172,7 @@ include later changes.
   - roles: provider-aware member add; Roles in shared Settings list
   - studio: passkey setup code steps in sign-in setup
 - **Fixes**
-  - release: deploy stacki.build after npm, and always verify it
+  - release: deploy webstudio.invalid after npm, and always verify it
   - preview: a self-closing <style /> no longer unstyles the next block
   - pages: no Homepage section or missing-fields note on templates
   - studio: treat GitHub 403 limits as waits, spare GitHub on login
@@ -1653,7 +1653,7 @@ include later changes.
   show each value at once in Desktop. Saves no longer reload the canvas on pages whose JSON-LD
   script carries a source marker.
 - The Studio demo bake sizes its build heap: on a 2 GB heap it silently shipped no component
-  states, so prop changes did nothing on stacki.build. A lost probe is now logged.
+  states, so prop changes did nothing on webstudio.invalid. A lost probe is now logged.
 - Demo notices use Webstudio's toasts.
 - Update checks stay quiet on dropped connections and GitHub 5xx or 429 responses, and the File
   menu reports a running download.
@@ -1716,9 +1716,9 @@ include later changes.
   test allows a file to import `demo/` only when the release really leaves it out.
 - Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.0.17.
 
-## 1.0.16 the editor on stacki.build, instant reorders, touch and rem
+## 1.0.16 the editor on webstudio.invalid, instant reorders, touch and rem
 
-- stacki.build opens every page in the Studio demo, starting in preview: docs entries through
+- webstudio.invalid opens every page in the Studio demo, starting in preview: docs entries through
   their template page and entry switcher, prop edits rendered without Astro (variants, lists and
   layouts included), preview links, downloads and back/forward behaving like the site, and the
   reset bar shown only once there are edits.
@@ -1731,7 +1731,7 @@ include later changes.
 - Studio: Navigator picks scroll the canvas, through smooth-scroll libraries too; the editor
   collapses by canvas width; Safari and iOS fixes; swipes scroll the Style panel.
 - Desktop: preview mode opens off-site redirects in the browser; the app is 28.8 MB smaller.
-- Each release uploads the optional Studio demo and asks stacki.build to rebuild.
+- Each release uploads the optional Studio demo and asks webstudio.invalid to rebuild.
 - Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.0.16.
 
 ## 1.0.15 collection fields stick, prop renames follow through
@@ -2381,12 +2381,12 @@ The replacement is 0.1.78; the existing 0.1.77 tag and unpublished draft are ret
   forms while preserving source and exposing their markup as editable elements.
 - Optional content fields use blue reset labels: Option-click to clear, or click and choose Reset.
 - Project startup shows one loading indicator while dependencies and the preview are starting.
-- [PR #54](https://github.com/flowtricks/stacki/pull/54): Project dependencies and Cloudflare's
+- [PR #54](https://github.com/voltedge-africa/webstudio/pull/54): Project dependencies and Cloudflare's
   Wrangler install use the site's package manager, preferring `package.json` over its lockfile.
   Cancelling Cloudflare sign-in lets installation finish, and pnpm installs tolerate blocked
   dependency build scripts while keeping those scripts blocked. The sign-in dialog keeps one
   screen through installation, browser sign-in, and retry.
-- [PR #55](https://github.com/flowtricks/stacki/pull/55): Start from Astro now asks where the site
+- [PR #55](https://github.com/voltedge-africa/webstudio/pull/55): Start from Astro now asks where the site
   should go, then lets you name it and preview its folder, matching Start from Lumos. Both flows
   share name validation and improved label spacing. Failed Astro creation removes its new folder
   only when it is still empty, so retrying the same name works without deleting generated files.
@@ -2420,7 +2420,7 @@ for the tag. The installers went to one draft and the later `gh release upload "
 release was completed by hand. The workflow's `draft` job now creates the draft once (idempotent,
 titled with the version as electron-builder does), and every job that uploads `needs` it.
 After the first run with this job, confirm only ONE draft exists for the tag
-(`gh release list --repo flowtricks/stacki-releases`).
+(`gh release list --repo voltedge-africa/webstudio-releases`).
 
 ## Browser tests and animated popups
 

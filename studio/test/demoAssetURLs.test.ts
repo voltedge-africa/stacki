@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { assetSiteURL, fontSourceURLs, NO_ASSET_URL, publicAssetResolver } from '../demo/assetURLs';
 
-const ORIGIN = 'https://stacki.build';
+const ORIGIN = 'https://webstudio.invalid';
 const resolve = publicAssetResolver('/demo/site/');
 
 test('a public file loads from the baked site root', () => {

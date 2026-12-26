@@ -31,7 +31,7 @@ const GREEN_BASE = 'b'.repeat(40);
 const greenJobs: readonly CheckJob[] = REQUIRED_CHECK_JOBS.map((name) => ({ name, status: 'completed', conclusion: 'success' }));
 
 function run(headSha: string, status: string, conclusion: string | undefined, id = 1): CheckRun {
-  return { id, headSha, status, conclusion, url: `https://github.com/flowtricks/stacki/actions/runs/${id}` };
+  return { id, headSha, status, conclusion, url: `https://github.com/voltedge-africa/webstudio/actions/runs/${id}` };
 }
 
 // The fields a test varies, named one by one (a Partial parameter is banned by AGENTS.md).

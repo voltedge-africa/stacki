@@ -81,7 +81,7 @@ const FRAME_PAGE = `<!doctype html><html><head><meta charset=utf-8>
   <input id="field" type="text">
   <!--avb-s:0--><button id="menu" data-avb-p="0">Menu</button><!--avb-e:0-->
   <!--avb-s:1--><a id="about" data-avb-p="1" href="/about.html"><span id="words">About us</span></a><!--avb-e:1-->
-  <!--avb-s:2--><a id="github" data-avb-p="2" href="https://github.example/flowtricks/stacki">GitHub</a><!--avb-e:2-->
+  <!--avb-s:2--><a id="github" data-avb-p="2" href="https://github.example/voltedge-africa/webstudio">GitHub</a><!--avb-e:2-->
   <!--avb-s:3--><a id="download" data-avb-p="3" href="/download/mac">Download for Mac</a><!--avb-e:3-->
   <div style="height: 3000px"></div>
   <script>
@@ -170,7 +170,7 @@ try {
   assert.equal(await framePath(page), '/frame.html', 'A link to another site leaves the canvas where it is');
   assert.deepEqual(
     await frame.evaluate((): unknown => Reflect.get(window, 'openedTabs')),
-    ['https://github.example/flowtricks/stacki _blank noopener,noreferrer'],
+    ['https://github.example/voltedge-africa/webstudio _blank noopener,noreferrer'],
     'and opens in a new tab',
   );
   assert.equal((await selections(page)).at(-1), '2', 'The link was still selected');
@@ -183,7 +183,7 @@ try {
   assert.equal(await framePath(page), '/frame.html', 'A download route leaves the canvas where it is');
   assert.deepEqual(
     await frame.evaluate((): unknown => Reflect.get(window, 'openedTabs')),
-    ['https://github.example/flowtricks/stacki _blank noopener,noreferrer', `${ORIGIN}/download/mac _blank noopener,noreferrer`],
+    ['https://github.example/voltedge-africa/webstudio _blank noopener,noreferrer', `${ORIGIN}/download/mac _blank noopener,noreferrer`],
     'and opens the real URL in a new tab',
   );
 

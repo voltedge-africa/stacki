@@ -236,7 +236,7 @@ test('a probe plan that throws is reported, never taken for a site with no compo
   assert.deepEqual(planned, { planned: 8, failure: undefined });
 });
 
-// Regression: stacki.build's deploy ran the probed build on an 8 GB runner, where Node's
+// Regression: webstudio.invalid's deploy ran the probed build on an 8 GB runner, where Node's
 // default heap is about 2 GB; the child died out of memory, the bake fell back to a plain
 // build, and the demo shipped with no component templates at all.
 test('the build child gets a heap sized from the machine, within its bounds', () => {

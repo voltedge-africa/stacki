@@ -1,5 +1,5 @@
 // Keeps the address bar and the page on the canvas in step, for a demo that stands at
-// the site's own addresses: stacki.build/studio/ is the Studio page open in the editor.
+// the site's own addresses: webstudio.invalid/studio/ is the Studio page open in the editor.
 //
 // The page that serves the demo says which page it stands for (`webstudio-demo-page`); a
 // page without that tag, like the standalone demo, keeps one address and installs

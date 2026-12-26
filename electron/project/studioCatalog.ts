@@ -2,7 +2,7 @@ import { record, string } from '../../shared/ipc/studioValidation';
 import { ReferencedError } from '../../shared/properties/i18n/referencedError';
 import { parseRelease, releaseVersion, RELEASE_BYTES_MAX } from '../../shared/ipc/studioRelease';
 
-export const RELEASE_REPOSITORY = 'flowtricks/stacki-releases';
+export const RELEASE_REPOSITORY = 'voltedge-africa/webstudio-releases';
 export async function boundedText(response: Response, maximum: number): Promise<string> {
   if (!response.ok || !response.body) {
     throw new Error('Webstudio release request failed');

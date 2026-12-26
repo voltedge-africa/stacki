@@ -14,7 +14,7 @@
 
 import { pathToFileURL } from 'node:url';
 import { assert } from '../policy/assert.mts';
-import { flowtricksEnvironment, systemCommandRunner, type CommandRunner } from './releaseCommands.mts';
+import { voltedgeEnvironment, systemCommandRunner, type CommandRunner } from './releaseCommands.mts';
 import { parseRecord } from './releaseJson.mts';
 import { fail, ok, type Result } from './releaseResult.mts';
 import { parseAnnotations, parseRunJobs, splitFailedLog, type FailedJob } from './rerunPolicy.mts';
@@ -224,7 +224,7 @@ function main(argumentsList: readonly string[]): number {
     return 2;
   }
   const bootstrap = systemCommandRunner(process.env);
-  const runner = systemCommandRunner(flowtricksEnvironment(process.env, bootstrap));
+  const runner = systemCommandRunner(voltedgeEnvironment(process.env, bootstrap));
   const digest = digestRun(runner, parsed.value.runId, parsed.value.attempt);
   if (!digest.ok) {
     console.error(`runDigest: could not read run ${parsed.value.runId}: ${digest.error.message}`);

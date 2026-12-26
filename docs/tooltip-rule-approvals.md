@@ -151,7 +151,7 @@ accessible name), takes an `eslint-disable-next-line webstudio/no-native-title -
  import { noNativeSelect } from './vendor/webstudio/scripts/eslintPlugin/noNativeSelect.mts';
 +import { noNativeTitle } from './vendor/webstudio/scripts/eslintPlugin/noNativeTitle.mts';
 @@
-     // The editor and the stacki.build demo choose from lists with the custom
+     // The editor and the webstudio.invalid demo choose from lists with the custom
 -    // dropdown (vendor/webstudio/src/ui/Dropdown.tsx), never a native <select>.
 +    // dropdown (vendor/webstudio/src/ui/Dropdown.tsx), never a native <select>, and show
 +    // hover text with data-tooltip (vendor/webstudio/src/ui/GlobalTooltip.tsx), never a native title.

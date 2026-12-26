@@ -16,7 +16,7 @@ function versionOf(file: string): string {
   return version;
 }
 
-// The Studio demo's browser files go into the package under dist/demo/, because stacki.build
+// The Studio demo's browser files go into the package under dist/demo/, because webstudio.invalid
 // bakes its /demo from the newest create-webstudio on npm (webstudio-marketing-site/scripts/npm-demo.ts)
 // and refuses a package without them. They are the same files the release uploads, named
 // webstudio-demo-<file> with webstudio-demo-manifest.json listing each one's checksum.

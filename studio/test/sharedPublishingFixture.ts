@@ -92,7 +92,7 @@ async function prepareProject() {
   }
   await writeFile(path.join(root, '.webstudio/studio/state/github-base.json'), JSON.stringify({ sha: 'a'.repeat(40) }));
   await git(root, ['init', '--initial-branch=main']);
-  await git(root, ['remote', 'add', 'origin', 'https://github.com/flowtricks/site.git']);
+  await git(root, ['remote', 'add', 'origin', 'https://github.com/voltedge-africa/site.git']);
   return root;
 }
 
@@ -206,7 +206,7 @@ async function serveLinkedProject(root: string, request: IncomingMessage, respon
     const accounts =
       provider === 'github'
         ? [
-            { id: 'flowtricks', name: 'flowtricks' },
+            { id: 'voltedge-africa', name: 'voltedge-africa' },
             { id: 'tricksinc', name: 'tricksinc' },
           ]
         : provider === 'vercel'

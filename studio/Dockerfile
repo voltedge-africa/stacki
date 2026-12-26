@@ -13,7 +13,7 @@ RUN find dist -name '*.map' -delete
 
 FROM node:22-bookworm-slim
 # tini runs as PID 1. Linux delivers no signal to PID 1 that it has no handler for, so with Node as PID 1 the
-# SIGTERM Cloudflare sends an idle container was ignored and the container never slept (flowtricks/stacki#145).
+# SIGTERM Cloudflare sends an idle container was ignored and the container never slept (voltedge-africa/webstudio#145).
 # tini passes the signal on to Node, which exits, and reaps the git, npm and Astro processes Studio starts.
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates tini && rm -rf /var/lib/apt/lists/*
 WORKDIR /opt/studio

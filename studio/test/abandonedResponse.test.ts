@@ -1,5 +1,5 @@
 // Goal: a proxied response whose browser has left is released, so the container library's in-flight count falls back
-// to zero and an idle container can sleep (flowtricks/stacki#145, cloudflare/containers#242).
+// to zero and an idle container can sleep (voltedge-africa/webstudio#145, cloudflare/containers#242).
 // Method: model the library's proxy as it is in @cloudflare/containers 0.3.7: the container's body is piped through a
 // transform whose readable side is returned, and the in-flight slot is freed when the pipe settles. Then abandon the
 // returned response (nobody reads it) with the client's signal aborted before, or after, the response is returned, and

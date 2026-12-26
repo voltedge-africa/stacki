@@ -7,7 +7,7 @@
 // what the frame posts, and click with Playwright in real Chrome so the gaps are laid out by
 // the browser. The page is marked the way the serializer marks a loop: markers around the
 // loop, its items tagged with their own path. A second list is the same loop after a
-// component stripped the comments out of its slot (stacki.build's <Section> does): only
+// component stripped the comments out of its slot (webstudio.invalid's <Section> does): only
 // the items' tags are left, and the canvas works the loop out from them (frameRegions.ts). The Desktop preload keeps the same rule; both
 // read electron/preload/frameUnionTarget.ts.
 import { chromium, type Frame, type Page } from 'playwright';

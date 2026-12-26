@@ -101,8 +101,8 @@ test('a provider: entry takes the registry’s endpoints and only allowlisted sc
   const plain = parseAppManifest({ ...MANIFEST_INPUT, settings: [], auth: [{ provider: 'hubspot', scopes: ['oauth', 'crm.objects.contacts.read'] }] });
   assert.equal(plain.auth[0]?.label, 'HubSpot');
   assert.equal(plain.auth[0]?.clientIdSetting, undefined);
-  // The broker is stacki.build in a release, whatever the environment says.
-  assert.equal(webstudioBrokerOrigin({ WEBSTUDIO_OAUTH_BROKER: 'http://localhost:8787' }, 'release'), 'https://stacki.build');
+  // The broker is webstudio.invalid in a release, whatever the environment says.
+  assert.equal(webstudioBrokerOrigin({ WEBSTUDIO_OAUTH_BROKER: 'http://localhost:8787' }, 'release'), 'https://webstudio.invalid');
   assert.equal(webstudioBrokerOrigin({ WEBSTUDIO_OAUTH_BROKER: 'http://localhost:8787' }, 'development'), 'http://localhost:8787');
   assert.throws(() => parseBrokerOrigin('http://broker.example.test'), /https/);
 });

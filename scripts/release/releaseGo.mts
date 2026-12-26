@@ -31,7 +31,7 @@ import { assert } from '../policy/assert.mts';
 import { systemReporter, type Reporter } from './actionsReport.mts';
 import { ENVIRONMENT_SETUP_STEPS, readEnvironmentVerdict } from './environmentGate.mts';
 import { executePlan, planRelease, renderPlan, systemRepositoryFiles, type PreparePlan, type RepositoryFiles } from './prepare.mts';
-import { flowtricksEnvironment, systemCommandRunner, systemSleeper, type CommandRunner, type Sleeper } from './releaseCommands.mts';
+import { voltedgeEnvironment, systemCommandRunner, systemSleeper, type CommandRunner, type Sleeper } from './releaseCommands.mts';
 import { fail, ok, type Result } from './releaseResult.mts';
 import { listRuns, newestSince, waitForRunToAppear, waitForRunToComplete, type WorkflowRun } from './releaseRuns.mts';
 import { SOURCE_REPOSITORY } from './releaseStatus.mts';
@@ -75,7 +75,7 @@ export interface PreflightResult {
 }
 
 const PUSH_TOKEN_SETUP =
-  'Create the repository secret RELEASE_PUSH_TOKEN: a fine-grained personal access token for flowtricks/stacki with ' +
+  'Create the repository secret RELEASE_PUSH_TOKEN: a fine-grained personal access token for voltedge-africa/webstudio with ' +
   'Contents: Read and write (Settings > Secrets and variables > Actions > New repository secret). GITHUB_TOKEN cannot be used: ' +
   'its pushes do not start release.yml.';
 
@@ -519,7 +519,7 @@ export async function main(argumentsList: readonly string[], environment: NodeJS
     return 2;
   }
   const bootstrap = systemCommandRunner(environment);
-  const childEnvironment = flowtricksEnvironment(environment, bootstrap);
+  const childEnvironment = voltedgeEnvironment(environment, bootstrap);
   const dependencies: GoDependencies = {
     runner: systemCommandRunner(childEnvironment),
     writer: systemWriteRunner(childEnvironment),

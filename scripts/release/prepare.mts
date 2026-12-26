@@ -21,7 +21,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { assert } from '../policy/assert.mts';
-import { flowtricksEnvironment, systemCommandRunner, type CommandRunner } from './releaseCommands.mts';
+import { voltedgeEnvironment, systemCommandRunner, type CommandRunner } from './releaseCommands.mts';
 import { insertNotesEntry, NOTES_LIMITS, parseNotesOverride, renderNotesEntry, type CommitSubject } from './releaseNotes.mts';
 import { fail, ok, type Result } from './releaseResult.mts';
 import { assessCode, gatherFacts, parseTagNames } from './releaseStatus.mts';
@@ -474,7 +474,7 @@ function main(argumentsList: readonly string[]): number {
     return 2;
   }
   const bootstrap = systemCommandRunner(process.env);
-  const environment = flowtricksEnvironment(process.env, bootstrap);
+  const environment = voltedgeEnvironment(process.env, bootstrap);
   const runner = systemCommandRunner(environment);
   const plan = planRelease(parsed.value.options, runner, files);
   if (!plan.ok) {

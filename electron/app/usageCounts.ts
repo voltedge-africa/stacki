@@ -4,7 +4,7 @@
 import { assert } from '../../shared/core/assert';
 
 export const USAGE_NOTICE_VERSION = 1;
-export const USAGE_COUNTS_URL = 'https://stacki-usage-counts.timothymricks.workers.dev/daily';
+export const USAGE_COUNTS_URL = 'https://usage.webstudio.invalid/daily';
 const REQUEST_TIMEOUT_MS = 3_000;
 
 export function usageDay(date: Date): string {

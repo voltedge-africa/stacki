@@ -19,7 +19,7 @@
 import { pathToFileURL } from 'node:url';
 import { assert } from '../policy/assert.mts';
 import { systemReporter, type Reporter } from './actionsReport.mts';
-import { flowtricksEnvironment, pollUntil, systemCommandRunner, systemSleeper, type CommandRunner, type Sleeper } from './releaseCommands.mts';
+import { voltedgeEnvironment, pollUntil, systemCommandRunner, systemSleeper, type CommandRunner, type Sleeper } from './releaseCommands.mts';
 import { fail, ok, type Result } from './releaseResult.mts';
 import { exactCheckProblem, readExactCheckRun, type RunEvidence } from './releaseStatus.mts';
 
@@ -141,7 +141,7 @@ async function main(argumentsList: readonly string[]): Promise<number> {
     console.error(input.error.message);
     return 2;
   }
-  const runner = systemCommandRunner(flowtricksEnvironment(process.env, systemCommandRunner(process.env)));
+  const runner = systemCommandRunner(voltedgeEnvironment(process.env, systemCommandRunner(process.env)));
   reportPlan(await planTests(input.value, runner, systemSleeper), reporter);
   return 0;
 }

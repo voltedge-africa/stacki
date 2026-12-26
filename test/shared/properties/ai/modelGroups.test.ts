@@ -1,4 +1,4 @@
-// Goal: "More models" groups OpenCode's catalog by provider the way flowtricks/stacki#169 asks, and leaves every
+// Goal: "More models" groups OpenCode's catalog by provider the way voltedge-africa/webstudio#169 asks, and leaves every
 // other agent's list exactly as it was. Grouping keys on the value's provider part, headings come from the name's
 // provider half (else the key), rows lose the provider prefix, the agent's order is kept (first-seen groups, models
 // in the order sent), and no model is dropped or changed however long the catalog is.

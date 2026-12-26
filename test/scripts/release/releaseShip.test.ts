@@ -199,7 +199,7 @@ test('the remote bump plans from origin files and writes blobs, a tree, a commit
   assert.ok(commit.ok);
   const endpoints = writes.map((request) => request.argumentsList.slice(1, 4).join(' '));
   assert.equal(endpoints.filter((endpoint) => endpoint.endsWith('git/blobs')).length, 6);
-  assert.deepEqual(endpoints.slice(6), ['--method POST repos/flowtricks/stacki/git/trees', '--method POST repos/flowtricks/stacki/git/commits', '--method PATCH repos/flowtricks/stacki/git/refs/heads/main']);
+  assert.deepEqual(endpoints.slice(6), ['--method POST repos/voltedge-africa/webstudio/git/trees', '--method POST repos/voltedge-africa/webstudio/git/commits', '--method PATCH repos/voltedge-africa/webstudio/git/refs/heads/main']);
   assert.deepEqual(writes.at(-1)?.argumentsList.slice(-2), ['-F', 'force=false'], 'main moves by fast-forward only');
   const refusing: WriteRunner = (request) => (request.argumentsList[2] === 'PATCH' ? fail('command-failed', '422 Update is not a fast forward') : ok(JSON.stringify({ sha: HEAD })));
   const moved = writeRemoteBump(plan.value, remote(), refusing);
@@ -313,10 +313,10 @@ test('the loop: a red Check stops with one digest of every failed job and suite'
     if (joined.includes('--workflow candidate.yml')) {
       return ok('[]');
     }
-    if (joined === 'run view 11 --repo flowtricks/stacki --json attempt') {
+    if (joined === 'run view 11 --repo voltedge-africa/webstudio --json attempt') {
       return ok('{"attempt":1}');
     }
-    if (joined.startsWith('run view 11 --attempt 1 --repo flowtricks/stacki --json jobs')) {
+    if (joined.startsWith('run view 11 --attempt 1 --repo voltedge-africa/webstudio --json jobs')) {
       return ok(
         JSON.stringify({
           jobs: [
@@ -326,7 +326,7 @@ test('the loop: a red Check stops with one digest of every failed job and suite'
         }),
       );
     }
-    if (joined.startsWith('run view 11 --repo flowtricks/stacki --json jobs')) {
+    if (joined.startsWith('run view 11 --repo voltedge-africa/webstudio --json jobs')) {
       return ok(JSON.stringify({ jobs: REQUIRED_CHECK_JOBS.map((name) => ({ name, status: 'completed', conclusion: name === 'policy' ? 'failure' : 'success' })) }));
     }
     if (joined.includes('--log-failed')) {

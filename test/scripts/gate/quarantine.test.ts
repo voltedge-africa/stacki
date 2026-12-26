@@ -11,7 +11,7 @@ import { test } from 'vite-plus/test';
 import { judgeQuarantine, PROTECTED_SUITE_PATTERN, QUARANTINE_LIMITS } from '#dist/scripts/gate/quarantine.js';
 
 const SUITES = new Set(['renderer/apps/appUiKitElements', 'electron/documents/atomicWrite', 'renderer/style/popoverLifetime']);
-const RED = 'https://github.com/flowtricks/stacki/actions/runs/';
+const RED = 'https://github.com/voltedge-africa/webstudio/actions/runs/';
 const VALID = {
   suite: 'renderer/apps/appUiKitElements',
   owner: 'maintainer',

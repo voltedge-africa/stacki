@@ -11,7 +11,7 @@
 // Method: temporary projects on a real disk and a fake GitHub (a fetch that
 // answers the index, the release API, github.com's download address and the
 // release CDN) whose refusals each case sets; every request is recorded with
-// its Authorization header. Nothing here reaches the real GitHub or stacki.build.
+// its Authorization header. Nothing here reaches the real GitHub or webstudio.invalid.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 import { createHash } from 'node:crypto';
@@ -90,7 +90,7 @@ function fetcher(state: World) {
             name: 'Heat map',
             description: 'Clicks over the canvas.',
             author: 'octocat',
-            icon: 'https://stacki.build/api/marketplace/icons/heat-map.png',
+            icon: 'https://webstudio.invalid/api/marketplace/icons/heat-map.png',
             categories: ['analytics'],
             source: { owner: 'octocat', repository: 'heat-map', asset: 'heat-map.zip' },
             versions: [{ version: '1.0.0', tag: 'v1.0.0', sha256: sha256(state.bytes) }],

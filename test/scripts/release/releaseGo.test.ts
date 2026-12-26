@@ -19,7 +19,7 @@ function dependencies(world: World): GoDependencies & { readonly report: ReturnT
 }
 
 const TAG_INPUT: TagInput = { expectedSha: HEAD_SHA, version: '1.4.4', bumpPolicy: 'patch-only', notes: undefined, mode: 'release', context: 'workflow', pushToken: 'present' };
-const MISSING = fail('command-failed', 'gh api repos/flowtricks/stacki/environments/release exited 1: Not Found (HTTP 404)');
+const MISSING = fail('command-failed', 'gh api repos/voltedge-africa/webstudio/environments/release exited 1: Not Found (HTTP 404)');
 
 test('preflight: a dry run reports what a real run would refuse, and records the SHA and version', () => {
   const world = newWorld();
@@ -93,7 +93,7 @@ test('tag: a real run commits, tags, pushes main and the tag atomically, and rea
   assert.ok(world.tags.includes('v1.4.4'));
 });
 
-test('tag: the local button pushes with the flowtricks credential helper and streams the hook', () => {
+test('tag: the local button pushes with the voltedge-africa credential helper and streams the hook', () => {
   const world = newWorld();
   const result = runTag({ ...TAG_INPUT, context: 'local', pushToken: 'not-needed' }, dependencies(world));
   assert.ok(result.ok, result.ok ? '' : result.error.message);

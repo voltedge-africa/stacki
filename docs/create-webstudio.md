@@ -45,7 +45,7 @@ be republished. Once published, verify from a disposable Astro project with
 
 In the npm package settings, add a GitHub Actions trusted publisher:
 
-- Organization/user: `flowtricks`
+- Organization/user: `voltedge-africa`
 - Repository: `webstudio`
 - Workflow filename: `publish-create-webstudio.yml`
 - Allowed actions: enable direct publishing with `npm publish`.

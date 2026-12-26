@@ -105,7 +105,7 @@ test('publishing dispatches once, finds its run, and waits for it', async () => 
   const result = await publishNpm('1.4.4', SHA, dependencies(script));
   assert.ok(result.ok, result.ok ? '' : result.error.message);
   assert.equal(script.writes.length, 1);
-  assert.deepEqual(script.writes[0]?.argumentsList, ['workflow', 'run', 'publish-create-webstudio.yml', '--repo', 'flowtricks/stacki', '--ref', 'v1.4.4']);
+  assert.deepEqual(script.writes[0]?.argumentsList, ['workflow', 'run', 'publish-create-webstudio.yml', '--repo', 'voltedge-africa/webstudio', '--ref', 'v1.4.4']);
 });
 
 test('publishing is idempotent: npm already has it, or a run is already going', async () => {

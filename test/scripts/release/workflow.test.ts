@@ -114,7 +114,7 @@ test('only the promotion uploads, and it creates the draft before its single upl
   const uploads = promote.filter((step) => command(step).includes('gh release upload'));
   assert.equal(uploads.length, 1, 'one upload step');
   const upload = command(uploads[0] ?? {});
-  assert.ok(upload.indexOf('gh release view "$TAG" --repo flowtricks/stacki-releases') >= 0);
+  assert.ok(upload.indexOf('gh release view "$TAG" --repo voltedge-africa/webstudio-releases') >= 0);
   assert.ok(upload.indexOf('--draft') < upload.indexOf('gh release upload'), 'the draft exists before the upload');
 });
 

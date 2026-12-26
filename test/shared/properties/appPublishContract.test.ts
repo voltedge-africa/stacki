@@ -102,7 +102,7 @@ test('a submission requires the terms checkbox and sends the release address wit
     accept: true,
   });
   assert.match(MARKETPLACE_TERMS, /^I confirm this app is open source under the MIT license, I own the rights to publish it/);
-  assert.equal(MARKETPLACE_SUBMISSIONS_URL, 'https://stacki.build/api/marketplace/submissions');
+  assert.equal(MARKETPLACE_SUBMISSIONS_URL, 'https://webstudio.invalid/api/marketplace/submissions');
 });
 
 test('the Worker’s replies read as submitted, updated, refused or unavailable', () => {
@@ -123,7 +123,7 @@ test('the Worker’s replies read as submitted, updated, refused or unavailable'
 test('the pre-submission check reads as ready, refused or unavailable', () => {
   assert.equal(
     marketplaceCheckAddress(MARKETPLACE_CHECK_URL, 'octocat', 'heat-map'),
-    'https://stacki.build/api/marketplace/check?repository=octocat%2Fheat-map',
+    'https://webstudio.invalid/api/marketplace/check?repository=octocat%2Fheat-map',
   );
   assert.deepEqual(precheckOutcome(200, '{"ok":true,"app":{"id":"heat-map","name":"Heat map","version":"1.0.0","iconPresent":true}}'), {
     kind: 'ready',
@@ -155,7 +155,7 @@ test('the index accepts license "MIT" only', () => {
     name: 'Heat map',
     description: 'Clicks over the canvas.',
     author: 'octocat',
-    icon: 'https://stacki.build/api/marketplace/icons/heat-map.png',
+    icon: 'https://webstudio.invalid/api/marketplace/icons/heat-map.png',
     categories: [],
     source: { owner: 'octocat', repository: 'heat-map', asset: 'heat-map.zip' },
     versions: [{ version: '1.0.0', tag: 'v1.0.0', sha256: 'a'.repeat(64) }],

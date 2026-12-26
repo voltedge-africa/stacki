@@ -1,7 +1,7 @@
 // Goal: Studio's page frame sends undo and redo to the editor by the rule Desktop and app frames
 // share (shared/properties/keyPress.ts): the key that types z undoes on a German, French or US
 // keyboard, Russian Ctrl+Я undoes by position, Dvorak's Ctrl+; does not, and a field in the site
-// keeps its own undo (flowtricks/stacki-releases#6). The editor replays a forwarded press only
+// keeps its own undo (voltedge-africa/webstudio-releases#6). The editor replays a forwarded press only
 // after parsing it, so a malformed message from the frame is dropped.
 // Method: forwardPreviewKeys and receivePreviewKey (src/features/preview/previewKeys.ts) over plain
 // EventTargets standing in for the frame's window and document, as previewDeviceKeys.test.ts does.

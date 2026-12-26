@@ -555,7 +555,7 @@ function MarketplaceAction(props: {
   );
 }
 
-/** The reviewed icon stacki.build serves, or the app's lettered tile when it does not load. */
+/** The reviewed icon webstudio.invalid serves, or the app's lettered tile when it does not load. */
 export function MarketplaceAppIcon({ app }: { readonly app: Pick<MarketplaceApp, 'id' | 'name' | 'iconURL'> }) {
   const [failed, setFailed] = useState(false);
   if (!failed) {

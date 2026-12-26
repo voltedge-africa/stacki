@@ -112,15 +112,15 @@ export function systemCommandRunner(environment: NodeJS.ProcessEnv): CommandRunn
 }
 
 /**
- * The environment for gh: pushes, tags and gh calls on the flowtricks repositories use the
- * flowtricks account, without switching the active gh account. The token goes only into the
+ * The environment for gh: pushes, tags and gh calls on the voltedge-africa repositories use the
+ * voltedge-africa account, without switching the active gh account. The token goes only into the
  * child environment and is never printed. Without that account, gh falls back to its active one.
  */
-export function flowtricksEnvironment(base: NodeJS.ProcessEnv, runner: CommandRunner): NodeJS.ProcessEnv {
+export function voltedgeEnvironment(base: NodeJS.ProcessEnv, runner: CommandRunner): NodeJS.ProcessEnv {
   if (base['GH_TOKEN'] !== undefined && base['GH_TOKEN'].length > 0) {
     return base;
   }
-  const token = runner({ command: 'gh', argumentsList: ['auth', 'token', '--user', 'flowtricks'], timeoutMs: 15_000 });
+  const token = runner({ command: 'gh', argumentsList: ['auth', 'token', '--user', 'voltedge-africa'], timeoutMs: 15_000 });
   if (token.ok && token.value.trim().length > 0) {
     return { ...base, GH_TOKEN: token.value.trim() };
   }

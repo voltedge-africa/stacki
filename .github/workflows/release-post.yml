@@ -4,7 +4,7 @@ name: Release post
 # by scripts/release/releasePost.mts and rerunPolicy.mts; this file orders the
 # stages. On success: publish create-webstudio (dispatched, never called as a
 # reusable workflow, because npm trusted publishing checks the top-level
-# workflow file), wait for npm, deploy stacki.build, verify. On failure: one
+# workflow file), wait for npm, deploy webstudio.invalid, verify. On failure: one
 # rerun of the failed jobs if, and only if, every failure is a known
 # infrastructure flake on the first attempt; otherwise stop with the next step.
 # A manual dispatch with a Release run id takes the same path.
@@ -118,7 +118,7 @@ jobs:
       - id: deploy
         run: node --experimental-strip-types scripts/release/releasePost.mts --stage=deploy-site --version="$VERSION"
         env:
-          # The site deploy runs here, after wait-npm, so stacki.build bakes the new package. GH_TOKEN
+          # The site deploy runs here, after wait-npm, so webstudio.invalid bakes the new package. GH_TOKEN
           # is the token release.yml always used for this dispatch; RELEASE_DISPATCH_TOKEN wins if set.
           GH_TOKEN: ${{ secrets.RELEASE_DISPATCH_TOKEN || secrets.GH_TOKEN || github.token }}
           RELEASE_DISPATCH_TOKEN_PRESENT: ${{ secrets.RELEASE_DISPATCH_TOKEN != '' || secrets.GH_TOKEN != '' }}

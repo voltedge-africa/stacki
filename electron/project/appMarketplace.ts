@@ -1,6 +1,6 @@
 // The official marketplace's index and its approved downloads, for one host
 // process: Desktop's main process and the Studio server, never a renderer.
-// The index is one public JSON file that stacki.build's Worker serves
+// The index is one public JSON file that webstudio.invalid's Worker serves
 // (shared/properties/appMarketplace.ts); an
 // approved version downloads from the app's own GitHub release, read as public,
 // and is accepted only when its SHA-256 equals the one the index approved.

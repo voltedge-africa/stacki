@@ -74,7 +74,7 @@ function readReds(value: unknown): readonly string[] | undefined {
   }
   const reds: string[] = [];
   for (const item of value) {
-    if (typeof item !== 'string' || !/^https:\/\/github\.com\/flowtricks\/stacki\/actions\/runs\/\d+/.test(item)) {
+    if (typeof item !== 'string' || !/^https:\/\/github\.com\/voltedge-africa\/webstudio\/actions\/runs\/\d+/.test(item)) {
       return undefined;
     }
     reds.push(item);

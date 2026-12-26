@@ -30,8 +30,8 @@ export type WriteRunner = (request: WriteRequest) => Result<string>;
 
 /** The workflows a release may dispatch, by repository. */
 export const DISPATCHABLE_WORKFLOWS: ReadonlyMap<string, readonly string[]> = new Map([
-  ['flowtricks/stacki', ['publish-create-webstudio.yml', 'release-post.yml']],
-  ['flowtricks/stacki-marketing-site', ['deploy.yml']],
+  ['voltedge-africa/webstudio', ['publish-create-webstudio.yml', 'release-post.yml']],
+  ['voltedge-africa/webstudio-marketing-site', ['deploy.yml']],
 ]);
 
 const RELEASE_TAG = /^v\d{1,6}\.\d{1,6}\.\d{1,6}$/;
@@ -140,8 +140,8 @@ function ghViolation(argumentsList: readonly string[]): string | undefined {
     return third !== undefined && allowed.includes(third) ? undefined : `gh workflow run ${String(third)} --repo ${repository}: not a release workflow`;
   }
   if (first === 'run' && second === 'rerun') {
-    const shape = third !== undefined && /^\d{1,20}$/.test(third) && rest.length === 3 && rest[0] === '--failed' && rest[1] === '--repo' && rest[2] === 'flowtricks/stacki';
-    return shape ? undefined : 'gh run rerun takes exactly <id> --failed --repo flowtricks/stacki';
+    const shape = third !== undefined && /^\d{1,20}$/.test(third) && rest.length === 3 && rest[0] === '--failed' && rest[1] === '--repo' && rest[2] === 'voltedge-africa/webstudio';
+    return shape ? undefined : 'gh run rerun takes exactly <id> --failed --repo voltedge-africa/webstudio';
   }
   if (first === 'api') {
     return apiViolation(argumentsList.slice(1));
@@ -159,8 +159,8 @@ function apiViolation(rest: readonly string[]): string | undefined {
   if (methodFlag !== '--method') {
     return 'gh api writes name --method first';
   }
-  const git = `repos/flowtricks/stacki/git/`;
-  if (method === 'POST' && endpoint !== undefined && /^repos\/flowtricks\/stacki\/git\/(blobs|trees|commits)$/.test(endpoint)) {
+  const git = `repos/voltedge-africa/webstudio/git/`;
+  if (method === 'POST' && endpoint !== undefined && /^repos\/voltedge-africa\/webstudio\/git\/(blobs|trees|commits)$/.test(endpoint)) {
     const kind = endpoint.slice(git.length);
     const [inputFlag, input, ...extra] = tail;
     const match = BUMP_INPUT.exec(input ?? '');

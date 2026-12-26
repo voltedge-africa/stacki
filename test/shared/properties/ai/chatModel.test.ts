@@ -222,7 +222,7 @@ test('an untracked-changes event names its turn and one known reason', () => {
 });
 
 // agent-options.json and the IPC contract read options back through parseChatOption. OpenCode's catalog is the
-// person's connected providers (852 models in flowtricks/stacki#169): a cap there dropped the stored model option.
+// person's connected providers (852 models in voltedge-africa/webstudio#169): a cap there dropped the stored model option.
 test('a stored model option round-trips with far more choices than any old cap, in order', () => {
   const choices = Array.from({ length: 900 }, (_, index) => ({
     value: `provider-${index % 5}/model-${index}`,

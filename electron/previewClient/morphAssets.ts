@@ -63,7 +63,7 @@ function scriptsOf(page: Document): ScriptInfo[] {
       attrs,
       // Marker attributes are left out: they name where a node came from, and the stamp
       // among them (data-avb-d) changes with every save of the file. A page whose layout
-      // spreads its props onto a JSON-LD <script> (stacki.build's BaseHead) carried the
+      // spreads its props onto a JSON-LD <script> (webstudio.invalid's BaseHead) carried the
       // page's stamp there, so every prop edit read as "scripts changed" and reloaded
       // the canvas: the flicker, and a second of delay per keystroke.
       signature: JSON.stringify([attrs.filter(([name]) => !name.startsWith(MARKER_ATTRIBUTE_PREFIX)), script.textContent]),

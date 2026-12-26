@@ -50,7 +50,7 @@ test('development setup uses its matching bundle without network', async () => {
 test('packaged setup downloads the exact release and reports missing bundles', async () => {
   const download = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
     const url = String(input);
-    assert.equal(url, 'https://github.com/flowtricks/stacki-releases/releases/download/v1.2.3/' + 'webstudio-studio-1.2.3.json');
+    assert.equal(url, 'https://github.com/voltedge-africa/webstudio-releases/releases/download/v1.2.3/' + 'webstudio-studio-1.2.3.json');
     return new Response(JSON.stringify(release()), { status: 200 });
   });
   assert.deepEqual(await automaticStudio('1.2.3', { kind: 'packaged' }), release());

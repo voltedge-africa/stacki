@@ -1,6 +1,6 @@
 // Goal: the marketplace contract (shared/properties/appMarketplace.ts) accepts
 // exactly the index the docs describe and refuses every other shape: wrong
-// version, missing or duplicate apps, icons outside stacki.build's icon path,
+// version, missing or duplicate apps, icons outside webstudio.invalid's icon path,
 // sources with an account, empty or duplicate version lists, malformed digests,
 // and every list or string past its bound. Its questions (newest approved
 // version, approved update, search) answer from the parsed index. The lockfile
@@ -37,7 +37,7 @@ const APP = {
   name: 'Heat map',
   description: 'Clicks over the canvas.',
   author: 'octocat',
-  icon: 'https://stacki.build/api/marketplace/icons/heat-map.png',
+  icon: 'https://webstudio.invalid/api/marketplace/icons/heat-map.png',
   categories: ['analytics'],
   source: { owner: 'octocat', repository: 'heat-map', asset: 'heat-map.zip' },
   versions: [{ version: '1.0.0', tag: 'v1.0.0', sha256: SHA }],
@@ -46,9 +46,9 @@ const withApp = (change: Readonly<Record<string, unknown>>) => ({ version: 1, ap
 
 test('the example index parses, versions newest first', () => {
   const index = parseMarketplaceIndexSource(source);
-  assert.equal(MARKETPLACE_INDEX_URL, 'https://stacki.build/api/marketplace/index.json');
-  assert.equal(MARKETPLACE_ICON_PREFIX, 'https://stacki.build/api/marketplace/icons/');
-  assert.equal(MARKETPLACE_SUBMIT_URL, 'https://stacki.build/marketplace/submit');
+  assert.equal(MARKETPLACE_INDEX_URL, 'https://webstudio.invalid/api/marketplace/index.json');
+  assert.equal(MARKETPLACE_ICON_PREFIX, 'https://webstudio.invalid/api/marketplace/icons/');
+  assert.equal(MARKETPLACE_SUBMIT_URL, 'https://webstudio.invalid/marketplace/submit');
   assert.equal(index.apps.length, 2);
   const heat = marketplaceApp(index, 'heat-map');
   assert.ok(heat);
@@ -113,7 +113,7 @@ test('a parsed index parses again, as the renderer reads it from IPC, and a vers
 
 test('every known-bad index shape is refused with its reason', () => {
   assert.doesNotThrow(() => parseMarketplaceIndex(withApp({})));
-  const icon = (rest: string) => `https://stacki.build/api/marketplace/icons/${rest}`;
+  const icon = (rest: string) => `https://webstudio.invalid/api/marketplace/icons/${rest}`;
   const cases: readonly (readonly [string, unknown, RegExp])[] = [
     ['version', { version: 2, apps: [] }, /version must be 1/],
     ['apps missing', { version: 1 }, /needs an apps list/],
@@ -122,11 +122,11 @@ test('every known-bad index shape is refused with its reason', () => {
     ['empty name', withApp({ name: '  ' }), /App name is empty/],
     ['long description', withApp({ description: 'x'.repeat(281) }), /exceeds 280/],
     ['bad author', withApp({ author: 'not a login' }), /not a GitHub username/],
-    ['foreign icon', withApp({ icon: 'https://evil.example.com/icon.png' }), /lives under https:\/\/stacki\.build\/api\/marketplace\/icons\//],
-    ['old GitHub icon', withApp({ icon: 'https://raw.githubusercontent.com/flowtricks/stacki-marketplace/main/icons/i.png' }), /lives under/],
-    ['look-alike host icon', withApp({ icon: 'https://stacki.build.evil.example/api/marketplace/icons/i.png' }), /lives under/],
-    ['plain HTTP icon', withApp({ icon: 'http://stacki.build/api/marketplace/icons/i.png' }), /lives under/],
-    ['icon outside the icon path', withApp({ icon: 'https://stacki.build/api/marketplace/index.json' }), /lives under/],
+    ['foreign icon', withApp({ icon: 'https://evil.example.com/icon.png' }), /lives under https:\/\/webstudio\.invalid\/api\/marketplace\/icons\//],
+    ['old GitHub icon', withApp({ icon: 'https://raw.githubusercontent.com/voltedge-africa/webstudio-marketplace/main/icons/i.png' }), /lives under/],
+    ['look-alike host icon', withApp({ icon: 'https://webstudio.invalid.evil.example/api/marketplace/icons/i.png' }), /lives under/],
+    ['plain HTTP icon', withApp({ icon: 'http://webstudio.invalid/api/marketplace/icons/i.png' }), /lives under/],
+    ['icon outside the icon path', withApp({ icon: 'https://webstudio.invalid/api/marketplace/index.json' }), /lives under/],
     ['climbing icon', withApp({ icon: icon('a/../x.png') }), /PNG, SVG or WebP/],
     ['empty segment icon', withApp({ icon: icon('a//x.png') }), /PNG, SVG or WebP/],
     ['icon type', withApp({ icon: icon('icon.gif') }), /PNG, SVG or WebP/],

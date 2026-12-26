@@ -74,7 +74,7 @@ To place things on the canvas, `webstudio.canvas.capture({ on: true })` turns th
 Mark a spot with a pin (`{ kind: 'pin', id, anchor: { nodeId, at }, label: '3', tone: 'accent', interactive: true }`); give a box, label or pin `draggable: true` and redraw it on each `overlay.drag` (`start`, `move`, `end`; `cancelled` puts it back), and `webstudio.page.open`, `webstudio.canvas.scrollTo({ nodeId })` and `webstudio.selection.set` take the person back to a saved spot.
 
 The full reference (every method, type, overlay kind, limit and error) is the Webstudio Apps guide:
-stacki.build/docs/apps, or `docs/apps.md` in the Webstudio repository.
+webstudio.invalid/docs/apps, or `docs/apps.md` in the Webstudio repository.
 
 ## Package and test
 

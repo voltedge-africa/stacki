@@ -95,7 +95,7 @@ packages pass installed-app smoke tests. Shipped apps auto-update from that feed
 ## Linux installation
 
 Download the `.deb` or `.AppImage` from the
-[latest release](https://github.com/flowtricks/stacki-releases/releases/latest).
+[latest release](https://github.com/voltedge-africa/webstudio-releases/releases/latest).
 Official Linux builds support x86-64 desktops. The native terminal is built on
 Ubuntu 22.04; installed packages are tested on Ubuntu 22.04 and 24.04.
 

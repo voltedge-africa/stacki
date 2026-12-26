@@ -18,10 +18,10 @@ test('the writes a release makes are allowed', () => {
     git('tag', 'v1.4.4', SHA),
     git('push', '--atomic', 'origin', `${SHA}:refs/heads/main`, 'refs/tags/v1.4.4:refs/tags/v1.4.4'),
     git('-c', 'credential.helper=', '-c', 'credential.helper=!gh auth git-credential', 'push', '--atomic', 'origin', 'refs/tags/v1.4.4:refs/tags/v1.4.4'),
-    gh('workflow', 'run', 'publish-create-webstudio.yml', '--repo', 'flowtricks/stacki', '--ref', 'v1.4.4'),
-    gh('workflow', 'run', 'release-post.yml', '--repo', 'flowtricks/stacki', '--ref', 'main', '-f', 'release_run_id=12'),
-    gh('workflow', 'run', 'deploy.yml', '--repo', 'flowtricks/stacki-marketing-site', '--ref', 'main'),
-    gh('run', 'rerun', '123', '--failed', '--repo', 'flowtricks/stacki'),
+    gh('workflow', 'run', 'publish-create-webstudio.yml', '--repo', 'voltedge-africa/webstudio', '--ref', 'v1.4.4'),
+    gh('workflow', 'run', 'release-post.yml', '--repo', 'voltedge-africa/webstudio', '--ref', 'main', '-f', 'release_run_id=12'),
+    gh('workflow', 'run', 'deploy.yml', '--repo', 'voltedge-africa/webstudio-marketing-site', '--ref', 'main'),
+    gh('run', 'rerun', '123', '--failed', '--repo', 'voltedge-africa/webstudio'),
   ];
   for (const request of allowed) {
     assert.equal(writeViolation(request), undefined, request.argumentsList.join(' '));
@@ -52,10 +52,10 @@ test('hook skips, forces, deletions, history rewrites and stray paths are refuse
     git('add', '--'),
     git('reset', '--hard'),
     git(),
-    gh('workflow', 'run', 'release.yml', '--repo', 'flowtricks/stacki'),
-    gh('workflow', 'run', 'deploy.yml', '--repo', 'flowtricks/stacki'),
+    gh('workflow', 'run', 'release.yml', '--repo', 'voltedge-africa/webstudio'),
+    gh('workflow', 'run', 'deploy.yml', '--repo', 'voltedge-africa/webstudio'),
     gh('workflow', 'run', 'publish-create-webstudio.yml'),
-    gh('run', 'rerun', '123', '--repo', 'flowtricks/stacki'),
+    gh('run', 'rerun', '123', '--repo', 'voltedge-africa/webstudio'),
     gh('run', 'rerun', '123', '--failed', '--repo', 'someone/else'),
     gh('release', 'delete', 'v1.4.3'),
   ];
@@ -73,28 +73,28 @@ test('the remote bump writes: git-data creations from its own folder, main fast-
   const folder = ['', 'tmp', 'webstudio-release-bump-Ab12Cd'].join('/');
   const windowsFolder = 'C:\\Users\\runner\\AppData\\Local\\Temp\\webstudio-release-bump-Zz9yX8';
   const allowed = [
-    gh('api', '--method', 'POST', 'repos/flowtricks/stacki/git/blobs', '--input', `${folder}/blobs.json`),
-    gh('api', '--method', 'POST', 'repos/flowtricks/stacki/git/trees', '--input', `${folder}/trees.json`),
-    gh('api', '--method', 'POST', 'repos/flowtricks/stacki/git/commits', '--input', `${windowsFolder}\\commits.json`),
-    gh('api', '--method', 'PATCH', 'repos/flowtricks/stacki/git/refs/heads/main', '-f', `sha=${SHA}`, '-F', 'force=false'),
-    gh('api', '--method', 'POST', 'repos/flowtricks/stacki/git/refs', '-f', 'ref=refs/tags/v1.4.8', '-f', `sha=${SHA}`),
+    gh('api', '--method', 'POST', 'repos/voltedge-africa/webstudio/git/blobs', '--input', `${folder}/blobs.json`),
+    gh('api', '--method', 'POST', 'repos/voltedge-africa/webstudio/git/trees', '--input', `${folder}/trees.json`),
+    gh('api', '--method', 'POST', 'repos/voltedge-africa/webstudio/git/commits', '--input', `${windowsFolder}\\commits.json`),
+    gh('api', '--method', 'PATCH', 'repos/voltedge-africa/webstudio/git/refs/heads/main', '-f', `sha=${SHA}`, '-F', 'force=false'),
+    gh('api', '--method', 'POST', 'repos/voltedge-africa/webstudio/git/refs', '-f', 'ref=refs/tags/v1.4.8', '-f', `sha=${SHA}`),
   ];
   for (const request of allowed) {
     assert.equal(writeViolation(request), undefined, request.argumentsList.join(' '));
   }
   const refused = [
-    gh('api', '--method', 'PATCH', 'repos/flowtricks/stacki/git/refs/heads/main', '-f', `sha=${SHA}`, '-F', 'force=true'),
-    gh('api', '--method', 'PATCH', 'repos/flowtricks/stacki/git/refs/heads/main', '-f', `sha=${SHA}`),
-    gh('api', '--method', 'PATCH', 'repos/flowtricks/stacki/git/refs/tags/v1.4.8', '-f', `sha=${SHA}`, '-F', 'force=false'),
-    gh('api', '--method', 'DELETE', 'repos/flowtricks/stacki/git/refs/tags/v1.4.8'),
-    gh('api', '--method', 'POST', 'repos/flowtricks/stacki/git/refs', '-f', 'ref=refs/heads/other', '-f', `sha=${SHA}`),
-    gh('api', '--method', 'POST', 'repos/flowtricks/stacki/git/refs', '-f', 'ref=refs/tags/v1.4.8', '-f', 'sha=abc'),
-    gh('api', '--method', 'POST', 'repos/flowtricks/stacki/git/blobs', '--input', `${folder}/trees.json`),
-    gh('api', '--method', 'POST', 'repos/flowtricks/stacki/git/blobs', '--input', '/home/someone/blobs.json'),
-    gh('api', '--method', 'POST', 'repos/flowtricks/other/git/blobs', '--input', `${folder}/blobs.json`),
-    gh('api', '--method', 'POST', 'repos/flowtricks/stacki/releases', '--input', `${folder}/blobs.json`),
-    gh('api', 'repos/flowtricks/stacki/git/refs/heads/main', '-X', 'PATCH'),
-    gh('workflow', 'run', 'release.yml', '--repo', 'flowtricks/stacki', '--ref', 'main', '-f', 'tag=v1.4.8'),
+    gh('api', '--method', 'PATCH', 'repos/voltedge-africa/webstudio/git/refs/heads/main', '-f', `sha=${SHA}`, '-F', 'force=true'),
+    gh('api', '--method', 'PATCH', 'repos/voltedge-africa/webstudio/git/refs/heads/main', '-f', `sha=${SHA}`),
+    gh('api', '--method', 'PATCH', 'repos/voltedge-africa/webstudio/git/refs/tags/v1.4.8', '-f', `sha=${SHA}`, '-F', 'force=false'),
+    gh('api', '--method', 'DELETE', 'repos/voltedge-africa/webstudio/git/refs/tags/v1.4.8'),
+    gh('api', '--method', 'POST', 'repos/voltedge-africa/webstudio/git/refs', '-f', 'ref=refs/heads/other', '-f', `sha=${SHA}`),
+    gh('api', '--method', 'POST', 'repos/voltedge-africa/webstudio/git/refs', '-f', 'ref=refs/tags/v1.4.8', '-f', 'sha=abc'),
+    gh('api', '--method', 'POST', 'repos/voltedge-africa/webstudio/git/blobs', '--input', `${folder}/trees.json`),
+    gh('api', '--method', 'POST', 'repos/voltedge-africa/webstudio/git/blobs', '--input', '/home/someone/blobs.json'),
+    gh('api', '--method', 'POST', 'repos/voltedge-africa/other/git/blobs', '--input', `${folder}/blobs.json`),
+    gh('api', '--method', 'POST', 'repos/voltedge-africa/webstudio/releases', '--input', `${folder}/blobs.json`),
+    gh('api', 'repos/voltedge-africa/webstudio/git/refs/heads/main', '-X', 'PATCH'),
+    gh('workflow', 'run', 'release.yml', '--repo', 'voltedge-africa/webstudio', '--ref', 'main', '-f', 'tag=v1.4.8'),
   ];
   for (const request of refused) {
     assert.notEqual(writeViolation(request), undefined, request.argumentsList.join(' '));

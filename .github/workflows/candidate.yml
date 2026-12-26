@@ -303,7 +303,7 @@ jobs:
           path: studio/release/webstudio-studio-*.json
           if-no-files-found: error
           retention-days: 14
-      # The stacki.build demo is optional: a failure here must never hold back a
+      # The webstudio.invalid demo is optional: a failure here must never hold back a
       # release, so its files are a separate artifact outside the required list.
       - name: Build the optional Studio demo
         continue-on-error: true

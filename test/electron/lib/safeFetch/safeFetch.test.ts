@@ -58,7 +58,7 @@ test('a public name is resolved once, pinned, and fetched over verified TLS with
   assert.ok(seen);
   assert.equal(seen.url, '/items?page=2');
   assert.equal(seen.headers.host, `data.example.com:${server.port}`);
-  assert.equal(seen.headers['user-agent'], 'Webstudio (+https://stacki.build)');
+  assert.equal(seen.headers['user-agent'], 'Webstudio (+https://webstudio.invalid)');
   assert.equal(seen.headers.authorization, 'Bearer t0ken');
   assert.equal(seen.headers.accept, 'application/json');
   assert.equal(seen.headers.cookie, undefined);

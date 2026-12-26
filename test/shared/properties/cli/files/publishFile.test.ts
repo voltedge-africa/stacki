@@ -9,7 +9,7 @@ import { refusalOfSource, serializeDocument } from '#dist/shared/properties/cli/
 import { checkValue } from '#dist/shared/properties/cli/webstudioSchema.js';
 
 const schema = { kind: 'object', fields: PUBLISH_FILE.fields } as const;
-const base = { version: 1, defaultTarget: 'all', githubAccount: 'flowtricks', buildScript: 'build', beforePublish: ['lint'], afterPublish: [] };
+const base = { version: 1, defaultTarget: 'all', githubAccount: 'voltedge-africa', buildScript: 'build', beforePublish: ['lint'], afterPublish: [] };
 const pages = { provider: 'cloudflare', accountId: 'a1b2c3', project: 'my-site', branch: 'main', directory: 'dist' };
 const good: ReadonlyArray<readonly [string, Record<string, unknown>]> = [
   ['no hosting', { ...base, hosting: { provider: 'none' } }],

@@ -32,7 +32,7 @@ import { pathToFileURL } from 'node:url';
 import { assert } from '../policy/assert.mts';
 import { type LocalGate, type LocalGateProbe, PREFLIGHT_NEXT_STEP, proveLocalGate, systemLocalGateProbe } from './localGate.mts';
 import { type CandidateEvidence, candidateProblem, readCandidate } from './promote.mts';
-import { flowtricksEnvironment, systemCommandRunner, systemSleeper, type CommandRunner, type Sleeper } from './releaseCommands.mts';
+import { voltedgeEnvironment, systemCommandRunner, systemSleeper, type CommandRunner, type Sleeper } from './releaseCommands.mts';
 import { planRemoteBump, writeRemoteBump, writeRemoteTag } from './releaseBump.mts';
 import { parseRecord, readString } from './releaseJson.mts';
 import { decideRerun, type RerunDecision } from './rerunPolicy.mts';
@@ -43,7 +43,7 @@ import { exactCheckProblem, readExactCheckRun, SOURCE_REPOSITORY, type CheckJob,
 import { latestReleasedVersion, nextPatchVersion, parseVersion } from './releaseVersion.mts';
 import { systemWriteRunner, type WriteRunner } from './releaseWrite.mts';
 
-export const RELEASES_REPOSITORY = 'flowtricks/stacki-releases';
+export const RELEASES_REPOSITORY = 'voltedge-africa/webstudio-releases';
 
 export const SHIP_LIMITS = {
   pollDelayMs: 60_000,
@@ -128,7 +128,7 @@ function decideTagged(facts: ShipFacts, tag: Tag): ShipStep {
   return {
     kind: 'stop',
     reason: `promoting v${facts.version} failed twice: ${run.url}`,
-    nextStep: 'Read the failed step. Nothing was rebuilt, so this is an upload or a permission: fix it and run `gh run rerun ' + String(run.id) + ' --failed --repo flowtricks/stacki`. Never move the tag.',
+    nextStep: 'Read the failed step. Nothing was rebuilt, so this is an upload or a permission: fix it and run `gh run rerun ' + String(run.id) + ' --failed --repo voltedge-africa/webstudio`. Never move the tag.',
   };
 }
 
@@ -590,7 +590,7 @@ async function main(argumentsList: readonly string[]): Promise<number> {
     return 2;
   }
   const bootstrap = systemCommandRunner(process.env);
-  const environment = flowtricksEnvironment(process.env, bootstrap);
+  const environment = voltedgeEnvironment(process.env, bootstrap);
   const runner = systemCommandRunner(environment);
   return ship(mode.value, {
     runner,

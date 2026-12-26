@@ -47,7 +47,7 @@ keeps a document true.
 ```
 
 Then remove `taggedOnGreenMain` from `PushEvidence`, `NO_PUSH_EVIDENCE` and `systemPushEvidence`
-(and the now-unused imports `exactCheckProblem`, `readExactCheckRun`, `flowtricksEnvironment`), and
+(and the now-unused imports `exactCheckProblem`, `readExactCheckRun`, `voltedgeEnvironment`), and
 change the test of the tag shortcut in `test/scripts/policy/` to expect `full` for a tag without a
 marker. `release:ship` creates tags through the API, so it is unaffected.
 

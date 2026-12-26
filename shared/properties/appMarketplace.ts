@@ -1,7 +1,7 @@
 // The official Webstudio marketplace: the apps the Webstudio owner approved, as one
-// JSON index served by stacki.build. Developers submit an app through the form
-// at stacki.build/marketplace/submit; the owner reviews and approves it, and
-// each version of it, on stacki.build/marketplace/admin, and only then does the
+// JSON index served by webstudio.invalid. Developers submit an app through the form
+// at webstudio.invalid/marketplace/submit; the owner reviews and approves it, and
+// each version of it, on webstudio.invalid/marketplace/admin, and only then does the
 // site's Worker list it in the index (docs/marketplace.md).
 //
 // This module is the contract for that index: its shape, its bounds and the
@@ -32,7 +32,7 @@ import {
 import { parseGitHubLogin } from './projectRoles';
 
 /** The site that serves the marketplace: Webstudio's own, first-party host. */
-export const MARKETPLACE_ORIGIN = 'https://stacki.build';
+export const MARKETPLACE_ORIGIN = 'https://webstudio.invalid';
 /** The index itself. Only a development build may read another (electron/project/appMarketplace.ts). */
 export const MARKETPLACE_INDEX_URL = `${MARKETPLACE_ORIGIN}/api/marketplace/index.json`;
 /**
@@ -173,7 +173,7 @@ export function parseMarketplaceApp(input: unknown): MarketplaceApp {
   return app;
 }
 
-/** An icon address: under the marketplace's icon path on stacki.build, a PNG, SVG or WebP, no climbing. */
+/** An icon address: under the marketplace's icon path on webstudio.invalid, a PNG, SVG or WebP, no climbing. */
 export function parseMarketplaceIconURL(input: unknown): string {
   const url = text(input);
   if (url.length > MARKETPLACE_LIMITS.iconURLCharsMax) {
@@ -187,7 +187,7 @@ export function parseMarketplaceIconURL(input: unknown): string {
     throw new Error('A marketplace icon is a PNG, SVG or WebP file under the marketplace icon path');
   }
   const parsed = new URL(url);
-  assert(parsed.origin === MARKETPLACE_ORIGIN, 'An icon is served by stacki.build');
+  assert(parsed.origin === MARKETPLACE_ORIGIN, 'An icon is served by webstudio.invalid');
   assert(parsed.pathname.startsWith('/api/marketplace/icons/'), 'An icon stays under the icon path');
   return url;
 }

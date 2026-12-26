@@ -4,7 +4,7 @@
 // forwards (appShortcuts.ts), and the app SDK in every app frame (appSdk.ts
 // writes this very function's text into webstudio-sdk.js). When two of those named
 // a press differently, Ctrl+Z on a German keyboard undid in the canvas and
-// redid in an app window (flowtricks/stacki-releases#6).
+// redid in an app window (voltedge-africa/webstudio-releases#6).
 //
 // The rule, in the order shortcutOfPress applies it:
 // 1. A key that types a single Latin letter (`key` is a to z) is that letter, so

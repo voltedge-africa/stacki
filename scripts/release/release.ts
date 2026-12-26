@@ -13,7 +13,7 @@ interface Version {
   readonly patch: number;
 }
 
-const ACTIONS_URL = 'https://github.com/flowtricks/stacki/actions';
+const ACTIONS_URL = 'https://github.com/voltedge-africa/webstudio/actions';
 const CHOICE_CHARS_MAX = 8;
 
 function packageVersion(): Version {

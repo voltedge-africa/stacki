@@ -1,6 +1,6 @@
 // The model menu's "More models", grouped by provider. OpenCode reports every model of every provider the person
 // connected (850 and more) as one flat list whose values are `provider/model` and whose names are
-// `Provider / Model` (flowtricks/stacki#169). Drawn flat, that is a wall of rows each starting with the same
+// `Provider / Model` (voltedge-africa/webstudio#169). Drawn flat, that is a wall of rows each starting with the same
 // provider name; grouped under a heading per provider, with the provider cut from each row, it reads like a menu.
 //
 // The rules, so a reader can check them:

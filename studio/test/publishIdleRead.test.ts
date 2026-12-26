@@ -1,7 +1,7 @@
 // Goal: the Durable Object's idle check (PreviewContainer.onActivityExpired, publishIdleGuard.ts) reads the publish
 // state with the container token and no person. That read must be answered with the state, not refused by the role
 // gate, even when the project has a roles file: a refusal reads as "unknown" and keeps the container awake for up to
-// ten more idle timeouts after every last use (reported in flowtricks/stacki#145).
+// ten more idle timeouts after every last use (reported in voltedge-africa/webstudio#145).
 // Method: serve the real integration from a real Vite server over a throwaway project with a roles file and
 // STUDIO_CONTAINER_TOKEN set, as in a deployed Studio, send the guard's exact request, and check the answer. Then
 // check that the token-only request still cannot publish (a write stays gated).

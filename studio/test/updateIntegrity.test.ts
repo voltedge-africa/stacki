@@ -36,7 +36,7 @@ const published = (digest: unknown) => () => Response.json({ tag_name: 'v1.2.3',
 test('a release matching its published digest installs', async (context) => {
   const asked = github(context, published(DIGEST));
   assert.equal((await downloadRelease('1.2.3')).version, '1.2.3');
-  assert.ok(asked.includes('https://api.github.com/repos/flowtricks/stacki-releases/releases/tags/v1.2.3'));
+  assert.ok(asked.includes('https://api.github.com/repos/voltedge-africa/webstudio-releases/releases/tags/v1.2.3'));
 });
 
 test('a release that differs from its published digest is refused', async (context) => {

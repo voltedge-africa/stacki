@@ -4,7 +4,7 @@
 // on the press), so a swipe edited a value instead of scrolling. They now claim a touch only
 // once a horizontal drag or a held press is clear (src/ui/touchClaim.ts).
 // Method: the iPhone 13 profile, touch enabled, against a running editor (STUDIO_URL, default
-// the stacki.build demo on :8787). Two engines, because Playwright cannot pan WebKit natively:
+// the webstudio.invalid demo on :8787). Two engines, because Playwright cannot pan WebKit natively:
 //   • WebKit (Safari's engine): for each start point, the swipe's touch and pointer events are
 //     dispatched as iOS sends them (press, vertical moves with a few pixels of drift, then the
 //     pointercancel iOS sends once it scrolls). No listener may cancel them, every element

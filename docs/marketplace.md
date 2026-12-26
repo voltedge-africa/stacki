@@ -3,16 +3,16 @@
 The marketplace lists community Webstudio apps. **Every marketplace app must be open source under the
 MIT license, and Webstudio does not review, vet or take responsibility for marketplace apps**: the owner
 approves a listing, not the code's safety, and people install the apps they trust. It is served by a Cloudflare Worker on
-**stacki.build**, backed by a D1 database of submissions and approved versions. Webstudio reads one JSON
+**webstudio.invalid**, backed by a D1 database of submissions and approved versions. Webstudio reads one JSON
 index from
 
 ```
-https://stacki.build/api/marketplace/index.json
+https://webstudio.invalid/api/marketplace/index.json
 ```
 
 and the Worker lists in it only what the owner approved. Developers submit an app through the form
-at **https://stacki.build/marketplace/submit**; the owner reviews and approves it, and every later
-version, on **https://stacki.build/marketplace/admin**. On approval the Worker downloads the release's
+at **https://webstudio.invalid/marketplace/submit**; the owner reviews and approves it, and every later
+version, on **https://webstudio.invalid/marketplace/admin**. On approval the Worker downloads the release's
 zip, checks it, and records the SHA-256 of those exact bytes. Webstudio installs a listed version only
 when the downloaded asset's SHA-256 equals the one in the index, so a release replaced after review
 installs nothing.
@@ -33,7 +33,7 @@ marketing-site repository; this file is the contract both sides hold.
       "name": "Heat map",
       "description": "Shows where visitors click on each page, over the canvas.",
       "author": "octocat",
-      "icon": "https://stacki.build/api/marketplace/icons/heat-map-1.1.0.png",
+      "icon": "https://webstudio.invalid/api/marketplace/icons/heat-map-1.1.0.png",
       "categories": ["analytics", "canvas"],
       "license": "MIT",
       "source": { "owner": "octocat", "repository": "heat-map", "asset": "heat-map.zip" },
@@ -54,7 +54,7 @@ marketing-site repository; this file is the contract both sides hold.
 | `name` | 1 to 60 characters. |
 | `description` | 1 to 280 characters. |
 | `author` | The developer's GitHub login; Webstudio shows their GitHub picture. Set on approval (see below). |
-| `icon` | A PNG, SVG or WebP file served by the Worker under **`https://stacki.build/api/marketplace/icons/`**, an address of at most 300 characters with no empty, `.` or `..` segments. The Worker names each file `<id>-<version>.<ext>` (`heat-map-1.1.0.png`) and serves the bytes of the icon the approved bundle's manifest names, so the index never points a browser at a host nobody reviewed. The entry shows the newest approved version's icon. Square, at most 256 KiB. |
+| `icon` | A PNG, SVG or WebP file served by the Worker under **`https://webstudio.invalid/api/marketplace/icons/`**, an address of at most 300 characters with no empty, `.` or `..` segments. The Worker names each file `<id>-<version>.<ext>` (`heat-map-1.1.0.png`) and serves the bytes of the icon the approved bundle's manifest names, so the index never points a browser at a host nobody reviewed. The entry shows the newest approved version's icon. Square, at most 256 KiB. |
 | `categories` | At most 4, each lowercase letters, digits and hyphens, at most 32 characters. |
 | `source` | The app's public GitHub repository and the release asset's `.zip` file name. No `account`: an approved app downloads without credentials. |
 | `license` | Optional; when present, exactly `"MIT"`, which Webstudio shows as an **MIT** pill. Any other value refuses the entry, and so the index. |
@@ -107,7 +107,7 @@ The same wording covers the release lookup, the asset download and a repository'
    ("Publishing to the marketplace" in [the Apps guide](apps.md)). It checks that the repository is public, tagged
    `webstudio-app`, released and MIT licensed, and that the [secret scan](apps.md#secret-scanning) is
    clean, and offers **Make public** and **Add MIT license** where it can. An app added to the project
-   folder, or installed from a file earlier, is shared to GitHub first, unless it is already listed (see [Apps already shared](apps.md#apps-already-shared)). Or use the web form at stacki.build/marketplace/submit.
+   folder, or installed from a file earlier, is shared to GitHub first, unless it is already listed (see [Apps already shared](apps.md#apps-already-shared)). Or use the web form at webstudio.invalid/marketplace/submit.
 3. Before Submit, Webstudio asks the Worker's check, `GET /api/marketplace/check?repository=owner/repo`,
    which answers `{ ok: true, app: { id, name, version, iconPresent } }` ("Ready to submit: Heat map
    v1.2.0") or `{ ok: false, code, message }`, shown as is.
@@ -148,7 +148,7 @@ repository, or a release whose asset has another file name, is refused for that 
 
 ## Approving an app (the owner)
 
-Submissions are reviewed on **https://stacki.build/marketplace/admin**, which only the owner can
+Submissions are reviewed on **https://webstudio.invalid/marketplace/admin**, which only the owner can
 sign in to.
 
 1. Read the submission: the notes, including the hosts it names, and the repository's source at the
@@ -191,4 +191,4 @@ A development build of Webstudio (Desktop run from source, or Studio run locally
 `NODE_ENV=development`) reads another index from `WEBSTUDIO_MARKETPLACE_INDEX_URL`, an `https:`
 address or `http://localhost` (a local `wrangler dev` of the Worker, say). A released build ignores
 the variable, and no setting changes the index address. Icons in a test index must still be under
-`https://stacki.build/api/marketplace/icons/`.
+`https://webstudio.invalid/api/marketplace/icons/`.

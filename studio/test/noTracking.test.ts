@@ -80,7 +80,7 @@ test('a malformed shared source list fails instead of passing empty', () => {
 });
 
 const FORBIDDEN_SOURCE: readonly (readonly [string, string])[] = [
-  ["fetch('https://stacki-usage-counts.example.workers.dev/daily');", "Webstudio's usage counter URL"],
+  ["fetch('https://webstudio-usage-counts.example.workers.dev/daily');", "Webstudio's usage counter URL"],
   ['await sendUsageCount(fetch);', "Webstudio's usage counter sender"],
   ['navigator.sendBeacon(url, body);', 'a sendBeacon call'],
   ["import { autoUpdater } from 'electron-updater';", 'electron-updater'],

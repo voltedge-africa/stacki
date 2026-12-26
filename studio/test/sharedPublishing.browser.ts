@@ -67,9 +67,9 @@ try {
   assert.equal(await first.getByLabel('GitHub username', { exact: true }).isVisible(), false);
   assert.equal(await first.locator('.publish-settings select').count(), 0);
   const firstAccount = first.getByRole('button', { name: 'GitHub account', exact: true });
-  await firstAccount.locator('.dd-label').filter({ hasText: 'flowtricks' }).waitFor();
+  await firstAccount.locator('.dd-label').filter({ hasText: 'voltedge-africa' }).waitFor();
   const repositoryChoice = first.getByRole('button', { name: 'GitHub repository', exact: true });
-  await repositoryChoice.locator('.dd-label').filter({ hasText: 'flowtricks/site' }).waitFor();
+  await repositoryChoice.locator('.dd-label').filter({ hasText: 'voltedge-africa/site' }).waitFor();
   assert.equal(
     await loadingPanel.getByRole('button', { name: 'Hosting provider', exact: true }).innerText(),
     'Checking hosting…',
@@ -103,7 +103,7 @@ try {
   await firstAccount.click();
   const accountMenu = first.locator('.publish-dropdown');
   assert.equal(await accountMenu.getByText('Default account', { exact: true }).count(), 0);
-  const selectedAccount = accountMenu.locator('.dd-option').filter({ hasText: 'flowtricks' });
+  const selectedAccount = accountMenu.locator('.dd-option').filter({ hasText: 'voltedge-africa' });
   const check = await selectedAccount.locator('.dd-check').boundingBox();
   const label = await selectedAccount.locator('.dd-option-label').boundingBox();
   assert.ok(check && label);
@@ -124,7 +124,7 @@ try {
   await repositoryMenu.locator('.dd-search').fill('tricksinc/next');
   await first.locator('.publish-dropdown .dd-option').filter({ hasText: 'tricksinc/next' }).click();
   await first.locator('.publish-dropdown').waitFor({ state: 'hidden' });
-  assert.equal((await repositoryState(fixture.root)).connected, 'flowtricks/site');
+  assert.equal((await repositoryState(fixture.root)).connected, 'voltedge-africa/site');
   await first.getByRole('button', { name: 'Hosting provider', exact: true }).click();
   assert.equal(await first.locator('.publish-dropdown .publish-provider-icon').count(), 3);
   await first.locator('.publish-dropdown .dd-option').filter({ hasText: 'Cloudflare' }).click();

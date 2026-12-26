@@ -10,7 +10,7 @@
 //   release  the GitHub release is published (not a draft), every installer and update file is
 //            there, and each latest*.yml names this version and matches its assets' sizes
 //   npm      create-webstudio's latest tag and tarball are this version, and the tarball has dist/demo
-//   site     stacki.build serves, built from this version, and /marketplace/admin still redirects
+//   site     webstudio.invalid serves, built from this version, and /marketplace/admin still redirects
 //            to Cloudflare Access
 //
 // Registry and CDN lag are normal after a publish, so `--wait-minutes=N` retries the checks that
@@ -21,7 +21,7 @@ import { parse } from 'yaml';
 import { assert } from '../policy/assert.mts';
 import { systemReporter } from './actionsReport.mts';
 import {
-  flowtricksEnvironment,
+  voltedgeEnvironment,
   pollUntil,
   systemCommandRunner,
   systemHttpFetcher,
@@ -40,8 +40,8 @@ export const VERIFY_LIMITS = {
   rowsMax: 200,
 } as const satisfies Record<string, number>;
 
-export const RELEASES_REPOSITORY = 'flowtricks/stacki-releases';
-export const SITE_ORIGIN = 'https://stacki.build';
+export const RELEASES_REPOSITORY = 'voltedge-africa/webstudio-releases';
+export const SITE_ORIGIN = 'https://webstudio.invalid';
 const UPDATE_FILES = ['latest.yml', 'latest-mac.yml', 'latest-linux.yml'] as const;
 const DEMO_ASSET_PREFIX = 'webstudio-demo-';
 
@@ -478,7 +478,7 @@ async function main(argumentsList: readonly string[]): Promise<number> {
     return 2;
   }
   const bootstrap = systemCommandRunner(process.env);
-  const runner = systemCommandRunner(flowtricksEnvironment(process.env, bootstrap));
+  const runner = systemCommandRunner(voltedgeEnvironment(process.env, bootstrap));
   const rows = await verifyRelease(options.value, runner, systemHttpFetcher(), systemSleeper);
   const table = renderTable(rows);
   console.log(table);

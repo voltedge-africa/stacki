@@ -64,7 +64,7 @@ test('the demo is not in the package', async () => {
   );
 });
 
-// 1.4.12: a 20.8 MB studio.js passed every check here, then stacki.build refused the manifest (its
+// 1.4.12: a 20.8 MB studio.js passed every check here, then webstudio.invalid refused the manifest (its
 // worker accepts files up to 20,000,000 bytes) after the release was public.
 test('a demo already built here is within the bound, file by file', async (context) => {
   assert.equal(DEMO_FILE_BYTES_MAX, 20_000_000, "the site's worker/demo.ts FILE_BYTES_MAX");

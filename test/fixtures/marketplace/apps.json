@@ -6,7 +6,7 @@
       "name": "Heat map",
       "description": "Shows where visitors click on each page, over the canvas.",
       "author": "octocat",
-      "icon": "https://stacki.build/api/marketplace/icons/heat-map.png",
+      "icon": "https://webstudio.invalid/api/marketplace/icons/heat-map.png",
       "categories": ["analytics", "canvas"],
       "source": { "owner": "octocat", "repository": "heat-map", "asset": "heat-map.zip" },
       "versions": [
@@ -19,7 +19,7 @@
       "name": "Alt text check",
       "description": "Lists every image on the page that has no alt text.",
       "author": "hubot",
-      "icon": "https://stacki.build/api/marketplace/icons/alt-text-check.svg",
+      "icon": "https://webstudio.invalid/api/marketplace/icons/alt-text-check.svg",
       "categories": ["accessibility"],
       "source": { "owner": "hubot", "repository": "webstudio-alt-text", "asset": "alt-text-check.zip" },
       "versions": [{ "version": "0.3.2", "tag": "0.3.2", "sha256": "3333333333333333333333333333333333333333333333333333333333333333" }]

@@ -27,7 +27,7 @@ export const FLAKE_REPORT_LIMITS = {
   rowsPrintedMax: 30,
 } as const satisfies Record<string, number>;
 
-const REPOSITORY = 'flowtricks/stacki';
+const REPOSITORY = 'voltedge-africa/webstudio';
 // The gate's own line for a failed suite (scripts/gate/runTests.ts `report`), after the log's timestamp.
 const FAILED_SUITE = /\[\d+\/\d+\] FAIL\s+(\S+) \(/g;
 

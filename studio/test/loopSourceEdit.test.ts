@@ -1,5 +1,5 @@
 // Goal: Studio writes a loop's Filters, Sort and Limit as Desktop does, through
-// the same plan (loopQueryPlan.ts), onto the page's own bytes. The stacki.build
+// the same plan (loopQueryPlan.ts), onto the page's own bytes. The webstudio.invalid
 // home page's loop over a written-out list is the case: its settings go into the
 // loop's head, and nothing else on the page moves.
 //

@@ -30,10 +30,10 @@ test('settings that would deadlock or refuse the approve job are warned about', 
 });
 
 test('a 404 is a missing environment; any other failure stays a failure', () => {
-  const missing = readEnvironmentVerdict(() => fail('command-failed', 'gh api ... exited 1: Not Found (HTTP 404)'), 'flowtricks/stacki');
+  const missing = readEnvironmentVerdict(() => fail('command-failed', 'gh api ... exited 1: Not Found (HTTP 404)'), 'voltedge-africa/webstudio');
   assert.ok(missing.ok);
   assert.equal(missing.value.kind, 'missing');
-  assert.ok(!readEnvironmentVerdict(() => fail('command-failed', 'HTTP 502'), 'flowtricks/stacki').ok);
-  assert.ok(!readEnvironmentVerdict(() => ok('<html>'), 'flowtricks/stacki').ok);
+  assert.ok(!readEnvironmentVerdict(() => fail('command-failed', 'HTTP 502'), 'voltedge-africa/webstudio').ok);
+  assert.ok(!readEnvironmentVerdict(() => ok('<html>'), 'voltedge-africa/webstudio').ok);
   assert.throws(() => readEnvironmentVerdict(() => ok('{}'), 'not a repository'), /Assertion failed/);
 });

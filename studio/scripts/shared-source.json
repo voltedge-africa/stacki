@@ -1830,6 +1830,7 @@
     "src/app/state/loopPropertyEdit.ts",
     "src/app/state/projectSources.ts",
     "src/app/state/useListProps.ts",
+    "src/app/barlow.css",
     "src/app/styles.css",
     "src/editor/boundTextYamlQuotes.ts",
     "src/editor/richAssetImports.ts",

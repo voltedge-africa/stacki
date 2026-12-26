@@ -23,6 +23,7 @@
   background: var(--color-bg-surface);
   border-radius: var(--radius-lg);
   overflow: clip;
+  box-shadow: inset 0 0 0 1px var(--color-border-default);
 }
 
 .clip-path_canvas {
@@ -201,7 +202,7 @@
 }
 .clip-path_code-token-selection {
   background: color-mix(in srgb, var(--clip-path_handle-color) 10%, transparent);
-  border-radius: 4px;
+  border-radius: 6px;
   box-shadow: 0 0 0 0.16rem color-mix(in srgb, var(--clip-path_handle-color) 10%, transparent);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
@@ -242,7 +243,9 @@
 
 .clip-path_class-tag:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 var(--border-width-default) var(--color-border-focus);
+  box-shadow:
+    0 0 0 var(--border-width-default) var(--color-border-focus),
+    0 0 0 3px color-mix(in srgb, var(--color-border-focus) 25%, transparent);
 }
 
 .clip-path_control-row {
@@ -337,10 +340,11 @@
   width: min(270px, calc(100vw - var(--space-5) - var(--space-5)));
   max-width: calc(100vw - var(--space-5) - var(--space-5));
   overflow: hidden;
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-surface-overlay);
-  box-shadow: var(--shadow-lg);
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg-panel-2);
+  box-shadow: var(--elevation);
 }
 
 .clip-path_label-menu-item {
@@ -353,6 +357,7 @@
   min-height: var(--size-control-lg);
   padding: 0 var(--space-4);
   border: 0;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-text-primary);
   cursor: pointer;
@@ -364,7 +369,7 @@
 .clip-path_label-menu-item:hover,
 .clip-path_label-menu-item:focus-visible {
   outline: none;
-  background: var(--color-bg-hover);
+  background: var(--bg-selected);
 }
 
 .clip-path_label-menu-icon {
@@ -529,10 +534,10 @@
   width: max-content;
   max-width: 100%;
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-surface-overlay);
-  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg-panel-2);
+  box-shadow: var(--elevation);
   color: var(--color-text-secondary);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-xs);
@@ -579,12 +584,13 @@
   height: var(--size-control-lg);
   padding: 0 var(--space-4);
   border: 0;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-input);
   background: var(--color-bg-surface);
   color: var(--color-text-primary);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-md);
   cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--color-border-default);
   transition:
     background var(--transition-fast),
     box-shadow var(--transition-fast);
@@ -602,7 +608,9 @@
 }
 .clip-path_preset-button:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 var(--border-width-default) var(--color-border-focus);
+  box-shadow:
+    0 0 0 var(--border-width-default) var(--color-border-focus),
+    0 0 0 3px color-mix(in srgb, var(--color-border-focus) 25%, transparent);
 }
 
 .clip-path_preset-value {
@@ -666,9 +674,11 @@
   scrollbar-gutter: stable;
   overscroll-behavior: contain;
   padding: var(--space-3);
-  border-radius: var(--radius-xl);
-  background: var(--color-bg-surface-raised);
-  box-shadow: var(--shadow-lg);
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel-2);
+  box-shadow:
+    0 0 0 1px var(--border),
+    var(--elevation);
 }
 .clip-path_preset-list:focus {
   outline: none;
@@ -687,15 +697,15 @@
   font-size: var(--font-size-md);
 }
 .clip-path_preset-option.is-active {
-  background: var(--color-bg-hover);
+  background: var(--bg-selected);
   color: var(--color-text-primary);
 }
 .clip-path_preset-option.is-selected {
-  background: var(--color-selection-bg);
+  background: var(--accent-soft);
   color: var(--color-text-primary);
 }
 .clip-path_preset-option.is-active.is-selected {
-  background: var(--color-selection-bg);
+  background: var(--bg-selected);
   color: var(--color-text-primary);
 }
 
@@ -718,6 +728,7 @@
   min-height: 0;
   padding: 0;
   border: 0;
+  box-shadow: inset 0 0 0 1px var(--color-border-default);
   border-radius: var(--radius-md);
   background: var(--color-bg-surface);
   color: var(--color-text-tertiary);
@@ -736,7 +747,9 @@
 
 .clip-path_shortcuts-button:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 var(--border-width-default) var(--color-border-focus);
+  box-shadow:
+    0 0 0 var(--border-width-default) var(--color-border-focus),
+    0 0 0 3px color-mix(in srgb, var(--color-border-focus) 25%, transparent);
 }
 
 .clip-path_shortcuts-icon {
@@ -764,10 +777,10 @@
   max-height: min(440px, calc(100vh - 92px));
   overflow: hidden;
   padding: 0;
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-xl);
-  background: var(--color-bg-surface-overlay);
-  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg-panel-2);
+  box-shadow: var(--elevation);
   color: var(--color-text-primary);
 }
 
@@ -804,7 +817,8 @@
   min-width: 0;
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--color-text-primary) 14%, transparent);
+  background: var(--bg-card);
+  box-shadow: inset 0 0 0 1px var(--color-border-default);
   color: var(--color-text-primary);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-sm);
@@ -836,13 +850,12 @@
   margin: 0 calc(-1 * var(--space-5)) var(--space-4);
   padding: var(--space-4) var(--space-5) var(--space-3);
   border-bottom: 1px solid var(--color-border-default);
-  background: var(--color-bg-surface-overlay);
+  background: var(--bg-panel-2);
   color: var(--color-text-secondary);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-2xs);
   font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--letter-spacing-wider);
-  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-normal);
 }
 
 .clip-path_shortcuts-group dl {
@@ -874,7 +887,8 @@
   min-width: var(--size-icon-lg);
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--color-text-primary) 14%, transparent);
+  background: var(--bg-card);
+  box-shadow: inset 0 0 0 1px var(--color-border-default);
   color: var(--color-text-primary);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-xs);

@@ -16,7 +16,7 @@
   gap: 6px 8px;
   min-height: 36px;
   padding: 4px 6px 4px 8px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 .lint-tool-row:hover,
 .lint-tool-row:focus-within {
@@ -32,7 +32,7 @@ button.lint-tool-open:hover:not(:disabled) {
   margin-inline: -4px;
   padding: 0 4px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: inherit;
   font: inherit;
@@ -66,14 +66,14 @@ button.lint-tool-open:hover:not(:disabled) {
   align-items: center;
   gap: 4px;
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
 }
 .lint-tool-line,
 .lint-tool-detail {
   overflow: hidden;
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -94,15 +94,15 @@ button.lint-tool-button {
   gap: 4px;
   height: 24px;
   padding: 0 10px;
-  border: 0;
-  border-radius: 4px;
-  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-control);
   color: var(--text);
-  font-size: 11.5px;
+  font-size: 12px;
   white-space: nowrap;
 }
 button.lint-tool-button:hover:not(:disabled) {
-  background: var(--bg-active);
+  background: var(--bg-selected);
 }
 .lint-tool-running {
   display: flex;
@@ -119,8 +119,9 @@ button.lint-tool-button:hover:not(:disabled) {
   align-items: start;
   margin: 4px 4px 0;
   padding: 12px;
-  border-radius: 4px;
-  background: var(--bg-input);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
 }
 .lint-empty-icon {
   display: flex;
@@ -136,12 +137,12 @@ button.lint-tool-button:hover:not(:disabled) {
 }
 .lint-empty-title {
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 .lint-empty-line {
   color: var(--text-dim);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.45;
 }
 /* The card's one main action is the blue primary; it stays blue under the pointer, pressed and focused. */
@@ -155,9 +156,12 @@ button.primary.lint-empty-button:focus-visible {
   margin-top: 6px;
   padding: 0 12px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--accent);
   color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 1px rgba(0, 0, 0, 0.3);
 }
 button.primary.lint-empty-button:hover:not(:disabled) {
   filter: brightness(1.08);
@@ -167,11 +171,12 @@ button.primary.lint-empty-button:hover:not(:disabled) {
 .lint-source-tag {
   flex: none;
   padding: 1px 6px;
-  border-radius: 4px;
-  background: var(--bg-input);
+  border-radius: 6px;
+  background: var(--bg-card);
   color: var(--text-dim);
-  font-size: 10.5px;
+  font-size: 11px;
   white-space: nowrap;
+  border: 1px solid var(--border);
 }
 .lint-rule-about {
   display: flex;
@@ -182,7 +187,7 @@ button.primary.lint-empty-button:hover:not(:disabled) {
   padding-block: 2px 6px;
   padding-inline: 12px 8px;
   color: var(--text-dim);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.45;
 }
 .lint-rule-links {
@@ -199,7 +204,7 @@ button.primary.lint-empty-button:hover:not(:disabled) {
   direction: ltr;
   unicode-bidi: isolate;
   font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-faint);
 }
 button.lint-docs-link {
@@ -284,12 +289,12 @@ button.audits-link.lint-more {
 }
 .lint-picker-header h4 {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
 }
 .lint-plan-summary {
   margin: 0;
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 .lint-plan-section {
@@ -297,12 +302,13 @@ button.audits-link.lint-more {
   flex-direction: column;
   gap: 6px;
   padding: 10px;
-  border-radius: 4px;
-  background: var(--bg-input);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
 }
 .lint-plan-heading {
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
 }
 .lint-plan-list {
@@ -312,7 +318,7 @@ button.audits-link.lint-more {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .lint-plan-list li {
   display: flex;
@@ -322,7 +328,7 @@ button.audits-link.lint-more {
 }
 .lint-plan-muted {
   color: var(--text-dim);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.45;
 }
 .lint-plan-snippet {
@@ -331,13 +337,13 @@ button.audits-link.lint-more {
   padding: 6px 8px;
   overflow: auto;
   scrollbar-gutter: stable;
-  border-radius: 4px;
+  border-radius: 6px;
   background: rgba(0, 0, 0, 0.25);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .lint-plan-approve {
   padding: 6px 2px 0;
-  font-size: 12px;
+  font-size: 13px;
 }
 .modal-footer .lint-footer-start {
   margin-inline-end: auto;
@@ -368,7 +374,7 @@ button.audits-link.lint-more {
   min-width: 0;
   margin: 0;
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 /* Under a tool, its rows by category: a small muted label over each run, so a long list reads in parts. */
@@ -379,7 +385,7 @@ button.audits-link.lint-more {
   margin: 0;
   padding: 6px 2px 2px;
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
 }
 /* A row is the checkbox (box, icon, title, why) and, beside it, the severity: a dropdown cannot sit inside a button. */
@@ -389,7 +395,7 @@ button.audits-link.lint-more {
   gap: 8px;
   min-height: 40px;
   padding-inline-end: 8px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 .lint-picker-row:not(.set):hover {
   background: var(--bg-hover);
@@ -399,7 +405,7 @@ button.ui-check.lint-picker-check {
   min-width: 0;
   gap: 10px;
   padding: 6px 8px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 .lint-picker-row.set .lint-severity-tag {
   opacity: 0.6;
@@ -407,13 +413,13 @@ button.ui-check.lint-picker-check {
 .lint-picker-title {
   overflow: hidden;
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .lint-picker-why {
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.4;
 }
 .lint-picker-row:disabled .lint-picker-title {
@@ -444,10 +450,10 @@ button.ui-check.lint-picker-check {
   gap: 4px;
   max-width: 100%;
   padding: 2px 6px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--lint-tag-fill);
   color: var(--lint-tag-ink);
-  font-size: 10.5px;
+  font-size: 11px;
   line-height: 14px;
   white-space: nowrap;
 }
@@ -465,7 +471,7 @@ button.ui-check.lint-picker-check {
   padding: 0 8px;
   background: var(--lint-tag-fill);
   color: var(--lint-tag-ink);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .dd-trigger.lint-severity:hover {
   background: color-mix(in srgb, var(--lint-tag-fill) 88%, #fff);
@@ -497,7 +503,7 @@ button.ui-check.lint-picker-check {
   min-width: 0;
   margin-inline-end: auto;
   color: var(--text-dim);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 /* The review's list of what is added: icon, title, and the severity each rule is written at. */
 .lint-plan-added {
@@ -514,14 +520,14 @@ button.ui-check.lint-picker-check {
   gap: 10px;
   min-height: 28px;
   padding: 2px 8px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 .lint-plan-added-title {
   flex: 1;
   min-width: 0;
   overflow: hidden;
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -542,24 +548,25 @@ button.ui-check.lint-picker-check {
 .lint-plan-tool-heading h5 {
   margin: 0;
   color: var(--text);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 .lint-plan-chip {
   flex: none;
   padding: 1px 7px;
-  border-radius: 999px;
-  background: var(--bg-input);
+  border-radius: 6px;
+  background: var(--bg-card);
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 16px;
   white-space: nowrap;
+  border: 1px solid var(--border);
 }
 .lint-plan-status {
   flex: none;
   margin-inline-start: auto;
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: 12px;
   white-space: nowrap;
 }
 /* The install: one fill holding the packages (name, then its version at the row's end) and the folded command. */
@@ -570,7 +577,7 @@ button.ui-check.lint-picker-check {
 .lint-plan-subheading {
   padding-bottom: 2px;
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
 }
 .lint-plan-packages {
   display: flex;
@@ -590,7 +597,7 @@ button.ui-check.lint-picker-check {
 .lint-plan-package {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: 11.5px;
+  font-size: 12px;
   overflow-wrap: anywhere;
 }
 .lint-plan-version {
@@ -599,7 +606,7 @@ button.ui-check.lint-picker-check {
   unicode-bidi: isolate;
   color: var(--text-faint);
   font-family: var(--mono, ui-monospace, monospace);
-  font-size: 11px;
+  font-size: 12px;
 }
 /* "Show command": a quiet row under the list; its chevron turns down when the command is open. */
 button.lint-plan-disclosure {
@@ -611,10 +618,10 @@ button.lint-plan-disclosure {
   margin: 4px 0 0 -4px;
   padding: 0 6px 0 4px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-dim);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 button.lint-plan-disclosure:hover {
   background: var(--bg-hover);
@@ -633,7 +640,7 @@ button.lint-plan-disclosure[aria-expanded='true'] svg {
   padding: 2px 0 0;
   overflow-y: auto;
   scrollbar-gutter: stable;
-  font-size: 11px;
+  font-size: 12px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -686,7 +693,7 @@ button.lint-plan-disclosure[aria-expanded='true'] svg {
 }
 .lint-form-label {
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
 }
 .lint-form-row {
@@ -696,15 +703,16 @@ button.lint-plan-disclosure[aria-expanded='true'] svg {
 }
 .lint-form-field input.invalid,
 .lint-options-code.invalid {
-  background: color-mix(in srgb, #ff6b6b 14%, var(--bg-input));
+  background: var(--danger-soft);
 }
 .lint-options-code {
   min-height: 120px;
   max-height: 280px;
   overflow: auto;
   scrollbar-gutter: stable;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--bg-input);
+  border: 1px solid var(--border-field);
 }
 
 /* ----- Settings → Audits ----- */
@@ -735,14 +743,15 @@ button.more-menu-button.lint-add-button {
   width: auto;
   height: 24px;
   padding: 0 10px 0 8px;
-  border-radius: 4px;
-  background: var(--bg-hover);
+  border-radius: 6px;
+  background: var(--bg-control);
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
   white-space: nowrap;
+  border: 1px solid var(--border);
 }
 button.more-menu-button.lint-add-button.is-open {
-  background: var(--bg-active);
+  background: var(--bg-selected);
 }
 .lint-settings-rows {
   display: flex;
@@ -755,7 +764,7 @@ button.more-menu-button.lint-add-button.is-open {
   gap: 8px;
   min-height: 40px;
   padding: 4px 4px 4px 8px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 .lint-audit-row:hover,
 .lint-audit-row:focus-within {
@@ -771,7 +780,7 @@ button.more-menu-button.lint-add-button.is-open {
   gap: 4px;
   min-width: 0;
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
 }
 .lint-audit-title > span:first-child {
   overflow: hidden;
@@ -784,7 +793,7 @@ button.more-menu-button.lint-add-button.is-open {
   unicode-bidi: isolate;
   color: var(--text-faint);
   font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 10.5px;
+  font-size: 11px;
   text-align: start;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -809,8 +818,8 @@ button.more-menu-button.lint-add-button.is-open {
   height: 100%;
   /* The switcher's 8px padding inside its 1px clear border. */
   padding: 0 9px;
-  border-radius: 4px;
-  font-size: 11.5px;
+  border-radius: 6px;
+  font-size: 12px;
 }
 /* The switcher centers its 12px icon in a 16px slot (dropdown.css, .dd-icon). */
 .lint-readonly .lint-severity-icon {

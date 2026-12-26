@@ -1,4 +1,4 @@
-/* The blue reset label (ResetLabel.tsx) and the menu its click opens. Shared: the editor imports it from src/app/styles.css and the app UI kit
+/* The accent reset label (ResetLabel.tsx) and the menu its click opens. Shared: the editor imports it from src/app/styles.css and the app UI kit
    (scripts/build/appUiKit.mts) builds apps' controls from this same file. */
 .prop-label {
   display: inline-flex;
@@ -8,7 +8,7 @@
   padding: 1px 5px;
   margin-block: -1px;
   margin-inline: -5px 0;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 .prop-label .prop-label-icon {
   opacity: 0.85;
@@ -20,7 +20,7 @@
   cursor: pointer;
 }
 .prop-label.set:hover {
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--bg-selected);
 }
 /* A deprecated prop still works, so it stays where it is, its name struck
    through in the dim grey and the "Deprecated" tag beside it. */
@@ -34,27 +34,27 @@
   position: fixed;
   z-index: 500;
   background: var(--bg-panel-2);
-  border: 1px solid var(--border-strong);
-  border-radius: 4px;
-  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.55);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--elevation);
   padding: 4px;
 }
 .prop-menu-item {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 26px;
+  height: 32px;
   padding-block: 0;
   padding-inline: 8px 10px;
-  border-radius: 4px;
+  border-radius: var(--radius);
   cursor: pointer;
-  font-size: 12px;
-  color: #ddd;
+  font-size: 13px;
+  color: var(--text);
   white-space: nowrap;
 }
 .prop-menu-item:hover {
-  background: var(--accent-soft);
-  color: white;
+  background: var(--bg-selected);
+  color: var(--text);
 }
 /* A refused item stays visible so the reason in its tooltip can be read; it does nothing, so it does not light up. */
 .prop-menu-item.disabled {
@@ -63,5 +63,5 @@
 }
 .prop-menu-item.disabled:hover {
   background: transparent;
-  color: #ddd;
+  color: var(--text);
 }

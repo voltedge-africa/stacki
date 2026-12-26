@@ -6,11 +6,12 @@
 /* How many settings a fold holds that the config decides (Config's "More options"). */
 .settings-group-count {
   padding: 0 5px;
-  border-radius: 999px;
-  background: var(--bg-input);
+  border-radius: 6px;
+  background: var(--bg-card);
   color: var(--text-dim);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0;
+  border: 1px solid var(--border);
 }
 
 /* The row: label over control in a narrow group; a switch beside its label. */
@@ -21,7 +22,7 @@
   gap: 6px 12px;
   min-width: 0;
   padding: 6px 8px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 /* The head wraps: in a narrow panel the cues and actions move to their own line rather than squeeze the label. */
 .settings-row-head {
@@ -37,7 +38,7 @@
   flex: 0 1 auto;
   min-width: 0;
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 16px;
   /* Not `anywhere`: that lets a squeezed label break between every letter; this breaks a word only when it alone
      is wider than the line. */
@@ -99,8 +100,8 @@
 }
 .settings-match {
   border-radius: 2px;
-  background: color-mix(in srgb, #f5a623 35%, transparent);
-  color: inherit;
+  background: var(--copper-soft);
+  color: var(--copper);
 }
 
 /* Every field control fills its place at one height, so the left and right edges line up row after row. */
@@ -133,14 +134,15 @@
   min-height: 28px;
   padding-block: 3px;
   padding-inline: 8px 3px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--bg-hover);
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: 13px;
+  border: 1px solid var(--border);
 }
 .settings-read-only[data-tone='code'] .settings-read-only-text {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 .settings-read-only[data-tone='quiet'] .settings-read-only-text {
   color: var(--text-faint);
@@ -149,6 +151,7 @@
 .settings-read-only[data-tone='note'] {
   padding-inline: 0;
   background: none;
+  border-color: transparent;
 }
 .settings-read-only-lead {
   display: flex;
@@ -168,7 +171,7 @@
   unicode-bidi: plaintext;
   min-width: 0;
   color: var(--text-faint);
-  font-size: 11.5px;
+  font-size: 12px;
   overflow-wrap: anywhere;
 }
 .settings-chip {
@@ -177,16 +180,18 @@
   gap: 4px;
   max-width: 100%;
   padding: 1px 7px;
-  border-radius: 999px;
-  background: var(--bg-input);
+  border-radius: 6px;
+  background: var(--bg-card);
   color: var(--text-dim);
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 16px;
   overflow-wrap: anywhere;
+  border: 1px solid var(--border);
+  font-weight: 500;
 }
 .settings-chip[data-tone='warn'] {
-  background: color-mix(in srgb, #f5a623 18%, transparent);
-  color: var(--text);
+  background: var(--copper-soft);
+  color: var(--copper);
 }
 .settings-chip:focus-visible {
   outline: 1px solid var(--accent-line);
@@ -199,10 +204,10 @@
   gap: 4px;
   padding: 2px 6px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
   white-space: nowrap;
 }
 .settings-row-action:hover:not(:disabled) {
@@ -223,7 +228,7 @@
   height: 22px;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-dim);
 }

@@ -28,10 +28,10 @@
   min-height: 26px;
   padding: 2px 8px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
 }
 .config-filter:hover:not(:disabled) {
   background: var(--bg-hover);
@@ -50,7 +50,7 @@
 }
 .config-filter-count {
   color: var(--text-faint);
-  font-size: 10px;
+  font-size: 11px;
 }
 .config-no-match {
   padding: 8px;
@@ -67,7 +67,7 @@
   max-width: 100%;
   padding: 0;
   background: transparent;
-  font-size: 10.5px;
+  font-size: 11px;
   overflow-wrap: anywhere;
 }
 
@@ -79,7 +79,7 @@
   margin: 0;
   overflow: auto;
   scrollbar-gutter: stable;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 /* A list option as chips, with a field or a menu to add one. */
@@ -98,10 +98,11 @@
   max-width: 100%;
   padding-block: 1px;
   padding-inline: 7px 3px;
-  border-radius: 999px;
-  background: var(--bg-input);
-  font-size: 10.5px;
+  border-radius: 6px;
+  background: var(--bg-card);
+  font-size: 11px;
   overflow-wrap: anywhere;
+  border: 1px solid var(--border);
 }
 .config-chip:focus-visible {
   outline: 1px solid var(--accent-line);
@@ -119,7 +120,7 @@
   height: 16px;
   padding: 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: 6px;
   background: transparent;
   /* An enabled button never wears the disabled text color. */
   color: var(--text-dim);
@@ -194,7 +195,7 @@
   min-width: 0;
   padding: 8px 10px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text);
   text-align: start;
@@ -230,13 +231,13 @@
 }
 .config-index-name,
 .config-result-label {
-  font-size: 12px;
+  font-size: 13px;
 }
 .config-index-summary,
 .config-result-detail {
   overflow: hidden;
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -258,7 +259,9 @@
   width: min(640px, calc(100vw - 32px));
   max-height: min(720px, calc(100dvh - 48px));
   overflow: hidden;
-  border: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-frame);
+  box-shadow: var(--elevation);
 }
 .config-section-dialog::backdrop {
   background: rgba(0, 0, 0, 0.55);
@@ -282,7 +285,7 @@
   flex: 1 1 auto;
   min-width: 0;
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   outline: none;
 }
@@ -298,8 +301,8 @@
 .config-section-foot {
   flex: 0 0 auto;
   align-items: center;
-  border-top: 0;
-  background: var(--bg-input);
+  border-top: 1px solid var(--border);
+  background: transparent;
 }
 .config-foot-space {
   flex: 1 1 auto;
@@ -310,10 +313,10 @@
   gap: 5px;
   padding: 4px 8px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-dim);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .config-foot-action:hover {
   background: var(--bg-hover);
@@ -325,7 +328,7 @@
 }
 .config-foot-pending {
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 /* A value set in code sits on the dialog's surface, no box around it: the code, highlighted, and `{}` at its end. */
@@ -351,10 +354,10 @@
   min-height: 28px;
   padding: 4px 8px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-dim);
-  font-size: 11.5px;
+  font-size: 12px;
   text-align: start;
 }
 .config-more-head:hover {
@@ -379,11 +382,12 @@
 /* The row "Find a setting" opened the dialog at: an accent fill that fades. */
 .settings-row[data-found='true'] {
   animation: config-found 2.4s ease-out 1;
+  background: var(--copper-soft);
 }
 @keyframes config-found {
   0%,
   40% {
-    background: color-mix(in srgb, var(--accent) 22%, transparent);
+    background: var(--copper-soft);
   }
   100% {
     background: transparent;
@@ -392,7 +396,7 @@
 @media (prefers-reduced-motion: reduce) {
   .settings-row[data-found='true'] {
     animation: none;
-    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    background: var(--copper-soft);
   }
 }
 
@@ -411,9 +415,10 @@
   gap: 6px;
   min-width: 0;
   padding: 6px 8px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--bg-input);
-  font-size: 11.5px;
+  font-size: 12px;
+  border: 1px solid var(--border);
 }
 .config-address-preview-label {
   flex: 0 0 auto;
@@ -441,7 +446,7 @@
   flex: 0 0 auto;
   color: var(--text-faint);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 11px;
 }
 .config-map-row > .config-locale-choice {
   flex: 1 1 120px;
@@ -512,14 +517,14 @@
   width: 20px;
   height: 20px;
   padding: 0;
-  border-radius: 999px;
+  border-radius: 6px;
 }
 .config-records-add {
   align-self: flex-start;
   gap: 6px;
   padding: 4px 6px;
-  border-radius: 4px;
-  font-size: 12px;
+  border-radius: 6px;
+  font-size: 13px;
 }
 .config-record-remove:hover,
 .config-records-add:hover {

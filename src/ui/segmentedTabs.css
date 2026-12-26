@@ -1,10 +1,10 @@
-/* Segmented tabs (SegmentedTabs.tsx): plain labels over one pill
+/* Segmented tabs (SegmentedTabs.tsx): plain labels over one underline
    (.ui-tabs-indicator) that slides and resizes to the active tab. Its transform
    and width are set inline from the tab's layout offsets
    (src/ui/segmentIndicator.ts). The Apps panel's Installed / Marketplace switch
    draws with it, and the app UI kit's `<webstudio-tabs>` is the same component
-   under this same file (scripts/build/appUiKit.mts). Background fills, never
-   borders.
+   under this same file (scripts/build/appUiKit.mts). No track: the active tab
+   is full ink over an accent line.
    Each tab is as wide as its label plus the same side padding, and the track
    hugs its tabs (max-width keeps it inside a narrow parent). `.is-equal`
    (layout="equal") is the exception, for a two-way switch that fills its row:
@@ -17,8 +17,8 @@
   max-width: 100%;
   gap: 2px;
   padding: var(--ui-tabs-pad);
-  border-radius: 4px;
-  background: var(--bg-input);
+  border-radius: 0;
+  background: transparent;
 }
 .ui-tabs-indicator {
   position: absolute;
@@ -27,9 +27,10 @@
   bottom: var(--ui-tabs-pad);
   left: 0; /* physical: translateX from offsetLeft */
   width: 0;
-  border-radius: 4px;
-  background: var(--bg-active);
+  border-radius: 0;
+  background: transparent;
   pointer-events: none;
+  box-shadow: inset 0 -2px 0 var(--accent-line);
 }
 .ui-tabs-indicator.is-animated {
   transition:
@@ -47,14 +48,15 @@
   height: 24px;
   padding: 0 10px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-faint);
   font: inherit;
-  font-size: 11.5px;
+  font-size: 12px;
   white-space: nowrap;
   cursor: pointer;
   transition: color 120ms ease-out;
+  font-weight: 500;
 }
 /* Equal shares: the track fills its container, each tab one even share of it
    whatever its label, and a label too long for its share is cut, not spilled. */
@@ -89,7 +91,7 @@
 /* A tab's count, after its label (SegmentedTab.badge), and a tab with nothing in it now (dim, still selectable). */
 .ui-tab-badge {
   margin-inline-start: 4px;
-  color: var(--text-faint, #989898);
+  color: var(--text-faint);
   font-variant-numeric: tabular-nums;
 }
 .ui-tab.is-dim {

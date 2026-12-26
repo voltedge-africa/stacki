@@ -1,6 +1,6 @@
 /* The chip editor (chipEditor.ts, ChipPicker.tsx). Chips are the purple pill the Style panel
    draws for a bound value (`.conditional-chip`, props/conditionalValue.css): the same fill
-   and text, hover a brighter purple, no border. The values are lifted into custom
+   and text, hover a brighter purple, a hairline edge. The values are lifted into custom
    properties here so other chips (the sent-message chips) share one definition; the Style
    panel's own file is not edited. */
 
@@ -19,14 +19,14 @@
   height: 20px;
   margin: 0 1px;
   padding: 0 7px;
-  border: none;
-  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--chip-purple-text) 30%, transparent);
+  border-radius: 6px;
   background: var(--chip-purple-fill);
   color: var(--chip-purple-text);
   font-family: var(--font, system-ui, sans-serif);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  line-height: 20px;
+  line-height: 18px;
   vertical-align: baseline;
   white-space: nowrap;
   user-select: none;
@@ -56,20 +56,18 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  padding: 6px;
+  padding: 4px;
   overflow: hidden;
-  border: 0;
-  border-radius: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
   /* One step above the composer, as every composer popover: the menu surface. */
-  background: var(--menu-surface, var(--color-bg-surface-raised, #3b3b3b));
-  color: var(--text, #f5f5f5);
-  box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.5),
-    0 2px 6px rgba(0, 0, 0, 0.35);
-  font-size: 13px;
+  background: var(--menu-surface, var(--bg-panel-2));
+  color: var(--text);
+  box-shadow: var(--elevation);
+  font-size: 14px;
 }
-/* The filter tabs: one row on its own darker fill, scrolling sideways with no fade and no wrap. The active tab is
-   a lighter pill with white text; inactive labels and counts keep readable contrast, a tab with no match too. */
+/* The filter tabs: one row on its own field fill, scrolling sideways with no fade and no wrap. The active tab has
+   full ink over an accent line; inactive labels and counts keep readable contrast, a tab with no match too. */
 .chip-picker-tabs {
   flex: none;
   margin-block-end: 4px;
@@ -77,8 +75,9 @@
   overflow-x: auto;
   scrollbar-gutter: stable;
   scrollbar-width: none;
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.28);
+  border-radius: 6px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
 }
 .chip-picker-tabs .ui-tabs {
   flex-wrap: nowrap;
@@ -86,20 +85,21 @@
   background: transparent;
 }
 .chip-picker-tabs .ui-tabs-indicator {
-  background: rgba(255, 255, 255, 0.16);
+  background: transparent;
 }
 .chip-picker-tabs .ui-tab {
-  color: var(--text-dim, #b8b8b8);
-  font-size: 12px;
+  color: var(--text-faint);
+  font-size: 13px;
 }
 .chip-picker-tabs .ui-tab:hover {
-  background: rgba(255, 255, 255, 0.06);
+  background: transparent;
+  color: var(--text-dim);
 }
 .chip-picker-tabs .ui-tab.on {
-  color: #fff;
+  color: var(--text);
 }
 .chip-picker-tabs .ui-tab-badge {
-  color: #a3a3a3;
+  color: var(--text-faint);
 }
 .chip-picker-tabs .ui-tab.is-dim {
   opacity: 0.7;
@@ -118,10 +118,10 @@
   height: 22px;
   padding: 6px 8px 2px;
   color: var(--text-dim, #b8b8b8);
-  font-size: 11px;
-  font-variant: small-caps;
+  font-size: 12px;
+  font-variant: normal;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
 }
 /* One line per row: the name, then the path muted beside it, the path cut first. */
 .chip-picker-option {
@@ -131,12 +131,12 @@
   box-sizing: border-box;
   height: 32px;
   padding: 0 8px;
-  border-radius: 4px;
+  border-radius: 6px;
   cursor: default;
 }
 .chip-picker-option.is-active {
-  background: color-mix(in srgb, var(--accent, #3f7a2a) 32%, transparent);
-  color: #fff;
+  background: var(--bg-selected);
+  color: var(--text);
 }
 .chip-picker-icon {
   display: inline-flex;
@@ -153,7 +153,7 @@
 .chip-picker-label {
   flex: 0 1 auto;
   overflow: hidden;
-  font-size: 13px;
+  font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -162,12 +162,12 @@
   min-width: 0;
   overflow: hidden;
   color: var(--text-dim, #b8b8b8);
-  font-size: 12px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .chip-picker-option.is-active .chip-picker-description {
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--text-dim);
 }
 .chip-picker-empty {
   display: flex;

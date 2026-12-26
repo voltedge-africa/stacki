@@ -11,7 +11,7 @@
   min-width: 0;
   max-width: 100%;
   padding: 4px 1rem;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.5;
 }
 /* One spacing scale for the transcript. Between turns is the largest gap; between a tool row and the prose after it,
@@ -35,11 +35,12 @@
 .ai-earlier,
 .ai-group-earlier {
   align-self: center;
-  background: var(--bg-input);
-  border-radius: 6px;
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
   padding: 3px 10px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-dim);
+  border: 1px solid var(--border);
 }
 .ai-message-user {
   align-self: flex-end;
@@ -47,11 +48,12 @@
 }
 .ai-message-user:not(.ai-msg),
 .ai-msg-bubble {
-  background: var(--bg-active);
-  border-radius: 6px;
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
   padding: 6px 10px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  border: 1px solid var(--border);
 }
 .ai-message-attachments {
   display: flex;
@@ -59,7 +61,7 @@
   align-items: center;
   justify-content: flex-start;
   gap: 4px 10px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-faint);
 }
 /* An attachment is a chip too: a fill, no border. Its tooltip shows the picture or the whole name. */
@@ -71,8 +73,9 @@
   max-width: 100%;
   padding-block: 2px;
   padding-inline: 2px 7px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.07);
+  border-radius: 6px;
+  background: var(--bg-control);
+  border: 1px solid var(--border);
 }
 button.ai-message-attachment {
   border: 0;
@@ -90,7 +93,7 @@ button.ai-message-attachment:focus-visible {
 }
 .ai-message-attachment:hover,
 .ai-message-attachment:focus-visible {
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--bg-selected);
   outline: none;
 }
 .rail-tooltip.ai-message-attachment-tip {
@@ -143,7 +146,7 @@ button.ai-message-attachment:focus-visible {
 }
 .ai-worked {
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 .ai-thought {
@@ -154,10 +157,10 @@ button.ai-message-attachment:focus-visible {
   align-items: center;
   gap: 6px;
   padding: 3px 6px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-dim);
-  font-size: 11.5px;
+  font-size: 12px;
   text-align: start;
 }
 .ai-thought-head:hover {
@@ -171,9 +174,10 @@ button.ai-message-attachment:focus-visible {
   max-height: 260px;
   overflow: auto;
   scrollbar-gutter: stable;
-  border-radius: 4px;
-  background: var(--bg-input);
-  font-size: 12px;
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  font-size: 13px;
+  border: 1px solid var(--border);
 }
 
 /* The line under a running turn */
@@ -183,7 +187,7 @@ button.ai-message-attachment:focus-visible {
   gap: 8px;
   padding: 2px 8px;
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: 13px;
 }
 .ai-turn-time {
   min-width: 4.2em;
@@ -201,14 +205,13 @@ button.ai-message-attachment:focus-visible {
   margin: 0 auto;
   z-index: 2;
   /* A solid surface, the one menus and popovers use, so nothing scrolling underneath shows through. */
-  background: var(--menu-surface, var(--color-bg-surface-raised, #3b3b3b));
+  background: var(--bg-panel-2);
   color: var(--text);
-  box-shadow:
-    0 4px 12px rgba(0, 0, 0, 0.35),
-    0 1px 3px rgba(0, 0, 0, 0.3);
-  border-radius: 6px;
+  box-shadow: var(--elevation);
+  border-radius: 8px;
   padding: 4px 12px;
-  font-size: 11.5px;
+  font-size: 12px;
+  border: 1px solid var(--border);
 }
 .ai-retry {
   align-self: flex-start;
@@ -229,10 +232,10 @@ button.ai-message-attachment:focus-visible {
   gap: 6px;
   margin-inline: -6px;
   padding: 2px 6px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
   text-align: start;
 }
@@ -257,13 +260,13 @@ button.ai-message-attachment:focus-visible {
   color: var(--text-dim);
 }
 .ai-group-failed {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--red);
 }
 .ai-group-time,
 .ai-tool-time,
 .ai-task-time {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-faint);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -281,7 +284,7 @@ button.ai-message-attachment:focus-visible {
 /* Tool calls */
 .ai-tool {
   background: transparent;
-  border-radius: 4px;
+  border-radius: 6px;
   overflow: hidden;
 }
 .ai-tool:hover,
@@ -299,7 +302,7 @@ button.ai-message-attachment:focus-visible {
   padding: 2px 6px;
   background: transparent;
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
   text-align: start;
 }
@@ -324,7 +327,7 @@ button.ai-message-attachment:focus-visible {
   color: var(--text-dim);
 }
 .ai-tool-title .code-inline {
-  font-size: 12px;
+  font-size: 13px;
 }
 .ai-tool-title .code-inline span {
   opacity: 0.7;
@@ -334,14 +337,14 @@ button.ai-message-attachment:focus-visible {
   align-items: center;
   min-width: 14px;
   justify-content: flex-end;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-faint);
 }
 .ai-status-completed {
   opacity: 0.6;
 }
 .ai-tool-count {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-faint);
 }
 .ai-status-in_progress {
@@ -356,20 +359,21 @@ button.ai-message-attachment:focus-visible {
   overflow: auto;
   scrollbar-gutter: stable;
   padding: 6px 8px;
-  background: var(--bg);
-  border-radius: 4px;
+  background: var(--bg-input);
+  border-radius: 6px;
   white-space: pre-wrap;
+  border: 1px solid var(--border);
 }
 .ai-tool-more {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-faint);
 }
 .ai-tool-showall {
   align-self: flex-start;
   background: var(--bg-active);
-  border-radius: 4px;
+  border-radius: 6px;
   padding: 2px 8px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-dim);
 }
 .ai-tool-details-body {
@@ -390,7 +394,7 @@ button.ai-message-attachment:focus-visible {
 .ai-tool-paths {
   margin: 0;
   padding-inline-start: 16px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-dim);
 }
 /* Each path reads in its own direction; the bullet and indent follow the panel. */
@@ -404,20 +408,22 @@ button.ai-message-attachment:focus-visible {
   scrollbar-gutter: stable;
   margin: 0;
   padding: 6px 8px;
-  background: var(--bg);
-  border-radius: 4px;
+  background: var(--bg-input);
+  border-radius: 6px;
   line-height: 1.45;
   white-space: pre-wrap;
+  border: 1px solid var(--border);
 }
 
 /* Permission, plan and notices */
 .ai-permission {
-  background: var(--accent-soft);
-  border-radius: 4px;
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
   padding: 8px 10px;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  border: 1px solid var(--border);
 }
 .ai-permission-title {
   display: flex;
@@ -433,37 +439,43 @@ button.ai-message-attachment:focus-visible {
 .ai-allow {
   background: var(--accent);
   color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 1px rgba(0, 0, 0, 0.3);
 }
 .ai-reject {
-  background: var(--bg-active);
+  background: var(--bg-control);
+  border: 1px solid var(--border);
 }
 .ai-permission-answered {
   flex-direction: row;
   justify-content: space-between;
-  background: var(--bg-input);
+  background: var(--bg-card);
   color: var(--text-dim);
 }
 .ai-permission-outcome {
   color: var(--text-faint);
 }
 .ai-notice {
-  border-radius: 4px;
+  border-radius: var(--radius-card);
   padding: 6px 8px;
-  font-size: 12px;
-  background: var(--bg-input);
+  font-size: 13px;
+  background: var(--bg-card);
   color: var(--text-dim);
+  border: 1px solid var(--border);
 }
 .ai-notice-error,
 .ai-notice-sign-in {
-  background: rgba(255, 69, 58, 0.12);
+  background: var(--danger-soft);
   color: var(--text);
 }
 .ai-notice-warning {
-  background: rgba(255, 179, 64, 0.12);
+  background: var(--copper-soft);
 }
 .ai-plan {
-  background: var(--bg-input);
-  border-radius: 4px;
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
 }
 .ai-plan-head {
   width: 100%;
@@ -475,7 +487,7 @@ button.ai-message-attachment:focus-visible {
   text-align: start;
 }
 .ai-plan-count {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-faint);
 }
 .ai-plan-current {
@@ -490,7 +502,7 @@ button.ai-message-attachment:focus-visible {
   list-style: none;
   padding-block: 0 8px;
   padding-inline: 12px 8px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .ai-plan-entries li {
   display: flex;
@@ -529,10 +541,11 @@ button.ai-message-attachment:focus-visible {
   display: flex;
   gap: 8px;
   align-items: flex-start;
-  background: var(--bg-input);
-  border-radius: 4px;
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
   padding: 8px 10px;
   color: var(--text-dim);
+  border: 1px solid var(--border);
 }
 .ai-error-body {
   flex: 1;
@@ -556,10 +569,11 @@ button.ai-message-attachment:focus-visible {
   align-items: center;
   gap: 8px;
   padding: 5px 8px;
-  border-radius: 4px;
-  background: var(--bg-input);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
   color: var(--text-dim);
-  font-size: 11.5px;
+  font-size: 12px;
+  border: 1px solid var(--border);
 }
 .ai-compaction-mark {
   display: inline-flex;
@@ -570,7 +584,7 @@ button.ai-message-attachment:focus-visible {
   overflow-wrap: anywhere;
 }
 .ai-compaction-failed {
-  background: rgba(255, 69, 58, 0.12);
+  background: var(--danger-soft);
   color: var(--text);
 }
 .ai-compaction-failed .ai-compaction-mark {
@@ -579,9 +593,10 @@ button.ai-message-attachment:focus-visible {
 
 /* Background tasks */
 .ai-tasks {
-  background: var(--bg-input);
-  border-radius: 4px;
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
   min-width: 0;
+  border: 1px solid var(--border);
 }
 .ai-tasks-bar {
   display: flex;
@@ -603,9 +618,9 @@ button.ai-message-attachment:focus-visible {
 .ai-tasks-stop {
   flex: none;
   background: var(--bg-active);
-  border-radius: 4px;
+  border-radius: 6px;
   padding: 2px 8px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .ai-tasks-list {
   margin: 0;
@@ -681,11 +696,12 @@ button.ai-message-attachment:focus-visible {
 /* Subagents: the strip above the transcript and the header of one subagent's transcript (SubagentStrip.tsx, SubagentPane.tsx). */
 .ai-agents {
   flex: none;
-  background: var(--bg-input);
-  border-radius: 4px;
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
   min-width: 0;
   /* Its rows lay themselves out for the strip's own width (the narrow rule below). */
   container-type: inline-size;
+  border: 1px solid var(--border);
 }
 .ai-agents-head {
   display: flex;
@@ -701,11 +717,11 @@ button.ai-message-attachment:focus-visible {
 }
 button.ai-agents-head:hover {
   background: var(--bg-hover);
-  border-radius: 4px;
+  border-radius: 6px;
 }
 .ai-agents-failed {
   color: var(--red);
-  font-size: 11px;
+  font-size: 12px;
 }
 .ai-agents-list {
   margin: 0;
@@ -721,7 +737,7 @@ button.ai-agents-head:hover {
 }
 .ai-agents-more {
   padding: 2px 6px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-faint);
 }
 /* Every row has the same columns, so the dots, models and times line up down the list whatever their text: the dot,
@@ -741,7 +757,7 @@ button.ai-agents-head:hover {
   width: 100%;
   min-width: 0;
   padding: 4px 6px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text);
   text-align: start;
@@ -826,7 +842,7 @@ button.ai-agents-head:hover {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-faint);
   white-space: nowrap;
 }
@@ -836,7 +852,7 @@ button.ai-agents-head:hover {
   min-width: 0;
 }
 .ai-agent-time {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-faint);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -847,7 +863,7 @@ button.ai-agents-head:hover {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-faint);
 }
 .ai-agent-pane-head {
@@ -857,8 +873,8 @@ button.ai-agents-head:hover {
   gap: 6px;
   min-width: 0;
   padding: 3px 8px 3px 3px;
-  background: var(--bg-input);
-  border-radius: 4px;
+  background: var(--bg-card);
+  border-radius: 6px;
 }
 .ai-agent-pane-head .ai-agent-name {
   flex: 1;
@@ -871,7 +887,7 @@ button.ai-agents-head:hover {
   flex-direction: column;
   min-width: 0;
   margin-inline: -6px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   /* Its head lays itself out for the unit's own width (the narrow rule below). */
   container-type: inline-size;
@@ -880,7 +896,7 @@ button.ai-agents-head:hover {
 .ai-subagent-model-line {
   display: none;
   padding: 2px 6px 4px calc(6px + 12px + 6px + 7px + 6px);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-dim);
   overflow-wrap: anywhere;
 }
@@ -915,10 +931,10 @@ button.ai-agents-head:hover {
   width: 100%;
   min-width: 0;
   padding: 2px 6px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
   text-align: start;
 }
@@ -943,7 +959,7 @@ button.ai-agents-head:hover {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-faint);
 }
 .ai-subagent-summary {
@@ -968,16 +984,17 @@ button.ai-agents-head:hover {
   max-height: 260px;
   overflow: auto;
   scrollbar-gutter: stable;
-  background: var(--bg);
-  border-radius: 4px;
+  background: var(--bg-input);
+  border-radius: 6px;
   overflow-wrap: anywhere;
+  border: 1px solid var(--border);
 }
 /* "See all steps": a secondary action, the app's ghost button (controls.css), quiet until hovered. */
 .ai-subagent-open {
   align-self: flex-start;
   margin: 4px 6px 0;
   padding: 2px 8px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .ai-agent-back {
   flex: none;
@@ -985,7 +1002,7 @@ button.ai-agents-head:hover {
   place-items: center;
   width: 24px;
   height: 24px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-dim);
 }
@@ -1009,13 +1026,15 @@ button.ai-agents-head:hover {
   padding-inline: 14px 6px;
   border-radius: 22px;
   /* A solid surface, so the messages scrolling underneath do not show through. */
-  background: color-mix(in srgb, var(--menu-surface, var(--color-bg-surface-raised, #3b3b3b)), #fff 8%);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  background: var(--bg-panel-2);
+  box-shadow: var(--elevation);
   color: var(--text);
   transition: background-color 0.12s;
+  border: 1px solid var(--border);
 }
 .ai-find:focus-within {
-  background: color-mix(in srgb, var(--menu-surface, var(--color-bg-surface-raised, #3b3b3b)), #fff 14%);
+  background: var(--bg-panel-2);
+  border-color: var(--accent-line);
 }
 .ai-find-icon {
   flex: none;
@@ -1038,7 +1057,7 @@ button.ai-agents-head:hover {
 }
 .ai-find-count {
   flex: none;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--text-dim);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -1050,7 +1069,7 @@ button.ai-agents-head:hover {
   inline-size: 32px;
   block-size: 32px;
   padding: 0;
-  border-radius: 6px;
+  border-radius: 8px;
   background: transparent;
   color: var(--text);
 }
@@ -1066,11 +1085,11 @@ button.ai-agents-head:hover {
 }
 /* Painted with the Custom Highlight API: every match in a strong amber, the current one stronger still, both legible on the dark transcript. */
 ::highlight(ai-find) {
-  background-color: color-mix(in srgb, #f5c542 42%, transparent);
+  background-color: var(--copper-soft);
   color: var(--text);
 }
 ::highlight(ai-find-current) {
-  background-color: #ffb020;
+  background-color: var(--copper);
   color: #111;
 }
 /* Where a copied selection is laid out to read its line breaks (chipCopy.ts): off screen, but rendered. */

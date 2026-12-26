@@ -4,7 +4,7 @@
 }
 .role-menu-heading {
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
   padding: 0.375rem 0.625rem 0.625rem;
 }
 .account-popover .role-menu-option {
@@ -15,7 +15,7 @@
   min-height: 2.75rem;
   padding: 0.625rem;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   text-align: start;
 }
@@ -27,7 +27,7 @@
 }
 .role-menu-option strong {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 550;
 }
 .role-menu-symbol {
@@ -42,10 +42,11 @@
 }
 .client-role-badge {
   color: var(--text-dim);
-  font-size: 10px;
-  background: var(--bg-hover);
+  font-size: 11px;
+  background: var(--bg-card);
   padding: 3px 6px;
-  border-radius: 4px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
 }
 .studio-right.client-inspector .right-tabs {
   display: block;

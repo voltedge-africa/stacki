@@ -82,7 +82,7 @@
   align-items: center;
   min-width: 0;
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
 }
 .robots-name-text {
   overflow: hidden;
@@ -140,7 +140,7 @@
   overflow: hidden;
   height: 0;
   padding-inline: calc(var(--robots-menu-pad) + 1px);
-  font-size: 12px;
+  font-size: 13px;
   white-space: nowrap;
   visibility: hidden;
   pointer-events: none;
@@ -221,7 +221,7 @@
   height: 24px;
   padding-inline-start: calc(4px + var(--robots-indent-step) + 22px);
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
 }
 .robots-add-other {
   display: flex;
@@ -241,7 +241,7 @@
   min-width: 0;
   padding-inline: var(--robots-menu-pad);
   padding-block: 3px;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 /* The presets menu checks nothing (it runs an action, it holds no value), so its rows give the check's column to the
    descriptions, which then stay within two lines at the panel's least widths in a wide font (Linux's DejaVu Sans). A
@@ -263,7 +263,7 @@
   min-width: 0;
   border-radius: var(--radius);
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.45;
 }
 .robots-summary .prop-tip-icon {
@@ -299,21 +299,22 @@
   min-width: 0;
   padding-inline-start: 2px;
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
 }
 .robots-rule-code {
   overflow: hidden;
   min-width: 0;
   max-width: 100%;
-  font-size: 11px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .robots-matches {
   padding: 0 6px;
-  border-radius: 4px;
-  background: var(--bg-hover);
+  border-radius: 6px;
+  background: var(--bg-card);
   color: var(--text-dim);
+  border: 1px solid var(--border);
 }
 .robots-matches-none {
   background: transparent;
@@ -324,8 +325,9 @@
   flex-direction: column;
   gap: 4px;
   padding: 6px;
-  border-radius: var(--radius);
-  background: var(--bg-input);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
 }
 .robots-editor .dd-trigger.robots-add-mode {
   flex: 1 1 auto;
@@ -342,7 +344,7 @@
 }
 .robots-pattern-input {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 .robots-add-button {
   flex: 0 0 auto;
@@ -356,15 +358,16 @@
 .robots-mark {
   flex: 0 0 auto;
   padding: 0 6px;
-  border-radius: 4px;
-  background: var(--bg-hover);
+  border-radius: 6px;
+  background: var(--bg-card);
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
   white-space: nowrap;
+  border: 1px solid var(--border);
 }
 .robots-mark-warn {
-  background: color-mix(in srgb, var(--orange) 16%, transparent);
-  color: var(--text);
+  background: var(--copper-soft);
+  color: var(--copper);
 }
 /* A suggestion or notice in the Sitemap section: the shared one-action notice card (src/ui/seo/seo.css .seo-notice). */
 .robots-suggested {
@@ -381,7 +384,7 @@
   flex: 0 0 auto;
   padding-inline: 8px;
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: 13px;
   white-space: nowrap;
 }
 .robots-value-blocked {
@@ -410,7 +413,7 @@
   overflow: hidden;
   min-width: 0;
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -445,7 +448,7 @@
   overflow: hidden;
   min-width: 0;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -457,14 +460,14 @@
 /* A rule's path (src/ui/sitePathPicker.css lays it out): its pages read as code, in the code's font. */
 .robots-editor .dd-trigger.site-path-menu {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 .robots-editor .site-path-custom .dd-trigger.site-path-menu {
   font-family: inherit;
 }
 .robots-rule input.seo-commit {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 .robots-rule-meta .robots-matches-tip {
   display: contents;
@@ -475,13 +478,15 @@
 .robots-matches {
   flex: 0 0 auto;
   white-space: nowrap;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
 }
 /* The Sitemap section's way to the Sitemap screen: a quiet link in the head, not a filled button. */
 .robots-sitemap-open {
   padding: 2px 4px;
   background: transparent;
   color: var(--text-dim);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .robots-sitemap-open:hover:not(:disabled) {
   background: var(--bg-hover);

@@ -33,8 +33,9 @@
 /* Match the inactive device controls without adding a surrounding group rim. */
 .device-btns.guide-btns {
   background: transparent;
-  border-radius: 4px;
+  border-radius: 6px;
   padding: 0;
+  border: 1px solid var(--border);
 }
 .device-btns.guide-btns button {
   padding: 6px 10px;
@@ -57,7 +58,7 @@
 .device-btns.guide-btns button[aria-expanded='true'],
 .device-btns.guide-btns button[aria-expanded='true']:hover:not(:disabled) {
   color: var(--text);
-  background: var(--bg-pressed);
+  background: var(--bg-selected);
 }
 .device-btns.guide-btns button svg {
   pointer-events: none;
@@ -100,5 +101,8 @@
 .embed-editor_layer-popover-box:has(> .guide-menu) {
   --surface-control: var(--color-bg-surface);
   --surface-control-hover: var(--color-bg-surface-raised);
-  background: var(--bg-panel);
+  background: var(--bg-panel-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--elevation);
 }

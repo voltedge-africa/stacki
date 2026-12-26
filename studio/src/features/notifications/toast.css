@@ -19,8 +19,8 @@
   margin-top: 8px;
   padding: 4px 8px;
   border: 1px solid var(--border);
-  border-radius: 4px;
-  background: var(--bg-hover);
+  border-radius: 6px;
+  background: var(--bg-control);
   color: var(--text);
   font: inherit;
   font-weight: 600;
@@ -28,5 +28,5 @@
   cursor: pointer;
 }
 .studio-toast .studio-toast-action:hover {
-  background: var(--border);
+  background: var(--bg-selected);
 }

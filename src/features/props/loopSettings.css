@@ -52,7 +52,7 @@
   width: 24px;
   height: 24px;
   padding: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-dim);
 }
@@ -84,9 +84,10 @@
 .loop-settings-list {
   display: flex;
   flex-direction: column;
-  border-radius: 4px;
-  background: var(--bg-input);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
   overflow: hidden;
+  border: 1px solid var(--border);
 }
 
 .loop-settings-item {
@@ -155,7 +156,7 @@
   height: 24px;
   margin-top: -12px;
   padding: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-dim);
   opacity: 0;
@@ -177,7 +178,7 @@
   width: 24px;
   height: 24px;
   padding: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-faint);
 }
@@ -192,8 +193,9 @@
   flex-direction: column;
   gap: 6px;
   padding: 8px;
-  border-radius: 4px;
-  background: var(--bg-hover);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
 }
 
 .loop-settings-editor-row {
@@ -241,10 +243,11 @@
   gap: 4px;
   margin: 4px 12px;
   padding: 10px;
-  border-radius: 4px;
-  background: var(--bg-input);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
   font-size: 12px;
   line-height: 1.45;
+  border: 1px solid var(--border);
 }
 .loop-settings-partial-title {
   color: var(--text);
@@ -356,9 +359,10 @@
   overflow-y: auto;
   scrollbar-gutter: stable;
   padding: 10px;
-  border-radius: 6px;
+  border-radius: var(--radius-card);
   background: var(--bg-panel-2);
-  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--elevation);
+  border: 1px solid var(--border);
 }
 .loop-settings-popup .loop-settings-editor {
   padding: 0;
@@ -414,9 +418,10 @@
   gap: 6px;
   height: 30px;
   padding: 0 8px;
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: var(--bg-input);
   color: var(--text-faint);
+  border: 1px solid var(--border-field);
 }
 .loop-settings-picker-search input {
   flex: 1 1 auto;
@@ -443,7 +448,7 @@
   gap: 10px;
   min-height: 30px;
   padding: 0 8px;
-  border-radius: 4px;
+  border-radius: 6px;
   color: var(--text);
   font-size: 12px;
   cursor: pointer;
@@ -453,10 +458,10 @@
   min-height: 40px;
 }
 .loop-settings-picker-row:hover {
-  background: var(--bg-hover);
+  background: var(--bg-selected);
 }
 .loop-settings-picker-row.chosen {
-  background: var(--bg-active);
+  background: var(--accent-soft);
 }
 .loop-settings-picker-row.all {
   color: var(--text-dim);
@@ -496,7 +501,7 @@
   width: 28px;
   height: 28px;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--bg-input);
   color: var(--text-faint);
 }
@@ -599,7 +604,7 @@
 }
 .loop-bind-chip {
   padding: 1px 6px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: rgba(146, 116, 255, 0.22);
   color: #d7ccff;
   font-family: var(--mono);
@@ -615,15 +620,16 @@
 .loop-bind-name input {
   height: 26px;
   padding: 0 8px;
-  border: none;
-  border-radius: 4px;
+  border: 1px solid var(--border-field);
+  border-radius: var(--radius);
   background: var(--bg-input);
   color: var(--text);
   font: inherit;
   font-size: 12px;
 }
 .loop-bind-name input[aria-invalid='true'] {
-  background: rgba(255, 90, 90, 0.12);
+  background: var(--danger-soft);
+  border-color: var(--red);
 }
 .loop-bind-actions {
   display: flex;
@@ -633,20 +639,24 @@
 .loop-bind-button {
   height: 26px;
   padding: 0 10px;
-  border: none;
-  border-radius: 4px;
-  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-control);
   color: var(--text);
   font: inherit;
   font-size: 12px;
 }
 .loop-bind-button:hover:not(:disabled) {
-  background: var(--bg-hover);
+  background: var(--bg-selected);
 }
 .loop-bind-button.primary {
   /* The app's action color, as every Create and Save is; purple is for links to data. */
   background: var(--accent);
   color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 1px rgba(0, 0, 0, 0.3);
+  border-color: transparent;
 }
 .loop-bind-button.primary:hover:not(:disabled) {
   background: var(--accent-hover);
@@ -690,7 +700,7 @@
   padding-block: 0;
   padding-inline: 10px 8px;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   background: rgba(146, 116, 255, 0.28);
   color: #c9bbff;
   font: inherit;
@@ -729,7 +739,7 @@
   height: 30px;
   padding: 0 8px;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text);
   font: inherit;
@@ -777,8 +787,8 @@
 }
 .loop-bind-name textarea {
   padding: 6px 8px;
-  border: none;
-  border-radius: 4px;
+  border: 1px solid var(--border-field);
+  border-radius: var(--radius);
   background: var(--bg-input);
   color: var(--text);
   font: inherit;
@@ -790,8 +800,8 @@
   gap: 6px;
   margin: 4px -10px -10px;
   padding: 10px;
-  border-radius: 0 0 6px 6px;
-  background: rgba(255, 255, 255, 0.03);
+  border-radius: 0 0 8px 8px;
+  background: var(--bg-hover);
 }
 .loop-property-default .loop-settings-section,
 .loop-property-default .loop-settings-editor-row {
@@ -881,8 +891,9 @@
   gap: 8px 12px;
   margin: 4px;
   padding: 12px;
-  border-radius: 4px;
-  background: var(--bg-hover);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
 }
 .loop-settings-popup .loop-typed-form {
   margin: 0;
@@ -913,7 +924,7 @@
   width: 100%;
   margin-top: 6px;
   padding: 6px 8px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-dim);
   font: inherit;
@@ -987,7 +998,7 @@
 }
 .loop-typed-input .expr-input.invalid,
 .loop-settings-code .expr-input.invalid {
-  background: rgba(255, 80, 80, 0.12);
+  background: var(--danger-soft);
 }
 
 /* A new component prop's settings (NewPropForm.tsx), in the loop dialog's
@@ -1007,8 +1018,8 @@
   min-width: 0;
   height: 26px;
   padding: 0 8px;
-  border: none;
-  border-radius: 4px;
+  border: 1px solid var(--border-field);
+  border-radius: var(--radius);
   background: var(--bg-input);
   color: var(--text);
   font: inherit;
@@ -1106,7 +1117,7 @@
   width: 100%;
   padding: 4px 6px;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--bg-hover);
   color: var(--text);
   font: inherit;
@@ -1160,15 +1171,15 @@
   height: 22px;
   padding-block: 0;
   padding-inline: 8px;
-  border: none;
-  border-radius: 4px;
+  border: 1px solid var(--border-field);
+  border-radius: var(--radius);
   background: var(--bg-input);
   color: var(--text);
   font: inherit;
   font-size: 12px;
 }
 .dp-value:hover {
-  background: var(--bg-active);
+  background: var(--bg-selected);
 }
 /* The picker's first row in a component: a new prop for this field. */
 .dp-new-prop {
@@ -1182,7 +1193,7 @@
   padding-block: 0;
   padding-inline: 6px 8px;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: #b9a6ff;
   font: inherit;
@@ -1217,7 +1228,7 @@
   height: 22px;
   padding: 0 8px;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   background: rgba(146, 116, 255, 0.28);
   color: #c9bbff;
   font: inherit;
@@ -1280,10 +1291,10 @@
   cursor: default;
   gap: 6px;
   color: var(--text-dim);
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--bg-hover);
 }
 .attr-row.attrs-items-row:hover {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--bg-hover);
 }
 .attrs-items-chip {
   display: inline-flex;
@@ -1292,7 +1303,7 @@
   min-width: 0;
   height: 20px;
   padding: 0 6px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: rgba(146, 116, 255, 0.28);
   color: #c9bbff;
   font-size: 11px;

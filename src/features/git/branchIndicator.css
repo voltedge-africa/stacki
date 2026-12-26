@@ -17,7 +17,7 @@
   border-radius: var(--radius);
   background: transparent;
   color: var(--text-faint);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1;
 }
 .webstudio-branch-chip:hover:not(:disabled) {
@@ -47,13 +47,13 @@
   background: currentColor;
 }
 .webstudio-branch-chip[data-state='warning'] {
-  background: rgba(255, 214, 10, 0.16);
-  color: var(--amber);
+  background: var(--copper-soft);
+  color: var(--copper);
   font-weight: 600;
 }
 .webstudio-branch-chip[data-state='warning']:hover:not(:disabled) {
-  background: rgba(255, 214, 10, 0.24);
-  color: var(--amber);
+  background: color-mix(in srgb, var(--copper) 24%, transparent);
+  color: var(--copper);
 }
 /* Three answers with names in them (German is the longest): wider than a plain confirmation, and the footer wraps rather than clips. */
 .modal.confirm-dialog.webstudio-branch-warning {

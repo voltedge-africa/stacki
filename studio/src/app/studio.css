@@ -99,16 +99,16 @@
   font-weight: 600;
 }
 .save-state {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--text-dim);
   white-space: nowrap;
 }
 .save-state-button {
   padding: 2px 6px;
   margin: -2px -6px;
-  border: 0;
-  border-radius: 4px;
-  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-control);
   color: var(--text);
   font: inherit;
   white-space: nowrap;
@@ -220,7 +220,7 @@
 .panel-note {
   padding: 16px 14px;
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
 }
 .panel-empty {
@@ -238,7 +238,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  background: #202020;
+  background: var(--bg);
 }
 .studio-field {
   position: relative;
@@ -253,7 +253,7 @@
   justify-content: space-between;
   align-items: center;
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
 }
 .field-tools {
   display: flex;
@@ -263,7 +263,7 @@
   padding: 0 3px;
   background: transparent;
   color: var(--text-faint);
-  font-size: 10px;
+  font-size: 11px;
 }
 .field-tools .active {
   color: var(--accent-text);
@@ -276,7 +276,7 @@
   opacity: 0.55;
 }
 .inapplicable small {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--text-faint);
 }
 .node-actions {
@@ -296,13 +296,13 @@
   top: 100%;
   inset-inline: 0;
   z-index: 30;
-  background: #252525;
-  border: 1px solid var(--border-strong);
-  border-radius: 4px;
+  background: var(--bg-panel-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
   max-height: 220px;
   overflow: auto;
   scrollbar-gutter: stable;
-  box-shadow: 0 8px 20px #0008;
+  box-shadow: var(--elevation);
 }
 .class-suggestions button {
   display: block;
@@ -312,7 +312,7 @@
   background: transparent;
   padding: 7px 10px;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   /* A class name is code, which reads left to right in every language. */
   direction: ltr;
   unicode-bidi: isolate;
@@ -331,14 +331,14 @@
   margin-bottom: 30px;
 }
 .collection-heading h1 {
-  font-size: 26px;
+  font-size: 16px;
   margin-top: 8px;
+  font-weight: 600;
 }
 .eyebrow {
   color: var(--text-faint);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  font-size: 10px;
+  letter-spacing: 0;
+  font-size: 11px;
 }
 .collection-fields {
   max-width: 680px;
@@ -359,7 +359,7 @@
 }
 .boot-title {
   font-size: 15px;
-  font-weight: 550;
+  font-weight: 600;
   color: var(--text);
 }
 /* One column as wide as the bar: the bar, then one row with the stage left and the step counter right. */
@@ -371,7 +371,7 @@
 }
 .boot-progress {
   height: 4px;
-  border-radius: 4px;
+  border-radius: 6px;
   overflow: hidden;
   background: var(--bg-active);
 }
@@ -406,7 +406,7 @@
   justify-content: space-between;
   gap: 12px;
   text-align: start;
-  font-size: 12px;
+  font-size: 13px;
 }
 .boot-stage {
   min-width: 0;
@@ -419,7 +419,7 @@
 }
 .boot-note {
   min-height: 1.4em;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
   color: var(--text-faint);
   text-align: start;
@@ -569,22 +569,23 @@
   flex-direction: column;
   gap: 12px;
   padding: 12px;
-  background: var(--bg-panel-2);
+  background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: var(--radius-card);
 }
 .ai-proposal code {
-  font-size: 10px;
+  font-size: 11px;
   overflow-wrap: anywhere;
 }
 .sync-notice {
-  background: #352e20;
-  border-bottom: 1px solid #706044;
+  background: var(--copper-soft);
+  border-bottom: 1px solid var(--border);
   padding: 10px 16px;
-  font-size: 12px;
+  font-size: 13px;
   max-height: 200px;
   overflow: auto;
   scrollbar-gutter: stable;
+  color: var(--copper);
 }
 .sync-notice p {
   margin: 0 0 4px;
@@ -595,17 +596,17 @@
 .ai-proposal pre {
   white-space: pre-wrap;
   word-break: break-word;
-  font-size: 11px;
+  font-size: 12px;
   max-height: 220px;
   overflow: auto;
   scrollbar-gutter: stable;
   padding: 8px;
 }
 .diff-before {
-  background: #42282c;
+  background: var(--danger-soft);
 }
 .diff-after {
-  background: #233c2d;
+  background: var(--green-soft);
 }
 .value-fields,
 .value-list {
@@ -614,11 +615,11 @@
   min-width: 0;
 }
 .value-list-item {
-  border: 1px solid #373737;
-  border-radius: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
   padding: 8px;
   min-width: 0;
-  background: #202020;
+  background: var(--bg-card);
 }
 .value-list-controls {
   display: flex;
@@ -663,9 +664,9 @@
   min-width: 150px;
   padding: 12px;
   border: 1px solid var(--border);
-  border-radius: 4px;
-  background: var(--bg-panel);
-  box-shadow: 0 8px 24px #0008;
+  border-radius: var(--radius-card);
+  background: var(--bg-panel-2);
+  box-shadow: var(--elevation);
 }
 .account-popover button {
   width: 100%;
@@ -674,7 +675,7 @@
 .local-session {
   display: block;
   padding: 0.5rem 0.625rem;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.5;
   color: var(--text-dim);
 }
@@ -766,9 +767,9 @@
   padding: 3px 6px 3px 3px; /* physical: canvas overlay, page coordinates */
   background: #009dff;
   color: white;
-  border-radius: 4px 4px 4px 0; /* physical: canvas overlay, page coordinates */
+  border-radius: 6px 6px 6px 0; /* physical: canvas overlay, page coordinates */
   white-space: nowrap;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
 }
 .collaborator-outline-tag.inside {
@@ -839,7 +840,7 @@
   flex-direction: column;
 }
 .studio-left.code-panel-shell {
-  background: #111;
+  background: var(--bg);
 }
 .studio-panel-actions {
   display: flex;
@@ -917,9 +918,9 @@
 }
 .studio-boundary-button {
   padding: 6px 12px;
-  border: 0;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-control);
   color: var(--text);
   cursor: pointer;
 }

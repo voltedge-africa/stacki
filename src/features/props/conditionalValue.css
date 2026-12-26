@@ -10,7 +10,7 @@
   height: 20px;
   padding: 0 7px;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   background: rgba(146, 116, 255, 0.28);
   color: #c9bbff;
   font-size: 11px;
@@ -26,7 +26,7 @@
   justify-content: flex-start;
   padding: 6px 8px;
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: 6px;
   font-size: 12px;
   line-height: normal;
   cursor: pointer;
@@ -51,9 +51,9 @@
   display: block;
   width: 100%;
   padding: 6px 8px;
-  border: none;
-  border-radius: 4px;
-  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
   color: var(--text-dim);
   font-size: 11px;
   text-align: start;
@@ -126,11 +126,11 @@
   flex-direction: column;
   gap: 6px;
   padding: 8px;
-  border-radius: 4px;
+  border-radius: 6px;
   /* A group is a darker well in the popover, and the fields inside it are lighter than the well, so the
      three surfaces (popover, group, field) read apart. 5% white on the popover left them within a shade. */
-  background: rgba(0, 0, 0, 0.3);
-  --bg-input: rgba(255, 255, 255, 0.11);
+  background: var(--bg-panel);
+  --bg-input: var(--bg-selected);
   --bg-hover: rgba(255, 255, 255, 0.07);
   --text-dim: rgba(255, 255, 255, 0.78);
 }
@@ -164,7 +164,7 @@
   margin-inline-start: -4px;
   padding: 0;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-faint);
   cursor: grab;
@@ -181,7 +181,7 @@
 /* Between the conditions and the value they give. */
 .conditional-divider {
   height: 1px;
-  background: rgba(255, 255, 255, 0.16);
+  background: var(--border);
 }
 .conditional-group-head {
   display: flex;
@@ -235,7 +235,7 @@
   height: 26px;
   padding: 0 6px;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-dim);
   font-size: 11px;
@@ -257,7 +257,7 @@
   content: '';
   flex: 1;
   height: 1px;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--border);
 }
 .conditional-add-group {
   flex: 0 0 auto;
@@ -433,10 +433,11 @@
   display: block;
   width: 100%;
   padding: 6px 8px;
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: var(--bg-input);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  border: 1px solid var(--border-field);
 }
 
 /* A prop's Default value set by conditions (ConditionalDefaultField.tsx): the
@@ -524,8 +525,9 @@
   min-width: 0;
   padding-block: 3px;
   padding-inline: 3px 8px;
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: var(--bg-input);
+  border: 1px solid var(--border-field);
 }
 .conditional-code-condition > .conditional-chip-computed {
   flex: none;
@@ -554,10 +556,11 @@
   min-height: 28px;
   padding-block: 2px;
   padding-inline: 8px 4px;
-  border-radius: 4px;
-  background: var(--bg-input);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
   color: var(--text-dim);
   font-size: 11px;
+  border: 1px solid var(--border);
 }
 .conditional-plainer-words {
   flex: 1 1 auto;
@@ -570,9 +573,9 @@
   gap: 4px;
   height: 22px;
   padding: 0 8px;
-  border: none;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-control);
   color: var(--text);
   font-size: 11px;
   cursor: pointer;

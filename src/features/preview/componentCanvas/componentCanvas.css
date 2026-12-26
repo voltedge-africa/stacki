@@ -21,13 +21,13 @@
   margin: 0;
   padding: 0;
   overflow: hidden;
-  border-radius: 6px;
+  border-radius: 8px;
   /* The right panel's own fill, so its fields look as they do there. A faded edge and no shadow: the owner's exception
      to fills-not-borders, with the comment pins pill's and the canvas zoom bar's edge. */
   box-sizing: border-box;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border);
   background: var(--bg-panel);
-  box-shadow: none;
+  box-shadow: var(--elevation);
 }
 /* The whole header is one button: every point of the row toggles. Its padding and the 1px edge around it add up to the
    8px (12px at the start) its words have always stood in from the popover. */
@@ -43,7 +43,7 @@
   padding-block-end: 3px;
   padding-inline-start: 11px;
   border: 0;
-  border-radius: 6px 6px 0 0;
+  border-radius: 8px 8px 0 0;
   background: transparent;
   text-align: start;
   cursor: pointer;
@@ -61,7 +61,7 @@
 .component-canvas-popup-title {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--text);
 }
@@ -77,7 +77,7 @@
 }
 .component-canvas-popup.component-canvas-popup.is-minimized button.component-canvas-popup-head {
   padding-block-end: 7px;
-  border-radius: 6px;
+  border-radius: 8px;
 }
 .component-canvas-popup .props-title {
   padding-top: 4px;
@@ -101,7 +101,7 @@
   gap: 8px;
   min-height: 28px;
   margin: 0 12px 4px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text);
   cursor: pointer;
 }
@@ -114,7 +114,7 @@
 .component-canvas-switch-count {
   margin-inline-start: auto;
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 /* The card's segmented choices (Width, Height, Layout) in the Properties panel's own look (its True/False control,
@@ -123,20 +123,19 @@
 .component-canvas-panel .u-segmented {
   --seg-pad: 2px;
   --seg-gap: 2px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--bg-input);
+  border: 1px solid var(--border);
 }
 .component-canvas-panel .u-segmented-indicator {
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.16);
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.45),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
+  background: var(--bg-selected);
+  box-shadow: none;
 }
 .component-canvas-panel .u-segmented-button {
   height: 26px;
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
 }
 .component-canvas-panel .u-segmented-button.is-selected,
@@ -165,8 +164,9 @@
 .component-canvas-color {
   height: 28px;
   padding-inline: 4px 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--bg-input);
+  border: 1px solid var(--border-field);
 }
 /* The value inside it (the Style panel's variable editor, a black inset field of its own) takes the field's fill. */
 .component-canvas-panel .component-canvas-color input.u-input,
@@ -191,7 +191,7 @@
   inset-inline-end: 8px;
   top: 50%;
   transform: translateY(-50%);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-faint);
   pointer-events: none;
 }
@@ -230,7 +230,7 @@
 }
 .component-canvas-own {
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: 12px;
 }
 .component-canvas-heading-title {
   display: inline-flex;
@@ -238,7 +238,7 @@
   align-items: center;
   gap: 4px;
   min-width: 0;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--text);
   white-space: nowrap;
@@ -250,7 +250,7 @@
   max-width: 60%;
   height: 24px;
   padding-inline: 8px 6px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .dd-trigger.component-canvas-scope .dd-label {
   min-width: 0;

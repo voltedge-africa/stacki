@@ -2,9 +2,10 @@
    row's own hover and open fills draw over it, as a list's rows do. */
 .object-group {
   margin-top: 2px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--bg-input);
   overflow: hidden;
+  border: 1px solid var(--border);
 }
 .object-group .list-field.is-one-item {
   margin: 0;

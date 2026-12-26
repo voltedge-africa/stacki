@@ -5,8 +5,9 @@
   flex-direction: column;
   gap: 8px;
   padding: 16px;
-  border-radius: 4px;
-  background: var(--bg-hover);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
 }
 .instructions-hidden-list {
   display: flex;
@@ -24,12 +25,12 @@
   min-height: 36px;
   padding-block: 0;
   padding-inline: 12px 4px;
-  border-radius: 4px;
-  font-size: 12px;
+  border-radius: 6px;
+  font-size: 13px;
 }
 .instructions-hidden-row:hover,
 .instructions-hidden-row:focus-within {
-  background: var(--bg-active);
+  background: var(--bg-selected);
 }
 .instructions-hidden-row code {
   min-width: 0;
@@ -46,7 +47,7 @@
   height: 28px;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-dim);
   opacity: 0;
@@ -62,12 +63,12 @@
 .instructions-hidden-chip {
   min-height: 28px;
   padding: 0 12px;
-  border: 0;
+  border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--instructions-chip);
   color: var(--text-dim);
   font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 12px;
+  font-size: 13px;
 }
 .instructions-hidden-chip:hover {
   color: var(--text);
@@ -76,23 +77,28 @@
 /* The add control: a field darker than the card, so it reads as a place to type, with the button
    attached at its right end. Colors are solid steps so each text/fill pair keeps 4.5:1 or better. */
 .instructions-hidden-card {
-  --instructions-chip: #393939;
-  --instructions-field: #121212;
-  --instructions-button-off: #303030;
-  --instructions-button-on: #006fba;
-  --instructions-button-hover: #0077c7;
+  --instructions-chip: var(--bg-control);
+  --instructions-field: var(--bg-input);
+  --instructions-button-off: var(--bg-selected);
+  --instructions-button-on: var(--accent);
+  --instructions-button-hover: var(--accent-hover);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
 }
 .instructions-hidden-add {
   display: flex;
   align-items: center;
   gap: 4px;
   padding: 4px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--instructions-field);
+  border: 1px solid var(--border-field);
 }
 .instructions-hidden-add[data-invalid] {
   /* A refused pattern takes the error look (a fill, never an outline); the reason is a toast on Hide. */
-  background: rgba(255, 69, 58, 0.18);
+  background: var(--danger-soft);
+  border-color: var(--red);
 }
 .instructions-hidden-add input {
   flex: 1;
@@ -103,7 +109,7 @@
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   outline: none;
 }
 .instructions-hidden-add input::placeholder {
@@ -113,6 +119,7 @@
 .instructions-hidden-add:focus-within {
   outline: 2px solid var(--accent-line);
   outline-offset: -2px;
+  border-color: var(--accent-line);
 }
 .instructions-hidden-add button {
   flex: none;
@@ -120,11 +127,13 @@
   height: 28px;
   padding: 0 14px;
   border: 0;
-  border-radius: 4px;
-  box-shadow: none;
+  border-radius: 6px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 1px rgba(0, 0, 0, 0.3);
   background: var(--instructions-button-on);
   color: #fff;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
 }
 .instructions-hidden-add button:hover:not(:disabled) {
@@ -134,4 +143,5 @@
   background: var(--instructions-button-off);
   color: var(--text-dim);
   opacity: 1;
+  box-shadow: none;
 }

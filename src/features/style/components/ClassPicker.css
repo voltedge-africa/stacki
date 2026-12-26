@@ -47,5 +47,7 @@
 
 .class-picker_tag:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 var(--border-width-default) var(--color-border-focus);
+  box-shadow:
+    0 0 0 var(--border-width-default) var(--color-border-focus),
+    0 0 0 3px color-mix(in srgb, var(--color-border-focus) 25%, transparent);
 }

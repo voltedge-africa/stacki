@@ -3,9 +3,8 @@
  * Every value comes from a token in tokens.css. If a tool needs styling
  * not covered by a utility, it owns it inside its own BEM block.
  *
- * Design principle: separate elements with TONE, not strokes. Almost no
- * default borders — fields/buttons/cards are differentiated by surface
- * color. Borders only appear on focus or for semantic accents.
+ * Design principle: separate elements with tone, edged by a quiet hairline on
+ * fields, buttons, cards and popovers. Green marks focus.
  *
  * Naming: `u-{property}-{value}` for atoms, `u-{component}` for primitives,
  * `is-{state}` for modifiers.
@@ -198,7 +197,7 @@
   --surface-control: var(--color-bg-surface);
   --surface-control-hover: var(--color-bg-surface-raised);
   --surface-inset: var(--color-bg-inset);
-  --surface-inset-hover: #181818;
+  --surface-inset-hover: var(--color-bg-surface-raised);
   --surface-overlay: var(--color-bg-surface-raised);
 }
 .u-surface-surface {
@@ -218,7 +217,7 @@
   --surface-overlay: var(--color-bg-surface-high);
 }
 
-/* ──────────────────────────── Button — tone, no default border ──────────────────────────── */
+/* ──────────────────────────── Button — tone and hairline ──────────────────────────── */
 
 .u-button {
   display: inline-flex;
@@ -232,6 +231,7 @@
   background: var(--surface-control);
   color: var(--color-text-primary);
   border: 0;
+  box-shadow: inset 0 0 0 1px var(--color-border-default);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-medium);
@@ -252,14 +252,22 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
-.u-button:focus-visible {
+.u-button:focus-visible,
+.u-button.is-primary:focus-visible,
+.u-button.is-ghost:focus-visible,
+.u-button.is-danger:focus-visible {
   outline: none;
-  box-shadow: var(--shadow-focus);
+  box-shadow:
+    0 0 0 var(--border-width-default) var(--color-border-focus),
+    0 0 0 3px color-mix(in srgb, var(--color-border-focus) 25%, transparent);
 }
 
 .u-button.is-primary {
   background: var(--accent);
   color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 1px rgba(0, 0, 0, 0.3);
 }
 .u-button.is-primary:hover {
   background: var(--accent-hover);
@@ -270,6 +278,7 @@
 
 .u-button.is-ghost {
   background: transparent;
+  box-shadow: none;
   color: var(--color-text-secondary);
 }
 .u-button.is-ghost:hover {
@@ -279,10 +288,11 @@
 
 .u-button.is-danger {
   color: var(--color-danger);
-  background: var(--color-danger-bg);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-danger) 45%, transparent);
 }
 .u-button.is-danger:hover {
-  background: rgba(248, 113, 113, 0.18);
+  background: var(--color-danger-bg);
 }
 
 /* is-small / is-large are retained as markers but no longer change the control
@@ -317,6 +327,7 @@
   background: var(--u-input-bg);
   color: var(--color-text-primary);
   border: 0;
+  box-shadow: inset 0 0 0 1px var(--color-border-default);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-md);
   transition:
@@ -337,7 +348,9 @@
      the control changing color when you click into it — so the field's own color
      is restated here, where a class beats that type selector. */
   background: var(--u-input-bg);
-  box-shadow: 0 0 0 var(--border-width-default) var(--color-border-focus);
+  box-shadow:
+    0 0 0 var(--border-width-default) var(--color-border-focus),
+    0 0 0 3px color-mix(in srgb, var(--color-border-focus) 25%, transparent);
 }
 .u-input.is-invalid {
   box-shadow: 0 0 0 var(--border-width-thick) var(--color-danger-border);
@@ -388,15 +401,18 @@ body.is-scrubbing * {
   border-radius: var(--radius-input);
   background: var(--color-bg-inset);
   overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--color-border-default);
   transition:
     background var(--transition-fast),
     box-shadow var(--transition-fast);
 }
 .u-field:hover {
-  background: #141414;
+  box-shadow: inset 0 0 0 1px var(--color-border-strong);
 }
 .u-field:focus-within {
-  box-shadow: 0 0 0 var(--border-width-default) var(--color-border-focus);
+  box-shadow:
+    0 0 0 var(--border-width-default) var(--color-border-focus),
+    0 0 0 3px color-mix(in srgb, var(--color-border-focus) 25%, transparent);
 }
 
 .u-field_label {
@@ -440,7 +456,8 @@ body.is-scrubbing * {
 
 .u-card {
   background: var(--color-bg-surface);
-  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
   padding: var(--space-7);
 }
 
@@ -458,6 +475,7 @@ body.is-scrubbing * {
   background: var(--color-bg-surface);
   color: var(--color-text-secondary);
   white-space: nowrap;
+  box-shadow: inset 0 0 0 1px var(--color-border-default);
 }
 .u-tag.is-paid {
   background: var(--color-bg-surface-raised);
@@ -524,10 +542,12 @@ body.is-scrubbing * {
   width: max-content;
   max-width: min(300px, 88vw);
   padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-surface-overlay);
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel-2);
   color: var(--color-text-secondary);
-  box-shadow: var(--shadow-lg);
+  box-shadow:
+    0 0 0 1px var(--border),
+    var(--elevation);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-xs);
   line-height: var(--line-height-normal);
@@ -565,7 +585,7 @@ body.is-scrubbing * {
   top: 100%;
   right: var(--tip-arrow-right, 50%); /* physical: tooltip arrow offset measured in JS */
   transform: translateX(50%);
-  border-top-color: var(--color-bg-surface-overlay);
+  border-top-color: var(--bg-panel-2);
 }
 
 /* ──────────────────────────── Slider (Slider.tsx) ──────────────────────────── */
@@ -773,6 +793,7 @@ body.is-scrubbing * {
   height: var(--size-input);
   padding: 0 var(--space-4);
   border: 0;
+  box-shadow: inset 0 0 0 1px var(--color-border-default);
   border-radius: var(--radius-input);
   background: var(--surface-control);
   color: var(--color-text-primary);
@@ -795,7 +816,9 @@ body.is-scrubbing * {
 }
 .u-select-button:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 var(--border-width-default) var(--color-border-focus);
+  box-shadow:
+    0 0 0 var(--border-width-default) var(--color-border-focus),
+    0 0 0 3px color-mix(in srgb, var(--color-border-focus) 25%, transparent);
 }
 
 /* Custom mode: the trigger becomes an editable field + chevron in one chip
@@ -812,7 +835,9 @@ body.is-scrubbing * {
   background: var(--color-bg-inset);
 }
 .u-select-button.is-custom:focus-within {
-  box-shadow: 0 0 0 var(--border-width-default) var(--color-border-focus);
+  box-shadow:
+    0 0 0 var(--border-width-default) var(--color-border-focus),
+    0 0 0 3px color-mix(in srgb, var(--color-border-focus) 25%, transparent);
 }
 .u-select-custom-input {
   flex: 1 1 auto;
@@ -1049,9 +1074,11 @@ body.is-scrubbing * {
   scrollbar-gutter: stable;
   overscroll-behavior: contain;
   padding: var(--space-3);
-  border-radius: var(--radius-xl);
-  background: var(--surface-overlay);
-  box-shadow: var(--shadow-lg);
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel-2);
+  box-shadow:
+    0 0 0 1px var(--border),
+    var(--elevation);
 }
 /* A list with a pinned footer: the list is the frame and clips; the rows scroll in their own
    region and the footer sits below it, so nothing ever slides under the footer. */
@@ -1097,15 +1124,15 @@ body.is-scrubbing * {
   top: 0;
   z-index: 1;
   padding-bottom: var(--space-2);
-  background: var(--surface-overlay);
+  background: var(--bg-panel-2);
 }
 .u-select-search-input {
   width: 100%;
   box-sizing: border-box;
   padding: var(--space-2) var(--space-3);
-  border: var(--border-width-thin) solid var(--color-border-default);
+  border: var(--border-width-thin) solid var(--border-field);
   border-radius: var(--radius-md);
-  background: var(--color-bg-surface);
+  background: var(--bg-input);
   color: var(--color-text-primary);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-sm);
@@ -1115,7 +1142,8 @@ body.is-scrubbing * {
   color: var(--color-text-tertiary);
 }
 .u-select-search-input:focus {
-  border-color: var(--color-text-tertiary);
+  border-color: var(--accent-line);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-line) 25%, transparent);
 }
 .u-select-empty {
   padding: var(--space-3);
@@ -1131,21 +1159,19 @@ body.is-scrubbing * {
   /* Match the trigger-button height so options aren't cramped. */
   min-height: var(--size-control-lg);
   padding: 0 var(--space-2);
-  /* Concentric with the menu: list radius (--radius-xl) minus its padding
-     (--space-3) so the highlight's corners follow the menu's rounded corners. */
-  border-radius: calc(var(--radius-xl) - var(--space-3));
+  border-radius: var(--radius-sm);
   color: var(--color-text-primary);
   cursor: pointer;
   font-family: var(--font-family-sans);
   font-size: var(--font-size-md);
 }
 .u-select-option.is-active {
-  background: var(--color-bg-hover);
+  background: var(--bg-selected);
 }
 /* Selection is shown by the trailing checkmark, not a fill — so a selected row
    only takes a background when it's also the active/hover row. */
 .u-select-option.is-active.is-selected {
-  background: var(--color-bg-hover);
+  background: var(--bg-selected);
 }
 /* A row with a subline is taller than the row's minimum. The list is a capped flex
    column, so without this it would squeeze the row back to the minimum once the
@@ -1230,7 +1256,7 @@ body.is-scrubbing * {
   background: transparent;
 }
 .u-select-option.is-footer.is-active {
-  background: var(--color-bg-surface-high);
+  background: var(--bg-selected);
 }
 
 /* The context dropdown: one flat list. A section is a small muted label, never a card; the only
@@ -1297,7 +1323,7 @@ body.is-scrubbing * {
   font-weight: var(--font-weight-regular, 400);
   color: var(--color-text-tertiary);
 }
-/* A header is a label, not an option: smaller and muted, uppercase when it is a plain name, with no icon,
+/* A header is a label, not an option: smaller and muted, with no icon,
    no hover state, no pointer cursor and no focus (it is role="presentation" and arrow keys skip it). Its
    source pill is the same chip, smaller and softer. Options below keep the 20px icon column, the hover
    and selected fills and the dots; only they are clickable. Background fills only, no lines. */
@@ -1309,8 +1335,7 @@ body.is-scrubbing * {
   margin-top: 0.875rem;
 }
 .embed-editor_context-select .u-select-heading:not(.has-tag) .u-select-heading-label {
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--letter-spacing-normal);
 }
 .embed-editor_context-select .u-select-heading .u-select-tag {
   opacity: 0.7;
@@ -1388,7 +1413,7 @@ body.is-scrubbing * {
 }
 /* The picked query is filled, not only checked, so it is found at a glance among many. */
 .embed-editor_context-select .u-select-option.is-selected {
-  background: var(--color-bg-active);
+  background: var(--accent-soft);
 }
 .embed-editor_context-select .u-select-option .u-select-subline {
   font-family: var(--font-family-mono);
@@ -1560,10 +1585,11 @@ body.is-scrubbing * {
   width: 17rem;
   max-width: calc(100vw - var(--space-4));
   overflow: hidden;
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-surface-overlay);
-  box-shadow: var(--shadow-lg);
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg-panel-2);
+  box-shadow: var(--elevation);
 }
 /* Flip above the label when opening below would overflow the panel bottom (set by
    FieldLabel for bottom-row fields). */
@@ -1582,6 +1608,7 @@ body.is-scrubbing * {
   min-height: var(--size-control-lg);
   padding: 0 var(--space-4);
   border: 0;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-text-primary);
   cursor: pointer;
@@ -1592,7 +1619,7 @@ body.is-scrubbing * {
 .u-field-label-menu-item:hover,
 .u-field-label-menu-item:focus-visible {
   outline: none;
-  background: var(--color-bg-hover);
+  background: var(--bg-selected);
 }
 
 .u-field-label-menu-icon {

@@ -3,11 +3,12 @@
   display: flex;
   flex-direction: column;
   max-height: calc(100dvh - 16px);
-  border-radius: 6px;
+  border-radius: var(--radius-card);
   /* The surface menus and context menus use: one solid color for header and body, lighter than the canvas behind. */
-  background: var(--menu-surface, var(--color-bg-surface-raised, #3b3b3b));
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+  background: var(--bg-panel-2);
+  box-shadow: var(--elevation);
   overflow: hidden;
+  border: 1px solid var(--border);
 }
 .canvas-image-popup:focus {
   outline: none;
@@ -51,7 +52,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 .canvas-image-head button {
@@ -63,7 +64,7 @@
   height: 22px;
   margin: 0;
   padding: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   line-height: 0;
   background: transparent;
 }
@@ -98,20 +99,20 @@
 .canvas-image-popup .af-card {
   gap: 8px;
   padding: 4px;
-  border: 0;
-  border-radius: 4px;
-  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
 }
 .canvas-image-popup .af-thumb {
   width: 40px;
   height: 40px;
 }
 .canvas-image-popup .af-name {
-  font-size: 11px;
+  font-size: 12px;
 }
 .canvas-image-popup .af-sub {
   margin-top: 0;
-  font-size: 10px;
+  font-size: 11px;
 }
 .canvas-image-popup .af-choose {
   background: var(--bg-input);
@@ -120,7 +121,8 @@
   margin-top: 4px;
   padding-top: 0;
   padding-bottom: 0;
-  font-size: 11px;
+  font-size: 12px;
+  border: 1px solid var(--border-field);
 }
 .canvas-image-popup input,
 .canvas-image-popup textarea {
@@ -128,17 +130,19 @@
   min-height: 26px;
   padding-top: 3px;
   padding-bottom: 3px;
-  font-size: 11px;
+  font-size: 12px;
+  border: 1px solid var(--border-field);
 }
 .canvas-image-note {
   margin: 0;
   padding: 6px 8px;
-  border-radius: 4px;
-  background: var(--bg-input);
-  font-size: 11px;
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  font-size: 12px;
   line-height: 1.4;
   color: var(--text-dim, inherit);
   overflow-wrap: anywhere;
+  border: 1px solid var(--border);
 }
 /* While the asset chooser is open over the page the popup steps aside, still mounted so it is there when the pick is made. */
 body:has(.asset-pick-overlay) .canvas-image-popup {

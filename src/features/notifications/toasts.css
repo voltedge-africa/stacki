@@ -48,7 +48,7 @@
 .toast-stack[data-expanded='false'] .toast-slot ~ .toast-slot {
   /* Tall older messages stay tucked behind the newest card until the list expands. */
   overflow: clip;
-  border-radius: 6px;
+  border-radius: 8px;
 }
 .toast-stack[data-expanded='true'] .toast-slot {
   transform: translateY(calc(var(--toast-stack-offset) * -1));
@@ -63,16 +63,16 @@
   inset-inline-start: 0;
   width: 100%;
   height: 30px;
-  border: 1px solid var(--border-strong, var(--border));
-  border-radius: 4px;
-  background: var(--bg-panel, #232323);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg-panel-2);
   color: var(--text);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
 }
 .toast-more:hover {
-  background: var(--bg-hover);
+  background: var(--bg-selected);
 }
 .toast-stack .toast {
   position: relative;
@@ -84,14 +84,12 @@
   box-sizing: border-box;
   padding-block: 16px;
   padding-inline: 16px 12px;
-  border: 1px solid var(--border-strong, var(--border));
-  border-radius: 6px;
-  background: var(--bg-panel, #232323);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg-panel-2);
   color: var(--text);
-  box-shadow:
-    0 12px 36px #0004,
-    0 2px 6px #0002;
-  font-size: 12px;
+  box-shadow: var(--elevation);
+  font-size: 13px;
   line-height: 1.6;
   pointer-events: auto;
   cursor: grab;
@@ -151,7 +149,7 @@
   padding: 0;
   margin-top: -2px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   color: var(--text-dim);
   background: transparent;
   cursor: pointer;

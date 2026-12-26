@@ -14,19 +14,20 @@
   margin-block: 2px 6px;
   margin-inline: 8px 0;
   padding: 8px;
-  border-radius: var(--radius);
-  background: var(--bg-panel-2, var(--bg-hover));
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
 }
 .instructions-form input,
 .instructions-form textarea {
   width: 100%;
   padding: 5px 7px;
-  border: 0;
+  border: 1px solid var(--border-field);
   border-radius: var(--radius);
   background: var(--bg-input);
   color: var(--text);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   resize: vertical;
 }
 .instructions-form-actions {
@@ -40,7 +41,7 @@
   min-width: 0;
   overflow: hidden;
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -53,9 +54,9 @@
   justify-content: space-between;
   gap: 12px;
   padding: 8px 14px;
-  background: var(--accent-soft);
+  background: var(--copper-soft);
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
 }
 .instructions-conflict-actions {
   display: flex;

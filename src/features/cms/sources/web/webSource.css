@@ -4,10 +4,11 @@
   align-items: center;
   min-height: 24px;
   padding: 0 8px;
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--orange) 14%, transparent);
-  color: var(--text-dim);
-  font-size: 11px;
+  border-radius: 6px;
+  background: var(--copper-soft);
+  color: var(--copper);
+  font-size: 12px;
   white-space: nowrap;
   cursor: default;
+  border: 1px solid var(--border);
 }

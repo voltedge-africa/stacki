@@ -1,5 +1,5 @@
-/* Webstudio's own date and time picker (DateTimePicker.tsx). Surfaces are told
-   apart by their fill, never by borders or divider lines. */
+/* Webstudio's own date and time picker (DateTimePicker.tsx). Fields and the
+   popover have hairline edges. */
 .date-time-picker {
   position: relative;
   width: 100%;
@@ -11,7 +11,7 @@
   gap: 2px;
   min-height: 38px;
   padding-inline-start: 5px;
-  border: 1px solid transparent;
+  border: 1px solid var(--border-field);
   border-radius: var(--radius);
   background: var(--bg-input);
   transition:
@@ -24,6 +24,7 @@
 .date-time-control.open {
   border-color: var(--accent-line);
   background: var(--bg-input);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-line) 25%, transparent);
 }
 .date-time-control input {
   flex: 1;
@@ -42,6 +43,7 @@
   border-color: transparent;
   outline: none;
   background: transparent;
+  box-shadow: none;
 }
 .date-time-open {
   flex: none;
@@ -50,7 +52,7 @@
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-dim);
   cursor: pointer;
@@ -65,11 +67,12 @@
   position: fixed; /* placed under its field by DateTimePicker.tsx */
   z-index: 60; /* raised above the panel its field sits in by Popup.tsx */
   width: min(296px, calc(100vw - 32px));
-  border-radius: 6px;
+  border-radius: var(--radius-card);
   background: var(--bg-panel-2);
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
+  box-shadow: var(--elevation);
   overflow: hidden;
-  font-size: 13px;
+  font-size: 14px;
+  border: 1px solid var(--border);
 }
 .date-time-popover button {
   border: 0;
@@ -83,7 +86,8 @@
   justify-content: space-between;
   gap: 8px;
   padding: 8px;
-  background: var(--bg-control);
+  background: transparent;
+  border-bottom: 1px solid var(--border);
 }
 .date-time-month span {
   font-size: 14px;
@@ -94,13 +98,13 @@
   height: 28px;
   display: grid;
   place-items: center;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--bg-input);
   color: var(--text-dim);
 }
 .date-time-month button:hover {
   color: var(--text);
-  background: var(--bg-active);
+  background: var(--bg-selected);
 }
 
 .date-time-days {
@@ -113,18 +117,18 @@
   padding: 2px 0 6px;
   text-align: center;
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 .date-time-day {
   height: 32px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
 .date-time-day:hover {
-  background: var(--bg-active);
+  background: var(--bg-selected);
 }
 .date-time-day.outside {
   color: var(--text-faint);
@@ -153,7 +157,7 @@
   min-width: 0;
   overflow: hidden;
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -161,12 +165,12 @@
   flex: none;
   height: 28px;
   padding: 0 10px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--bg-input);
   color: var(--text);
 }
 .date-time-today:hover {
-  background: var(--bg-active);
+  background: var(--bg-selected);
 }
 
 .date-time-clock {
@@ -179,10 +183,9 @@
   padding: 10px 0 6px;
   text-align: center;
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0;
 }
 .date-time-grid {
   display: grid;
@@ -191,13 +194,13 @@
 }
 .date-time-grid button {
   height: 30px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--bg-input);
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
 .date-time-grid button:hover {
-  background: var(--bg-active);
+  background: var(--bg-selected);
 }
 .date-time-meridiem {
   display: flex;
@@ -208,20 +211,21 @@
 .date-time-meridiem button {
   min-width: 52px;
   height: 30px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--bg-input);
   color: var(--text);
 }
 .date-time-meridiem button:hover {
-  background: var(--bg-active);
+  background: var(--bg-selected);
 }
 
 .date-time-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 2px;
-  padding: 4px;
-  background: var(--bg-input);
+  padding: 0 4px;
+  background: transparent;
+  border-bottom: 1px solid var(--border);
 }
 .date-time-tabs button {
   display: flex;
@@ -229,7 +233,7 @@
   justify-content: center;
   gap: 6px;
   height: 32px;
-  border-radius: 4px;
+  border-radius: 0;
   background: transparent;
   color: var(--text-faint);
 }
@@ -237,6 +241,7 @@
   color: var(--text-dim);
 }
 .date-time-tabs button[aria-selected='true'] {
-  background: var(--bg-active);
+  background: transparent;
   color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--accent-line);
 }

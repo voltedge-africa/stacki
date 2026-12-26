@@ -2,14 +2,15 @@
    draws nothing of its own, so hovering, pressing or focusing it lights the whole row, edge to edge, at the row's
    own radius. Why: the app's base button rule gives every button a hover fill, and a trigger inset in a padded
    card drew a second, smaller rounded fill inside the card that clipped the last line of text. The states are
-   defined here once (fills only, never a border) and shared by the Fonts, Packages and "not set up" rows. A tile
+   defined here once (fills only, on a hairline edge) and shared by the Fonts, Packages and "not set up" rows. A tile
    inside a row (`.ui-row-tile`) is darker than every row state, so it never blends into the hover fill. */
 .ui-row {
   position: relative;
   display: flex;
   min-width: 0;
-  border-radius: var(--radius);
-  background: var(--bg-hover);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
 }
 .ui-row-trigger,
 .ui-row-trigger:hover:not(:disabled),
@@ -26,7 +27,7 @@
 }
 .ui-row:has(> .ui-row-trigger:hover:not(:disabled)),
 .ui-row:has(> .ui-row-main > .ui-row-trigger:hover:not(:disabled)) {
-  background: var(--bg-active);
+  background: var(--bg-selected);
 }
 .ui-row:has(> .ui-row-trigger:active:not(:disabled)),
 .ui-row:has(> .ui-row-main > .ui-row-trigger:active:not(:disabled)) {

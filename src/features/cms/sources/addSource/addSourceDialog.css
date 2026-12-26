@@ -15,7 +15,7 @@
 }
 .add-source-header h4 {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   min-width: 0;
   overflow: hidden;
@@ -39,7 +39,7 @@
   background: var(--bg-hover);
 }
 .add-source-steps li.is-reached {
-  background: var(--accent);
+  background: var(--accent-line);
 }
 .add-source-step-name {
   position: absolute;
@@ -68,15 +68,15 @@
   gap: 10px;
   width: 100%;
   padding: 10px 12px;
-  border: 0;
-  border-radius: 4px;
-  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
   color: var(--text);
   text-align: start;
   cursor: pointer;
 }
 .add-source-kind:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--bg-selected);
 }
 .add-source-kind:disabled {
   opacity: 0.5;
@@ -89,11 +89,11 @@
   min-width: 0;
 }
 .add-source-kind-label {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
 }
 .add-source-kind-description {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-faint);
 }
 .add-source-done {
@@ -111,8 +111,9 @@
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
-  border-radius: 4px;
-  background: var(--bg-hover);
+  border-radius: var(--radius);
+  background: var(--bg-input);
+  border: 1px solid var(--border-field);
 }
 
 /* Review changes. */
@@ -122,9 +123,10 @@
   gap: 10px;
 }
 .add-source-file {
-  border-radius: 4px;
-  background: var(--bg-hover);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
   overflow: hidden;
+  border: 1px solid var(--border);
 }
 .add-source-file .tip-anchor {
   display: block;
@@ -134,7 +136,7 @@
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .add-source-file-path {
   min-width: 0;
@@ -142,20 +144,21 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 .add-source-file-action {
   margin-inline-start: auto;
   padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--bg-input);
+  border-radius: 6px;
+  background: var(--bg-card);
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
   white-space: nowrap;
+  border: 1px solid var(--border);
 }
 .add-source-file.is-create .add-source-file-action {
-  background: color-mix(in srgb, var(--green) 18%, transparent);
-  color: var(--text);
+  background: var(--green-soft);
+  color: var(--green);
 }
 .add-source-file.is-remove .add-source-file-action {
   background: color-mix(in srgb, var(--red) 18%, transparent);
@@ -168,7 +171,7 @@
   scrollbar-gutter: stable;
   background: var(--bg-panel);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 18px;
 }
 .add-source-code code {
@@ -225,7 +228,7 @@
   min-width: 0;
 }
 .csv-field-label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--text-dim);
 }
@@ -246,22 +249,25 @@
   align-items: center;
   gap: 5px;
   padding: 3px 8px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--orange) 18%, transparent);
-  font-size: 11px;
+  border-radius: 6px;
+  background: var(--copper-soft);
+  font-size: 12px;
   white-space: nowrap;
+  border: 1px solid var(--border);
+  color: var(--copper);
 }
 .csv-preview {
   max-height: 260px;
   overflow: auto;
   scrollbar-gutter: stable;
-  border-radius: 4px;
+  border-radius: var(--radius-card);
   background: var(--bg-panel);
+  border: 1px solid var(--border);
 }
 .csv-preview table {
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 11px;
+  font-size: 12px;
 }
 .csv-preview th,
 .csv-preview td {
@@ -281,7 +287,7 @@
   font-weight: 500;
 }
 .csv-preview tbody tr:nth-child(even) td {
-  background: rgba(255, 255, 255, 0.025);
+  background: transparent;
 }
 .csv-preview .is-address {
   background: var(--accent-soft);
@@ -321,14 +327,15 @@
   align-items: center;
   gap: 6px;
   padding: 4px;
-  border-radius: 4px;
-  background: var(--bg-hover);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
 }
 .csv-columns li.is-address {
   background: var(--accent-soft);
 }
 .csv-address-pick {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-faint);
 }
 .csv-address-pick.is-on {

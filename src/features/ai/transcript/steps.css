@@ -21,10 +21,10 @@
   width: 100%;
   min-width: 0;
   padding: 2px 6px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
   text-align: start;
 }
@@ -73,7 +73,7 @@
   min-width: 0;
 }
 .ai-step-unit:has(> .ai-step-body) {
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--bg-hover);
 }
 .ai-step-body {
@@ -93,7 +93,7 @@
 }
 .ai-step-call {
   padding-block: 1px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-faint);
 }
 .ai-step-call > .ai-step-mark {
@@ -105,7 +105,7 @@
   padding-inline: calc(6px + 12px + 6px + 7px + 6px) 6px;
 }
 .ai-step-unlisted {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-faint);
 }
 .ai-step-commands {
@@ -119,14 +119,15 @@
 .ai-steps-more {
   flex: none;
   padding: 1px 8px;
-  border-radius: 4px;
-  background: var(--bg-active);
+  border-radius: 6px;
+  background: var(--bg-control);
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
+  border: 1px solid var(--border);
 }
 .ai-step-reveal:hover,
 .ai-steps-more:hover {
-  background: var(--bg-pressed);
+  background: var(--bg-selected);
   color: var(--text);
 }
 .ai-steps-more {
@@ -148,8 +149,9 @@
   gap: 2px;
   min-width: 0;
   padding: 4px 6px;
-  border-radius: 4px;
-  background: var(--bg);
+  border-radius: 6px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
 }
 .ai-step-tech-line {
   display: grid;
@@ -163,7 +165,7 @@
 .ai-step-tech-title {
   min-width: 0;
   overflow-wrap: anywhere;
-  font-size: 11px;
+  font-size: 12px;
 }
 .ai-step-tech-title {
   color: var(--text-dim);
@@ -173,11 +175,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-faint);
 }
 .ai-step-tech .log-block {
   max-height: 10rem;
   padding: 6px 8px;
-  font-size: 11px;
+  font-size: 12px;
 }

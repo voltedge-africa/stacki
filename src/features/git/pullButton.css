@@ -9,11 +9,11 @@
   height: var(--titlebar-control-height);
   min-width: 0;
   padding: 0 7px;
-  border: 0;
+  border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: var(--bg-input);
+  background: var(--bg-control);
   color: var(--text);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -21,10 +21,10 @@
   direction: ltr;
 }
 .webstudio-pull-button:hover:not([aria-disabled='true']) {
-  background: var(--bg-hover);
+  background: var(--bg-selected);
 }
 .webstudio-pull-button:active:not([aria-disabled='true']) {
-  background: var(--bg-pressed);
+  background: var(--bg-active);
 }
 .webstudio-pull-button[aria-disabled='true'] {
   cursor: default;

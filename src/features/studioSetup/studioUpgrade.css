@@ -7,17 +7,19 @@
   padding-block: 2px;
   padding-inline: 8px;
   border-radius: 6px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 14px;
+  border: 1px solid var(--border);
 }
 .studio-upgrade-tag[data-kind='current'] {
   padding-inline: 0;
   color: var(--green);
+  background: var(--green-soft);
 }
 .studio-upgrade-tag[data-kind='available'] {
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
-  color: var(--accent-hover, var(--accent-text));
+  background: var(--copper-soft);
+  color: var(--copper);
 }
 .studio-upgrade-tag-skeleton {
   display: inline-flex;
@@ -30,7 +32,7 @@
 .studio-status-card p.studio-upgrade-line,
 .studio-status-card span.studio-upgrade-line {
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 .studio-status-card p.studio-upgrade-current {
@@ -50,12 +52,12 @@
   appearance: none;
   border: 0;
   border-radius: 2px;
-  background: var(--bg-active);
+  background: var(--bg-input);
   accent-color: var(--accent);
 }
 .studio-upgrade-progress progress::-webkit-progress-bar {
   border-radius: 2px;
-  background: var(--bg-active);
+  background: var(--bg-input);
 }
 .studio-upgrade-progress progress::-webkit-progress-value {
   border-radius: 2px;
@@ -79,10 +81,11 @@
   min-width: 0;
   padding-block: 4px;
   padding-inline: 8px;
-  border-radius: 4px;
-  background: var(--bg-active);
+  border-radius: 6px;
+  background: var(--bg-card);
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: 13px;
+  border: 1px solid var(--border);
 }
 .studio-upgrade-files li code {
   min-width: 0;

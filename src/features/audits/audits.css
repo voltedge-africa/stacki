@@ -17,13 +17,14 @@
   min-width: 16px;
   height: 16px;
   padding: 0 5px;
-  border-radius: 4px;
-  background: var(--bg-hover);
+  border-radius: 6px;
+  background: var(--bg-card);
   color: var(--text-dim);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   line-height: 16px;
   text-align: center;
+  border: 1px solid var(--border);
 }
 .audits-menu-gap {
   display: inline-block;
@@ -69,7 +70,8 @@
   margin: 0;
   padding: 0 12px 8px;
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: 12px;
+  background: var(--bg-input);
 }
 .audits-toolbar .ui-search {
   flex: 1 1 100%;
@@ -99,7 +101,7 @@
   margin-bottom: 8px;
   padding: 0 8px;
   color: var(--text-dim);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 /* The sentence and its (i) lead the row and give way to Apply, which stays whole and tappable; the (i) never shrinks. */
 .audits-ready-lead {
@@ -125,7 +127,7 @@
   height: 20px;
   min-height: 0;
   padding: 0;
-  border-radius: 999px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-faint);
 }
@@ -149,7 +151,7 @@
   margin: 0;
   padding: 4px 8px 6px;
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 .audits-fix-item {
@@ -162,7 +164,7 @@
   width: 100%;
   min-height: 0;
   padding: 6px 8px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: none;
   color: var(--text);
   text-align: start;
@@ -191,7 +193,7 @@
   white-space: nowrap;
 }
 .audits-fix-name {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
 }
 /* A change is CSS: isolated left to right inside a mirrored row. */
@@ -199,18 +201,18 @@
   direction: ltr;
   unicode-bidi: isolate;
   font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 11px;
+  font-size: 12px;
 }
 .audits-fix-where {
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .audits-note {
   margin: 0;
   padding: 4px 8px;
   color: var(--text-dim);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.45;
 }
 .audits-clean {
@@ -259,7 +261,7 @@
 .audits-tag {
   flex: none;
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
 }
 /* A tag is a measure or key path: isolated left to right. */
 .audits-tag {
@@ -321,10 +323,10 @@
 .audits-link {
   height: 20px;
   padding: 0 6px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--accent-text);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
 }
 .audits-link.muted {
@@ -338,19 +340,21 @@
   margin-block: 2px 6px;
   margin-inline: 8px 4px;
   padding: 6px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--bg-input);
+  border: 1px solid var(--border-field);
 }
 .audits-code {
   margin: 0;
   padding: 5px 7px;
   overflow-x: auto;
   scrollbar-gutter: stable;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--bg);
-  font-size: 10.5px;
+  font-size: 11px;
   white-space: pre-wrap;
   word-break: break-all;
+  border: 1px solid var(--border);
 }
 .audits-before {
   opacity: 0.6;
@@ -382,8 +386,9 @@
   gap: 6px;
   margin: 0 4px 8px;
   padding: 8px;
-  border-radius: 4px;
-  background: var(--bg-input);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
 }
 .audits-find-header {
   display: flex;
@@ -396,7 +401,7 @@
   margin: 0;
   overflow: hidden;
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -407,8 +412,9 @@
   align-items: center;
   min-width: 0;
   height: 28px;
-  border-radius: 4px;
-  background: var(--bg);
+  border-radius: 6px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-field);
 }
 .audits-find-icon {
   position: absolute;
@@ -426,7 +432,7 @@
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
 }
 .audits-find-toggles {
   display: flex;
@@ -442,10 +448,10 @@
   min-width: 22px;
   height: 22px;
   padding: 0 4px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 .audits-toggle:hover:not(.on) {
@@ -454,8 +460,8 @@
 }
 /* Pressed reads as a filled chip in the accent's soft tint, not a color change alone. */
 .audits-toggle.on {
-  background: var(--accent-soft, var(--bg-hover));
-  color: var(--accent-text);
+  background: var(--bg-selected);
+  color: var(--text);
 }
 .audits-find-foot {
   display: flex;
@@ -469,7 +475,7 @@
   min-width: 0;
   overflow: hidden;
   color: var(--text-dim);
-  font-size: 11.5px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -479,11 +485,12 @@
 .audits-secondary {
   height: 24px;
   padding: 0 10px;
-  border-radius: 4px;
-  background: var(--bg-hover);
+  border-radius: 6px;
+  background: var(--bg-control);
   color: var(--text);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
+  border: 1px solid var(--border);
 }
 .audits-secondary:disabled {
   opacity: 0.5;
@@ -492,7 +499,7 @@
   padding: 6px 8px 2px;
   overflow: hidden;
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -511,7 +518,7 @@
   text-align: end;
 }
 .audits-score-value.good {
-  color: #4cc38a;
+  color: var(--green);
 }
 .audits-score-value.fair {
   color: var(--audits-medium);
@@ -530,7 +537,7 @@
 .audits-settings-moved {
   margin: 0 0 6px;
   color: var(--text-dim);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.45;
 }
 /* A group's heading rests on the page, like the rows under it, and takes a row's fill only under the pointer or the
@@ -538,7 +545,7 @@
 .audits-settings-section .audits-settings-heading {
   margin-bottom: 0;
   padding: 0 8px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 .audits-settings-section .audits-settings-heading:hover,
 .audits-settings-section .audits-settings-heading:has(.audits-settings-disclosure:focus-visible) {
@@ -577,7 +584,7 @@
 }
 .audits-settings-summary {
   color: var(--text-faint, var(--text-dim));
-  font-size: 11px;
+  font-size: 12px;
 }
 .audits-settings-body {
   padding: 2px 0 4px;
@@ -589,10 +596,12 @@
 .audits-settings-priority {
   margin-inline-start: 6px;
   padding: 0 5px;
-  border-radius: 4px;
-  background: var(--bg-hover);
+  border-radius: 6px;
+  background: var(--bg-card);
   color: var(--text-dim);
-  font-size: 10px;
+  font-size: 11px;
+  border: 1px solid var(--border);
+  font-weight: 500;
 }
 .audits-settings-controls {
   display: inline-flex;
@@ -608,23 +617,27 @@
   white-space: nowrap;
   height: 24px;
   padding: 0 10px;
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--bg-input);
   color: var(--text-dim);
-  font-size: 11.5px;
+  font-size: 12px;
+  border: 1px solid var(--border-field);
 }
 .audits-pill-toggle.on {
-  background: var(--accent-soft, var(--bg-hover));
+  background: var(--bg-selected);
   color: var(--text);
 }
 .audits-apply {
   height: 24px;
   padding: 0 10px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--accent);
-  color: white;
-  font-size: 11.5px;
+  color: #fff;
+  font-size: 12px;
   font-weight: 500;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 1px rgba(0, 0, 0, 0.3);
 }
 .audits-apply:hover:not(:disabled) {
   background: var(--accent-hover);
@@ -650,7 +663,7 @@
   gap: 6px;
   height: 28px;
   padding: 0 8px;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .audits-measure-text {
   flex: 1;
@@ -664,7 +677,7 @@
   margin: 0;
   padding: 0 8px 6px;
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 /* A rule's or a file's title keeps its whole width while the row has room, then ends in an ellipsis, so the
@@ -688,8 +701,9 @@
   gap: 10px;
   margin: 0 4px 8px;
   padding: 12px;
-  border-radius: 6px;
-  background: var(--bg-input);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
 }
 .audits-card-head {
   display: flex;
@@ -701,13 +715,13 @@
   flex: 1;
   min-width: 0;
   color: var(--text);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
 }
 .audits-card-note {
   margin: 0;
   color: var(--text-dim);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.45;
 }
 .audits-card-button {
@@ -715,10 +729,13 @@
   align-self: flex-start;
   height: 24px;
   padding: 0 10px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--accent);
-  color: white;
-  font-size: 11.5px;
+  color: #fff;
+  font-size: 12px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 1px rgba(0, 0, 0, 0.3);
 }
 .audits-card-button:not(.secondary):hover:not(:disabled) {
   background: var(--accent-hover);
@@ -728,8 +745,10 @@
 }
 .audits-card-button.secondary {
   align-self: center;
-  background: var(--bg-hover);
+  background: var(--bg-control);
   color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: none;
 }
 .audits-card-error .audits-card-head {
   color: var(--audits-medium);
@@ -739,7 +758,7 @@
   height: 4px;
   overflow: hidden;
   border-radius: 2px;
-  background: var(--bg-hover);
+  background: var(--bg-input);
 }
 .audits-progress span {
   position: absolute;
@@ -790,7 +809,7 @@
   stroke-linecap: round;
 }
 .audits-ring.good {
-  color: #4cc38a;
+  color: var(--green);
 }
 .audits-ring.fair {
   color: var(--audits-medium);
@@ -801,7 +820,7 @@
 .audits-ring-score {
   position: relative;
   color: var(--text);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
 }
 .audits-tiles {
@@ -814,20 +833,21 @@
   flex-direction: column;
   gap: 2px;
   padding: 7px 8px;
-  border-radius: 4px;
-  background: var(--bg);
+  border-radius: 6px;
+  background: var(--bg-panel);
   cursor: help;
+  border: 1px solid var(--border);
 }
 .audits-tile-label {
   display: flex;
   align-items: center;
   gap: 5px;
   color: var(--text-dim);
-  font-size: 10.5px;
+  font-size: 11px;
 }
 .audits-tile-value {
   color: var(--text);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -837,7 +857,7 @@
   border-radius: 3px;
 }
 .audits-rating.good {
-  background: #4cc38a;
+  background: var(--green);
 }
 .audits-rating.fair {
   background: var(--audits-medium);
@@ -855,7 +875,7 @@
   align-items: center;
   gap: 8px;
   height: 24px;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .audits-card-page-route {
   min-width: 0;
@@ -870,7 +890,7 @@
   justify-content: space-between;
   gap: 6px;
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 /* Every occurrence row leads with an icon in a fixed column, so the names line up. */
@@ -923,7 +943,7 @@
 .audits-place-line {
   overflow: hidden;
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -954,7 +974,7 @@
   position: absolute;
   inset-inline-end: 4px;
   top: 2px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: linear-gradient(var(--bg-hover), var(--bg-hover)), var(--bg-panel);
 }
 .audits-occurrence-row.selected:has(.audits-occurrence-text) > .audits-hover-actions {
@@ -993,10 +1013,11 @@ button.audits-add {
   height: 24px;
   margin-inline-start: 4px;
   padding: 0 10px 0 8px;
-  border-radius: 4px;
-  background: var(--bg-hover);
+  border-radius: 6px;
+  background: var(--bg-control);
   color: var(--text);
   white-space: nowrap;
+  border: 1px solid var(--border);
 }
 button.audits-off-toggle {
   justify-content: flex-start;
@@ -1004,7 +1025,7 @@ button.audits-off-toggle {
   width: 100%;
   height: 26px;
   padding: 0 8px 0 4px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-dim);
   font-weight: 500;
@@ -1037,7 +1058,7 @@ button.audits-off-toggle:focus-visible {
   gap: 6px;
   min-height: 28px;
   padding: 0 4px 0 8px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 .audits-off-row:hover,
 .audits-off-row:focus-within {
@@ -1053,7 +1074,7 @@ button.audits-off-toggle:focus-visible {
   min-width: 0;
   overflow: hidden;
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1121,7 +1142,7 @@ button.audits-off-toggle:focus-visible {
 .silence-subject-place {
   flex: none;
   color: var(--text-dim);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .silence-choices {
   display: flex;
@@ -1135,14 +1156,14 @@ button.silence-choice {
   width: 100%;
   height: auto;
   padding: 8px 10px;
-  border: 0;
-  border-radius: 4px;
-  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-card);
   color: var(--text);
   text-align: start;
 }
 button.silence-choice:hover {
-  background: var(--bg-pressed);
+  background: var(--bg-selected);
 }
 /* The chosen row stays in the accent family in every state: hover deepens the blue, never greys it. */
 button.silence-choice[data-selected='true'],
@@ -1151,7 +1172,7 @@ button.silence-choice[data-selected='true']:hover {
 }
 button.silence-choice[aria-disabled='true'],
 button.silence-choice[aria-disabled='true']:hover {
-  background: var(--bg-hover);
+  background: var(--bg-card);
   cursor: default;
   opacity: 0.55;
 }
@@ -1167,13 +1188,13 @@ button.silence-choice:focus-visible {
   min-width: 0;
 }
 .silence-choice-label {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
 }
 .silence-choice-detail {
   overflow-wrap: anywhere;
   color: var(--text-dim);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.4;
 }
 .silence-choice-check {
@@ -1209,7 +1230,7 @@ button.silence-choice:focus-visible {
   gap: 8px;
   padding: 8px 12px 4px;
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 .list-item.audits-silenced-row {

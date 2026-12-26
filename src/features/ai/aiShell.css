@@ -115,7 +115,7 @@
   gap: 10px;
   flex: 1;
   color: var(--text-faint);
-  font-size: 12px;
+  font-size: 13px;
   text-align: center;
 }
 .ai-pick p {
@@ -123,18 +123,19 @@
 }
 .ai-empty {
   color: var(--text-faint);
-  font-size: 12px;
+  font-size: 13px;
   padding: 12px 4px;
 }
 
 /* Gates: the trust card and the agent's setup state. */
 .ai-gate {
-  background: var(--accent-soft);
-  border-radius: 4px;
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
   padding: 8px 10px;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  border: 1px solid var(--border);
 }
 .ai-gate-actions {
   display: flex;
@@ -144,6 +145,9 @@
 .ai-primary {
   background: var(--accent);
   color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 1px rgba(0, 0, 0, 0.3);
 }
 .ai-primary:hover:not(:disabled) {
   background: var(--accent-hover);
@@ -163,13 +167,14 @@
   flex-direction: column;
   gap: 10px;
   padding: 14px;
-  border-radius: 6px;
-  background: var(--bg-input);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
 }
 .ai-trust-title {
   margin: 0;
   color: var(--text);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 18px;
 }
@@ -181,7 +186,7 @@
   padding: 0;
   list-style: none;
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 17px;
 }
 .ai-trust-points li {
@@ -199,8 +204,8 @@
   align-self: flex-start;
   height: 28px;
   padding: 0 14px;
-  border-radius: 4px;
-  font-size: 12px;
+  border-radius: 6px;
+  font-size: 13px;
 }
 .ai-trust-allow[aria-busy='true'] {
   cursor: progress;
@@ -247,10 +252,11 @@
   align-items: center;
   gap: 6px 10px;
   padding: 8px 10px;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--orange), var(--bg-panel) 84%);
+  border-radius: 8px;
+  background: var(--copper-soft);
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
+  border: 1px solid var(--border);
 }
 .ai-billing-label {
   display: inline-flex;
@@ -263,7 +269,7 @@
 }
 .ai-billing-label > svg {
   flex: none;
-  color: var(--orange);
+  color: var(--copper);
 }
 /* The panel header's pay-per-use reminder (BillingChip.tsx): a quiet filled chip, one click back to the subscription. */
 .ai-billing-chip {
@@ -273,18 +279,18 @@
   gap: 4px;
   max-width: 100%;
   padding: 2px 8px;
-  border: 0;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--orange), var(--bg-panel) 84%);
-  color: var(--text);
-  font-size: 11px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--copper-soft);
+  color: var(--copper);
+  font-size: 12px;
   font-weight: 600;
   line-height: 16px;
   white-space: nowrap;
 }
 .ai-billing-chip > svg {
   flex: none;
-  color: var(--orange);
+  color: var(--copper);
 }
 .ai-billing-chip > span {
   overflow: hidden;
@@ -306,9 +312,10 @@
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  background: var(--bg-input);
-  border-radius: 6px;
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
   padding: 12px;
+  border: 1px solid var(--border);
 }
 .ai-signin-badge {
   flex: none;
@@ -324,7 +331,7 @@
 .ai-signin-badge-done {
   width: 20px;
   height: 20px;
-  background: var(--accent-soft);
+  background: var(--green-soft);
   color: var(--accent-text);
 }
 .ai-signin-body {
@@ -335,7 +342,7 @@
   gap: 4px;
 }
 .ai-signin-body strong {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.3;
 }
 .ai-signin-body p {
@@ -377,7 +384,7 @@
 /* The raw message behind a small disclosure: kept and selectable for support, never the headline. */
 .ai-details {
   margin-top: 2px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-faint);
 }
 .ai-details summary {
@@ -395,9 +402,10 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   user-select: text;
-  background: var(--bg-active);
-  border-radius: 4px;
+  background: var(--bg-input);
+  border-radius: 6px;
   color: var(--text-dim);
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
+  border: 1px solid var(--border);
 }

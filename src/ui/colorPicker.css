@@ -14,10 +14,10 @@
      each side) so the popover can't overflow off-screen. */
   width: min(244px, calc(100vw - 16px));
   padding: var(--space-3);
-  border: var(--border-width-thin) solid var(--color-border-default);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-surface-overlay);
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg-panel-2);
+  box-shadow: var(--elevation);
 }
 /* Saturation / brightness square. */
 .u-color-sb {
@@ -51,9 +51,9 @@
   justify-content: center;
   width: 34px;
   height: 34px;
-  border: var(--border-width-thin) solid var(--color-border-default);
+  border: 1px solid var(--border-field);
   border-radius: var(--radius-sm);
-  background: var(--surface-inset);
+  background: var(--bg-input);
   color: var(--color-text-secondary);
   cursor: pointer;
 }
@@ -73,7 +73,7 @@
 .u-color-slider {
   position: relative;
   height: 12px;
-  border-radius: 4px;
+  border-radius: 6px;
   cursor: pointer;
   touch-action: none;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.3);
@@ -84,7 +84,7 @@
 .u-color-alpha-fill {
   position: absolute;
   inset: 0;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 .u-color-slider-thumb {
   position: absolute;
@@ -126,10 +126,10 @@
   width: 100%;
   height: var(--size-input);
   padding: 5px var(--space-2);
-  border: 0;
-  border-radius: var(--radius-input);
+  border: 1px solid var(--border-field);
+  border-radius: var(--radius);
   /* The page surface's inset: the picker is portaled out of whatever panel opened it. */
-  background: var(--surface-inset);
+  background: var(--bg-input);
   color: var(--color-text-primary);
   font-family: var(--font-family-mono);
   font-size: var(--font-size-xs);
@@ -142,9 +142,9 @@
    (src/ui/controls.css), which would repaint the background and the border. */
 .u-color-field .u-color-field-input:focus {
   outline: none;
-  border-color: transparent;
-  background: var(--surface-inset);
-  box-shadow: 0 0 0 var(--border-width-default) var(--color-border-focus);
+  border-color: var(--accent-line);
+  background: var(--bg-input);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-line) 25%, transparent);
 }
 /* The hex field reads from the left, so its text needs room at that edge — 2px
    of it sat the `#` on the border. The centred channel fields never showed
@@ -203,7 +203,7 @@
   color: var(--color-text-secondary);
 }
 /* The cycling channel button: spans the three channel columns, its letters sitting
-   over each field. Always shows Webflow's blue-ringed pill (press to cycle). */
+   over each field. Always shows a ringed pill (press to cycle). */
 .u-color-mode.is-channel {
   flex: 3;
   display: flex;

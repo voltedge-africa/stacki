@@ -11,8 +11,9 @@
 .code-editor .cm-editor {
   min-height: inherit;
   overflow: hidden;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-card);
   background: var(--color-bg-surface);
+  box-shadow: 0 0 0 1px var(--color-border-default);
   color: var(--color-text-primary);
   font-family: var(--font-family-mono);
   font-size: var(--font-size-sm);
@@ -21,7 +22,9 @@
 }
 
 .code-editor .cm-editor.cm-focused {
-  box-shadow: 0 0 0 var(--border-width-default) var(--color-border-focus);
+  box-shadow:
+    0 0 0 var(--border-width-default) var(--color-border-focus),
+    0 0 0 3px color-mix(in srgb, var(--color-border-focus) 25%, transparent);
 }
 
 .code-editor .cm-scroller {

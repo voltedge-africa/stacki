@@ -1,4 +1,4 @@
-/* A search field: the glass inside the field, at its start, and no border. The
+/* A search field: the glass inside the field, at its start, with a hairline edge. The
    Apps panel's searches draw with it (SearchField.tsx), and the app UI kit's
    `<webstudio-search>` is the same component under this same file. */
 .ui-search {
@@ -19,12 +19,15 @@
   height: 28px;
   padding-block: 0;
   padding-inline: 28px 8px;
-  border: 0;
-  border-radius: 4px;
+  border: 1px solid var(--border-field);
+  border-radius: var(--radius);
   background: var(--bg-input);
   color: var(--text);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
+}
+.ui-search input:focus {
+  border-color: var(--accent-line);
 }
 /* The clear button of a field that asks for one (`clearLabel`): inside the field at its end edge, in logical
    properties so it follows the reading direction; the text stops short of it, and the browser's own cross is
@@ -46,6 +49,7 @@
   width: 20px;
   height: 20px;
   padding: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   color: var(--text-faint);
+  border: 0;
 }

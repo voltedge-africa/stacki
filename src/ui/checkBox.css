@@ -1,4 +1,4 @@
-/* The app's checkbox (CheckBox.tsx): a row-wide button whose box is a fill, never a border. Hover lifts the row a
+/* The app's checkbox (CheckBox.tsx): a row-wide button whose box is a filled field with a hairline edge. Hover lifts the row a
    little; the box keeps its color, so a ticked box never turns grey under the pointer. */
 button.ui-check {
   display: flex;
@@ -27,17 +27,19 @@ button.ui-check:disabled {
   justify-content: center;
   width: 14px;
   height: 14px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  background: var(--bg-input);
   color: #fff;
   transition: background-color 120ms ease;
+  box-shadow: inset 0 0 0 1px var(--border-field);
 }
 button.ui-check:hover:not(:disabled) .ui-check-box {
-  background: rgba(255, 255, 255, 0.22);
+  background: var(--bg-selected);
 }
 .ui-check[aria-checked='true'] .ui-check-box,
 button.ui-check[aria-checked='true']:hover:not(:disabled) .ui-check-box {
   background: var(--accent);
+  box-shadow: none;
 }
 .ui-check[aria-checked='true']:disabled .ui-check-box {
   opacity: 0.5;

@@ -22,8 +22,9 @@
   display: flex;
   gap: 2px;
   padding: 2px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--bg-input);
+  border: 1px solid var(--border);
 }
 .selectors-tab {
   display: inline-flex;
@@ -33,10 +34,10 @@
   gap: 5px;
   min-width: 0;
   padding: 4px 6px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-dim);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
 }
@@ -64,8 +65,8 @@
   top: 2px;
   bottom: 2px;
   left: 0; /* physical: indicator moved by measured offsetLeft */
-  border-radius: 4px;
-  background: var(--bg-active);
+  border-radius: 6px;
+  background: var(--bg-selected);
   transition:
     transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
     width 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -73,11 +74,12 @@
 @media (prefers-reduced-motion: reduce) {
   .selectors-tab-indicator {
     transition: none;
+    background: var(--bg-selected);
   }
 }
 .selectors-tab-count {
   color: var(--text-faint);
-  font-size: 10.5px;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -86,9 +88,10 @@
   align-items: center;
   gap: 6px;
   padding: 0 8px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--bg-input);
   color: var(--text-faint);
+  border: 1px solid var(--border-field);
 }
 .selectors-search input {
   flex: 1;
@@ -99,10 +102,12 @@
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .selectors-search:focus-within {
-  background: var(--bg-active);
+  background: var(--bg-input);
+  border-color: var(--accent-line);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-line) 25%, transparent);
 }
 
 .selectors-body {
@@ -122,7 +127,7 @@
   gap: 10px;
   margin: 0 4px 10px;
   color: var(--text-dim);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.45;
 }
 .selectors-group {
@@ -137,7 +142,7 @@
   margin: 0 4px 2px;
   overflow: hidden;
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -162,7 +167,7 @@
 }
 .selectors-folder {
   margin: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--bg-input);
 }
 /* The folder heading's spacing lives on its slot, so it closes with it. */
@@ -173,7 +178,7 @@
   overflow: hidden;
   color: var(--text);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -204,7 +209,7 @@
 .selectors-reason {
   margin: 0 4px 4px;
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
@@ -218,7 +223,7 @@
   gap: 8px;
   min-height: 26px;
   padding: 0 4px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 .selectors-row:hover {
   background: var(--bg-hover);
@@ -233,7 +238,7 @@
   padding: 6px 0;
   color: var(--text);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -247,9 +252,9 @@
 .selectors-tip-selector {
   direction: ltr;
   unicode-bidi: isolate;
-  color: #ededed;
+  color: var(--text);
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -288,7 +293,7 @@
    keeps the full width until the row is hovered or a button is focused. A
    locked row always shows its lock: that is its state. */
 .selectors-row:hover {
-  --selectors-row-fill: #1d1d1d;
+  --selectors-row-fill: var(--bg);
 }
 .selectors-actions {
   position: absolute;
@@ -301,8 +306,8 @@
   padding-block: 0;
   padding-inline: 18px 4px;
   border-start-start-radius: 0;
-  border-start-end-radius: 4px;
-  border-end-end-radius: 4px;
+  border-start-end-radius: 6px;
+  border-end-end-radius: 6px;
   border-end-start-radius: 0;
   background: linear-gradient(90deg, transparent, var(--selectors-row-fill) 14px);
   opacity: 0;
@@ -427,7 +432,7 @@
 .selectors-empty {
   margin: 4px;
   color: var(--text-dim);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.45;
 }
 
@@ -436,23 +441,25 @@
 .selectors-cancel,
 .selectors-delete {
   padding: 6px 12px;
-  border-radius: 4px;
-  font-size: 12px;
+  border-radius: 6px;
+  font-size: 13px;
   font-weight: 500;
 }
 .selectors-cancel {
-  background: var(--bg-active);
+  background: var(--bg-control);
   color: var(--text);
+  border: 1px solid var(--border);
 }
 .selectors-cancel:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--bg-selected);
 }
 .selectors-delete {
-  background: #d93f3f;
-  color: #fff;
+  background: transparent;
+  color: var(--red);
+  border: 1px solid color-mix(in srgb, var(--red) 45%, transparent);
 }
 .selectors-delete:hover:not(:disabled) {
-  background: #e5534b;
+  background: var(--danger-soft);
 }
 .selectors-delete:disabled {
   opacity: 0.6;
@@ -468,7 +475,7 @@
 .selectors-notes {
   margin: 4px;
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
 }
 .selectors-notes summary {
   cursor: pointer;

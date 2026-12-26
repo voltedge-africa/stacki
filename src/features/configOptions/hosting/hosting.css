@@ -10,12 +10,14 @@
   box-sizing: border-box;
   padding: 8px;
   border-radius: var(--radius);
-  background: var(--bg-input);
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--red) 45%, transparent);
+  color: var(--red);
 }
 .site-hosting-remove-label {
   flex: 1 1 160px;
   min-width: 0;
-  font-size: 12px;
+  font-size: 13px;
   overflow-wrap: anywhere;
 }
 .site-hosting-remove .ui-switch {

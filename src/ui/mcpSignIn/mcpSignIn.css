@@ -1,4 +1,4 @@
-/* A server's sign-in row (McpSignInControl.tsx), on a server's card and above the AI composer. Fills, never borders. */
+/* A server's sign-in row (McpSignInControl.tsx), on a server's card and above the AI composer. */
 .mcp-signin {
   display: flex;
   flex-wrap: wrap;
@@ -12,7 +12,7 @@
   align-items: baseline;
   gap: 6px;
   min-width: 0;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .mcp-signin-label {
   overflow: hidden;
@@ -27,7 +27,7 @@
   flex: none;
   height: 22px;
   padding: 0 8px;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 /* The AI panel's card: the servers the chat's agent cannot use until the person signs in. */
@@ -37,6 +37,7 @@
   gap: 4px;
   margin: 0 8px;
   padding: 6px 8px;
-  border-radius: var(--radius);
-  background: var(--bg-hover);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
 }

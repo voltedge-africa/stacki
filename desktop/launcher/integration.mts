@@ -25,7 +25,7 @@ export function desktopEntry(app: IntegratedApp): string {
   return `${[
     '[Desktop Entry]',
     'Type=Application',
-    'Name=Voltedge Webstudio',
+    'Name=Webstudio',
     'GenericName=Website Builder',
     'Comment=Edit Astro sites visually',
     `Exec=${app.launcherCommand.map(quotedForExec).join(' ')} %u`,

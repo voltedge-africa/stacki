@@ -7,17 +7,17 @@
   gap: 8px;
   width: 100%;
   text-align: start;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 400;
   color: var(--text);
   background: var(--bg-input);
-  border: 1px solid transparent;
-  border-radius: 4px;
+  border: 1px solid var(--border-field);
+  border-radius: var(--radius);
   padding: 6px 8px;
   cursor: pointer;
 }
 .dd-trigger:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--bg-selected);
 }
 /* Keyboard focus only (:focus-visible): a dialog putting focus on its first control, or a press, draws no ring. */
 .dd-trigger:focus {
@@ -25,10 +25,11 @@
 }
 .dd-trigger:focus-visible {
   border-color: var(--accent-line);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-line) 25%, transparent);
 }
 /* A refused, empty field takes the error fill (never an outline); why is a toast. */
 .dd-trigger[aria-invalid='true'] {
-  background: rgba(255, 69, 58, 0.18);
+  background: var(--danger-soft);
 }
 .dd-label {
   flex: 1;
@@ -54,28 +55,28 @@
   overflow-y: auto;
   scrollbar-gutter: stable;
   background: var(--bg-panel-2);
-  border: 1px solid var(--border-strong);
-  border-radius: 4px;
-  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.55);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--elevation);
   padding: 4px;
 }
 .dd-option {
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 26px;
+  height: 32px;
   padding-block: 0;
   padding-inline: 8px 4px;
-  border-radius: 4px;
+  border-radius: var(--radius);
   cursor: pointer;
-  font-size: 12px;
-  color: #ddd;
+  font-size: 13px;
+  color: var(--text);
   white-space: nowrap;
   overflow: hidden;
 }
 .dd-option.highlight {
-  background: var(--accent-soft);
-  color: white;
+  background: var(--bg-selected);
+  color: var(--text);
 }
 .dd-option.selected:not(.highlight) {
   color: var(--text);
@@ -99,14 +100,14 @@
 .dd-option .dd-hint {
   margin-inline-start: auto;
   padding-inline-start: 10px;
-  font-size: 10px;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
   color: var(--text-faint);
   flex-shrink: 0;
   white-space: nowrap;
 }
 .dd-option.highlight .dd-hint {
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--text-dim);
 }
 .dd-hint ~ .dd-check {
   margin-inline-start: 0;
@@ -118,11 +119,11 @@
    text and icon all turn red together, as the editor's ⋯ menus' danger rows do
    (styles.css `.more-menu-item.is-danger`). */
 .dd-option.is-danger.highlight {
-  background: rgba(255, 90, 90, 0.16);
-  color: #ff9b9b;
+  background: var(--danger-soft);
+  color: var(--red);
 }
 .dd-option.is-danger.highlight .dd-icon {
-  color: #ff9b9b;
+  color: var(--red);
 }
 /* A line between runs of rows in a menu: a 1px fill, as Webstudio's dividers are. */
 .dd-separator {
@@ -141,7 +142,7 @@
   gap: 6px;
   padding: 8px 8px 4px;
   color: var(--text-faint);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -172,7 +173,7 @@
   min-width: 0;
 }
 .dd-option.highlight .dd-icon {
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--text);
 }
 
 /* A popup with a filter box scrolls its list, not itself, so the box stays
@@ -193,18 +194,19 @@
      box past the menu's right edge and made the inset uneven. Auto lets the
      column's stretch fit it between the margins, so both sides are inset. */
   width: auto;
-  height: 30px;
+  height: 32px;
   margin: 6px 6px 0;
   padding: 0 8px;
-  font-size: 12px;
+  font-size: 13px;
   background: var(--bg-input);
-  border: 1px solid transparent;
-  border-radius: 4px;
+  border: 1px solid var(--border-field);
+  border-radius: 6px;
   color: var(--text);
 }
 .dd-search:focus {
   outline: none;
   border-color: var(--accent-line);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-line) 25%, transparent);
 }
 .dd-popup.dd-searchable .dd-list {
   overflow-y: auto;
@@ -215,7 +217,7 @@
 }
 .dd-empty {
   padding: 8px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-faint);
 }
 
@@ -244,11 +246,12 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 26px;
+  height: 32px;
   padding-block: 0;
   padding-inline: 8px 4px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--bg-input);
+  box-shadow: inset 0 0 0 1px var(--border-field);
 }
 .dd-create-field input {
   flex: 1 1 0;
@@ -258,13 +261,14 @@
   border: 0;
   background: transparent;
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
   outline: none;
+  box-shadow: none;
 }
 .dd-create-error {
   padding: 0 8px 2px;
-  font-size: 11px;
-  color: #ff8a8a;
+  font-size: 12px;
+  color: var(--red);
   white-space: normal;
   overflow-wrap: anywhere;
 }

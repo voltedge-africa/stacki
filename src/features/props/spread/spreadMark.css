@@ -16,8 +16,8 @@
   max-width: 55%;
   min-height: 30px;
   padding-inline: 8px 2px;
-  border-start-start-radius: 4px;
-  border-end-start-radius: 4px;
+  border-start-start-radius: 6px;
+  border-end-start-radius: 6px;
   background: var(--bg-input);
   cursor: text;
 }
@@ -34,8 +34,8 @@
 }
 .props-field > .prop-spread-slot ~ :is(.list-field, .shape-one, .object-field, .object-group) {
   border: 0;
-  border-start-end-radius: 4px;
-  border-end-end-radius: 4px;
+  border-start-end-radius: 6px;
+  border-end-end-radius: 6px;
   background: var(--bg-input);
 }
 /* A control made of parts takes the one fill, so the parts do not stack a second one on it. */
@@ -47,8 +47,8 @@
 }
 .props-field > .prop-spread-slot ~ .prop-color {
   background: var(--bg-input);
-  border-start-end-radius: 4px;
-  border-end-end-radius: 4px;
+  border-start-end-radius: 6px;
+  border-end-end-radius: 6px;
 }
 .props-field > .prop-spread-slot ~ .prop-color > input {
   flex: 1;
@@ -62,13 +62,13 @@
 .prop-spread-slot.is-stacked {
   flex-basis: 100%;
   max-width: none;
-  border-start-end-radius: 4px;
+  border-start-end-radius: 6px;
   border-end-start-radius: 0;
 }
 .props-field > .prop-spread-slot.is-stacked ~ :not(.shape-more, .typed-value-actions) {
   flex-basis: 100%;
   border-start-end-radius: 0;
-  border-end-start-radius: 4px;
+  border-end-start-radius: 6px;
 }
 /* The value cannot be known, so nothing stands beside the chip as if it were the value: no default, no example. */
 .prop-spread-slot.is-unknown ~ ::placeholder,
@@ -85,7 +85,7 @@
   min-width: 0;
   padding: 1px 5px;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: 6px;
   background: rgba(146, 116, 255, 0.28);
   color: #c4afff;
   font-family: var(--mono);
@@ -109,8 +109,8 @@
   display: block;
   padding: 5px 8px;
   overflow: hidden;
-  border-radius: 4px;
-  background: var(--bg-active);
+  border-radius: 6px;
+  background: var(--bg-hover);
   font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;

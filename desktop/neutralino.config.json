@@ -39,7 +39,7 @@
   ],
   "modes": {
     "window": {
-      "title": "Voltedge Webstudio",
+      "title": "Webstudio",
       "icon": "/icon.png",
       "resizable": true,
       "exitProcessOnClose": false,

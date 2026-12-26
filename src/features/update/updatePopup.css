@@ -7,7 +7,7 @@
 /* Surfaces are told apart by fill alone: no outline round the dialog and no rule above the buttons. The two selectors beat the
    shared .modal and .modal-footer rules (src/app/styles.css) that draw them. */
 .modal.update-popup {
-  border: none;
+  border: 1px solid var(--border);
 }
 .update-popup .modal-footer {
   border-top: none;
@@ -55,7 +55,7 @@
   color: var(--accent-text);
 }
 .update-icon-danger {
-  background: color-mix(in srgb, var(--red) 16%, transparent);
+  background: var(--danger-soft);
   color: var(--red);
 }
 .update-title {
@@ -75,13 +75,13 @@
 }
 .update-bar {
   height: 8px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--bg-input);
   overflow: hidden;
 }
 .update-bar-fill {
   height: 100%;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--accent-line);
   transition: width 240ms ease;
 }

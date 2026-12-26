@@ -45,8 +45,9 @@
   flex-direction: column;
   gap: 12px;
   padding: 16px;
-  border-radius: 4px;
-  background: var(--bg-hover);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
 }
 /* Cards sit 12px apart: the section's own 8px gap plus this. */
 .app-role + .app-role {
@@ -79,7 +80,7 @@
   min-width: 0;
   overflow: hidden;
   color: var(--text-faint);
-  font-size: 12px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -88,9 +89,9 @@
   flex: 1 1 auto;
   min-height: 26px;
   padding: 0 8px;
-  border: 0;
-  border-radius: 4px;
-  background: #ffffff10;
+  border: 1px solid var(--border-field);
+  border-radius: 6px;
+  background: var(--bg-input);
   color: var(--text);
   font-size: 14px;
   font-weight: 600;
@@ -105,7 +106,7 @@
   min-height: 0;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-dim);
 }
@@ -113,21 +114,21 @@
 .app-settings .app-role .more-menu-button:hover:not(:disabled),
 .app-settings .app-role .more-menu-button:focus-visible,
 .app-settings .app-role .more-menu-button.is-open {
-  background: #ffffff14;
+  background: var(--bg-hover);
 }
 .app-role-icon:hover:not(:disabled) {
-  background: #ffffff14;
+  background: var(--bg-hover);
   color: var(--text);
 }
 /* The members view: the people as flat rows, then the add field as the one filled row. The custom properties are
    solid so their text contrast is exact. */
 .app-role-members {
-  --people-add: #262626;
-  --people-add-focus: #303030;
-  --people-button-off: #3a3a3a;
-  --people-button-on: #006fba;
-  --people-button-hover: #0077c7;
-  --people-you: #1b4a73;
+  --people-add: var(--bg-input);
+  --people-add-focus: var(--bg-selected);
+  --people-button-off: var(--bg-selected);
+  --people-button-on: var(--accent);
+  --people-button-hover: var(--accent-hover);
+  --people-you: var(--bg-selected);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -149,8 +150,8 @@
   min-height: 36px;
   padding-block: 0;
   padding-inline: 8px 4px;
-  border-radius: 4px;
-  font-size: 13px;
+  border-radius: 6px;
+  font-size: 14px;
   font-weight: 500;
 }
 .app-role-chip:hover {
@@ -160,7 +161,7 @@
   width: 24px;
   height: 24px;
   margin-inline-start: 0;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 24px;
 }
 .app-role-person-name {
@@ -173,11 +174,12 @@
 .app-role-you {
   flex: none;
   padding: 1px 6px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--people-you);
   color: var(--text);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
+  border: 1px solid var(--border);
 }
 /* The remove × sits at the row's end and shows on hover and keyboard focus only. */
 .app-role-chip button {
@@ -191,7 +193,7 @@
   margin-inline-start: auto;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-dim);
   opacity: 0;
@@ -201,7 +203,7 @@
   opacity: 1;
 }
 .app-role-chip button:hover {
-  background: #ffffff14;
+  background: var(--bg-hover);
   color: var(--text);
 }
 /* The empty state is one dim line inside the card, above the add row. */
@@ -211,7 +213,7 @@
   min-height: 32px;
   padding: 0 8px;
   color: var(--text-faint);
-  font-size: 12px;
+  font-size: 13px;
 }
 /* The new-role form (RolesSettings.tsx) and, inside a card, the compact member field (MemberPicker.tsx). */
 .app-role-add {
@@ -224,11 +226,11 @@
   flex: 0 1 220px;
   min-height: 26px;
   padding: 0 8px;
-  border: 0;
-  border-radius: 4px;
-  background: #ffffff10;
+  border: 1px solid var(--border-field);
+  border-radius: 6px;
+  background: var(--bg-input);
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
 }
 .app-role-add button {
   display: inline-flex;
@@ -236,14 +238,14 @@
   gap: 6px;
   min-height: 26px;
   padding: 0 10px;
-  border: 0;
-  border-radius: 4px;
-  background: #ffffff10;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-control);
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
 }
 .app-role-add button:hover:not(:disabled) {
-  background: #ffffff1a;
+  background: var(--bg-selected);
 }
 .app-role-add button:disabled {
   opacity: 0.45;
@@ -261,7 +263,7 @@
   min-height: 36px;
   padding-block: 0;
   padding-inline: 10px 4px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--people-add);
 }
 .app-role-members .app-role-member-field:focus-within {
@@ -269,7 +271,7 @@
 }
 .app-role-members .app-role-member-field:has(input[aria-invalid='true']) {
   /* A refused address takes the error look (a fill, never an outline); the reason is a toast. */
-  background: rgba(255, 69, 58, 0.18);
+  background: var(--danger-soft);
 }
 .app-role-add-icon {
   flex: none;
@@ -286,7 +288,7 @@
   min-height: 34px;
   padding: 0;
   background: transparent;
-  font-size: 13px;
+  font-size: 14px;
 }
 .app-role-members .app-role-add input:focus-visible {
   outline: none;
@@ -295,10 +297,10 @@
   flex: none;
   min-height: 26px;
   padding: 0 12px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--people-button-off);
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 .app-role-members .app-role-add .app-role-add-button:disabled {
@@ -308,6 +310,9 @@
 .app-role-members .app-role-add .app-role-add-button:not(:disabled) {
   background: var(--people-button-on);
   color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 1px rgba(0, 0, 0, 0.3);
 }
 .app-role-members .app-role-add .app-role-add-button:hover:not(:disabled) {
   background: var(--people-button-hover);
@@ -342,7 +347,7 @@
   margin: 0;
   overflow: hidden;
   color: var(--text);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -350,7 +355,7 @@
 .app-role-group-count {
   flex: none;
   color: var(--text-faint);
-  font-size: 12px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 /* A permission: its feature's icon in a fixed column, the label, then the switch. */
@@ -361,8 +366,8 @@
   gap: 8px;
   min-height: 32px;
   padding: 0 8px;
-  border-radius: 4px;
-  font-size: 13px;
+  border-radius: 6px;
+  font-size: 14px;
 }
 .app-role-toggle:hover {
   background: var(--bg-hover);
@@ -403,7 +408,7 @@
 }
 .app-role-app-permission-description {
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.35;
 }
 /* A role's name, renamed in place: it reads as a heading until clicked. */
@@ -413,14 +418,14 @@
   margin-inline: -6px 0;
   padding: 0 6px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text);
   font: inherit;
   cursor: text;
 }
 button.app-role-name-button:hover:not(:disabled) {
-  background: #ffffff10;
+  background: var(--bg-hover);
 }
 .app-role button:focus-visible,
 .app-role input:focus-visible,
@@ -460,9 +465,9 @@ button.app-role-name-button:hover:not(:disabled) {
   gap: 8px;
   min-height: 32px;
   padding: 0 8px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
-  font-size: 13px;
+  font-size: 14px;
   cursor: grab;
 }
 .app-role-pin:hover {
@@ -482,7 +487,7 @@ button.app-role-name-button:hover:not(:disabled) {
 }
 .app-role-pin:focus-visible {
   outline: none;
-  background: #ffffff1a;
+  background: var(--bg-active);
   box-shadow: inset 0 0 0 1px var(--accent-line);
 }
 .app-role-pin.is-ignored .app-role-pin-name,
@@ -516,7 +521,7 @@ button.app-role-name-button:hover:not(:disabled) {
 }
 .app-role-pin-reason {
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: 12px;
 }
 .app-role-pin-grip,
 .app-role-pin-remove {
@@ -528,7 +533,7 @@ button.app-role-name-button:hover:not(:disabled) {
   min-height: 0;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-faint);
 }
@@ -536,7 +541,7 @@ button.app-role-name-button:hover:not(:disabled) {
   cursor: grab;
 }
 .app-role-pin-remove:hover {
-  background: #ffffff14;
+  background: var(--bg-hover);
   color: var(--text);
 }
 /* "+ Add app": a ghost trigger sized to its content, the first row above the pins. */
@@ -557,7 +562,7 @@ button.app-role-name-button:hover:not(:disabled) {
   line-height: 1;
 }
 .app-role-pins-dropdown.dd-trigger:hover {
-  background: #ffffff10;
+  background: var(--bg-hover);
   color: var(--text);
 }
 .app-role-pins-dropdown .dd-label.dim {
@@ -571,7 +576,7 @@ button.app-role-name-button:hover:not(:disabled) {
   margin: 0;
   padding: 0 8px;
   color: var(--text-faint);
-  font-size: 12px;
+  font-size: 13px;
 }
 /* An app the role may not use: its section reads muted, its permission switches read
    off while keeping their saved values (RoleAppPermissions.tsx). The access switch in
@@ -592,7 +597,7 @@ button.app-role-name-button:hover:not(:disabled) {
 .app-role-components-empty {
   margin: 0;
   color: var(--text-faint);
-  font-size: 12px;
+  font-size: 13px;
 }
 .app-role-components-tools {
   display: flex;
@@ -605,7 +610,7 @@ button.app-role-name-button:hover:not(:disabled) {
 }
 .app-role-components-row:hover {
   background: var(--bg-hover);
-  border-radius: 4px;
+  border-radius: 6px;
 }
 .app-role-components-row {
   position: absolute;
@@ -615,7 +620,7 @@ button.app-role-name-button:hover:not(:disabled) {
   gap: 6px;
   height: 32px;
   padding-inline-end: 8px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .app-role-components-missing-row {
   position: static;
@@ -632,7 +637,7 @@ button.app-role-name-button:hover:not(:disabled) {
 .app-role-components-missing h4 {
   margin: 0 0 4px;
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 .app-role-components-twist {
@@ -680,8 +685,8 @@ button.app-role-name-button:hover:not(:disabled) {
   width: 28px;
   height: 16px;
   padding: 0;
-  border: 0;
-  border-radius: 4px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
   background: var(--bg-active);
 }
 .app-role-components-check span {
@@ -733,14 +738,14 @@ button.app-role-components-check[data-state='visible']:active:not(:disabled) {
   min-height: 32px;
   padding: 0 8px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text);
-  font-size: 13px;
+  font-size: 14px;
   text-align: start;
 }
 button.app-role-row:hover:not(:disabled) {
-  background: #ffffff10;
+  background: var(--bg-hover);
 }
 .app-role-row-icon {
   display: grid;
@@ -761,7 +766,7 @@ button.app-role-row:hover:not(:disabled) {
   min-inline-size: 56px;
   text-align: end;
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 .app-role-row > svg:last-child {
@@ -821,14 +826,14 @@ button.app-role-row:hover:not(:disabled) {
   min-width: 0;
   overflow: hidden;
   color: var(--text-faint);
-  font-size: 12px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .app-role-detail-count {
   flex: none;
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 .app-role-back {
@@ -842,7 +847,7 @@ button.app-role-row:hover:not(:disabled) {
   margin-inline-start: -6px;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-dim);
 }
@@ -859,10 +864,10 @@ button.app-role-back:hover:not(:disabled) {
   min-height: 24px;
   padding: 0 8px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: 13px;
 }
 .app-role-detail-actions button:hover:not(:disabled) {
   background: var(--bg-hover);
@@ -873,9 +878,10 @@ button.app-role-back:hover:not(:disabled) {
   align-items: center;
   gap: 6px;
   padding: 0 10px;
-  border-radius: 4px;
-  background: var(--bg-hover);
+  border-radius: 6px;
+  background: var(--bg-input);
   color: var(--text-faint);
+  border: 1px solid var(--border-field);
 }
 .app-role-search input {
   flex: 1 1 auto;
@@ -884,7 +890,7 @@ button.app-role-back:hover:not(:disabled) {
   border: 0;
   background: transparent;
   color: var(--text);
-  font-size: 13px;
+  font-size: 14px;
   outline: none;
 }
 .app-role-detail-list,
@@ -903,7 +909,7 @@ button.app-role-back:hover:not(:disabled) {
   margin: 0;
   padding: 0 8px;
   color: var(--text-faint);
-  font-size: 12px;
+  font-size: 13px;
 }
 /* The Roles tab's placeholder (RolesSkeleton in RolesSettings.tsx): a picker's shape at the picker's own width, and
    summary rows at the real rows' height, so the first read swaps content in place without moving anything. */

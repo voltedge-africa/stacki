@@ -6,7 +6,7 @@
   --progress-ring-arc: var(--text-dim, #b8b8b8);
 }
 .progress-ring[data-tone='amber'] {
-  --progress-ring-arc: #ffb340;
+  --progress-ring-arc: var(--amber);
 }
 .progress-ring[data-tone='red'] {
   --progress-ring-arc: var(--red, #ff453a);
@@ -17,7 +17,7 @@
   border-radius: 50%;
 }
 .progress-ring-track {
-  stroke: rgba(255, 255, 255, 0.16);
+  stroke: var(--bg-input);
 }
 .progress-ring-fill {
   stroke: var(--progress-ring-arc);
@@ -27,9 +27,9 @@
   /* Popup tooltips sit above everything, including a menu opened over the ring. */
   z-index: 10000;
   padding: 6px 10px;
-  border: 0;
-  background: var(--color-bg-surface-high, #4a4a4a);
-  font-size: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-panel-2);
+  font-size: 13px;
 }
 /* Work of unknown length turns its arc; with reduced motion it holds still and the label says what is happening. */
 .progress-ring-turning {

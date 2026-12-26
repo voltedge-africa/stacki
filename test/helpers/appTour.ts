@@ -102,9 +102,9 @@ export async function runAppTour(editor: TourPage, site: string, host: TourHost)
   const kit = await waitFor({
     what: 'the kit is drawn',
     read: () => value(editor, 'suite.kit'),
-    until: (drawn) => field(drawn, 'switched') === true && field(drawn, 'buttonFill') === 'rgb(63, 122, 42)',
+    until: (drawn) => field(drawn, 'switched') === true && field(drawn, 'buttonFill') === 'rgb(61, 127, 39)',
   });
-  assert.equal(field(kit, 'panelToken'), '#232323', JSON.stringify(kit));
+  assert.equal(field(kit, 'panelToken'), '#141417', JSON.stringify(kit));
   assert.equal(field(kit, 'dropdown'), true, JSON.stringify(kit));
 
   await answersAboutItself(editor);

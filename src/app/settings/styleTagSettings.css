@@ -11,15 +11,17 @@
   max-height: 320px;
   overflow: auto;
   scrollbar-gutter: stable;
-  border-radius: 6px;
-  background: var(--bg-hover);
+  border-radius: 8px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-field);
 }
 .style-tags-editor[data-readonly] {
   opacity: 0.6;
   pointer-events: none;
 }
 .style-tags-editor[data-invalid] {
-  background: color-mix(in srgb, var(--red) 14%, var(--bg-hover));
+  background: var(--danger-soft);
+  border-color: var(--red);
 }
 
 /* The location row: the label keeps its words on one line and the dropdown takes the rest, so a long

@@ -2,14 +2,15 @@
 .rail-order-reset {
   flex: none;
   padding: 6px 12px;
-  border-radius: 4px;
-  background: var(--bg-hover);
+  border-radius: var(--radius);
+  background: var(--bg-control);
   color: var(--text);
-  font-size: 13px;
+  font-size: 14px;
   white-space: nowrap;
+  border: 1px solid var(--border);
 }
 .rail-order-reset:hover {
-  background: var(--bg-active);
+  background: var(--bg-selected);
 }
 .rail-order-live {
   position: absolute;

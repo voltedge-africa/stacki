@@ -23,7 +23,8 @@
   width: 20px;
   height: 20px;
   padding: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   color: var(--text-faint);
+  border: 0;
 }
 /* Hover is the ghost button's own fill (controls.css), as on every other small icon button. */

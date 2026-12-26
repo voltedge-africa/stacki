@@ -20,7 +20,7 @@
   height: 24px;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-dim);
   cursor: pointer;
@@ -40,7 +40,7 @@
 }
 .apps-section-title {
   padding: 2px 12px 6px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text-faint);
 }
@@ -52,13 +52,15 @@
   padding: 0 2px;
 }
 .apps-row {
-  border-radius: 4px;
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
 }
 .apps-row + .apps-row {
   margin-top: 4px;
 }
 .apps-row.open {
-  background: var(--bg-active);
+  background: var(--bg-selected);
 }
 /* A row is a three-column grid: the tile, the text column (name, then
    description) that takes the remaining space, and one slot for the meta
@@ -77,14 +79,14 @@
   align-items: center;
   column-gap: 18px;
   padding: 10px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 .apps-row-main:hover {
   background: var(--bg-hover);
 }
 .apps-row-main[data-open='true'],
 .apps-row-main[data-open='true']:hover {
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  background: var(--accent-soft);
 }
 .apps-row-main[data-open='true'] .apps-row-title {
   color: var(--text);
@@ -124,7 +126,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 .apps-row-select:focus-visible {
   outline: none;
@@ -151,20 +153,20 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
 }
 .apps-row-description {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-dim);
 }
 /* Where the app lives (appPlaces.tsx): small muted pills under the description,
    filled rather than outlined, on one line that never wraps the row taller. */
 .apps-row-version {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-faint);
   font-variant-numeric: tabular-nums;
 }
@@ -236,13 +238,16 @@
   height: 24px;
   padding: 0 10px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--accent);
   color: #fff;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 1px rgba(0, 0, 0, 0.3);
 }
 /* Open is the row's primary action: hovering brightens the accent and never
    greys it. Spelled out here (and the button carries `.primary`, which the base
@@ -253,12 +258,13 @@
 }
 .apps-badge {
   flex-shrink: 0;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 15px;
   padding: 0 6px;
-  border-radius: 4px;
-  background: var(--accent-soft);
-  color: var(--accent-text);
+  border-radius: 6px;
+  background: var(--green-soft);
+  color: var(--green);
+  border: 1px solid var(--border);
 }
 .apps-tile {
   flex-shrink: 0;
@@ -282,7 +288,7 @@
 .apps-skeleton-tile {
   width: 40px;
   height: 40px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--bg-input);
   animation: apps-pulse 1.2s ease-in-out infinite;
 }
@@ -294,7 +300,7 @@
 }
 .apps-skeleton-lines span {
   height: 8px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--bg-input);
   animation: apps-pulse 1.2s ease-in-out infinite;
 }
@@ -316,7 +322,7 @@
   gap: 8px;
   padding: 12px 14px;
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: 13px;
   text-align: start;
 }
 .apps-message p {
@@ -336,26 +342,26 @@
   justify-content: center;
   width: 40px;
   height: 40px;
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--bg-input);
   color: var(--text-dim);
 }
 .apps-empty > p {
   margin: 12px 0 12px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--text-dim);
 }
 /* The hint under the sentence: where adding an app lives now (the header's +). */
 .apps-empty > p.apps-note {
   margin: -6px 0 0;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-faint);
 }
 .apps-details {
   padding-block: 2px 12px;
   padding-inline: 50px 12px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-dim);
 }
 .apps-capabilities {
@@ -372,17 +378,17 @@
 .apps-button {
   height: 26px;
   padding: 0 12px;
-  border: 0;
-  border-radius: 4px;
-  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-control);
   color: var(--text);
   font: inherit;
-  font-size: 11.5px;
+  font-size: 12px;
   white-space: nowrap;
   cursor: pointer;
 }
 .apps-button:hover:not(:disabled) {
-  background: var(--bg-active);
+  background: var(--bg-selected);
 }
 .apps-button:disabled {
   opacity: 0.5;
@@ -391,22 +397,27 @@
 .apps-button.primary {
   background: var(--accent);
   color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 1px rgba(0, 0, 0, 0.3);
+  border-color: transparent;
 }
 .apps-button.primary:hover:not(:disabled) {
   background: var(--accent-hover);
 }
 .apps-note {
   margin: 8px 0 0;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-faint);
 }
 .apps-card {
   margin: 0 12px 12px;
   padding: 12px;
-  border-radius: 6px;
-  background: var(--bg-panel-2, var(--bg-input));
-  font-size: 12px;
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  font-size: 13px;
   color: var(--text-dim);
+  border: 1px solid var(--border);
 }
 .apps-card p {
   margin: 8px 0 0;
@@ -423,7 +434,7 @@
   justify-content: center;
   width: 32px;
   height: 32px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--bg-input);
   color: var(--text);
 }
@@ -439,7 +450,7 @@
   font-weight: 600;
 }
 .apps-card-title span {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-faint);
 }
 .apps-card-label {
@@ -449,7 +460,7 @@
 .apps-field {
   display: block;
   margin-top: 10px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-dim);
 }
 .apps-field input {
@@ -459,12 +470,12 @@
   height: 28px;
   margin-top: 4px;
   padding: 0 8px;
-  border: 0;
-  border-radius: 4px;
+  border: 1px solid var(--border-field);
+  border-radius: var(--radius);
   background: var(--bg-input);
   color: var(--text);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
 }
 .apps-initial {
   display: inline-flex;
@@ -503,7 +514,7 @@
 .apps-window .apps-running-title h2 {
   margin: 0;
   overflow: hidden;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -512,7 +523,7 @@
   flex: none;
   margin: 0;
   padding: 6px 10px;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.4;
   color: var(--text);
   background: color-mix(in srgb, var(--orange) 16%, var(--bg));
@@ -544,7 +555,7 @@
   position: absolute;
   padding: 1px 5px;
   border-radius: 3px;
-  font-size: 10.5px;
+  font-size: 11px;
   line-height: 15px;
   white-space: nowrap;
   pointer-events: none;
@@ -611,11 +622,13 @@
   gap: 4px;
   height: 32px;
   padding: 0 4px;
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: var(--bg-input);
+  border: 1px solid var(--border-field);
 }
 .apps-connect-field:focus-within {
-  box-shadow: 0 0 0 1px var(--accent-line);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-line) 25%, transparent);
+  border-color: var(--accent-line);
 }
 .apps-connect-field-icon {
   flex: none;
@@ -633,7 +646,7 @@
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
 }
 .apps-connect-field .dd-trigger.apps-connect-account {
   flex: none;
@@ -643,13 +656,14 @@
   gap: 6px;
   padding-block: 0;
   padding-inline: 4px 6px;
-  border-radius: 4px;
-  background: var(--bg-hover);
-  font-size: 12px;
+  border-radius: 6px;
+  background: var(--bg-control);
+  font-size: 13px;
   font-weight: 500;
+  border: 1px solid var(--border);
 }
 .apps-connect-field .dd-trigger.apps-connect-account:hover {
-  background: var(--bg-active);
+  background: var(--bg-selected);
 }
 .apps-connect-field .apps-connect-account .dd-icon {
   display: inline-flex;
@@ -685,14 +699,15 @@
 }
 .apps-connect-notice {
   padding: 8px;
-  border-radius: 4px;
-  background: var(--bg-input);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.45;
+  border: 1px solid var(--border);
 }
 .apps-connect-notice code {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text);
 }
 .apps-connect-notice a {
@@ -717,26 +732,26 @@
 .apps-connect-empty-title {
   margin: 0;
   color: var(--text);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 .apps-connect-empty-detail {
   margin: 4px 0 12px;
   max-width: 340px;
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
 .apps-connect-empty-link {
   color: var(--accent-text);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
 }
 .apps-connect-empty-hint {
   margin: 8px 0 0;
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: 12px;
 }
 .apps-connect-skeleton {
   padding: 7px 8px;
@@ -749,7 +764,7 @@
 .apps-connect-signin p {
   margin: 0 0 8px;
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: 13px;
 }
 .apps-choice-list {
   list-style: none;
@@ -765,8 +780,8 @@
   gap: 10px;
   width: 100%;
   padding: 7px 8px;
-  border: 0;
-  border-radius: 4px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
   background: transparent;
   color: var(--text);
   text-align: start;
@@ -774,7 +789,7 @@
 }
 .apps-choice:hover:not(:disabled),
 .apps-choice.on {
-  background: var(--bg-hover);
+  background: var(--bg-selected);
 }
 .apps-choice-avatar {
   display: inline-flex;
@@ -791,15 +806,15 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
 }
 .apps-choice-meta {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-faint);
 }
 .apps-badge.muted {
-  background: var(--bg-input);
+  background: var(--bg-card);
   color: var(--text-dim);
 }
 .apps-link {
@@ -808,7 +823,7 @@
   border: 0;
   background: transparent;
   color: var(--accent-text);
-  font-size: 12px;
+  font-size: 13px;
 }
 .apps-link:hover:not(:disabled) {
   background: transparent;
@@ -816,8 +831,9 @@
 }
 .apps-connect-found {
   padding: 8px;
-  border-radius: 4px;
-  background: var(--bg-input);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
 }
 
 /* An app's own count (`app.badge`, appBadges.tsx): on the rail's Apps button, every app's summed,
@@ -833,7 +849,7 @@
   min-width: 14px;
   height: 14px;
   padding: 0 4px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--accent);
   /* A ring in the rail's own fill, not a border, parts the pill from the glyph beneath it. */
   box-shadow: 0 0 0 1.5px var(--bg-panel);
@@ -854,10 +870,10 @@
   min-width: 16px;
   height: 16px;
   padding: 0 5px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--accent);
   color: white;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
   line-height: 16px;
   text-align: center;
@@ -867,7 +883,7 @@
 .apps-tile-broken {
   width: 32px;
   height: 32px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: color-mix(in srgb, var(--amber) 16%, transparent);
   color: var(--amber);
 }
@@ -882,8 +898,8 @@
   align-items: flex-start;
   margin: 0;
   padding: 6px 8px;
-  border-radius: 4px;
-  font-size: 11px;
+  border-radius: 6px;
+  font-size: 12px;
   line-height: 16px;
 }
 .apps-network-note.external {
@@ -901,7 +917,7 @@
 .apps-connections-note,
 .apps-connections-advanced {
   margin: 4px 0 0;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 16px;
   opacity: 0.8;
 }

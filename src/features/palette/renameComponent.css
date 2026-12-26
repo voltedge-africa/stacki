@@ -14,16 +14,17 @@
   flex-direction: column;
   gap: 2px;
   padding: 8px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.05);
-  font-size: 12px;
-  color: var(--text-dim, #b8b8b8);
+  border-radius: var(--radius);
+  background: var(--bg-input);
+  font-size: 13px;
+  color: var(--text-dim);
+  border: 1px solid var(--border-field);
 }
 .rename-component .rename-files {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .rename-component .rename-file-list {
   max-height: 160px;
@@ -32,9 +33,10 @@
   overflow: auto;
   scrollbar-gutter: stable;
   list-style: none;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
 }
 .rename-component .rename-notices-title {
-  color: var(--text-dim, #b8b8b8);
+  color: var(--text-dim);
 }

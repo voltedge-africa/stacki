@@ -1,9 +1,9 @@
 /* The app's switch (Switch.tsx). The track's color says the state and nothing
-   else: off is a soft fill, on is the accent. Hover lifts the whole switch a
+   else: off is a soft fill with an edge, on is the accent. Hover lifts the whole switch a
    little with a filter and never repaints the track, because the base
    `button:hover` fill (styles.css) used to paint an "on" switch grey. */
 .ui-switch {
-  --ui-switch-track: rgba(255, 255, 255, 0.16);
+  --ui-switch-track: var(--bg-selected);
   position: relative;
   flex: none;
   display: inline-block;
@@ -17,9 +17,11 @@
   transition:
     background-color 120ms ease,
     filter 120ms ease;
+  box-shadow: inset 0 0 0 1px var(--border-field);
 }
 .ui-switch[aria-checked='true'] {
   --ui-switch-track: var(--accent);
+  box-shadow: none;
 }
 /* Written as `button.ui-switch` so it outweighs `button:hover:not(:disabled)`,
    which would otherwise replace the track with the grey hover fill. */
@@ -63,7 +65,7 @@ button.ui-switch:disabled {
   justify-content: space-between;
   gap: 8px;
   min-height: 32px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .ui-switch-row-label {
   min-width: 0;

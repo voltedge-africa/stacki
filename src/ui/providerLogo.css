@@ -5,7 +5,7 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-radius: calc(var(--radius) + 2px);
+  border-radius: var(--radius-card);
   background: var(--bg-hover);
 }
 .provider-logo.monogram {

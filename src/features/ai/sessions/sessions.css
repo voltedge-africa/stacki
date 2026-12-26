@@ -50,7 +50,7 @@
   padding-block: 0;
   padding-inline: 8px 4px;
   color: var(--text-faint);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
 }
 .ai-section-head.is-static {
@@ -63,7 +63,7 @@
   min-width: 0;
   margin-inline-start: -6px;
   padding: 3px 6px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: inherit;
   font: inherit;
@@ -110,7 +110,7 @@
   /* In line with the section's name and the rows' marks. */
   padding-inline: 8px;
   color: var(--text-faint);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 /* A chat row: two lines in a fixed 16px icon column, 44px tall, so every row has the same height whatever it holds.
@@ -128,7 +128,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 .ai-list-row:hover,
 .ai-list-row:focus-within,
@@ -150,7 +150,7 @@
   height: 44px;
   padding-block: 0;
   padding-inline: 8px 32px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text);
   text-align: start;
@@ -209,7 +209,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--text);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 16px;
 }
@@ -229,7 +229,7 @@
   gap: 5px;
   min-width: 0;
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 14px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -245,7 +245,7 @@
   justify-content: center;
   width: 24px;
   height: 24px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-dim);
   opacity: 0;
@@ -270,10 +270,11 @@
 .ai-row-restore {
   flex: none;
   padding: 2px 8px;
-  border-radius: 4px;
-  background: var(--bg-input);
+  border-radius: 6px;
+  background: var(--bg-control);
   color: var(--text);
-  font-size: 11px;
+  font-size: 12px;
+  border: 1px solid var(--border);
 }
 .ai-list-row.is-archived .ai-row-more {
   position: static;
@@ -322,18 +323,19 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-faint);
-  font-size: 12px;
+  font-size: 13px;
 }
 .ai-sessions-start {
   justify-content: center;
   padding: 5px 10px;
-  background: var(--bg-active);
+  background: var(--bg-control);
   color: var(--text);
   text-align: center;
   text-wrap: balance;
+  border: 1px solid var(--border);
 }
 /* The keyboard's ring, as the app's switch draws it, outside the fill so the primary stays blue under it. */
 .ai-sessions-start:focus-visible {
@@ -347,6 +349,10 @@
 .ai-sessions-start.ai-primary {
   background: var(--accent);
   color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 1px rgba(0, 0, 0, 0.3);
+  border-color: transparent;
 }
 .ai-sessions-start.ai-primary:hover:not(:disabled) {
   background: var(--accent-hover);

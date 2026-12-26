@@ -8,6 +8,7 @@
   padding-block: 3px;
   padding-inline: 4px;
   background: var(--bg-panel-2);
+  border: 1px solid var(--border);
 }
 
 .dp-edit .dp-edit-tip {
@@ -27,7 +28,7 @@
   padding-block: 5px;
   padding-inline: 6px;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-dim);
   font-size: 11.5px;

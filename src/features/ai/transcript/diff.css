@@ -2,17 +2,18 @@
    The rows' colors come from the history diff's classes (`history-diff-*`); the rules here only fit them to the narrow panel. */
 
 .ai-diffview {
-  background: var(--bg);
-  border-radius: 4px;
+  background: var(--bg-input);
+  border-radius: 6px;
   overflow: hidden;
   min-width: 0;
+  border: 1px solid var(--border);
 }
 .ai-diffview-head {
   display: flex;
   align-items: baseline;
   gap: 8px;
   padding: 5px 8px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-dim);
 }
 /* A path is code: it reads left to right in every language. */
@@ -28,11 +29,11 @@
   color: var(--text);
 }
 .ai-diffview-kind {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-faint);
 }
 .ai-diffview-counts {
-  font-size: 10.5px;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
   color: var(--text-faint);
 }
@@ -85,7 +86,7 @@
 .ai-diffview-note {
   margin: 0;
   padding: 6px 10px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-faint);
 }
 
@@ -103,7 +104,7 @@
   align-items: center;
   gap: 6px;
   padding: 2px 6px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-dim);
 }
 .ai-changes-card-title {
@@ -118,7 +119,7 @@
 }
 .ai-changes-total {
   font-weight: 400;
-  font-size: 11px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   color: var(--text-dim);
 }
@@ -129,10 +130,11 @@
 .ai-changes-bulk button,
 .ai-file-actions button {
   padding: 2px 8px;
-  font-size: 11px;
-  border-radius: 4px;
-  background: var(--bg-active);
+  font-size: 12px;
+  border-radius: 6px;
+  background: var(--bg-control);
   color: var(--text);
+  border: 1px solid var(--border);
 }
 .ai-changes-bulk button:disabled,
 .ai-file-actions button:disabled {
@@ -141,6 +143,10 @@
 .ai-changes-bulk .ai-changes-keep {
   background: var(--accent);
   color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 1px rgba(0, 0, 0, 0.3);
+  border-color: transparent;
 }
 .ai-changes-bulk .ai-changes-keep:hover:not(:disabled) {
   background: var(--accent-hover);
@@ -151,11 +157,11 @@
 .ai-file {
   display: flex;
   flex-direction: column;
-  border-radius: 4px;
+  border-radius: 6px;
   min-width: 0;
 }
 .ai-file-open {
-  background: var(--bg);
+  background: var(--bg-input);
 }
 .ai-file-row {
   display: flex;
@@ -173,8 +179,8 @@
   background: transparent;
   color: var(--text);
   text-align: start;
-  font-size: 12px;
-  border-radius: 4px;
+  font-size: 13px;
+  border-radius: 6px;
 }
 .ai-file-toggle:hover {
   background: var(--bg-hover, var(--bg-active));
@@ -212,12 +218,12 @@
   /* The folder gives way first, so the name stays readable in a narrow panel. */
   flex: 0 99 auto;
   min-width: 0;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-faint);
 }
 .ai-file-counts {
   flex: none;
-  font-size: 11px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   color: var(--text-dim);
 }
@@ -229,7 +235,7 @@
 }
 .ai-file-kind {
   flex: none;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-faint);
 }
 .ai-file-kind-created {
@@ -248,7 +254,7 @@
 .ai-file .ai-file-done {
   flex: none;
   padding-inline-end: 6px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-faint);
 }
 .ai-file-open-button {
@@ -260,7 +266,7 @@
   padding: 0;
   background: transparent;
   color: var(--text-faint);
-  border-radius: 4px;
+  border-radius: 6px;
 }
 .ai-file-open-button:hover {
   color: var(--text);
@@ -276,7 +282,7 @@
   margin: 0;
   padding-block: 4px 8px;
   padding-inline: 24px 8px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-faint);
 }
 

@@ -32,7 +32,7 @@
   flex: none;
   padding: 2px;
   margin: -2px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 .page-select-folder-toggle:hover {
   background: var(--bg-hover);
@@ -45,7 +45,8 @@
   min-width: 0;
   padding: 8px;
   background: var(--bg-panel-2);
-  font-size: 12px;
+  font-size: 13px;
+  border-top: 1px solid var(--border);
 }
 .page-select-bar .page-select-box {
   pointer-events: auto;
@@ -61,14 +62,15 @@
 .page-select-bar button {
   flex: none;
   padding: 5px 9px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .page-select-bar button.danger {
-  background: var(--red);
-  color: #fff;
+  background: transparent;
+  color: var(--red);
+  border: 1px solid color-mix(in srgb, var(--red) 45%, transparent);
 }
 .page-select-bar button.danger:hover:not(:disabled) {
-  background: var(--red);
+  background: var(--danger-soft);
   filter: brightness(1.08);
 }
 .page-select-bar button.danger:disabled {
@@ -90,13 +92,14 @@
   overflow: auto;
   scrollbar-gutter: stable;
   background: var(--bg-panel-2);
-  border-radius: 4px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
 }
 .page-select-confirm li {
   display: flex;
   gap: 8px;
   padding: 4px 8px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .page-select-confirm-place {
   flex: none;

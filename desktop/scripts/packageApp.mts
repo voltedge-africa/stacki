@@ -225,7 +225,7 @@ function writeAppImageFiles(appFolder: string, launcher: string): void {
     mode: 0o755,
   });
   // `appimagetool` reads the name and the icon; the entry that a person's desktop uses is the one `--integrate` writes.
-  const entry = ['[Desktop Entry]', 'Type=Application', 'Name=Voltedge Webstudio', 'Exec=AppRun %u', 'Icon=webstudio', 'Categories=Development;'];
+  const entry = ['[Desktop Entry]', 'Type=Application', 'Name=Webstudio', 'Exec=AppRun %u', 'Icon=webstudio', 'Categories=Development;'];
   entry.push('MimeType=x-scheme-handler/webstudio;inode/directory;', 'StartupWMClass=webstudio');
   fs.writeFileSync(path.join(appFolder, 'webstudio.desktop'), `${entry.join('\n')}\n`);
   fs.copyFileSync(path.join(appFolder, 'shell', 'icon.png'), path.join(appFolder, 'webstudio.png'));

@@ -25,7 +25,7 @@ export function App() {
   useEffect(() => {
     // A host that keeps the address in step also keeps the title: the open page's own.
     if (pageAddressHost() === undefined) {
-      document.title = project ? `Voltedge Webstudio - ${project.name}` : 'Voltedge Webstudio';
+      document.title = project ? `Webstudio - ${project.name}` : 'Webstudio';
     }
   }, [project]);
   // While the project is not here the container may be cold: ask the Worker what it is doing.

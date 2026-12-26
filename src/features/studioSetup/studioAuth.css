@@ -14,15 +14,17 @@
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
-  border-radius: 6px;
-  background: #262626;
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
   cursor: pointer;
+  border: 1px solid var(--border);
 }
 .studio-auth-option:hover {
-  background: #2d2d2d;
+  background: var(--bg-selected);
 }
 .studio-auth-option[data-selected='true'] {
-  background: #20384d;
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
 }
 .studio-auth-option input {
   position: absolute;
@@ -30,7 +32,7 @@
   pointer-events: none;
 }
 .studio-auth-option:has(input:focus-visible) {
-  outline: 2px solid #00a3ff;
+  outline: 2px solid var(--accent-line);
   outline-offset: 1px;
 }
 .studio-auth-option-icon {
@@ -39,9 +41,9 @@
   width: 28px;
   height: 28px;
   flex-shrink: 0;
-  border-radius: 4px;
-  background: #333;
-  color: #e8e8e8;
+  border-radius: 6px;
+  background: var(--bg-input);
+  color: var(--text);
 }
 .studio-auth-option-text {
   display: flex;
@@ -49,56 +51,58 @@
   min-width: 0;
 }
 .studio-auth-option-text strong {
-  font-size: 13px;
-  color: #f2f2f2;
+  font-size: 14px;
+  color: var(--text);
 }
 .studio-auth-option-text span {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
-  color: #aaa;
+  color: var(--text-faint);
 }
 .studio-auth-fields {
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: 12px;
-  border-radius: 6px;
-  background: var(--bg-panel-2);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
 }
 .studio-auth-field label {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 12px;
-  color: #c1c1c1;
+  font-size: 13px;
+  color: var(--text-dim);
 }
 .studio-auth-field input[type='text'] {
   padding: 8px 10px;
-  border: 0;
-  border-radius: 4px;
-  background: #333;
-  color: #f2f2f2;
+  border: 1px solid var(--border-field);
+  border-radius: 6px;
+  background: var(--bg-input);
+  color: var(--text);
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
 }
 .studio-auth-field[data-invalid='true'] input[type='text'] {
-  background: #4a2a2a;
+  background: var(--danger-soft);
+  border-color: var(--red);
 }
 .studio-auth-confirm {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
-  color: #c1c1c1;
+  font-size: 13px;
+  color: var(--text-dim);
 }
 .studio-auth-notes h4 {
   margin: 12px 0 4px;
-  font-size: 12px;
-  color: #e8e8e8;
+  font-size: 13px;
+  color: var(--text);
 }
 .studio-auth-notes p {
   margin: 0 0 8px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .studio-auth-copy {
   display: flex;
@@ -110,7 +114,7 @@
   min-width: 0;
   margin: 0;
   padding: 8px 10px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--bg-input);
   overflow-x: auto;
   scrollbar-gutter: stable;
@@ -130,8 +134,9 @@
   margin: 0;
   padding-block: 12px;
   padding-inline: 16px;
-  border-radius: 6px;
-  background: var(--bg-hover);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
 }
 /* The provider's logo sits straight on the row's fill, no tile, like the Studio mark above it; the box is 40px wide
    so the provider name starts on the same line as "Webstudio Studio" in the card. */
@@ -151,7 +156,7 @@
   min-width: 0;
 }
 .studio-auth-current-name {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
 }
 .studio-auth-current > button {

@@ -18,25 +18,28 @@
   row-gap: 6px;
   min-height: 64px;
   padding: 12px;
-  border-radius: 6px;
-  background: var(--bg-hover);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
   transition: background-color 120ms ease;
+  border: 1px solid var(--border);
 }
 .breakpoints-card:hover:not([data-breakpoint='desktop']),
 .breakpoints-card:focus-within {
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--bg-selected);
 }
 .breakpoints-card[data-invalid] {
-  background: rgba(255, 69, 58, 0.12);
+  background: var(--bg-card);
+  border-color: color-mix(in srgb, var(--red) 45%, transparent);
 }
 .breakpoints-tile {
   display: grid;
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  background: var(--bg-hover);
   color: var(--text-dim);
+  border: 1px solid var(--border);
 }
 .breakpoints-card[data-invalid] .breakpoints-tile {
   color: var(--red);
@@ -48,20 +51,21 @@
   min-width: 0;
 }
 .breakpoints-name {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
 }
 .breakpoints-query {
   color: var(--text-faint);
-  font-size: 12px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 .breakpoints-pill {
   padding: 3px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
+  background: var(--bg-hover);
   color: var(--text-faint);
   font-size: 12px;
+  border: 1px solid var(--border);
 }
 .breakpoints-field {
   display: flex;
@@ -73,24 +77,27 @@
   width: 112px;
   height: 28px;
   padding: 0 10px;
-  border: 0;
-  border-radius: 4px;
+  border: 1px solid var(--border-field);
+  border-radius: 6px;
   background: var(--bg-input);
   color: inherit;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
   text-align: end;
 }
 .breakpoints-input:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.09);
+  background: var(--bg-active);
 }
 .breakpoints-input:focus-visible {
-  outline: 2px solid var(--accent-line);
+  outline: none;
   outline-offset: 0;
+  border-color: var(--accent-line);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-line) 25%, transparent);
 }
 .breakpoints-input[aria-invalid='true'] {
-  background: rgba(255, 69, 58, 0.18);
+  background: var(--danger-soft);
+  border-color: var(--red);
 }
 .breakpoints-input[aria-invalid='true']:focus-visible {
   outline-color: var(--red);
@@ -100,7 +107,7 @@
 }
 .breakpoints-canvas {
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -112,22 +119,22 @@
   margin: -2px -6px;
   padding: 0 6px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
 }
 .breakpoints-name-input:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--bg-hover);
 }
 .breakpoints-name-input:focus-visible {
   background: var(--bg-input);
   outline: 2px solid var(--accent-line);
 }
 .breakpoints-name-input[aria-invalid='true'] {
-  background: rgba(255, 69, 58, 0.18);
+  background: var(--danger-soft);
 }
 .breakpoints-remove {
   display: grid;
@@ -135,13 +142,13 @@
   width: 28px;
   height: 28px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-faint);
   cursor: pointer;
 }
 .breakpoints-remove:hover:not(:disabled) {
-  background: rgba(255, 69, 58, 0.14);
+  background: var(--danger-soft);
   color: var(--red);
 }
 .breakpoints-remove:focus-visible {
@@ -155,7 +162,9 @@
   grid-column: 3 / -1;
 }
 .breakpoints-add-card {
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
 }
 .breakpoints-spacer {
   width: 28px;
@@ -176,12 +185,12 @@
   gap: 6px;
   height: 28px;
   padding: 0 14px;
-  border: 0;
-  border-radius: 4px;
-  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-control);
   color: inherit;
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
 }
 /* Add is the primary button: blue at rest, the brighter blue hovered and the darker one pressed (it is only ever dimmed, while there is
@@ -189,6 +198,9 @@
 .breakpoints-add-confirm.primary {
   background: var(--accent);
   color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 1px rgba(0, 0, 0, 0.3);
 }
 .breakpoints-add-confirm.primary:hover:not(:disabled) {
   background: var(--accent-hover);
@@ -203,7 +215,7 @@
 }
 .breakpoints-add:hover:not(:disabled),
 .breakpoints-add-cancel:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--bg-selected);
 }
 .breakpoints-add:focus-visible,
 .breakpoints-add-confirm:focus-visible,
@@ -224,7 +236,7 @@
   gap: 4px;
   min-height: 16px;
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 .breakpoints-usage-toggle {
@@ -235,7 +247,7 @@
   margin: -2px -4px;
   padding: 2px 4px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: inherit;
   font: inherit;
@@ -244,7 +256,7 @@
   cursor: pointer;
 }
 .breakpoints-usage-toggle:hover {
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--bg-active);
 }
 .breakpoints-usage-toggle:focus-visible {
   outline: 2px solid var(--accent-line);
@@ -267,7 +279,7 @@
   flex-direction: column;
   gap: 6px;
   padding: 8px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: rgba(0, 0, 0, 0.12);
   min-width: 0;
 }
@@ -292,6 +304,9 @@
 @media (max-width: 760px) {
   .breakpoints-card {
     grid-template-columns: auto minmax(0, 1fr) auto;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
   }
   .breakpoints-remove {
     grid-column: 3;

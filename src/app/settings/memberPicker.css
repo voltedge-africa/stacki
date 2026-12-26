@@ -18,13 +18,14 @@
   padding: 4px;
   overflow: hidden;
   box-sizing: border-box;
-  border-radius: 4px;
+  border-radius: var(--radius-card);
   background: var(--bg-panel-2);
-  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--elevation);
   list-style: none;
   /* MemberPicker sets the height from its row count (MEMBER_PICKER_LIMITS), so the list
      grows and shrinks smoothly as typing narrows it instead of jumping. */
   transition: height 120ms ease;
+  border: 1px solid var(--border);
 }
 /* Every row is exactly MEMBER_PICKER_LIMITS.rowHeightPx tall, so the set height fits it. */
 .app-role-suggestion,
@@ -38,17 +39,17 @@
   align-items: center;
   gap: 8px;
   padding: 0 8px;
-  border-radius: 4px;
-  color: #ddd;
-  font-size: 12px;
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 13px;
   cursor: pointer;
 }
 .app-role-suggestion:hover:not(.highlight) {
-  background: #ffffff10;
+  background: var(--bg-hover);
 }
 .app-role-suggestion.highlight {
-  background: var(--accent-soft);
-  color: #fff;
+  background: var(--bg-selected);
+  color: var(--text);
 }
 .app-role-suggestion-login {
   font-weight: 600;
@@ -69,7 +70,7 @@
   align-items: center;
   padding: 0 8px;
   color: var(--text-faint);
-  font-size: 12px;
+  font-size: 13px;
 }
 .app-role-app-icon {
   display: block;
@@ -98,17 +99,17 @@
   min-height: 32px;
   padding-block: 0;
   padding-inline: 10px 8px;
-  border: 0;
-  border-radius: 4px;
-  background: #ffffff08;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-card);
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   text-align: start;
 }
 .app-role-permissions-toggle:hover,
 .app-role-components-toggle:hover {
-  background: #ffffff10;
+  background: var(--bg-selected);
   color: var(--text);
 }
 /* The title takes the row; the count is dim and the chevron ends the row. */

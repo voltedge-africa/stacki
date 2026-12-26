@@ -338,9 +338,9 @@ function createWindow() {
     minWidth: WIDTH_PX_MIN,
     minHeight: HEIGHT_PX_MIN,
     ...(restored?.fullScreen === true ? { fullscreen: true } : {}),
-    title: 'Voltedge Webstudio', // i18n-ignore: the product name.
+    title: 'Webstudio', // i18n-ignore: the product name.
     // The app's panel surface (--bg-panel), so the window is never white or another black before the page paints.
-    backgroundColor: '#232323',
+    backgroundColor: '#141417',
     // Shown on its first painted frame (windowReveal.ts), which is the skeleton in index.html.
     show: false,
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : isWin ? 'hidden' : 'default',

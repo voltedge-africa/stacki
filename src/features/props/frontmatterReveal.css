@@ -3,7 +3,7 @@
 .frontmatter-reveal {
   margin-block-start: 8px;
   padding: 6px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: color-mix(in srgb, var(--accent) 16%, transparent);
 }
 

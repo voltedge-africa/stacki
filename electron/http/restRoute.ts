@@ -75,7 +75,7 @@ function restingDocument(id: string, still: RestStill): string {
     canvas?.picture !== undefined && canvas.picture.startsWith('data:image/')
       ? `<img alt="" src="${attribute(canvas.picture)}" style="${placed(canvas)}">`
       : '';
-  return `<!doctype html><html><meta charset="utf-8"><title>Voltedge Webstudio</title><style>html,body{margin:0;overflow:hidden;background:${colour(
+  return `<!doctype html><html><meta charset="utf-8"><title>Webstudio</title><style>html,body{margin:0;overflow:hidden;background:${colour(
     still.background,
   )}}i,img{position:fixed;display:block}</style><body>${blocks}${picture}<script>${restingScript(id)}</script>`;
 }

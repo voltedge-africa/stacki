@@ -85,7 +85,7 @@ export function renderRecoveryPage(view: RecoveryView, translate: Translate): st
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <title>${escapeHtml(translate('recovery.screen.title'))}</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #232323; color: #e6e6e6; font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  html, body { margin: 0; height: 100%; background: #141417; color: #e6e6e6; font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
   body { display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; -webkit-app-region: drag; }
   main { max-width: 640px; width: 100%; -webkit-app-region: no-drag; }
   h1 { margin: 0 0 8px; font-size: 20px; font-weight: 600; }
@@ -94,7 +94,7 @@ export function renderRecoveryPage(view: RecoveryView, translate: Translate): st
   a.button { display: inline-block; padding: 8px 14px; border-radius: 8px; background: rgba(255, 255, 255, 0.06); color: #f5f5f5; text-decoration: none; font-weight: 500; }
   a.button:hover { background: rgba(255, 255, 255, 0.12); }
   a.button:active { background: rgba(255, 255, 255, 0.18); }
-  a.primary { background: #3f7a2a; color: #ffffff; }
+  a.primary { background: #3d7f27; color: #ffffff; }
   a.primary:hover { background: #26a7ff; }
   a.primary:active { background: #0080d6; }
   pre { margin: 0; padding: 12px; max-height: 240px; overflow: auto; border-radius: 8px; background: rgba(255, 255, 255, 0.06); color: #b8b8b8; font: 12px/1.5 'SF Mono', 'Cascadia Code', Consolas, monospace; white-space: pre-wrap; word-break: break-word; direction: ltr; text-align: start; }

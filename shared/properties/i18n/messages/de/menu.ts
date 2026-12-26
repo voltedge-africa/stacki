@@ -3,7 +3,7 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/menu';
 
 export const messages = {
-  'menu.app.about': 'Über Voltedge Webstudio',
+  'menu.app.about': 'Über Webstudio',
   'menu.app.hide': 'Webstudio ausblenden',
   'menu.app.hideOthers': 'Andere ausblenden',
   'menu.app.quit': 'Webstudio beenden',

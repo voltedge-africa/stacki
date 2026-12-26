@@ -19,12 +19,12 @@
   padding-inline: 8px 0;
   background: transparent;
   color: var(--text-dim);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   text-align: start;
   justify-content: flex-start;
+  border: 0;
 }
 .panel-block-toggle:hover {
   color: var(--text);
@@ -78,7 +78,7 @@
   padding-block: 4px 6px;
   padding-inline: 24px 8px;
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.45;
 }
 
@@ -98,7 +98,7 @@
 .panel-row-detail {
   overflow: hidden;
   color: var(--text-faint);
-  font-size: 10.5px;
+  font-size: 11px;
   line-height: 1.25;
   text-overflow: ellipsis;
   white-space: nowrap;

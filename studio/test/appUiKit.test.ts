@@ -69,7 +69,7 @@ test('the kit is served on the app file route, and pages carry the tokens', asyn
     assert.match(css.headers.get('content-type') ?? '', /^text\/css/);
     assert.match(css.headers.get('content-security-policy') ?? '', /^sandbox allow-scripts/);
     const sheet = await css.text();
-    assert.match(sheet, /--webstudio-accent: #3f7a2a;/);
+    assert.match(sheet, /--webstudio-accent: #3d7f27;/);
     assert.match(sheet, /^@scope \(\.webstudio-ui\) \{/m, "the editor's component CSS, scoped to the kit");
     assert.match(sheet, /\.dd-trigger \{/);
     const script = await fetch(`${base}${appFrameURL('selection-outline', '__webstudio/ui.js')}`);

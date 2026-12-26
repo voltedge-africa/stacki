@@ -10,9 +10,9 @@
   bottom: 100%;
   inset-inline: 0;
   margin-block-end: 4px;
-  background: var(--bg-panel);
-  border-radius: 4px;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  background: var(--bg-panel-2);
+  border-radius: var(--radius-card);
+  box-shadow: var(--elevation);
   padding: 4px;
   display: flex;
   flex-direction: column;
@@ -20,6 +20,7 @@
   overflow-y: auto;
   scrollbar-gutter: stable;
   z-index: 5;
+  border: 1px solid var(--border);
 }
 /* The `/` menu's rows (SlashMenu.tsx): icon, name over a one-line description, and a skill's source at the end. */
 .ai-commands .ai-command {
@@ -29,12 +30,12 @@
   gap: 8px;
   min-width: 0;
   padding: 4px 8px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   text-align: start;
 }
 .ai-commands .ai-command.on {
-  background: var(--bg-active);
+  background: var(--bg-selected);
 }
 .ai-command-icon {
   display: inline-flex;
@@ -50,10 +51,10 @@
 }
 .ai-command-name {
   font-family: var(--mono, ui-monospace, monospace);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .ai-command-description {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-faint);
   max-width: 100%;
   overflow: hidden;
@@ -63,10 +64,11 @@
 .ai-command-source {
   flex: none;
   padding: 1px 6px;
-  border-radius: 4px;
-  background: var(--bg-input);
+  border-radius: 6px;
+  background: var(--bg-card);
   color: var(--text-dim);
-  font-size: 10.5px;
+  font-size: 11px;
+  border: 1px solid var(--border);
 }
 .ai-command-skeleton {
   min-height: 34px;
@@ -79,12 +81,13 @@
 /* The box: one slim row. The "+" and the right-hand buttons sit on the bottom edge so they stay put as the text grows. */
 .ai-composer {
   /* Roomier and brighter than the panel, like Claude's own bar: a taller single line (about 50px), rounder corners and a fill a step lighter than the input fill. */
-  background: color-mix(in srgb, var(--bg-input), var(--text) 5%);
-  border-radius: 6px;
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
   padding: 8px 10px;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  border: 1px solid var(--border);
 }
 .ai-composer-row {
   display: flex;
@@ -99,6 +102,10 @@
   background: transparent;
   color: var(--text-faint);
   cursor: not-allowed;
+}
+.ai-composer:focus-within {
+  border-color: var(--accent-line);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-line) 25%, transparent);
 }
 .ai-composer.is-dragging {
   background: var(--accent-soft);
@@ -147,11 +154,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 4px;
+  border-radius: 6px;
   color: var(--text-dim);
 }
 .ai-plus.is-open {
-  background: var(--bg-active);
+  background: var(--bg-selected);
   color: var(--text);
 }
 .ai-composer-end {
@@ -170,11 +177,12 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background: var(--bg-active);
-  border-radius: 4px;
+  background: var(--bg-control);
+  border-radius: 6px;
   padding: 2px 4px;
-  font-size: 11px;
+  font-size: 12px;
   max-width: 180px;
+  border: 1px solid var(--border);
 }
 .ai-attachment img {
   width: 18px;
@@ -195,7 +203,7 @@
 .ai-send {
   width: 26px;
   height: 26px;
-  border-radius: 4px;
+  border-radius: 6px;
   padding: 0;
   display: inline-flex;
   align-items: center;
@@ -231,11 +239,11 @@
   background: #fff;
 }
 .ai-compose-problem {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--red);
 }
 .ai-compose-hint {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-faint);
 }
 
@@ -257,9 +265,10 @@
   min-width: 0;
   padding-block: 3px;
   padding-inline: 10px 4px;
-  border-radius: 6px;
-  background: var(--bg-input);
-  font-size: 11.5px;
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  font-size: 12px;
+  border: 1px solid var(--border);
 }
 .ai-queued-text {
   flex: 1;
@@ -278,18 +287,18 @@
   max-width: 50%;
 }
 .ai-queued-image {
-  border-radius: 4px;
+  border-radius: 6px;
 }
 .ai-queued-image img {
   width: 22px;
   height: 22px;
   object-fit: cover;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 .ai-queued-send {
   flex: none;
   padding: 2px 7px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-dim);
 }
 .ai-queued-remove {
@@ -304,7 +313,7 @@
   gap: 6px;
   padding-block: 0;
   padding-inline: 10px 4px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--amber);
 }
 
@@ -327,10 +336,10 @@
   min-width: 0;
   flex: 0 1 auto;
   padding: 0 7px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-dim);
-  font-size: 11.5px;
+  font-size: 12px;
   white-space: nowrap;
 }
 .ai-chip:hover:not(:disabled),
@@ -344,7 +353,7 @@
 /* A mode that asks for nothing reads as quietly as any other; the warning color shows only under the pointer, and the tooltip says why. */
 .ai-chip.is-danger:hover:not(:disabled),
 .ai-chip.is-danger.is-open {
-  color: color-mix(in srgb, var(--red), #fff 30%);
+  color: var(--red);
 }
 .ai-chip-logo {
   display: inline-flex;
@@ -372,7 +381,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
 /* The context panel the ring opens (ContextRing.tsx): one compact card a clear step lighter than the composer, no borders. */
@@ -383,16 +392,14 @@
   gap: 8px;
   inline-size: min(260px, calc(100vw - 16px));
   padding: 12px;
-  border: 0;
-  border-radius: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
   /* The solid surface menus and popovers use: --bg-input is translucent (white at 6%), so a mix of it stays
      translucent and the composer and transcript showed through the card. */
-  background: var(--menu-surface, var(--color-bg-surface-raised, #3b3b3b));
+  background: var(--bg-panel-2);
   color: var(--text);
-  box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.5),
-    0 2px 6px rgba(0, 0, 0, 0.35);
-  font-size: 13px;
+  box-shadow: var(--elevation);
+  font-size: 14px;
 }
 .ai-ring-head {
   display: flex;
@@ -405,7 +412,7 @@
   font-variant-numeric: tabular-nums;
 }
 .ai-ring-percent[data-tone='amber'] {
-  color: #ffb340;
+  color: var(--copper);
 }
 .ai-ring-percent[data-tone='red'] {
   color: var(--red);
@@ -418,17 +425,17 @@
 .ai-ring-bar {
   position: relative;
   block-size: 8px;
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.4);
+  border-radius: 6px;
+  background: var(--bg-input);
 }
 .ai-ring-fill {
   display: block;
   block-size: 100%;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--accent-line);
 }
 .ai-ring-bar[data-tone='amber'] .ai-ring-fill {
-  background: #ffb340;
+  background: var(--copper);
 }
 .ai-ring-bar[data-tone='red'] .ai-ring-fill {
   background: var(--red);
@@ -453,13 +460,14 @@
   gap: 6px;
   min-block-size: 30px;
   padding: 4px 10px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  background: var(--bg-control);
   color: var(--text);
   white-space: nowrap;
+  border: 1px solid var(--border);
 }
 .ai-ring-compact:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.22);
+  background: var(--bg-selected);
 }
 .ai-ring-compact:disabled {
   opacity: 0.4;
@@ -516,7 +524,7 @@
 }
 .ai-voice-text {
   min-inline-size: 0;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -527,7 +535,7 @@
 }
 /* What a built-in command did ("Copied the chat as Markdown"): quiet, beside where a problem would show. */
 .ai-compose-note {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-faint);
 }
 

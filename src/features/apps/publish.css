@@ -20,14 +20,14 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.45;
   color: var(--text);
 }
 .apps-share-created ul {
   margin: 4px 0 0;
   padding-inline-start: 18px;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .apps-steps,
 .apps-checklist {
@@ -45,10 +45,11 @@
   align-items: center;
   gap: 6px;
   padding: 6px 8px;
-  border-radius: 4px;
-  background: var(--bg-input);
-  font-size: 12px;
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  font-size: 13px;
   color: var(--text-dim);
+  border: 1px solid var(--border);
 }
 .apps-check {
   grid-template-columns: 18px 1fr;
@@ -73,8 +74,9 @@
   align-items: flex-start;
   gap: 6px;
   padding: 10px;
-  border-radius: 4px;
-  background: var(--bg-input);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
 }
 .apps-requirement-title,
 .apps-scan-title {
@@ -83,12 +85,12 @@
   gap: 6px;
   margin: 0;
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 .apps-scan {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
 }
 .apps-scan-clean {
   display: flex;
@@ -121,7 +123,7 @@
   grid-template-columns: auto 1fr;
   gap: 4px 10px;
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
 }
 .apps-submit-summary dt {
   color: var(--text-faint);
@@ -171,14 +173,14 @@
 .apps-share-subject-name {
   overflow: hidden;
   color: var(--text);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 .apps-share-subject-meta {
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
 }
 .apps-share-form {
@@ -200,13 +202,13 @@
 }
 .apps-share-label {
   color: var(--text-dim);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
 }
 .apps-share-detail {
   margin: 0;
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.45;
 }
 /* The destination: the owner chip, "/" and the name on one fill, as GitHub draws owner/repository. */
@@ -216,15 +218,18 @@
   gap: 2px;
   height: 32px;
   padding: 0 4px;
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: var(--bg-input);
+  border: 1px solid var(--border-field);
 }
 .apps-share-destination:focus-within {
-  box-shadow: 0 0 0 1px var(--accent-line);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-line) 25%, transparent);
+  border-color: var(--accent-line);
 }
 .apps-share-destination[data-status='invalid'],
 .apps-share-destination[data-status='exists'] {
   box-shadow: 0 0 0 1px var(--red);
+  border-color: var(--red);
 }
 .apps-share-destination .dd-trigger.apps-share-owner {
   flex: none;
@@ -234,13 +239,14 @@
   gap: 6px;
   padding-block: 0;
   padding-inline: 4px 6px;
-  border-radius: 4px;
-  background: var(--bg-hover);
-  font-size: 12px;
+  border-radius: 6px;
+  background: var(--bg-control);
+  font-size: 13px;
   font-weight: 500;
+  border: 1px solid var(--border);
 }
 .apps-share-destination .dd-trigger.apps-share-owner:hover {
-  background: var(--bg-active);
+  background: var(--bg-selected);
 }
 .apps-share-destination .apps-share-owner .dd-icon {
   display: inline-flex;
@@ -263,7 +269,7 @@
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
 }
 .apps-share-status {
   display: flex;
@@ -273,7 +279,7 @@
   margin: 0;
   overflow: hidden;
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: 12px;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -293,12 +299,13 @@
   flex-direction: column;
   gap: 8px;
   padding: 8px 10px;
-  border-radius: 4px;
-  background: var(--bg-input);
-  font-size: 11.5px;
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  font-size: 12px;
+  border: 1px solid var(--border);
 }
 .apps-share-scan.blocked {
-  background: color-mix(in srgb, var(--red) 10%, var(--bg-input));
+  background: var(--danger-soft);
 }
 .apps-share-scan-row {
   display: flex;
@@ -335,10 +342,11 @@
   gap: 4px;
   height: 20px;
   padding: 0 6px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
+  border: 1px solid var(--border);
 }
 .apps-share-scan button.apps-share-scan-action:hover:not(:disabled) {
   background: var(--bg-hover);
@@ -392,8 +400,9 @@
 .apps-share .apps-steps {
   gap: 0;
   padding: 4px 0;
-  border-radius: 4px;
-  background: var(--bg-input);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
 }
 .apps-share .apps-step {
   grid-template-columns: 16px 1fr auto;
@@ -401,7 +410,7 @@
   padding: 5px 10px;
   border-radius: 0;
   background: transparent;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .apps-share .apps-step .apps-note {
   margin: 0;
@@ -414,7 +423,7 @@
   background: var(--bg-hover);
 }
 .apps-share .apps-step.done .apps-step-mark {
-  background: color-mix(in srgb, var(--green) 18%, transparent);
+  background: var(--green-soft);
   color: var(--green);
 }
 .apps-share .apps-step.running .apps-step-mark {
@@ -438,14 +447,14 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--green) 18%, transparent);
+  background: var(--green-soft);
   color: var(--green);
 }
 .apps-share-done-text {
   display: flex;
   flex-direction: column;
   gap: 1px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .apps-share-done-text strong {
   color: var(--text);
@@ -458,8 +467,9 @@
   height: 32px;
   padding-block: 0;
   padding-inline: 10px 4px;
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: var(--bg-input);
+  border: 1px solid var(--border-field);
 }
 .apps-share-link {
   display: flex;
@@ -468,7 +478,7 @@
   gap: 6px;
   min-width: 0;
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
   text-decoration: none;
 }
 .apps-share-link span {
@@ -486,25 +496,26 @@
   gap: 4px;
   height: 24px;
   padding: 0 8px;
-  border: 0;
-  border-radius: 4px;
-  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-control);
   color: var(--text);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
 }
 .apps-share-link-row .apps-share-link-action:hover {
-  background: var(--bg-active);
+  background: var(--bg-selected);
 }
 .apps-share-update {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 8px 10px;
-  border-radius: 4px;
-  background: var(--bg-input);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
 }
 .apps-share-update-text {
   display: flex;
@@ -513,5 +524,5 @@
   gap: 2px;
   min-width: 0;
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
 }

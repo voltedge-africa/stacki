@@ -18,10 +18,11 @@
   max-width: 100%;
   min-width: 0;
   padding: 3px 10px;
-  border-radius: 999px;
-  background: var(--bg-input);
+  border-radius: 6px;
+  background: var(--bg-card);
   color: var(--text-dim);
-  font-size: 11.5px;
+  font-size: 12px;
+  border: 1px solid var(--border);
 }
 .ai-running-chip:hover,
 .ai-running-chip.is-open {
@@ -46,15 +47,14 @@
   overflow-y: auto;
   scrollbar-gutter: stable;
   padding: 6px;
-  border-radius: 6px;
+  border-radius: var(--radius-card);
   /* The solid surface menus and popovers use. Why not a mix of --bg-input: that token is translucent (white at 6%), so
      any mix of it stays translucent and the transcript scrolling under the panel showed through its rows. */
-  background: var(--menu-surface, var(--color-bg-surface-raised, #3b3b3b));
+  background: var(--bg-panel-2);
   color: var(--text);
-  box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.5),
-    0 2px 6px rgba(0, 0, 0, 0.35);
-  font-size: 12px;
+  box-shadow: var(--elevation);
+  font-size: 13px;
+  border: 1px solid var(--border);
 }
 .ai-running-body {
   display: flex;
@@ -86,7 +86,7 @@
   min-width: 0;
   margin: -2px -6px;
   padding: 2px 6px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: inherit;
   text-align: start;
@@ -111,13 +111,14 @@
   gap: 6px;
   margin-inline-start: auto;
   padding: 2px 8px;
-  border-radius: 4px;
-  background: var(--bg-active);
+  border-radius: 6px;
+  background: var(--bg-control);
   color: var(--text);
-  font-size: 11px;
+  font-size: 12px;
+  border: 1px solid var(--border);
 }
 .ai-running-stop:hover:not(:disabled) {
-  background: var(--bg-pressed);
+  background: var(--bg-selected);
 }
 /* Stopping: the same fill, its words dimmed, so it reads as waiting rather than gone. */
 .ai-running-stop:disabled {
@@ -135,14 +136,14 @@
 }
 .ai-running-more {
   padding: 2px 6px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-faint);
 }
 .ai-running-row {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 .ai-running-row:has(> .ai-running-steps) {
   background: var(--bg-hover);
@@ -156,7 +157,7 @@
   width: 100%;
   min-width: 0;
   padding: 4px 6px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text);
   text-align: start;
@@ -176,7 +177,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-faint);
 }
 .ai-running-failed .ai-running-summary {

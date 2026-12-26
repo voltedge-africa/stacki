@@ -12,7 +12,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: 13px;
   /* Code reads left to right in every language; it sits at the row's end as a field's meta does. */
   direction: ltr;
   text-align: end;
@@ -27,11 +27,12 @@
 .cms-file-fields-preview {
   margin: 0;
   padding: 10px 12px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--bg-input);
   font-weight: 400;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  border: 1px solid var(--border);
 }
 .cms-file-fields-code {
   min-height: 56px;

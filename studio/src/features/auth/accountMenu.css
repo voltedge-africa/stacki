@@ -18,10 +18,10 @@
   margin-inline-start: auto;
   padding: 2px 6px;
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: 6px;
   color: var(--text-dim);
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
 }
 .account-popover .account-action:hover,
 .account-popover .account-sign-out:hover {
@@ -50,7 +50,7 @@
   border-radius: 50%;
   background: var(--bg-input);
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: 13px;
 }
 .account-avatar > img {
   width: 100%;
@@ -67,13 +67,13 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 .account-profile-name > span,
 .account-version {
   color: var(--text-dim);
-  font-size: 10px;
+  font-size: 11px;
 }
 .account-profile > form {
   flex-shrink: 0;
@@ -82,7 +82,7 @@
   padding: 6px 8px;
   background: transparent;
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
 }
 .account-version {
   padding: 0 10px 4px;

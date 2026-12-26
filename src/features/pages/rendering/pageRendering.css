@@ -54,7 +54,7 @@
 }
 .page-rendering-adapter-reason {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.45;
   color: var(--text-dim);
 }
@@ -63,8 +63,9 @@
 }
 .page-rendering-package {
   padding: 8px 10px;
-  border-radius: 4px;
-  background: var(--bg-input);
-  font-size: 12px;
+  border-radius: 6px;
+  background: var(--bg-card);
+  font-size: 13px;
   color: var(--text);
+  border: 1px solid var(--border);
 }

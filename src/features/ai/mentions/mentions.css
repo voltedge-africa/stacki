@@ -2,7 +2,7 @@
    src/ui/chipEditor/chipEditor.css, so a chip looks the same typed and sent. Only what a sent chip adds is here. */
 .mention-chip-view {
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
 }
 button.mention-chip-view {
@@ -17,7 +17,7 @@ button.mention-chip-view {
 /* A chip reached with the keyboard: a brighter fill and a soft glow, no border. */
 .chip-editor-chip:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-line, #6fae52) 55%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-line) 55%, transparent);
 }
 
 /* The card a chip opens to show its value (useChipCard.tsx): the app's tooltip, made wide enough for code and open
@@ -49,7 +49,7 @@ button.mention-chip-view {
 .ai-chip-card-kind {
   flex: none;
   opacity: 0.65;
-  font-size: 11px;
+  font-size: 12px;
 }
 .ai-chip-card-name {
   min-width: 0;
@@ -58,7 +58,7 @@ button.mention-chip-view {
 }
 .ai-chip-card-detail {
   opacity: 0.75;
-  font-size: 11px;
+  font-size: 12px;
   overflow-wrap: anywhere;
 }
 .ai-chip-card-code {
@@ -70,7 +70,7 @@ button.mention-chip-view {
   padding: 8px;
   overflow: auto;
   scrollbar-gutter: stable;
-  border-radius: 4px;
+  border-radius: 6px;
   background: rgba(0, 0, 0, 0.4);
   white-space: pre;
   cursor: text;
@@ -85,7 +85,7 @@ button.mention-chip-view {
 }
 .ai-chip-card-why {
   color: var(--red);
-  font-size: 11px;
+  font-size: 12px;
 }
 .chip-editor-chip.is-copied {
   background: var(--chip-purple-fill-hover);
@@ -121,15 +121,13 @@ button.mention-chip-view {
   padding: 12px;
   overflow-y: auto;
   scrollbar-gutter: stable;
-  border: 0;
-  border-radius: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
   /* One step above the composer's fill, so the card reads as lifted. */
-  background: color-mix(in srgb, var(--menu-surface, var(--color-bg-surface-raised, #3b3b3b)), #fff 8%);
-  color: var(--text, #f5f5f5);
-  box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.5),
-    0 2px 6px rgba(0, 0, 0, 0.35);
-  font-size: 13px;
+  background: var(--bg-panel-2);
+  color: var(--text);
+  box-shadow: var(--elevation);
+  font-size: 14px;
   text-align: start;
 }
 .component-members-search {
@@ -138,15 +136,16 @@ button.mention-chip-view {
   height: 28px;
   margin-block-end: 4px;
   padding-inline: 8px;
-  border: 0;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--border-field);
+  border-radius: var(--radius);
+  background: var(--bg-input);
   color: inherit;
   font: inherit;
 }
 .component-members-search:focus-visible {
-  background: rgba(255, 255, 255, 0.11);
+  background: var(--bg-input);
   outline: none;
+  border-color: var(--accent-line);
 }
 .component-members-group + .component-members-group {
   margin-block-start: 12px;
@@ -158,19 +157,19 @@ button.mention-chip-view {
   padding-block: 0 6px;
   padding-inline: 4px;
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0;
 }
 .component-members-count {
   padding-inline: 6px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  background: var(--bg-card);
   color: var(--text);
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;
+  border: 1px solid var(--border);
 }
 /* A row: the checkbox at the start, then the panel's field (or the slot's icon and name). A mentioned row has a blue-tinted fill. */
 .component-members-prop,
@@ -179,15 +178,15 @@ button.mention-chip-view {
   align-items: flex-start;
   gap: 8px;
   padding: 4px 6px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 .component-members-prop:hover,
 .component-members-slot:hover {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--bg-selected);
 }
 .component-members-prop.is-on,
 .component-members-slot.is-on {
-  background: color-mix(in srgb, var(--accent, #4f8cff) 16%, transparent);
+  background: var(--accent-soft);
 }
 .component-members-slot {
   align-items: center;
@@ -204,8 +203,8 @@ button.mention-chip-view {
 /* The panel's own fields, drawn on a lighter fill than the card with a readable placeholder. */
 .component-members-field input,
 .component-members-field textarea {
-  background: rgba(255, 255, 255, 0.12);
-  color: var(--text, #f5f5f5);
+  background: var(--bg-input);
+  color: var(--text);
 }
 .component-members-field input::placeholder,
 .component-members-field textarea::placeholder {
@@ -231,21 +230,22 @@ button.mention-chip-view {
   justify-content: center;
   width: 16px;
   height: 16px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  background: var(--bg-input);
   color: #fff;
+  box-shadow: inset 0 0 0 1px var(--border-field);
 }
 .component-members-include:hover .component-members-box {
-  background: rgba(255, 255, 255, 0.26);
+  background: var(--bg-selected);
 }
 .component-members-include[aria-checked='true'] .component-members-box {
-  background: var(--accent, #4f8cff);
+  background: var(--accent-line);
 }
 .component-members-include:focus-visible {
   outline: none;
 }
 .component-members-include:focus-visible .component-members-box {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #4f8cff) 45%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-line) 45%, transparent);
 }
 .component-members-label {
   overflow: hidden;
@@ -262,8 +262,8 @@ button.mention-chip-view {
   height: 26px;
   padding-inline: 8px;
   border: 0;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  background: var(--bg-input);
   color: inherit;
   font: inherit;
 }
@@ -280,7 +280,7 @@ button.mention-chip-view {
   margin-block-start: 4px;
   padding-inline: 10px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--red);
   font: inherit;
@@ -302,7 +302,7 @@ button.mention-chip-view {
   width: 16px;
   height: 16px;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 .mention-row-thumb {
   width: 20px;
@@ -317,11 +317,11 @@ button.mention-chip-view {
 /* A CSS class chip: the solid blue of a class tag in the Properties panel (.class-tag, styles.css), white text and icon.
    A variable keeps the purple pill (chipEditor.css), the color variables take everywhere. */
 .chip-editor-chip[data-chip-kind='class'] {
-  background: var(--accent, #3f7a2a);
+  background: var(--accent);
   color: #fff;
 }
 .chip-editor-chip[data-chip-kind='class']:hover {
-  background: var(--accent-hover, #1aa3ff);
+  background: var(--accent-hover);
   color: #fff;
 }
 
@@ -333,14 +333,12 @@ button.mention-chip-view {
   flex-direction: column;
   padding: 4px;
   overflow: hidden;
-  border: 0;
-  border-radius: 6px;
-  background: var(--menu-surface, var(--color-bg-surface-raised, #3b3b3b));
-  color: var(--text, #f5f5f5);
-  box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.5),
-    0 2px 6px rgba(0, 0, 0, 0.35);
-  font-size: 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg-panel-2);
+  color: var(--text);
+  box-shadow: var(--elevation);
+  font-size: 14px;
 }
 .related-css-search {
   flex: none;
@@ -348,9 +346,9 @@ button.mention-chip-view {
   height: 28px;
   margin-block-end: 4px;
   padding-inline: 8px;
-  border: 0;
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--border-field);
+  border-radius: var(--radius);
+  background: var(--bg-input);
   color: inherit;
   font: inherit;
 }
@@ -371,11 +369,11 @@ button.mention-chip-view {
   box-sizing: border-box;
   height: 30px;
   padding: 0 8px;
-  border-radius: 4px;
+  border-radius: 6px;
   cursor: default;
 }
 .related-css-row.is-active {
-  background: color-mix(in srgb, var(--accent, #3f7a2a) 32%, transparent);
+  background: var(--bg-selected);
   color: #fff;
 }
 .related-css-row.is-active .related-css-label {
@@ -388,8 +386,8 @@ button.mention-chip-view {
   flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
-  color: var(--text, #f5f5f5);
-  font-size: 13px;
+  color: var(--text);
+  font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -398,8 +396,8 @@ button.mention-chip-view {
   flex: 0 1000 auto;
   min-width: 0;
   overflow: hidden;
-  color: var(--text-dim, #b8b8b8);
-  font-size: 12px;
+  color: var(--text-dim);
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

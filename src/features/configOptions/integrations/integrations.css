@@ -29,7 +29,7 @@
   min-width: 0;
   overflow: hidden;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
   unicode-bidi: plaintext;
@@ -42,7 +42,7 @@
 }
 .site-addon-option-label {
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
   overflow-wrap: anywhere;
 }
 .site-addon-option-value,
@@ -68,7 +68,7 @@
 .site-addon-list .code-inline {
   min-width: 0;
   max-width: 100%;
-  font-size: 11px;
+  font-size: 12px;
   overflow-wrap: anywhere;
 }
 .site-addon-resolved {
@@ -101,7 +101,7 @@
 }
 .site-addons .settings-chip {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   overflow-wrap: anywhere;
   unicode-bidi: plaintext;
 }

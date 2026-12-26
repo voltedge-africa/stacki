@@ -1,5 +1,4 @@
-/* The robots.txt and sitemap editors. Blocks and rows are set apart by background fills, as across the app;
-   none draws a border or a divider. They live in the Settings panel's width (260px and up). */
+/* The robots.txt and sitemap editors. Blocks are cards with hairline edges. They live in the Settings panel's width (260px and up). */
 .seo {
   display: flex;
   flex-direction: column;
@@ -28,12 +27,15 @@
   align-items: center;
   gap: 4px;
   margin: 0;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
 }
 .seo-made {
   min-width: 0;
   overflow-wrap: anywhere;
   color: var(--text-dim);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .seo-heading .tip-anchor {
   display: inline-flex;
@@ -49,14 +51,16 @@
   gap: 4px;
   max-width: 100%;
   padding: 2px 4px 2px 8px;
-  border-radius: 999px;
-  background: var(--bg-input);
+  border-radius: 6px;
+  background: var(--bg-card);
   color: var(--text-dim);
-  font-size: 10.5px;
+  font-size: 12px;
+  border: 1px solid var(--border);
+  font-weight: 500;
 }
 .seo-chip-warn {
-  background: color-mix(in srgb, #f5a623 18%, transparent);
-  color: var(--text);
+  background: var(--copper-soft);
+  color: var(--copper);
 }
 .seo-section {
   display: flex;
@@ -72,7 +76,7 @@
 }
 .seo-section-head h4 {
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
 }
 .seo-list {
@@ -85,8 +89,9 @@
   flex-direction: column;
   gap: 4px;
   padding: 8px;
-  border-radius: var(--radius);
-  background: var(--bg-hover);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
 }
 .seo-row {
   display: flex;
@@ -102,7 +107,7 @@
   gap: 4px;
   min-width: 0;
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
 }
 .seo-row-text {
   overflow: hidden;
@@ -111,12 +116,12 @@
 }
 .seo-muted {
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: 12px;
 }
 .seo-empty-line {
   padding: 2px 0;
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: 12px;
 }
 .seo-icon-button {
   display: inline-flex;
@@ -127,7 +132,7 @@
   height: 24px;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-faint);
 }
@@ -148,8 +153,9 @@
   gap: 8px;
   min-width: 0;
   padding: 6px 6px 6px 8px;
-  border-radius: var(--radius);
-  background: var(--bg-input);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
 }
 .seo-notice-text {
   flex: 1 1 auto;
@@ -195,8 +201,9 @@ input.seo-commit {
   border-radius: var(--radius);
   background: var(--bg-input);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.55;
+  border: 1px solid var(--border);
 }
 .seo-links {
   max-height: 220px;
@@ -207,7 +214,7 @@ input.seo-commit {
   padding: 2px 0;
   overflow-wrap: anywhere;
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
 }
 .seo-code {
   display: flex;
@@ -230,7 +237,7 @@ input.seo-commit {
   overflow: hidden;
   color: var(--text-faint);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -239,6 +246,7 @@ input.seo-commit {
   overflow: hidden;
   border-radius: var(--radius);
   background: var(--bg-input);
+  border: 1px solid var(--border);
 }
 .seo-code-editor .cm-host,
 .seo-code-editor .cm-editor {
@@ -256,7 +264,7 @@ input.seo-commit {
   display: inline-flex;
 }
 .seo-status-warn .settings-info {
-  color: #f5a623;
+  color: var(--amber);
 }
 
 /* The line under the status: the pill saying what is shown, and the one action that fits, at its end. */
@@ -287,12 +295,13 @@ input.seo-commit {
   max-width: 100%;
   min-height: 20px;
   padding: 1px 8px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-card);
   color: var(--text-dim);
-  font-size: 10.5px;
+  font-size: 12px;
   white-space: nowrap;
+  font-weight: 500;
 }
 .seo-pill-label {
   min-width: 0;
@@ -306,12 +315,12 @@ input.seo-commit {
   color: var(--green);
 }
 .seo-pill-switch:hover {
-  background: var(--bg-active);
+  background: var(--bg-selected);
   color: var(--text);
 }
 .seo-pill-warn {
-  background: color-mix(in srgb, #f5a623 18%, transparent);
-  color: var(--text);
+  background: var(--copper-soft);
+  color: var(--copper);
 }
 .seo-pill-quiet {
   background: transparent;
@@ -326,7 +335,7 @@ input.seo-commit {
   gap: 6px;
   min-height: 26px;
   padding-block: 2px;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 /* A build on its way: the button itself breathes; no spinner and no words elsewhere. */
 .seo-build-busy {
@@ -354,11 +363,12 @@ input.seo-commit {
 }
 .seo-section-note {
   padding: 0 6px;
-  border-radius: 999px;
-  background: var(--bg-input);
+  border-radius: 6px;
+  background: var(--bg-card);
   color: var(--text-faint);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 400;
+  border: 1px solid var(--border);
 }
 .seo-generated-view {
   display: flex;

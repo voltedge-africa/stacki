@@ -75,7 +75,7 @@ webstudio-popover > .webstudio-kit-popover-body {
   max-width: calc(100vw - 32px);
   padding: 16px;
   background: var(--webstudio-bg-popover);
-  border-radius: 6px;
+  border-radius: 8px;
   box-shadow: var(--webstudio-shadow-popover);
   color: var(--webstudio-text);
 }
@@ -87,7 +87,7 @@ webstudio-popover > .webstudio-kit-popover-body {
   padding: 12px;
 }
 .webstudio-kit-confirm-heading {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -95,7 +95,7 @@ webstudio-popover > .webstudio-kit-popover-body {
   margin-top: 6px;
 }
 .webstudio-kit-confirm-message {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.55;
   color: var(--webstudio-text-muted);
   white-space: pre-line;
@@ -126,7 +126,7 @@ webstudio-popover > .webstudio-kit-popover-body {
 .webstudio-ui ::-webkit-scrollbar-thumb {
   background: var(--scrollbar-thumb);
   border: 2px solid transparent;
-  border-radius: 4px;
+  border-radius: 6px;
   background-clip: padding-box;
 }
 .webstudio-ui ::-webkit-scrollbar-thumb:hover,

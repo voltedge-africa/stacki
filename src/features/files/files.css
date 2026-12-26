@@ -32,9 +32,9 @@
   align-items: center;
   gap: 4px;
   padding-inline-end: 6px;
-  border-radius: 4px;
+  border-radius: 6px;
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
   user-select: none;
   white-space: nowrap;
@@ -74,7 +74,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 4px;
+  border-radius: 6px;
   color: var(--text-faint);
 }
 
@@ -120,14 +120,14 @@
   min-width: 0;
   height: 20px;
   padding-inline: 4px;
-  border: none;
+  border: 1px solid var(--border-field);
   border-radius: 3px;
   background: var(--bg-input);
   color: var(--text);
   font: inherit;
 }
 .files-name-input[aria-invalid='true'] {
-  background: color-mix(in srgb, #ff5a5a 22%, transparent);
+  background: var(--danger-soft);
 }
 
 .files-menu-anchor {
@@ -175,10 +175,10 @@
   gap: 4px;
   padding-inline: 6px;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
   text-align: start;
   white-space: nowrap;
 }
@@ -193,7 +193,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 /* The editor over the canvas. */
@@ -245,7 +245,7 @@
 }
 .files-editor-status {
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: 12px;
   white-space: nowrap;
 }
 .files-editor-conflict {
@@ -255,10 +255,10 @@
   height: 24px;
   padding-inline: 8px;
   border: none;
-  border-radius: 4px;
-  background: color-mix(in srgb, #ffb020 20%, transparent);
+  border-radius: 6px;
+  background: var(--copper-soft);
   color: var(--text);
-  font-size: 11px;
+  font-size: 12px;
 }
 /* A narrow header: Open in canvas keeps its icon (its tooltip names it), then the save status gives way. The dirty
    dot before the name and the blue Save still say whether the file is saved. */
@@ -281,7 +281,7 @@
 .files-editor-canvas {
   height: 24px;
   padding-inline: 10px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .files-editor-body {
   position: relative;
@@ -386,7 +386,7 @@
   gap: 8px;
   height: 27px;
   padding-inline: 10px 4px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .files-change-title {
   color: var(--text);

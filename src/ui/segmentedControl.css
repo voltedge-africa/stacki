@@ -18,10 +18,11 @@
   gap: var(--seg-gap);
   width: 100%;
   padding: var(--seg-pad);
-  border-radius: var(--radius-input);
+  border-radius: var(--radius);
   /* Recessed track (`inset`, matching the app's dark input fields) so the lifted
      active indicator (`surface`, matching buttons/tags) reads with clear contrast. */
-  background: var(--color-bg-inset);
+  background: var(--bg-input);
+  box-shadow: inset 0 0 0 1px var(--border);
 }
 /* 'hug' variant: the track shrinks to fit its segments (no full-width stretch),
    each segment sizes to its own content, and the indicator (measured in
@@ -43,7 +44,7 @@
   border-radius: var(--radius-sm);
   /* Active segment = a lifted control pill. Surface-aware like the dropdown button
      and slider fill: --color-bg-surface normally, one step up on a surface. */
-  background: var(--surface-control);
+  background: var(--bg-selected);
   pointer-events: none;
 }
 .u-segmented-indicator.is-animated {
@@ -123,14 +124,15 @@
   width: max-content;
   max-width: min(300px, 88vw);
   padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-surface-overlay);
+  border-radius: var(--radius-card);
+  background: var(--bg-panel-2);
   color: var(--color-text-secondary);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--elevation);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-xs);
   line-height: var(--line-height-normal);
   pointer-events: none;
+  border: 1px solid var(--border);
 }
 .u-segmented-popup strong {
   color: var(--color-text-primary);
@@ -154,9 +156,9 @@
 }
 .u-segmented-popup.is-above .u-segmented-popup-arrow {
   top: 100%;
-  border-top-color: var(--color-bg-surface-overlay);
+  border-top-color: var(--bg-panel-2);
 }
 .u-segmented-popup.is-below .u-segmented-popup-arrow {
   bottom: 100%;
-  border-bottom-color: var(--color-bg-surface-overlay);
+  border-bottom-color: var(--bg-panel-2);
 }

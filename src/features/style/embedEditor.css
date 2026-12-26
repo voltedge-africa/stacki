@@ -104,15 +104,17 @@
   width: max-content;
   max-width: 220px;
   padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg-surface-overlay);
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel-2);
   color: var(--color-text-primary);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-regular);
   line-height: var(--line-height-normal);
   text-align: start;
   white-space: normal;
-  box-shadow: var(--shadow-md);
+  box-shadow:
+    0 0 0 1px var(--border),
+    var(--elevation);
   opacity: 0;
   transform: translateY(-2px);
   pointer-events: none;
@@ -253,8 +255,7 @@
   font-size: var(--font-size-2xs);
   padding: 1px var(--space-3);
   border-radius: var(--radius-md);
-  text-transform: uppercase;
-  letter-spacing: var(--letter-spacing-wide);
+  letter-spacing: var(--letter-spacing-normal);
   background: var(--color-warning-bg);
   color: var(--color-warning);
 }
@@ -345,12 +346,9 @@
 }
 
 .embed-editor_section-title {
-  /* A strip label, as on every Voltedge panel: small, uppercase and spaced, never display type. */
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--color-text-secondary);
+  color: var(--color-text-primary);
 }
 
 /* What is inside a section, said at its right edge. Orange = something styles
@@ -445,7 +443,7 @@
   grid-template-rows: 21.4286% minmax(0, 1fr) 21.4286%;
   align-items: center;
   justify-items: center;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
 .embed-editor_spacing-padding {
@@ -467,7 +465,8 @@
   grid-template-rows: 40% minmax(0, 1fr) 40%;
   align-items: center;
   justify-items: center;
-  border-radius: 4px;
+  border-radius: 6px;
+  --ee-tri-fill: var(--color-bg-inset);
 }
 
 /* The four trapezoids, drawn + masked in SpacingFill so the frame band has rounded
@@ -495,6 +494,9 @@
   touch-action: pan-y;
   -webkit-touch-callout: none;
   transition: fill var(--transition-fast);
+  stroke: var(--color-border-default);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
 }
 .embed-editor_spacing-tri.is-top,
 .embed-editor_spacing-tri.is-bottom {
@@ -506,23 +508,23 @@
 }
 
 .embed-editor_spacing-tri.is-top {
-  fill: color-mix(in srgb, #fff 9%, var(--color-bg-surface));
+  fill: var(--ee-tri-fill, var(--color-bg-surface));
 }
 .embed-editor_spacing-tri.is-bottom {
-  fill: color-mix(in srgb, #000 16%, var(--color-bg-surface));
+  fill: var(--ee-tri-fill, var(--color-bg-surface));
 }
 .embed-editor_spacing-tri.is-left {
-  fill: color-mix(in srgb, #fff 3%, var(--color-bg-surface));
+  fill: var(--ee-tri-fill, var(--color-bg-surface));
 }
 .embed-editor_spacing-tri.is-right {
-  fill: color-mix(in srgb, #000 8%, var(--color-bg-surface));
+  fill: var(--ee-tri-fill, var(--color-bg-surface));
 }
 
 /* Hover / active (dragging): brighten the handle to signal it's editable. Placed
    after the per-side fills so it wins at equal specificity. */
 .embed-editor_spacing-tri:hover,
 .embed-editor_spacing-tri:active {
-  fill: color-mix(in srgb, #fff 14%, var(--color-bg-surface));
+  fill: var(--color-bg-surface-high);
 }
 
 /* Centre placeholder — the innermost dark content bar filling the padding hole. */
@@ -532,7 +534,7 @@
   z-index: 1;
   place-self: stretch;
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, #000 52%, var(--color-bg-surface));
+  background: var(--color-bg-page);
 }
 
 .embed-editor_spacing-tag {
@@ -541,8 +543,7 @@
   left: 7px; /* physical: tag inside LTR spacing box */
   z-index: 2;
   font-size: 9px;
-  letter-spacing: var(--letter-spacing-wide);
-  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-normal);
   color: var(--color-text-secondary);
   pointer-events: none;
 }
@@ -712,10 +713,10 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: var(--border-width-thin) solid var(--color-border-default);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-surface-overlay);
-  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel-2);
+  box-shadow: var(--elevation);
 }
 .embed-editor_spacing-popover-row {
   display: flex;
@@ -1195,8 +1196,8 @@
 .embed-editor_grad-grid-cell.is-active .embed-editor_grad-grid-dot {
   width: 12px;
   height: 12px;
-  background: var(--color-info);
-  box-shadow: 0 0 0 2px var(--color-info-border);
+  background: var(--accent-line);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-line) 30%, transparent);
 }
 .embed-editor_grad-pos-fields {
   display: flex;
@@ -1247,7 +1248,7 @@
   color: var(--color-text-primary);
 }
 .embed-editor_grad-size.is-active {
-  background: var(--color-info-border);
+  background: var(--bg-selected);
   color: var(--color-info);
 }
 /* Stops bar. */
@@ -1332,7 +1333,7 @@
 .embed-editor_grad-handle.is-active {
   width: 15px;
   height: 15px;
-  border-color: var(--color-info);
+  border-color: var(--accent-line);
   z-index: 2;
 }
 .embed-editor_grad-handle:active {
@@ -1370,7 +1371,7 @@
   /* A filled box, lighter than the panel: the black inset fill with a hairline
      border vanished against the panel's own dark background. */
   border: 0;
-  background: rgba(255, 255, 255, 0.18);
+  background: var(--color-bg-surface-high);
   cursor: pointer;
   transition:
     background var(--transition-fast),
@@ -1404,7 +1405,9 @@
 .embed-editor_grad-check input[type='checkbox']:focus-visible,
 .embed-editor_check input[type='checkbox']:focus-visible {
   outline: none;
-  box-shadow: var(--shadow-focus);
+  box-shadow:
+    0 0 0 var(--border-width-default) var(--color-border-focus),
+    0 0 0 3px color-mix(in srgb, var(--color-border-focus) 25%, transparent);
 }
 .embed-editor_grad-check input[type='checkbox']:disabled,
 .embed-editor_check input[type='checkbox']:disabled {
@@ -1455,7 +1458,7 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: var(--color-info);
+  background: var(--accent-line);
   transform: translate(-50%, -50%);
 }
 .embed-editor_grad-rotate {
@@ -1561,10 +1564,10 @@
   display: flex;
   flex-direction: column;
   padding: 0;
-  border-top: 1px solid var(--color-border-default);
-  border-bottom: 1px solid var(--color-border-default);
-  background: var(--color-bg-surface);
-  box-shadow: var(--shadow-lg);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-panel-2);
+  box-shadow: var(--elevation);
 }
 /* Layer editor popover — anchored below the row it edits (LayerPopover). The outer
    wrapper holds the fixed coordinates; the inner box fills it, so
@@ -1591,10 +1594,10 @@
      screen, which is the only case it was ever for. */
   overflow: visible;
   padding: var(--space-4);
-  border: var(--border-width-thin) solid var(--color-border-strong);
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: var(--color-bg-surface);
-  box-shadow: var(--shadow-lg);
+  background: var(--bg-panel-2);
+  box-shadow: var(--elevation);
 }
 .embed-editor_bg-caption {
   display: inline-flex;
@@ -1854,6 +1857,7 @@
   text-align: start;
   cursor: pointer;
   transition: background var(--transition-fast);
+  box-shadow: inset 0 0 0 1px var(--color-border-default);
 }
 .embed-editor_clip-trigger:hover:not(:disabled) {
   background: var(--surface-control-hover);
@@ -1901,10 +1905,10 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  border-top: 1px solid var(--color-border-default);
-  border-bottom: 1px solid var(--color-border-default);
-  background: var(--color-bg-page);
-  box-shadow: var(--shadow-lg);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-panel-2);
+  box-shadow: var(--elevation);
 }
 .embed-editor_clip-modal-head {
   flex-shrink: 0;
@@ -1951,10 +1955,10 @@
   scrollbar-gutter: stable;
   display: flex;
   flex-direction: column;
-  border-top: 1px solid var(--color-border-default);
-  border-bottom: 1px solid var(--color-border-default);
-  background: var(--color-bg-surface);
-  box-shadow: var(--shadow-lg);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-panel-2);
+  box-shadow: var(--elevation);
 }
 .embed-editor_grid-modal-head {
   display: flex;
@@ -2162,17 +2166,17 @@
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-4);
-  background: var(--color-bg-surface-raised);
-  border-top: var(--border-width-thin) solid var(--color-border-default);
-  border-bottom: var(--border-width-thin) solid var(--color-border-default);
-  box-shadow: var(--shadow-lg);
+  background: var(--bg-panel-2);
+  border-top: var(--border-width-thin) solid var(--border);
+  border-bottom: var(--border-width-thin) solid var(--border);
+  box-shadow: var(--elevation);
 }
 .embed-editor_grid-popover-caret {
   position: absolute;
   top: -6px;
   width: 11px;
   height: 11px;
-  background: var(--color-bg-surface-raised);
+  background: var(--bg-panel-2);
   border-left: var(--border-width-thin) solid var(--color-border-default); /* physical: caret placed by measured left */
   border-top: var(--border-width-thin) solid var(--color-border-default);
   transform: translateX(-50%) rotate(45deg);
@@ -2223,11 +2227,14 @@
   font-size: var(--font-size-sm);
   line-height: 1.6;
   resize: vertical;
+  box-shadow: inset 0 0 0 1px var(--color-border-default);
 }
 .embed-editor_grid-expression:focus-visible,
 .embed-editor_gradient-code-field:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 var(--border-width-default) var(--color-border-focus);
+  box-shadow:
+    0 0 0 var(--border-width-default) var(--color-border-focus),
+    0 0 0 3px color-mix(in srgb, var(--color-border-focus) 25%, transparent);
 }
 
 /* A labelled on/off, drawn as the same blue pill every other toggle in the panel
@@ -2304,6 +2311,7 @@
   padding: var(--space-2);
   border-radius: var(--radius-input);
   background: var(--color-bg-inset);
+  box-shadow: inset 0 0 0 1px var(--color-border-default);
 }
 /* The segmented control drops its own track/padding — the bar provides them. */
 .embed-editor_grid-dir-bar .u-segmented {
@@ -2317,7 +2325,9 @@
   background: transparent;
 }
 .embed-editor_grid-dir-bar.is-custom:focus-within {
-  box-shadow: 0 0 0 var(--border-width-default) var(--color-border-focus);
+  box-shadow:
+    0 0 0 var(--border-width-default) var(--color-border-focus),
+    0 0 0 3px color-mix(in srgb, var(--color-border-focus) 25%, transparent);
 }
 
 /* Align: X (justify-items) + Y (align-items) dropdowns side by side. */
@@ -2392,7 +2402,7 @@
   border-radius: var(--radius-input);
   /* A dark inset well; a faint inner hairline defines its edge against the section. */
   background: var(--color-bg-inset);
-  box-shadow: inset 0 0 0 1px var(--color-border-subtle);
+  box-shadow: inset 0 0 0 1px var(--color-border-default);
   overflow: hidden;
 }
 .embed-editor_align-dots {
@@ -2696,7 +2706,7 @@
   color: var(--color-text-primary);
 }
 .embed-editor_inset-preset.is-selected {
-  background: var(--color-bg-surface-high);
+  background: var(--bg-selected);
   color: var(--color-text-primary);
 }
 .embed-editor_inset-preset:disabled {
@@ -2813,6 +2823,7 @@
   padding: var(--space-1);
   border-radius: var(--radius-input);
   background: var(--color-bg-inset);
+  box-shadow: inset 0 0 0 1px var(--color-border-default);
 }
 
 /* The selected segment, as one thing that moves rather than four that take
@@ -2826,7 +2837,7 @@
   left: 0; /* physical: indicator moved by measured translateX */
   width: 0;
   border-radius: var(--radius-sm);
-  background: var(--surface-control);
+  background: var(--color-bg-surface-raised);
   pointer-events: none;
 }
 
@@ -2941,7 +2952,9 @@
 /* Focus affordance is a ring on the chip (custom mode only, so the segmented
    buttons are unaffected) — the field's dark background never changes. */
 .embed-editor_display.is-custom:focus-within {
-  box-shadow: 0 0 0 var(--border-width-default) var(--color-border-focus);
+  box-shadow:
+    0 0 0 var(--border-width-default) var(--color-border-focus),
+    0 0 0 3px color-mix(in srgb, var(--color-border-focus) 25%, transparent);
 }
 
 /* The box a control's menu is placed in (ControlMenu, MenuParts.tsx). */
@@ -2954,10 +2967,10 @@
   display: flex;
   flex-direction: column;
   padding: var(--space-2);
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-surface-overlay);
-  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel-2);
+  box-shadow: var(--elevation);
 }
 .embed-editor_display-menu-item {
   display: flex;
@@ -2977,7 +2990,7 @@
 }
 .embed-editor_display-menu-item:is(:hover, :focus-visible) {
   outline: none;
-  background: var(--color-bg-hover);
+  background: var(--bg-selected);
 }
 .embed-editor_display-menu-item.is-selected {
   color: var(--color-info);
@@ -3002,10 +3015,10 @@
   display: flex;
   flex-direction: column;
   padding: var(--space-2);
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-surface-overlay);
-  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel-2);
+  box-shadow: var(--elevation);
 }
 .embed-editor_direction-group {
   display: flex;
@@ -3045,7 +3058,7 @@
 }
 .embed-editor_direction-item:is(:hover, :focus-visible) {
   outline: none;
-  background: var(--color-bg-hover);
+  background: var(--bg-selected);
   color: var(--color-text-primary);
 }
 .embed-editor_direction-item.is-selected {
@@ -3127,7 +3140,7 @@
   grid-template-rows: 42.8571% minmax(0, 1fr) 42.8571%;
   align-items: center;
   justify-items: center;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
 /* Indent the inset box (and its popover) to the control column so it's only as wide
@@ -3161,10 +3174,10 @@
   overflow-x: hidden;
   scrollbar-gutter: stable;
   overscroll-behavior: contain;
-  border: var(--border-width-thin) solid var(--color-border-default);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-surface-overlay);
-  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel-2);
+  box-shadow: var(--elevation);
 }
 .embed-editor_propsuggest-item {
   display: block;
@@ -3185,7 +3198,7 @@
   cursor: pointer;
 }
 .embed-editor_propsuggest-item.is-active {
-  background: var(--color-bg-hover);
+  background: var(--bg-selected);
 }
 
 /* Footer: the add-property control on the left, the embed source badge pinned
@@ -3329,12 +3342,9 @@
   outline-offset: var(--border-width-default);
 }
 .embed-editor_css-code-title {
-  /* A strip label, as on every Voltedge panel: small, uppercase and spaced, never display type. */
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--color-text-secondary);
+  color: var(--color-text-primary);
 }
 .embed-editor_css-code-source {
   margin-inline-start: auto;
@@ -3392,7 +3402,7 @@
   margin: 0;
   padding: var(--space-5);
   border: 0;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-card);
   background: var(--color-bg-surface);
   color: var(--color-text-primary);
   font-family: var(--font-family-mono);
@@ -3405,10 +3415,13 @@
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
   tab-size: 2;
+  box-shadow: inset 0 0 0 1px var(--color-border-default);
 }
 .embed-editor_css-code-preview:focus-visible {
   outline: none;
-  box-shadow: var(--shadow-focus);
+  box-shadow:
+    0 0 0 var(--border-width-default) var(--color-border-focus),
+    0 0 0 3px color-mix(in srgb, var(--color-border-focus) 25%, transparent);
 }
 .embed-editor_css-code-line {
   display: block;
@@ -3440,21 +3453,23 @@
 .embed-editor_css-code-empty {
   margin: 0;
   padding: var(--space-5);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-card);
   background: var(--color-bg-surface);
   color: var(--color-text-tertiary);
   font-size: var(--font-size-sm);
+  box-shadow: inset 0 0 0 1px var(--color-border-default);
 }
 
 /* ── Empty / errors ── */
 
 .embed-editor_empty {
   padding: var(--space-7) var(--space-5);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-card);
   background: var(--color-bg-surface);
   color: var(--color-text-tertiary);
   font-size: var(--font-size-sm);
   text-align: center;
+  box-shadow: inset 0 0 0 1px var(--color-border-default);
 }
 
 .embed-editor_errors {
@@ -3631,9 +3646,11 @@
   flex-wrap: wrap;
   gap: var(--space-3);
   padding: var(--space-5);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-surface-raised);
-  box-shadow: var(--shadow-lg);
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel-2);
+  box-shadow:
+    0 0 0 1px var(--border),
+    var(--elevation);
   pointer-events: none;
 }
 .embed-editor_element-tip-chip {
@@ -3767,9 +3784,9 @@
   gap: var(--space-3);
   margin-top: var(--space-3);
   padding: var(--space-3);
-  border: var(--border-width-thin) solid var(--color-border-default);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
 }
 .embed-editor_add-query-field {
   position: relative;
@@ -3834,7 +3851,7 @@
   gap: var(--space-2);
   min-height: 2rem;
   padding: 0.25rem 0.5rem;
-  border-radius: calc(var(--radius-xl) - var(--space-3));
+  border-radius: var(--radius-sm);
   color: var(--color-text-primary);
   font-family: var(--font-family-sans);
   font-size: 0.8125rem;
@@ -3842,7 +3859,7 @@
   cursor: pointer;
 }
 .embed-editor_aq-row.is-active {
-  background: var(--color-bg-hover);
+  background: var(--bg-selected);
 }
 .embed-editor_aq-row.is-added {
   color: var(--color-text-secondary);
@@ -3900,13 +3917,14 @@
   flex-direction: column;
   gap: var(--space-3);
   background: var(--color-bg-inset);
-  border: var(--border-width-default) solid transparent;
+  border: var(--border-width-default) solid var(--color-border-default);
   border-radius: var(--radius-md);
 }
 /* Blue border only while the add input is focused (clicking a tag focuses the chip
    button, which shouldn't light the box). */
 .embed-editor_selectors:has(.embed-editor_selector-add:focus) {
   border-color: var(--color-border-focus);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-border-focus) 25%, transparent);
 }
 /* The well wraps the selector tags; the add input follows the last one inline.
    Clicking any empty space in it focuses the input. Keeps a min height so the black
@@ -4230,10 +4248,10 @@
   overflow-y: auto;
   scrollbar-gutter: stable;
   padding: var(--space-1);
-  border: var(--border-width-thin) solid var(--color-border-default);
-  border-radius: var(--radius-md);
-  background: var(--surface-overlay, var(--color-bg-surface-raised));
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel-2);
+  box-shadow: var(--elevation);
 }
 .embed-editor_suggest-item {
   display: flex;
@@ -4243,14 +4261,14 @@
   width: 100%;
   padding: var(--space-2) var(--space-3);
   border: none;
-  border-radius: var(--radius-sm, 4px);
+  border-radius: var(--radius-sm, 6px);
   background: transparent;
   color: var(--color-text-primary);
   text-align: start;
   cursor: pointer;
 }
 .embed-editor_suggest-item.is-active {
-  background: var(--color-info-border);
+  background: var(--bg-selected);
   color: var(--color-text-primary);
 }
 /* A name that cannot be a class: the error tint behind the text, no border; the reason is a toast. */
@@ -4262,7 +4280,7 @@
    border, so the name keeps its width and reads as one word. */
 .embed-editor_suggest-hit {
   border-radius: var(--radius-xs);
-  background: color-mix(in srgb, var(--color-info) 28%, transparent);
+  background: var(--copper-soft);
   color: inherit;
 }
 .embed-editor_suggest-sel {
@@ -4277,8 +4295,7 @@
   flex: none;
   font-size: 10px;
   color: var(--color-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--letter-spacing-normal);
 }
 .embed-editor_suggest-item.is-active .embed-editor_suggest-kind {
   color: var(--color-text-primary);
@@ -4400,10 +4417,10 @@
   min-width: 220px;
   max-width: min(320px, calc(100vw - var(--space-6)));
   padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-surface-overlay);
-  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel-2);
+  box-shadow: var(--elevation);
 }
 .embed-editor_provenance-head {
   display: flex;
@@ -4497,7 +4514,7 @@
     opacity var(--transition-fast);
 }
 .embed-editor_provenance-item.is-clickable:hover {
-  background: var(--color-bg-hover);
+  background: var(--bg-selected);
   opacity: 1;
 }
 .embed-editor_provenance-item.is-clickable:focus-visible {
@@ -4671,6 +4688,7 @@
   transition:
     background var(--transition-fast),
     color var(--transition-fast);
+  box-shadow: inset 0 0 0 1px var(--color-border-default);
 }
 .embed-editor_more-btn:hover:not(:disabled),
 .embed-editor_more-btn.is-open {
@@ -4699,10 +4717,10 @@
   display: flex;
   flex-direction: column;
   padding: 0 var(--space-4) var(--space-3);
-  border: var(--border-width-thin) solid var(--color-border-default);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-surface-overlay);
-  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel-2);
+  box-shadow: var(--elevation);
 }
 .embed-editor_more-head {
   display: flex;
@@ -4929,10 +4947,10 @@
   background: var(--color-text-secondary);
 }
 .embed-editor_bg-poscell.is-active {
-  background: var(--color-info-border);
+  background: var(--bg-selected);
 }
 .embed-editor_bg-poscell.is-active::before {
-  background: var(--color-info);
+  background: var(--accent-line);
   transform: scale(1.5);
 }
 .embed-editor_bg-poscell:disabled {
@@ -5022,7 +5040,7 @@
   transition: border-color var(--transition-fast);
 }
 .embed-editor_bg-picker-item:hover {
-  border-color: var(--color-info);
+  border-color: var(--color-border-strong);
 }
 .embed-editor_bg-picker-item img {
   width: 100%;
@@ -5284,7 +5302,7 @@
   cursor: pointer;
 }
 .embed-editor_trans-easing-btn:hover:not(:disabled) {
-  border-color: var(--color-border-focus);
+  border-color: var(--color-border-strong);
 }
 .embed-editor_trans-easing-btn:disabled {
   cursor: default;
@@ -5306,10 +5324,10 @@
   max-height: 100vh;
   display: flex;
   flex-direction: column;
-  border-top: var(--border-width-thin) solid var(--color-border-default);
-  border-bottom: var(--border-width-thin) solid var(--color-border-default);
-  background: var(--color-bg-surface);
-  box-shadow: var(--shadow-lg);
+  border-top: var(--border-width-thin) solid var(--border);
+  border-bottom: var(--border-width-thin) solid var(--border);
+  background: var(--bg-panel-2);
+  box-shadow: var(--elevation);
   overflow: hidden;
 }
 .embed-editor_ease-head {
@@ -5370,11 +5388,11 @@
 .embed-editor_ease-axis {
   fill: var(--color-text-tertiary);
   font-size: 16px;
-  letter-spacing: 0.14em;
+  letter-spacing: var(--letter-spacing-normal);
 }
 .embed-editor_ease-play-dot {
   fill: #fff;
-  stroke: var(--color-info);
+  stroke: var(--accent-line);
   stroke-width: 1.5;
 }
 /* The right-edge playhead — a light home-plate marker that slides up with progress. */
@@ -5402,7 +5420,7 @@
   stroke-width: 1;
 }
 .embed-editor_ease-handle-line {
-  stroke: var(--color-info);
+  stroke: var(--accent-line);
   stroke-width: 1.5;
 }
 .embed-editor_ease-path {
@@ -5411,7 +5429,7 @@
   stroke-width: 2;
 }
 .embed-editor_ease-handle {
-  fill: var(--color-info);
+  fill: var(--accent-line);
   stroke: var(--color-bg-surface);
   stroke-width: 1.5;
   cursor: grab;
@@ -5443,7 +5461,7 @@
      them scrolling inside it. */
   max-height: min(70vh, 560px);
   border: var(--border-width-thin) solid var(--color-border-default);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
 }
 .embed-editor_ease-presets {
   padding: var(--space-4);
@@ -5517,7 +5535,7 @@
   color: var(--color-text-primary);
 }
 .embed-editor_ease-preset.is-active {
-  border-color: var(--color-info);
+  border-color: var(--accent-line);
   color: var(--color-info);
 }
 .embed-editor_ease-mini {
@@ -5571,7 +5589,9 @@
 
 .embed-editor_varconnect-editor:focus {
   outline: none;
-  box-shadow: 0 0 0 var(--border-width-default) var(--color-border-focus);
+  box-shadow:
+    0 0 0 var(--border-width-default) var(--color-border-focus),
+    0 0 0 3px color-mix(in srgb, var(--color-border-focus) 25%, transparent);
 }
 
 /* Syntax colors for a value edited as code (see lib/css-code.ts). Kept close to
@@ -5814,10 +5834,12 @@
   padding: var(--space-2);
   /* One step darker than the overlay the other menus use, so the list reads as its own
      surface; all four corners share the menu radius and the content is clipped to it. */
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  background: var(--color-bg-surface);
-  box-shadow: var(--shadow-lg);
+  background: var(--bg-panel-2);
+  box-shadow:
+    0 0 0 1px var(--border),
+    var(--elevation);
 }
 /* The search: compact, a raised fill rather than the black inset well, the glass inside it. */
 /* The search row: the field and the view-options button, with spacing only (no fill, no hairline). */
@@ -6024,11 +6046,11 @@
   cursor: pointer;
 }
 .embed-editor_varpicker-item:hover {
-  background: var(--color-bg-hover);
+  background: var(--bg-selected);
 }
 /* The row the arrow keys are on while a reference is typed in the field. */
 .embed-editor_varpicker-item.is-active {
-  background: var(--color-bg-hover);
+  background: var(--bg-selected);
 }
 /* The currently-applied variable: a purple tint + a trailing check + purple glyph/name. */
 .embed-editor_varpicker-item.is-selected {
@@ -6130,7 +6152,7 @@
   padding: var(--space-3) 0;
 }
 .embed-editor_tsettings-section + .embed-editor_tsettings-section {
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid var(--color-border-default);
 }
 .embed-editor_tsettings-section:first-child {
   padding-top: 0;
@@ -6164,7 +6186,6 @@
   flex: none;
   font-size: var(--font-size-2xs);
   color: var(--color-text-tertiary);
-  text-transform: uppercase;
 }
 
 /* ── The panel's value field ──────────────────────────────────────────────── */
@@ -6181,9 +6202,12 @@
   border-radius: var(--radius-input);
   background: var(--color-bg-inset);
   transition: box-shadow var(--transition-fast);
+  box-shadow: inset 0 0 0 1px var(--color-border-default);
 }
 .embed-editor_field:focus-within {
-  box-shadow: 0 0 0 var(--border-width-default) var(--color-border-focus);
+  box-shadow:
+    0 0 0 var(--border-width-default) var(--color-border-focus),
+    0 0 0 3px color-mix(in srgb, var(--color-border-focus) 25%, transparent);
 }
 /* The input in it is the same input as everywhere else, less the chrome the box
    now provides — including its own ring, which would draw a second one inside, and
@@ -6200,8 +6224,7 @@
   flex: none;
   padding-inline-end: var(--space-3);
   font-size: var(--font-size-2xs);
-  color: var(--color-text-tertiary);
-  text-transform: uppercase; /* DEG / % — Webflow shows the unit uppercase */
+  color: var(--color-text-tertiary); /* DEG / % — Webflow shows the unit uppercase */
 }
 
 /* A context row's source chip, toned like the "Add custom styles in" tag: green
@@ -6234,13 +6257,14 @@
   min-width: 12px;
   height: 12px;
   padding: 0 2px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--color-bg-inset);
   color: var(--color-text-secondary);
   font-size: 9px;
   font-weight: 700;
   line-height: 1;
   pointer-events: none;
+  box-shadow: inset 0 0 0 1px var(--color-border-default);
 }
 /* Inside a spacing label the mark sits after the number, in the flow. */
 .embed-editor_spacing-label .embed-editor_important-badge {

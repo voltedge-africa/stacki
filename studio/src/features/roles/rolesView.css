@@ -19,16 +19,17 @@
   gap: 8px;
 }
 .roles-view-role {
-  background: var(--bg-panel-2);
-  border-radius: var(--radius);
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
   padding: 8px;
   display: flex;
   flex-direction: column;
   gap: 4px;
+  border: 1px solid var(--border);
 }
 .roles-view-role h4 {
   margin: 0 0 4px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-dim);
 }
 .roles-view-member {
@@ -56,27 +57,28 @@
 }
 .roles-view-you {
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: 12px;
 }
 .roles-view-form {
-  background: var(--bg-active);
-  border-radius: var(--radius);
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
   padding: 12px;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  border: 1px solid var(--border);
 }
 .roles-view-form label {
   display: flex;
   flex-direction: column;
   gap: 4px;
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: 13px;
 }
 .roles-view-form input {
   background: var(--bg-input);
   color: var(--text);
-  border: 0;
+  border: 1px solid var(--border-field);
   border-radius: var(--radius);
   padding: 6px 8px;
 }
@@ -102,16 +104,18 @@
   border-radius: var(--radius);
   padding: 6px 8px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   /* A link reads left to right in every language: a right-to-left interface never mirrors it. */
   direction: ltr;
   unicode-bidi: isolate;
+  border: 1px solid var(--border);
 }
 .roles-view-reminder {
   background: var(--accent-soft);
   border-radius: var(--radius);
   padding: 8px;
   margin: 0;
+  border: 1px solid var(--border);
 }
 .roles-view-member .dd-trigger {
   flex: none;

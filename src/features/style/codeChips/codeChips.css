@@ -15,31 +15,31 @@
   margin-inline-end: 4px;
   padding: 0;
   border-radius: var(--radius-sm, 3px);
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--color-bg-active);
   color: var(--color-text-secondary, var(--text-dim));
   cursor: pointer;
   user-select: none;
   transition: background var(--transition-fast, 0.12s);
 }
 .code-chip:hover {
-  background: rgba(255, 255, 255, 0.16);
+  background: var(--color-bg-surface-high);
   color: var(--color-text-primary, var(--text));
 }
-/* A chip reached with the keyboard: a blue fill, never a ring, says where Enter will act. */
+/* A chip reached with the keyboard: a green fill, never a ring, says where Enter will act. */
 .code-chip:focus-visible {
   outline: none;
-  background: color-mix(in srgb, var(--color-info, #4c9aff) 28%, transparent);
+  background: color-mix(in srgb, var(--accent-line) 32%, transparent);
   color: var(--color-text-primary, var(--text));
 }
 /* A value still to be written: the plus is blue, the color of every "add" in the panel, and stays
    blue on hover so it never reads as disabled. */
 .code-chip.is-create {
-  background: color-mix(in srgb, var(--color-info, #4c9aff) 18%, transparent);
-  color: var(--color-info, #4c9aff);
+  background: color-mix(in srgb, var(--color-info, #93c5fd) 18%, transparent);
+  color: var(--color-info, #93c5fd);
 }
 .code-chip.is-create:hover {
-  background: color-mix(in srgb, var(--color-info, #4c9aff) 28%, transparent);
-  color: var(--color-info, #4c9aff);
+  background: color-mix(in srgb, var(--color-info, #93c5fd) 28%, transparent);
+  color: var(--color-info, #93c5fd);
 }
 .code-chip-glyph {
   display: inline-flex;

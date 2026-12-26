@@ -43,7 +43,7 @@
 .fonts-row-summary {
   overflow: hidden;
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
   line-height: 1.35;
   text-overflow: ellipsis;
@@ -58,7 +58,7 @@
 }
 .fonts-row-warn {
   display: inline-flex;
-  color: #f5a623;
+  color: var(--amber);
 }
 .fonts-role-chips {
   display: inline-flex;
@@ -70,12 +70,13 @@
 }
 .fonts-role-chip {
   padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--bg-input);
+  border-radius: 6px;
+  background: var(--bg-card);
   color: var(--text-dim);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.5;
   white-space: nowrap;
+  border: 1px solid var(--border);
 }
 .fonts-row-chevron {
   display: inline-flex;
@@ -89,7 +90,7 @@
   justify-content: center;
   width: 32px;
   height: 32px;
-  border-radius: 4px;
+  border-radius: 6px;
   color: var(--text);
   font-size: 15px;
   line-height: 1;
@@ -199,7 +200,7 @@
 }
 .fonts-name-input.is-code {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 .fonts-name-input.is-code:not(:focus) {
   color: transparent;
@@ -211,7 +212,7 @@
   overflow: hidden;
   padding: 7px 9px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   line-height: normal;
   text-overflow: ellipsis;
   white-space: pre;
@@ -222,7 +223,7 @@
 }
 .fonts-usage-none {
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: 12px;
 }
 /* A disclosure's chevron lines up with the fields' labels and inputs: the button's own padding (its hover fill)
    hangs into the gutter instead (fontsScreen probe: chevron left == input left). */
@@ -231,10 +232,10 @@
   gap: 4px;
   padding: 3px 4px;
   margin-inline-start: -5px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
 }
 .fonts-usage,
 .fonts-advanced-section {
@@ -262,7 +263,7 @@
   max-height: 360px;
   overflow: auto;
   scrollbar-gutter: stable;
-  border-radius: 4px;
+  border-radius: 6px;
   background: rgba(0, 0, 0, 0.22);
 }
 .fonts-code-block {
@@ -271,9 +272,9 @@
   overflow: auto;
   scrollbar-gutter: stable;
   padding: 8px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: rgba(0, 0, 0, 0.22);
-  font-size: 11px;
+  font-size: 12px;
   white-space: pre-wrap;
 }
 .fonts-code-actions {
@@ -286,7 +287,7 @@
 .fonts-section-title h4 {
   margin: 0;
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
 }
 .fonts-loose {
@@ -324,14 +325,14 @@
   min-width: 0;
   overflow: hidden;
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .fonts-other-name {
   overflow: hidden;
   color: var(--text);
-  font-size: 12.5px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -344,7 +345,7 @@
   padding-inline-start: 42px;
 }
 .fonts-loose-face {
-  font-size: 11px;
+  font-size: 12px;
 }
 @media (pointer: coarse), (max-width: 760px) {
   .fonts-row-trigger,
@@ -381,7 +382,7 @@
   width: 26px;
   height: 26px;
   padding: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-faint);
 }

@@ -512,7 +512,7 @@ function sendNoSession(response: ServerResponse): void {
   // The server's language: the interface, which knows the page's own, has not loaded and will not.
   const words = translateMain('error.server.noSession').replaceAll('&', '&amp;').replaceAll('<', '&lt;');
   const locale = activeMainLocale();
-  const page = `<!doctype html><html lang="${locale}" dir="${localeDirection(locale)}"><meta charset="utf-8"><title>Voltedge Webstudio</title><style>html{background:#111;color:#ddd;font:15px system-ui;padding:40px}</style><p>${words}</p>`;
+  const page = `<!doctype html><html lang="${locale}" dir="${localeDirection(locale)}"><meta charset="utf-8"><title>Webstudio</title><style>html{background:#111;color:#ddd;font:15px system-ui;padding:40px}</style><p>${words}</p>`;
   response
     .writeHead(403, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': String(Buffer.byteLength(page)), 'Cache-Control': 'no-store' })
     .end(page);

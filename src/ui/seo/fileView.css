@@ -1,4 +1,4 @@
-/* "View file": a generated file exactly as built, read only. Fills, never borders; the text scrolls in its own box. */
+/* "View file": a generated file exactly as built, read only. The text scrolls in its own box. */
 .seo-file-view {
   display: flex;
   flex-direction: column;
@@ -33,6 +33,7 @@
   scrollbar-gutter: stable;
   border-radius: var(--radius);
   background: var(--bg-input);
+  border: 1px solid var(--border);
 }
 .seo-file-view-code {
   margin: 0;

@@ -1,9 +1,9 @@
 .locked-settings {
   margin: 8px 12px 16px;
   padding: 16px;
-  border: 1px solid var(--border-strong);
-  border-radius: 6px;
-  background: var(--bg-panel-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
 }
 .locked-settings-person {
   display: flex;
@@ -20,7 +20,7 @@
   overflow: hidden;
   border-radius: 50%;
   background: var(--bg-active);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 .locked-settings-avatar img {
@@ -35,34 +35,34 @@
 }
 .locked-settings-name {
   overflow-wrap: anywhere;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 .locked-settings-status {
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
 }
 .locked-settings h3 {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.5;
 }
 .locked-settings p {
   margin-top: 6px;
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
 }
 .locked-settings .locked-settings-action {
   width: 100%;
   margin-top: 16px;
   min-height: 34px;
-  border-color: var(--border-strong);
-  background: var(--bg-active);
+  border-color: var(--border);
+  background: var(--bg-control);
   text-decoration: none;
 }
 .locked-settings .locked-settings-action:hover {
-  background: var(--border-strong);
+  background: var(--bg-selected);
 }
 .locked-settings .locked-settings-action:focus-visible {
   outline: 2px solid var(--accent-line);

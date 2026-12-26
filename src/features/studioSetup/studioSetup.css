@@ -4,11 +4,11 @@
   width: min(620px, calc(100vw - 48px));
   max-height: calc(100dvh - 48px);
   padding: 0;
-  border: 1px solid #3a3a3a;
-  border-radius: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-frame);
   background: var(--bg);
-  color: #e8e8e8;
-  box-shadow: 0 24px 90px #0008;
+  color: var(--text);
+  box-shadow: var(--elevation);
   font: inherit;
 }
 .studio-setup header,
@@ -24,28 +24,30 @@
 }
 .studio-setup h2 {
   margin: 5px 0 0;
-  font-size: 21px;
+  font-size: 16px;
+  font-weight: 600;
 }
 .studio-setup h3 {
   margin: 0 0 12px;
-  font-size: 18px;
+  font-size: 15px;
+  font-weight: 600;
 }
 .studio-setup p,
 .studio-setup li {
   line-height: 1.6;
-  color: #c1c1c1;
+  color: var(--text-dim);
 }
 .studio-setup li {
   margin-bottom: 8px;
 }
 .studio-setup-eyebrow {
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  color: #aaa;
+  font-size: 11px;
+  letter-spacing: normal;
+  color: var(--text-faint);
 }
 .studio-setup nav {
   padding-top: 0;
-  border-bottom: 1px solid #333;
+  border-bottom: 1px solid var(--border);
 }
 .studio-setup nav button {
   flex: 1;
@@ -54,11 +56,12 @@
   gap: 8px;
 }
 .studio-setup nav button span {
-  color: #aaa;
+  color: var(--text-faint);
 }
 .studio-setup nav button[aria-current] {
-  background: #393939;
-  color: white;
+  background: transparent;
+  color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--accent-line);
 }
 .studio-setup-content {
   padding: 24px;
@@ -78,11 +81,11 @@
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 10px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .studio-install-progress-heading span {
   flex-shrink: 0;
-  color: #aaa;
+  color: var(--text-faint);
 }
 .studio-install-progress progress {
   display: block;
@@ -90,16 +93,16 @@
   height: 6px;
   overflow: hidden;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   appearance: none;
 }
 .studio-install-progress progress::-webkit-progress-bar {
-  background: #343434;
-  border-radius: 4px;
+  background: var(--bg-input);
+  border-radius: 6px;
 }
 .studio-install-progress progress::-webkit-progress-value {
-  background: #00a3ff;
-  border-radius: 4px;
+  background: var(--accent-line);
+  border-radius: 6px;
   transition: width 180ms ease;
 }
 .studio-install-progress[data-active='true'] progress {
@@ -107,8 +110,8 @@
 }
 .studio-install-output-title {
   margin: 18px 0 8px;
-  color: #aaa;
-  font-size: 11px;
+  color: var(--text-faint);
+  font-size: 12px;
 }
 .studio-install-output {
   height: 180px;
@@ -116,9 +119,9 @@
   padding: 12px;
   overflow: auto;
   scrollbar-gutter: stable;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--bg-input);
-  color: #d2d2d2;
+  color: var(--text-dim);
   font:
     11px/1.6 ui-monospace,
     SFMono-Regular,
@@ -128,6 +131,7 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   user-select: text;
+  border: 1px solid var(--border);
 }
 /* A command takes the log's own size and line height, so a colored line sits level with its neighbours. */
 .studio-install-output .code-inline {
@@ -137,7 +141,7 @@
 /* npm's `> name@version script` line names the step: muted, so the command under it is what reads. */
 .studio-install-output-header,
 .studio-install-output-prefix {
-  color: #777;
+  color: var(--text-faint);
 }
 @keyframes studio-install-pulse {
   from {
@@ -156,7 +160,7 @@
   }
 }
 .studio-setup footer {
-  border-top: 1px solid #333;
+  border-top: 1px solid var(--border);
   justify-content: flex-end;
 }
 .studio-setup footer button:first-child {
@@ -174,15 +178,16 @@
 }
 .studio-step-layout h4 {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 .studio-preview-steps {
   list-style: none;
   margin: 0;
   padding: 0;
-  border: 1px solid #343434;
-  border-radius: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
 }
 .studio-preview-steps li {
   display: grid;
@@ -192,20 +197,21 @@
   margin: 0;
 }
 .studio-preview-steps li + li {
-  border-top: 1px solid #343434;
+  border-top: 1px solid var(--border);
 }
 .studio-step-number {
   display: grid;
   place-items: center;
   width: 28px;
   height: 28px;
-  background: #303030;
-  color: #ddd;
+  background: var(--bg-card);
+  color: var(--text-dim);
   border-radius: 50%;
-  font-size: 12px;
+  font-size: 13px;
+  border: 1px solid var(--border);
 }
 .studio-preview-steps h4 {
-  color: #e8e8e8;
+  color: var(--text);
   line-height: 28px;
 }
 .studio-preview-steps p {
@@ -224,8 +230,8 @@
 }
 .studio-section-heading span,
 .studio-step-layout .studio-section-label {
-  color: #aaa;
-  font-size: 11px;
+  color: var(--text-faint);
+  font-size: 12px;
 }
 .studio-step-layout .studio-section-label {
   margin-bottom: 10px;
@@ -236,7 +242,7 @@
   gap: 8px;
   padding-block: 8px;
   padding-inline: 14px 10px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--bg-input);
 }
 .studio-launch-code {
@@ -244,7 +250,7 @@
   min-width: 0;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
 }
 .studio-launch-command button,
@@ -257,7 +263,7 @@
 }
 .studio-launch-command button {
   padding: 6px 8px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .studio-account-grid {
   display: grid;
@@ -265,32 +271,33 @@
   gap: 12px;
 }
 .studio-account-card {
-  border: 1px solid #343434;
-  border-radius: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
   padding: 14px 16px;
+  background: var(--bg-card);
 }
 .studio-account-card p {
   margin: 5px 0 0;
-  font-size: 12px;
+  font-size: 13px;
 }
 .studio-agent-card {
   padding: 20px;
-  border: 1px solid #3a3a3a;
-  border-radius: 6px;
-  background: var(--bg-panel-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
 }
 .studio-agent-card > p {
   margin: 8px 0 16px;
 }
 .studio-setup-details {
-  border-top: 1px solid #343434;
+  border-top: 1px solid var(--border);
   padding-top: 16px;
 }
 .studio-setup-details summary {
   width: fit-content;
   cursor: pointer;
-  color: #bbb;
-  font-size: 12px;
+  color: var(--text-dim);
+  font-size: 13px;
 }
 .studio-setup-details summary:hover {
   color: #fff;
@@ -327,8 +334,9 @@
   flex-direction: column;
   gap: 12px;
   padding: 16px;
-  border-radius: 6px;
-  background: var(--bg-hover);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
 }
 .studio-status-header {
   display: flex;
@@ -354,7 +362,7 @@
   min-width: 0;
 }
 .studio-status-name {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 .studio-install-status {
@@ -364,10 +372,10 @@
   gap: 8px;
   min-height: 18px;
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: 13px;
 }
 .studio-install-status[data-state='blocked'] {
-  color: #e5bf83;
+  color: var(--copper);
 }
 .studio-install-status[data-state='failed'] {
   color: var(--red);
@@ -390,7 +398,7 @@
   align-items: center;
   gap: 4px;
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: 13px;
   list-style: none;
   cursor: pointer;
 }
@@ -430,7 +438,7 @@
   min-width: 0;
 }
 .studio-install-command > p {
-  font-size: 12px;
+  font-size: 13px;
 }
 .studio-install-command-box {
   display: flex;
@@ -438,15 +446,16 @@
   gap: 12px;
   padding-block: 8px;
   padding-inline: 12px 8px;
-  border-radius: 4px;
-  background: var(--bg-active);
+  border-radius: 6px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
 }
 .studio-install-command-code {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
 }
 .studio-install-command-box button {
@@ -457,7 +466,7 @@
   flex-shrink: 0;
   min-width: 72px;
   padding: 6px 8px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .studio-command-status {
   position: absolute;
@@ -467,12 +476,13 @@
   clip-path: inset(50%);
 }
 .studio-install-command > [role='alert'] {
-  color: #ff9b92;
+  color: var(--red);
 }
 @media (max-width: 540px) {
   .studio-setup {
     width: calc(100vw - 24px);
     max-height: calc(100dvh - 24px);
+    border-radius: var(--radius-frame);
   }
   .studio-setup header,
   .studio-setup footer,
@@ -496,6 +506,9 @@
   }
   .studio-account-card {
     padding: 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
   }
   .studio-status-header {
     flex-wrap: wrap;

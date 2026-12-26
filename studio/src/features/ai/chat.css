@@ -87,8 +87,8 @@
     justify-content: space-between;
     gap: 0.5rem;
     text-align: start;
-    background: var(--bg-input);
-    border: 0;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
     border-radius: 0.75rem;
     padding: 0.75rem;
     font-size: 0.6875rem;
@@ -101,7 +101,7 @@
   }
 }
 .chat-outcome {
-  color: #89bfa0;
+  color: var(--green);
   font-size: 0.75rem;
 }
 .chat-loading {

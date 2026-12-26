@@ -340,7 +340,7 @@ function createWindow() {
     ...(restored?.fullScreen === true ? { fullscreen: true } : {}),
     title: 'Stacki', // i18n-ignore: the product name.
     // The app's panel surface (--bg-panel), so the window is never white or another black before the page paints.
-    backgroundColor: '#111111',
+    backgroundColor: '#232323',
     // Shown on its first painted frame (windowReveal.ts), which is the skeleton in index.html.
     show: false,
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : isWin ? 'hidden' : 'default',

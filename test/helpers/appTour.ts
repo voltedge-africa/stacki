@@ -266,9 +266,9 @@ async function answersAboutTheEditor(editor: TourPage): Promise<void> {
   assert.equal(field(await value(editor, 'panels.get'), 'left'), 'apps');
 }
 
-/** The app's blue button is in the picture the composer attaches: the frame drew itself (preload/appFrameScript.ts). */
+/** The app's primary button is in the picture the composer attaches: the frame drew itself (preload/appFrameScript.ts). */
 async function isInTheScreenshot({ page }: TourPage, site: string): Promise<void> {
-  const blue: unknown = await page.evaluate(`(async () => {
+  const fill: unknown = await page.evaluate(`(async () => {
     const box = ${APP_FRAME}.getBoundingClientRect();
     const rect = { x: Math.ceil(box.left), y: Math.ceil(box.top), width: Math.floor(box.width) - 1, height: Math.floor(box.height) - 1 };
     const answer = await window.avb.aiScreenshot({ projectPath: ${JSON.stringify(site)}, rect });
@@ -284,11 +284,11 @@ async function isInTheScreenshot({ page }: TourPage, site: string): Promise<void
     const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
     let count = 0;
     for (let at = 0; at < data.length; at += 4) {
-      count += data[at] < 30 && Math.abs(data[at + 1] - 153) < 20 && data[at + 2] > 235 ? 1 : 0;
+      count += Math.abs(data[at] - 63) < 20 && Math.abs(data[at + 1] - 122) < 20 && Math.abs(data[at + 2] - 42) < 20 ? 1 : 0;
     }
     return count;
   })()`);
-  assert.ok(Number(blue) > 500, `the app's button is in the screenshot: ${String(blue)} of its pixels`);
+  assert.ok(Number(fill) > 500, `the app's button is in the screenshot: ${String(fill)} of its pixels`);
 }
 
 /** The calls the steps above do not reach: the rest of the panels, the tree's edits, overrides and the app's folders. */

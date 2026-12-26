@@ -24,7 +24,7 @@
   inset-inline: 4px;
   height: 2px;
   border-radius: 1px;
-  background: var(--accent);
+  background: var(--accent-line);
   pointer-events: none;
 }
 .settings-rail-list .settings-link[data-drop-line='before']::before {
@@ -40,12 +40,12 @@
 }
 .settings-rail-empty {
   padding: 12px 8px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-input);
   color: var(--text-faint);
   text-align: center;
 }
 .settings-rail-empty[data-drop-ready='true'] {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }

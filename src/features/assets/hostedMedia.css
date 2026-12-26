@@ -15,7 +15,7 @@
   max-width: 100%;
   gap: 5px;
   padding: 3px 6px;
-  border-radius: 5px;
+  border-radius: 4px;
   background: transparent;
   font: inherit;
   color: var(--text);
@@ -68,7 +68,7 @@
 .hosted-preview-media {
   max-width: 100%;
   max-height: 60vh;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-hover);
 }
 .hosted-preview-audio {
@@ -80,7 +80,7 @@
   justify-content: center;
   width: 100%;
   height: 160px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-hover);
   color: var(--text-faint);
 }

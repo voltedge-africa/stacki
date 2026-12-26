@@ -21,19 +21,19 @@
   overflow-y: auto;
   scrollbar-gutter: stable;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-input);
   color: var(--text);
   font-size: 12px;
   line-height: 16px;
   overflow-wrap: anywhere;
   outline: none;
-  caret-color: var(--accent);
+  caret-color: var(--accent-text);
   cursor: text;
   transition: border-color 0.1s;
 }
 .inline-html-content:focus {
-  border-color: var(--accent);
+  border-color: var(--accent-line);
 }
 .inline-html-content:focus-visible {
   outline: none;
@@ -47,7 +47,7 @@
   pointer-events: none;
 }
 .inline-html-content a {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: underline;
   text-underline-offset: 2px;
 }

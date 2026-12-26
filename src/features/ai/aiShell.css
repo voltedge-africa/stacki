@@ -130,7 +130,7 @@
 /* Gates: the trust card and the agent's setup state. */
 .ai-gate {
   background: var(--accent-soft);
-  border-radius: 8px;
+  border-radius: 4px;
   padding: 8px 10px;
   display: flex;
   flex-direction: column;
@@ -163,7 +163,7 @@
   flex-direction: column;
   gap: 10px;
   padding: 14px;
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--bg-input);
 }
 .ai-trust-title {
@@ -199,7 +199,7 @@
   align-self: flex-start;
   height: 28px;
   padding: 0 14px;
-  border-radius: 7px;
+  border-radius: 4px;
   font-size: 12px;
 }
 .ai-trust-allow[aria-busy='true'] {
@@ -247,7 +247,7 @@
   align-items: center;
   gap: 6px 10px;
   padding: 8px 10px;
-  border-radius: 10px;
+  border-radius: 6px;
   background: color-mix(in srgb, var(--orange), var(--bg-panel) 84%);
   color: var(--text);
   font-size: 12px;
@@ -307,7 +307,7 @@
   gap: 10px;
   align-items: flex-start;
   background: var(--bg-input);
-  border-radius: 10px;
+  border-radius: 6px;
   padding: 12px;
 }
 .ai-signin-badge {
@@ -325,7 +325,7 @@
   width: 20px;
   height: 20px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .ai-signin-body {
   flex: 1;
@@ -396,7 +396,7 @@
   overflow-wrap: anywhere;
   user-select: text;
   background: var(--bg-active);
-  border-radius: 6px;
+  border-radius: 4px;
   color: var(--text-dim);
   font: inherit;
   font-size: 11px;

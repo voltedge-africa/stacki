@@ -124,7 +124,7 @@
   background: var(--bg-hover);
 }
 .ai-md-link {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: none;
   cursor: pointer;
 }
@@ -141,11 +141,11 @@
   min-width: 0;
   overflow-x: auto;
   scrollbar-gutter: stable;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-hover);
 }
 .ai-md-table-wrap:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-line);
   outline-offset: -2px;
 }
 .ai-md-table {
@@ -175,7 +175,7 @@
   direction: ltr;
   position: relative;
   min-width: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-hover);
 }
 /* The language tag and Copy are quiet until the block is hovered or focused. */
@@ -208,7 +208,7 @@
   width: 24px;
   height: 24px;
   padding: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-dim);
   opacity: 0;
@@ -242,7 +242,7 @@
   min-width: 0;
   padding: 3px 8px;
   margin-inline: -8px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text);
   justify-content: flex-start;

@@ -13,7 +13,7 @@
   height: 20px;
   padding: 0 6px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 6px;
   color: #fff;
   font-size: 11px;
   font-weight: 600;
@@ -53,7 +53,7 @@ button.app-overlay-cluster-member {
   left: 50%; /* physical: canvas overlay centered with translateX */
   transform: translateX(-50%);
   padding: 3px 10px;
-  border-radius: 12px;
+  border-radius: 6px;
   background: rgba(17, 17, 17, 0.85);
   color: #fff;
   font-size: 11.5px;
@@ -154,7 +154,7 @@ button.app-overlay-cluster-member {
    them), white text. Hovering grows it a little from the tip and shows the
    avatar in it; `active` draws a ring in the tone. */
 .tone-accent {
-  --app-pin-tone: var(--accent, #0099ff);
+  --app-pin-tone: var(--accent, #3f7a2a);
 }
 .tone-success {
   --app-pin-tone: var(--green, #30c158);
@@ -191,7 +191,7 @@ button.app-overlay-cluster-member {
   min-width: 24px;
   height: 24px;
   padding: 0 4px;
-  border-radius: 12px 12px 12px 0; /* physical: canvas overlay pin tail corner */
+  border-radius: 6px 6px 6px 0; /* physical: canvas overlay pin tail corner */
   background: var(--app-pin-tone);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
   color: #fff;
@@ -233,18 +233,18 @@ button.app-overlay-cluster-member {
 .app-insert-drop.after {
   height: 2px !important;
   margin-top: -1px;
-  background: var(--accent);
+  background: var(--element-blue);
   border-radius: 1px;
 }
 .app-insert-drop.inside {
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  background: color-mix(in srgb, var(--element-blue) 16%, transparent);
   border-radius: 2px;
 }
 .app-insert-chip {
   position: absolute;
   padding: 3px 8px;
-  border-radius: 10px;
-  background: var(--accent);
+  border-radius: 6px;
+  background: var(--element-blue);
   color: #fff;
   font-size: 11.5px;
   line-height: 18px;

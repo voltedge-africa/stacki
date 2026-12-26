@@ -62,7 +62,7 @@
   color: var(--text);
   font-size: 12px;
   padding: 6px 10px;
-  border-radius: 6px;
+  border-radius: 4px;
   pointer-events: none;
 }
 /* The capture bar: Screenshot and Record as one segmented track with a sliding pill (ScreenshotButton.tsx), and
@@ -89,7 +89,7 @@
   width: 26px;
   height: 26px;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: 4px;
   background: transparent;
   transition:
     height 160ms ease-out 180ms,
@@ -126,7 +126,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 6px;
+  border-radius: 4px;
 }
 /* Open, the pill is the only fill a segment gets (the microphone keeps its own colors, red while it listens). */
 .ai-capture-bar:is(:hover, :focus-within, .is-recording-mode)
@@ -139,7 +139,7 @@
   background: transparent;
 }
 .ai-capture-track button.ai-capture-segment:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-line);
   outline-offset: -2px;
 }
 /* Closed, Screenshot and Record are hidden: not seen, not tabbable, not in the pointer's way. */
@@ -159,7 +159,7 @@
   inset-inline-start: 0;
   width: 26px;
   height: 26px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: color-mix(in srgb, var(--bg-panel-2), var(--text) 22%);
   opacity: 0;
   pointer-events: none;
@@ -200,7 +200,7 @@
   padding-inline: 10px 4px;
   background: var(--bg-panel);
   color: var(--text);
-  border-radius: 16px;
+  border-radius: 6px;
   font-size: 12px;
   /* Reaches at most 8px from the bar, the gap to the region (RecordingBar.tsx): a wider shadow would darken the region's edge in every frame. */
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
@@ -221,7 +221,7 @@
 .ai-record-stop {
   height: 24px;
   padding-inline: 10px;
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--bg-active);
 }
 .modal.ai-frame-picker {
@@ -248,7 +248,7 @@
 }
 .ai-frame-count {
   padding: 2px 8px;
-  border-radius: 10px;
+  border-radius: 6px;
   background: var(--bg-active);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
@@ -267,7 +267,7 @@
   justify-content: center;
   width: 100%;
   height: min(360px, 46vh);
-  border-radius: 8px;
+  border-radius: 4px;
   background: #0b0b0c;
 }
 /* Sized by FramePicker (fitContain) to the frame's own aspect within the stage; contain as well, so a thumbnail
@@ -314,7 +314,7 @@
   gap: 6px;
   height: 28px;
   padding-inline: 10px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-active);
   color: var(--text);
   white-space: nowrap;
@@ -370,7 +370,7 @@
   position: relative;
   height: 40px;
   overflow: hidden;
-  border-radius: 6px;
+  border-radius: 4px;
   background: #0b0b0c;
 }
 .ai-frame-tiles {
@@ -458,7 +458,7 @@
 .ai-frame-actions button {
   height: 30px;
   padding-inline: 12px;
-  border-radius: 6px;
+  border-radius: 4px;
   white-space: nowrap;
 }
 /* The dim kept over the window while a recording runs (RecordScrim.tsx): the region drag's grey, with a hole over

@@ -52,7 +52,7 @@
   width: 24px;
   height: 24px;
   padding: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-dim);
 }
@@ -84,7 +84,7 @@
 .loop-settings-list {
   display: flex;
   flex-direction: column;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-input);
   overflow: hidden;
 }
@@ -155,7 +155,7 @@
   height: 24px;
   margin-top: -12px;
   padding: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-dim);
   opacity: 0;
@@ -177,7 +177,7 @@
   width: 24px;
   height: 24px;
   padding: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-faint);
 }
@@ -192,7 +192,7 @@
   flex-direction: column;
   gap: 6px;
   padding: 8px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-hover);
 }
 
@@ -227,7 +227,7 @@
   align-self: flex-start;
   padding: 2px 0;
   background: transparent;
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 12px;
 }
 .loop-settings-link:hover {
@@ -241,7 +241,7 @@
   gap: 4px;
   margin: 4px 12px;
   padding: 10px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-input);
   font-size: 12px;
   line-height: 1.45;
@@ -356,8 +356,8 @@
   overflow-y: auto;
   scrollbar-gutter: stable;
   padding: 10px;
-  border-radius: 10px;
-  background: #232323;
+  border-radius: 6px;
+  background: var(--bg-panel-2);
   box-shadow: 0 10px 32px rgba(0, 0, 0, 0.55);
 }
 .loop-settings-popup .loop-settings-editor {
@@ -414,7 +414,7 @@
   gap: 6px;
   height: 30px;
   padding: 0 8px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-input);
   color: var(--text-faint);
 }
@@ -443,7 +443,7 @@
   gap: 10px;
   min-height: 30px;
   padding: 0 8px;
-  border-radius: 6px;
+  border-radius: 4px;
   color: var(--text);
   font-size: 12px;
   cursor: pointer;
@@ -471,7 +471,7 @@
   pointer-events: none;
 }
 .loop-settings-picker-row:has(input:focus-visible) {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-line);
   outline-offset: -2px;
 }
 .loop-settings-picker-title {
@@ -486,7 +486,7 @@
   flex: 0 0 auto;
   width: 14px;
   justify-content: center;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 /* An item's picture: larger in the picker, a small square beside a picked row's name. */
 .loop-settings-thumb {
@@ -496,7 +496,7 @@
   width: 28px;
   height: 28px;
   overflow: hidden;
-  border-radius: 5px;
+  border-radius: 4px;
   background: var(--bg-input);
   color: var(--text-faint);
 }
@@ -616,7 +616,7 @@
   height: 26px;
   padding: 0 8px;
   border: none;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-input);
   color: var(--text);
   font: inherit;
@@ -634,7 +634,7 @@
   height: 26px;
   padding: 0 10px;
   border: none;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-input);
   color: var(--text);
   font: inherit;
@@ -690,7 +690,7 @@
   padding-block: 0;
   padding-inline: 10px 8px;
   border: none;
-  border-radius: 6px;
+  border-radius: 4px;
   background: rgba(146, 116, 255, 0.28);
   color: #c9bbff;
   font: inherit;
@@ -729,7 +729,7 @@
   height: 30px;
   padding: 0 8px;
   border: none;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text);
   font: inherit;
@@ -778,7 +778,7 @@
 .loop-bind-name textarea {
   padding: 6px 8px;
   border: none;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-input);
   color: var(--text);
   font: inherit;
@@ -790,7 +790,7 @@
   gap: 6px;
   margin: 4px -10px -10px;
   padding: 10px;
-  border-radius: 0 0 10px 10px;
+  border-radius: 0 0 6px 6px;
   background: rgba(255, 255, 255, 0.03);
 }
 .loop-property-default .loop-settings-section,
@@ -881,7 +881,7 @@
   gap: 8px 12px;
   margin: 4px;
   padding: 12px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-hover);
 }
 .loop-settings-popup .loop-typed-form {
@@ -913,7 +913,7 @@
   width: 100%;
   margin-top: 6px;
   padding: 6px 8px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-dim);
   font: inherit;
@@ -1008,7 +1008,7 @@
   height: 26px;
   padding: 0 8px;
   border: none;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-input);
   color: var(--text);
   font: inherit;
@@ -1106,7 +1106,7 @@
   width: 100%;
   padding: 4px 6px;
   border: none;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-hover);
   color: var(--text);
   font: inherit;
@@ -1161,7 +1161,7 @@
   padding-block: 0;
   padding-inline: 8px;
   border: none;
-  border-radius: 5px;
+  border-radius: 4px;
   background: var(--bg-input);
   color: var(--text);
   font: inherit;
@@ -1182,7 +1182,7 @@
   padding-block: 0;
   padding-inline: 6px 8px;
   border: none;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: #b9a6ff;
   font: inherit;
@@ -1217,7 +1217,7 @@
   height: 22px;
   padding: 0 8px;
   border: none;
-  border-radius: 6px;
+  border-radius: 4px;
   background: rgba(146, 116, 255, 0.28);
   color: #c9bbff;
   font: inherit;
@@ -1292,7 +1292,7 @@
   min-width: 0;
   height: 20px;
   padding: 0 6px;
-  border-radius: 5px;
+  border-radius: 4px;
   background: rgba(146, 116, 255, 0.28);
   color: #c9bbff;
   font-size: 11px;

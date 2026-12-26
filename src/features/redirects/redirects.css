@@ -54,7 +54,7 @@
   height: 24px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-dim);
 }
@@ -90,7 +90,7 @@
   cursor: help;
 }
 .redirects-chip:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-line);
   outline-offset: 1px;
 }
 .redirects-toolbar {
@@ -116,7 +116,7 @@
   height: 28px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--accent);
   color: #fff;
 }
@@ -145,7 +145,7 @@
   min-width: 0;
   height: 28px;
   padding-inline: 0 4px;
-  border-radius: 6px;
+  border-radius: 4px;
 }
 .redirects-row:hover,
 .redirects-row:focus-within {
@@ -200,7 +200,7 @@
   background: var(--bg-active);
 }
 .redirects-address:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-line);
   outline-offset: -2px;
 }
 .redirects-address .code-inline {
@@ -221,7 +221,7 @@
   color: var(--text);
   font-family: var(--mono);
   font-size: 11px;
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-line);
   outline-offset: -2px;
 }
 .redirects-arrow {
@@ -267,7 +267,7 @@ button.redirects-problem:focus-visible {
 }
 .redirects-mark:focus-visible,
 .redirects-problem:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-line);
   outline-offset: -2px;
 }
 .redirects-row-actions {
@@ -314,7 +314,7 @@ button.redirects-problem:focus-visible {
   cursor: help;
 }
 .redirects-saved:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-line);
   outline-offset: 1px;
 }
 .redirects-saved-label {
@@ -366,7 +366,7 @@ button.redirects-problem:focus-visible {
   margin-inline-start: auto;
   padding: 0 6px;
   border: 0;
-  border-radius: 5px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-dim);
   font-size: 11px;
@@ -420,7 +420,7 @@ button.redirects-problem:focus-visible {
   height: 28px;
   padding: 0 8px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-input);
   color: var(--text);
   font-family: var(--mono);
@@ -465,7 +465,7 @@ textarea.redirects-paste {
   min-width: 0;
   min-height: 26px;
   padding-inline: 6px;
-  border-radius: 6px;
+  border-radius: 4px;
 }
 .redirects-import-row.is-skipped .redirects-import-address {
   color: var(--text-faint);

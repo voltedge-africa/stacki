@@ -314,14 +314,14 @@
   height: 100%;
   margin-inline-start: -1px;
   border-radius: 2px;
-  background: var(--accent);
+  background: var(--accent-line);
   pointer-events: none;
 }
 .cms-table-drag-label {
   position: fixed;
   z-index: 400;
   padding: 5px 10px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--accent);
   color: #fff;
   font-size: 12px;
@@ -331,7 +331,7 @@
   transform: translate(10px, -50%);
 }
 .cms-table-cell.is-edited {
-  box-shadow: inset 0 0 0 2px var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent-line);
 }
 
 .cms-table-check {
@@ -378,7 +378,7 @@
   background: #fff;
 }
 .cms-table-check-input:focus-visible + .cms-table-check-box {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-line);
   outline-offset: 2px;
 }
 
@@ -386,11 +386,11 @@
   background-image: linear-gradient(var(--cms-table-chosen), var(--cms-table-chosen));
 }
 .cms-table-cell.is-active {
-  box-shadow: inset 0 0 0 2px var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent-line);
 }
 /* The ring shows only while the table has focus; elsewhere the active cell is just lit. */
 .cms-table-scroller:not(:focus-within) .cms-table-cell.is-active {
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent-line) 45%, transparent);
 }
 .cms-table-cell.is-locked:not(.cms-table-title) .cms-table-preview {
   color: var(--text-faint);
@@ -572,7 +572,7 @@
   background: var(--cms-cell-editor-fill);
   color: var(--text);
   font: inherit;
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-line);
   outline-offset: -2px;
 }
 
@@ -743,7 +743,7 @@
   .cms-table-check-box {
     width: 20px;
     height: 20px;
-    border-radius: 5px;
+    border-radius: 4px;
   }
   .cms-table-open {
     opacity: 1;
@@ -816,7 +816,7 @@
     width: 100%;
     max-width: none;
     margin: 0;
-    border-radius: 14px 14px 0 0;
+    border-radius: 6px 6px 0 0;
   }
   .cms-table-sheet-body {
     max-height: max(96px, calc(100dvh - var(--cms-table-keyboard, 0px) - 160px - env(safe-area-inset-top)));

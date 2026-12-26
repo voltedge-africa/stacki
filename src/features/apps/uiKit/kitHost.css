@@ -75,7 +75,7 @@ stacki-popover > .stacki-kit-popover-body {
   max-width: calc(100vw - 32px);
   padding: 16px;
   background: var(--stacki-bg-popover);
-  border-radius: 10px;
+  border-radius: 6px;
   box-shadow: var(--stacki-shadow-popover);
   color: var(--stacki-text);
 }

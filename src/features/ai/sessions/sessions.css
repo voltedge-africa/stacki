@@ -63,7 +63,7 @@
   min-width: 0;
   margin-inline-start: -6px;
   padding: 3px 6px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: inherit;
   font: inherit;
@@ -128,7 +128,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  border-radius: 8px;
+  border-radius: 4px;
 }
 .ai-list-row:hover,
 .ai-list-row:focus-within,
@@ -150,7 +150,7 @@
   height: 44px;
   padding-block: 0;
   padding-inline: 8px 32px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text);
   text-align: start;
@@ -186,7 +186,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--accent-line);
   box-shadow: 0 0 0 2px var(--bg-panel);
 }
 .ai-row-text {
@@ -245,7 +245,7 @@
   justify-content: center;
   width: 24px;
   height: 24px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-dim);
   opacity: 0;
@@ -270,7 +270,7 @@
 .ai-row-restore {
   flex: none;
   padding: 2px 8px;
-  border-radius: 5px;
+  border-radius: 4px;
   background: var(--bg-input);
   color: var(--text);
   font-size: 11px;
@@ -322,7 +322,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-faint);
   font-size: 12px;
@@ -337,7 +337,7 @@
 }
 /* The keyboard's ring, as the app's switch draws it, outside the fill so the primary stays blue under it. */
 .ai-sessions-start:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-line);
   outline-offset: 2px;
 }
 .ai-sessions-start > svg {
@@ -375,7 +375,7 @@
   position: relative;
 }
 .ai-filter-button.on {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .ai-filter-badge {
   position: absolute;
@@ -399,6 +399,6 @@
    button's own hover (`button.ghost:hover:not(:disabled)`) outweighs the class alone and would turn it grey. */
 .ai-header .ai-mode-button.is-active,
 .ai-header .ai-mode-button.is-active:hover:not(:disabled) {
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--accent-soft);
 }

@@ -27,7 +27,7 @@
 .cms-file-fields-preview {
   margin: 0;
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-input);
   font-weight: 400;
   white-space: pre-wrap;

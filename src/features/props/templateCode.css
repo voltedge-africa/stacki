@@ -10,7 +10,7 @@
 .template-code-block {
   margin: 8px 12px 0;
   padding: 8px 10px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-input);
   max-height: 320px;
   overflow: auto;

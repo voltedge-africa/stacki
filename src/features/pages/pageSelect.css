@@ -10,7 +10,7 @@
   color: var(--text);
 }
 .list-item.page-selecting.page-selected .icon {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .list-item.page-selecting.page-refused {
   cursor: not-allowed;
@@ -90,7 +90,7 @@
   overflow: auto;
   scrollbar-gutter: stable;
   background: var(--bg-panel-2);
-  border-radius: 6px;
+  border-radius: 4px;
 }
 .page-select-confirm li {
   display: flex;

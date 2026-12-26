@@ -28,7 +28,7 @@
 .page-server-mark [data-page-rendering]:focus-visible {
   outline: none;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .list-item:hover .page-server-mark,
 .list-item.active .page-server-mark {
@@ -63,7 +63,7 @@
 }
 .page-rendering-package {
   padding: 8px 10px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-input);
   font-size: 12px;
   color: var(--text);

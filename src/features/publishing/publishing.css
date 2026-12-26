@@ -81,7 +81,7 @@
 .stacki-publish-split > .stacki-publish-arrow {
   border-start-start-radius: 0;
   border-end-start-radius: 0;
-  border-inline-start: 1px solid color-mix(in srgb, var(--accent) 65%, black);
+  border-inline-start: 1px solid color-mix(in srgb, var(--accent-line) 65%, black);
   width: 20px;
   min-width: 20px;
   padding-inline: 0;
@@ -127,7 +127,7 @@
   padding: 8px;
   min-width: 240px;
   border: 1px solid var(--border, #444);
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--panel, #242424);
   box-shadow: 0 8px 24px #0004;
 }
@@ -390,7 +390,7 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  color: var(--accent);
+  color: var(--accent-text);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 .publish-status-body[data-state='done'] .publish-status-symbol {
@@ -426,11 +426,11 @@
   background: transparent;
 }
 .publish-status-running progress::-webkit-progress-value {
-  background: var(--accent);
+  background: var(--accent-line);
   border-radius: 999px;
 }
 .publish-status-running progress::-moz-progress-bar {
-  background: var(--accent);
+  background: var(--accent-line);
 }
 .publish-status-running progress:indeterminate {
   background: linear-gradient(90deg, var(--bg-active) 35%, var(--accent) 50%, var(--bg-active) 65%);
@@ -677,7 +677,7 @@
   gap: 4px;
   min-width: 0;
   padding: 6px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: color-mix(in srgb, var(--text) 5%, transparent);
 }
 .publish-destination-header {

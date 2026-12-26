@@ -22,7 +22,7 @@
   gap: 4px;
   max-width: 100%;
   padding: 4px;
-  border-radius: 10px;
+  border-radius: 6px;
   background: var(--bg-panel);
   box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
   pointer-events: auto;
@@ -53,7 +53,7 @@
   gap: 6px;
   height: 32px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 4px;
   font: inherit;
   font-size: 12px;
   white-space: nowrap;
@@ -135,7 +135,7 @@ body:has(.dm-bar):has(.ai-pin-bar-slot):has(.ai-pin-bar) .toast-stack {
   gap: 6px;
   height: 32px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-panel);
   box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);
   color: var(--text);
@@ -239,7 +239,7 @@ body:has(.dm-bar):has(.ai-pin-bar-slot):has(.ai-pin-bar) .toast-stack {
   color: var(--text);
 }
 .dm-tile.is-selected .dm-title {
-  color: var(--accent);
+  color: var(--element-blue);
 }
 .dm-body {
   position: relative;
@@ -248,7 +248,7 @@ body:has(.dm-bar):has(.ai-pin-bar-slot):has(.ai-pin-bar) .toast-stack {
   background: #fff;
 }
 .dm-tile.is-selected .dm-body {
-  outline: calc(var(--dm-line) * 1.5) solid var(--accent);
+  outline: calc(var(--dm-line) * 1.5) solid var(--element-blue);
 }
 .dm-tile.is-ghost {
   opacity: 0.85;
@@ -266,7 +266,7 @@ body:has(.dm-bar):has(.ai-pin-bar-slot):has(.ai-pin-bar) .toast-stack {
   position: absolute;
   box-sizing: border-box;
   pointer-events: none;
-  outline: var(--dm-line) solid var(--accent);
+  outline: var(--dm-line) solid var(--element-blue);
 }
 .dm-outline.is-hover {
   opacity: 0.55;
@@ -276,7 +276,7 @@ body:has(.dm-bar):has(.ai-pin-bar-slot):has(.ai-pin-bar) .toast-stack {
   width: calc(var(--dm-line) * 5);
   height: calc(var(--dm-line) * 5);
   border-radius: calc(var(--dm-line));
-  background: var(--accent);
+  background: var(--element-blue);
   pointer-events: auto;
   transform: translate(-50%, -50%);
 }
@@ -300,14 +300,14 @@ body:has(.dm-bar):has(.ai-pin-bar-slot):has(.ai-pin-bar) .toast-stack {
   top: 0;
   width: max-content;
   inset-inline-start: 0;
-  background: var(--accent);
+  background: var(--element-blue);
   color: #fff;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
 .dm-guide {
   position: absolute;
-  background: var(--accent);
+  background: var(--element-blue);
   pointer-events: none;
 }
 .dm-guide.is-x {
@@ -339,7 +339,7 @@ body:has(.dm-bar):has(.ai-pin-bar-slot):has(.ai-pin-bar) .toast-stack {
 .dm-edge-grip {
   position: absolute;
   content: '';
-  background: var(--accent);
+  background: var(--element-blue);
   opacity: 0;
   pointer-events: none;
 }

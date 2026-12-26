@@ -10,7 +10,7 @@
   height: 20px;
   padding: 0 7px;
   border: none;
-  border-radius: 5px;
+  border-radius: 4px;
   background: rgba(146, 116, 255, 0.28);
   color: #c9bbff;
   font-size: 11px;
@@ -26,7 +26,7 @@
   justify-content: flex-start;
   padding: 6px 8px;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 4px;
   font-size: 12px;
   line-height: normal;
   cursor: pointer;
@@ -52,7 +52,7 @@
   width: 100%;
   padding: 6px 8px;
   border: none;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-hover);
   color: var(--text-dim);
   font-size: 11px;
@@ -126,7 +126,7 @@
   flex-direction: column;
   gap: 6px;
   padding: 8px;
-  border-radius: 8px;
+  border-radius: 4px;
   /* A group is a darker well in the popover, and the fields inside it are lighter than the well, so the
      three surfaces (popover, group, field) read apart. 5% white on the popover left them within a shade. */
   background: rgba(0, 0, 0, 0.3);
@@ -135,7 +135,7 @@
   --text-dim: rgba(255, 255, 255, 0.78);
 }
 .conditional-group:focus-visible {
-  outline: 1px solid var(--accent);
+  outline: 1px solid var(--accent-line);
 }
 .conditional-group.is-dragging {
   opacity: 0.4;
@@ -235,7 +235,7 @@
   height: 26px;
   padding: 0 6px;
   border: none;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-dim);
   font-size: 11px;
@@ -433,7 +433,7 @@
   display: block;
   width: 100%;
   padding: 6px 8px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-input);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -524,7 +524,7 @@
   min-width: 0;
   padding-block: 3px;
   padding-inline: 3px 8px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-input);
 }
 .conditional-code-condition > .conditional-chip-computed {
@@ -554,7 +554,7 @@
   min-height: 28px;
   padding-block: 2px;
   padding-inline: 8px 4px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-input);
   color: var(--text-dim);
   font-size: 11px;
@@ -571,7 +571,7 @@
   height: 22px;
   padding: 0 8px;
   border: none;
-  border-radius: 5px;
+  border-radius: 4px;
   background: rgba(255, 255, 255, 0.08);
   color: var(--text);
   font-size: 11px;

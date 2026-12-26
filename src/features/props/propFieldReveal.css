@@ -2,7 +2,7 @@
    draws on a field (`border-color: var(--accent)`), drawn as an outline on the same edge so focus never moves. It fades out
    calmly once its time is up. */
 .prop-field-ringed {
-  outline: 1px solid var(--accent);
+  outline: 1px solid var(--accent-line);
   outline-offset: -1px;
 }
 .prop-field-ringed.is-fading {

@@ -18,7 +18,7 @@
   height: 24px;
   padding: 0 7px;
   border: 0;
-  border-radius: 12px 12px 12px 3px;
+  border-radius: 6px 6px 6px 3px;
   transform: translateY(-100%);
   background: var(--accent);
   color: #fff;
@@ -185,7 +185,7 @@ body:has(.ai-pin-popover) .toast-stack {
      this pill only. The edge and the padding add up to 4px, so the pill and everything in it keep their places. */
   border: 1px solid var(--border-strong);
   padding: 3px;
-  border-radius: 10px;
+  border-radius: 6px;
   background: var(--bg-panel);
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
   font-size: 12px;
@@ -222,7 +222,7 @@ body:has(.ai-pin-popover) .toast-stack {
   height: 28px;
   padding: 0 10px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text);
   font: inherit;
@@ -249,7 +249,7 @@ body:has(.ai-pin-popover) .toast-stack {
   margin-inline-start: 2px;
   padding: 0 12px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 4px;
   background: var(--accent);
   color: #fff;
   font: inherit;
@@ -270,7 +270,7 @@ body:has(.ai-pin-popover) .toast-stack {
   flex-direction: column;
   /* The bar's own faded edge, and no shadow. */
   border: 1px solid var(--border-strong);
-  border-radius: 10px;
+  border-radius: 6px;
   background: var(--bg-panel);
   box-shadow: none;
   color: var(--text);
@@ -290,7 +290,7 @@ body:has(.ai-pin-popover) .toast-stack {
   align-items: center;
   gap: 6px;
   padding: 2px 4px 2px 2px;
-  border-radius: 8px;
+  border-radius: 4px;
 }
 .ai-pin-row:hover {
   background: var(--bg-hover);
@@ -385,7 +385,7 @@ body:has(.ai-pin-popover) .toast-stack {
   min-width: 20px;
   height: 20px;
   padding: 0 5px;
-  border-radius: 10px 10px 10px 3px;
+  border-radius: 6px 6px 6px 3px;
   background: var(--accent);
   color: #fff;
   font: 600 11px/20px var(--font);
@@ -408,7 +408,7 @@ body:has(.ai-pin-popover) .toast-stack {
   flex: none;
   width: 40px;
   height: 28px;
-  border-radius: 5px;
+  border-radius: 4px;
   object-fit: cover;
   background: var(--bg-panel-2);
 }
@@ -421,7 +421,7 @@ body:has(.ai-pin-popover) .toast-stack {
   gap: 5px;
   height: 20px;
   padding: 0 8px;
-  border-radius: 10px;
+  border-radius: 6px;
   background: var(--bg-panel-2);
   color: var(--text-dim);
   font-size: 11px;
@@ -429,7 +429,7 @@ body:has(.ai-pin-popover) .toast-stack {
 }
 .ai-pin-progress.is-working {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .ai-pin-progress.is-done {
   background: var(--component-green-soft);
@@ -451,7 +451,7 @@ body:has(.ai-pin-popover) .toast-stack {
 /* A pin's popover: a small message box beside the pin. */
 .ai-pin-popover {
   z-index: 70;
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--bg-panel);
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
   color: var(--text);
@@ -469,7 +469,7 @@ body:has(.ai-pin-popover) .toast-stack {
   flex-direction: column;
   gap: 8px;
   padding: 10px;
-  border-radius: 12px;
+  border-radius: 6px;
 }
 .ai-pin-popover-head {
   display: flex;
@@ -501,7 +501,7 @@ body:has(.ai-pin-popover) .toast-stack {
   flex-direction: column;
   gap: 6px;
   padding: 8px;
-  border-radius: 10px;
+  border-radius: 6px;
   background: var(--bg-input);
 }
 .ai-pin-composer .cm-editor {
@@ -521,7 +521,7 @@ body:has(.ai-pin-popover) .toast-stack {
   height: 28px;
   padding: 0 10px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 4px;
   background: var(--bg-hover);
   color: var(--text);
   font: inherit;
@@ -596,7 +596,7 @@ button.ai-pins-message-open:hover:not(:disabled) .ai-pins-message-comment {
 .ai-pins-message-picture {
   align-self: flex-start;
   margin-top: 1px;
-  border-radius: 5px;
+  border-radius: 4px;
 }
 .ai-pins-message-thumb {
   width: 48px;
@@ -648,7 +648,7 @@ button.ai-pins-message-open:hover:not(:disabled) .ai-pins-message-comment {
   gap: 6px;
   margin-top: 4px;
   padding: 8px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-input);
 }
 .ai-pin-ask-words {
@@ -665,7 +665,7 @@ button.ai-pins-message-open:hover:not(:disabled) .ai-pins-message-comment {
   min-height: 26px;
   padding: 4px 10px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 4px;
   font: inherit;
   text-align: start;
   white-space: normal;
@@ -714,7 +714,7 @@ button.ai-pin-ask-choice:disabled {
   height: 28px;
   margin-inline-start: 4px;
   padding: 0 12px;
-  border-radius: 7px;
+  border-radius: 4px;
   font: inherit;
   font-weight: 600;
 }
@@ -741,5 +741,5 @@ button.ai-pins-message-open:hover:not(:disabled) {
 }
 .ai-pin-progress.is-unsaved {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }

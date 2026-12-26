@@ -15,7 +15,7 @@
   min-height: 2.75rem;
   padding: 0.625rem;
   border: 0;
-  border-radius: 7px;
+  border-radius: 4px;
   background: transparent;
   text-align: start;
 }
@@ -23,7 +23,7 @@
   background: var(--bg-hover);
 }
 .account-popover .role-menu-option[aria-checked='true'] {
-  background: rgba(0, 153, 255, 0.09);
+  background: var(--accent-soft);
 }
 .role-menu-option strong {
   display: block;
@@ -38,7 +38,7 @@
 }
 .role-menu-check {
   margin-inline-start: auto;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .client-role-badge {
   color: var(--text-dim);
@@ -67,6 +67,6 @@
   margin-top: 4px;
 }
 .account-popover .role-menu-option:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-line);
   outline-offset: -2px;
 }

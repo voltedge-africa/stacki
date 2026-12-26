@@ -30,7 +30,7 @@
 /* The container the drop lands in: its outline and its name, as the selection draws them. */
 .canvas-drop-parent {
   position: absolute;
-  outline: 1px solid var(--accent);
+  outline: 1px solid var(--element-blue);
   outline-offset: -1px;
 }
 .canvas-drop-parent[data-kind='component'] {
@@ -48,7 +48,7 @@
   gap: 4px;
   padding: 1px 6px;
   border-radius: 3px 3px 0 0;
-  background: var(--accent);
+  background: var(--element-blue);
   color: #fff;
   font-size: 10.5px;
   line-height: 16px;
@@ -70,7 +70,7 @@
 .canvas-drop-line {
   position: absolute;
   border-radius: 1px;
-  background: var(--accent);
+  background: var(--element-blue);
   box-shadow: 0 0 6px rgba(0, 153, 255, 0.6);
 }
 .canvas-drop-line[data-refused] {
@@ -92,8 +92,8 @@
   align-items: center;
   justify-content: center;
   min-height: 16px;
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--element-blue-soft);
+  color: var(--element-blue);
   font-size: 11px;
 }
 

@@ -48,7 +48,7 @@
 .toast-stack[data-expanded='false'] .toast-slot ~ .toast-slot {
   /* Tall older messages stay tucked behind the newest card until the list expands. */
   overflow: clip;
-  border-radius: 12px;
+  border-radius: 6px;
 }
 .toast-stack[data-expanded='true'] .toast-slot {
   transform: translateY(calc(var(--toast-stack-offset) * -1));
@@ -64,7 +64,7 @@
   width: 100%;
   height: 30px;
   border: 1px solid var(--border-strong, var(--border));
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-panel, #232323);
   color: var(--text);
   font: inherit;
@@ -85,7 +85,7 @@
   padding-block: 16px;
   padding-inline: 16px 12px;
   border: 1px solid var(--border-strong, var(--border));
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--bg-panel, #232323);
   color: var(--text);
   box-shadow:
@@ -151,7 +151,7 @@
   padding: 0;
   margin-top: -2px;
   border: 0;
-  border-radius: 5px;
+  border-radius: 4px;
   color: var(--text-dim);
   background: transparent;
   cursor: pointer;

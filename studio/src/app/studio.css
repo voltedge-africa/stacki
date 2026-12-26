@@ -118,7 +118,7 @@
   background: var(--bg-hover);
 }
 .save-state-button:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-line);
   outline-offset: 1px;
 }
 /* A phone's title bar has no room to spare, and "Saved" is the quiet,
@@ -266,7 +266,7 @@
   font-size: 10px;
 }
 .field-tools .active {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .studio-field input,
 .studio-field .dd-trigger {
@@ -298,7 +298,7 @@
   z-index: 30;
   background: #252525;
   border: 1px solid var(--border-strong);
-  border-radius: 6px;
+  border-radius: 4px;
   max-height: 220px;
   overflow: auto;
   scrollbar-gutter: stable;
@@ -571,7 +571,7 @@
   padding: 12px;
   background: var(--bg-panel-2);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 4px;
 }
 .ai-proposal code {
   font-size: 10px;
@@ -615,7 +615,7 @@
 }
 .value-list-item {
   border: 1px solid #373737;
-  border-radius: 6px;
+  border-radius: 4px;
   padding: 8px;
   min-width: 0;
   background: #202020;
@@ -663,7 +663,7 @@
   min-width: 150px;
   padding: 12px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-panel);
   box-shadow: 0 8px 24px #0008;
 }
@@ -746,7 +746,7 @@
   cursor: pointer;
 }
 .collaborators > button:hover {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-line);
   outline-offset: 2px;
 }
 .collaborator-outline {
@@ -918,7 +918,7 @@
 .studio-boundary-button {
   padding: 6px 12px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: rgba(255, 255, 255, 0.1);
   color: var(--text);
   cursor: pointer;

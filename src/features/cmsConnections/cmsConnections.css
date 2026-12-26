@@ -17,7 +17,7 @@
 /* No connection yet: a soft fill that says so, above the ways to connect. */
 .cms-connections .cms-connections-empty {
   padding: 24px 16px;
-  border-radius: 10px;
+  border-radius: 6px;
   background: var(--bg-hover);
   text-align: center;
 }
@@ -38,7 +38,7 @@
   min-height: 44px;
   padding-block: 8px;
   padding-inline: 12px 8px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-hover);
   font-size: 12px;
 }
@@ -91,7 +91,7 @@
   padding: 8px;
   min-width: 220px;
   border: 1px solid var(--border, #444);
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--panel, #242424);
   box-shadow: 0 8px 24px #0004;
 }
@@ -205,7 +205,7 @@
   list-style: none;
 }
 .emdash-collection {
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-hover);
 }
 .emdash-collection > summary {
@@ -346,7 +346,7 @@
 .emdash-code {
   direction: ltr;
   position: relative;
-  border-radius: 6px;
+  border-radius: 4px;
   background: rgba(0, 0, 0, 0.25);
 }
 .emdash-code pre {
@@ -422,7 +422,7 @@
   flex: none;
 }
 .emdash-install-log {
-  border-radius: 6px;
+  border-radius: 4px;
 }
 /* The log scrolls inside its own card, so the card keeps the content's edges whether or not a scrollbar shows. */
 .emdash-install-log pre {

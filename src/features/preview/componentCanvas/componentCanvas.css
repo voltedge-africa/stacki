@@ -21,7 +21,7 @@
   margin: 0;
   padding: 0;
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: 6px;
   /* The right panel's own fill, so its fields look as they do there. A faded edge and no shadow: the owner's exception
      to fills-not-borders, with the comment pins pill's and the canvas zoom bar's edge. */
   box-sizing: border-box;
@@ -43,7 +43,7 @@
   padding-block-end: 3px;
   padding-inline-start: 11px;
   border: 0;
-  border-radius: 9px 9px 0 0;
+  border-radius: 6px 6px 0 0;
   background: transparent;
   text-align: start;
   cursor: pointer;
@@ -55,7 +55,7 @@
 }
 /* Inside the row, since the popover clips what reaches past it. */
 .component-canvas-popup.component-canvas-popup button.component-canvas-popup-head:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-line);
   outline-offset: -2px;
 }
 .component-canvas-popup-title {
@@ -77,7 +77,7 @@
 }
 .component-canvas-popup.component-canvas-popup.is-minimized button.component-canvas-popup-head {
   padding-block-end: 7px;
-  border-radius: 9px;
+  border-radius: 6px;
 }
 .component-canvas-popup .props-title {
   padding-top: 4px;
@@ -123,11 +123,11 @@
 .component-canvas-panel .u-segmented {
   --seg-pad: 2px;
   --seg-gap: 2px;
-  border-radius: 7px;
+  border-radius: 4px;
   background: var(--bg-input);
 }
 .component-canvas-panel .u-segmented-indicator {
-  border-radius: 5px;
+  border-radius: 4px;
   background: rgba(255, 255, 255, 0.16);
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.45),
@@ -165,7 +165,7 @@
 .component-canvas-color {
   height: 28px;
   padding-inline: 4px 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-input);
 }
 /* The value inside it (the Style panel's variable editor, a black inset field of its own) takes the field's fill. */

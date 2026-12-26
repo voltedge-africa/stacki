@@ -20,7 +20,7 @@
   margin: 0 1px;
   padding: 0 7px;
   border: none;
-  border-radius: 5px;
+  border-radius: 4px;
   background: var(--chip-purple-fill);
   color: var(--chip-purple-text);
   font-family: var(--font, system-ui, sans-serif);
@@ -59,7 +59,7 @@
   padding: 6px;
   overflow: hidden;
   border: 0;
-  border-radius: 12px;
+  border-radius: 6px;
   /* One step above the composer, as every composer popover: the menu surface. */
   background: var(--menu-surface, var(--color-bg-surface-raised, #3b3b3b));
   color: var(--text, #f5f5f5);
@@ -77,7 +77,7 @@
   overflow-x: auto;
   scrollbar-gutter: stable;
   scrollbar-width: none;
-  border-radius: 8px;
+  border-radius: 4px;
   background: rgba(0, 0, 0, 0.28);
 }
 .chip-picker-tabs .ui-tabs {
@@ -131,11 +131,11 @@
   box-sizing: border-box;
   height: 32px;
   padding: 0 8px;
-  border-radius: 6px;
+  border-radius: 4px;
   cursor: default;
 }
 .chip-picker-option.is-active {
-  background: color-mix(in srgb, var(--accent, #0099ff) 32%, transparent);
+  background: color-mix(in srgb, var(--accent, #3f7a2a) 32%, transparent);
   color: #fff;
 }
 .chip-picker-icon {

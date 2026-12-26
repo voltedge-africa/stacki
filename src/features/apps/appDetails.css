@@ -83,7 +83,7 @@
   height: 28px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-dim);
 }
@@ -148,7 +148,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 12px;
 }
 .apps-details-about .apps-details-more:hover {
@@ -182,7 +182,7 @@
   flex-direction: column;
   margin: 0;
   padding: 4px 0;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-hover);
   list-style: none;
 }
@@ -333,7 +333,7 @@
   padding: 0 8px;
   margin-inline-start: -8px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--red);
   font-size: 12.5px;
@@ -355,7 +355,7 @@
   min-height: 44px;
   box-sizing: border-box;
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-hover);
 }
 .apps-details-row-text {
@@ -425,7 +425,7 @@
   gap: 6px;
 }
 .apps-details-link {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: none;
 }
 .apps-details-link:hover {

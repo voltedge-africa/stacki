@@ -258,14 +258,14 @@
 }
 
 .u-button.is-primary {
-  background: var(--color-accent);
-  color: var(--color-accent-inverse);
+  background: var(--accent);
+  color: #fff;
 }
 .u-button.is-primary:hover {
-  background: #e5e5e5;
+  background: var(--accent-hover);
 }
 .u-button.is-primary:active {
-  background: #d4d4d4;
+  background: var(--accent-pressed);
 }
 
 .u-button.is-ghost {
@@ -393,7 +393,7 @@ body.is-scrubbing * {
     box-shadow var(--transition-fast);
 }
 .u-field:hover {
-  background: #181818;
+  background: #141414;
 }
 .u-field:focus-within {
   box-shadow: 0 0 0 var(--border-width-default) var(--color-border-focus);
@@ -1634,7 +1634,7 @@ body.is-scrubbing * {
 }
 /* The keyboard's ring sits outside the swatch: the fill never changes with focus, hover or a press. */
 .u-color-swatch:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-line);
   outline-offset: 1px;
 }
 .u-color-swatch:disabled {

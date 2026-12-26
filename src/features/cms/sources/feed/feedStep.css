@@ -39,7 +39,7 @@
   overflow-y: auto;
   scrollbar-gutter: stable;
   list-style: none;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-input);
 }
 .feed-preview-item {
@@ -48,7 +48,7 @@
   gap: 2px;
   min-width: 0;
   padding: 7px 8px;
-  border-radius: 6px;
+  border-radius: 4px;
 }
 .feed-preview-item:nth-child(odd) {
   background: var(--bg-hover);

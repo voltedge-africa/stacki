@@ -45,7 +45,7 @@
   align-items: center;
   gap: 6px;
   padding: 6px 8px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-input);
   font-size: 12px;
   color: var(--text-dim);
@@ -73,7 +73,7 @@
   align-items: flex-start;
   gap: 6px;
   padding: 10px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-input);
 }
 .apps-requirement-title,
@@ -159,7 +159,7 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #1d1d1d;
+  background: var(--bg-panel);
   color: var(--text);
 }
 .apps-share-subject {
@@ -216,11 +216,11 @@
   gap: 2px;
   height: 32px;
   padding: 0 4px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-input);
 }
 .apps-share-destination:focus-within {
-  box-shadow: 0 0 0 1px var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-line);
 }
 .apps-share-destination[data-status='invalid'],
 .apps-share-destination[data-status='exists'] {
@@ -293,7 +293,7 @@
   flex-direction: column;
   gap: 8px;
   padding: 8px 10px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-input);
   font-size: 11.5px;
 }
@@ -392,7 +392,7 @@
 .apps-share .apps-steps {
   gap: 0;
   padding: 4px 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-input);
 }
 .apps-share .apps-step {
@@ -458,7 +458,7 @@
   height: 32px;
   padding-block: 0;
   padding-inline: 10px 4px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-input);
 }
 .apps-share-link {
@@ -503,7 +503,7 @@
   align-items: center;
   gap: 12px;
   padding: 8px 10px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-input);
 }
 .apps-share-update-text {

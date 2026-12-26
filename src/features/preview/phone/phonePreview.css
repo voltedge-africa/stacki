@@ -63,7 +63,7 @@
   width: 100%;
   min-height: 32px;
   padding: 2px 2px 2px 8px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: rgba(255, 255, 255, 0.06);
 }
 .phone-preview-address-pending {
@@ -92,7 +92,7 @@
   height: 28px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-dim, #b8b8b8);
 }
@@ -112,7 +112,7 @@
   box-sizing: border-box;
   width: 100%;
   padding: 2px 8px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: rgba(255, 255, 255, 0.06);
   font-size: 12px;
 }
@@ -134,7 +134,7 @@
   --phone-qr-dark: #111111;
   display: block;
   flex: none;
-  border-radius: 8px;
+  border-radius: 4px;
 }
 .phone-preview-qr-tile {
   fill: var(--phone-qr-light);

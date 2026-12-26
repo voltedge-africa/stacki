@@ -69,7 +69,7 @@
   width: 100%;
   padding: 10px 12px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-hover);
   color: var(--text);
   text-align: start;
@@ -111,7 +111,7 @@
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-hover);
 }
 
@@ -122,7 +122,7 @@
   gap: 10px;
 }
 .add-source-file {
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-hover);
   overflow: hidden;
 }
@@ -255,7 +255,7 @@
   max-height: 260px;
   overflow: auto;
   scrollbar-gutter: stable;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-panel);
 }
 .csv-preview table {
@@ -277,7 +277,7 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  background: #202020;
+  background: var(--bg-panel);
   font-weight: 500;
 }
 .csv-preview tbody tr:nth-child(even) td {
@@ -321,7 +321,7 @@
   align-items: center;
   gap: 6px;
   padding: 4px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-hover);
 }
 .csv-columns li.is-address {

@@ -21,7 +21,7 @@
   cursor: grabbing;
 }
 .reorder-grip.is-lifted {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 /* What the grip announces is read by screen readers only. */
 .reorder-grip-said {

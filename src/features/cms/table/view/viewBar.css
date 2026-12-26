@@ -70,7 +70,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--accent-line);
 }
 .cms-grid-unsaved button {
   height: 26px;
@@ -92,7 +92,7 @@
   z-index: 300;
   box-sizing: border-box;
   padding: 8px;
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--menu-surface, var(--color-bg-surface-raised, #3b3b3b));
   color: var(--text);
   box-shadow:
@@ -240,7 +240,7 @@
   gap: 8px;
   min-height: 32px;
   padding: 0 4px;
-  border-radius: 8px;
+  border-radius: 4px;
 }
 .cms-grid-field-row:hover {
   background: var(--bg-active);
@@ -293,7 +293,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  border-radius: 8px;
+  border-radius: 4px;
 }
 .cms-grid-view-row:hover,
 .cms-grid-view-row.is-current {
@@ -348,7 +348,7 @@
   scrollbar-gutter: auto;
   border-radius: var(--radius);
   background: var(--cms-cell-editor-fill);
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-line);
   outline-offset: -2px;
 }
 .cms-grid-longtext-input,
@@ -391,7 +391,7 @@
   min-height: 30px;
   padding: 0 8px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 4px;
   background: none;
   color: inherit;
   text-align: start;

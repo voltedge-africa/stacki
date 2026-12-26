@@ -22,7 +22,7 @@
    on focus (styles.css), around the icon and the text together. */
 .date-time-control:focus-within,
 .date-time-control.open {
-  border-color: var(--accent);
+  border-color: var(--accent-line);
   background: var(--bg-input);
 }
 .date-time-control input {
@@ -50,7 +50,7 @@
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: 5px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-dim);
   cursor: pointer;
@@ -65,8 +65,8 @@
   position: fixed; /* placed under its field by DateTimePicker.tsx */
   z-index: 60; /* raised above the panel its field sits in by Popup.tsx */
   width: min(296px, calc(100vw - 32px));
-  border-radius: 10px;
-  background: #242424;
+  border-radius: 6px;
+  background: var(--bg-panel-2);
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
   overflow: hidden;
   font-size: 13px;
@@ -83,7 +83,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 8px;
-  background: #2b2b2b;
+  background: var(--bg-control);
 }
 .date-time-month span {
   font-size: 14px;
@@ -94,7 +94,7 @@
   height: 28px;
   display: grid;
   place-items: center;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-input);
   color: var(--text-dim);
 }
@@ -118,7 +118,7 @@
 }
 .date-time-day {
   height: 32px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text);
   font-variant-numeric: tabular-nums;
@@ -131,7 +131,7 @@
 }
 .date-time-day.today {
   background: var(--bg-input);
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 .date-time-day.on,
@@ -161,7 +161,7 @@
   flex: none;
   height: 28px;
   padding: 0 10px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-input);
   color: var(--text);
 }
@@ -191,7 +191,7 @@
 }
 .date-time-grid button {
   height: 30px;
-  border-radius: 5px;
+  border-radius: 4px;
   background: var(--bg-input);
   color: var(--text);
   font-variant-numeric: tabular-nums;
@@ -208,7 +208,7 @@
 .date-time-meridiem button {
   min-width: 52px;
   height: 30px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-input);
   color: var(--text);
 }
@@ -221,7 +221,7 @@
   grid-template-columns: 1fr 1fr;
   gap: 2px;
   padding: 4px;
-  background: #1c1c1c;
+  background: var(--bg-input);
 }
 .date-time-tabs button {
   display: flex;
@@ -229,7 +229,7 @@
   justify-content: center;
   gap: 6px;
   height: 32px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-faint);
 }

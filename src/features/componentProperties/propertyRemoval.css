@@ -22,7 +22,7 @@
   margin-inline: -16px 0;
   padding: 6px 10px;
   list-style: none;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-input);
   color: var(--text);
   overflow-wrap: anywhere;

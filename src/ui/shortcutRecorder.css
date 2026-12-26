@@ -22,7 +22,7 @@
   padding: 0 8px;
   overflow: hidden;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-input);
   color: var(--text);
   font-size: 12px;
@@ -45,7 +45,7 @@
 }
 .shortcut-recorder-field[data-shortcut-recording='true'] {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .shortcut-recorder-reset {
   display: inline-flex;
@@ -58,11 +58,11 @@
   border: 0;
   border-radius: 4px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   cursor: pointer;
 }
 .shortcut-recorder-reset:hover {
-  background: rgba(0, 153, 255, 0.26);
+  background: rgba(255, 255, 255, 0.14);
 }
 .shortcut-recorder-hint {
   color: var(--text-dim);

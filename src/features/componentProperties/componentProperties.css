@@ -29,7 +29,7 @@
   align-items: center;
   gap: 8px;
   padding: 10px;
-  border-radius: 6px;
+  border-radius: 4px;
   color: var(--component-green);
   background: var(--component-green-soft);
   overflow-wrap: anywhere;
@@ -46,7 +46,7 @@
   padding: 12px;
 }
 .property-editor {
-  border-radius: 7px;
+  border-radius: 4px;
   padding: 12px;
   display: flex;
   flex-direction: column;
@@ -65,7 +65,7 @@
   width: 24px;
   height: 24px;
   padding: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   /* No margin or offset: the mark sits in the box centre, nothing nudges it. */
   margin: 0;
   line-height: 0;
@@ -113,7 +113,7 @@
   scrollbar-gutter: stable;
   max-height: 120px;
   padding: 6px 8px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-input);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -332,7 +332,7 @@
   align-items: center;
   gap: 6px;
   padding: 6px 8px;
-  border-radius: 5px;
+  border-radius: 4px;
   text-align: start;
   color: var(--text);
   background: var(--bg-input);
@@ -362,7 +362,7 @@
 .property-share-file {
   padding: 0;
   background: none;
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 11px;
   overflow-wrap: anywhere;
   text-align: start;
@@ -373,7 +373,7 @@
   flex-direction: column;
   gap: 8px;
   padding: 8px 10px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--component-green-soft);
   font-size: 11px;
   line-height: 1.5;

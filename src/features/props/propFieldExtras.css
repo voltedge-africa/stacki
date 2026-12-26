@@ -10,7 +10,7 @@
    the {}'s purple is the color of a binding. Color only, so its box, centre and hover stay the {}'s own. */
 .prop-expr-toggle.prop-field-extra.on,
 .props-field:hover > label > .prop-field-actions > .prop-expr-toggle.prop-field-extra.on {
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--accent-soft);
 }
 .prop-expr-toggle.prop-field-extra.on:hover:not(:disabled) {

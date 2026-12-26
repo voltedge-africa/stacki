@@ -20,7 +20,7 @@
   padding-block: 0;
   padding-inline: 28px 8px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-input);
   color: var(--text);
   font: inherit;

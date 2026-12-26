@@ -38,7 +38,7 @@
 /* The app's focus ring, on the row rather than the transparent button inside it. */
 .ui-row:has(> .ui-row-trigger:focus-visible),
 .ui-row:has(> .ui-row-main > .ui-row-trigger:focus-visible) {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-line);
   outline-offset: -2px;
 }
 .ui-row .ui-row-tile {

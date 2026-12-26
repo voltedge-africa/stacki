@@ -27,7 +27,7 @@
   height: 24px;
   padding: 0 10px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-hover);
   color: var(--text-dim);
   font-size: 12px;
@@ -39,7 +39,7 @@
 }
 .breakpoint-sync-bar button:focus-visible,
 .breakpoint-sync-open:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-line);
 }
 .breakpoint-sync-list {
   display: flex;
@@ -47,7 +47,7 @@
   gap: 6px;
 }
 .breakpoint-sync-file {
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-hover);
 }
 .breakpoint-sync-row {
@@ -66,7 +66,7 @@
   width: 24px;
   height: 24px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-faint);
   cursor: pointer;
@@ -116,7 +116,7 @@
   align-items: flex-start;
   gap: 8px;
   padding: 4px 6px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: rgba(255, 255, 255, 0.03);
 }
 .breakpoint-sync-line {
@@ -156,7 +156,7 @@
   width: 22px;
   height: 22px;
   border: 0;
-  border-radius: 5px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-faint);
   cursor: pointer;
@@ -166,7 +166,7 @@
   color: var(--text);
 }
 .breakpoint-sync-link:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-line);
 }
 
 /* A file's kind is an icon in a column of its own, centered on the path's line. */

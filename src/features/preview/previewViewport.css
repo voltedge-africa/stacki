@@ -12,7 +12,7 @@
   gap: 8px;
   padding-block: 2px;
   padding-inline: 8px 4px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-input);
   color: var(--text-dim);
   font-size: 12px;
@@ -38,7 +38,7 @@
   text-align: end;
 }
 .preview-width-field input:focus-visible {
-  outline: 1px solid var(--accent);
+  outline: 1px solid var(--accent-line);
 }
 .preview-size-controls output {
   min-width: 38px;

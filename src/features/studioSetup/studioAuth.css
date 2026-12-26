@@ -14,7 +14,7 @@
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: 6px;
   background: #262626;
   cursor: pointer;
 }
@@ -39,7 +39,7 @@
   width: 28px;
   height: 28px;
   flex-shrink: 0;
-  border-radius: 8px;
+  border-radius: 4px;
   background: #333;
   color: #e8e8e8;
 }
@@ -62,8 +62,8 @@
   flex-direction: column;
   gap: 10px;
   padding: 12px;
-  border-radius: 10px;
-  background: #222;
+  border-radius: 6px;
+  background: var(--bg-panel-2);
 }
 .studio-auth-field label {
   display: flex;
@@ -75,7 +75,7 @@
 .studio-auth-field input[type='text'] {
   padding: 8px 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 4px;
   background: #333;
   color: #f2f2f2;
   font: inherit;
@@ -110,8 +110,8 @@
   min-width: 0;
   margin: 0;
   padding: 8px 10px;
-  border-radius: 8px;
-  background: #111;
+  border-radius: 4px;
+  background: var(--bg-input);
   overflow-x: auto;
   scrollbar-gutter: stable;
 }
@@ -130,7 +130,7 @@
   margin: 0;
   padding-block: 12px;
   padding-inline: 16px;
-  border-radius: 10px;
+  border-radius: 6px;
   background: var(--bg-hover);
 }
 /* The provider's logo sits straight on the row's fill, no tile, like the Studio mark above it; the box is 40px wide

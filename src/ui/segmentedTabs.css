@@ -17,7 +17,7 @@
   max-width: 100%;
   gap: 2px;
   padding: var(--ui-tabs-pad);
-  border-radius: 7px;
+  border-radius: 4px;
   background: var(--bg-input);
 }
 .ui-tabs-indicator {
@@ -27,7 +27,7 @@
   bottom: var(--ui-tabs-pad);
   left: 0; /* physical: translateX from offsetLeft */
   width: 0;
-  border-radius: 5px;
+  border-radius: 4px;
   background: var(--bg-active);
   pointer-events: none;
 }
@@ -47,7 +47,7 @@
   height: 24px;
   padding: 0 10px;
   border: 0;
-  border-radius: 5px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-faint);
   font: inherit;
@@ -78,7 +78,7 @@
 }
 .ui-tab:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 1px var(--color-border-focus, var(--accent));
+  box-shadow: 0 0 0 1px var(--color-border-focus, var(--accent-line));
 }
 @media (prefers-reduced-motion: reduce) {
   .ui-tabs-indicator.is-animated,

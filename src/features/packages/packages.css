@@ -41,7 +41,7 @@
   gap: 4px;
   min-width: 0;
   padding: 8px 8px 8px 10px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-hover);
 }
 .packages-keep-head,
@@ -60,7 +60,7 @@
   color: var(--green);
 }
 .packages-keep[data-tone='update'] .packages-keep-icon {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .packages-keep[data-tone='problem'] .packages-keep-icon {
   color: var(--amber);
@@ -164,7 +164,7 @@
   gap: 8px;
   min-width: 0;
   padding: 8px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-hover);
 }
 .packages-progress-words {
@@ -202,7 +202,7 @@
   inset-inline-start: 0;
   width: var(--packages-progress, 0%);
   border-radius: inherit;
-  background: var(--accent);
+  background: var(--accent-line);
   transition: width 0.3s ease;
 }
 .packages-progress-details {
@@ -264,7 +264,7 @@
   z-index: 400;
   overflow-y: auto;
   scrollbar-gutter: stable;
-  border-radius: 10px;
+  border-radius: 6px;
   background: var(--bg-panel);
   box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
 }
@@ -330,7 +330,7 @@
   color: var(--red);
 }
 .packages-line[data-tone='update'] .packages-line-icon {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .packages-line-words {
   display: flex;
@@ -431,7 +431,7 @@
 }
 .packages-section-toggle:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 1px var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-line);
 }
 .packages-section-chevron {
   display: inline-flex;
@@ -478,7 +478,7 @@
   background: var(--bg-pressed);
 }
 .packages-row:has(> .packages-row-head:focus-visible) {
-  box-shadow: 0 0 0 1px var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-line);
 }
 .packages-row-head {
   display: flex;
@@ -529,7 +529,7 @@
   color: var(--amber);
 }
 .packages-mark[data-tone='update'] {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .packages-version {
   flex: 0 0 auto;
@@ -548,7 +548,7 @@
   padding-inline: 4px 5px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--accent) 16%, transparent);
-  color: var(--accent);
+  color: var(--accent-text);
   font-family: var(--mono, ui-monospace, monospace);
   font-size: 10px;
   line-height: 1;
@@ -605,7 +605,7 @@
   color: var(--text-dim);
 }
 .packages-fact-value[data-newer='true'] .packages-mono {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .packages-mono {
   font-family: var(--mono, ui-monospace, monospace);
@@ -652,7 +652,7 @@ button.packages-use-chip:hover {
 }
 button.packages-use-chip:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 1px var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-line);
 }
 .packages-chip-name {
   min-width: 0;
@@ -737,7 +737,7 @@ button.packages-file-row:hover {
 }
 button.packages-file-row:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 1px var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-line);
 }
 .packages-file-icon {
   display: inline-flex;
@@ -759,7 +759,7 @@ button.packages-file-row:focus-visible {
   align-items: center;
   gap: 4px;
   padding: 4px 6px;
-  border-radius: 5px;
+  border-radius: 4px;
   background: var(--bg-input);
   font-size: 11px;
   overflow-wrap: anywhere;
@@ -867,7 +867,7 @@ button.packages-file-row:focus-visible {
 }
 .packages-result:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 1px var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-line);
 }
 .packages-result:disabled {
   opacity: 0.6;
@@ -1077,7 +1077,7 @@ button.packages-file-row:focus-visible {
 .packages-details-link:focus-visible {
   outline: none;
   border-radius: 4px;
-  box-shadow: 0 0 0 1px var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-line);
 }
 
 /* A search result's facts: the newest version in mono, then downloads and age, then any caution; one line, cut. */
@@ -1193,7 +1193,7 @@ button.packages-file-row:focus-visible {
   font-size: 11px;
 }
 .packages-pick-to {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .packages-pick[data-kind='major'] .packages-pick-to {
   color: var(--amber);
@@ -1291,7 +1291,7 @@ button.packages-file-row:focus-visible {
   color: var(--text-faint);
 }
 .packages-fact-newest {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .packages-fact-chip {
   display: inline-flex;
@@ -1335,7 +1335,7 @@ button.packages-file-row:focus-visible {
 }
 .packages-link-button:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 1px var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-line);
 }
 /* A major update's note, with Update: calm, an amber icon and one line, on its own line above the buttons. */
 .modal-footer.packages-details-foot {
@@ -1364,7 +1364,7 @@ button.packages-file-row:focus-visible {
 }
 .packages-major-callout-link {
   flex: 0 0 auto;
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: none;
 }
 .packages-major-callout-link:hover {
@@ -1393,7 +1393,7 @@ button.packages-file-row:focus-visible {
   gap: 10px;
   min-width: 0;
   padding: 10px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-hover);
 }
 .packages-card-icon {
@@ -1403,7 +1403,7 @@ button.packages-file-row:focus-visible {
   color: var(--text-faint);
 }
 .packages-card[data-tone='update'] .packages-card-icon {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .packages-card[data-tone='calm'] .packages-card-icon {
   color: var(--green);

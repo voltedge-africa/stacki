@@ -47,7 +47,7 @@
   height: 30px;
   padding: 0 10px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-hover);
   color: var(--text-dim);
   font: inherit;

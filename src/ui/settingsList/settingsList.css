@@ -21,7 +21,7 @@
   gap: 6px 12px;
   min-width: 0;
   padding: 6px 8px;
-  border-radius: 6px;
+  border-radius: 4px;
 }
 /* The head wraps: in a narrow panel the cues and actions move to their own line rather than squeeze the label. */
 .settings-row-head {
@@ -133,7 +133,7 @@
   min-height: 28px;
   padding-block: 3px;
   padding-inline: 8px 3px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-hover);
   color: var(--text-dim);
   font-size: 12px;
@@ -189,7 +189,7 @@
   color: var(--text);
 }
 .settings-chip:focus-visible {
-  outline: 1px solid var(--accent);
+  outline: 1px solid var(--accent-line);
   outline-offset: 1px;
 }
 .settings-row-action {
@@ -199,7 +199,7 @@
   gap: 4px;
   padding: 2px 6px;
   border: 0;
-  border-radius: 5px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-dim);
   font-size: 11px;
@@ -211,7 +211,7 @@
 }
 .settings-row-action:focus-visible,
 .settings-icon-action:focus-visible {
-  outline: 1px solid var(--accent);
+  outline: 1px solid var(--accent-line);
   outline-offset: 1px;
 }
 .settings-icon-action {
@@ -223,7 +223,7 @@
   height: 22px;
   padding: 0;
   border: 0;
-  border-radius: 5px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-dim);
 }

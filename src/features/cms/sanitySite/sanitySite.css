@@ -13,11 +13,11 @@
 .cms-collection.sanity-site-connect {
   margin-bottom: 4px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .cms-collection.sanity-site-connect:hover {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   filter: brightness(1.15);
 }
 
@@ -34,7 +34,7 @@
   display: grid;
   margin: 2px 0 6px;
   padding: 4px 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-hover);
 }
 .sanity-site-field {

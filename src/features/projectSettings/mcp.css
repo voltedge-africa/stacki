@@ -157,7 +157,7 @@
     order: 3;
   }
   .mcp-add-field .mcp-add-input {
-    border-radius: 6px;
+    border-radius: 4px;
     background: var(--bg-input);
   }
 }

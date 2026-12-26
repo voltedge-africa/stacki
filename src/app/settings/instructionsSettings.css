@@ -5,7 +5,7 @@
   flex-direction: column;
   gap: 8px;
   padding: 16px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-hover);
 }
 .instructions-hidden-list {
@@ -24,7 +24,7 @@
   min-height: 36px;
   padding-block: 0;
   padding-inline: 12px 4px;
-  border-radius: 6px;
+  border-radius: 4px;
   font-size: 12px;
 }
 .instructions-hidden-row:hover,
@@ -46,7 +46,7 @@
   height: 28px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-dim);
   opacity: 0;
@@ -63,7 +63,7 @@
   min-height: 28px;
   padding: 0 12px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 6px;
   background: var(--instructions-chip);
   color: var(--text-dim);
   font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
@@ -87,7 +87,7 @@
   align-items: center;
   gap: 4px;
   padding: 4px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--instructions-field);
 }
 .instructions-hidden-add[data-invalid] {
@@ -111,7 +111,7 @@
   opacity: 1;
 }
 .instructions-hidden-add:focus-within {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-line);
   outline-offset: -2px;
 }
 .instructions-hidden-add button {
@@ -120,7 +120,7 @@
   height: 28px;
   padding: 0 14px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   box-shadow: none;
   background: var(--instructions-button-on);
   color: #fff;

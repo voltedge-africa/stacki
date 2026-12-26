@@ -2,7 +2,7 @@
 .rail-order-reset {
   flex: none;
   padding: 6px 12px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-hover);
   color: var(--text);
   font-size: 13px;

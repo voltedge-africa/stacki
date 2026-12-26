@@ -6,7 +6,7 @@ button {
   font-weight: 500;
   text-decoration: none;
   color: var(--text);
-  background: var(--bg-input);
+  background: var(--bg-control);
   border: 1px solid transparent;
   border-radius: var(--radius);
   padding: 6px 12px;
@@ -60,7 +60,7 @@ button.ghost {
   background: transparent;
   color: var(--text-dim);
   padding: 4px;
-  border-radius: 6px;
+  border-radius: 4px;
 }
 button.ghost:hover:not(:disabled) {
   background: var(--bg-hover);
@@ -75,9 +75,10 @@ textarea {
   font-family: inherit;
   font-size: 12px;
   color: var(--text);
+  /* Set into the surface it is on: the darker fill with a lighter edge, as every Voltedge field is. */
   background: var(--bg-input);
-  border: 1px solid transparent;
-  border-radius: 6px;
+  border: 1px solid var(--border-field);
+  border-radius: 4px;
   padding: 6px 8px;
   outline: none;
   width: 100%;
@@ -93,7 +94,7 @@ textarea {
 /* A checkbox or radio keeps its own fill when focused: the accent, when it is chosen. */
 input:where(:not([type='checkbox'], [type='radio'])):focus,
 textarea:focus {
-  border-color: var(--accent);
+  border-color: var(--accent-line);
   background: var(--bg-input);
 }
 /* Native controls, drawn by the app. The element underneath stays the browser's own, for its keyboard, label, form and
@@ -145,7 +146,7 @@ input[type='radio']:not([role='switch']):disabled {
   opacity: 0.5;
 }
 input:where([type='checkbox'], [type='radio']):focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-line);
   outline-offset: 1px;
 }
 /* A person who asked the system for its own high contrast colors gets the system's control: fills are dropped there, and
@@ -186,7 +187,7 @@ input[type='search']::-webkit-search-cancel-button {
   padding: 6px 12px;
   border: 0;
   border-radius: var(--radius);
-  background: var(--bg-input);
+  background: var(--bg-control);
   color: var(--text);
   font: inherit;
   font-weight: 500;
@@ -215,14 +216,14 @@ progress::-webkit-progress-bar {
 }
 progress::-webkit-progress-value {
   border-radius: 999px;
-  background: var(--accent);
+  background: var(--accent-line);
 }
 progress::-moz-progress-bar {
   border-radius: 999px;
-  background: var(--accent);
+  background: var(--accent-line);
 }
 progress:where(:indeterminate) {
-  background-image: linear-gradient(90deg, var(--bg-active) 30%, var(--accent) 50%, var(--bg-active) 70%);
+  background-image: linear-gradient(90deg, var(--bg-active) 30%, var(--accent-line) 50%, var(--bg-active) 70%);
   background-size: 200% 100%;
   animation: ui-progress-sweep 1.4s linear infinite;
 }
@@ -254,7 +255,7 @@ summary {
 
 /* Focus, in this app's color.
    Left to the browser, the ring is drawn in whatever Chromium takes from the
-   system — which is not this interface's blue, and here came out orange on
+   system — which is not this interface's green, and here came out orange on
    every row, button and field that took focus. Replaced rather than removed:
    the ring is how anyone working from the keyboard knows where they are, and a
    window with no focus indicator is a window you can get lost in. Controls that
@@ -266,7 +267,7 @@ summary {
    around the first, which is what the attribute editor's value box was drawing.
    `:where()` keeps this at the same weight, so anything that opts out still wins. */
 :focus-visible:where(:not(input):not(textarea)) {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-line);
   outline-offset: 1px;
 }
 textarea {

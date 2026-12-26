@@ -17,7 +17,7 @@ button.mention-chip-view {
 /* A chip reached with the keyboard: a brighter fill and a soft glow, no border. */
 .chip-editor-chip:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, #0099ff) 55%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-line, #6fae52) 55%, transparent);
 }
 
 /* The card a chip opens to show its value (useChipCard.tsx): the app's tooltip, made wide enough for code and open
@@ -70,7 +70,7 @@ button.mention-chip-view {
   padding: 8px;
   overflow: auto;
   scrollbar-gutter: stable;
-  border-radius: 6px;
+  border-radius: 4px;
   background: rgba(0, 0, 0, 0.4);
   white-space: pre;
   cursor: text;
@@ -122,7 +122,7 @@ button.mention-chip-view {
   overflow-y: auto;
   scrollbar-gutter: stable;
   border: 0;
-  border-radius: 14px;
+  border-radius: 6px;
   /* One step above the composer's fill, so the card reads as lifted. */
   background: color-mix(in srgb, var(--menu-surface, var(--color-bg-surface-raised, #3b3b3b)), #fff 8%);
   color: var(--text, #f5f5f5);
@@ -139,7 +139,7 @@ button.mention-chip-view {
   margin-block-end: 4px;
   padding-inline: 8px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: rgba(255, 255, 255, 0.07);
   color: inherit;
   font: inherit;
@@ -165,7 +165,7 @@ button.mention-chip-view {
 }
 .component-members-count {
   padding-inline: 6px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: rgba(255, 255, 255, 0.1);
   color: var(--text);
   font-size: 10.5px;
@@ -179,7 +179,7 @@ button.mention-chip-view {
   align-items: flex-start;
   gap: 8px;
   padding: 4px 6px;
-  border-radius: 8px;
+  border-radius: 4px;
 }
 .component-members-prop:hover,
 .component-members-slot:hover {
@@ -231,7 +231,7 @@ button.mention-chip-view {
   justify-content: center;
   width: 16px;
   height: 16px;
-  border-radius: 5px;
+  border-radius: 4px;
   background: rgba(255, 255, 255, 0.16);
   color: #fff;
 }
@@ -262,7 +262,7 @@ button.mention-chip-view {
   height: 26px;
   padding-inline: 8px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: rgba(255, 255, 255, 0.12);
   color: inherit;
   font: inherit;
@@ -280,7 +280,7 @@ button.mention-chip-view {
   margin-block-start: 4px;
   padding-inline: 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 4px;
   background: transparent;
   color: var(--red);
   font: inherit;
@@ -317,7 +317,7 @@ button.mention-chip-view {
 /* A CSS class chip: the solid blue of a class tag in the Properties panel (.class-tag, styles.css), white text and icon.
    A variable keeps the purple pill (chipEditor.css), the color variables take everywhere. */
 .chip-editor-chip[data-chip-kind='class'] {
-  background: var(--accent, #0099ff);
+  background: var(--accent, #3f7a2a);
   color: #fff;
 }
 .chip-editor-chip[data-chip-kind='class']:hover {
@@ -334,7 +334,7 @@ button.mention-chip-view {
   padding: 4px;
   overflow: hidden;
   border: 0;
-  border-radius: 10px;
+  border-radius: 6px;
   background: var(--menu-surface, var(--color-bg-surface-raised, #3b3b3b));
   color: var(--text, #f5f5f5);
   box-shadow:
@@ -349,7 +349,7 @@ button.mention-chip-view {
   margin-block-end: 4px;
   padding-inline: 8px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: rgba(0, 0, 0, 0.28);
   color: inherit;
   font: inherit;
@@ -371,11 +371,11 @@ button.mention-chip-view {
   box-sizing: border-box;
   height: 30px;
   padding: 0 8px;
-  border-radius: 6px;
+  border-radius: 4px;
   cursor: default;
 }
 .related-css-row.is-active {
-  background: color-mix(in srgb, var(--accent, #0099ff) 32%, transparent);
+  background: color-mix(in srgb, var(--accent, #3f7a2a) 32%, transparent);
   color: #fff;
 }
 .related-css-row.is-active .related-css-label {

@@ -46,7 +46,7 @@
   background: var(--accent-soft);
 }
 .files-row[data-selected='true'] .files-icon {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .files-tree:focus-visible .files-row[data-focused='true']:not([data-selected='true']) {
   background: var(--bg-hover);

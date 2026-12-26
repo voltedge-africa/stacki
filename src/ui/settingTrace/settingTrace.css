@@ -13,7 +13,7 @@
 .setting-trace-value:focus-visible,
 .setting-trace-reason:focus-visible {
   border-radius: 3px;
-  box-shadow: 0 0 0 1px var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-line);
 }
 .setting-trace-env {
   padding: 0 4px;

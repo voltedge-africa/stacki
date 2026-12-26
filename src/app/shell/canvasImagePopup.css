@@ -3,7 +3,7 @@
   display: flex;
   flex-direction: column;
   max-height: calc(100dvh - 16px);
-  border-radius: 10px;
+  border-radius: 6px;
   /* The surface menus and context menus use: one solid color for header and body, lighter than the canvas behind. */
   background: var(--menu-surface, var(--color-bg-surface-raised, #3b3b3b));
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
@@ -63,7 +63,7 @@
   height: 22px;
   margin: 0;
   padding: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   line-height: 0;
   background: transparent;
 }
@@ -99,7 +99,7 @@
   gap: 8px;
   padding: 4px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-input);
 }
 .canvas-image-popup .af-thumb {
@@ -133,7 +133,7 @@
 .canvas-image-note {
   margin: 0;
   padding: 6px 8px;
-  border-radius: 7px;
+  border-radius: 4px;
   background: var(--bg-input);
   font-size: 11px;
   line-height: 1.4;

@@ -7,7 +7,7 @@
   max-height: 14rem;
   overflow: auto;
   scrollbar-gutter: stable;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-input);
   color: var(--text-dim);
   font-family: var(--mono);

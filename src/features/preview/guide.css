@@ -33,7 +33,7 @@
 /* Match the inactive device controls without adding a surrounding group rim. */
 .device-btns.guide-btns {
   background: transparent;
-  border-radius: 6px;
+  border-radius: 4px;
   padding: 0;
 }
 .device-btns.guide-btns button {

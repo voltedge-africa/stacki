@@ -18,7 +18,7 @@
   row-gap: 6px;
   min-height: 64px;
   padding: 12px;
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--bg-hover);
   transition: background-color 120ms ease;
 }
@@ -34,7 +34,7 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: 6px;
   background: rgba(255, 255, 255, 0.06);
   color: var(--text-dim);
 }
@@ -74,7 +74,7 @@
   height: 28px;
   padding: 0 10px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-input);
   color: inherit;
   font: inherit;
@@ -86,7 +86,7 @@
   background: rgba(255, 255, 255, 0.09);
 }
 .breakpoints-input:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-line);
   outline-offset: 0;
 }
 .breakpoints-input[aria-invalid='true'] {
@@ -112,7 +112,7 @@
   margin: -2px -6px;
   padding: 0 6px;
   border: 0;
-  border-radius: 5px;
+  border-radius: 4px;
   background: transparent;
   color: inherit;
   font: inherit;
@@ -124,7 +124,7 @@
 }
 .breakpoints-name-input:focus-visible {
   background: var(--bg-input);
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-line);
 }
 .breakpoints-name-input[aria-invalid='true'] {
   background: rgba(255, 69, 58, 0.18);
@@ -135,7 +135,7 @@
   width: 28px;
   height: 28px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-faint);
   cursor: pointer;
@@ -145,7 +145,7 @@
   color: var(--red);
 }
 .breakpoints-remove:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-line);
 }
 .breakpoints-remove:disabled {
   opacity: 0.4;
@@ -177,7 +177,7 @@
   height: 28px;
   padding: 0 14px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-hover);
   color: inherit;
   font: inherit;
@@ -208,7 +208,7 @@
 .breakpoints-add:focus-visible,
 .breakpoints-add-confirm:focus-visible,
 .breakpoints-add-cancel:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-line);
 }
 .breakpoints-actions {
   display: flex;
@@ -235,7 +235,7 @@
   margin: -2px -4px;
   padding: 2px 4px;
   border: 0;
-  border-radius: 5px;
+  border-radius: 4px;
   background: transparent;
   color: inherit;
   font: inherit;
@@ -247,7 +247,7 @@
   background: rgba(255, 255, 255, 0.07);
 }
 .breakpoints-usage-toggle:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-line);
 }
 .breakpoints-usage-chevron {
   flex: none;
@@ -267,7 +267,7 @@
   flex-direction: column;
   gap: 6px;
   padding: 8px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: rgba(0, 0, 0, 0.12);
   min-width: 0;
 }

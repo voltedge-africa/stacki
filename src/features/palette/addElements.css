@@ -68,7 +68,7 @@
   color: var(--text);
 }
 .add-elements-toggle:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-line);
   outline-offset: -2px;
   border-radius: 4px;
 }
@@ -109,7 +109,7 @@
   /* Narrow on purpose, so at the panel's narrowest width every English word fits whole on its line (en/elements.ts
      gives long names a short tile name). */
   padding-inline: 2px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-input);
   color: var(--text-dim);
   cursor: grab;
@@ -123,7 +123,7 @@
   cursor: grabbing;
 }
 .add-elements-tile:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-line);
   outline-offset: -2px;
   color: var(--text);
 }

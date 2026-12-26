@@ -89,7 +89,7 @@
   justify-content: center;
   width: 32px;
   height: 32px;
-  border-radius: 6px;
+  border-radius: 4px;
   color: var(--text);
   font-size: 15px;
   line-height: 1;
@@ -231,7 +231,7 @@
   gap: 4px;
   padding: 3px 4px;
   margin-inline-start: -5px;
-  border-radius: 5px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-dim);
   font-size: 11px;
@@ -262,7 +262,7 @@
   max-height: 360px;
   overflow: auto;
   scrollbar-gutter: stable;
-  border-radius: 6px;
+  border-radius: 4px;
   background: rgba(0, 0, 0, 0.22);
 }
 .fonts-code-block {
@@ -271,7 +271,7 @@
   overflow: auto;
   scrollbar-gutter: stable;
   padding: 8px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: rgba(0, 0, 0, 0.22);
   font-size: 11px;
   white-space: pre-wrap;
@@ -381,7 +381,7 @@
   width: 26px;
   height: 26px;
   padding: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-faint);
 }

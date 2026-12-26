@@ -11,7 +11,7 @@
   inset-inline: 0;
   margin-block-end: 4px;
   background: var(--bg-panel);
-  border-radius: 8px;
+  border-radius: 4px;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
   padding: 4px;
   display: flex;
@@ -29,7 +29,7 @@
   gap: 8px;
   min-width: 0;
   padding: 4px 8px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   text-align: start;
 }
@@ -80,7 +80,7 @@
 .ai-composer {
   /* Roomier and brighter than the panel, like Claude's own bar: a taller single line (about 50px), rounder corners and a fill a step lighter than the input fill. */
   background: color-mix(in srgb, var(--bg-input), var(--text) 5%);
-  border-radius: 16px;
+  border-radius: 6px;
   padding: 8px 10px;
   display: flex;
   flex-direction: column;
@@ -147,7 +147,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: 4px;
   color: var(--text-dim);
 }
 .ai-plus.is-open {
@@ -195,7 +195,7 @@
 .ai-send {
   width: 26px;
   height: 26px;
-  border-radius: 6px;
+  border-radius: 4px;
   padding: 0;
   display: inline-flex;
   align-items: center;
@@ -257,7 +257,7 @@
   min-width: 0;
   padding-block: 3px;
   padding-inline: 10px 4px;
-  border-radius: 10px;
+  border-radius: 6px;
   background: var(--bg-input);
   font-size: 11.5px;
 }
@@ -327,7 +327,7 @@
   min-width: 0;
   flex: 0 1 auto;
   padding: 0 7px;
-  border-radius: 7px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-dim);
   font-size: 11.5px;
@@ -372,7 +372,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 7px;
+  border-radius: 4px;
 }
 
 /* The context panel the ring opens (ContextRing.tsx): one compact card a clear step lighter than the composer, no borders. */
@@ -384,7 +384,7 @@
   inline-size: min(260px, calc(100vw - 16px));
   padding: 12px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 6px;
   /* The solid surface menus and popovers use: --bg-input is translucent (white at 6%), so a mix of it stays
      translucent and the composer and transcript showed through the card. */
   background: var(--menu-surface, var(--color-bg-surface-raised, #3b3b3b));
@@ -425,7 +425,7 @@
   display: block;
   block-size: 100%;
   border-radius: 4px;
-  background: var(--accent);
+  background: var(--accent-line);
 }
 .ai-ring-bar[data-tone='amber'] .ai-ring-fill {
   background: #ffb340;
@@ -453,7 +453,7 @@
   gap: 6px;
   min-block-size: 30px;
   padding: 4px 10px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: rgba(255, 255, 255, 0.12);
   color: var(--text);
   white-space: nowrap;

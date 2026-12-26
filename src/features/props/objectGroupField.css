@@ -2,7 +2,7 @@
    row's own hover and open fills draw over it, as a list's rows do. */
 .object-group {
   margin-top: 2px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--bg-input);
   overflow: hidden;
 }

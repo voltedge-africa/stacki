@@ -47,7 +47,7 @@
 
 .dp-edit-main:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 1px var(--color-border-focus, var(--accent));
+  box-shadow: 0 0 0 1px var(--color-border-focus, var(--accent-line));
 }
 
 .dp-edit-label {
